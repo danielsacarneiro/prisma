@@ -6,22 +6,23 @@
 	</section>
 	<section name="org.eclipse.ui.texteditor.FindReplaceDialog">
 		<item value="false" key="isRegEx"/>
-		<item value="" key="selection"/>
+		<item value="$pasta" key="selection"/>
 		<item value="false" key="casesensitive"/>
 		<item value="false" key="incremental"/>
 		<item value="false" key="wrap"/>
 		<item value="false" key="wholeword"/>
 		<list key="findhistory">
-			<item value="clonarComponenteHTML"/>
-			<item value="criarCampoClonadoHTML"/>
-			<item value="nmCampoLupaOriginal"/>
-			<item value="criarNovoComponenteContratada"/>
-			<item value="$arrayparamnovocomponentecontratada"/>
-			<item value="$jsonclickContratada"/>
-			<item value="rios"/>
-			<item value="mult"/>
+			<item value="$pasta"/>
+			<item value="setConteudoCelulaApostilamentoRobo"/>
+			<item value="$extensaosaida"/>
+			<item value="$pastaSaida"/>
+			<item value="getObjetoManipuladorPlanilha"/>
+			<item value="$planilha-&gt;setCellValueByColumnAndRow("/>
+			<item value="setaValorPlanilha"/>
+			<item value="lai"/>
 		</list>
 		<list key="replacehistory">
+			<item value="setaValorPlanilha(&amp;$planilha, ++$numcoluna,"/>
 			<item value="o-&gt;"/>
 			<item value="-&gt;"/>
 		</list>

@@ -501,7 +501,7 @@ function salvarArquivoPlanilha($array){
 	$objPHPExcel->garbageCollect ();	
 }
 
-function getObjetoManipuladorPlanilha($nmarquivoentrada, $extensaoentrada = ".xlsx", $pastaexp = "//Importacao//lai"){
+function getObjetoManipuladorPlanilha($nmarquivoentrada, $extensaoentrada = ".xlsx", $pastaimportacao = "//Importacao//lai"){
 	$locale = 'pt_br';
 	$validLocale = \PhpOffice\PhpSpreadsheet\Settings::setLocale($locale);
 	if (!$validLocale) {
@@ -510,7 +510,7 @@ function getObjetoManipuladorPlanilha($nmarquivoentrada, $extensaoentrada = ".xl
 	
 	$nmarquivo = $nmarquivoentrada . $extensaoentrada;
 
-	$pasta = caminho_documentos . $pastaexp;
+	$pasta = caminho_documentos . $pastaimportacao;
 	$inputFileName = "$pasta//$nmarquivo";
 
 	// Carrega o arquivo da planilha
@@ -730,8 +730,8 @@ function gerarPlanilhaContratosGestorFiscal($filtro, $colecaoPlanilha) {
 		echo "<br>FIM PLANILHA GESTOR FISCAL... <br><br>";
 	}
 }
-
-function gerarPlanilhaExportacaoApostilamentoRobo($filtro, $colecaoPlanilha) {
+ 
+/*function gerarPlanilhaExportacaoApostilamentoRobo($filtro, $colecaoPlanilha) {
 	$locale = 'pt_br';
 	$validLocale = PHPExcel_Settings::setLocale($locale);
 	if (!$validLocale) {
@@ -812,6 +812,79 @@ function gerarPlanilhaExportacaoApostilamentoRobo($filtro, $colecaoPlanilha) {
 	// $objPHPExcel->disconnectCells();
 	$objPHPExcel->disconnectWorksheets ();
 	$objPHPExcel->garbageCollect ();
+
+	echo "<br>FIM... <br><br>";	
+}*/
+
+ function gerarPlanilhaExportacaoApostilamentoRobo($filtro, $colecaoPlanilha) {
+	try{
+	$nmarquivo = $nmarquivoentrada = vocontrato::$NM_PLANILHA_EXPORTACAO_ROBO_APOST;		
+	$pastaimportacao = caminho_documentos . "//Exportacao//modelos";
+	$inputFileName = "$pastaimportacao//$nmarquivo";
+	 
+	$pastaSaida = getPastaExportacao(true, true);
+	 	
+	$arraymanipulador = getObjetoManipuladorPlanilha($nmarquivoentrada, ".xlsx", "//Exportacao//modelos"); 
+	
+	$objPHPExcel= $arraymanipulador[0];
+	$sheetDataOriginal = $arraymanipulador[1];
+	$sheetData = $arraymanipulador[2];
+	
+	echoo ( "EXPORTACAO DADOS APOSTILAMENTO ROBÔ INICIADA." );
+	echo 'Lendo planilha ', pathinfo ( $inputFileName, PATHINFO_BASENAME ), '<br />';
+	echo '<hr />';
+
+	$indiceinicio = 2;
+	$totalResultado = count ( $sheetData );
+	// $totalResultado = 15;
+	
+	$consulta = $colecaoPlanilha;
+	
+	if(isColecaoVazia($consulta)){
+		$msgcomplementar = "_VAZIO"; 
+		//$sheetDataOriginal->setCellValueByColumnAndRow(1, $indiceinicio, "SEM REGISTROS");
+		$sheetDataOriginal->setCellValue("A$indiceinicio", "SEM REGISTROS");
+	}
+
+	if(isColecaoVazia($consulta)){
+		echo "SEM REGISTROS A EXIBIR <br>";
+	}else{
+		echo "A planilha tem " . $totalResultado . " linhas <br>";
+		echo "GERANDO... <br><br>";
+				
+		$indicelinhanaoformatada = 2;
+		$indiceatual = $indiceinicio;
+		$jaTemNovaLinha = false;
+		
+		echoo("inicio da gravacao é na linha $indiceatual");		 
+		 
+		 //incluir os dados
+		 $numOrdemContrato = 1;
+		 foreach ($consulta as $registro){
+		 	$isNAOInserirLinha = false;
+		 	$linhaAGravar = $indiceatual;
+		 	
+		 	//echoo("$msg gravando linha $linhaAGravar");		 	
+		 	$incluiuplanilha = setConteudoCelulaApostilamentoRobo($sheetDataOriginal, $registro, $linhaAGravar); 
+		 	
+		 	if($incluiuplanilha){
+			 	$numOrdemContrato++;
+			 	$indiceatual++;
+		 	}
+		 }
+	}		
+	
+	$array = array($objPHPExcel, $nmarquivoentrada, $msgcomplementar, null, $pastaSaida, false);
+	salvarArquivoPlanilha($array);	
+
+	// $objPHPExcel->disconnectCells();
+	$objPHPExcel->disconnectWorksheets ();
+	$objPHPExcel->garbageCollect ();
+
+	} catch (\PhpOffice\PhpSpreadsheet\Reader\Exception $e) {
+    	die('Erro ao ler o arquivo: ' . $e->getMessage());
+	}
+
 
 	echo "<br>FIM... <br><br>";	
 }
@@ -1173,15 +1246,27 @@ function setConteudoCelulaApostilamentoRobo($planilha, $registro, $numlinha){
 		}
 
 		$dados_apost = converterFormatoString($dados_apost);
+				
+		//uso novo metodo inclusao linha
+		$numcoluna = 0;		
+		setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $tipo);
+		setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $contrato);
+		setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $sei);
+		setaValorPlanilha($planilha, ++$numcoluna, $numlinha, getNmDILCExportacaoPlanilha());
+		setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $dados_apost);
+		setaValorPlanilha($planilha, ++$numcoluna, $numlinha, vocontrato::$CD_SETOR_SEI_ENVIO_APOSTILAMENTO);
+		setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $opcaoencaminhar);
+		setaValorPlanilha($planilha, ++$numcoluna, $numlinha, vocontrato::$CD_BLOCO_ASSINATURA_APOST);
 		
-		$planilha->setCellValueByColumnAndRow(0, $numlinha, $tipo);
+		/*$planilha->setCellValueByColumnAndRow(0, $numlinha, $tipo);
 		$planilha->setCellValueByColumnAndRow(1, $numlinha, $contrato);
 		$planilha->setCellValueByColumnAndRow(2, $numlinha, $sei);
 		$planilha->setCellValueByColumnAndRow(3, $numlinha, getNmDILCExportacaoPlanilha());
 		$planilha->setCellValueByColumnAndRow(4, $numlinha, $dados_apost);
 		$planilha->setCellValueByColumnAndRow(5, $numlinha, vocontrato::$CD_SETOR_SEI_ENVIO_APOSTILAMENTO);
 		$planilha->setCellValueByColumnAndRow(6, $numlinha, $opcaoencaminhar);
-		$planilha->setCellValueByColumnAndRow(7, $numlinha, vocontrato::$CD_BLOCO_ASSINATURA_APOST);
+		$planilha->setCellValueByColumnAndRow(7, $numlinha, vocontrato::$CD_BLOCO_ASSINATURA_APOST);*/
+  
 		
 		if($isgestorfiscalempenho){
 			$forcarinclusaoplanilha = true;

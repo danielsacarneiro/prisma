@@ -9,7 +9,7 @@ class excecaoChaveRegistroDuplicado extends excecaoGenerica
  
     	$code = excecaoGenerica::$CD_EXCECAO_CHAVE_DUPLICADA;
     	$str = "Chave Registro Duplicado.";
-    	$str = strtoupper(getTextoHTMLDestacado("<BR><BR>$str", white));
+    	$str = strtoupper(getTextoHTMLDestacado("<BR><BR>$str", "white"));
     	if($vo != null){
     		$str = get_class($vo). "|$str.";
     	}
