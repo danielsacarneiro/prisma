@@ -1,0 +1,669 @@
+<?php
+include_once("mensagens.class.php");
+include_once("dominioFeriados.php");
+include_once("bibliotecaSQL.php");
+include_once("selectExercicio.php");
+include_once("dominioMeses.php");
+
+function getDataHtmlCorridaInvertida($texto) {
+	//limpa a string
+	$tamanho = strlen($texto);
+	//verifica se o ano tem 4 digitos
+	$ano = substr($texto, 0, 4);
+	$mes = substr($texto, 4, 2);
+	$dia = substr($texto, 6, 2);
+	$retorno = "$dia/$mes/$ano";
+
+	return $retorno;
+}
+
+function getDataHtmlDoFinaldoTexto($texto) {
+	//limpa a string
+	$retorno = str_replace(" ", "", $texto);
+	$retorno = str_replace("'", "", $retorno);
+	$retorno = str_replace(".", "/", $retorno);
+	$retorno = str_replace("-", "/", $retorno);
+	$tamanho = strlen($retorno);
+	
+	//verifica se o ano tem 4 digitos
+	$ano = substr($retorno, $tamanho-4, 4);
+	if(!is_numeric($ano)){
+		$ano = substr($retorno, $tamanho-2, 2);
+		//transforma em 4 digitos
+		$ano =  $ano + 2000;
+		
+		$retorno = substr($retorno, $tamanho-8, 6) . $ano;
+	}else{	
+		$retorno = substr($retorno, $tamanho-10, 10);
+	}
+
+	return $retorno;
+}
+
+function getDataHTMLDeDataExcel($dataSQL){
+	$array = explode("/", $dataSQL);
+	if(sizeof($array) != 3){
+		$array = explode("-", $dataSQL);		
+		if(sizeof($array) != 3){
+			throw new excecaoAtributoInvalido("Data SQL inválida: '$dataSQL'");
+		}		
+	}
+	
+	$ano = $array[2];
+	if($array[2] < 2000){
+		$ano += 2000; 
+	}
+	return $array[1] . "/" . $array[0] . "/" . $ano;
+}
+	
+function checkDataValida($dataHtml) {
+	$retorno = false;
+	if(isAtributoValido($dataHtml)){
+		$dataHtml= getVarComoDataSQL($dataHtml);
+		$dataHtml = str_replace("'", "", $dataHtml);
+		try{
+			$tamanho = strlen($dataHtml);
+			//o formato data deve ser 0000-00-00 ou 00-00-00
+			if(!($tamanho == 8 || $tamanho == 10)){
+				return false;
+			}
+			
+			$date = new DateTime($dataHtml);
+		}catch(Exception $ex){
+			return false;
+		}
+
+		$ano = $date->format("Y");
+		$mes = $date->format("m");
+		$dia = $date->format("d");		
+		//echoo("dia $dia mes $mes ano $ano");			
+		if (is_numeric ( trim ( $dia ) ) && is_numeric ( trim ( $mes ) ) && is_numeric ( trim ( $ano ) )) {
+			$retorno = checkdate ( $mes, $dia, $ano );
+		}
+	}
+	
+	return $retorno;
+}
+
+
+function getDataDeDataHoraHTML($datahorahtml){
+	$data = explode(" ","$datahorahtml");
+	return $data[0]; 
+}
+
+function getDataHora($dataSQL) {
+	return getDataHoraParam($dataSQL, true);
+}
+
+function getData($dataSQL) {
+	return getDataHoraParam($dataSQL, false);
+}
+
+function isDataValidaNaoVazia($dataSQL, $temHora=false) {
+	$retorno = $dataSQL != null && $dataSQL != "" && $dataSQL != "0000-00-00" && isDataValidaHtml(getData($dataSQL));
+
+	return $retorno;
+}
+
+function isDataValidaHtml($dat){
+	$data = explode("/","$dat"); // fatia a string $dat em pedacos, usando / como referência
+	
+	$d = $data[0];
+	$m = $data[1];
+	$y = $data[2];
+
+	/*
+	// verifica se a data é válida!
+	// 1 = true (válida)
+	// 0 = false (inválida)	
+	try{
+		$res = checkdate($m,$d,$y);
+		$res == 1;
+	}catch(Exception $ex){
+		$res = false;
+	}*/
+	
+	$d = DateTime::createFromFormat('d/m/Y', $dat);
+	$retorno = $d && $d->format('d/m/Y') == $dat && constantes::$DATA_INVALIDA_CONVERTIDA_DE_STRING != $dat;
+	//varDumpAdmin($data);
+	
+	 //echooAdmin($retorno);
+	
+	/*if($retorno){
+		echo "valida";
+	}else{
+		echo "NAO valida";
+	}
+	
+	echo "<BR>data $dat";*/
+	
+	return $retorno;
+}
+
+function isDataSQLValida($dataSQL, $levantaexcecao = false, $temaspas=false, $isDataWEB=false) {
+	//echooAdmin($dataSQL);
+	$dataSQLtemp = $dataSQL;
+	//varDumpAdmin($dataSQLtemp);
+	if($temaspas){
+		$dataSQL = str_replace("'", "", $dataSQL);
+	}
+	$retorno = true;
+	if(!is_string($dataSQL)){
+		$retorno = false;
+		
+	}else{		
+		$array = explode("-", $dataSQL);
+		if(sizeof($array) != 3){
+			$retorno = false;			
+		}else{			
+			foreach ($array as $item){
+				if(!is_numeric($item)){
+					$retorno = false;
+					break;
+				}
+			}
+			
+			if(!$retorno){
+				//pode ser que seja data hora, ai deve permitir tambem,vamos testar
+				//formato datahora: 'AAAA-mm-dd hh:mm:ss'
+				//$testardatahora = -dd => ultimo item que pode dar pau acima , mas deve ser permitido
+				$testardatahora = $item;
+				$array = explode(" ", $testardatahora);
+				//varDumpAdmin($array);
+				$dia = substr($array[0],1);
+				if(is_numeric($array[0])){
+					$retorno = true;
+				}
+			}
+				
+		}
+	}
+	
+	if(!$retorno){
+		//tenta converter pra sql
+		if(!$isDataWEB){
+			//considerando que nao era pra ser dataweb, ele tentar fazer a conversao pra sql pra tentar de novo
+			//varDumpAdmin($dataSQLtemp);
+			$dataSQLtemp = getDataSQL($dataSQLtemp);
+			//varDumpAdmin($dataSQLtemp);
+			$retorno = isDataSQLValida($dataSQLtemp, $levantaexcecao, $temaspas, true);
+		}
+	}
+	
+	if($levantaexcecao && !$retorno){
+		throw new excecaoAtributoInvalido("Verifique a data consultada na base '$dataSQL'.");
+	}
+	
+	return $retorno;
+}
+
+function getDataHoraParam($dataSQL, $temHora, $levantaexcecao = true) {
+	$retorno = null;
+	if ($dataSQL != null){
+		$dataSQL = str_replace("/", "-", $dataSQL);
+		if($dataSQL == "0000-00-00"){
+			//$retorno = mensagens::$msgDataErro;
+			$retorno = "";
+		}else if ($dataSQL != null && $dataSQL != "0000-00-00"){
+			//echooAdmin($dataSQL);
+			if (!isDataSQLValida($dataSQL, $levantaexcecao)){
+				;
+			}
+			$retorno = date("d/m/Y", strtotime($dataSQL));				
+			if($temHora){
+				$retorno .= " " . date("H:i:s", strtotime($dataSQL));
+			}
+		}
+	}
+	return $retorno;
+}
+    
+function getDataHoraSQLComoString($data) {
+	//pega qualquer data e transforma no formato SQL	
+	$retorno = "";
+	if ($data != null){
+		$retorno = getDataHora($data);
+		/*$retorno = date("d/m/Y", strtotime($data)) . " ";
+        $retorno .= date("H:i:s", strtotime($data));*/
+    }
+						
+	return $retorno;
+}
+
+function getDataFormatoSQL($data) {
+	//pega qualquer data e transforma no formato SQL	
+	$retorno = "";
+	if ($data != null)
+		$retorno = date("Y/m/d", strtotime($data));
+						
+	return $retorno;
+}
+
+/*
+$data1 = new DateTime( '2013-12-11' );
+$data2 = new DateTime( '1994-04-17' );
+$intervalo = $data1->diff( $data2 );
+echo "Intervalo é de {$intervalo->y} anos, {$intervalo->m} meses e {$intervalo->d} dias"; */
+
+function getMesDataHTML($datahtml){
+	$formato = 'd/m/Y';
+	$date = DateTime::createFromFormat($formato, $datahtml);
+	return $date->format("m");
+}
+
+function getDiaDataHTML($datahtml){
+	$formato = 'd/m/Y';
+	$date = DateTime::createFromFormat($formato, $datahtml);
+	return $date->format("d"); 
+}
+
+function getDataDia01HTML($datahtml){
+	$array = explode("/", $datahtml);
+	$array[0] = "01";
+	return implode("/", $array);	
+}
+
+/**
+ * funcao que retorna a quantidade de dias FINANCEIROS entre datas (quando os meses sao compostos por 30 dias) 
+ */
+ function getQtdDiasEntreDatasFinanceiro($datainihtml, $datafimhtml) {
+	$qtdDiasPAdrao = constantes::$NUM_MEDIAFINANCEIRO_DIAS_POR_MES;
+	
+	$diaDataInicial = getDiaDataHTML($datainihtml);
+	$diaDataFinal = getDiaDataHTML($datafimhtml);
+	
+	//se a data for 31, substitui pra 30, maximo de dias do mes financeiro
+	if($diaDataInicial > $qtdDiasPAdrao){
+		$diaDataInicial = $qtdDiasPAdrao;
+	}
+	
+	if($diaDataFinal > $qtdDiasPAdrao){
+		$diaDataFinal = $qtdDiasPAdrao;
+	}
+	
+	$qtdDiaDataInicial = 1 + ($qtdDiasPAdrao - $diaDataInicial);
+	$qtdDiaDataFinal = $diaDataFinal;	
+	//os dias dos meses da datinicial e da datafinal ja foram considerados acima
+	//entao: agora passamos a calcular quantos meses faltam
+	//para o intervalo, vamos comecar com o dia 1 do mes inicial: como os dias do mes inicial foram considerados acima, eh preciso remove-lo ao final
+	$dtini = getDataDia01HTML($datainihtml);
+	//para a data final, desconsideramos os dias do mes final, pegando o dia 01, e por isso ele deve ser mantido
+	$dtfim = getDataDia01HTML($datafimhtml);	
+	$qtdMeses = getQtdMesesEntreDatas($dtini, $dtfim, true, true);
+	$qtdMeses--;//tira o mes da datainicio
+	
+	$qtdDiasFechado = $qtdMeses*$qtdDiasPAdrao;
+	
+	//echoFlag("$qtdDiaDataInicial + $qtdDiaDataFinal + $qtdDiasFechado");
+	$retorno = $qtdDiaDataInicial + $qtdDiaDataFinal + $qtdDiasFechado;
+	return $retorno;
+}
+
+function getQtdDiasEntreDatas($datainihtml, $datafimhtml, $ishtml=true) {
+	try{		
+		if($ishtml){
+			$dataini = getDataSQL($datainihtml);
+			$datafim = getDataSQL($datafimhtml);
+		}else{
+			$dataini = $datainihtml;
+			$datafim = $datafimhtml;				
+		}
+		//media determinada para facilitar o calculo, considerando que ha anos bissextos e meses que nao tem 30 dias
+		/*$numMediaDiasMes = 30;
+
+		$date = new DateTime($dataini);
+		$diferenca = $date->diff(new DateTime($datafim));
+		$diferenca_mostra_anos = $diferenca->format('%Y')*12;
+		$diferenca_mostra_meses = $diferenca->format('%m');
+		$diferenca_mostra_dias = $diferenca->format('%d');
+		$total_dias = ($diferenca_mostra_anos+$diferenca_mostra_meses)*$numMediaDiasMes+$diferenca_mostra_dias;*/
+		
+		// Calcula a diferença em segundos entre as datas
+		$diferenca = strtotime($datafim) - strtotime($dataini);
+		//Calcula a diferença em dias
+		$total_dias = floor($diferenca/(60*60*24));
+	}catch (Exception $ex){
+		echo "Erro ao calcular número de dias para o período informado. Verifique as datas do período.";
+		$total_dias = 0;
+	}
+	
+	if($dataini == null || $datafim == null){
+		$total_dias = 0;
+	}
+
+	return $total_dias;
+}
+
+/**
+ * @deprecated
+ * usar o getQtdMesesEntreDatasArray
+ * @param unknown $pdataini
+ * @param unknown $pdatafim
+ * @param string $isDataHML
+ * @param string $levantarExcecao
+ * @param number $casasdecimais
+ * @param string $comMsgOrientacao
+ * @return number
+ */
+function getQtdMesesEntreDatas($pdataini, $pdatafim, $isDataHML = true, $levantarExcecao = false, $casasdecimais=0, $comMsgOrientacao=true) {
+	$retorno = 0;
+	try{
+		$retorno = getQtdMesesEntreDatasArray(array($pdataini, $pdatafim, $isDataHML, $levantarExcecao, $casasdecimais, $comMsgOrientacao));
+	}catch(Exception $ex){
+		if($levantarExcecao){
+			throw $ex;
+		}else{	
+			if($comMsgOrientacao){
+				echo "Erro ao calcular número de meses para o intervalo informado. Verifique as datas do período.";
+				$retorno = 0;
+			}
+		}		
+	}
+	return $retorno;
+}
+
+/**
+ * 
+ * @param unknown $pArray
+ * @throws excecaoGenerica
+ * @return number
+ */
+function getQtdMesesEntreDatasArray($pArray) {
+	$pdataini = $pArray[0];
+	$pdatafim = $pArray[1];
+	$isDataHML = getAtributoComoBooleano($pArray[2], true);
+	$levantarExcecao = getAtributoComoBooleano($pArray[3]);
+	$casasdecimais= $pArray[4];
+	if(!isAtributoValido($casasdecimais)){
+		$casasdecimais = 0;
+	}	
+	
+	try{
+		$dataini = $pdataini;
+		$datafim = $pdatafim;
+		
+		$msgEx = "Período indicado inválido para o cálculo do prazo.";
+		if(!isAtributoValido($pdataini)){ 
+			throw new excecaoGenerica("Data início não informada. $msgEx");
+		}
+		
+		if(!isAtributoValido($pdatafim)){
+			throw new excecaoGenerica("Data fim não informada. $msgEx");
+		}
+		
+		if($isDataHML){
+			$dataini = getDataSQL($pdataini);
+			$datafim = getDataSQL($pdatafim);
+		}
+		//media determinada para facilitar o calculo, considerando que ha anos bissextos e meses que nao tem 30 dias
+		$numMediaDiasMes = constantes::$NUM_MEDIA_DIAS_POR_MES;
+		
+		$date = new DateTime($dataini); 
+		$diferenca = $date->diff(new DateTime($datafim)); 
+		$diferenca_mostra_anos = $diferenca->format('%Y')*12;
+		$diferenca_mostra_meses = $diferenca->format('%m');	
+		$diferenca_mostra_dias = $diferenca->format('%d');
+		//$total_dias = ($diferenca_mostra_anos+$diferenca_mostra_meses)*$numMediaDiasMes+$diferenca_mostra_dias;
+		//echoo($total_dias);
+		
+		$total_dias = getQtdDiasEntreDatas($pdataini, $pdatafim);
+		//echoo("$pdataini, $pdatafim");
+		
+		//echooAdmin( $total_dias/$numMediaDiasMes);
+		
+		//funcao para arredondar para cima, considerando que 30.5 dias por mes eh soma abaixo do total
+		$total_meses = round(($total_dias/$numMediaDiasMes), $casasdecimais, PHP_ROUND_HALF_UP);		
+		//$total_meses = 15;
+		
+		/*echo "data inicial $dataini e data final $datafim";
+		echo "|total meses: $total_meses <br>";*/
+		//$total_meses = $diferenca_mostra_anos+$diferenca_mostra_meses;
+	}catch (Exception $ex){
+		$msgaux = "<br><br>".$ex->getTrace();
+		if($levantarExcecao){			
+			$message = "Erro ao calcular número de meses para o intervalo informado. Verifique as datas do período.<br>" . $ex->getMessage() . $msgaux; 
+			throw  new excecaoGenerica($message, null, $ex);
+		}
+		$total_meses = 0;
+	}
+	
+	return $total_meses;
+}
+
+function getQtdAnosEntreDatas($pdataini, $pdatafim, $isDataHML = true, $levantarExcecao = false, $casasdecimais=0, $comMsgOrientacao=true) {
+	$numMEses = getQtdMesesEntreDatas($pdataini, $pdatafim, $isDataHML, $levantarExcecao, $casasdecimais, $comMsgOrientacao);
+	//$anos = number_format($numMEses/12,$casasdecimais);
+	$anos = round($numMEses/12, $casasdecimais, PHP_ROUND_HALF_UP);
+	return $anos;
+}
+
+function getDataContagemPrazoFinal($dtinicio, $prazo, $isDiasUteis=true) {
+	//o prazo comeca a contar do primeiro dia util seguinte
+	$dtinicio = somarOuSubtrairDias($dtinicio, 1, "+", true);
+		
+	$retorno = somarOuSubtrairDias($dtinicio, $prazo-1, "+", $isDiasUteis);
+	if(!isDiaUtil($retorno)){
+		$retorno = somarOuSubtrairDias($retorno, 1, "+", true);
+	}
+	return $retorno;
+}
+
+function isDiaUtil($data) {
+	return  isDiaDaSemana($data) && !isFeriado($data);	
+}
+function isDiaDaSemana($data) {
+	$data = getDataSQL($data);	
+	$format = 'Y-m-d';
+	$dt = DateTime::createFromFormat($format, $data);	
+		 
+	if ((date_format($dt, 'N') === '6') || (date_format($dt, 'N') === '7')) {
+		//echooAdmin("NAO eh dia da semana $data");
+		return false;
+	}else{		
+		return true;
+	}
+}
+
+function somarOuSubtrairDias($dataHTML, $count_days, $operacao ="+", $isDiasUteis=true){
+	if($isDiasUteis)
+		return somarOuSubtrairDiasUteisNaData($dataHTML,$count_days, $operacao);
+	else
+		return somarOuSubtrairDiasNaData($dataHTML, $count_days, $operacao);
+}
+
+function somarOuSubtrairDiasNaData($dataHTML, $count_days, $operacao ="+"){
+	$dataHTML = getData($dataHTML);
+	$dataHTML = str_replace("/", "-", $dataHTML);
+
+	return gmdate('d/m/Y',strtotime($operacao.$count_days.' day',strtotime($dataHTML)));
+}
+
+function somarOuSubtrairDiasUteisNaData($str_data,$int_qtd_dias_somar = 7, $operacao = "+") {
+	$str_data = substr($str_data,0,10);
+
+	if ( preg_match("@/@",$str_data) == 1 ) {
+		$str_data = implode("-", array_reverse(explode("/",$str_data)));
+	}
+
+	$array_data = explode("-", $str_data);
+	$count_days = 0;
+	$int_qtd_dias_uteis = 0;
+
+	while ( $int_qtd_dias_uteis < $int_qtd_dias_somar ) {
+		$count_days++;
+		$dtAcomparar = gmdate('d/m/Y',strtotime($operacao.$count_days.' day',strtotime($str_data)));
+		$dias_da_semana = gmdate('w', strtotime($operacao.$count_days.' day', mktime(0, 0, 0, $array_data[1], $array_data[2], $array_data[0])));
+
+		//echo $dtAcomparar . "<br>";
+
+		//if ( ( $dias_da_semana = gmdate('w', strtotime('+'.$count_days.' day', mktime(0, 0, 0, $array_data[1], $array_data[2], $array_data[0]))) ) != '0'
+		if ( $dias_da_semana != '0'
+				&& $dias_da_semana != '6'
+				&& !isFeriado($dtAcomparar)) {
+						
+					$int_qtd_dias_uteis++;
+				}
+	}
+
+	return gmdate('d/m/Y',strtotime($operacao.$count_days.' day',strtotime($str_data)));
+}
+
+function somarDiasUteisNaData($str_data,$int_qtd_dias_somar = 7) {
+	return somarOuSubtrairDiasUteisNaData($str_data,$int_qtd_dias_somar, "+");
+}
+
+function isFeriado($data){	
+	if($data == null || $data == "")
+		throw new excecaoGenerica("Data inválida || verificacao feriado");
+	
+	$data = str_replace("/", "-", $data);	
+	$acomparar = date('d/m', strtotime($data));
+	
+//	echooAdmin( $acomparar);	
+	
+	return in_array($acomparar, dominioFeriados::getColecao());
+	
+}
+
+function getAnoHoje(){
+	return date ( 'Y' );
+}
+
+function getAnoData($dataHtml){
+	$dataSQL = getVarComoData($dataHtml);
+	$dataSQL = str_replace("'", "", $dataSQL);
+	$date = new DateTime($dataSQL);
+	return $date->format("Y");
+}
+
+function getUltimoDiaMes($mes, $ano=null){
+	if($ano == null){
+		$ano = date("Y"); // Ano atual
+	}
+	$mes = complementarCharAEsquerda($mes, "0", 2);
+	$ultimo_dia = date("t", mktime(0,0,0,$mes,'01',$ano));
+	return $ultimo_dia;
+}
+
+function getDataMesHtml($dia, $mes, $ano=null){
+	if($ano == null){
+		$ano = date("Y"); // Ano atual
+	}
+	$dia = complementarCharAEsquerda($dia, "0", 2);
+	$mes = complementarCharAEsquerda($mes, "0", 2);
+	$date = "$dia/$mes/$ano";	
+	return $date;
+}
+
+function getDataUltimoDiaMesHtml($mes, $ano=null){
+	return getDataMesHtml(getUltimoDiaMes($mes, $ano), $mes, $ano);
+}
+
+function isDataHoraFimMaiorDhInicio($datainihtml, $datafimhtml, $ouIgual=false){
+	//echo("isDataFimMaiorDataInicio");
+	//varDumpAdmin("$datainihtml, $datafimhtml");
+	$retorno = compararDataHora($datainihtml, $datafimhtml) == 1;
+	if($ouIgual){
+		$retorno = $retorno || compararDataHora($datainihtml, $datafimhtml) == 0;
+	}
+	return $retorno;
+}
+
+function isDataFimMaiorDataInicio($datainihtml, $datafimhtml, $ouIgual=false){
+	//echo("isDataFimMaiorDataInicio");
+	//varDumpAdmin("$datainihtml, $datafimhtml");
+	$retorno = compararDatas($datainihtml, $datafimhtml) == 1;	
+	if($ouIgual){
+		$retorno = $retorno || compararDatas($datainihtml, $datafimhtml) == 0;
+	}
+	return $retorno;
+}
+
+function isDataRetroativa($datahtml , $datafimhtml=null){
+	if($datafimhtml == null){
+		$datafimhtml = getDataHoje();
+	}
+	
+	//echo("isDataRetroativa");
+	return isDataValidaNaoVazia($datahtml) && (compararDatas($datahtml, $datafimhtml) == 1);
+}
+
+function compararDataHora($dataHora1, $dataHora2) {
+	// Cria objetos DateTime a partir das strings fornecidas
+	$date1 = new DateTime($dataHora1);
+	$date2 = new DateTime($dataHora2);
+	// Comparando as duas datas	
+	$retorno = 0;
+	/** Compara as datas normalmente com operadores de comparacao < > = e !=*/
+	if ($date1 > $date2) {
+		$retorno = -1;
+	} else if ($date1 < $date2) {
+		$retorno = 1;
+	}
+	
+	/*if ($date1 < $date2) {
+		return "A primeira data/hora é anterior à segunda.";
+	} elseif ($date1 > $date2) {
+		return "A primeira data/hora é posterior à segunda.";
+	} else {
+		return "As datas/horas são iguais.";
+	}*/
+	
+	return $retorno;
+}
+
+function compararDatas($datainihtml, $datafimhtml){
+	//$timeZone = new DateTimeZone('UTC');
+	
+	/** Assumido que $dataEntrada e $dataSaida estao em formato dia/mes/ano */
+	/*$data1 = DateTime::createFromFormat ('d/m/Y', $dataEntrada, $timeZone);
+	$data2 = DateTime::createFromFormat ('d/m/Y', $dataSaida, $timeZone);*/
+	
+	$data1 = DateTime::createFromFormat ('d/m/Y', $datainihtml);
+	$data2 = DateTime::createFromFormat ('d/m/Y', $datafimhtml);
+	
+	/** Testa se sao validas */
+	if (!($data1 instanceof DateTime)) {
+		throw new excecaoAtributoInvalido("Data1 de entrada invalida![$data1]");
+	}
+	
+	//echooAdmin(" $datainihtml ");
+	if (!($data2 instanceof DateTime)) {
+		throw new excecaoAtributoInvalido("$datafimhtml $datainihtml Data2 invalida![$data2]");
+	}
+	
+	$retorno = 0;	
+	/** Compara as datas normalmente com operadores de comparacao < > = e !=*/
+	if ($data1 > $data2) {
+		$retorno = -1;
+	} else if ($data1 < $data2) {
+		$retorno = 1;
+	}		
+	
+	return $retorno;
+}
+
+function getDataAnoDiferente($dtBasehtml, $ano, $semDia=false){
+	//varDumpAdmin($retorno);
+	$array = explode("/", $dtBasehtml);	
+	if(!$semDia){
+		$retorno = complementarZerosAEsquerda($array[0], 2) . "/";
+	}
+	$retorno .= complementarZerosAEsquerda($array[1],2) . "/"
+					. $ano;
+	return $retorno;
+}
+
+function getDataMesDiferente($dtBasehtml, $mes, $semDia=false){
+	//varDumpAdmin($retorno);
+	$array = explode("/", $dtBasehtml);
+	if(!$semDia){
+		$retorno = complementarZerosAEsquerda($array[0], 2) . "/";
+	}
+	$retorno .= complementarZerosAEsquerda($mes,2) . "/"
+			. $array[2];
+	return $retorno;
+}
+
+
+?>

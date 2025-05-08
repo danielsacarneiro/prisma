@@ -1,0 +1,5 @@
+INDEX VERSION 1.122+C:\xampp\htdocs\wordpress\UNCT\.metadata\.plugins\org.eclipse.wst.jsdt.core\indexes
+3888407921.index
+1244913824.index
+1092052293.index
+2100591660.index

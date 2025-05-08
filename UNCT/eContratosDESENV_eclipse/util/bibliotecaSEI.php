@@ -1,0 +1,845 @@
+<?php
+include_once (caminho_util . "bibliotecaFuncoesPrincipal.php");
+include_once (caminho_util . "dominioTabelas.php");
+
+function getServidorAPISEI(){	
+	if(dominioTabelas::$IS_SERVIDOR_TREIN){
+		$servidor = constantes::$SERVIDOR_ACESSO_SEI_TREINAMENTO;
+	}else{
+		$servidor = constantes::$SERVIDOR_ACESSO_SEI;
+	}
+	
+	return "http://$servidor/sei/controlador_ws.php?servico=sei";
+}
+
+function getObjetoComunicacaoSEI(){
+	if(dominioTabelas::isServicoSEIDisponivel()){
+		try{
+			$strWSDL = getServidorAPISEI();
+			if(!@file_get_contents($strWSDL)) {
+				throw new excecaoServicoSEIIndisponivel('Arquivo WSDL '.$strWSDL.' não encontrado.');
+			}			
+			$objWS = new SoapClient($strWSDL, array('encoding'=>'ISO-8859-1'));
+			//para uso com MTOM utilizar um componente que dê suporte a esta característica (ex.: BeSimpleSoap)
+			//$objWS = new BeSimple\SoapClient\SoapClient($strWSDL, array ('encoding'=>'ISO-8859-1',
+			// 'attachment_type'=>BeSimple\SoapCommon\Helper::ATTACHMENTS_TYPE_MTOM,
+			// 'soap_version' => SOAP_1_1));
+		}catch(Exception $e){
+			throw new excecaoServicoSEIIndisponivel('Erro acessando serviço.', $e);
+		}
+	}else{
+		throw new excecaoServicoSEIIndisponivel("Sinalização e-Conti desativada.");
+	}
+	
+	return $objWS;
+}
+
+function executarComandoManual($objWS, $comando){
+	try{
+	$retorno = $objWS->$comando(
+			constantes::$ID_SISTEMA_SEI_ECONTI
+			, constantes::$ID_SERVICO_SEI
+			//, dominioTabelas::getColecaoUnidades()[dominioTabelas::$CD_UNID_GEAC]
+			);
+	}catch(Exception $ex){		
+		throw new excecaoServicoSEIIndisponivel('Erro acessando serviço.' . "<br>AMBIENTE: " . dominioTabelas::getDsAmbienteSEI(), $ex);
+	}
+	
+	return $retorno;
+}
+
+/**
+ * recupera a colecao de unidades relacionadas ao usuario
+ * retorna array MULTI setor => unidadeSEI
+ * @return number
+ */
+function getIdUnidadeSEIUsuarioColecao(){
+	varDumpAdmin("teste1");
+	$colUnidade = getIdUnidadeSEIUsuarioArray();
+	varDumpAdmin("teste2");
+	$unidade = $colUnidade[0];
+	$cdSetorVinculoUsu = $colUnidade[1];
+	
+	//em ultimo caso, acrescenta a unidade padrao
+	$retorno[$cdSetorVinculoUsu] = $unidade;
+	varDumpAdmin($retorno);
+	
+	//tabela fixa no econti da estrutura do SEI para usuarios com varias unidades
+	$colecaoRelacao = dominioTabelas::getColecaoUnidadesPorUsuarioRelacionadas();
+	$arraySetoresRelacionados = $colecaoRelacao[$cdSetorVinculoUsu];
+	if(!isColecaoVazia($arraySetoresRelacionados)){
+		foreach ($arraySetoresRelacionados as $setor){
+			$unid = getIdUnidadeSEIUsuarioPorUnidadeEConti($setor);
+			$retorno[$setor] = $unid;
+			varDumpAdmin($retorno);
+		}
+	}
+		
+	return $retorno;
+}
+
+/**
+ * 
+ * @param unknown $unid
+ * @param unknown $msgOpcional
+ * @throws excecaoGenerica
+ * @return string
+ * @deprecated
+ * usar o getColecaoIdUnidadeSEIUsuarioPorUnidadeEConti
+ */
+function getIdUnidadeSEIUsuarioPorUnidadeEConti($unid, $msgOpcional=null){
+	try{
+		$colecao = dominioTabelas::getColecaoUnidades();
+		$retorno = $colecao[$unid];
+	}catch(Exception $ex){
+		throw new excecaoGenerica("Erro ao buscar unidade do usuário logado.$msgOpcional", 0, $ex);
+	}
+	return $retorno;
+}
+
+/**
+ * recebe unidade econti e retorna unidade SEI
+ * @param unknown $unid
+ * @param unknown $msgOpcional
+ * @throws excecaoGenerica
+ * @return string[]
+ */
+function getColecaoIdUnidadeSEIUsuarioPorUnidadeEConti($unid, $msgOpcional=null){	
+	try{		
+		$colecaoMapeamentoSetorUndSEI = dominioTabelas::getColecaoMapeamentoUnidadeSetor();
+		$colecaoUnidadeSEI = dominioTabelas::getColecaoUnidades();
+		
+		$unidadeSEI = $colecaoMapeamentoSetorUndSEI[$unid];
+		if(is_array($unidadeSEI)){
+			foreach ($unidadeSEI as $unit){
+				//echoo($unit);
+				//echoo($colecaoUnidadeSEI[$unit]);
+				$retorno[] = $colecaoUnidadeSEI[$unit];
+			}
+			
+		}else{
+			$retorno = array($colecaoUnidadeSEI[$unidadeSEI]);
+		}
+		
+	}catch(Exception $ex){		
+		throw new excecaoGenerica("Erro ao buscar unidade do usuário logado.$msgOpcional", 0, $ex);
+	}	
+	return $retorno;	
+}
+
+function getColecaoIdUnidadeSEIUsuario(){
+	return getIdUnidadeSEIUsuario(false);
+}
+
+function getIdUnidadeSEIUsuario($retornarPrimeira=true){
+	$retorno = getIdUnidadeSEIUsuarioArray()[0];
+	
+	if(is_array($retorno)){
+		if($retornarPrimeira){
+			$retorno = $retorno[0];
+		}
+	}
+	
+	return $retorno;
+}
+function getIdUnidadeSEIUsuarioArray(){
+	//$unidade = dominioSetor::$CD_SETOR_GEAC;
+	$vousu = getVOUsuarioInfoLogado();
+	$msg = "<br>Certifique-se se houve login regular no ".constantes::$ID_SISTEMA_SEI_ECONTI." e no SEI.";
+	//$vousu = new voUsuarioInfo();
+	//varDumpAdmin($vousu);
+	$isUsuarioVinculadoASEtor = $vousu != null && isAtributoValido($vousu->cdSetorVinculo); 
+	if($isUsuarioVinculadoASEtor){
+		//busca pelo vinculo do usuario no econti
+		$setor = $vousu->cdSetorVinculo;
+		//$retorno = getIdUnidadeSEIUsuarioPorUnidadeEConti($setor, $msg);
+		$retorno = getColecaoIdUnidadeSEIUsuarioPorUnidadeEConti($setor, $msg);
+	}
+	
+	//throw new excecaoGenerica("teste " . getStringDoArrayComSeparador($retorno));
+	//o setor geac sempre sera o setor padrao, considerando que todas as demandas passao por ele
+	if(isColecaoSemQualquerValor($retorno)){
+		$setor = dominioSetor::$CD_SETOR_GEAC;		 
+		//$retorno = array(dominioTabelas::getColecaoUnidades()[dominioTabelas::$CD_UNID_GEAC]);		
+		$retorno = dominioTabelas::getIDUnidadeSEIColecaoPorSetor($setor);		
+	}	
+	
+	return array($retorno, $setor);
+}
+
+function levantarExcecaoSEI($message){
+	$ex = new excecaoGenerica($message);
+	tratarExcecaoSEI($ex);
+}
+
+function tratarExcecaoSEI($ex){
+	//$ex = new Exception();
+	//if($ex != null){
+		$msg = $ex->getMessage();
+		$conector = "<br>"; 
+	//}
+	$msg .= $conector . "Se é caso de acesso, sugere-se o envio do processo à unidade requisitada.";
+	$exnova = new excecaoServicoSEIIndisponivel($msg, $ex);
+	if(!($ex instanceof excecaoUnidadeSemAcessoSEI) 
+			&& 
+			(existeStr1NaStr2(excecaoUnidadeSemAcessoSEI::$MSG_UNIDADE_SEM_ACESSO_SEI, $msg) || existeStr1NaStr2(excecaoUnidadeSemAcessoSEI::$MSG_UNIDADE_SEM_ACESSO_DOC, $msg))
+			){
+		$exnova = new excecaoUnidadeSemAcessoSEI($msg, $ex);
+		$exnova->setInVerificarOutraUnidade(true);
+	/*}else if(existeStr1NaStr2(excecaoUnidadeSemAcessoSEI::$MSG_OPERACAO_NAO_CONFIGURADA, $msg)){
+		$exnova = new excecaoUnidadeSemAcessoSEI($msg, $ex);
+		$exnova->setInVerificarOutraUnidade(true);*/					
+	}else{
+		$exnova = $ex;
+	}
+	
+	throw $exnova;
+}
+
+function consultarProcedimentoPorUnidade($objWS, $SEI, $unidSEI){
+	try{
+		$ret = $objWS->consultarProcedimento(
+					constantes::$ID_SISTEMA_SEI_ECONTI
+					, constantes::$ID_SERVICO_SEI
+					, $unidSEI
+					//, null
+					,$SEI);				
+		}catch(Exception $ex){
+			tratarExcecaoSEI($ex);
+		}
+		
+	return $ret;
+}
+/**
+ * consulta SEI atraves do numero SEI
+ * @param unknown $objWS
+ * @return unknown
+ * @deprecated usar o consultarProcessoSEIVariasUnidades
+ */
+function consultarProcessoSEI($objWS, $SEI, $idUnd = null){
+	if(dominioTabelas::isServicoSEIDisponivel()){		
+		try{
+			
+			if(!isAtributoValido($idUnd)){
+				$idUnd = getIdUnidadeSEIUsuario();
+			}
+  
+			$ret = $objWS->consultarProcedimento(
+					constantes::$ID_SISTEMA_SEI_ECONTI
+					, constantes::$ID_SERVICO_SEI
+					, $idUnd
+					//, null
+					,$SEI
+					, "N"
+					, "N"
+					, "N"
+					, "N"
+					, "N"
+					, "N"
+					, "S"
+					);
+		}catch(Exception $ex){
+			tratarExcecaoSEI($ex);
+		}
+	}else{
+		throw new excecaoServicoSEIIndisponivel();
+	}
+	return $ret;
+}
+
+/**
+ * faz a consulta dos processos SEIs em todas as unidades do usuario registrado no econti
+ * @param unknown $objWS
+ * @param unknown $SEI
+ * @throws excecaoUnidadeSemAcessoSEI
+ * @throws excecaoServicoSEIIndisponivel
+ * @return unknown
+ */
+function consultarProcessoSEIVariasUnidades($objWS, $SEI){
+	if(dominioTabelas::isServicoSEIDisponivel()){
+		try{
+			$arrayret =  getIdUnidadeSEIUsuarioArray();
+			$arrayidund = $arrayret[0]; 
+			$cdSetorUsu = $arrayret[1];
+		
+			//varDumpAdmin(1);
+			foreach ($arrayidund as $idUnid){
+				try{
+					$log .= "<br>Buscando na unidade '$idUnid'";
+					$ret = consultarProcessoSEI($objWS, $SEI, $idUnid);
+					$achou = true;
+					break;
+				}catch (excecaoUnidadeSemAcessoSEI $ex){
+					$msgExecao .= "<br>" . $ex->getMessage();
+				}				
+			}
+			
+			if(!$achou){
+				$exnova = new excecaoServicoSEIIndisponivel($msgExecao . $log);
+				throw $exnova;
+			}
+				
+		}catch(Exception $ex){
+			$log .= "<br>" . $ex->getMessage();
+			$extemp = new excecaoSEINaoReconhecida($log, $ex);
+			tratarExcecaoSEI($extemp);
+		}
+				
+	}else{
+		throw new excecaoServicoSEIIndisponivel();
+	}
+	return $ret;
+}
+
+function consultarProcessoSEIMais($objWS, $SEI){
+	if(dominioTabelas::isServicoSEIDisponivel()){
+		try{
+			$hashSetorUnidades = getIdUnidadeSEIUsuarioColecao();
+			$colecaoUnidadesUsu = array_values($hashSetorUnidades);
+			$colecaoSetoresEconti = array_keys($hashSetorUnidades);
+			
+			foreach ($colecaoUnidadesUsu as $unidade){
+				$unidSEI = getIdUnidadeSEIUsuarioPorUnidadeEConti($unidade);	
+				try{								
+					$ret = consultarProcedimentoPorUnidade($objWS, $SEI, $unidSEI);
+					$achou = true;
+					break;
+				}catch(excecaoUnidadeSemAcessoSEI $ex){
+					$colecaoExcecao[] = $ex;
+					$msgExcecao .= $conector . $ex->getMessage();
+					$conector = "<br>";
+				}
+			}		
+			
+			varDumpAdmin($colecaoUnidadesUsu);
+		}catch(Exception $ex){
+				tratarExcecaoSEI($ex);
+		}	
+		
+		if(!$achou){
+			//$msgUnidades = dominioSetor::getDescricaoColecaoChave($colecaoSetoresEconti);
+			levantarExcecaoSEI($msgExcecao);
+		}
+		
+	}else{
+		throw new excecaoServicoSEIIndisponivel();
+	}	
+	return $ret;	
+}
+
+function consultarDocumentoSEI($objWS, $numDoc, $idUnidadeUSU=null){
+	if(dominioTabelas::isServicoSEIDisponivel()){
+		
+		if(!isAtributoValido($idUnidadeUSU)){
+			$idUnidadeUSU = getIdUnidadeSEIUsuario(); 
+		}
+		
+		$ret = $objWS->consultarDocumento(
+				constantes::$ID_SISTEMA_SEI_ECONTI
+				, constantes::$ID_SERVICO_SEI
+				, $idUnidadeUSU
+				,$numDoc);
+	 
+	}else{
+		throw new excecaoServicoSEIIndisponivel();
+	}
+	return $ret;
+}
+
+/**
+ *
+ NivelAcesso
+ 0 - público
+ 1 - restrito
+ 2 - sigiloso
+ Null - o documento assumirá o nível de acesso e hipótese legal sugeridos para o tipo do processo, conforme cadastro no SEI.
+ * @param unknown $objWS
+ * @param unknown $SEI
+ * @param number $nivelAcesso
+ * @param unknown $observacao
+ */
+function gerarProcessoSEI($objWS, $SEIACriar, $tpProcedimento=null, $assunto=null, $SEIRelacionado=null, $nivelAcesso = 0, $observacao=null){
+	if(!isAtributoValido($tpProcedimento)){
+		$tpProcedimento = dominioTabelas::$TP_PROCEDIMENTO_GESTAO_CONTRATOS_OUTROS;
+	}
+	
+	if(!isAtributoValido($assunto)){
+		$assunto = dominioTabelas::$CD_ASSUNTO_CONTRATOS;
+	}
+	
+	if(dominioTabelas::isServicoSEIDisponivel()){
+		
+		$unidade = getIdUnidadeSEIUsuario();
+		//Procedimento
+		$Procedimento = array();
+		$Procedimento['IdTipoProcedimento'] = $tpProcedimento; 
+		$Procedimento['NumeroProtocolo'] = $SEIACriar;
+		$Procedimento['DataAutuacao'] = getDataHoje();		
+		
+		$Procedimento['Especificacao'] = "SEI DE REGISTRO $SEIACriar";
+		$arrAssuntos = array();
+		$arrAssuntos[] = array('CodigoEstruturado'=>$assunto);
+		$Procedimento['Assuntos'] = $arrAssuntos;
+
+		$Procedimento['Observacao'] = $observacao;
+		$Procedimento['NivelAcesso'] = $nivelAcesso;
+		
+		$arrInteressados = array();
+		//$arrInteressados[] = array('Sigla'=>'dgx', 'Nome' => 'Alberto');
+		$Procedimento['Interessados'] = $arrInteressados;		
+
+		if(isAtributoValido($SEIRelacionado)){
+			$ProcedimentosRelacionados = array($SEIRelacionado);
+		}
+
+		//1 - gera processo
+		$ret = $objWS->gerarProcedimento(
+				constantes::$ID_SISTEMA_SEI_ECONTI
+				, constantes::$ID_SERVICO_SEI
+				, $unidade
+				, $Procedimento
+				, array()
+				,$ProcedimentosRelacionados);
+	}else{
+		throw new excecaoServicoSEIIndisponivel();
+	}
+	return $ret;
+}
+
+function concluirProcessoSEI($objWS, $SEI, $unidade=null){
+	if(!isAtributoValido($unidade)){
+		$unidade = getIdUnidadeSEIUsuario(); 
+	}
+	if(dominioTabelas::isServicoSEIDisponivel()){
+		$ret = $objWS->concluirProcesso(
+				constantes::$ID_SISTEMA_SEI_ECONTI
+				, constantes::$ID_SERVICO_SEI
+				, $unidade
+				, $SEI);
+	}else{
+		throw new excecaoServicoSEIIndisponivel("Erro ao concluir processo.");
+	}
+	return $ret;
+}
+
+function copiarDocumento($objWS, $numdoc, $seidestino, $nomedocdestino, $numDocumentoOpcional = null, $gerarComoPDF=false){
+	$ret = consultarDocumentoSEI($objWS, $numdoc); 
+	
+	/*NivelAcessoLocal 0 - público
+	1 - restrito
+	2 - sigiloso
+	Indica o nível de acesso registrado no cadastro do documento.
+	NivelAcessoGlobal 0 - público
+	1 - restrito
+	2 - sigiloso
+	Indica o nível de acesso geral aplicado ao processo.*/	
+	
+	$isDocNaoPublico = $ret->NivelAcessoLocal != 0;
+	$isProcessoNaoPublico = $ret->NivelAcessoGlobal != 0;
+	
+	if($isDocNaoPublico || $isProcessoNaoPublico){
+		throw new excecaoSEIDocumentoSemAcesso("Documento '$numdoc' possui acesso restrito para compartilhamento de link. Refaça a operação utilizando o PDF gerado.");
+	}
+	
+	$colecaoIdUsu = getColecaoIdUnidadeSEIUsuario();
+	$tam = sizeof($colecaoIdUsu);
+	
+	$unidade = $colecaoIdUsu[0];	
+	
+	$RetornoInclusaoDocumento = $objWS->incluirDocumento(
+			constantes::$ID_SISTEMA_SEI_ECONTI
+			, constantes::$ID_SERVICO_SEI
+			, $unidade 
+			//, gerarDocumentoInterno($seidestino));
+			, gerarDocumento($seidestino, $nomedocdestino, null, $ret, null, $numDocumentoOpcional, $gerarComoPDF));
+	
+	return $RetornoInclusaoDocumento;
+}
+
+function incluirDocumentoExterno($objWS, $Procedimento, $nomearvore, $enderecoarquivo, $cdSerie=null){
+	return incluirDocumento($objWS, $Procedimento, $nomearvore, $enderecoarquivo, $cdSerie);
+}
+
+function incluirDocumento($objWS, $Procedimento, $nomearvore, $enderecoarquivo=null, $cdSerie=null){	
+	if(dominioTabelas::isServicoSEIDisponivel()){
+		$RetornoInclusaoDocumento = $objWS->incluirDocumento(
+		 constantes::$ID_SISTEMA_SEI_ECONTI
+		 , constantes::$ID_SERVICO_SEI
+		 , getIdUnidadeSEIUsuario()
+		 , gerarDocumento($Procedimento,$nomearvore, $enderecoarquivo, null, $cdSerie));
+	}else{
+		throw new excecaoServicoSEIIndisponivel();
+	}
+	
+	return $RetornoInclusaoDocumento;
+}
+
+function criarDocumentoSEIComoFisico($SEI, $retoorno, $cdSerie = null, $numDocumentoOpcional = null){
+	
+	$ret = consultarDocumentoSEI($objWS, $numdocSEI);
+	$conteudo = $ret->Conteudo; 
+	$nmArquivoCopia = $ret->NomeArvore . "_COPIA";
+	
+	$DocumentoGerado = array ();	
+	// echo("fisico");
+	$DocumentoGerado ['Tipo'] = 'R';
+	// endereco do arquivo a enviar
+	$DocumentoGerado ['NomeArquivo'] = $nmArquivoCopia;
+	$DocumentoGerado ['NomeArvore'] = $nmArquivoCopia;
+	/*$string = file_get_contents ( $enderecoarquivofisico );
+	$DocumentoGerado ['Conteudo'] = base64_encode ( $string );*/	
+	$DocumentoGerado ['Conteudo'] = base64_encode ( $conteudo );
+			
+	$DocumentoGerado ['Data'] = getDataHoje ();
+	$DocumentoGerado ['NivelAcesso'] = 0; // publico
+	$DocumentoGerado ['IdTipoConferencia'] = dominioTabelas::getColecaoTpConferenciaDocumento () [dominioTabelas::$TP_CONFERENCIA_ORIGINAL];
+	$DocumentoGerado['Numero'] = $numDocumentoOpcional;
+	$DocumentoGerado ['ProtocoloProcedimento'] = $SEI;		
+	$DocumentoGerado ['IdSerie'] = $cdSerie;
+	
+	throw new excecaoGenerica("nao eh possível gerar documento pdf de um doc SEI por nao haver acesso ao conteudo do documento no webservice do SEI.");
+		
+	return $DocumentoGerado;
+}
+
+/**
+ * 
+ * @param unknown $SEI
+ * @param unknown $nomearvore
+ * @param unknown $enderecoarquivo
+ * @param unknown $documentomodelo
+ * @param unknown $cdSerie
+ * @throws excecaoAtributoInvalido
+ * @throws excecaoServicoSEIIndisponivel
+ * @return NULL[]|number[]|string[]|unknown[]
+ */
+function gerarDocumento($SEI, $nomearvore, $enderecoarquivofisico = null, $documentomodelo = null, $cdSerie = null, $numDocumentoOpcional = null, $gerarComoPDF=false) {
+	$docfisico = isAtributoValido ( $enderecoarquivofisico );
+	
+	if (dominioTabelas::isServicoSEIDisponivel ()) {
+		if (! isAtributoValido ( $cdSerie )) {
+			$cdSerie = dominioTabelas::getColecaoCdDocumentoSeries () [dominioTabelas::$CD_SERIE_ANEXO_INTERNO];
+			if($docfisico){
+				$cdSerie = dominioTabelas::getColecaoCdDocumentoSeries () [dominioTabelas::$CD_SERIE_ANEXO_EXTERNO];
+			}
+		}
+		// caminho_documentos . "ATJ NT 093-24_G4F SOLUCOES CORPORA_C-PROFISCO 030-21_2TA.pdf";
+		
+		//varDumpAdmin("teste1");
+		$DocumentoGerado = array ();		
+		
+		if ($docfisico) {
+			// echo("fisico");
+			$DocumentoGerado ['Tipo'] = 'R';
+			// endereco do arquivo a enviar
+			$DocumentoGerado ['NomeArquivo'] = $enderecoarquivofisico;
+			$string = file_get_contents ( $enderecoarquivofisico );
+			$DocumentoGerado ['Conteudo'] = base64_encode ( $string );
+			$DocumentoGerado ['Data'] = getDataHoje ();
+			$DocumentoGerado ['NivelAcesso'] = 0; // publico
+			$DocumentoGerado ['IdTipoConferencia'] = dominioTabelas::getColecaoTpConferenciaDocumento () [dominioTabelas::$TP_CONFERENCIA_ORIGINAL];			
+			$DocumentoGerado['Numero'] = $numDocumentoOpcional;
+			$DocumentoGerado ['NomeArvore'] = $nomearvore;			
+		} else {
+			// documento gerado
+			if ($documentomodelo == null) {
+				throw new excecaoAtributoInvalido ( "Documento modelo SEI é obrigatório." );
+			}
+			
+				$DocumentoGerado['Tipo'] = 'G';
+				//se incluindo em um processo existente informar o id neste campo
+				//se incluindo o documento no momento da geracao do processo passar null
+				$DocumentoGerado['IdProcedimento'] = null;			
+				$DocumentoGerado['Data'] = null;			
+				$DocumentoGerado['NomeArquivo'] = null;
+				$linkAcessoDocModelo = $documentomodelo->LinkAcesso;
+				
+				$arrayespecial = array("º");
+				$arrayconversao = array("");
+				$nomearvorelink = str_replace($arrayespecial, $arrayconversao, $nomearvore);			
+				$linkAcessoDocModelo = getLinkTexto($nomearvorelink, $linkAcessoDocModelo, null, false, true);
+				
+				//getLinkTexto($texto, $href, $javascript=null, $isJanelaAuxiliar=false, $isAbrirOutraJanela=false, $class="linkNormal") {
+				$DocumentoGerado['Conteudo'] = base64_encode("Segue link para o documento original: <b>$linkAcessoDocModelo</b>");
+				$DocumentoGerado['NivelAcesso'] = null;
+				//$DocumentoGerado['SinBloqueado'] = "S";
+				$DocumentoGerado['Numero'] = $nomearvore;
+				$DocumentoGerado ['NomeArvore'] = null;
+				
+				/*if($gerarComoPDF && isUsuarioAdmin()){
+					throw new excecaoGenerica("nao eh possível gerar documento pdf de um doc SEI por nao haver acesso ao conteudo do documento no webservice do SEI.");
+					criarDocumentoSEIComoFisico($objWS, $SEI, $documentomodelo);
+				}*/
+			
+		}
+
+		// se incluindo em um processo existente informar o id neste campo
+		// se incluindo o documento no momento da geracao do processo passar null
+		// $DocumentoGerado['IdProcedimento'] = $procedimento["IdProcedimento"];
+		$DocumentoGerado ['ProtocoloProcedimento'] = $SEI;
+		// $DocumentoGerado['IdProcedimento'] = 221703; //opcional caso o SEI tiver sido passado
+		$DocumentoGerado ['IdSerie'] = $cdSerie;		
+		//$DocumentoGerado ['IdArquivo'] = 0;	
+			
+				
+		// $DocumentoGerado['NivelAcesso'] = null;
+	} else {
+		throw new excecaoServicoSEIIndisponivel ();
+	}
+	
+	return $DocumentoGerado;
+}
+
+/**
+ * verifica se inclui ou se copia o doc no SEI
+ * @param unknown $objWS
+ * @param unknown $seiupload
+ * @param unknown $nmarquivo
+ * @param unknown $numDocSEIAcopiar
+ * @param unknown $enderecofile
+ * @param unknown $serieDocSEI
+ * @return unknown
+ */
+function uploadDocumentoSEI($objWS, $seiupload, $nmarquivo, $numDocSEIAcopiar=null,$enderecofile=null, $serieDocSEI=null, $numDocumentoOpcional = null){ 
+	if(isAtributoValido($numDocSEIAcopiar)){
+		$ret = copiarDocumento($objWS, $numDocSEIAcopiar, $seiupload, $nmarquivo, $numDocumentoOpcional);
+		$flag = dominioTabelas::$IN_DOC_GERADO; 
+	}else{
+		$ret = incluirDocumentoExterno($objWS, $seiupload, $nmarquivo, $enderecofile, $serieDocSEI);
+		$flag = dominioTabelas::$IN_DOC_EXTERNO;
+	}
+	
+	$numDocRetorno = $ret->DocumentoFormatado;
+	$linkDocSEIRetorno = $ret->LinkAcesso;	
+		
+	return array($numDocRetorno,$flag, $linkDocSEIRetorno);
+}
+
+function gerarDocumentoInterno($SEI, $cdSerie=null) {
+	if (! isAtributoValido ( $cdSerie )) {
+		$cdSerie = dominioTabelas::getColecaoCdDocumentoSeries () [dominioTabelas::$CD_SERIE_ANEXO_INTERNO];
+	}
+	
+	$DocumentoGerado = array();
+	$DocumentoGerado['Tipo'] = 'G';
+	//se incluindo em um processo existente informar o id neste campo
+	//se incluindo o documento no momento da geracao do processo passar null
+	$DocumentoGerado ['ProtocoloProcedimento'] = $SEI;
+	$DocumentoGerado['IdProcedimento'] = null;
+	
+	$DocumentoGerado['IdSerie'] = $cdSerie;
+	$DocumentoGerado['Numero'] = null;
+	$DocumentoGerado['Data'] = null;
+
+	$DocumentoGerado['NomeArquivo'] = null;
+	$DocumentoGerado['Conteudo'] = base64_encode('aaabbbccc');
+	$DocumentoGerado['NivelAcesso'] = null;
+	
+	return	$DocumentoGerado;
+}
+
+/**
+ * a funcao busca o acesso em todas as unidades relacionadas ao usuario
+ * @param unknown $numDoc
+ * @param unknown $objWS
+ * @throws excecaoGenerica
+ * @return unknown
+ */
+function getLinkSEIAcessoDiretoDocumento($numDoc, $objWS = null){ 
+	try{
+		if(isAtributoValido($numDoc)){
+			if($objWS == null){
+				$objWS = getObjetoComunicacaoSEI();
+			}			
+			//busca as unidades relacionadas
+			$colecaoIdUnidadeUSU = getColecaoIdUnidadeSEIUsuario();	
+			$msgorientacao .= "<br>Buscando acesso nas unidades ". getArrayComoStringCampoSeparador($colecaoIdUnidadeUSU);
+			foreach ($colecaoIdUnidadeUSU as $idUnidadeUSU){
+				try{
+					//varDumpAdmin("AQUI1");
+					$msgorientacao .= "<br>Buscando em $idUnidadeUSU ";
+					$ret = consultarDocumentoSEI($objWS, $numDoc, $idUnidadeUSU);
+					break;
+				}catch(Exception $exSEI){
+					try{
+						tratarExcecaoSEI($exSEI);
+					}catch (excecaoUnidadeSemAcessoSEI $ex){						
+						//varDumpAdmin("AQUI2");
+						$msgorientacao .= "<br>".$ex->getMessage();
+						if($ex->isVerificarOutraUnidade()){
+							//varDumpAdmin("AQUI3");
+							;
+						}else{
+							//varDumpAdmin("AQUI4");
+							$ex->acrescentarMsgExcecao($msgorientacao);
+							throw $ex;
+						}						
+					}
+				}
+			}
+				
+			if($ret != null){
+				$href = $ret->LinkAcesso;
+			}else{
+				throw new excecaoGenerica("Erro ao consultar link de acesso ao documento '$numDoc':$msgorientacao");
+			}		
+			 
+		}
+	}catch(Exception $ex){
+		//varDumpAdmin("AQUIXXXXXXX $msgorientacao");
+		tratarExcecaoSEI($ex);		  
+	}
+		
+	return $href;
+}
+
+function getLinkSEIAcessoDireto($SEI){	
+	try{
+		if(isAtributoValido($SEI)){
+			$objWS = getObjetoComunicacaoSEI();
+			//$ret = consultarProcessoSEI($objWS, $SEI);
+			$ret = consultarProcessoSEIVariasUnidades($objWS, $SEI);
+			
+			$href = $ret->LinkAcesso;
+		}
+	}catch(Exception $ex){
+		tratarExcecaoSEI($ex);
+	}
+	
+	return $href;
+}
+
+function getLinkSEI($SEI, $descricaolink="SEI"){
+	try{
+		if(isAtributoValido($SEI)){
+			$objWS = getObjetoComunicacaoSEI();
+			$ret = consultarProcessoSEI($objWS, $SEI);
+			$href = $ret->LinkAcesso;
+			$retorno = getLinkTextoSEI($descricaolink, $href);
+		}
+	}catch(Exception $ex){
+		tratarExcecaoSEI($ex);
+	}	
+	return $retorno;	
+}
+	
+function exemplo(){
+	$numIdUnidade = '100000969'; //CORREG
+	
+	//Procedimento
+	$Procedimento = array();
+	$Procedimento['IdTipoProcedimento'] = '100000368'; //Vitaliciamento
+	$Procedimento['Especificacao'] = 'especificacao teste processo';
+	$arrAssuntos = array();
+	$arrAssuntos[] = array('CodigoEstruturado'=>'00.01.01.01');
+	$arrAssuntos[] = array('CodigoEstruturado'=>'00.01.08.02');
+	$Procedimento['Assuntos'] = $arrAssuntos;
+	$arrInteressados = array();
+	$arrInteressados[] = array('Sigla'=>'dgx', 'Nome' => 'Alberto');
+	$arrInteressados[] = array('Sigla'=>'utv', 'Nome' => 'Maria');
+	$Procedimento['Interessados'] = $arrInteressados;
+	$Procedimento['Observacao'] = 'observacao teste processo';
+	$Procedimento['NivelAcesso'] = null;
+	
+	$ProcedimentosRelacionados = array('1210000004770');
+	
+	$UnidadesEnvio = array('110000015','100000983');
+	//Documento Gerado
+	$DocumentoGerado = array();
+	$DocumentoGerado['Tipo'] = 'G';
+	//se incluindo em um processo existente informar o id neste campo
+	//se incluindo o documento no momento da geracao do processo passar null
+	$DocumentoGerado['IdProcedimento'] = null;
+	
+	$DocumentoGerado['IdSerie'] = '3'; //Portaria
+	$DocumentoGerado['Numero'] = null;
+	$DocumentoGerado['Data'] = null;
+	$DocumentoGerado['Descricao'] = 'descricao teste documento';
+	$DocumentoGerado['Remetente'] = null;
+	
+	$arrInteressados = array();
+	$arrInteressados[] = array('Sigla'=>'kiv', 'Nome' => 'Pedro');
+	$DocumentoGerado['Interessados'] = $arrInteressados;
+	$arrDestinatarios = array();
+	$arrDestinatarios[] = array('Sigla'=>'udv', 'Nome' => 'João');
+	$arrDestinatarios[] = array('Sigla'=>'prm', 'Nome' => 'Paulo');
+	$DocumentoGerado['Destinatarios'] = $arrDestinatarios;
+	$DocumentoGerado['Observacao'] = 'observacao teste documento';
+	$DocumentoGerado['NomeArquivo'] = null;
+	$DocumentoGerado['Conteudo'] = base64_encode('aaabbbccc');
+	$DocumentoGerado['NivelAcesso'] = null;
+	//Documento Recebido
+	$DocumentoRecebido = array();
+	$DocumentoRecebido['Tipo'] = 'R';	
+	
+	//se incluindo em um processo existente informar o id neste campo
+	//se incluindo o documento no momento da geracao do processo passar null
+	$DocumentoRecebido['IdProcedimento'] = null;
+	$DocumentoRecebido['IdSerie'] = '301'; //Ofício
+	$DocumentoRecebido['Numero'] = '1000';
+	$DocumentoRecebido['Data'] = '10/09/2011';
+	$DocumentoRecebido['Descricao'] = 'descricao teste documento';
+	$DocumentoRecebido['Remetente'] = array('Sigla'=>'lmr','Nome'=>'Luiza');
+	
+	$arrInteressados = array();
+	$arrInteressados[] = array('Sigla'=>'rub', 'Nome' => 'Roberto');
+	$arrInteressados[] = array('Sigla'=>'nay', 'Nome' => 'Nadir');
+	
+	$DocumentoRecebido['Interessados'] = $arrInteressados;
+	$DocumentoRecebido['Destinatarios'] = null;
+	$DocumentoRecebido['Observacao'] = 'observacao teste documento';
+	$DocumentoRecebido['NomeArquivo'] = 'oficio.txt';
+	$DocumentoRecebido['Conteudo'] = base64_encode('conteudo do documento oficio.txt');
+	//Para MTOM
+	//$DocumentoRecebido['Conteudo'] = '';
+	//$DocumentoRecebido['ConteudoMTOM'] = file_get_contents(dirname(__FILE__).'/OFIC832014CEF.pdf');
+	$DocumentoRecebido['NivelAcesso'] = null;
+	
+	//1 - gera processo
+	//$ret = $objWS->gerarProcedimento('Corregedoria', Vitaliciamento ', $numIdUnidade, $Procedimento, array(),$ProcedimentosRelacionados, $UnidadesEnvio);
+	
+	//2 - gera processo + documento gerado
+	//$ret = $objWS->gerarProcedimento('Corregedoria', Vitaliciamento ', $numIdUnidade, $Procedimento, array($DocumentoGerado), array(),$UnidadesEnvio);
+	
+	//3 - gera processo + documento gerado + documento externo
+	//$ret = $objWS->gerarProcedimento('Corregedoria',' Vitaliciamento ', $numIdUnidade, $Procedimento,	array($DocumentoGerado, $DocumentoRecebido));
+	
+	//4 - inclui documento gerado em processo existente
+	//$DocumentoGerado['IdProcedimento'] deve estar com o id preenchido
+	//$ret = $objWS->incluirDocumento('Corregedoria',' Vitaliciamento ', $numIdUnidade, $DocumentoGerado);
+	//5 -inclui documento externo em processo existente
+	//$DocumentoRecebido['IdProcedimento'] deve estar com o id preenchido
+	//$ret = $objWS->incluirDocumento('Corregedoria',' Vitaliciamento ', $numIdUnidade, $DocumentoRecebido);
+}
+
+function isDocNaoAssinado($flag){
+	return $flag == dominioTabelas::$IN_DOC_GERADO;
+}
+
+function isSEINaoEncontrado($ex){
+	//$ex = new Exception();
+	$strPadraoErro = "Processo [C-PROFISCO 008-24] não encontrado.";
+	$strbusca = "Processo*não encontrado";
+	$str2 = $ex->getMessage();
+	return existeStr1NaStr2Mais($strbusca, $str2, false, false,"*");
+	//existeStr1NaStr2Mais($str1, $str2, $casesensitive = false, $procurarTODASOcorrenciasST1ComSeparador=false, $camposeparador=null) {
+}
+
+function getUnidadesRetornoSEIConsulta($ret){
+	/*UnidadeProcedimentoAberto
+		Unidade
+			IdUnidade
+			Sigla		
+		UsuarioAtribuicao
+			IdUsuario
+			*/
+	$array = $ret->UnidadesProcedimentoAberto;
+	if(!isColecaoVazia($array)){
+		foreach ($array as $UnidadeProcedimentoAberto){
+			$unidade = $UnidadeProcedimentoAberto->Unidade;
+			$idunid = $unidade->IdUnidade;
+			$retorno[] = $idunid;
+		}
+	}
+	return $retorno;	
+}

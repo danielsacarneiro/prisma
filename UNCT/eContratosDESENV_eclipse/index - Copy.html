@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Sistema de Licitações e Contratos</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome Free -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    /* Barra superior com branding */
+    .top-bar {
+      background-color: #003366;
+      color: #fff;
+      padding: 0.75rem 1rem;
+    }
+    .top-bar .logo-text {
+      font-size: 1.3rem;
+      font-weight: bold;
+    }
+    .top-bar .subtitle-text {
+      font-size: 0.9rem;
+    }
+
+    /* Barra de botões principais */
+    .main-menu {
+      background-color: #f8f9fa;
+      padding: 0.5rem 1rem;
+      border-bottom: 1px solid #dee2e6;
+    }
+    .main-menu .btn-menu {
+      min-width: 120px;
+      margin: 0.5rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    /* Área principal */
+    .content-area {
+      padding: 1rem;
+    }
+    .content-area .section-title {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-bottom: 1rem;
+      color: #333;
+    }
+
+    /* Botões grandes com ícones destacados */
+    .big-button {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 150px; /* altura fixa para manter uniformidade */
+      margin-bottom: 1rem;
+      padding: 1rem;
+      background-color: #fff;
+      border: 1px solid #dee2e6;
+      border-radius: 0.5rem;
+      text-decoration: none;
+      color: #333;
+      transition: background-color 0.3s, transform 0.3s;
+    }
+    .big-button:hover {
+      background-color: #e2e6ea;
+      transform: scale(1.02);
+    }
+    .big-button i {
+      font-size: 3rem; /* ícone grande */
+      margin-bottom: 0.5rem;
+      color: #003366;
+    }
+    .big-button span {
+      font-size: 1rem;
+      font-weight: 500;
+    }
+
+    /* Menu lateral */
+    .side-menu {
+      background-color: #f8f9fa;
+      border: 1px solid #dee2e6;
+      border-radius: 0.25rem;
+      padding: 1rem;
+    }
+    .side-menu .menu-title {
+      font-size: 1rem;
+      font-weight: bold;
+      margin-bottom: 1rem;
+    }
+    .side-menu .list-group-item {
+      border: none;
+      border-radius: 0.25rem;
+      margin-bottom: 0.5rem;
+      transition: background-color 0.3s;
+      cursor: pointer;
+    }
+    .side-menu .list-group-item:hover {
+      background-color: #e2e6ea;
+    }
+
+    /* Rodapé */
+    .footer {
+      background-color: #003366;
+      color: #fff;
+      padding: 0.75rem;
+      text-align: center;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- Barra superior -->
+  <div class="top-bar d-flex justify-content-between align-items-center">
+    <div>
+      <div class="logo-text">Governo de Pernambuco - Secretaria da Fazenda</div>
+      <div class="subtitle-text">SUBAIDIC - Diretoria de Licitações e Contratos, quarta-feira, 02 de abril de 2025, 13:19</div>
+    </div>
+    <div>
+      <span class="fw-bold">Usuário: Admin</span>
+    </div>
+  </div>
+
+  <!-- Barra de botões principais -->
+  <div class="main-menu d-flex flex-wrap align-items-center">
+    <button class="btn btn-primary btn-menu">
+      <i class="fa-solid fa-table-columns"></i> Tabelas
+    </button>
+    <button class="btn btn-primary btn-menu">
+      <i class="fa-solid fa-folder-open"></i> Processos
+    </button>
+    <button class="btn btn-primary btn-menu">
+      <i class="fa-solid fa-clipboard-list"></i> Registro
+    </button>
+    <button class="btn btn-primary btn-menu">
+      <i class="fa-solid fa-envelope"></i> Mensagens
+    </button>
+    <button class="btn btn-primary btn-menu">
+      <i class="fa-solid fa-users"></i> Usuários
+    </button>
+  </div>
+
+  <!-- Área principal -->
+  <div class="container-fluid content-area">
+    <div class="row">
+      <!-- Coluna principal com botões de favoritos -->
+      <div class="col-lg-9 col-md-8 col-sm-12 mb-3">
+        <div class="section-title">FAVORITOS / DEMANDAS / CONTRATOS</div>
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <a href="#" class="big-button">
+              <i class="fa-solid fa-gear"></i>
+              <span>GERAL</span>
+            </a>
+          </div>
+          <div class="col-md-4 mb-3">
+            <a href="#" class="big-button">
+              <i class="fa-solid fa-layer-group"></i>
+              <span>Consolidação</span>
+            </a>
+          </div>
+          <div class="col-md-4 mb-3">
+            <a href="#" class="big-button">
+              <i class="fa-solid fa-calendar-days"></i>
+              <span>Eventos</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <a href="#" class="big-button">
+              <i class="fa-solid fa-boxes-stacked"></i>
+              <span>Itens</span>
+            </a>
+          </div>
+          <div class="col-md-4 mb-3">
+            <a href="#" class="big-button">
+              <i class="fa-solid fa-concierge-bell"></i>
+              <span>Serviços</span>
+            </a>
+          </div>
+          <div class="col-md-4 mb-3">
+            <a href="#" class="big-button">
+              <i class="fa-solid fa-pen-to-square"></i>
+              <span>ARP/Itens</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <a href="#" class="big-button">
+              <i class="fa-solid fa-file-lines"></i>
+              <span>PPAP</span>
+            </a>
+          </div>
+          <div class="col-md-4 mb-3">
+            <a href="#" class="big-button">
+              <i class="fa-solid fa-file-contract"></i>
+              <span>Proc. Licitatório</span>
+            </a>
+          </div>
+          <div class="col-md-4 mb-3">
+            <a href="#" class="big-button">
+              <i class="fa-solid fa-clipboard-check"></i>
+              <span>ARP</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Menu lateral complementar -->
+      <div class="col-lg-3 col-md-4 col-sm-12">
+        <div class="side-menu">
+          <div class="menu-title">MENU COMPLEMENTAR</div>
+          <ul class="list-group">
+            <li class="list-group-item">
+              <i class="fa-solid fa-file-signature me-2"></i> Contratos
+            </li>
+            <li class="list-group-item">
+              <i class="fa-solid fa-handshake me-2"></i> Empenho
+            </li>
+            <li class="list-group-item">
+              <i class="fa-solid fa-comment-dots me-2"></i> Publicações
+            </li>
+            <li class="list-group-item">
+              <i class="fa-solid fa-headset me-2"></i> Atendimento
+            </li>
+            <li class="list-group-item">
+              <i class="fa-solid fa-eye me-2"></i> Transparência
+            </li>
+            <li class="list-group-item">
+              <i class="fa-solid fa-gavel me-2"></i> Legislação
+            </li>
+            <li class="list-group-item">
+              <i class="fa-solid fa-user-shield me-2"></i> Administração
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rodapé -->
+  <div class="footer">
+    <small>Sistema de Licitações e Contratos - SEFAZ/PE © 2025</small>
+  </div>
+
+  <!-- Bootstrap 5 JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

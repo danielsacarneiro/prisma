@@ -1,0 +1,1624 @@
+<?php
+//include_once("../lib/config_lib.php");
+include_once (caminho_util . "multiplosConstrutores.php");
+include_once(caminho_funcoes. "contrato/dominioEspeciesContrato.php");
+include_once (caminho_util . "dominioFavoritos.php");
+
+Class colunaPlanilha extends multiplosConstrutores{
+	
+	var $titulo = "";
+	var $tpDado = null;
+	var $nmClasseDominio = null;
+	var $nmAtributo = "";
+	var $funcaoAExecutar = "";
+	//var $voATrazerNaBiblioteca = "";
+	
+	static $TP_DADO_DATA = "DATA";
+	static $TP_DADO_STRING = "STRING";
+	static $TP_DADO_MOEDA = "MOEDA";
+	static $TP_DADO_DOMINIO= "DOMINIO";
+	static $TP_DADO_CONSTANTE = "CONSTANTE";
+	
+	function __construct2($titulo, $nmAtributo) {
+		$this->titulo = $titulo;
+		$this->nmAtributo = $nmAtributo;		
+	}
+
+	function __construct3($titulo, $nmAtributo, $tpDado) {
+		self::__construct2($titulo, $nmAtributo);
+		$this->tpDado = $tpDado;
+	}
+
+	function __construct4($titulo, $nmAtributo, $tpDado, $nmClasseDominio) {
+		self::__construct3($titulo, $nmAtributo, $tpDado);
+		$this->nmClasseDominio = $nmClasseDominio;
+	}
+	
+	function __construct5($titulo, $nmAtributo, $tpDado, $nmClasseDominio, $funcaoAExecutar) {
+		self::__construct4($titulo, $nmAtributo, $tpDado, $nmClasseDominio);
+		$this->funcaoAExecutar = $funcaoAExecutar;
+	}
+	
+	/*function __construct1($pArray) {
+		$titulo = $pArray[0];
+		$nmAtributo = $pArray[1];
+		$tpDado  = $pArray[2];
+		$nmClasseDominio  = $pArray[3];
+		$funcaoAExecutar = $pArray[4];
+		$voImportar = $pArray[5];
+		
+		self::__construct5($titulo, $nmAtributo, $tpDado, $nmClasseDominio, $funcaoAExecutar);
+		$this->voATrazerNaBiblioteca = new $voImportar();
+	}*/
+		
+	function getValorCampoRegistro($registro){
+		$nmatributo = $this->nmAtributo;
+		$isvariosatributos = is_array($nmatributo);
+		
+		if(!$isvariosatributos){
+			$retorno = $registro[$this->nmAtributo];
+			if(isAtributoValido($this->nmClasseDominio)){
+				$dominio = new $this->nmClasseDominio();
+				$retorno = $dominio->getDescricao($registro[$this->nmAtributo]);
+			}else if($this->tpDado == colunaPlanilha::$TP_DADO_MOEDA){
+				$retorno = getMoeda($registro[$this->nmAtributo]);
+			
+			}else if($this->tpDado == colunaPlanilha::$TP_DADO_STRING){
+				$retorno = getVarComoString($registro[$this->nmAtributo]);
+				//$retorno = "\"" . $registro[$this->nmAtributo] . "\"";
+						
+			}else if($this->tpDado == colunaPlanilha::$TP_DADO_CONSTANTE){
+					$retorno = $this->nmAtributo;
+					
+			}else if(isAtributoValido($this->funcaoAExecutar)){
+				$funcao = $this->funcaoAExecutar;
+				$retorno = $funcao($registro[$this->nmAtributo]);
+			}
+		}else{
+			$conector = ".";
+			foreach ($nmatributo as $item){
+				if($item instanceof colunaPlanilha){
+					//$item = new colunaPlanilha();
+					$retorno .= $item->getValorCampoRegistro($registro) . $conector;
+					;
+				}else{
+					$atributo = $registro[$item];
+					$retorno .= $atributo . $conector;
+				}
+			}
+			$retorno = removerUltimaString($conector, $retorno);
+			//$retorno = getVarComoString($retorno);
+		}
+		
+		return $retorno;
+	}
+	
+}
+
+
+function imprimeLinhaHTML($texto){
+	echo $texto . "<br>";
+}
+
+function echoFlag($texto){
+	$retorno = null;
+	if(constantes::$FLAG_IMPRESSAO_LOG_ATIVADO){
+		$retorno = echoo($texto);
+	}
+	return $retorno;
+}
+
+function echoo($texto){	 
+	$retorno = imprimeLinhaHTML($texto); 
+	return $retorno; 
+}
+
+function echooAdmin($texto){
+	if(isUsuarioAdmin()){
+		imprimeLinhaHTML($texto);
+	}
+}
+
+function imprimeHtml($texto){
+	echo str_replace("\n", "<br>", $texto);
+}
+
+/*
+ * implementa a busca insensitive de uma palavra em outra
+ * diferente de strpos que eh case sensitive
+ */
+function getMultiPos($haystack, $needles, $sensitive=true, $offset=0){
+	foreach($needles as $needle) {
+		$result[$needle] = ($sensitive) ? strpos($haystack, $needle, $offset) : stripos($haystack, $needle, $offset);
+	}
+	return $result;
+}
+
+function truncarStringHTMLComDivExpansivel($nmDiv, $string, $tamMAximo = 100, $usarReticencia = false, $comDivExpansivel=true){
+	return truncarStringHTMLArray(array($nmDiv, $string, $tamMAximo, $usarReticencia, $comDivExpansivel));
+}
+
+function truncarStringHTMLArray($pArray){
+	$nmDiv = $pArray[0]; 
+	$string = $pArray[1];
+	$tamMAximo = $pArray[2];
+	$usarReticencia = $pArray[3];
+	$comDivExpansivel = $pArray[4];
+	$corTextoTruncado = $pArray[5];
+	$numMaximoPalavras = $pArray[6];
+	
+	//$arrayParam = array(null, $gestor, 15, true, false, "", 2);	
+	$retorno = substr($string, 0, $tamMAximo+0);
+	//echoo("PALAVRA:$string - PARCIAL: $retorno MAX: $tamMAximo TAM: " .strlen($string));
+	$truncou = strlen($retorno) < strlen($string);
+
+	if($truncou){
+		$complem = getTextoHTMLNegrito("[...]");
+		if($usarReticencia){
+			$complem = "...";
+		}
+		$retorno = rtrim($retorno) . $complem;
+
+		if($comDivExpansivel){
+			//$retorno .= getDivHtmlExpansivel($nmDiv, $string);
+			$retorno .= getDivHtmlExpansivel($nmDiv, $string, false, 'campoformulario', $corTextoTruncado);
+		}
+	}
+	
+	$retorno = getStringMaximoPalavras($retorno, $numMaximoPalavras);
+
+	return $retorno;
+}
+
+function getStringMaximoPalavras($string, $numMaximoPalavras){
+	$retorno = $string;
+	if($numMaximoPalavras != null){
+		$array = explode(" ", $retorno);
+		$tam = sizeof($array);
+		if($tam > $numMaximoPalavras){
+			for($i=0;$i<$numMaximoPalavras;$i++){
+				$retornoTemp .= $array[$i] . " ";
+			}
+				
+			$retornoTemp = removerUltimaString(" ", $retornoTemp);
+			$retorno = $retornoTemp;
+		}		
+	}
+	
+	return $retorno;
+}
+
+function truncarStringHTML($string, $tamMAximo = 100, $usarReticencia = false, $comDivExpansivel=false){
+	return truncarStringHTMLComDivExpansivel("", $string, $tamMAximo, $usarReticencia, $comDivExpansivel);	
+}
+
+function getStringDoArrayComSeparadorAlias($array, $separador = CAMPO_SEPARADOR){
+	$result = "";
+	foreach($array as $needle) {
+		$atributo = $needle[0];
+		$alias = $needle[1];
+		$result .= "$atributo AS $alias" . $separador;
+	}
+	//substituira o separador + substituicao, que so aparecera no fim da string
+	$result.=CAMPO_SUBSTITUICAO;
+	$result = str_replace($separador.CAMPO_SUBSTITUICAO, "", $result);
+	return $result;
+}
+
+function getStringDoArrayComSeparador($array, $separador = CAMPO_SEPARADOR){
+	$result = "";
+	foreach($array as $needle) {
+		$result .= $needle . $separador;
+	}
+	//substituira o separador + substituicao, que so aparecera no fim da string
+	$result.=CAMPO_SUBSTITUICAO;
+	$result = str_replace($separador.CAMPO_SUBSTITUICAO, "", $result);
+	return $result;
+}
+
+function getPosicaoPalavraNaString($string, $noh){
+	return strpos($string, $noh);
+}
+
+function isColecaoVazia($recordset) {
+	return $recordset == null || $recordset == "" || (is_array($recordset) && count($recordset)==0);
+}
+
+function isColecaoSemQualquerValor($recordset) {
+	return $recordset == null || $recordset == "" || (is_array($recordset) && (count($recordset)==0 || !isAtributoValido($recordset[0])));
+}
+
+function getColunaEmLinha($recordset, $nmColuna, $pSeparador) {
+	$retorno = null;
+	
+	if (! isColecaoVazia ( $recordset )) {
+		$tamanho = count ( $recordset );
+		
+		for($i = 0; $i < $tamanho; $i ++) {
+			$atrib = $recordset [$i] [$nmColuna];
+			$retorno .= $atrib . $pSeparador;
+		}
+		
+		$qtdCharFim = strlen ( $retorno ) - strlen ( $pSeparador );
+		// echo $qtdCharFim;
+		$retorno = substr ( $retorno, 0, $qtdCharFim );
+	}
+	
+	return $retorno;
+}
+function isArrayMultiDimensional($colecao) {
+	// funcao marreta que verifica se o array eh muldimensional
+	// se retornar zero, eh array simples
+	$isArrayMultidimensional = 0;
+	if ($colecao != null) {
+		$isArrayMultidimensional = array_sum ( array_map ( 'is_array', $colecao ) );
+	}
+	
+	$retorno = true;
+	if ($isArrayMultidimensional == 0)
+		$retorno = false;
+	
+	return $retorno;
+}
+function existeItemNoArray($item, $array) {
+	$retorno = false;
+	/*if($array != null){
+		$tam = count ( $array );		
+		for($i = 0; $i < $tam; $i ++) {
+			$findme = $array [$i];
+			$pos = strpos ( $item, $findme );
+			
+			if ($pos !== false) {
+				$retorno = true;
+				break;
+			}
+		}
+	}*/
+	$retorno = in_array($item, $array);
+	return $retorno;
+}
+
+function converterCASEArrayStr(&$array, $isUPPERCASE = true){
+	for($i=0; $i < sizeof($array);$i++){
+		$array[$i] = strtoupper($array[$i]);
+	}
+}
+
+/**
+ * se $doinicio = true, Find the position of the first occurrence of a substring in a string
+ * @param unknown $str1
+ * @param unknown $str2
+ * @param string $doinicio
+ * @param string $casesensitive
+ * @return boolean
+ */
+function existeStr1NaStr2($str1, $str2, $doinicio=false, $casesensitive = true){
+	if(is_array($str1)){
+		//varDumpAdmin($str1);		
+		throw new excecaoGenerica("STR1 ERRO MONITORADO: CONVOQUE O " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR);
+	}
+		
+	if(is_array($str2)){
+		//varDumpAdmin($str2);
+		throw new excecaoGenerica("STR2 ERRO MONITORADO: CONVOQUE O " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR);
+	}
+	
+	if(!$casesensitive){
+		$str2 = strtoupper($str2);
+		$str1 = strtoupper($str1); 
+	}	
+	//echooAdmin("$str2 $str1");	
+	$existe = mb_stripos ( $str2, $str1 );	
+	if($doinicio){
+		$existe = strpos ( $str2, $str1 );
+	}
+	// echo "<br>$str2 x $especie";
+	return $existe !== false;	
+}
+
+function existePeloMenosUmaStr1ColecaoNaStr2($arrayStr1, $str2, $doinicio=false, $casesensitive = true){	
+	if(!is_array($arrayStr1)){
+		$arrayStr1 = array($arrayStr1);		
+	}
+	if(!$casesensitive){
+		$str2 = strtoupper($str2);
+		converterCASEArrayStr($arrayStr1);
+	}
+	
+	foreach ($arrayStr1 as $str1){
+		$existe = mb_stripos ( $str2, $str1 );
+		if($doinicio){
+			$existe = strpos ( $str2, $str1 );
+		}		
+		//varDumpAdmin("$str2 , $str1");		
+		if($existe !== false){
+			return true;
+		}
+	}
+	//echooAdmin("$str2 $str1");
+	// echo "<br>$str2 x $especie";
+	return false;
+}
+
+/**
+ * 
+ * @param unknown $str1
+ * @param unknown $str2
+ * @param string $casesensitive
+ * @param string $procurarTODASOcorrenciasST1ComSeparador se TRUE so retornara TRUE se todas as ocorrencias com separador em STr1 forem encontradas em STr2
+ * @param unknown $camposeparador
+ * 
+ * @return boolean
+ */
+function existeStr1NaStr2Mais($str1, $str2, $casesensitive = false, $procurarTODASOcorrenciasST1ComSeparador=false, $camposeparador=null) {
+	$retorno = false;
+	$temseparador = isAtributoValido($camposeparador);
+	
+	if(!$casesensitive){
+		$str1 = strtoupper($str1);
+		$str2 = strtoupper($str2);
+	}
+
+	if($temseparador){
+		$array = explode ( $camposeparador, $str1 );
+		$tamanho = count ( $array );		
+		foreach ($array as $especie) {
+			if(isAtributoValido($especie)){
+				$existe = mb_stripos ( $str2, $especie );
+				if(!$procurarTODASOcorrenciasST1ComSeparador){
+					if ($existe !== false) {
+						$retorno = true;
+						break;
+					}
+				}else{
+					if ($existe === false) {
+						$retorno = false;
+						break;
+					}						
+				}
+			}
+		}		
+	}else{
+		$retorno = existeStr1NaStr2($str1, $str2, false, $casesensitive);
+	}
+
+	return $retorno;
+}
+
+/**
+ * @deprecated
+ * usar a funcao existeStr1NaStr2Mais
+ * @param unknown $str2
+ * @param unknown $str1comseparador
+ * @param string $casesensitive
+ * @return boolean
+ */
+function existeStr1NaStr2ComSeparador($str2, $str1comseparador, $casesensitive = true) {	
+	if(!$casesensitive){
+		$str1comseparador = strtoupper($str1comseparador);
+		$str2 = strtoupper($str2);
+	}
+	
+	$array = explode ( CAMPO_SEPARADOR, $str1comseparador );
+	$tamanho = count ( $array );
+	$retorno = false;
+	
+	for($i = 0; $i < $tamanho; $i ++) {
+		$especie = $array [$i];
+		// verifica se eh o tipo da especie em questao
+		if($especie != null && $especie != ""){				
+			$existe = mb_stripos ( $str2, $especie );			
+			if ($existe !== false) {
+				$retorno = true;
+				break;
+			}
+		}
+	}
+	return $retorno;
+}
+
+function getNumeroEmbutidoString($param){
+	if($param!=null){
+		$num = getIndiceAnteriorAoPrimeiroNumeroAPartirDoComeco($param);
+		$retorno = substr($param, $num);
+	}
+	
+	return $retorno;
+}
+function getIndiceAnteriorAoPrimeiroNumeroAPartirDoComeco($param) {
+	$tamanho = strlen ( $param );
+	$retorno = null;
+
+	// echo $tamanho;
+	for($i = 0; $i < $tamanho; $i ++) {
+		$char = substr ( $param, $i, 1 );
+		// echo "<br>$char<br>";
+
+		if (isNumero ( $char )) {
+			$retorno = $i;
+			break;
+		}
+	}
+
+	return $retorno;
+}
+function getIndicePosteriorAoUltimoNumeroAPartirDoComeco($param) {
+	$tamanho = strlen ( $param );
+	$retorno = null;
+	
+	// echo $tamanho;
+	for($i = 0; $i < $tamanho; $i ++) {
+		$char = substr ( $param, $i, 1 );
+		// echo "<br>$char<br>";
+		
+		if (! isNumero ( $char )) {
+			$retorno = $i;
+			break;
+		}
+	}
+	
+	return $retorno;
+}
+function getIndiceBarraOuPonto($param) {
+	$tamanho = strlen ( $param );
+	$retorno = null;
+	
+	for($i = $tamanho - 1; $i >= 0; $i --) {
+		$char = substr ( $param, $i, 1 );
+		
+		if ($char == "." || $char == "/") {
+			$retorno = $i;
+			break;
+		}
+	}
+	
+	return $retorno;
+}
+
+function getDocLinkMascaraImportacao($param) {
+	$linkDoc = $param;
+	$linkDoc = str_replace("\\", "/", $linkDoc);
+	return $linkDoc;
+}
+function getMoedaMascaraImportacao($param) {
+	$tamanho = strlen ( "$param" );
+	// echo "tamanho da string: " . $tamanho. "<br>";
+	
+	$referencia = "0123456789";
+	
+	$qtCasaDecimais = 0;
+	for($i = $tamanho - 1; $i >= 0; $i --) {
+		$char = substr ( "$param", $i, 1 );
+		// echo ".$i.";
+		
+		if (strpos ( $referencia, "$char" ) === false) {
+			// echo "char $char, tem casa decimal:".$i;
+			$qtCasaDecimais = $tamanho - $i - 1;
+			break;
+		}
+	}
+	
+	// echo "<br>". "casas decimais: " . $qtCasaDecimais. "<br>";
+	
+	$valor = str_replace ( ".", "", "$param" );
+	$valor = str_replace ( ",", "", "$valor" );
+	$valor = str_replace ( " ", "", "$valor" );
+	
+	$tamanho = strlen ( $valor );
+	$valor = substr ( $valor, 0, $tamanho - $qtCasaDecimais ) . "." . substr ( $valor, $tamanho - $qtCasaDecimais, $qtCasaDecimais );
+	
+	//echoo("valor: " . $valor); 
+	//return number_format ( floatval($valor), $qtCasaDecimais, ',', '.' );
+	//return number_format ( floatval($valor), $qtCasaDecimais);
+	return floatval($valor);
+}
+
+/**
+ * tem o is_numeric php
+ * @deprecated 
+ * usar is_numeric
+ * @param unknown $param
+ * @return boolean
+ */
+function isNumero($param) {
+	return isNumeroComDecimal ( $param, true );
+}
+function isMoeda($param) {
+	$valor = str_replace(".", "", $param);
+	$valor = str_replace(",", ".", $valor);
+	return existeStr1NaStr2(",", $param) && isNumero($valor); 
+}
+function isMoedaValido($param) {
+	return isMoeda($param) && $param != "0,00";
+}
+
+/**
+ * @deprecated 
+ * usar is_numeric
+ * Enter description here ...
+ * @param unknown_type $param
+ * @param unknown_type $isDecimal
+ */
+function isNumeroComDecimal($param, $isDecimal) {
+	//o traco é para valores negativos
+	//o E é de exponencial
+	$referencia = "012345678-9E";
+	
+	if ($isDecimal)
+		$referencia = $referencia . ".";
+	
+	$retorno = false;
+	
+	$tam = strlen ( $param . "" );
+	//pega o valor absoluto
+	//$param = abs($param);
+	$param = "$param";	
+	// echo "tamanho da string do numero $param :" . $tam . "<br>";
+	
+	for($i = 0; $i < $tam; $i ++) {
+		$digito = substr ( $param, $i, 1 );
+		$val = "$digito";
+		
+		// if(strpos($referencia, "$val") === true){
+		// eh o mesmo que, pois a posicao zero eh zero, e isso eh falso qd transformado pra boolean
+		if (strpos ( $referencia, "$val" ) || $val == "0") {
+			// echo $val. " é numero <br>";
+			$retorno = true;
+		} else {
+			// echo $val. " nao é numero <br>";
+			$retorno = false;
+			break;
+		}
+	}
+	
+	return $retorno;
+}
+function removeColecaoAtributos($colecaoAtributos, $arrayAtribRemover, $isBuscarPorChave =false) {
+	$retorno = $colecaoAtributos;
+	
+	if ($arrayAtribRemover != null) {
+		$totalResultado = count ( $arrayAtribRemover );
+		// echo "<br> qtd elementos a remover: " . $totalResultado;
+		
+		for($i = 0; $i < $totalResultado; $i ++) {
+			$atrib = $arrayAtribRemover [$i];
+			$retorno = removeElementoArrayFull($retorno, $atrib,$isBuscarPorChave );
+			// echo "<br>" . $i. $atrib;
+		}
+	}
+	// echo "<br>";
+	// var_dump($retorno);
+	return $retorno;
+}
+
+/**
+ * ambas as colecoes tem o formato chave => descricao
+ * @param unknown $colecaoPrincipal
+ * @param unknown $colecaoARemover
+ */
+function removeColecaoAtributosComChave($colecaoPrincipal, $colecaoARemover) {
+	$retorno = array_diff_key($colecaoPrincipal, $colecaoARemover);
+	// var_dump($retorno);
+	return $retorno;
+}
+
+/**
+ * busca tambem por chave do array
+ * @param unknown $input
+ * @param unknown $elem
+ * @param string $isBuscarPorChave
+ */
+function removeElementoArrayFull($input, $elem, $isBuscarPorChave=true) {
+	if(!$isBuscarPorChave){
+		$key = array_search ( $elem, $input );
+		if ($key !== false) {
+			$input [$key] = null;
+		}
+	}else{
+		$key = $elem;
+		unset($input [$key]);
+		$input = array_values($input);
+	}
+
+	return $input;
+}
+
+/**
+ * remove apenas pelo value do array
+ * para remover pela chave, usar a funcao removeElementoArrayFull
+ * @param unknown $input
+ * @param unknown $elem
+ * @return NULL
+ */
+function removeElementoArray($input, $elem) {
+	if(!($input == null || $elem == null)){
+		$key = array_search ( $elem, $input );
+		if ($key !== false) {
+			// echo "<br> removendo elemento: " . $input[$key];
+			// unset($input[$key]);
+			$input [$key] = null;
+		}
+	}
+	
+	return $input;
+}
+
+/*
+ * faz o merge de array com as chaves
+ */
+function array_merge_keys() {
+	$args = func_get_args ();
+	$result = array ();
+	if($args != null){
+		foreach ( $args as &$array ) {
+			if($array != null){
+				foreach ( $array as $key => &$value ) {
+					$result [$key] = $value;
+				}
+			}
+		}
+	}
+	return $result;
+}
+
+/**
+ *  * 
+ * @param unknown $array1
+ * @param unknown $array2
+ * @return unknown[]
+ * 
+ * funcao necessaria porque o array_merge funde as chaves
+ */
+function putElementoArray2NoArray1ComChaves($array1, $array2) {
+	return array_merge_keys ( $array1, $array2);	
+	// ou $result = $array1 + $array2;
+}
+function getColecaoEntreSeparador($colecaoAtributos, $separador) {
+	return getColecaoEntreSeparadorAspas ( $colecaoAtributos, $separador, false );
+}
+function getColecaoEntreSeparadorAspas($colecaoAtributos, $separador, $comAspas) {
+	$retorno = "";
+	$aspas = "'";
+	if ($colecaoAtributos != null) {
+		$tamanho = count ( $colecaoAtributos );
+		// echo "<br> qtd registros: " . $tamanho;
+		
+		for($i = 0; $i <= $tamanho; $i ++) {
+			$atrib = $colecaoAtributos [$i];
+			
+			if ($atrib != null) {
+				
+				if ($comAspas)
+					$atrib = $aspas . $atrib . $aspas;
+				
+				$retorno .= $atrib . $separador;
+			}
+			// echo "$retorno<br>";
+		}
+		//$retorno = substr ( $retorno, 0, count ( $retorno ) - 2 );
+		$retorno = removerUltimaString($separador, $retorno);
+	}
+	// echo $retorno;
+	return $retorno;
+}
+function getChaveReferenciaGroupBy($registro, $colecaoColunasAgrupar) {
+	$retorno = "";
+	$tamanhoColecao = count ( $colecaoColunasAgrupar );
+	for($i = 0; $i < $tamanhoColecao; $i ++) {
+		$nmColuna = $colecaoColunasAgrupar [$i];
+		$retorno .= CAMPO_SEPARADOR + $registro [$nmColuna];
+	}
+	return $retorno;
+}
+function getRecordSetGroupBy($recordset, $colecaoColunasAgrupar) {
+	// a colecao deve estar ordenada de acordo com a regra de negocio
+	$retorno = "";
+	$indice = 0;
+	
+	if ($colecaoColunasAgrupar != null && $recordset != "") {
+		$tamanho = count ( $colecaoColunasAgrupar );
+		$tamanhoColecao = count ( $recordset );
+		// echo "<br> qtd registros: " . $tamanho;
+		
+		$registroAtual = $recordset [0];
+		// inclui sempre o primeiro
+		$retorno [$indice] = $registroAtual;
+		$indice ++;
+		
+		$strReferencia = getChaveReferenciaGroupBy ( $registroAtual, $colecaoColunasAgrupar );
+		
+		for($i = 1; $i < $tamanhoColecao; $i ++) {
+			$registroAtual = $recordset [$i];
+			$strComparacao = getChaveReferenciaGroupBy ( $registroAtual, $colecaoColunasAgrupar );
+			
+			if ($strComparacao != $strReferencia) {
+				$retorno [$indice] = $registroAtual;
+				$indice ++;
+				// echo "<br>" . $strComparacao . "<br>";
+				
+				$strReferencia = getChaveReferenciaGroupBy ( $registroAtual, $colecaoColunasAgrupar );
+			}
+			// echo "$retorno<br>";
+		}
+	}
+	// echo $retorno;
+	return $retorno;
+}
+function getNomeArquivoPHP() {
+	$link = getLinkChamadaPHP ();
+	return basename ( $link, '.php' );
+}
+function isPastaRaiz() {
+	$retorno = false;
+	
+	$pastaRaiz = "/wordpress/UNCT";
+	$nmPasta = getNomePastaArquivoPHP ();
+	
+	// echo "$nmPasta<br>";
+	$indice = getIndiceBarraOuPonto ( $nmPasta );
+	$nmPasta = substr ( $nmPasta, 0, $indice );
+	// echo "|$nmPasta<br>";
+	// echo "|$pastaRaiz<br>";
+	
+	if (strtoupper ( $pastaRaiz ) == strtoupper ( $nmPasta ))
+		$retorno = true;
+	
+	return $retorno;
+}
+function subirNivelPasta($pasta, $qtdNiveis) {
+	$retorno = $pasta;
+	$strARemover = "../"; // 3 digitos
+	$fator = strlen ( $strARemover ); // 3 digitos
+	if ($qtdNiveis != null) {
+		// posicao inicial = $fator*$qtdNiveis
+		// se sao 2 niveis, sao 6 digitos a apagar, por ex
+		$indice = $fator * $qtdNiveis;
+		$retorno = substr ( $retorno, $indice );
+		
+		/*
+		 * for ($i=1; $i<=$qtdNiveis; $i++) {
+		 * $retorno .= "../";
+		 * }
+		 */
+	}
+	return $retorno;
+}
+function getNomePastaArquivoPHP() {
+	$link = getLinkChamadaPHP ();
+	return dirname ( $link );
+}
+function getLinkChamadaPHP() {
+	return $_SERVER ['PHP_SELF'];
+}
+
+/**
+ * retorna um array com os dados SEFAZ do PL
+ * @param unknown $param
+ * @throws excecaoNumProcLicImportacaoInvalido
+ * @return string
+ */
+function getArrayFormatadoLinhaImportacaoPorSeparador($param) {
+	$param = str_replace("/", ".", $param);
+	$param = str_replace(",", ".", $param);
+	
+	$separador = ".";
+	$array = explode ( $separador, $param );
+	$tam = sizeof($array);	
+	
+	if($param == null){
+		throw new excecaoNumProcLicImportacaoInvalido("Parametro a separar Proc Licitatorio  inválido:$param.");
+	}
+	
+	if($tam<2){
+		//se chegou no $separador=".", e nao conseguiu pelo menos 2 atributos..eh porque o formato esta errado
+		throw new excecaoNumProcLicImportacaoInvalido("Formato Proc Licitatorio inválido:$param.");
+	}
+		
+	//a partir daqui $tam so podera ser 1 ou >=2
+	//0 nao pode ser pq o $param nunca vai ser nulo (se for, excecao eh levantada antes)	
+	if($tam>=2){
+		//pega apenas os 2 primeiros
+		$cd= $array[0];
+		$ano = $array[1];
+		$dsComissao = $array[2]; 
+		$cdModalidade = $array[3];
+		$sqModalidade = $array[4];
+		//verifica o numero embutido
+		try{
+			$cd = getNumeroEmbutidoString($cd);
+		}catch (Exception $ex){
+			throw new excecaoNumProcLicImportacaoInvalido("Formato Proc Licitatorio inválido:$param.");
+		}
+	
+		
+		if(!isNumero($ano) || !isNumero($cd)){
+			throw new excecaoNumProcLicImportacaoInvalido("Formato Proc Licitatorio inválido:$param.");
+		}
+		
+		if(strlen($ano)==2){
+			if($ano>90){
+				$ano = $ano + 1900;
+			}else{
+				$ano = $ano + 2000;
+			}
+		}
+		$retorno[0] = $cd;
+		$retorno[1] = $ano;		
+		$retorno[2] = $dsComissao;
+		$retorno[3] = $cdModalidade;
+		$retorno[4] = $sqModalidade;
+		
+	}else{
+		//apenas por seguranca
+		//a ideia eh nunca chegar aqui
+		throw new excecaoNumProcLicImportacaoInvalido("Tamanho Proc Licitatorio inválido:$param.");
+	}
+			
+	return $retorno;	
+}
+
+function removerItensVaziosColecao($recordset){
+	//$retorno = $recordset;
+	if(!isColecaoVazia($recordset)){
+		foreach ($recordset as $item){
+			if(isAtributoValido($item)){
+				$retorno[] = $item;	
+			}			
+		}		
+	}
+	return $retorno;
+}
+
+function getArrayComoStringCampoSeparador($array, $campoSeparador = CAMPO_SEPARADOR) {
+	return voentidade::getArrayComoStringCampoSeparador($array, $campoSeparador);
+}
+
+function getArrayDeStringCampoSeparador($chave) {
+	return voentidade::getStringCampoSeparadorComoArray($chave);
+}
+
+/**
+ * @deprecated
+ * @param unknown $chave
+ */
+function getStringCampoSeparadorComoArray($chave) {
+	return voentidade::getStringCampoSeparadorComoArray($chave);
+}
+
+function removerUltimaString($stringARemover, $subject){
+	$subject .= constantes::$CD_CAMPO_SUBSTITUICAO;
+	
+	$subject = str_replace($stringARemover.constantes::$CD_CAMPO_SUBSTITUICAO, "", $subject);
+	
+	return $subject;
+}
+
+function atualizarValorPercentual($valor, $percentual){	
+	$fator = 1 + (floatval($percentual)/100);
+	$valor = floatval($valor);
+	$valor = $valor*$fator;
+	
+	//echoo("valorMult $valor * $fator"); 
+	return $valor;
+}
+
+/**
+ * Formata os itens do array para o tamanho desejado
+ * @param unknown $array
+ * @param number $qtdfinal
+ * @param string $char
+ * @throws excecaoGenerica
+ * @return string|unknown
+ */
+function getArrayComItemTamanhoFormatado($array, $qtdfinal = 2, $char = "0") {
+	if($array == null){
+		throw new excecaoGenerica("getArrayComItemTamanhoFormatado não deve receber valor nulo.");
+	}
+	for ($i = 0; $i<sizeof($array); $i++){
+		$item = $array[$i];
+		$array[$i] = complementarCharAEsquerda($item, $char, $qtdfinal);
+	}
+	return $array;
+}
+
+/**
+ * retorna uma string de um array atraves dos indices passados em outros array
+ * @param unknown $arrayLeitura
+ * @param unknown $arrayIndices
+ * @throws excecaoAtributoInvalido
+ * @return number|boolean|unknown
+ */
+function getStringDoArrayPorIndices($arrayLeitura, $arrayIndices, $separador="<br>"){
+	$retorno = implode($separador, $arrayLeitura);
+	if(is_array($arrayLeitura)){
+		$retorno = null;
+		foreach ($arrayIndices as $no){
+			$retorno .= $arrayLeitura[$no] . $separador;
+		}
+	}else{
+		throw new excecaoAtributoInvalido("O atributo deve ser um array.");
+	}
+	return $retorno;
+}
+
+function getColecaoIndiceArrayAtributoInValido($atrib){
+	$retorno = null;
+	if(is_array($atrib)){
+		for ($i=0; $i<sizeof($atrib);$i++){
+			$indice = getIndiceArrayAtributoInValido($atrib);
+			//echooAdmin($indice);
+			if($indice == -1){
+				//nao ha item vazio
+				break;
+			}else{
+				//soma o indice + $i para determinar o indice do array original
+				//considerando que a linha posterior remove um item do array
+				//o $i indica qts itens foram removidos, para somar no indice dado como resultado
+				$retorno[] = $indice+$i;
+				//remove o item do array e lÊ o array novamente
+				$atrib = removeElementoArrayFull($atrib, $indice, true);
+				//$i=0;
+				//$atrib[$indice] = null;
+			}
+		}		
+	}else{
+		throw new excecaoAtributoInvalido("O atributo deve ser um array.");
+	}
+	return $retorno;
+}
+
+function getIndiceArrayAtributoInValido($atrib){
+	if(is_array($atrib)){
+		$i = 0;
+		foreach ($atrib as $no){
+			//echo "$no***";
+			$retorno = $no != null && $no != "";
+			if(!$retorno){
+				return $i;
+			}			
+			$i++;
+		}
+
+	}else{
+		throw new excecaoAtributoInvalido("O atributo deve ser um array.");
+	}
+	return -1;
+}
+
+function isAtributoValido($atrib, $isboolean=false, $permiteZero=false){
+	$retorno = false;
+	if(is_array($atrib)){
+		if(isAtributoArrayVazio($atrib)){
+			return false;			
+		}
+		
+		foreach ($atrib as $no){
+			//echo "$no***";
+			//$retorno = $no != null && $no != "";
+			$retorno = isAtributoValido($no);
+			//se tiver pelo menos um atributo valido, o array eh valido
+			if($retorno){
+				return true;
+			}
+		}
+
+	}else{
+		$retorno = ($isboolean && $atrib) || ($permiteZero && $atrib == 0) || ($atrib != null && $atrib != "" && !$isboolean);
+	}
+	return $retorno;
+}
+
+function isAtributoArrayVazio($colecao) {
+	return is_array($colecao) && count($colecao)==1 && $colecao[0]=="";
+	/*$str = getStringDoArrayPorIndices(array_values($colecao), array_keys($colecao));
+	return !isAtributoValido($str);*/
+}
+
+
+function isCampoMoedaFormatadado($valor){
+	$retorno = false;
+	$retorno = !is_numeric($valor);	
+	return $retorno;	
+}
+
+/**
+ * corrige o valor moeda passado como parametro que esteja formatado incorretamente 
+ * para permitir operacoes aritmeticas
+ * @param unknown $valor
+ * @return unknown|string|mixed
+ */
+function getValorMoedaComoDecimal($valor){
+	$retorno = $valor;
+	if(isCampoMoedaFormatadado($valor)){
+		$retorno = getVarComoDecimal($retorno);
+		//echo $vlMensal;
+	}
+	
+	return $retorno;	
+}
+
+function getIndiceDaChaveDeUmArrayMultiplo($array, $key){
+	$retorno = false;
+	$i = 0;
+	foreach ($array as $chave => $desc){
+		if($chave == $key){
+			$retorno = $i;
+			break;
+		}			
+		$i++;
+	}
+	return $retorno;	
+}
+
+/**
+ * retorna string com apenas numeros
+ * @param unknown $str
+ * @return mixed
+ */
+function removerNaoNumericos($str, $permitirletras=false){
+	$filtro = "/[^0-9]/";
+	if($permitirletras){
+		$filtro = "/[^A-Za-z0-9]/";
+		//preg_match('/^[A-Za-z0-9-]+$/u', 'lês-criolês-10');
+	}
+	return preg_replace($filtro, "", $str);
+}
+
+function removerNaoNumericosPermitindoLetras($str){
+	return removerNaoNumericos($str, true);
+}
+
+function existeItemNoArrayOuString($item, $arrayOuString, $casesensitive = true){
+	//varDumpAdmin($arrayOuString);
+	if(isAtributoValido($arrayOuString)){
+		
+		if(is_array($arrayOuString)){
+			if($casesensitive){				
+				$retorno = in_array($item, $arrayOuString);
+			}else{				
+				$retorno = in_array($item, $arrayOuString) || in_array(strtolower($item), $arrayOuString) || in_array(strtoupper($item), $arrayOuString);
+			}
+		}else{
+			$retorno = existeStr1NaStr2($item, $arrayOuString);
+		}
+	}
+
+	return $retorno;
+}
+
+function existePeloMenosUmItemNoArrayOuString($item, $arrayOuString, $casesensitive = true){
+	if(!is_array($item)){
+		return existeItemNoArrayOuString($item, $arrayOuString, $casesensitive);
+	}else{
+		foreach ($item as $item_atual){
+			$retorno = existeItemNoArrayOuString($item_atual, $arrayOuString, $casesensitive);
+			if($retorno){
+				break;
+			}
+		}
+	}
+
+	return $retorno;
+}
+
+function getAtributoFormularioHTML($name){
+	return @$_POST[$name];
+}
+function getDescricaoSimNao($cd){
+	return dominioSimNao::getDescricao($cd);
+}
+function getNumeroProtocoloFormatado($sei){
+	return voDemandaTramitacao::getNumeroPRTComMascara($sei, false);
+}
+function getSituacaoTermoPlanilhaPortalTransparencia($dataSQL){
+	$retorno = "";
+	if(!isDataValidaNaoVazia($dataSQL) || !isDataRetroativa(getData($dataSQL))){
+		$retorno = "EM EXECUÇÃO";
+	}else{
+		$retorno = "CONCLUÍDO";
+	}
+	
+	return $retorno;
+}
+
+function submitFormFuncaoListarJS($isListar, $nmForm="frm_principal"){
+	if($isListar){
+		echo "$nmForm.submit();";
+	}
+}
+
+function getNumeroDocPessoaComMascaraExcel($doc){
+	return documentoPessoa::getNumeroDocFormatado($doc, true);
+}
+
+function isValoresDiferentesComMargemErro($valor1, $valor2){
+	return $valor1 != $valor2 && getPercentualErro($valor1, $valor2) > constantes::$NUM_MARGEM_ERRO;
+}
+
+function getPercentualErro($valor1, $valor2){
+	$valormaior = $valor1;
+	$valormenor = $valor2;
+	if($valor1 < $valor2){
+		$valormaior = $valor2;
+		$valormenor = $valor1;
+	}
+	
+	return 	abs(($valor1/$valor2)-1);
+}
+
+function getEmailArrayFormatado($stringemail){
+	$arrayEmail = explode(";", $stringemail);	
+	foreach($arrayEmail as $email){
+		if(isAtributoValido($email)){
+			if(existeStr1NaStr2("@", $email)){
+				//pega ultimo dominiovalido
+				$dominio = getDominioEmail($email);
+			}else{
+				if(isAtributoValido($dominio)){
+					//se o dominio nao for valido, ele ignora esse email
+					$email = "$email@$dominio";
+				}
+			}
+			$retorno[] = $email;
+		}
+	}	
+	return $retorno;
+}
+
+function getAtributoEntreParenteses($str){
+	return "($str)";
+}
+
+function getVarComoStringAspasDuplas($param) {
+	$retorno = "\"" . $param. "\"";
+	return $retorno;
+}
+
+function getDominioEmail($pEmail) {
+	$dominio = null;
+	if($pEmail != null){
+		$arrayTempEmail = explode("@", $pEmail);
+		$dominio = $arrayTempEmail[1];
+	}
+	return $dominio;
+}
+
+function getListaEmailExpandida($email) {
+	$str = getStringListaEmailExpandida($email);
+	$retorno = explode(";", $str);
+	return 	$retorno;
+}
+
+function getStringListaEmailExpandida($listaEmail,$pSeparador=";") {
+	$retorno = $listaEmail;
+	$arrayTemp = explode($pSeparador, $retorno);
+	$separadorArroba = "@";
+	
+	$item = $arrayTemp[0];
+	//pega o dominio do primeiro email
+	$dominio = getDominioEmail($item); 
+
+	for($i=1;$i<sizeof($arrayTemp);$i++){
+		$item = $arrayTemp[$i];
+		if(isAtributoValido($item)){
+			$temDominio = existeStr1NaStr2($separadorArroba, $item);
+			if(!$temDominio){
+				$arrayTemp[$i] = $item . $separadorArroba . $dominio;
+			}else{
+				//atualiza o dominio
+				$dominio = getDominioEmail($item);			
+			}
+		}
+	}
+
+	$retorno = join($pSeparador, $arrayTemp);
+		
+	return $retorno;
+}
+
+function varDumpAdmin($objeto){
+	if(constantes::$FLAG_IMPRESSAO_LOG_ATIVADO){
+		if(isUsuarioAdmin()){
+			var_dump($objeto);
+			echo "<br>";
+		}
+	}
+}
+
+function isFuncaoOrdinaria($cdFuncao){
+	return $cdFuncao == constantes::$CD_FUNCAO_INCLUIR || $cdFuncao == constantes::$CD_FUNCAO_ALTERAR || $cdFuncao == constantes::$CD_FUNCAO_EXCLUIR || $cdFuncao == constantes::$CD_FUNCAO_EXCLUIR_VARIOS;	
+} 
+
+function getNmFuncaoChamada(){
+	return __FUNCTION__;
+}
+
+function getVODeRegistroBanco($registro, $voTipo){
+	try{
+		$vo = clone $voTipo;
+		$vo->getDadosBanco($registro);
+	}catch (Exception $ex){
+		throw new excecaoGenerica($ex->getMessage());
+	}
+	return $vo;
+}
+
+function multiplicarHTML($vl1, $vl2){
+	return getMoeda(getVarComoDecimal($vl1)*getVarComoDecimal($vl2));
+}
+function somarHTML($vl1, $vl2){
+	return getMoeda(getVarComoDecimal($vl1)+getVarComoDecimal($vl2));
+}
+function subtrairHTML($vl1, $vl2){
+	return getMoeda(getVarComoDecimal($vl1)-getVarComoDecimal($vl2));
+}
+
+function multiplicar($vl1, $vl2){
+	return bcmul($vl1,$vl2);
+}
+function somar($vl1, $vl2){
+	return bcadd($vl1,$vl2);
+}
+function subtrair($vl1, $vl2){
+	return bcsub($vl1,$vl2);
+}
+
+
+/**
+ * criacao de chave baseado nos atributos de uma entidade
+ */
+function getChaveVOPorArrayAtributos($voatual, $chaveAVerificar){
+	$chave = null;
+	foreach ($chaveAVerificar as $cd){
+		$chave .= $voatual->$cd . constantes::$CD_CAMPO_SEPARADOR;
+	}
+	$chave = removerUltimaString(constantes::$CD_CAMPO_SEPARADOR, $chave);
+	return $chave;
+}
+
+/**
+ * retorna uma colecao de um atributo especifico de uma colecao de registros
+ * @param unknown $colecaoRegistro
+ * @param unknown $voEntidadeDesejada
+ * @param unknown $chaveAVerificar
+ * @param unknown $atribValorEntidadeDesejado
+ * @return unknown
+ */
+function getColecaoAtributoDeUMAColecaoRegistro($colecaoRegistro, $nmAtributo, $arrayChave=null){
+	
+	if($arrayChave != null && !is_array($arrayChave)){
+			$arrayChave = array($arrayChave);
+	}
+	
+	if(!isColecaoVazia($colecaoRegistro)){
+		foreach ($colecaoRegistro as $registrobanco){
+			
+			if($arrayChave != null){
+					$chave = null;
+					foreach ($arrayChave as $cd){												
+						$chave .= $registrobanco[$cd] . constantes::$CD_CAMPO_SEPARADOR;
+					}
+					$chave = removerUltimaString(constantes::$CD_CAMPO_SEPARADOR, $chave);
+					
+					//varDumpAdmin($registrobanco);
+					//varDumpAdmin($chave);
+			}
+					
+			if(!isAtributoValido($chave)){
+				$retorno[] = $registrobanco[$nmAtributo];
+			}else{
+				$retorno[$chave] = $registrobanco[$nmAtributo];
+			}			
+			//$retorno[$chave] = $voatual;
+		}
+	}
+	//varDumpAdmin($retorno);
+	return $retorno;
+}
+
+
+/**
+ * retorna uma colecao de VOs a partir de uma colecao de registro do banco
+ * @param unknown $colecaoRegistro
+ * @param unknown $voEntidadeDesejada
+ * @return unknown
+ */
+function getColecaoVOEntidadeDeUMAColecaoRegistro($colecaoRegistro, $voEntidadeDesejada, $chaveAVerificar=null, $atribValorEntidadeDesejado=null, $atribValorEntidadeRegistroDesejado=null){
+	if(!isColecaoVazia($colecaoRegistro) && $voEntidadeDesejada != null){
+		foreach ($colecaoRegistro as $registrobanco){
+			//echoo(X);
+			$voatual = clone $voEntidadeDesejada;
+			//$voatual = new voContratoEventoItem();
+			$voatual->getDadosBanco($registrobanco);
+			
+			//echoo($voatual->toString());
+
+			if($chaveAVerificar != null){
+				if(!is_array($chaveAVerificar)){
+					$chave = $voatual->$chaveAVerificar;
+				}else{
+					$chave = null;
+					foreach ($chaveAVerificar as $cd){					
+						$chave .= $voatual->$cd . constantes::$CD_CAMPO_SEPARADOR;
+					}					
+					$chave = removerUltimaString(constantes::$CD_CAMPO_SEPARADOR, $chave);
+				}				
+			}else{
+				$chave = $voatual->getValorChavePrimaria();
+			}
+			
+			//se quiser um valor especifico do voentidade entra aqui, se nao, traz o VO todo
+			if(isAtributoValido($atribValorEntidadeDesejado)){
+				$voatual = $voatual->$atribValorEntidadeDesejado;
+			}else if(isAtributoValido($atribValorEntidadeRegistroDesejado)){
+				//varDumpAdmin($registrobanco[$atribValorEntidadeRegistroDesejado]);				
+				$voatual = $registrobanco[$atribValorEntidadeRegistroDesejado];
+			}
+				
+			//echoo ($voatual->toString());
+			//echoo($chave);
+			$retorno[$chave] = $voatual;
+		}
+	}
+	//varDumpAdmin($retorno);
+	return $retorno;
+}
+
+/**
+ * serve para retornar um item de uma colecao chaveada por um indice complexo, que nao permite o retorno do colecao[0]
+ * @param unknown $colecaoItensAtual
+ * @return unknown
+ */
+function getItemPrimeiroColecaoChaveada($colecaoItensAtual){
+	if(!isColecaoVazia($colecaoItensAtual)){
+		foreach ($colecaoItensAtual as $item){
+			break;
+		}
+	}
+	return $item;	
+}
+
+function getColecaoItensSeparador($array, $separador=",", $aspas="\""){
+	return dominio::getColecaoCdsSeparador($separador, $aspas, $array, null, true);
+}
+
+function isUsuarioExcelentissimo(){
+	return getIdUsuarioLogado() == 1;
+}
+
+function getColecaoPermissaoUsuarioLogado() {
+	$current_user = wp_get_current_user ();
+	$permissao_user = $current_user->roles;
+
+	return $permissao_user;
+}
+function getEmailUsuarioLogado() {
+	$current_user = wp_get_current_user ();
+	$retorno = $current_user->user_email;
+
+	return $retorno;
+}
+function getLoginUsuarioLogado() {
+	$current_user = wp_get_current_user ();
+	$retorno = $current_user->user_email;
+	$arrayTemp = explode('@', $retorno);
+
+	return $arrayTemp[0];
+}
+function getCdUsuarioLogado() {
+	return getIdUsuarioLogado ();
+}
+
+function getIdUsuarioLogado() {
+	return get_current_user_id ();
+}
+
+function temPermissao($cdFuncaoBotao) {
+	return temPermissaoPorFuncao ( $cdFuncaoBotao, false );
+}
+function isUsuarioAdmin() {
+	return dominioPermissaoUsuario::isAdministrador (getColecaoPermissaoUsuarioLogado());
+}
+
+function isUsuarioRodaImportacao() {
+	return isUsuarioAdmin() || isUsuarioPorCaracteristica(dominioUsuarioCaracteristicas::$CD_AUTORIZACAO_NIVEL1);
+	//getEmailUsuarioLogado() == 'eduardo.s-goncalves@sefaz.pe.gov.br';
+}
+
+function isUsuarioPermissaoIntermediaria() {
+	return dominioPermissaoUsuario::isUsuarioPermissaoIntermediaria();
+}
+function temPermissaoParamHistorico($isHistorico) {
+	return temPermissaoPorFuncao ( constantes::$CD_FUNCAO_HISTORICO, $isHistorico );
+}
+function temPermissaoPorFuncao($cdFuncaoBotao, $isHistorico) {
+
+	$permissao_user = getColecaoPermissaoUsuarioLogado(); 
+	$retorno = true;
+	if ($isHistorico) {
+		$retorno = dominioPermissaoUsuario::temPermissaoPorFuncao ( constantes::$CD_FUNCAO_HISTORICO, $permissao_user );
+	} else {
+		// $retorno= dominioPermissaoUsuario::temPermissao($permissao_user);
+		$retorno = dominioPermissaoUsuario::temPermissaoPorFuncao ( $cdFuncaoBotao, $permissao_user );
+	}
+	return $retorno;
+}
+
+function getCaracteristicasUsuarioLogado() {
+	$vousuarioinfo = getVOUsuarioInfoLogado();
+	//$vousuarioinfo = new voUsuarioInfo();
+	$retorno = $vousuarioinfo->inCaracteristicas;
+
+	if($retorno == null){
+		$retorno = constantes::$CD_OPCAO_NENHUM;
+	}
+	return $retorno;
+}
+
+/**
+ * para o caso de chaves que sao strings que representam numeros, como por ex "01" ou "001"
+ * @param unknown $chave
+ * @param unknown $array
+ * @return boolean
+ */
+function existeChaveNoArray($chave, $array){
+	$arraychaves = array_keys($array);
+	$chaveexemplo = $arraychaves[0];
+	$isString = is_string($chaveexemplo);	
+	//deve usar o in_array
+	if($isString){
+		$retorno = in_array($chave, $arraychaves);
+	}else{
+		$retorno = array_key_exists($chave, $array);
+	}
+	return	$retorno;
+}
+
+function toPrimeiraLetraMaiuscula($str){
+	$retorno = strtolower($str);
+	$retorno = ucwords($retorno);
+	return $retorno;	
+}
+
+function imprimeColecao($colecao){
+	if(!isColecaoVazia($colecao)){
+		$tam = sizeof($colecao);
+		echooAdmin("Listando $tam itens:");
+		foreach ($colecao as $chave => $item){
+			echooAdmin("chave $chave"); 
+			varDumpAdmin($item);
+			echooAdmin("<br>");
+		}	
+	}else{
+		echooAdmin("NAO HÁ DADOS A EXIBIR.");
+	}
+}
+
+function getNmDILCExportacaoPlanilha(){
+	return "Jorge Ulisses Sobreira Cysneiros";
+}
+
+function getStringSemAcento($string){	
+	$normalized = Normalizer::normalize($string, Normalizer::NFD);
+	return preg_replace('/[\x{0300}-\x{036F}]/u', '', $normalized); 
+	// Exibe: Aeiou
+}
+
+function clonarArray($arr){	
+	$ArrayObject = new ArrayObject($arr);
+	return $ArrayObject->getArrayCopy();	
+}
+
+function formatarArrayTpDadosSQL($array) {
+	$tamanho = sizeof($array);
+	for($i=0;$i<$tamanho;$i++){
+		$item = $array[$i];
+		if(!is_numeric($item)){
+			$item = getVarComoString($item);
+			$array[$i] = $item;
+		}
+	}
+		
+	return $array;
+}
+
+function isAtributoVOData($atrib){
+	$isDt = stripos($atrib, "dt") == 0;
+	return $isDt;
+}
+
+function somaArrayRecursivo($array) {
+	// Caso base: array vazio, a soma é 0
+	if (empty($array)) {
+		return 0;
+	} else {
+		// Caso recursivo:
+		// 1. Remove o primeiro elemento do array
+		$primeiroElemento = array_shift($array);
+		// 2. Chama a função recursivamente com o restante do array
+		$somaDoResto = somaArrayRecursivo($array);
+		// 3. Retorna a soma do primeiro elemento com a soma do resto
+		return $primeiroElemento + $somaDoResto;
+	}
+}
+
+function getVlTotalArrayOuValor($arraybi){
+	//varDumpAdmin($arraybi);
+	$retorno=0;
+	if(!is_array($arraybi)){
+		//varDumpAdmin($arraybi);
+		return $arraybi;
+	}else{
+		foreach ($arraybi as $chave => $valor){
+			$retorno += getVlTotalArrayOuValor($valor);
+		}
+	}
+	return $retorno;
+}
+
+/**
+ * retorna 0 se igual (abaixo da tolerancia)
+ * retorna 1 se o primeiro é maior
+ * retorna -1 se o segundo é maior
+ * Enter description here ...
+ * @param unknown_type $float1
+ * @param unknown_type $float2
+ * @param unknown_type $tolerancia
+ * nova versao PHP
+ */
+function compararFloats($float1, $float2, $tolerancia = 0.0001) {
+	$float1 += 0;
+	$float2 += 0;
+	// Verifica a diferença absoluta entre os dois valores
+	if (abs($float1 - $float2) < $tolerancia) {
+		return 0;
+	} elseif ($float1 > $float2) {
+		return 1;
+	} else {
+		return -1;
+	}
+}
+
+function getTrace() {
+	$backtrace = debug_backtrace();
+	$retorno = "Funcoes anteriores:";
+	for($i=1;$i<sizeof($backtrace);$i++){
+		$item = $backtrace[$i];		
+		$retorno .= "<br>" . getVarComoString($item['function']);		
+	}
+	//$funcaoAnterior = $backtrace[1]['function']; // Obtém o nome da função anterior
+	return $retorno;
+}
+
+function getVOPorNomeClasse($nmclass){
+	try{
+		if(is_string($nmclass)){	
+			//so pra instanciar VOs
+			if(existeStr1NaStr2("vo", $nmclass)){
+				$vo = new $nmclass();
+				if($vo instanceof voentidade){
+					$retorno = $vo;
+				}				
+			}			
+		}
+	}catch(Exception $ex){
+		;
+	}
+	return $retorno;
+}
+
+function setConfigExibicaoErros(){
+	//exibicao de erro em tempo de execucao
+	ini_set('display_errors', voMensageria::$IN_EXIBIR_ERROS);
+	//ini_set('display_startup_errors', 1);	
+	//error_reporting (E_ALL);	
+	error_reporting (E_ALL & ~(E_WARNING | E_NOTICE | E_DEPRECATED));
+	/*ini_set('log_errors', 1);
+	ini_set('display_startup_erros',1);*/	
+	//mysqli_report(MYSQLI_REPORT_ALL);
+	mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);	
+}
+
+
+
+?>
