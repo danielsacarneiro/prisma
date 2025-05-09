@@ -436,9 +436,6 @@ function getCamadaLateral($array){
 
 /**
  * 
- * @param unknown $titulo
- * @param unknown $arrayBotoes
- * @param unknown $colecaoIcones
  * @return string
  */
 function getMenuLateral($array){

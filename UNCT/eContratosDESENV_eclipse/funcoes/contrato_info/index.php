@@ -273,7 +273,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                     <TH class="headertabeladados" width="1%" nowrap>PL</TH>
                     <TH class="headertabeladados" width="80%">Contratada</TH>
                     <TH class="headertabeladados" width="1%">CNPJ/CNPF</TH>
-                    <TH class="headertabeladados" width="1%">Prrog.</TH>
+                    <TH class="headertabeladados" width="1%">Prog.</TH>
                     <TH class="headertabeladados" width="1%">Fund.legal</TH>
                     <TH class="headertabeladados" width="1%">Proposta</TH>
                     <TH class="headertabeladados" width="1%">Autorização</TH>

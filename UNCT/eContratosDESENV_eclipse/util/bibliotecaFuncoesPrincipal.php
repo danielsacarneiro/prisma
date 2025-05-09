@@ -286,8 +286,8 @@ function converterCASEArrayStr(&$array, $isUPPERCASE = true){
 
 /**
  * se $doinicio = true, Find the position of the first occurrence of a substring in a string
- * @param unknown $str1
- * @param unknown $str2
+ * @param $str1
+ * @param $str2
  * @param string $doinicio
  * @param string $casesensitive
  * @return boolean
@@ -1625,6 +1625,18 @@ function setConfigExibicaoErros(){
 	mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);	
 }
 
+/**
+ * usado para converter strings com a codificacao do econti
+ */
+ function getStringMinuscula($texto){
+    $encoding = constantes::$CD_CODIFICACAO_PADRAO_ECONTI;
+    return mb_strtolower($texto, $encoding);
+}
+
+function getStringMaiuscula($texto){
+    $encoding = constantes::$CD_CODIFICACAO_PADRAO_ECONTI;
+    return mb_strtoupper($texto, $encoding);
+}
 
 
 ?>

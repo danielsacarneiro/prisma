@@ -1117,6 +1117,9 @@ function exportarPlanilha(){
                   	$linkprt = getSEIExibicaoPadraoEconti($prt);
                   }
                   
+                  $textodemanda = truncarStringHTML(strtolower($textodemanda), 100, true);
+                  $textodemanda = truncarStringHTML(getStringMinuscula($textodemanda), 100, true);                  
+                  
                   ?>                    
                     <TD class="tabeladadosalinhadodireita"><?php echo $voAtual->ano;?></TD>
                     <TD class="tabeladadosdestacadonegrito"><?php echo complementarCharAEsquerda($voAtual->cd, "0", TAMANHO_CODIGOS)?></TD>
@@ -1124,7 +1127,7 @@ function exportarPlanilha(){
 					<TD class="tabeladados" nowrap><?php echo $setorDestinoAtual?></TD>
 					<TD class="tabeladados"><?php echo $tipo?></TD>
 					<TD class="tabeladados" ><?php echo $contratolink . truncarStringHTML($contrato, 60, true)?></TD>
-                    <TD class="tabeladados" ><?php echo truncarStringHTML(strtolower($textodemanda), 100, true);?></TD>                    
+                    <TD class="tabeladados" ><?php echo $textodemanda;?></TD>                    
                     <TD class="tabeladados" nowrap><?php echo $linkprt?></TD>
                     <TD class="tabeladados" nowrap><?php echo $dtvigenciatermohtml;?></TD>
 					<TD class="tabeladados" nowrap><?php echo getData($voAtual->dtReferencia);?></TD>

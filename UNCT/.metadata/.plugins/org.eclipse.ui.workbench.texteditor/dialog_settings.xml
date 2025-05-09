@@ -6,20 +6,20 @@
 	</section>
 	<section name="org.eclipse.ui.texteditor.FindReplaceDialog">
 		<item value="false" key="isRegEx"/>
-		<item value="$pasta" key="selection"/>
+		<item value="pasta_imagens" key="selection"/>
 		<item value="false" key="casesensitive"/>
 		<item value="false" key="incremental"/>
 		<item value="false" key="wrap"/>
 		<item value="false" key="wholeword"/>
 		<list key="findhistory">
+			<item value="pasta_imagens"/>
+			<item value="mail"/>
+			<item value="673"/>
+			<item value=".ico"/>
 			<item value="$pasta"/>
 			<item value="setConteudoCelulaApostilamentoRobo"/>
 			<item value="$extensaosaida"/>
 			<item value="$pastaSaida"/>
-			<item value="getObjetoManipuladorPlanilha"/>
-			<item value="$planilha-&gt;setCellValueByColumnAndRow("/>
-			<item value="setaValorPlanilha"/>
-			<item value="lai"/>
 		</list>
 		<list key="replacehistory">
 			<item value="setaValorPlanilha(&amp;$planilha, ++$numcoluna,"/>

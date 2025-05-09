@@ -209,7 +209,7 @@ function getListaFavoritos(){
 			$titulo = $vo->getTituloJSP();				
 		}
 		
-		$titulo = strtolower($titulo);
+		$titulo = getStringMinuscula($titulo);
 		//$titulo = mb_strtolower("CONSOLIDAÇÃO");
 		//$html .= " | " . getLinkTexto($titulo, "../$pagina/index.php?funcao=" . constantes::$CD_FUNCAO_LISTAR . "&chave=" . $voContratoInfo->getValorChaveHTML(), null, true);
 		$pasta = getPastaFuncoes();
@@ -249,7 +249,7 @@ function setTituloPaginaPorNivel($titulo, $qtdNiveisAcimaEmSeEncontraPagina) {
 	$html .= "\n<LINK href='" . $pastaCSS . "econti3_bundle.css' rel='stylesheet' type='text/css'>\n";
 	
 	$pastaImagens = getPastaImagensPorNivel ( $qtdNiveisAcimaEmSeEncontraPagina );
-	$html .= "<link rel='icon' href='" . $pastaImagens . constantes::$NM_IMAGEM_LOGO_SISTEMA . "' type='image/x-icon'>";
+	$html .= "<link rel='icon' href='" . $pastaImagens . constantes::$NM_IMAGEM_LOGO_SISTEMA_LARANJA . "' type='image/x-icon'>";
 			
 	$html .= "\n<SCRIPT language='JavaScript' type='text/javascript' src='" . $pastaJS . "mensagens_globais.js'></SCRIPT>\n";		
 	
@@ -291,8 +291,8 @@ function setCabecalhoPorNivel($titulo, $qtdNiveisAcimaEmSeEncontraPagina, $mail 
 	$ehMontagemPorEmail = $mail != null; 
 	
 	//$pastaImagens = getPastaImagensPorNivel( $qtdNiveisAcimaEmSeEncontraPagina );
-	$pastaImagens = getEnderecoImagensMais($qtdNiveisAcimaEmSeEncontraPagina, $ehMontagemPorEmail);
-	define ( 'pasta_imagens', $pastaImagens );	
+	$pastaImagens = getEnderecoImagensMais($qtdNiveisAcimaEmSeEncontraPagina, $ehMontagemPorEmail);	
+	//const pasta_imagens = $pastaImagens ;
 	
 	if(!$ehMontagemPorEmail){
 		$imagemEntrar = "<img  title='Entrar' src='" . $pastaImagens . "botao_home_laranja.gif' width='20' height='20'>";
@@ -2431,7 +2431,8 @@ function getDivHtmlExpansivel($nmDiv, $conteudoDiv=null, $visivel=false, $class 
 	
 	$scriptOnLoad = "esconderDiv($strjscolecao, null, $ocultar);";
 	$scriptOnClick = "esconderDiv($strjscolecao, null, $esconderjs);";
-	$imagem = "<img  title='Entrar' src='" . pasta_imagens . "sinal_mais.gif' width='15' height='15'>";
+	$pastaimagens = getPastaImagens();	
+	$imagem = "<img  title='Entrar' src='" . $pastaimagens . "sinal_mais.gif' width='15' height='15'>";
 	if($comImagem){
 		$link = "<a href=\"javascript:$scriptOnClick\" >$imagem</a>";
 	}
@@ -2515,7 +2516,8 @@ function getDivHtmlExpansivelArray($pArray){
 	//biblioteca_funcoes_principal.js
 	$scriptOnLoad = "esconderDiv(document.getElementById('$nmDiv'), null, true);";
 	$scriptOnClick = setarInFiltroOculto() . ";esconderDiv(document.getElementById('$nmDiv'), null, document.getElementById('$nmDiv').style.display=='');";
-	$imagem = "<img  title='Entrar' src='" . pasta_imagens . "sinal_mais.gif' width='15' height='15'>";	
+	$pastaimagens = getPastaImagens();
+	$imagem = "<img  title='Entrar' src='" . $pastaimagens . "sinal_mais.gif' width='15' height='15'>";	
 	$link = "<a href=\"javascript:$scriptOnClick\" >$imagem</a>";
 	//$html = "$imagem<DIV class='$class' id='$nmDiv' name='$nmDiv' onLoad='ocultarElemento('$nmDiv')'>$conteudoDiv</DIV>";
 	$html = "$titulo $link<DIV class='$class' id='$nmDiv' name='$nmDiv'>$conteudoDiv";

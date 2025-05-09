@@ -9,7 +9,7 @@ class excecaoErroSintaxe extends excecaoGenerica
  
     	$code = excecaoGenerica::$CD_EXCECAO_ERRO_SINTAXE;
     	$str = "ERRO SINTAXE.";
-    	$str = strtoupper(getTextoHTMLDestacado("<BR><BR>$str", white));
+    	$str = strtoupper(getTextoHTMLDestacado("<BR><BR>$str", "white"));
     	if($vo != null){
     		$str = get_class($vo). "|$str.";
     	}

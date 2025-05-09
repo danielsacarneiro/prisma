@@ -298,7 +298,7 @@ function confirmar() {
             <TD class="campoformulario" ><INPUT type="text" id="<?=vocontrato::$nmAtrVlGlobalContrato?>" name="<?=vocontrato::$nmAtrVlGlobalContrato?>"  value="<?php echo($vlGlobal);?>"  class="camporeadonlyalinhadodireita" size="15" <?=$readonly?>>
             <?php
             if(isAtributoValido($voContrato->vlMensal)){
-            	$valorPor12meses = $voContrato->vlMensalSQL*12;
+            	$valorPor12meses = multiplicar($voContrato->vlMensalSQL,12);
             	$valords12meses =  "Para 12 meses: " . getMoeda($valorPor12meses);
             	echo getTextoHTMLNegrito($valords12meses);
             }

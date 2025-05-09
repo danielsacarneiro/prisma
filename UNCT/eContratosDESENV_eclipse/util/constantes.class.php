@@ -5,8 +5,10 @@ include_once 'normativos.php';
   Class constantes {
   	static $IN_USAR_MENU_NOVO = TRUE;
   	
+  	static $CD_CODIFICACAO_PADRAO_ECONTI = 'ISO-8859-1';
   	static $URL_PAGINA_INICIAL_SISTEMA = "/wordpress/UNCT/eContratosDESENV_eclipse/index.php";
   	static $NM_IMAGEM_LOGO_SISTEMA= "logo_bola.png";
+  	static $NM_IMAGEM_LOGO_SISTEMA_LARANJA= "logo_bola.laranja.png";
   	
   	//static $SERVIDOR_strWSDL = 'http://10.8.201.70/sei/controlador_ws.php?servico=sei';
   	static $IP_SERVIDOR_ACESSO_SEI = '200.238.74.179';
