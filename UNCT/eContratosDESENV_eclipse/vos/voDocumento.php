@@ -251,8 +251,12 @@ class voDocumento extends voentidade {
 			$retorno  .= " " . complementarZerosAEsquerda($this->sq);
 		}else{
 			$retorno  .= " AUT";
-		}		
-		$retorno .= "-" . substr($this->ano."", sizeof($this->ano . "")-3);		
+		}
+		$ano = $this->ano . "";
+		if(!isAtributoValido($ano)){
+			throw new excecaoGenerica("Ano invalido para o documento");
+		}
+		$retorno .= "-" . substr($ano, strlen($ano)-3);		
 		return $retorno ;
 	}
 	

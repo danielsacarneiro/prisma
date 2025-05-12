@@ -226,36 +226,14 @@ inserirInputsFormConsultar($numTotalRegistros);
 	            $vocontratoconsulta->cdContrato = $filtro->cdContrato;
 	            $vocontratoconsulta->tipo = $filtro->tipoContrato;
 	            
-	            getContratoEntradaDeDadosVO($vocontratoconsulta, $arrayCssClass, null, null, false, false);	            
-	           	             
-	            /*$arrayComplementoHTML = array (
-	            		" ",
-	            		" ",
-	            		" ",
-	            		" multiple ",
-	            		" ",
-	            );
+	            //getContratoEntradaDeDadosVO($vocontratoconsulta, $arrayCssClass, null, null, false, false);	       
 	            
-	            $pNmCampoCdContrato = vocontrato::$nmAtrCdContrato;
-	            $pNmCampoAnoContrato = vocontrato::$nmAtrAnoContrato;
-	            $pNmCampoTipoContrato = vocontrato::$nmAtrTipoContrato;
-	            
-	            $arrayNmCamposFormularioContrato[0] = $pNmCampoCdContrato;
-	            $arrayNmCamposFormularioContrato[1] = $pNmCampoAnoContrato;
-	            $arrayNmCamposFormularioContrato[2] = $pNmCampoTipoContrato;
-	            
-	            $pArray = array($vocontratoconsulta,
-	            		constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO,
-	            		false,
-	            		false,
-	            		false,
-	            		null,
-	            		$arrayNmCamposFormularioContrato,
-	            		$arrayComplementoHTML,
-	            		true,
-	            );
-	             
-	            getContratoHTMLArray($pArray);*/
+	            $array = array($vocontratoconsulta);
+	            $array[4] = false;
+	            $nmCheckFonte = filtroConsultarContratoConsolidacao::$ID_REQ_InFonteRecurso . "[]";
+	            $array[12] = $nmCheckFonte;
+	            $array[13] = $filtro->inFonteRecurso;
+	            getContratoEntradaDeDadosVOGenericoArray($array);
 	            
 	            $idCdORgaoInterveniente = voContratoInfo::$nmAtrCdOrgaoInterveniente;	            
 	            $arrayParamOrgao[] = $idCdORgaoInterveniente;

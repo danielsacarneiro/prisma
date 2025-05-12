@@ -123,7 +123,7 @@ function getModeloPublicacaoPreenchido($registrobanco, $isARP=false, $usarValorA
 	$publicacao = "$contrato $empresa $tpdoc:$doc ";
 	
 	if(!$resumirobjeto){
-		$objeto = getTextoHTMLDestacado("XXX[RESUMIR OBJETO AO MÁXIMO]", blue)
+		$objeto = getTextoHTMLDestacado("XXX[RESUMIR OBJETO AO MÁXIMO]", "blue")
 		. $objeto
 		.getTextoHTMLDestacado("[RESUMIR]XXX", "blue");		
 	}

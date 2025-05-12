@@ -310,6 +310,9 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	            		true,
 	            );
 	            
+	            $pArray[12] = filtroManterContratoInfo::$ID_REQ_InFonteRecurso . "[]";
+	            $pArray[13] = $filtro->inFonteRecurso;
+	            
 	            getContratoEntradaArrayGenerico($pArray);
 	            ?>
 	            </TD>

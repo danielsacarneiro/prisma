@@ -101,11 +101,12 @@ function testeRequisicaoPNPC(){
 	//$arrayjson = array_merge($arrayjson, acessoPNCP::getArrayUserESenha());
 	//$arrayjson = acessoPNCP::getArrayUserESenha();	
 	
-	$retorno = enviarRequisicaoComToken($arrayjson, getTokenAcesso());
+	$token = getTokenAcesso();
+	$retorno = enviarRequisicaoComToken($arrayjson, $token);
 	$msg = getStringAposConector($retorno, "message", 1);
 	$msg = getStringAposConector($msg, "\":\"", 1);
-	varDumpAdmin($msg);
-	varDumpAdmin($retorno);
+	//varDumpAdmin($msg);
+	//varDumpAdmin($retorno);
 	return $retorno;
 }
 
@@ -121,9 +122,11 @@ function getStringAposConector($palavra, $conector, $indiceRetorno){
 function getTokenAcesso() {
 	$url = acessoPNCP::getServidorAPI(true);
 	$retorno = enviarRequisicaoComToken(acessoPNCP::getArrayUserESenha(), "access_token", $url);
+	//varDumpAdmin("RETORNO SOLIC.TOKEN $retorno");
 	//$token = $retorno;
 	$token = getStringAposConector($retorno, "Bearer ", 1);
 	$token = getStringAposConector($token, "expires", 0);
+	//varDumpAdmin("TOKEN $token");
 	
 	/*$array = explode("Bearer ", $retorno);
 	//varDumpAdmin($array);
@@ -147,8 +150,8 @@ function enviarRequisicaoComToken($arrayjson, $token, $url=null, $trazerComoStri
 								
 		$payload = json_encode($arrayjson);
 		
-		varDumpAdmin($url);		
-		varDumpAdmin($payload);
+		varDumpAdmin(" URL: $url");		
+		varDumpAdmin("JSON $payload");
 		
 		if($payload === false){
 			throw new excecaoGenerica("Erro montando JSON.");
@@ -168,7 +171,7 @@ function enviarRequisicaoComToken($arrayjson, $token, $url=null, $trazerComoStri
 				'Content-Length: ' . strlen($payload), // Definir o comprimento do payload
 				'Authorization: Bearer ' . $token // Adicionar o Bearer Token
 		]);
-		varDumpAdmin($token);
+		varDumpAdmin("TOKEN: $token");
 	
 		if(!dominioTabelas::$IS_VALIDACAO_CERTIFICADO_PNCP_ATIVO){
 			//DESABILITAR CERTIFICADO
@@ -178,11 +181,13 @@ function enviarRequisicaoComToken($arrayjson, $token, $url=null, $trazerComoStri
 	
 		// Executa a requisição e armazena a resposta
 		$response = curl_exec($ch);
-	
-		// Verifica se houve algum erro
-		if (curl_errno($ch)) {
-			echo 'Erro: ' . curl_error($ch);
+
+		if ($response === false) {
+			$error = curl_error($ch);
+			$errno = curl_errno($ch);
+			echo "Erro cURL: " . $error . " (Código: " . $errno . ")\n";
 		}
+	
 		// Fecha a sessão cURL
 		curl_close($ch);
 	
@@ -225,7 +230,7 @@ function enviarRequisicaoComTokenTESTE2($arrayjson, $token, $url=null, $trazerCo
 	$payload = $arrayjson;
 	$arrayjson[CURLOPT_URL] = $url;
 	//$payload = json_encode($arrayjson);
-	varDumpAdmin($payload);
+	//varDumpAdmin($payload);
 	if($payload === false){
 		throw new excecaoGenerica("Erro montando JSON.");
 	}

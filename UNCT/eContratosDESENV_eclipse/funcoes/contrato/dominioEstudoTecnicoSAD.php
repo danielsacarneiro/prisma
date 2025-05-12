@@ -44,27 +44,6 @@ Class dominioEstudoTecnicoSAD extends dominio{
 		);
 	}
 	
-	/**
-	 * retorna colecao formatada com indicacao de ser objeto padronizado
-	 * @return string[]|unknown[]
-	 */	
-	/*static function getColecaoFormatada(){
-		$retorno = array();
-		$chaves = array_keys(static::getColecao());
-		for($i=0; $i < sizeof(static::getColecao()); $i++){
-			
-			$chave = $chaves[$i];			
-			if(static::isObjetoPadronizado($chave)){
-				$retorno[$chave] = static::$CD_OBJ_PADRONIZADO . "-" . static::getDescricao($chave);
-			}else{
-				$retorno[$chave] = static::getDescricao($chave);
-			}
-			
-		}
-		
-		return $retorno;
-	}*/
-	
 	static function getColecaoFormatada(){
 		return static::getColecao();
 	}

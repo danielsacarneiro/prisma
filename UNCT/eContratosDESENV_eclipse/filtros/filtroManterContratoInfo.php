@@ -11,6 +11,7 @@ class filtroManterContratoInfo extends filtroManter {
 	static $ID_REQ_DtAlteracaoFim = "ID_REQ_DtAlteracaoFim";
 	
 	static $NmAtrInOR_AND = "NmAtrInOR_AND";
+	static $ID_REQ_InFonteRecurso = "ID_REQ_InFonteRecurso";
 	static $ID_REQ_InNLC = "ID_REQ_InNLC";
 	static $ID_REQ_InGestor= "ID_REQ_InGestor";
 	static $ID_REQ_InFiscal = "ID_REQ_InFiscal";
@@ -38,6 +39,7 @@ class filtroManterContratoInfo extends filtroManter {
 	
 	static $NmColDtVigenciaFinalContratoSubstituido = "NmColDtVigenciaFinalContratoSubstituido";
 	
+	var $inFonteRecurso = "";
 	var $cdContrato = "";
 	var $anoContrato = "";
 	var $tipoContrato = "";
@@ -130,6 +132,8 @@ class filtroManterContratoInfo extends filtroManter {
 		$this->inTemARP = @$_POST [static::$ID_REQ_InTemARP];
 		$this->dtAlteracaoInicio = @$_POST [static::$ID_REQ_DtAlteracaoInicio];
 		$this->dtAlteracaoFim = @$_POST [static::$ID_REQ_DtAlteracaoFim];
+		
+		$this->inFonteRecurso = @$_POST [static::$ID_REQ_InFonteRecurso];
 		
 		$this->inNLC = @$_POST [filtroManterContratoInfo::$ID_REQ_InNLC];
 		

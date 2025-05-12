@@ -443,6 +443,9 @@ class dominio extends multiplosConstrutores {
 		$opcaoSelecionada = $pArray[1]; 
 		$colecao = $pArray[2];
 		$qtdItensPorColuna = $pArray[3];
+		if(!isAtributoValido($qtdItensPorColuna)){
+		    $qtdItensPorColuna = 1;
+		}
 		$comOpcaoMarcarTodos = $pArray[4];
 		$javascriptadicional = $pArray[5];
 		$comBorracha = $pArray[6];
@@ -529,7 +532,7 @@ class dominio extends multiplosConstrutores {
 		
 		if($comOpcaoMarcarTodos){
 			$html.="\n<TD>";
-			$html .= getTextoLink("Todos", "javascript:if(!document.getElementsByName('$nm')[0].disabled){marcarTodosCheckBoxes('$nm');$javascriptadicional;}");
+			$html .= getTextoLink("Todos", "javascript:if(!document.getElementsByName('$nm')[0].disabled){marcarTodosCheckBoxes('$nm', false);$javascriptadicional;}");
 			$html.="\n</TD>";
 		}
 		

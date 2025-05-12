@@ -72,7 +72,7 @@ try{
 	IdUnidade Valor informado no cadastro do serviço realizado no SEI
 	IdUsuario Opcional. Filtra determinado usuário.*/	
 	
-	//testeRequisicaoPNPC();
+	testeRequisicaoPNPC();
 
 	$vocontrato = new vocontrato();
 	$vocontrato->anoContrato = 2023;
@@ -82,21 +82,6 @@ try{
 	//varDumpAdmin(getTokenAcesso());
 	
 	//$vodemanda = getVODemandaProrrogPorContrato($vocontrato, true);
-	
-/*$to      = 'daniel.ribeiro@sefaz.pe.gov.br';
-$subject = 'Teste de envio com mail()';
-$message = 'Este é um teste.';
-$headers = 'From: daniel.ribeiro@sefaz.pe.gov.br' . "\r\n" .    
-    'X-Mailer: PHP/' . phpversion();
-
-if (mail($to, $subject, $message, $headers)) {
-    echo "E-mail enviado com sucesso usando mail()!";
-} else {
-    echo "Falha ao enviar e-mail com mail()!";
-    // Verifique os logs de erro do seu servidor web
-}*/
-	
-	echo enviarEmail("teste", "teste", true, array("daniel.ribeiro@sefaz.pe.gov.br"), null, true);
 	
 		
 	?>

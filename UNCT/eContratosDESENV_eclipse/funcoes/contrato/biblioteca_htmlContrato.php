@@ -749,6 +749,10 @@ function getContratoEntradaArrayGenerico($pArray) {
 	$complementoHTML = $pArray[7];
 	$isTpContratoMultiple = $pArray[8];
 	$pIsAlterarDemanda = getAtributoComoBooleano($pArray[9]);
+	
+	//colocou 12 e 13 para igualar a numeracao do array enviado a funcao principal
+	$nmCheckInFonteRecurso = $pArray[12];
+	$opcaoCheckInFonteRecurso = $pArray[13];	
 		
 	//$pIsAlterarDemanda= false;
 
@@ -816,18 +820,35 @@ function getContratoEntradaArrayGenerico($pArray) {
 		}
 	}
 	
-	return 	getContratoEntradaDeDadosVOGenerico(
-			$vocontrato, 
-			$arrayCssClass, 
-			$arrayfuncaoJS, 
-			null, 
-			$isExibirContratadaSePreenchido, 
-			$pcomChaveCompleta, 
-			$pIsAlterarDemanda,
-			$pcomChaveCompleta,
-			$arraycomplementoHTML,
-			$arrayNmCamposFormularioContrato,
-			$isTpContratoMultiple);
+	$arrayparam = array($vocontrato,
+	    $arrayCssClass,
+	    $arrayfuncaoJS,
+	    null,
+	    $isExibirContratadaSePreenchido,
+	    $pcomChaveCompleta,
+	    $pIsAlterarDemanda,
+	    $pcomChaveCompleta,
+	    $arraycomplementoHTML,
+	    $arrayNmCamposFormularioContrato,
+	    $isTpContratoMultiple);
+	
+	$arrayparam[12] = $pArray[12];
+	$arrayparam[13] = $pArray[13];
+	
+	return getContratoEntradaDeDadosVOGenericoArray($arrayparam);
+	
+	/*return 	getContratoEntradaDeDadosVOGenerico(
+	    $vocontrato,
+	    $arrayCssClass,
+	    $arrayfuncaoJS,
+	    null,
+	    $isExibirContratadaSePreenchido,
+	    $pcomChaveCompleta,
+	    $pIsAlterarDemanda,
+	    $pcomChaveCompleta,
+	    $arraycomplementoHTML,
+	    $arrayNmCamposFormularioContrato,
+	    $isTpContratoMultiple);*/
 }
 
 /**
@@ -945,6 +966,9 @@ function getContratoEntradaDeDadosVOGenericoArray($pArray){
 		$arrayNmCamposFormularioContrato = $pArray[9];
 		$isTpContratoMultiple = $pArray[10];	
 		$pInAvisoTemDemandaExistenteParaMesmaEspecie = getAtributoComoBooleano($pArray[11]);
+		$nmCheckInFonteRecurso = $pArray[12];
+		$opcaoCheckInFonteRecurso = $pArray[13];
+		$comInFonteRecurso = isAtributoValido($nmCheckInFonteRecurso);
 		//$htmlInternoOpcional = $pArray[12];
 					
 		if($arrayNmCamposFormularioContrato == null){
@@ -1035,6 +1059,12 @@ function getContratoEntradaDeDadosVOGenericoArray($pArray){
 	 * $pNmCampoSqEspecieContrato .= $indiceContrato;
 	 */
 	
+	if($comInFonteRecurso){
+	    $array = array($nmCheckInFonteRecurso, $opcaoCheckInFonteRecurso);
+	    $array[4]=true;
+	    $array[12]=true;
+	    echo dominioTipoFonteRecurso::getHtmlChecksBoxArray($array);   
+	}	
 	//se nao for multiplo, fica no comeco
 	$comboTipoContrato = $combo->getHtmlCombo ( $pIDCampoTipoContrato, $pNmCampoTipoContrato, $tipoContrato, true, $cssTipoContrato, false, $htmlTipoContrato.$htmlComboTipo ); 
 	if(!$isTpContratoMultiple){
@@ -1962,7 +1992,7 @@ function getContratoVigentePorArray($pArray, $isLevantarExcecao = true){
 		}
 	}
 	
-	if(count($recordset) > 1){
+	if(isAtributoValido($recordset) && count($recordset) > 1){
 		if($isLevantarExcecao)
 			throw new excecaoMaisDeUmRegistroRetornado();
 	}

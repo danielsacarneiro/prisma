@@ -413,6 +413,23 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 			$conector = "\n AND ";
 		}
 
+		$inFonteRecurso = $this->inFonteRecurso;
+		if (isAtributoValido($inFonteRecurso)) {
+		    $atributotemp = "$nmTabelaContrato." . vocontrato::$nmAtrTipoContrato;
+		    $colecaoTpContrato = dominioTipoFonteRecurso::getColecaoTpContratoPorFonte($inFonteRecurso);
+		    if(!isColecaoVazia($colecaoTpContrato)){
+    		    if (is_array ($colecaoTpContrato)){
+    		        $comparar = " $atributotemp IN (" . getSQLStringFormatadaColecaoIN ($colecaoTpContrato, true ) . ")";
+    		    }else{
+    		        $comparar =  " $atributotemp = " . getVarComoString ($tpcontratotemp);
+    		    }
+    		    
+    		    $filtro = $filtro . $conector . $comparar;
+    		    
+    		    $conector = "\n AND ";
+		    }
+		}
+		
 		$tpcontratotemp = $this->tipoContrato;
 		if ($tpcontratotemp != null) {
 			$atributotemp = "$nmTabelaContrato." . vocontrato::$nmAtrTipoContrato; 
@@ -472,6 +489,7 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 		$inCaracteristicasCtInfo = $this->inCaracteristicasCtInfo;
 		if (isAtributoValido($inCaracteristicasCtInfo)) {
 			//echo "entrou1";
+		    //varDumpAdmin($inCaracteristicasCtInfo);
 			$inOrAnd = "OR";
 			$strFiltroCarac = getSQLBuscarStringCampoSeparador($inCaracteristicasCtInfo, voContratoInfo::$nmAtrInCaracteristicas, $inOrAnd);
 			//echo $strFiltroTpDemanda;

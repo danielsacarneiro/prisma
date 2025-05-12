@@ -65,6 +65,7 @@ class filtroManterContrato extends filtroManter {
 	var $InOR_AND_InCaracteristicas;
 	var $cdAutorizacao = "";	
 		
+	var $inFonteRecurso;
 	var $cdContrato;
 	var $anoContrato;
 	var $anoArquivo;
@@ -137,6 +138,9 @@ class filtroManterContrato extends filtroManter {
 	function getFiltroFormulario(){
 		$this->voproclic = new voProcLicitatorio();
 		$this->voproclic->getDadosFormulario();
+		
+		$this->inFonteRecurso = @$_POST [filtroManterContratoInfo::$ID_REQ_InFonteRecurso];
+		
 		$this->cdContrato = @$_POST [vocontrato::$nmAtrCdContrato];
 		$this->anoContrato = @$_POST [vocontrato::$nmAtrAnoContrato];
 		$this->anoArquivo = @$_POST [self::$nmAtrAnoArquivo];
@@ -285,17 +289,38 @@ class filtroManterContrato extends filtroManter {
 			$conector = "\n AND ";
 		}*/
 		
-		if (isAtributoValido($this->tipo)) {
-			$comparar = " = '" . $this->tipo . "'";
-			if(is_array($this->tipo)){
-				$comparar = " IN (" . getSQLStringFormatadaColecaoIN($this->tipo, true) . ")";
-				//echo "EH ARRAY";
-			}
-				
-			$filtro = $filtro . $conector . $nmTabela . "." . vocontrato::$nmAtrTipoContrato . $comparar;
-				
-			$conector = "\n AND ";
+		$inFonteRecurso = $this->inFonteRecurso;
+		$isconsultarPorFonte = isAtributoValido($inFonteRecurso);
+		//a consulta por fonte eh prioritaria
+		if ($isconsultarPorFonte) {
+		    $atributotemp = "$nmTabela." . vocontrato::$nmAtrTipoContrato;
+		    $colecaoTpContrato = dominioTipoFonteRecurso::getColecaoTpContratoPorFonte($inFonteRecurso);
+		    //varDumpAdmin($inFonteRecurso);
+		    //varDumpAdmin($colecaoTpContrato);
+		    if(!isColecaoVazia($colecaoTpContrato)){
+    		    if (is_array ($colecaoTpContrato)){
+    		        $comparar = " $atributotemp IN (" . getSQLStringFormatadaColecaoIN ($colecaoTpContrato, true ) . ")";
+    		    }else{
+    		        $comparar =  " $atributotemp = " . getVarComoString ($tpcontratotemp);
+    		    }
+    		    
+    		    $filtro = $filtro . $conector . $comparar;
+    		    
+    		    $conector = "\n AND ";
+		    }
 		}
+    	
+    	if (isAtributoValido($this->tipo)) {
+    			$comparar = " = '" . $this->tipo . "'";
+    			if(is_array($this->tipo)){
+    				$comparar = " IN (" . getSQLStringFormatadaColecaoIN($this->tipo, true) . ")";
+    				//echo "EH ARRAY";
+    			}				
+    			$filtro = $filtro . $conector . $nmTabela . "." . vocontrato::$nmAtrTipoContrato . $comparar;
+    				
+    			$conector = "\n AND ";
+    	}
+		
 		
 		if ($this->sqEspecieMaximoNaoIncluso != null) {
 			$filtro = $filtro . $conector . $nmTabela . "." . vocontrato::$nmAtrSqEspecieContrato . "<" . $this->sqEspecieMaximoNaoIncluso;

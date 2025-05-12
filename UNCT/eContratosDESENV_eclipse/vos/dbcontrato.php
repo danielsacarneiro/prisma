@@ -993,8 +993,10 @@ class dbcontrato extends dbprocesso {
 				$dtInicioVigenciaTermoSQL = getDataSQL($dtInicioVigenciaTermoHTML);
 				
 				if($dtFimVigenciaSubstituidoSQL != $dtInicioVigenciaTermoSQL){
-					throw new excecaoAtributoInvalido("Data de início de vigência do contrato '$dtInicioVigenciaTermoHTML' não condiz com a data de fim de vigência + 1 de seu substituído '$dtFimVigenciaSubstituidoHTML'
-							|Substituído: " . $vocontratosubstituido->getMensagemRetornoTelaSucesso() );
+				    $msgexce = "Data de início de vigência do contrato '$dtInicioVigenciaTermoHTML' não condiz com a data de fim de vigência + 1 de seu substituído '$dtFimVigenciaSubstituidoHTML'
+							|Substituído: " . $vocontratosubstituido->getMensagemRetornoTelaSucesso();
+				    $msgexce . "<br>Segure-se, inclusive, confirmar se não se trata de contrato descontinuo, devendo tal informação ser registrada na função '".voContratoInfo::getTituloJSP()."'.";
+				    throw new excecaoAtributoInvalido($msgexce);
 				}
 			}else{
 				$strCompl = " NÃO";
@@ -1016,8 +1018,6 @@ class dbcontrato extends dbprocesso {
 	
 	/**
 	 * funcao existe para garantir que o maximo sequencial sera o registro mais atual
-	 * @param unknown $vocontrato
-	 * @param unknown $dTvalidar
 	 * @throws excecaoChaveConstraintViolada
 	 */
 	static function verificarTravaMAXSequencial($vocontrato){

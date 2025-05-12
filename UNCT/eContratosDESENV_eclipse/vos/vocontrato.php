@@ -20,6 +20,7 @@ include_once(caminho_funcoes. "contrato/dominioProrrogacaoFiltroConsolidacao.php
 include_once(caminho_funcoes. "contrato/dominioInfoAutorizacao.php");
 include_once(caminho_funcoes. "contrato/dominioCaracteristicasContrato.php");
 include_once(caminho_funcoes. "contrato/dominioTipoContagemPrazo.php");
+include_once(caminho_funcoes. "contrato/dominioTipoFonteRecurso.php");
 
 include_once(caminho_funcoes. "contrato_licon/dominioSituacaoContratoLicon.php");
 

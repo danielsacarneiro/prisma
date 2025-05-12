@@ -217,7 +217,7 @@ function manterCheckBoxesInalterados(pNmCheckBox, pArrayCdsInalterados) {
 //1 = marcado
 var _estadoAtualCheckBox = 0;
 
-function marcarTodosCheckBoxes(pNmCheckBox) {
+function marcarTodosCheckBoxes(pNmCheckBox, pMarcarOpcaoNenhum=true) {
 	var i = 0;
 
 	//checkBox = eval(pNmCheckBox);
@@ -233,7 +233,13 @@ function marcarTodosCheckBoxes(pNmCheckBox) {
 	}
 	
 	for (i = 0; i < checkBox.length; i++) {
-		checkBox.item(i).checked = _estadoAtualCheckBox;			
+		var valor = checkBox.item(i).value;
+		var naomarcaropnenhum = !pMarcarOpcaoNenhum && valor == "op_nenhum";
+		if(naomarcaropnenhum){
+			checkBox.item(i).checked = false;
+		}else{   
+			checkBox.item(i).checked = _estadoAtualCheckBox;
+		}			
 	}	
 }
 
