@@ -505,34 +505,7 @@ function getBotaoLateral($array){
 	}
 	
 	$classlink = $class; 
-		
-	/*
-	$imgIcone = $colecaoIcones[$icone];
-	
-	$iscamposeparador = $titulo == constantes::$CD_CAMPO_SEPARADOR;
-	$conteudobotao = "
-			<li class='$classlink'>	
-			<i class='fa-solid $imgIcone me-2'></i> $titulo
-			</li>
-	";
-	
-	$classbotao = "class='$class'";
-	if($iscamposeparador){
-		$conteudobotao = "
-		<li style='background-color: #d3d3d3'>		
-		</li>
-		";		
-		$classbotao = "style='background-color: #d3d3d3'";
-		//$class="btn btn-menu fn";
-	}	
-		
-	$html = "				
-	<a href='$link' $classbotao>
-	$conteudobotao
-	</a>
-  		"
-	;*/
-	
+			
 	$imgIcone = $colecaoIcones[$icone];
 	$iscamposeparador = $titulo == constantes::$CD_CAMPO_SEPARADOR;
 	$conteudobotao = "
@@ -564,6 +537,7 @@ function getBotaoGrande($array){
 	$icone=$array[2];
 	$colecaoIcones=$array[3];
 	$class = $array[4];
+	$cdsessao = $array[5];
 	
 	if(!isAtributoValido($class)){
 		$class="big-button";
@@ -571,12 +545,18 @@ function getBotaoGrande($array){
 	
 	if(!isAtributoValido($link)){
 		$link = "#";
+	}else{
+	    if(isAtributoValido($cdsessao)){
+	        $nmcookie = constantes::$COOKIE_MENU;
+	        $link .= "/index.php?$nmcookie=$cdsessao"; 
+	        //varDumpAdmin($link);
+	    }
 	}
 				
 	$imgIcone = $colecaoIcones[$icone];
 	$html =
 	"<div class='col-md-4 mb-3'>
-          <a href='$link' class='$class'>
+          <a href='$link' class='$class' $js>
            <i class='fa-solid $imgIcone'></i>
            <span>$titulo</span>
           </a>
@@ -595,7 +575,7 @@ function getLinkBotao($cd, $array){
 	return $link;
 }
 
-function getLinhaBotao($arrayBotoes, $colecaoIcones){
+function getLinhaBotao($arrayBotoes, $colecaoIcones, $cdsessao = null){
 	$html ="
         <div class='row'>";	
 	foreach ($arrayBotoes as $cd => $array){
@@ -604,7 +584,7 @@ function getLinhaBotao($arrayBotoes, $colecaoIcones){
 		
 		$link = getLinkBotao($cd, $array);
 		
-		$html .= getBotaoGrande(array($descricao,$link, $icone, $colecaoIcones));
+		$html .= getBotaoGrande(array($descricao,$link, $icone, $colecaoIcones, null, $cdsessao));
 	}	
 	$html .="</div>";
 	return $html;
@@ -627,7 +607,7 @@ function getSecao($array){
 	 
 	$html ="<div id=$cdsessao name=$cdsessao class='col-lg-9 col-md-8 col-sm-12 mb-3'>
 		<div class='section-title'>".strtoupper($titulo)."</div>";
-	$html .= getLinhaBotao($arrayBotoes, $colecaoIcones);
+	$html .= getLinhaBotao($arrayBotoes, $colecaoIcones, $cdsessao);
 			
 	$html .="</div>";
 	
@@ -725,7 +705,9 @@ function getSecao($array){
     echo getSecao(array(dominioMenu::$CD_SESSAO_CONTRATOS, $colecaoIcones,$colecaoMenuLateral));
     echo getSecao(array(dominioMenu::$CD_SESSAO_DEMANDAS, $colecaoIcones, $colecaoMenuLateralDemanda));
     echo getSecao(array(dominioMenu::$CD_SESSAO_GERAL, $colecaoIcones, $colecaoMenuAdm));    
-        
+    
+    $idcookiemenu = constantes::$COOKIE_MENU;
+    echo getInputHidden($idcookiemenu, $idcookiemenu);        
     ?>      
     </div>
   </div>
@@ -782,18 +764,22 @@ function selecionaSecao(idSessao){
 		if(menulateral  != null){
 			esconderDiv(menulateral, null, esconder);
 		}
-		
-		/*var k=0;		
-		for (k=0;k<colecaocamposLateral.length;k++){			
-			var campolateral = colecaocamposLateral[k];
-			alert(campolateral.name);
-			esconderDiv(campolateral, null, esconder);
-		}*/		
-	}	
+	}
+
+	var campocookie = getElementByIdValido("<?=constantes::$COOKIE_MENU?>");
+	if(campocookie != null){
+		campocookie.value = idSessao;
+	}
+	//alert(campocookie.value);
 }
   
 try{
-	selecionaSecao("<?=dominioMenu::$CD_SESSAO_DEMANDAS?>");
+	var sessaoativa = "<?=getCookie(constantes::$COOKIE_MENU)?>";
+	if(!isAtributoValido(sessaoativa)){
+		sessaoativa = "<?=dominioMenu::$CD_SESSAO_DEMANDAS?>"; 
+	} 
+	//selecionaSecao("<?=dominioMenu::$CD_SESSAO_DEMANDAS?>");
+	selecionaSecao(sessaoativa);
 }catch(exfim){
 	tratarExcecao(exfim);
 }

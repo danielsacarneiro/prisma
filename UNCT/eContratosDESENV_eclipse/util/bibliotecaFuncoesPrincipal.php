@@ -1638,5 +1638,14 @@ function getStringMaiuscula($texto){
     return mb_strtoupper($texto, $encoding);
 }
 
+/**
+ * numero bastante grande quase infinito em segundos
+ * @return number
+ */
+function getTempoEmSegundosExpiracaoLonga(){
+    $tempoExpiracao = time() + (86400 * 365 * 10); // 10 anos em segundos
+    return $tempoExpiracao;
+}
+
 
 ?>

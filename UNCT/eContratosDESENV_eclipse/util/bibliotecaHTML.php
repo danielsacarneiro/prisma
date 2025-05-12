@@ -139,6 +139,19 @@ function getMenuHTML(){
 	
 	return $linhanovomenu;
 }
+
+function validaCookieMenu() {
+    if(isUsuarioAdmin()){
+        $nmatributo = constantes::$COOKIE_MENU;
+        $idmenuselecionado = getAtributoHTMLGETouPOST($nmatributo);
+        if(isAtributoValido($idmenuselecionado)){
+            //setCookieEconti($nmatributo, $idmenuselecionado, getTempoEmSegundosExpiracaoLonga(), "wordpress/UNCT/eContratosDESENV_eclipse/");
+            setCookieEconti($nmatributo, $idmenuselecionado, getTempoEmSegundosExpiracaoLonga(), "/");
+            //varDumpAdmin(getCookie($nmatributo));
+        }
+    }
+}
+
 function inicio($validarRedirecionamentoEmCasoDeErro = true) {		
 	inicioComValidacaoUsuario ( false, $validarRedirecionamentoEmCasoDeErro);		
 }
@@ -170,13 +183,15 @@ function inicioComValidacaoUsuario($validarPermissaoAcesso, $validarRedirecionam
 	if (is_user_logged_in ()) {
 		$current_user = wp_get_current_user ();
 		$nomeUsuario = $current_user->display_name;
-		$idUsuario = get_current_user_id ();
+		$idUsuario = get_current_user_id ();	
 		//wp_redirect('econti.localhost');
 	} else {
 		if ($validarPermissaoAcesso) {
 			auth_redirect ();
 		}
 	}
+	
+	validaCookieMenu();
 	
 	define ( 'id_user', $idUsuario );
 	//echo $idUsuario;
@@ -3110,4 +3125,31 @@ function getJSCopiaDadosCampo1ParaCampo2($pNmCampo2, $pCampoJS1="this", $isCopia
 
 function getJSTagTryCatch($blocotry, $blococatch=";"){
 	return "try{" . $blocotry . "}catch(ex){" . $blococatch . "}";
+}
+
+/**
+ * recupera depois de inserido com $_COOKIE[nome_cookie]
+ * @param string $name
+ * @param string $value
+ * @param number $expires
+ * @param string $path
+ * @param string $domain
+ * @param boolean $secure
+ * @param boolean $httponly
+ */
+function setCookieEconti(
+    $name, 
+    $value, 
+    $expires = 0, 
+    $path = "", 
+    $domain = "", 
+    $secure = false, 
+    $httponly = false){
+    //setcookie(string $name, string $value = "", int $expires = 0, string $path = "", string $domain = "", bool $secure = false, bool $httponly = false): bool
+    
+    setcookie($name, $value, $expires, $path, $domain, $secure,$httponly);
+}
+
+function getCookie($name){        
+    return $_COOKIE[$name];
 }

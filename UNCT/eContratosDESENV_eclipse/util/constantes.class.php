@@ -198,6 +198,8 @@ include_once 'normativos.php';
     
     static $DS_SEM_CUSTO_PUBLICACAO = "Sem impacto financeiro";    
     
+    static $COOKIE_MENU = "COOKIE_MENU";
+    
     static function isClassCampoObrigatorio($class){
     	return $class == static::$CD_CLASS_CAMPO_OBRIGATORIO || $class == static::$CD_CLASS_CAMPO_OBRIGATORIO_DIREITA;     	
     }
