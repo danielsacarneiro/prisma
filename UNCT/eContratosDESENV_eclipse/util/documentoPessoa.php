@@ -27,6 +27,24 @@ Class dominioTpDOCPessoa extends dominio{
 		);
 	}
 
+	static function getColecaoDocPessoaFisica(){
+	    return array(
+	        SELF::$CD_TPDOC_CPF,
+	        SELF::$CD_TPDOC_RG,
+	    );
+	}
+	
+	static function getTpPessoa($tpdoc){
+	    if(!isAtributoValido($tpdoc)){
+	        throw new excecaoAtributoObrigatorio("Tp.Doc.Pessoa nao pode ser nulo.");
+	    }
+	    $retorno = "PF";
+	    $arrayPF = static::getColecaoDocPessoaFisica();
+	    if(!in_array($tpdoc, $arrayPF)){
+	        $retorno = "PJ";
+	    }
+	    return $retorno;
+	}	
 }
 /**
  * ValidaCPFCNPJ valida e formata CPF e CNPJ

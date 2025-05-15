@@ -519,8 +519,10 @@ inserirInputsFormConsultar($numTotalRegistros);
                 	$fonteprofisco = dominioCaracteristicasContratoConsumo::$CD_SALDO_PROFISCO;
                 	
                 	$isTesouroSelecionado = existeItemNoArrayOuString($fontetesouro, $incarac);
-                	$isProfiscoSelecionado = existeItemNoArrayOuString($fonteprofisco, $incarac);
-                	$vlTotalizado = $filtro->getColecaoTotalizadores()[voContratoConsumoItem::$nmAtrVlConsumo];
+                	$isProfiscoSelecionado = existeItemNoArrayOuString($fonteprofisco, $incarac);                	
+                	
+                	$arraytotalizador = $filtro->getColecaoTotalizadores();
+                	$vlTotalizado = $arraytotalizador[voContratoConsumoItem::$nmAtrVlConsumo];
                 	
                 	if($isTesouroSelecionado){
                 		$saldo = voContratoQTDCentralIT::getSaldoPorFonteRecurso($fontetesouro, $filtro->inArea, false);

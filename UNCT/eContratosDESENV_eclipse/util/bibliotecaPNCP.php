@@ -2,12 +2,17 @@
 include_once (caminho_util . "bibliotecaFuncoesPrincipal.php");
 include_once (caminho_util . "dominioTabelas.php");
 
-class acessoPNCP {	 
+class acessoPNCP {
+    static $ID_SISTEMA = 2276;
+    
 	//static $CD_BLOCO_ASSINATURA_APOST = 1164280;
-	static $ID = 2276;
+    static $CNPJ_SEFAZ_TESOURO = "10572014000133";
+    static $CNPJ_SEFAZ_PROFISCO = "10572014001024";
+    
+    static $CD_UNIDADE_DILC = "2202";
+    
 	static $LOGIN = "c100a62f-bde6-49e5-ba67-6a3bbf99f8c6";
 	static $NOME = "SECRATARIA DA FAZENDA DO ESTADO DE PERNAMBUCO";
-	static $DOC = "10572014000133";
 	static $EMAIL = "daniel.ribeiro@sefaz.pe.gov.br";
 	static $SENHA = "owS1CEKhv8uSSY8o";
 	
@@ -15,15 +20,22 @@ class acessoPNCP {
 	
 	static function getArrayUserESenha(){
 		return array("login"=> static::$LOGIN, "senha"=> static::$SENHA);
-		
-		/*return [
-			"login"=> static::$LOGIN,
-			"senha"=> static::$SENHA				
-		];*/
 	}
 	
+	static function getCNPJPorFonte($fonte) {
+	    $array = static::getColecaoCNPJPorTipoContrato();
+	    return  $array[$fonte];
+	}
+	
+	private static function getColecaoCNPJPorTipoContrato() {
+	    return array (
+	        dominioTipoFonteRecurso::$CD_PROFISCO => static::$CNPJ_SEFAZ_PROFISCO,
+	        dominioTipoFonteRecurso::$CD_TESOURO => static::$CNPJ_SEFAZ_TESOURO,
+	    );
+	}	
+	
 	static function getServidorAPI($islogin=false){
-		$cnpj = acessoPNCP::$DOC;
+	    $cnpj = acessoPNCP::$CNPJ_SEFAZ_TESOURO;
 		$SERVER = acessoPNCP::$BASE_URL_TREINA;
 		$url = $SERVER . "/v1/orgaos/$cnpj/contratos";
 		if($islogin){
@@ -40,44 +52,54 @@ class acessoPNCP {
 		return $url;
 	}	
 
-	static function montarArrayJson($registro){
+	static function montarArrayJsonContrato($registro, $cnpj){
 		$vocontrato = new vocontrato();
 		$vocontrato->getDadosBanco($registro);		
 		
 		$vocontratoinfo = new voContratoInfo();
 		$vocontratoinfo->getDadosBanco($registro);	
 				
-		$retorno["cnpj"]= codificarString(acessoPNCP::$DOC);
-		$retorno["cnpjCompra"]= codificarString(acessoPNCP::$DOC);
-		$retorno["anoCompra"]= 2022;//$registro[voProcLicitatorio::$nmAtrAno];
+		$retorno["cnpj"]= codificarString($cnpj);
+		$retorno["cnpjCompra"]= codificarString($cnpj);
+		$retorno["anoCompra"]= $registro[voProcLicitatorio::$nmAtrAno];
 		
 		//GERADO PELO PNCP
-		$retorno["sequencialCompra"]= 2;
+		//a dificuldade vai ser encontrar esse numero!!
+		$retorno["sequencialCompra"]= "XXX";
 		
 		$retorno["tipoContratoId"]= dominioPNCPTpContrato::$CD_CONTRATO;
-		$retorno["numeroContratoEmpenho"]= $vocontrato->getCodigoContratoFormatado();
-		$retorno["anoContrato"]= 2024;//$vocontrato->anoContrato;
+		$retorno["numeroContratoEmpenho"]= getCodigoContratoPNCP($vocontrato);
+		$retorno["anoContrato"]= $vocontrato->anoContrato;
 		
 		$retorno["processo"]= $vocontratoinfo->procLicitatorio;		
 		
-		$retorno["categoriaProcessoId"]= 2;
+		$retorno["categoriaProcessoId"]= $vocontratoinfo->cdClassificacao;
 		$retorno["receita"]= false;
-		$retorno["codigoUnidade"]= "1";
-		$retorno["niFornecedor"]= "10000000000010";
-		$retorno["tipoPessoaFornecedor"]= "PJ";
-		$retorno["nomeRazaoSocialFornecedor"]= "Fornecedor do Teste";
+		$retorno["codigoUnidade"]= acessoPNCP::$CD_UNIDADE_DILC;
+		
+		$doc = $registro[vopessoa::$nmAtrDoc];
+		$nomepessoa = codificarString($registro[vopessoa::$nmAtrNome]);
+		$tpdoc = documentoPessoa::getTpDocSemMascara($doc);
+		$tppessoa = dominioTpDOCPessoa::getTpPessoa($tpdoc);
+		
+		$retorno["niFornecedor"]= $doc;
+		$retorno["tipoPessoaFornecedor"]= $tppessoa;//"PJ";
+		$retorno["nomeRazaoSocialFornecedor"]= codificarString($nomepessoa);		
 		$retorno["niFornecedorSubContratado"]= "";
-		$retorno["tipoPessoaFornecedorSubContratado"]= "";
+		$retorno["tipoPessoaFornecedorSubContratado"]= "";		
 		$retorno["nomeRazaoSocialFornecedorSubContratado"]= "";
-		$retorno["objetoContrato"]= "Contrato para exemplificar uso da API PNCP.";
+		
+		$retorno["objetoContrato"]= codificarString($vocontrato->objeto);//"Contrato para exemplificar uso da API PNCP.";
+		
 		$retorno["informacaoComplementar"]= "Termo enviado pelo Econti-SEFAZ-PE";
-		$retorno["valorInicial"]= 10000.0000;
-		$retorno["numeroParcelas"]= 2;
-		$retorno["valorParcela"]= 5000.0000;
-		$retorno["valorGlobal"]= 10000.0000;
-		$retorno["dataAssinatura"]= "2024-07-28";
-		$retorno["dataVigenciaInicio"]= "2024-07-28";
-		$retorno["dataVigenciaFim"]= "2024-07-29";
+		
+		$retorno["valorInicial"]= $vocontrato->vlGlobalSQL;
+		$retorno["numeroParcelas"]= $vocontrato->numPrazo;//2;
+		$retorno["valorParcela"]= $vocontrato->vlMensalSQL;//5000.0000;
+		$retorno["valorGlobal"]= $vocontrato->vlGlobalSQL;//10000.0000;
+		$retorno["dataAssinatura"]= $vocontrato->dtAssinaturaSQL;//"2024-07-28";
+		$retorno["dataVigenciaInicio"]= $vocontrato->dtVigenciaInicialSQL;//"2024-07-28";
+		$retorno["dataVigenciaFim"]= $vocontrato->dtVigenciaFinalSQL;//"2024-07-29";
 		//$retorno["identificadorCipi"]= $vocontrato->getCodigoContratoFormatado();
 		//$retorno["urlCipi"]= "https://www.sefaz.pe.gov.br/";		
 		//$retorno["urlCipi"]= "";
@@ -86,7 +108,50 @@ class acessoPNCP {
 	}
 }
 
-function testeRequisicaoPNPC(){		
+/**
+ * requisicao para incluir contrato
+ * @param array $array
+ * @return string
+ */
+function incluirContratoPNCP($array){
+    $token = $array[0];
+    $registro = $array[1];
+    $vocontrato = $array[2];
+    if($vocontrato = null){
+        $vocontrato = new vocontrato();
+        $vocontrato->getDadosBanco($registro);
+    }
+    $tpcontrato = $vocontrato->tipo;    
+    $fonte = dominioTipoFonteRecurso::getTpFontePorTpContrato($tpcontrato);
+    if(!isAtributoValido($fonte)){
+        throw new excecaoAtributoInvalido("Tipo da fonte não pode ser nulo");
+    } 
+    $cnpj = acessoPNCP::getCNPJPorFonte($fonte);    
+    $arrayjson = acessoPNCP::montarArrayJsonContrato($registro, $cnpj);
+    
+    $retorno = envioRequisicaoPNPC($token, $arrayjson);
+        
+    return $retorno;
+}
+
+
+/**
+ * funcao oficial para enviar requisicao pncp
+ * @return string
+ */
+function envioRequisicaoPNPC($token, $arrayjson){
+    /*$token = $array[0];    
+    $arrayjson = $array[1];*/
+
+    $retorno = enviarRequisicaoComToken($arrayjson, $token);
+    
+    $msg = getStringAposConector($retorno, "message", 1);
+    $msg = getStringAposConector($msg, "\":\"", 1);
+    
+    return $retorno;
+}
+
+function testeRequisicaoPNPC(){
 	$vocontrato = new vocontrato();
 	$vocontrato->anoContrato = 2023;
 	$vocontrato->cdContrato = 3;
@@ -97,16 +162,12 @@ function testeRequisicaoPNPC(){
 	$colecao = $db->consultarContratoPorChave($vocontrato, false);
 	$registro = $colecao[0];
 	
-	$arrayjson = acessoPNCP::montarArrayJson($registro);	
-	//$arrayjson = array_merge($arrayjson, acessoPNCP::getArrayUserESenha());
-	//$arrayjson = acessoPNCP::getArrayUserESenha();	
+	$arrayjson = acessoPNCP::montarArrayJson($registro);
 	
 	$token = getTokenAcesso();
 	$retorno = enviarRequisicaoComToken($arrayjson, $token);
 	$msg = getStringAposConector($retorno, "message", 1);
 	$msg = getStringAposConector($msg, "\":\"", 1);
-	//varDumpAdmin($msg);
-	//varDumpAdmin($retorno);
 	return $retorno;
 }
 
@@ -161,6 +222,7 @@ function enviarRequisicaoComToken($arrayjson, $token, $url=null, $trazerComoStri
 		$ch = curl_init($url);
 		
 		// Configura as opções da requisição
+		curl_setopt($ch, CURLOPT_HTTP_VERSION, CURL_HTTP_VERSION_1_1);
 		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true); // Retornar a resposta como string
 		curl_setopt($ch, CURLOPT_POST, true); // Definir o método como POST
 		//curl_setopt($ch, CURLOPT_PUT, true); // Definir o método como PUT
@@ -186,6 +248,8 @@ function enviarRequisicaoComToken($arrayjson, $token, $url=null, $trazerComoStri
 			$error = curl_error($ch);
 			$errno = curl_errno($ch);
 			echo "Erro cURL: " . $error . " (Código: " . $errno . ")\n";
+		}else{
+		    echo "Operação realizada com sucesso!\n";
 		}
 	
 		// Fecha a sessão cURL
@@ -296,4 +360,59 @@ function iniciar(){
 	// close cURL resource, and free up system resources
 	curl_close($ch);	
 }
+
+/**
+ * codigo contrato enviado ao PNCP
+ * @param vocontrato $vocontrato
+ * @return string
+ */
+function getCodigoContratoPNCP(vocontrato $vocontrato) {
+    //$vocontrato = new vocontrato();
+    $cd = $vocontrato->cdContrato;
+    $tipo = $vocontrato->tipo;
+    $complemento = dominioTipoContrato::getDescricao ( $tipo );    
+    $cd = complementarZerosAEsquerda($cd);
+    $retorno = $complemento.$cd;
+    return $retorno;
+}
+
+function getCNPJPorNumeroContratoPNCP($contratoPNCP){
+    $array = getArrayDadosPorNumeroPNCP($contratoPNCP);
+    return $array[0];
+}
+
+/**
+ * 
+ * @param string $numeroPNCP
+ * @throws excecaoAtributoObrigatorio
+ * @return array com a sequencia: 
+ * 0 - cnpj
+ * 1 - categoria
+ * 2 - numero
+ * 3 - ano
+ */
+function getArrayDadosPorNumeroPNCP($numeroPNCP){
+    //Id contrato PNCP: 10572014000133-2-000001/2024
+    $retorno = null;
+    if(!isAtributoValido($numeroPNCP)){
+        throw new excecaoAtributoObrigatorio("Numero PNCP nao pode ser nulo.");
+    }
+    $array = explode("-", $numeroPNCP);
+    
+    //cnpj
+    $retorno[] = $array[0];
+    //categoria
+    $retorno[] = $array[1];
+    
+    $resto = $array[2];
+    $arraydados = explode("/", $resto);
+    //numero
+    $retorno[] = $arraydados[0];
+    //ano
+    $retorno[] = $arraydados[1];
+    
+    return $retorno;
+}
+
+
 

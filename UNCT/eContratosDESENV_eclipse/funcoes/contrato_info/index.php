@@ -130,7 +130,21 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	            <TH class="campoformulario" nowrap width="1%">Contrato:</TH>
 	            <TD class="campoformulario" colspan="3">
 	            <?php 
-	            getContratoEntradaDeDados($filtro->tipoContrato, $filtro->cdContrato, $filtro->anoContrato, $arrayCssClass, null, null);
+	            
+	            $vocontratoconsulta = new vocontrato();
+	            $vocontratoconsulta->anoContrato = $filtro->anoContrato;
+	            $vocontratoconsulta->cdContrato = $filtro->cdContrato;
+	            $vocontratoconsulta->tipo = $filtro->tipoContrato;
+	            
+	            $array = array($vocontratoconsulta, $arrayCssClass);
+	            $array[4] = false;
+	            $nmCheckFonte = filtroConsultarContratoConsolidacao::$ID_REQ_InFonteRecurso . "[]";
+	            $array[12] = $nmCheckFonte;
+	            $array[13] = $filtro->inFonteRecurso;
+	            getContratoEntradaDeDadosVOGenericoArray($array);
+	            	            
+	            //getContratoEntradaDeDados($filtro->tipoContrato, $filtro->cdContrato, $filtro->anoContrato, $arrayCssClass, null, null);
+	            
 	            $arrayParamCarac = array($nmCampoCarac, $filtro->inCaracteristicasCtInfo, null, 1, false, "$jsOnClickAdicional", false, " ");
 	            $arrayParamCarac[12] = true;
 	            echo dominioCaracteristicasContratoInfo::getHtmlChecksBoxArray($arrayParamCarac);
@@ -275,6 +289,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                     <TH class="headertabeladados" width="1%">CNPJ/CNPF</TH>
                     <TH class="headertabeladados" width="1%">Prog.</TH>
                     <TH class="headertabeladados" width="1%">Fund.legal</TH>
+                    <TH class="headertabeladados" width="1%">Classe</TH>
                     <TH class="headertabeladados" width="1%">Proposta</TH>
                     <TH class="headertabeladados" width="1%">Autorização</TH>
                 </TR>
@@ -286,7 +301,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                 
                 //echoo($tamanho);               
                                 
-                $colspan=9;
+                $colspan=10;
                 if($isHistorico){
                 	$colspan++;
                 }
@@ -330,6 +345,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 					<TD class="tabeladados" nowrap><?php echo documentoPessoa::getNumeroDocFormatado($voPessoa->doc)?></TD>
                     <TD class="tabeladados" nowrap><?php echo dominioSimNao::getDescricao($voAtual->inSeraProrrogado)?></TD>
                     <TD class="tabeladados" nowrap><?php echo dominioProrrogacaoContrato::getDescricao($voAtual->inPrazoProrrogacao)?></TD>
+                    <TD class="tabeladados" nowrap><?php echo dominioClassificacaoContrato::getDescricao($voAtual->cdClassificacao)?></TD>
                     <TD class="tabeladados" nowrap><?php echo getData($voAtual->dtProposta)?></TD>
                     <TD class="tabeladados" nowrap><?php echo $dominioAutorizacao->getDescricao($autorizacaoAtual)?></TD>
                 </TR>					

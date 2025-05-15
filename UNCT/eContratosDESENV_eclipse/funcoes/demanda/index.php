@@ -355,7 +355,7 @@ function exportarPlanilha(){
                 <TD class="campoformularioalinhadomeio" width="1%">
 	                <TABLE class="filtro" cellpadding="0" cellspacing="0">
 	                <TR>
-	                	<TD class="campoformulario" width="1%">
+	                	<TD class="campoformulario" width="1%" nowrap>
 						<?php 
 						echo $comboSituacao->getHtmlCombo(voDemanda::$nmAtrSituacao,voDemanda::$nmAtrSituacao."[]", $filtro->vodemanda->situacao, true, "camponaoobrigatorio", false, " multiple ");
 						echo getCheckboxSelecionaTodos("teste", voDemanda::$nmAtrSituacao);?>
@@ -408,8 +408,8 @@ function exportarPlanilha(){
 	        <?php	        
 	        require_once (caminho_funcoes . vocontrato::getNmTabela() . "/biblioteca_htmlContrato.php");
 	        ?>            
-	            <TH class="campoformulario" nowrap width="1%">Contrato:</TH>
-	            <TD class="campoformulario">
+	            <TH class="campoformulario" nowrap width="1%" rowspan=2>Contrato:</TH>
+	            <TD class="campoformulario" rowspan=2>
 	            <?php
 	            $voContratoFiltro = new vocontrato();
 	            $voContratoFiltro->tipo = $filtro->vocontrato->tipo;
@@ -426,6 +426,9 @@ function exportarPlanilha(){
 	            		null,	            		
 	            		null);
 	             
+	            $pArray[12] = filtroManterContratoInfo::$ID_REQ_InFonteRecurso . "[]";
+	            $pArray[13] = $filtro->inFonteRecurso;	            
+	            //$pArray[14] = true;
 	            getContratoEntradaArrayGenerico($pArray);
 	            
 	            $comboVigencia = new select(dominioTpVigencia::getColecaoSimples());
@@ -444,7 +447,7 @@ function exportarPlanilha(){
 	            </TD>
 			</TR>
 			<TR>
-                <TH class="campoformulario" nowrap>Contratada:</TH>
+                <TH class="campoformulario" nowrap>Contratada:&nbsp;</TH>
                 <TD class="campoformulario" width="1%" colspan=3>
                 Nome: <INPUT type="text" id="<?=vopessoa::$nmAtrNome?>" name="<?=vopessoa::$nmAtrNome?>"  value="<?php echo($filtro->nmContratada);?>"  class="camponaoobrigatorio" size="25">                
                 CNPJ/CPF: <INPUT type="text" id="<?=vopessoa::$nmAtrDoc?>" name="<?=vopessoa::$nmAtrDoc?>" onkeyup="formatarCampoCNPFouCNPJ(this, event);" value="<?php echo($filtro->docContratada);?>" class="camponaoobrigatorio" size="20" maxlength="18">

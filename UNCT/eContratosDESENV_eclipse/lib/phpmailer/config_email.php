@@ -29,7 +29,7 @@ class email_sefaz extends multiplosConstrutores{
 	
 	static $REMETENTE_GERENTE_GEAC = "daniel.ribeiro@sefaz.pe.gov.br";
 	static $REMETENTE_CHEFE_UNCT = "daniel.ribeiro@sefaz.pe.gov.br";
-	static $REMETENTE_CHEFE_GEAC = "rubens.souza@sefaz.pe.gov.br";
+	static $REMETENTE_CHEFE_PCA = "rubens.souza@sefaz.pe.gov.br";
 	static $REMETENTE_CONTRATOS = "contratos.unct@sefaz.pe.gov.br";
 	static $REMETENTE_PRINCIPAL = "unct@sefaz.pe.gov.br";
 	
@@ -59,7 +59,7 @@ class email_sefaz extends multiplosConstrutores{
 	
 	/**
 	 * 
-	 * @param unknown $texto
+	 * @param string $texto
 	 */
 	function getNomeAExibir($texto) {
 		$str = constantes::$nomeSistema;
@@ -111,7 +111,7 @@ class email_sefaz extends multiplosConstrutores{
 	 */
 	static function getListaEmailLogAlertasGestor(){
 		$retorno = array( 
-				static::$REMETENTE_CHEFE_GEAC,
+				//static::$REMETENTE_CHEFE_GEAC,
 				static::$REMETENTE_PRINCIPAL,
 				static::$REMETENTE_CONTRATOS,
 		);
@@ -153,7 +153,7 @@ class email_sefaz extends multiplosConstrutores{
 	
 	/**
 	 * para que saia da lista, basta deixar as caracteristicas em branco
-	 * @return unknown
+	 * @return array
 	 */
 	static function getListaEmailUNCT(){
 		$colecao = getColecaoUsuariosInfo(dominioSetor::$CD_SETOR_GEAC);

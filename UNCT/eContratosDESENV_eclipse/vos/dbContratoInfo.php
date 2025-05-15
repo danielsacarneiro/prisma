@@ -123,6 +123,8 @@ class dbContratoInfo extends dbprocesso {
 				"$nmTabela.". voContratoInfo::$nmAtrInSeraProrrogado,
 				"$nmTabela.". voContratoInfo::$nmAtrInPrazoProrrogacao,
 				"$nmTabela.". voContratoInfo::$nmAtrProcLicitatorio,
+		        "$nmTabela.". voContratoInfo::$nmAtrCdClassificacao,
+		    
 				$filtro->getSqlAtributoCoalesceAutorizacao() . " AS " . filtroManterContratoInfo::$NmColAutorizacao,
 				getSQLNmContratada(),
 				//getSQLCOALESCE($colecaoAtributoCoalesceNmPessoa,vopessoa::$nmAtrNome),
@@ -883,6 +885,13 @@ class dbContratoInfo extends dbprocesso {
 		//$vo = new voContratoInfo();
 		$retorno .= $this->getVarComoString ( $vo->emailsAlternativosGestao). ",";
 
+		$retorno .= $this->getVarComoString ( $vo->plContratacaoPNCP). ",";
+		$retorno .= $this->getVarComoString ( $vo->contratoPNCP). ",";
+		$retorno .= $this->getVarComoNumero($vo->cdPlContratacaoPNCP). ",";
+		$retorno .= $this->getVarComoNumero($vo->anoPlContratacaoPNCP). ",";
+		$retorno .= $this->getVarComoNumero($vo->cdContratoPNCP). ",";
+		$retorno .= $this->getVarComoNumero($vo->anoContratoPNCP). ",";		
+		
 		$retorno .= $this->getVarComoString ( $vo->procLicitatorio). ",";
 		$vopl = $vo->vopl;
 		//$vopl = $vo->vopl = new voProcLicitatorio();
@@ -1060,7 +1069,14 @@ class dbContratoInfo extends dbprocesso {
 			$retorno .= $sqlConector . voContratoInfo::$nmAtrEmailsAlternativosGestao . " = null ";
 		}
 		$sqlConector = ",";
-
+		
+		$retorno .= $sqlConector . voContratoInfo::$nmAtrPlContratacaoPNCP . " = " . $this->getVarComoString($vo->plContratacaoPNCP);
+		$retorno .= $sqlConector . voContratoInfo::$nmAtrContratoPNCP . " = " . $this->getVarComoString($vo->contratoPNCP);
+		$retorno .= $sqlConector . voContratoInfo::$nmAtrCdPlContratacaoPNCP . " = " . $this->getVarComoNumero($vo->cdPlContratacaoPNCP);
+		$retorno .= $sqlConector . voContratoInfo::$nmAtrAnoPlContratacaoPNCP . " = " . $this->getVarComoNumero($vo->anoPlContratacaoPNCP);
+		$retorno .= $sqlConector . voContratoInfo::$nmAtrCdContratoPNCP . " = " . $this->getVarComoNumero($vo->cdContratoPNCP);
+		$retorno .= $sqlConector . voContratoInfo::$nmAtrAnoContratoPNCP . " = " . $this->getVarComoNumero($vo->anoContratoPNCP);
+		
 		//varDumpAdmin($vo);
 		if ($vo->SEIContratoSubstituto != null) {
 			$retorno .= $sqlConector . voContratoInfo::$nmAtrSEIContratoSubstituto . " = "
@@ -1114,7 +1130,7 @@ class dbContratoInfo extends dbprocesso {
 		$retorno .= $sqlConector . voARP::$nmAtrCdOrgaoGestor . " = " . $this->getVarComoNumero($voarp->cdOrgaoGestor);
 
 		$retorno .= $sqlConector . voContratoInfo::$nmAtrCdPessoaContratada . " = " . $this->getVarComoNumero($vo->cdPessoaContratada);
-		$retorno .= $sqlConector . voContratoInfo::$nmAtrCdOrgaoInterveniente . " = " . $this->getVarComoNumero($vo->cdOrgaoInterveniente);
+		$retorno .= $sqlConector . voContratoInfo::$nmAtrCdOrgaoInterveniente . " = " . $this->getVarComoNumero($vo->cdOrgaoInterveniente);		
 
 		//var_dump($vopl);
 
@@ -1165,8 +1181,8 @@ class dbContratoInfo extends dbprocesso {
 
 	/**
 	 * traz dados da pessoa com do orgao vinculado
-	 * @param unknown $nmTabelaPrincipal
-	 * @param unknown $nmTabContratoGestorATUAL
+	 * @param string $nmTabelaPrincipal
+	 * @param string $nmTabContratoGestorATUAL
 	 * @return string
 	 */
 	static function getJoinTabelaPessoaGestao($nmTabelaPessoaPrincipal, $nmTabPessoaGestaoCRIADA, $nmAtributoCdPessoaPrincipal, $join="\n LEFT JOIN", $comVinculoERepresentante=false){
@@ -1219,11 +1235,11 @@ class dbContratoInfo extends dbprocesso {
 
 	/**
 	 * a tabela tem que retornar os dados do contrato, da demandamaxima principal e da demandamaximatramitacao
-	 * @param unknown $nmTabDemandaContrato
+	 * @param string $nmTabDemandaContrato
 	 * @param string $trazerTermoSemDemanda
 	 * @param string $trazerDemandasArquivadas
-	 * @param unknown $nmTabDemandaOpcional
-	 * @param unknown $nmTabDemandaTramOpcional
+	 * @param string $nmTabDemandaOpcional
+	 * @param string $nmTabDemandaTramOpcional
 	 * @return string
 	 */
 	static function getJoinTabelaContratoJoinDemandaSEI($nmTabelaRetorno, $trazerTermoMESMOSemDemanda=true, $trazerDemandasArquivadas = true){
@@ -1379,10 +1395,10 @@ class dbContratoInfo extends dbprocesso {
 	 * esse metodo ja faz o join total com a tabela solicitada, nao havendo necessidade de incluir o JOIN e 'ON'
 	 * o atributo '$mantendoFiltroGeral' eh importante para, se desejado, manter o filtro geral dentro da consulta do contrato maximo
 	 * ACASO NAO SE DESEJE QQ FILTRO, setar ele pra false
-	 * @param unknown $nmTabelaPrincipal
-	 * @param unknown $nmTabContratoATUAL
+	 * @param string $nmTabelaPrincipal
+	 * @param string $nmTabContratoATUAL
 	 * @param string $joinTabs
-	 * @param unknown $queryAdicionalWhereInterno
+	 * @param string $queryAdicionalWhereInterno
 	 * @param string $mantendoFiltroGeral
 	 * @param string $comVigenciaValida
 	 * @return string

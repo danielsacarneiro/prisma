@@ -638,13 +638,49 @@ function iniciar(){
 	            <TR>
 	            <TH class="campoformulario" width="1%" nowrap>Sistemas.Externos:</TH>
 	            <TD class="campoformulario" colspan=3>
-	            <?php
-	            echo getTextoHTMLTagMouseOver("Contrato.Efisco('principal')", "Informação encontrada, geralmente, na nota de empenho. " . voContratoInfo::$MSG_FORMATO_CONTRATOEFISCO) . ":";
-	            echo getInputText(voContratoInfo::$nmAtrCdContratoEfisco, voContratoInfo::$nmAtrCdContratoEfisco, $vo->getCodigoContratoEfisco(true), constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 30, null, " onkeyup='formatarCampoContratoEfisco(this, event);' required ");
+	            <?php 
+	            $campoefisco .= getInputText(voContratoInfo::$nmAtrCdContratoEfisco, voContratoInfo::$nmAtrCdContratoEfisco, $vo->getCodigoContratoEfisco(true), constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 30, null, " onkeyup='formatarCampoContratoEfisco(this, event);' required ");
+	            //echo $campoefisco;	             
+	            $campoPEI .= getInputText(voContratoInfo::$nmAtrContratoPEIntegrado, voContratoInfo::$nmAtrContratoPEIntegrado, $vo->contratoPEIntegrado, constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 30, null, " required ");	            
+	            //echo $campoPEI;	  
 	            
-	            echo " | " . getTextoHTMLTagMouseOver("Contrato.PEIntegrado", "Número do contrato cadastrado no PEIntegrado") . ":";
-	            echo getInputText(voContratoInfo::$nmAtrContratoPEIntegrado, voContratoInfo::$nmAtrContratoPEIntegrado, $vo->contratoPEIntegrado, constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 30, null, " required ");
-	            echo "* Ao cadastrar o contrato no PEIntegrado, atentar para o fato de que apenas a modalidade PREGÃO tem o PL processado no sistema."
+	            /*$idCd = $array[0];
+	            $nmCd = $array[1];
+	            $valueCD = $array[2];
+	            $class = $array[3];
+	            $tam = $array[4];
+	            $comCampoOpcaoNenhumCheckBox = getAtributoComoBooleano($array[5]);
+	            $isdetalhamento= getAtributoComoBooleano($array[6]);
+	            $js = $array[7];*/
+	            
+	            $arrayCampoPLPNCP = array(voContratoInfo::$nmAtrPlContratacaoPNCP,voContratoInfo::$nmAtrPlContratacaoPNCP, $vo->plContratacaoPNCP, constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 30, 30, true, false, " required ");
+	            $campoPLPNCP = getInputTextArray($arrayCampoPLPNCP);
+	            
+	            
+	            //$campoPLPNCP .= getInputText(voContratoInfo::$nmAtrPlContratacaoPNCP, voContratoInfo::$nmAtrPlContratacaoPNCP, $vo->plContratacaoPNCP, constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 30, 30, " required ");
+	            $campoContratoPNCP .= getInputText(voContratoInfo::$nmAtrContratoPNCP, voContratoInfo::$nmAtrContratoPNCP, $vo->contratoPNCP, constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 30, 30, " required ");
+	            $arrayBidimensionalLinhaXCelula[] = array(
+	                "&nbsp;<b>PNCP</b>.Contratação(PL):",
+	                getTextoHTMLTagMouseOver("", "Processo da contratação gerado pelo PNCP - ex.formato: 10572014001024-1-000001/2025") . $campoPLPNCP,
+	            );
+	            $arrayBidimensionalLinhaXCelula[] = array(
+	                "&nbsp;<b>PNCP</b>.Contrato:",
+	                getTextoHTMLTagMouseOver("", "Contrato gerado pelo PNCP - ex.formato: 10572014001024-1-000001/2025").$campoContratoPNCP,	                
+	            );	            
+	            $arrayBidimensionalLinhaXCelula[] = array(
+	                "&nbsp;<b>Efisco</b>.Contrato('principal'):",
+	                getTextoHTMLTagMouseOver("", "Informação encontrada, geralmente, na nota de empenho. " . voContratoInfo::$MSG_FORMATO_CONTRATOEFISCO. ")"). $campoefisco,	                
+	            );	
+	            
+	            $msgAlternaticaProfisco = "* Ao cadastrar o contrato no PEIntegrado, atentar para o fato de que apenas a modalidade PREGÃO tem o PL processado no sistema.";
+	            if($voContrato->tipo != dominioTipoContrato::$CD_TIPO_PROFISCO){
+	                $msgAlternaticaProfisco = "";
+	            }
+	            $arrayBidimensionalLinhaXCelula[] = array(
+	                "&nbsp;<b>PEIntegrado</b>.Contrato:",
+	                getTextoHTMLTagMouseOver("", "Número do contrato cadastrado no PEIntegrado"). $campoPEI . $msgAlternaticaProfisco,
+	            );
+	            echo getHTMLTABLE($arrayBidimensionalLinhaXCelula);	            
 				?>
 	            </TD>
 	            </TR>
@@ -666,7 +702,10 @@ function iniciar(){
 		            	"<?=voContratoInfo::$nmAtrContratoPEIntegrado?>",
 		            	"<?=voContratoInfo::$nmAtrInPrazoProrrogacao?>",
 		            	"<?=voContratoInfo::$nmAtrIndiceReajuste?>",
-		            	"<?=voContratoInfo::$nmAtrEmailsAlternativosGestao?>"];
+		            	"<?=voContratoInfo::$nmAtrEmailsAlternativosGestao?>",
+		            	"<?=voContratoInfo::$nmAtrPlContratacaoPNCP?>",
+		            	"<?=voContratoInfo::$nmAtrContratoPNCP?>"
+		            	];
 	            </SCRIPT>
 	            <br>
 	            <INPUT type="checkbox" id="checkResponsabilidade" name="checkResponsabilidade" value="" onClick="validaFormRequiredCheckBox(this, colecaoIDCamposRequired);"> <?=voMensageria::$DS_RESPONSABILIDADE_CAMPO_OBR?>

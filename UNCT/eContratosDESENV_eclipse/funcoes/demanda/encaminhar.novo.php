@@ -286,7 +286,7 @@ function isCoberturaNEContratualValida(pNmCampoVlEmpenho, pNmCampoVlMensal, pNmC
 	return retorno;
 }
 
-function isFormularioValido() {
+async function isFormularioValido() {
 	try{
 		var campoRespUNCT = document.frm_principal.<?=voDemandaTramitacao::$nmAtrCdPessoaRespUNCT?>;
 		var campoRevisor = getElementByIdValido('<?=voDemandaTramitacao::$nmAtrCdPessoaRespRevisor?>');
@@ -363,8 +363,12 @@ function isFormularioValido() {
 				return false;		
 			}
 
-			if(isRERRA){
-				if(confirm("A demanda se trata de um RERRA de contrato MATER ainda não PUBLICADO?")){
+			if(isRERRA){				
+				//if(confirm("A demanda se trata de um RERRA de contrato MATER ainda não PUBLICADO?")){					
+				//if(meuConfirmPersonalizado("A demanda se trata de um RERRA de contrato MATER ainda não PUBLICADO?")){
+				var resultconfirm = await meuConfirmPersonalizado("A demanda se trata de um RERRA de contrato MATER ainda não PUBLICADO?"); 
+				//var resultconfirm = confirm("A demanda se trata de um RERRA de contrato MATER ainda não PUBLICADO?");
+				if(resultconfirm){
 					if(confirm("Deseja alterar o próprio MATER, sendo desnecessária a presente demanda, passível de arquivamento?")){
 						return false;
 					}	 
@@ -631,7 +635,17 @@ function isFormularioValido() {
 
 		if(!confirmarEnvioDocAutomaticoSEI()){
 			return false;
+		}
+
+		var campoSEI = getElementByIdValido("<?=voDemandaTramitacao::$nmAtrProtocolo?>");
+		var isSeiVazio = !isAtributoValido(campoSEI.value);		
+		if(isSeiVazio){		
+			if(!confirm("Confirma operação sem informar SEI?")){
+				campoSEI.focus();				
+				return false;
+			}
 		}	
+			
 		
 	}catch(exfim){
 		//exibirMensagem (exfim.error);
@@ -668,40 +682,7 @@ function confirmarEnvioDocAutomaticoSEI(){
 		if(!confirmacao){				
 			return false;
 		}	
-	}				
-
-/*
- * 	if(temDocAincluir){
-	var chavedoc = null;
-	var tpdoc = null;			
-	var arraytemp = null;
-		//doccomum
-		chavedoc = campoDocComum.value;
-		arraytemp = chavedoc.split("*");
-		tpdoc = arraytemp[arraytemp.length-2];
-		permiteEnvioSEI = tpdoc == "PU";
-
-		var campoSEI = getElementByIdValido('<?=voDemandaTramitacao::$nmAtrProtocolo?>');
-		//so valida o SEI pra o envio ao SEI da demanda
-		if(isCheckEnvioSEIDemanda && !isCampoTextoValido(campoSEI, true)){
-			return false;
-		}
-		
-		confirmacao = confirm("Confirma 'upload' automático do arquivo '"+chavedoc+"' para o SEI indicado?");
-		if(!confirmacao){				
-			return false;
-		}					
-
-}else if(isCheckEnvioSEIMarcado){
-	exibirOrientacaoUpload = true;
-}
-
-if(exibirOrientacaoUpload){
-	exibirMensagem("Para envio de documento ao SEI, é necessário selecionar algum documento. Desmarque o campo de 'upload', refazendo a operação.");
-	return false;
-}
-
- */
+	}
 
  	var chavedoc = campoDocComum.value;
 	if(temDocAincluir){
@@ -746,11 +727,15 @@ function cancelar() {
 	location.href="<?=getLinkRetornoConsulta()?>";
 }
 
-function confirmar() {
-	if(!isFormularioValido())
-		return false;
-
-	return confirm("Confirmar Alteracoes?");    
+async function confirmar(event) {
+	event.preventDefault();
+	
+	var resultado = await isFormularioValido();
+	if(resultado && confirm("Confirmar Alteracoes?")){
+		document.frm_principal.submit();
+		return true;
+	}   
+	return false; 
 }
 
 function validaFormulario() {
@@ -912,7 +897,7 @@ function iniciar(){
 </HEAD>
 <BODY class="paginadados" onload="iniciar();">
 	  
-<FORM name="frm_principal" method="post" action="confirmar.php" onSubmit="return confirmar();">
+<FORM id="frm_principal" name="frm_principal"  method="post" action="confirmar.php" onSubmit="return confirmar(event);">
 
 <INPUT type="hidden" id="funcao" name="funcao" value="<?=$funcao?>">
 <?php 
@@ -1377,7 +1362,9 @@ echo getInputHidden(voDemanda::$ID_REQ_InExibirDemandasAConsolidar, voDemanda::$
 
 </BODY>
 </HTML>
-<?php 
+<?php
+//echo getMensagemConfirmacaoEconti("A demanda se trata de um RERRA de contrato MATER ainda não PUBLICADO?");
+
 }catch(Exception $ex){
 	putObjetoSessao("vo", $vo);
 	tratarExcecaoHTML($ex);	

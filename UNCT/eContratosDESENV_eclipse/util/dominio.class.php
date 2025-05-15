@@ -465,6 +465,7 @@ class dominio extends multiplosConstrutores {
 		$pColecaoCoresPorItem = $pArray[18];
 		$pLegenda = $pArray[19];
 		$pLegendaAjuda = $pArray[20];
+		$marcarNenhumAoSelecionarTodos = getAtributoComoBooleano($pArray[21]);
 		
 		$existeCampoHiddenAlteracaoAComparar = $nmCampoHiddenAlteracaoAComparar != null;
 				
@@ -531,8 +532,9 @@ class dominio extends multiplosConstrutores {
 		}
 		
 		if($comOpcaoMarcarTodos){
+		    $paramstringbool = getAtributoBooleanoComoString($marcarNenhumAoSelecionarTodos,true);
 			$html.="\n<TD>";
-			$html .= getTextoLink("Todos", "javascript:if(!document.getElementsByName('$nm')[0].disabled){marcarTodosCheckBoxes('$nm', false);$javascriptadicional;}");
+			$html .= getTextoLink("Todos", "javascript:if(!document.getElementsByName('$nm')[0].disabled){marcarTodosCheckBoxes('$nm', $paramstringbool);$javascriptadicional;}");
 			$html.="\n</TD>";
 		}
 		

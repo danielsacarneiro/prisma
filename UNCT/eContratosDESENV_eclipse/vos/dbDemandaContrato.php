@@ -4,7 +4,24 @@ require_once (caminho_funcoes . vocontrato::getNmTabela() . "/dominioEspeciesCon
 
 Class dbDemandaContrato extends dbprocesso{
 	
-	function incluirSQL($vo){
+    function incluir($vo){
+        //$vo = new voDemandaContrato();
+        $vocontrato = $vo->voContrato;
+        if(isContratoValido($vocontrato)){
+            //$vocontrato = new vocontrato();
+            $tpcontrato = $vocontrato->tipo;            
+            $ano = $vocontrato->anoContrato;
+            $array = dominioTipoContrato::getColecaoContratosDescontinuados();
+            if(in_array($tpcontrato, $array) && $ano >=2025){
+                throw new excecaoAtributoInvalido("Tipo de instrumento '".dominioTipoContrato::getDescricao($tpcontrato)
+                    ."' descontinuado a partir de 2025. <br>Contacte, se necessário, o " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR . ".");
+            }
+        }
+        
+        return parent::incluir($vo);
+    }
+    
+    function incluirSQL($vo){
 		return $this->incluirQueryVO($vo);
 	}	
 	

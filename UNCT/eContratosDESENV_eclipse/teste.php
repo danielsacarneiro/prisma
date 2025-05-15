@@ -72,7 +72,8 @@ try{
 	IdUnidade Valor informado no cadastro do serviço realizado no SEI
 	IdUsuario Opcional. Filtra determinado usuário.*/	
 	
-	testeRequisicaoPNPC();
+	//echo getTokenAcesso();	
+	//testeRequisicaoPNPC();
 
 	$vocontrato = new vocontrato();
 	$vocontrato->anoContrato = 2023;
@@ -137,7 +138,6 @@ try{
 </body>
 </html>
 
-<!DOCTYPE html>
 <HTML>
 <HEAD>
 
@@ -190,6 +190,25 @@ function getDiasBissextoAMAisIntervaloDatas(){
 	alert(retorno);
 	return retorno;
 }
+
+async function executarAcaoComConfirmacao() {
+	  const resultado = await meuConfirmPersonalizado("Você tem certeza que deseja continuar?");
+
+	  if (resultado) {
+	    alert("Usuário confirmou!");
+	    // Aqui você executa a ação se o usuário confirmar
+	  } else {
+	    alert("Usuário cancelou!");
+	    // Aqui você lida com o cancelamento
+	  }
+
+	  alert("Esta linha só será executada após o popup ser fechado.");
+	}
+
+	// Chamada da função de exemplo
+executarAcaoComConfirmacao();
+
+alert("Esta linha será executada imediatamente, antes do popup ser fechado.");
 
 </SCRIPT>
 </HEAD>

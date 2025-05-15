@@ -566,6 +566,7 @@ function consultarPessoasContrato($voContrato, $pIsChaveCompleta=false, $isTraze
 	$filtro->cdOrdenacao = constantes::$CD_ORDEM_CRESCENTE;
 
 	$db = new dbpessoa();
+	//varDumpAdmin($filtro);
 	$colecao = $db->consultarPessoaContratoFiltro($filtro);
 
 	return $colecao;

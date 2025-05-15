@@ -326,8 +326,8 @@ function getCorpoMensagemPorColecaoArray($pArray) {
 /**
  * retorna a pasta fisica ou virtual de imagens
  * Enter description here ...
- * @param unknown_type $qtdNiveisAcimaEmSeEncontraPagina
- * @param unknown_type $enderecoWebServidor
+ * @param int $qtdNiveisAcimaEmSeEncontraPagina
+ * @param string $enderecoWebServidor
  */
 function getEnderecoImagensMais($qtdNiveisAcimaEmSeEncontraPagina, $enderecoWebServidor = false){
 	$retorno = getPastaImagensPorNivel ( $qtdNiveisAcimaEmSeEncontraPagina );
@@ -406,11 +406,11 @@ function getPadraoHTMLMensagem($corpoMensagem, &$mail, $incluirConfigInclude=tru
 
 /**
  * 
- * @param unknown $assuntoParam
- * @param unknown $mensagemParam
- * @param string $enviarEmail
- * @param unknown $listaEmail
- * @param unknown $remetente
+ * @param string $assuntoParam
+ * @param string $mensagemParam
+ * @param bool $enviarEmail
+ * @param string $listaEmail
+ * @param string $remetente
  */
 function enviarEmail($assuntoParam, $mensagemParam, $enviarEmail=true, $listaEmail=null,$remetente = null, $levantarExcecao=false, $indicarEmailDestino=false) {
 	
@@ -877,7 +877,7 @@ function enviarEmailDiretoria($enviarEmail, $count = 0, $msgAproveitavel = null)
 
 /**
  * altera as demandas para prioridade alta
- * @param unknown $colecao
+ * @param array $colecao
  */
 function setarPrioridadeAlta($colecao, &$log){
 	$dbdemanda = new dbDemanda();
@@ -1002,7 +1002,7 @@ function setarPrioridadeAlta($colecao, &$log){
 				$msg = $ex->getMessage();		
 				$log .= $msg;				
 				try{
-					enviarEmail("ERRO EXECUCAO JOB", "Informamos a existência de erro na execucao do job conforme abaixo:<br> $log", true, array(email_sefaz::$REMETENTE_CHEFE_GEAC));
+					enviarEmail("ERRO EXECUCAO JOB", "Informamos a existência de erro na execucao do job conforme abaixo:<br> $log", true, array(email_sefaz::$REMETENTE_CHEFE_UNCT));
 				}catch(Exception $ex){
 					$log .= "<br>ERRO AO ENVIAR EMAIL : " . $ex->getMessage();
 				}
@@ -1068,7 +1068,7 @@ function getFiltroContratosAVencer($inTemDemandaProrrogEmTratamento = null){
  * somente inclui um novo alerta NAO havendo alerta vigente.
  * se estiver vigente, porem desabilitado, significa que o email NAO deve ser enviado, pelo motivo que for, embora esteja vigente
  * dai que nao deve ser incluido novo alerta
- * @param unknown $vocontratoinfo
+ * @param vocontratoinfo $vocontratoinfo
  * @return boolean
  */
 function existeAlertaVigenteGestorContrato($vocontratoinfo){
@@ -1356,7 +1356,7 @@ function enviarEmailAltaGestao($enviarEmail, $count = 0, $msgAproveitavel = null
 
 /**
  * envia os emails da SEGUNDA fase dos alertas para os gestores
- * @param unknown $pArrayColecao
+ * @param array $pArrayColecao
  * @throws excecaoAtributoObrigatorio
  * @return string
  */

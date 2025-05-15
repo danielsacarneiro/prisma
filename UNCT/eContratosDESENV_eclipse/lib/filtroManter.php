@@ -909,6 +909,25 @@ class filtroManter extends multiplosConstrutores {
 		return $strfiltrotemp;		
 	}
 	
+	static function getSQLFonteRecursoTermo($valorfiltro, $nmTabelaContrato){
+	    $inFonteRecurso = $valorfiltro;
+	    $retorno = null;
+	    if (isAtributoValido($inFonteRecurso)) {
+	        $atributotemp = "$nmTabelaContrato." . vocontrato::$nmAtrTipoContrato;
+	        $colecaoTpContrato = dominioTipoFonteRecurso::getColecaoTpContratoPorFonte($inFonteRecurso);
+	        if(!isColecaoVazia($colecaoTpContrato)){
+	            if (is_array ($colecaoTpContrato)){
+	                $comparar = " $atributotemp IN (" . getSQLStringFormatadaColecaoIN ($colecaoTpContrato, true ) . ")";
+	            }else{
+	                $comparar =  " $atributotemp = " . getVarComoString ($tpcontratotemp);
+	            }
+	            $retorno = $comparar;
+	        }
+	    }	    
+	    //varDumpAdmin($retorno);
+	    return $retorno;
+	}
+	
 }
 
 /*

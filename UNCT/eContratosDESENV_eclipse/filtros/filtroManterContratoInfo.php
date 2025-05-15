@@ -210,7 +210,24 @@ class filtroManterContratoInfo extends filtroManter {
 			$filtro = $filtro . $conector . $nmTabela . "." . voContratoInfo::$nmAtrTipoContrato . " = " . getVarComoString ( $this->tipoContrato );
 			
 			$conector = "\n AND ";
-		}		
+		}	
+		
+		$inFonteRecurso = $this->inFonteRecurso;
+		if (isAtributoValido($inFonteRecurso)) {
+		    $atributotemp = "$nmTabelaContrato." . vocontrato::$nmAtrTipoContrato;
+		    $colecaoTpContrato = dominioTipoFonteRecurso::getColecaoTpContratoPorFonte($inFonteRecurso);
+		    if(!isColecaoVazia($colecaoTpContrato)){
+		        if (is_array ($colecaoTpContrato)){
+		            $comparar = " $atributotemp IN (" . getSQLStringFormatadaColecaoIN ($colecaoTpContrato, true ) . ")";
+		        }else{
+		            $comparar =  " $atributotemp = " . getVarComoString ($tpcontratotemp);
+		        }
+		        
+		        $filtro = $filtro . $conector . $comparar;
+		        
+		        $conector = "\n AND ";
+		    }
+		}
 		
 		$nmtabgestor = static::$NmTabelaPessoaGestor;
 		$nmtabfiscal = static::$NmTabelaPessoaFiscal;

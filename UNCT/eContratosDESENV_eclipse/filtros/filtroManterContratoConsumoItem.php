@@ -862,7 +862,7 @@ class filtroManterContratoConsumoItem extends filtroManter {
 	
 	/**
 	 * funcao usada para considerar o saldo de contratos continuos
-	 * @param unknown $filtro
+	 * @param filtroManterContratoConsumoItem $filtro
 	 * @param string $isconsultaTelaSaldo
 	 * @return mixed
 	 */
@@ -882,7 +882,7 @@ class filtroManterContratoConsumoItem extends filtroManter {
 		$inArea = $filtrotemp->inArea;
 		//$filtrotemp = new filtroManterContratoConsumoItem();
 		$filtrotemp->inArea = null;
-		$filtrotemp->sqLote = inArea;
+		$filtrotemp->sqLote = $inArea;
 		
 		//retorno principal
 		$atributosRetorno = vocontrato::getAtributosChaveLogica();

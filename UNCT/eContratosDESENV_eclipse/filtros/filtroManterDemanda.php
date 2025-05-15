@@ -64,7 +64,8 @@ class filtroManterDemanda extends filtroManter{
 	
 	static $NmAtrInOR_AND_Fase = "InOR_AND_Fase";
 	static $NmAtrInOR_AND_Fase_Compra = "InOR_AND_Fase_compra";
-		
+	
+	var $inFonteRecurso = "";
 	var $vodemanda;
 	var $vodemandaExceto;
 	var $vocontrato;
@@ -244,6 +245,8 @@ class filtroManterDemanda extends filtroManter{
 		$this->inOR_AND_Fase_compra = @$_POST[self::$NmAtrInOR_AND_Fase_Compra];
 		$this->inComPAAPInstaurado = @$_POST[self::$NmAtrInComPAAPInstaurado];
 		$this->inSEI = @$_POST[self::$NmAtrInSEI];
+		
+		$this->inFonteRecurso = @$_POST [filtroManterContratoInfo::$ID_REQ_InFonteRecurso];
 
 		$this->cdSetorImplementacaoEconti = @$_POST[self::$NmAtrCdSetorImplementacaoEConti];
 		if($this->inOR_AND == null){
@@ -1002,6 +1005,27 @@ class filtroManterDemanda extends filtroManter{
 					$conector  = "\n AND ";
 		}
 		
+		$filtrofonterecurso = static::getSQLFonteRecursoTermo($this->inFonteRecurso, $nmTabelaDemandaContrato);
+		if(isAtributoValido($filtrofonterecurso)){
+		    $filtro = $filtro . $conector . $filtrofonterecurso;
+		    $conector = "\n AND ";		    
+		}
+		
+		/*$inFonteRecurso = $this->inFonteRecurso;
+		if (isAtributoValido($inFonteRecurso)) {
+		    $atributotemp = "$nmTabelaContrato." . vocontrato::$nmAtrTipoContrato;
+		    $colecaoTpContrato = dominioTipoFonteRecurso::getColecaoTpContratoPorFonte($inFonteRecurso);
+		    if(!isColecaoVazia($colecaoTpContrato)){
+		        if (is_array ($colecaoTpContrato)){
+		            $comparar = " $atributotemp IN (" . getSQLStringFormatadaColecaoIN ($colecaoTpContrato, true ) . ")";
+		        }else{
+		            $comparar =  " $atributotemp = " . getVarComoString ($tpcontratotemp);
+		        }		        
+		        $filtro = $filtro . $conector . $comparar;		        
+		        $conector = "\n AND ";
+		    }
+		}*/		
+		
 		$tpcontratoexcludente = $this->tipoContratoExcludente; 
 		if (isAtributoValido($tpcontratoexcludente)) {
 			$comparar = " <> '$tpcontratoexcludente'";
@@ -1462,9 +1486,9 @@ class filtroManterDemanda extends filtroManter{
 	
 	/**
 	 * retorna o SQL que permite verificar se uma demanda passou por um setor
-	 * @param unknown $nmTabela
-	 * @param unknown $nmTabelaTramitacao
-	 * @param unknown $cdSetorPassagem
+	 * @param string $nmTabela
+	 * @param string $nmTabelaTramitacao
+	 * @param string $cdSetorPassagem
 	 * @return string
 	 */
 	static function getSQLSetorPassagem($nmTabela, $nmTabelaTramitacao, $cdSetorPassagem){

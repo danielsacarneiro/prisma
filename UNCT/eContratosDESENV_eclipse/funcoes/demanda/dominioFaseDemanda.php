@@ -14,12 +14,14 @@ class dominioFaseDemanda extends dominio {
 	static $CD_ASSINADO_SEI = "08";
 	static $CD_REGISTRADO = "09";
 	static $CD_TRIAGEM = "11";
+	static $CD_GARANTIA_NAO_PRESTADA = "12";
 		
 	static $DS_VISTO_JURIDICO = "Visado";
 	static $DS_VISTO_JURIDICO_CONDICIONADO = "Visado.Condicionado";
 	static $DS_REVISAO_UNCT = "Revisado";
 	static $DS_ASSINADO_FISICO = "Físico";
-	static $DS_GARANTIA_PRESTADA = "Garantia.OK";
+	static $DS_GARANTIA_PRESTADA = "Sim";
+	static $DS_GARANTIA_NAO_PRESTADA = "Não";
 	static $DS_VISTO_SAD = "SAD";
 	static $DS_VISTO_PGE = "PGE";
 	static $DS_ASSINADO_DIGITAL = "Cert.Digital";
@@ -57,6 +59,7 @@ class dominioFaseDemanda extends dominio {
 				static::$CD_ASSINADO_DIGITAL => static::$DS_ASSINADO_DIGITAL,
 				static::$CD_ASSINADO_SEI => static::$DS_ASSINADO_SEI,
 				static::$CD_GARANTIA_PRESTADA => static::$DS_GARANTIA_PRESTADA,
+		        static::$CD_GARANTIA_NAO_PRESTADA => static::$DS_GARANTIA_NAO_PRESTADA,
 				static::$CD_VISTO_SAD => static::$DS_VISTO_SAD,
 				static::$CD_VISTO_PGE => static::$DS_VISTO_PGE,
 				static::$CD_REGISTRADO => static::$DS_REGISTRADO,
@@ -101,6 +104,14 @@ class dominioFaseDemanda extends dominio {
 		return static::getColecaoFaseVistoJuridico();
 	}
 	
+	static function getColecaoFaseGarantia() {
+	    $retorno = array (
+	        static::$CD_GARANTIA_PRESTADA,
+	        static::$CD_GARANTIA_NAO_PRESTADA,
+	    );
+	    return $retorno;	    
+	}
+	
 	static function getColecaoFaseContratoAssinado() {
 		$retorno = array (
 				static::$CD_ASSINADO_FISICO,
@@ -116,6 +127,7 @@ class dominioFaseDemanda extends dominio {
 				static::$CD_VISTO_JURIDICO => getTextoHTMLNegrito(dominioSetor::$DS_SETOR_ATJA.":"),
 				static::$CD_ASSINADO_FISICO => getTextoHTMLNegrito(" Assinatura:"),
 				static::$CD_VISTO_SAD => getTextoHTMLNegrito(" Visto:"),
+		      static::$CD_GARANTIA_PRESTADA => getTextoHTMLNegrito(" Garantia:"),
 		);
 	
 		return $retorno;
@@ -124,7 +136,7 @@ class dominioFaseDemanda extends dominio {
 	/**
 	 * metodo que indica as caracteristicas do usuario que possuem permissao para alterar as opcoes indicadas do dominio
 	 * geralmente utilizada para a funcao java script isCheckBoxPermiteAlteracao que esta em encaminhar.novo.php
-	 * @return unknown[]|string[]
+	 * @return array
 	 */
 	static function getColecaoPermissaoCaracteristicasUsuario() {
 		$vistojuridico = getArrayComoStringCampoSeparador(array_keys(dominioUsuarioCaracteristicas::getColecao()));
@@ -139,7 +151,7 @@ class dominioFaseDemanda extends dominio {
 	
 	/**
 	 * complementa o metodo chamado na classe pai
-	 * @param unknown $arrayFaseCheck
+	 * @param array $arrayFaseCheck
 	 * @return string
 	 */
 	static function getHtmlChecksBoxArray($arrayFaseCheck, $desativarExcludentes= false){
@@ -154,8 +166,13 @@ class dominioFaseDemanda extends dominio {
 			$varHTMLJSFase .= getColecaoComoVariavelJS(dominioFaseDemanda::getColecaoFaseExcludenteVistoJuridico(),
 					$varIdsExcludentesFaseVisto);
 			
+			$varIdsExcludentesFaseGarantia = "varIdsExcludentesFaseGarantia";
+			$varHTMLJSFase .= getColecaoComoVariavelJS(dominioFaseDemanda::getColecaoFaseGarantia(),
+			    $varIdsExcludentesFaseGarantia);			
+			
 			$jsIdsExcludentesFase = "marcarCheckBoxesExcludentesPorColecao(this,'".$nmCampoFaseHtml."',$varIdsExcludentesFase);";
 			$jsIdsExcludentesFase .= "marcarCheckBoxesExcludentesPorColecao(this,'".$nmCampoFaseHtml."',$varIdsExcludentesFaseVisto);";
+			$jsIdsExcludentesFase .= "marcarCheckBoxesExcludentesPorColecao(this,'".$nmCampoFaseHtml."',$varIdsExcludentesFaseGarantia);";
 		}
 		 
 		$varCamposPermiteAlteracao = "varJSCamposCaracteristicasPermitidos";

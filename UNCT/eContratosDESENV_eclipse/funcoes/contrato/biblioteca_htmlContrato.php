@@ -1,6 +1,7 @@
 <?php
 require_once (caminho_util . "selectExercicio.php");
 require_once (caminho_util . "dominio.class.php");
+require_once (caminho_util . "bibliotecaPNCP.php");
 // require_once(caminho_util."constantes.class.php");
 include_once (caminho_funcoes . "pessoa/biblioteca_htmlPessoa.php");
 require_once (caminho_funcoes . "contrato/dominioTipoContrato.php");
@@ -11,7 +12,7 @@ require_once (caminho_vos . "voMensageria.php");
 
 /**
  * indica se o contrato eh de arp
- * @param unknown $vocontratoInfo
+ * @param vocontratoinfo $vocontratoInfo
  * @throws excecaoAtributoObrigatorio
  * @return boolean
  */
@@ -33,7 +34,7 @@ function isContratoARP($vocontratoInfo){
 function isContratoValido($voContrato, $permiteInCaracteristicasVazio=true) {
 	// so exibe contrato se tiver
 	//$voContrato = new vocontrato();
-	$retorno = $voContrato != null && isAtributoValido($voContrato->cdContrato);
+    $retorno = $voContrato != null && isAtributoValido($voContrato->cdContrato);
 	if(!$permiteInCaracteristicasVazio){
 		$retorno = $retorno && isAtributoValido($voContrato->inCaracteristicas); 
 	}
@@ -735,8 +736,8 @@ function getContratoEntradaDeDadosVOSimples($vocontrato, $nmClass = "camponaoobr
 
 /**
  * Mais novo: recomendavel o uso se comparado ao "getContratoEntradaArray" 
- * @param unknown $pArray
- * @return unknown
+ * @param array $pArray
+ * @return string
  */
 function getContratoEntradaArrayGenerico($pArray) {
 	$vocontrato = $pArray[0];	
@@ -834,6 +835,7 @@ function getContratoEntradaArrayGenerico($pArray) {
 	
 	$arrayparam[12] = $pArray[12];
 	$arrayparam[13] = $pArray[13];
+	$arrayparam[14] = $pArray[14];
 	
 	return getContratoEntradaDeDadosVOGenericoArray($arrayparam);
 	
@@ -949,7 +951,7 @@ function getContratoEntradaDeDadosVOGenerico(
 
 /**
  * 
- * @param unknown $pArray
+ * @param array $pArray
  */
 function getContratoEntradaDeDadosVOGenericoArray($pArray){
 		$vocontrato = $pArray[0]; 
@@ -969,6 +971,7 @@ function getContratoEntradaDeDadosVOGenericoArray($pArray){
 		$nmCheckInFonteRecurso = $pArray[12];
 		$opcaoCheckInFonteRecurso = $pArray[13];
 		$comInFonteRecurso = isAtributoValido($nmCheckInFonteRecurso);
+		$marcarNenhumAoSelecionarTodos = getAtributoComoBooleano($pArray[14], true);
 		//$htmlInternoOpcional = $pArray[12];
 					
 		if($arrayNmCamposFormularioContrato == null){
@@ -1063,6 +1066,8 @@ function getContratoEntradaDeDadosVOGenericoArray($pArray){
 	    $array = array($nmCheckInFonteRecurso, $opcaoCheckInFonteRecurso);
 	    $array[4]=true;
 	    $array[12]=true;
+	    $array[19]="F.Recurso";
+	    $array[21]=$marcarNenhumAoSelecionarTodos;
 	    echo dominioTipoFonteRecurso::getHtmlChecksBoxArray($array);   
 	}	
 	//se nao for multiplo, fica no comeco
@@ -5337,7 +5342,34 @@ function setProcLiciContratoINFOFormatado(&$vocontratoinfo, $levantarExcecao=tru
 			throw new excecaoAtributoInvalido($msg);
 		}		
 	}
+	
+	//$vocontratoinfo = new voContratoInfo();
+	$plPNCP = $vocontratoinfo->plContratacaoPNCP;
+	if(isAtributoPNCPValido($plPNCP)){
+	    /** 0 - cnpj
+	    * 1 - categoria
+	    * 2 - numero
+	    * 3 - ano*/
+	    $array = getArrayDadosPorNumeroPNCP($plPNCP);
+	    $vocontratoinfo->cdPlContratacaoPNCP = $array[2];
+	    $vocontratoinfo->anoPlContratacaoPNCP = $array[3];	    
+	}
+	$contratoPNCP = $vocontratoinfo->contratoPNCP;
+	if(isAtributoPNCPValido($contratoPNCP)){
+	    /** 0 - cnpj
+	     * 1 - categoria
+	     * 2 - numero
+	     * 3 - ano*/
+	    $array = getArrayDadosPorNumeroPNCP($contratoPNCP);
+	    $vocontratoinfo->cdContratoPNCP = $array[2];
+	    $vocontratoinfo->anoContratoPNCP = $array[3];
+	}
+	
 	//throw new excecaoAtributoInvalido("CALMA");
+}
+
+function isAtributoPNCPValido($param){
+    return isAtributoValido($param) && $param != constantes::$CD_OPCAO_NENHUM;
 }
 
 function getDsLeiAplicada($inprazoprorrog){

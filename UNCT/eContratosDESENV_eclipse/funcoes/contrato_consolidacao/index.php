@@ -228,7 +228,7 @@ inserirInputsFormConsultar($numTotalRegistros);
 	            
 	            //getContratoEntradaDeDadosVO($vocontratoconsulta, $arrayCssClass, null, null, false, false);	       
 	            
-	            $array = array($vocontratoconsulta);
+	            $array = array($vocontratoconsulta, $arrayCssClass);
 	            $array[4] = false;
 	            $nmCheckFonte = filtroConsultarContratoConsolidacao::$ID_REQ_InFonteRecurso . "[]";
 	            $array[12] = $nmCheckFonte;

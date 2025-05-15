@@ -110,6 +110,7 @@ include_once(caminho_util."dominio.class.php");
 	static function getColecaoAdesaoEConvenios(){
 		return array(
 				static::$CD_TIPO_CONVENIO,
+		    static::$CD_TIPO_CONVENIO_SEFAZ,
 				static::$CD_TIPO_ADESAO_SAD,
 		);
 	}

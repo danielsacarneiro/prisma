@@ -230,7 +230,14 @@ CREATE TABLE contrato_info (
     
     ctinf_contratopeintegrado VARCHAR(30) NULL,    
     ctinf_emails_alter VARCHAR(100) NULL,
-        
+    
+    ctinf_processo_PNCP VARCHAR(30),
+    ctinf_contrato_PNCP VARCHAR(30),
+    ctinf_processo_PNCP_cd INT, 
+    ctinf_processo_PNCP_ano INT, 
+    ctinf_contrato_PNCP_cd INT, 
+    ctinf_contrato_PNCP_ano INT, 
+
     ctinf_processo_lic VARCHAR(300),
     pl_ex INT, 
     pl_cd INT,     
@@ -268,6 +275,23 @@ CREATE TABLE contrato_info (
 ALTER TABLE contrato_info ADD CONSTRAINT fk_interveniente FOREIGN KEY (ctinf_cd_orgao_interveniente) REFERENCES gestor (gt_cd) 
 	ON DELETE RESTRICT
 	ON UPDATE RESTRICT; 
+
+-- PNCP    
+ALTER TABLE contrato_info ADD COLUMN ctinf_contrato_PNCP VARCHAR(30) AFTER ctinf_processo_PNCP;
+ALTER TABLE contrato_info_hist ADD COLUMN ctinf_contrato_PNCP VARCHAR(30) AFTER ctinf_processo_PNCP;
+
+
+ALTER TABLE contrato_info ADD COLUMN ctinf_processo_PNCP_cd INT AFTER ctinf_processo_PNCP;
+ALTER TABLE contrato_info ADD COLUMN ctinf_processo_PNCP_ano INT AFTER ctinf_processo_PNCP_cd;
+ALTER TABLE contrato_info ADD COLUMN ctinf_contrato_PNCP_cd INT AFTER ctinf_processo_PNCP_ano;
+ALTER TABLE contrato_info ADD COLUMN ctinf_contrato_PNCP_ano INT AFTER ctinf_contrato_PNCP_cd;
+ALTER TABLE contrato_info_hist ADD COLUMN ctinf_processo_PNCP_cd INT AFTER ctinf_processo_PNCP;
+ALTER TABLE contrato_info_hist ADD COLUMN ctinf_processo_PNCP_ano INT AFTER ctinf_processo_PNCP_cd;
+ALTER TABLE contrato_info_hist ADD COLUMN ctinf_contrato_PNCP_cd INT AFTER ctinf_processo_PNCP_ano;
+ALTER TABLE contrato_info_hist ADD COLUMN ctinf_contrato_PNCP_ano INT AFTER ctinf_contrato_PNCP_cd;
+
+ALTER TABLE contrato_info ADD COLUMN ctinf_processo_PNCP VARCHAR(30) AFTER ctinf_emails_alter;
+ALTER TABLE contrato_info_hist ADD COLUMN ctinf_processo_PNCP VARCHAR(30) AFTER ctinf_emails_alter;
 
 ALTER TABLE contrato_info ADD COLUMN arp_exercicio INT NULL AFTER ctinf_pl_cd_orgao;
 ALTER TABLE contrato_info ADD COLUMN arp_cd INT NULL AFTER arp_exercicio;
@@ -366,10 +390,16 @@ CREATE TABLE contrato_info_hist (
     ctinf_ex_contratoefisco INT NULL,
     ctinf_ug_contratoefisco INT NULL,
     
-    ctinf_contratopeintegrado VARCHAR(30) NULL,
-    
+    ctinf_contratopeintegrado VARCHAR(30) NULL,    
     ctinf_emails_alter VARCHAR(100) NULL,
     
+    ctinf_processo_PNCP VARCHAR(30),
+    ctinf_contrato_PNCP VARCHAR(30),
+    ctinf_processo_PNCP_cd INT, 
+    ctinf_processo_PNCP_ano INT, 
+    ctinf_contrato_PNCP_cd INT, 
+    ctinf_contrato_PNCP_ano INT, 
+
     ctinf_processo_lic VARCHAR(300),
     pl_ex INT, 
     pl_cd INT,     

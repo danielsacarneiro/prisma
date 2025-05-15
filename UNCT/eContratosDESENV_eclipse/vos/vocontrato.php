@@ -222,7 +222,6 @@ include_once ("voProcLicitatorio.php");
     
     /**
      * metodo usado para copiar as chaves entre vos
-     * @return NULL[]|number[]|unknown[]|mixed[]
      */
     static function defineChave(){
     	return array(
@@ -783,7 +782,7 @@ include_once ("voProcLicitatorio.php");
 	
 	/**
 	 * retorna o caminho para o documento
-	 * @param unknown $link
+	 * @param string $link
 	 * @return string|mixed
 	 */	
 	static function getEnredeçoDocumento($link, $isLinkAntigo=false){
@@ -865,7 +864,7 @@ include_once ("voProcLicitatorio.php");
 			
 		return $complemento;
 	}
-	
+		
 	function getCodigoContratoFormatado($chaveCompleta = false, $isDescricaoSimples=false, $html=false, $comCaracteristicas=false, $vodemanda=null) {
 		if($chaveCompleta){			
 			$strtemp = $this->getEspecieFormatada($isDescricaoSimples, $vodemanda);
@@ -903,7 +902,6 @@ include_once ("voProcLicitatorio.php");
 	
 	/**
 	 * retorna atributos necessarios para o consulta de execucao do contrato mod
-	 * @return NULL[]|number[]|unknown[]|string[]
 	 */
 	function getRegistroGenerico(){
 		$retorno = array();
@@ -992,7 +990,7 @@ include_once ("voProcLicitatorio.php");
 	
 	/**
 	 * busca o codigo de um contrato em um link/nome de documento econti
-	 * @param unknown $codigo
+	 * @param string $codigo
 	 * @param string $isContratoOrdinarioForce
 	 * @throws excecaoAtributoInvalido
 	 * @return vocontrato

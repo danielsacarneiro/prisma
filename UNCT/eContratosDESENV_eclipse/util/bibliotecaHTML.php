@@ -2602,7 +2602,7 @@ function getInputCampoCheckBox($idCheckBox, $nmCheckBox, $value, $opcaoSeleciona
 	if($isChecked){
 		$checkedstr = "checked";
 	}
-	$retorno .= "\n<INPUT type='checkbox' id='$idCheckBox' name='$nmCheckBox' value='$value' $checkedstr $js>$descricao";
+	$retorno .= "\n<INPUT type='checkbox' id='$idCheckBox' name='$nmCheckBox' value='$value' $checkedstr $js>&nbsp;$descricao";
 	return $retorno;
 }
 
@@ -2838,15 +2838,22 @@ function exibirMensagemTemporaria(){
 	return $retorno;
 }
 
+/**
+ * Para uso com o campo comnenhum
+ * @param array $array
+ * @return string
+ */
 function getInputTextArray($array){
 	$idCd = $array[0];
 	$nmCd = $array[1];
 	$valueCD = $array[2];
 	$class = $array[3];
 	$tam = $array[4];
-	$comCampoOpcaoNenhumCheckBox = getAtributoComoBooleano($array[5]);
-	$isdetalhamento= getAtributoComoBooleano($array[6]);
-	$js = $array[7];
+	$tammax = $array[5];
+	$comCampoOpcaoNenhumCheckBox = getAtributoComoBooleano($array[6]);
+	$isdetalhamento= getAtributoComoBooleano($array[7]);
+	$js = $array[8];
+	
 	
 	if(!isAtributoValido($class)){
 		$class = constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO;
@@ -2861,25 +2868,48 @@ function getInputTextArray($array){
 			);
 			
 			$dsnenhum = constantes::$DS_OPCAO_NENHUM;
+			$cdnenhum = constantes::$CD_OPCAO_NENHUM;
 			$idCheck = select::getIDCheckExceto($idCd);
 			$jscheck = "var campoCheck = getElementByIdValido('$idCheck');
 				var campoText = getElementByIdValido('$idCd');
-				var habilitartemp = true;
-				if(campoCheck.checked){
-				habilitartemp = false;				
-				}
+				var habilitartemp = !campoCheck.checked;
 				habilitarCampoElementoMais(campoText, habilitartemp, true, true);
 				if(!habilitartemp){	
-					campoText.value=campoCheck.value;
+					campoText.value='$dsnenhum';
 				}";
-					
+								
+			$idCdTela = $idCd . "_tela";
+			$nmCdTela = $nmCd . "_tela";
+			$campotelajs = getCampoManipuladorJSTela($idCdTela);
+			$campohiddenjs = getCampoManipuladorJSTela($idCd);
+			$campoCheckTelajs = getCampoManipuladorJSTela($idCheck);
+			
+			//function habilitarCampoComMudancaClasse(idCampoTexto, idCheckbox, pvalorOriginal=null, pManterVazioAposSelecionado=false, pvlOpcionalSeChecado=null) {
+			
+			$jscheck = "habilitarCampoComMudancaClasse('$idCdTela', '$idCheck','$valueCD', true, '$dsnenhum');
+                var vlnegativo='$cdnenhum'; 
+                if(!$campoCheckTelajs.checked){vlnegativo=$campotelajs". ".value;}$campohiddenjs" 
+	               . ".value=vlnegativo;";
+			
 			$jsapagar = getJSBorracha($nmCamposDocApagar, $jscheck);
-			$checkhtml = getInputCampoCheckBox($idCheck, $idCheck,$dsnenhum , $valueCD, $dsnenhum, "onClick=\"javascript:$jsapagar;\"");				
-		}		
-		$retorno = getInputText($idCd, $nmCd, $valueCD, $class, $tam) . $checkhtml;
+			$valueCDTela = $valueCD;
+			if($valueCD == $cdnenhum){
+			    $valueCDTela = $dsnenhum;
+			}
+			//varDumpAdmin($jsapagar);
+			$checkhtml = getInputCampoCheckBox($idCheck, $idCheck,$cdnenhum, $valueCD, $dsnenhum, "onClick=\"javascript:$jsapagar;\"");			
+			$retorno = getInputText($idCdTela, $nmCdTela, $valueCDTela, $class, $tam, $tammax, $js . " onKeyUp=\"$campohiddenjs.value=this.value\"") . $checkhtml;
+			$retorno .= getInputHidden($idCd, $nmCd, $valueCD);
+		}else{
+		    $retorno = getInputText($idCd, $nmCd, $valueCD, $class, $tam, $tammax, $js);
+		}
 	}
 	
 	return $retorno;
+}
+
+function getCampoManipuladorJSTela($idCd){    
+    return "getElementById('$idCd')";    
 }
 
 function getInputTextCodigoDescricao($array){
@@ -3152,4 +3182,63 @@ function setCookieEconti(
 
 function getCookie($name){        
     return $_COOKIE[$name];
+} 
+
+function getMensagemConfirmacaoEconti($msg="Deseja continuar?", $opcaoSIM="Sim", $opcaoNAO = "Não",$comBotaoTeste=false){
+    $nmfuncao = "mostrarConfirm";
+    $htmlbotaoteste = "";
+    if($comBotaoTeste){
+        $htmlbotaoteste = "<button onclick='$nmfuncao()'>Mostrar Confirmação</button>";
+    }
+    $html = "
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <title>Confirmação Personalizada</title>
+    <style>
+    #dialogo {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background-color: white;
+        padding: 20px;
+        border: 1px solid black;
+        box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
+        display: none;
+    }
+    </style>
+    </head>
+    <body>
+    $htmlbotaoteste
+    <div id='dialogo'>
+    <p>$msg</p>
+    <button id='botaoSim'>Sim</button>
+    <button id='botaoNao'>Não</button>
+    </div>
+    <script>
+    const dialogo = document.getElementById('dialogo');
+    const botaoSim = document.getElementById('botaoSim');
+    const botaoNao = document.getElementById('botaoNao');
+    
+    function $nmfuncao() {
+        dialogo.style.display = 'block';
+        
+        botaoSim.onclick = function() {
+            //alert('Sim clicado!');
+            dialogo.style.display = 'none';
+            return true; 
+        };
+        
+        botaoNao.onclick = function() {
+            //alert('Não clicado!');
+            dialogo.style.display = 'none';
+            return false;
+        };
+    }
+    </script>
+    
+    </body>
+    </html>";
+    return $html;
 }

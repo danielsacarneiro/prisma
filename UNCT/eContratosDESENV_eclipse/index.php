@@ -417,7 +417,7 @@ function getListaMenuLateral($titulo, $arrayBotoes, $colecaoIcones){
 
 /**
  * 
- * @param unknown $conteudo
+ * @param array $array
  * @return string
  */
 function getCamadaLateral($array){
@@ -490,7 +490,7 @@ function getBotaoCima($array){
 
 /**
  * 
- * @param unknown $array
+ * @param array $array
  * @return string
  */
 function getBotaoLateral($array){
@@ -547,8 +547,13 @@ function getBotaoGrande($array){
 		$link = "#";
 	}else{
 	    if(isAtributoValido($cdsessao)){
-	        $nmcookie = constantes::$COOKIE_MENU;
-	        $link .= "/index.php?$nmcookie=$cdsessao"; 
+	        //varDumpAdmin($link);
+	        $strlinkjs = ");";
+	        $islinkjs = existeStr1NaStr2($strlinkjs, $link);
+	        if(!$islinkjs){
+    	        $nmcookie = constantes::$COOKIE_MENU;	        
+    	        $link .= "/index.php?$nmcookie=$cdsessao";
+	        }
 	        //varDumpAdmin($link);
 	    }
 	}
@@ -589,13 +594,7 @@ function getLinhaBotao($arrayBotoes, $colecaoIcones, $cdsessao = null){
 	$html .="</div>";
 	return $html;
 }
-/**
- * 
- * @param unknown $cdsessao
- * @param unknown $colecaoIcones
- * @param unknown $colecaoMenuComplementar
- * @return string
- */
+
 function getSecao($array){
 	$cdsessao=$array[0];
 	$colecaoIcones=$array[1];
@@ -711,7 +710,6 @@ function getSecao($array){
     ?>      
     </div>
   </div>
-
   <!-- Rodape -->
   <div class="footer">
     <small><?=getImagem("logo_bola.png", 30) . " ". constantes::$nomeSistema . " ® 2017"?></small>

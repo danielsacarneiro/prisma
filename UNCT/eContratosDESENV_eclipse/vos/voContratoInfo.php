@@ -59,7 +59,15 @@ Class voContratoInfo extends voentidade{
 	static $nmAtrCdContratoEfisco = "ctinf_cd_contratoefisco";
 	static $nmAtrAnoContratoEfisco = "ctinf_ex_contratoefisco";
 	static $nmAtrUGContratoEfisco = "ctinf_ug_contratoefisco";
-	static $nmAtrEmailsAlternativosGestao = "ctinf_emails_alter";
+	
+	static $nmAtrEmailsAlternativosGestao = "ctinf_emails_alter";	
+	
+	static $nmAtrPlContratacaoPNCP = "ctinf_processo_PNCP";	
+	static $nmAtrContratoPNCP = "ctinf_contrato_PNCP";
+	static $nmAtrCdPlContratacaoPNCP = "ctinf_processo_PNCP_cd";
+	static $nmAtrAnoPlContratacaoPNCP = "ctinf_processo_PNCP_ano";
+	static $nmAtrCdContratoPNCP = "ctinf_contrato_PNCP_cd";
+	static $nmAtrAnoContratoPNCP = "ctinf_contrato_PNCP_ano";	
 	
 	static $nmAtrPLOrgao = "ctinf_pl_orgao_responsavel";
 	static $nmAtrCdPLOrgaoSetor = "ctinf_pl_cd_orgao";
@@ -98,6 +106,13 @@ Class voContratoInfo extends voentidade{
 	var $contratoPEIntegrado = "";
 	var $inCaracteristicas;
 	var $emailsAlternativosGestao;
+	
+	var $plContratacaoPNCP;
+	var $contratoPNCP;
+	var $cdPlContratacaoPNCP;
+	var $anoPlContratacaoPNCP;
+	var $cdContratoPNCP;
+	var $anoContratoPNCP;
 	
 	var $procLicitatorio;
 	var $vopl;
@@ -210,6 +225,13 @@ Class voContratoInfo extends voentidade{
 				self::$nmAtrContratoPEIntegrado,
 				self::$nmAtrEmailsAlternativosGestao,
 				
+		        self::$nmAtrPlContratacaoPNCP,
+		    self::$nmAtrContratoPNCP,
+		    self::$nmAtrCdPlContratacaoPNCP,
+		    self::$nmAtrAnoPlContratacaoPNCP,
+		    self::$nmAtrCdContratoPNCP,
+		    self::$nmAtrAnoContratoPNCP,
+		    
 				self::$nmAtrProcLicitatorio,
 				voProcLicitatorio::$nmAtrAno,
 				voProcLicitatorio::$nmAtrCd,
@@ -262,8 +284,8 @@ Class voContratoInfo extends voentidade{
 	
 	/**
 	 * para validar na mudanca da situacao da demanda para revisar
-	 * @param unknown $situacao
-	 * @return unknown
+	 * @param string $situacao
+	 * @return string
 	 */
 	function getValoresAtributosObrigatoriosDemanda($situacao=null){
 		$isSituacaoARevisar = $situacao == dominioSituacaoDemanda::$DS_SITUACAO_DEMANDA_A_REVISAR;		 
@@ -336,6 +358,9 @@ Class voContratoInfo extends voentidade{
 				$isValidarPEIntegrado = !$isDemandaFechadaObs && isContratoNLC($this, false);
 				if($isValidarPEIntegrado){
 					$retorno["Contrato.PEIntegrado"] = $this->contratoPEIntegrado;
+					$contratoPNCP = $this->contratoPNCP;
+					$retorno["Contrato.PNCP"] = $contratoPNCP;
+					$this->validaCNPJ();
 				}
 				
 				$isSemCompeticao = $this->vopl != null && $this->vopl->cdDispensaArtigo != null 
@@ -439,7 +464,7 @@ Class voContratoInfo extends voentidade{
 	
 	/**
 	 * registrobanco serve somente pra completar as informacoes, quando existir
-	 * @param unknown $registrobanco
+	 * @param array $registrobanco
 	 * @return vocontrato
 	 */
 	function getVOContrato($registrobanco = null, $comEspecieDefinida=true){
@@ -501,6 +526,13 @@ Class voContratoInfo extends voentidade{
 		$this->contratoPEIntegrado = $registrobanco[self::$nmAtrContratoPEIntegrado];
 		$this->emailsAlternativosGestao = $registrobanco[self::$nmAtrEmailsAlternativosGestao];
 		
+		$this->plContratacaoPNCP = $registrobanco[self::$nmAtrPlContratacaoPNCP];
+		$this->contratoPNCP = $registrobanco[self::$nmAtrContratoPNCP]; 
+		$this->cdPlContratacaoPNCP = $registrobanco[self::$nmAtrCdPlContratacaoPNCP];
+		$this->anoPlContratacaoPNCP = $registrobanco[self::$nmAtrAnoPlContratacaoPNCP];
+		$this->cdContratoPNCP = $registrobanco[self::$nmAtrCdContratoPNCP];
+		$this->anoContratoPNCP = $registrobanco[self::$nmAtrAnoContratoPNCP];
+		
 		$this->procLicitatorio = $registrobanco[self::$nmAtrProcLicitatorio];
 		$this->orgaoPL = $registrobanco[self::$nmAtrPLOrgao];
 		$this->cdOrgaoPL = $registrobanco[self::$nmAtrCdPLOrgaoSetor];
@@ -561,6 +593,13 @@ Class voContratoInfo extends voentidade{
 		$this->emailsAlternativosGestao = $_POST[self::$nmAtrEmailsAlternativosGestao];
 		$this->emailsAlternativosGestao = formataEmail($this->emailsAlternativosGestao);
 
+		$this->plContratacaoPNCP = $_POST[self::$nmAtrPlContratacaoPNCP];
+		$this->contratoPNCP = $_POST[self::$nmAtrContratoPNCP];
+		$this->cdPlContratacaoPNCP = $_POST[self::$nmAtrCdPlContratacaoPNCP];
+		$this->anoPlContratacaoPNCP = $_POST[self::$nmAtrAnoPlContratacaoPNCP];
+		$this->cdContratoPNCP = $_POST[self::$nmAtrCdContratoPNCP];
+		$this->anoContratoPNCP = $_POST[self::$nmAtrAnoContratoPNCP];
+		
 		$this->procLicitatorio = $_POST[self::$nmAtrProcLicitatorio];		
 		$this->orgaoPL = $_POST[self::$nmAtrPLOrgao];
 		if(isAtributoValido($this->orgaoPL)){
@@ -735,7 +774,8 @@ Class voContratoInfo extends voentidade{
 	}
 	
 	static function isCodigoContratoEfiscoValido($contratoEfisco, $lavantaExcecao=true){
-		return static::getArrayCodigoContratoEfiscoValido($contratoEfisco, $lavantaExcecao)[0];
+	    $array = static::getArrayCodigoContratoEfiscoValido($contratoEfisco, $lavantaExcecao);
+	    return $array[0];
 	}
 	
 	function setChaveContratoInfoFromString($strcontrato){
@@ -804,6 +844,22 @@ Class voContratoInfo extends voentidade{
 		}
 		//var_dump($vosessao);
 		return isContratoValido($vosessao);
+	}
+	
+	function validaCNPJ(){
+	    $contratoPNCP = $this->contratoPNCP;
+	    if(isAtributoValido($contratoPNCP)){
+	        $fonte = dominioTipoFonteRecurso::getTpFontePorTpContrato($this->tipo);
+	        $cnpjTermo = acessoPNCP::getCNPJPorFonte($fonte);
+	        $cnpjPNCP = getCNPJPorNumeroContratoPNCP($contratoPNCP);
+	        if($cnpjTermo != $cnpjPNCP){
+	            $cnpjTermoForm = documentoPessoa::getNumeroDocFormatado($cnpjTermo, true);
+	            $cnpjPNCPForm = documentoPessoa::getNumeroDocFormatado($cnpjPNCP, true);
+	            
+	            $message = "CNPJ do termo '$cnpjTermoForm' difere daquele registrado para a SEFAZ '$cnpjPNCPForm' em relação à fonte de recurso.";
+	            throw new excecaoGenerica($message);
+	        }
+	    }
 	}
 	
 }

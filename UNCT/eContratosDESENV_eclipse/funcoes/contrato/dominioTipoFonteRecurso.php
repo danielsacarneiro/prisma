@@ -30,16 +30,35 @@ Class dominioTipoFonteRecurso extends dominio{
 	    return array(dominioTipoContrato::$CD_TIPO_SEFAZ, dominioTipoContrato::$CD_TIPO_SUAD, dominioTipoContrato::$CD_TIPO_CONTRATO);	    
 	}
 	
+	static function getColecaoTpContratoSemFonte(){
+	    return array(dominioTipoContrato::$CD_TIPO_CONVENIO, dominioTipoContrato::$CD_TIPO_CONVENIO_SEFAZ, dominioTipoContrato::$CD_TIPO_CESSAO_USO);
+	}
+	
 	static function getColecaoTpContrato(){
 		return array(
 		    static::$CD_TESOURO => static::getColecaoTpContratoTesouro(),
-		    static::$CD_PROFISCO => array(dominioTipoContrato::$CD_TIPO_PROFISCO)
+		    static::$CD_PROFISCO => array(dominioTipoContrato::$CD_TIPO_PROFISCO),
+		    constantes::$CD_OPCAO_NENHUM => static::getColecaoTpContratoSemFonte()
 		);
 	}
 	
+	static function getTpFontePorTpContrato($tpcontrato){
+	    $retorno = null;
+	    if(!isAtributoValido($tpcontrato)){
+	        throw new excecaoAtributoObrigatorio("Tipo contrato nao pode ser nulo.");
+	    }
+	    $array = static::getColecaoTpContrato();
+	    foreach ($array as $fonte => $arraytpcontrato){
+	        if(in_array($tpcontrato, $arraytpcontrato)){
+	            $retorno = $fonte;
+	            break;
+	        }	        
+	    }	    
+	    return $retorno;	    
+	}
 	/**
 	 * se nao existirem tipos relacionados, retorna NULL
-	 * @param unknown $fonte
+	 * @param string $fonte
 	 * @return array|NULL|string[]
 	 */
 	static function getColecaoTpContratoPorFonte($fonte){
