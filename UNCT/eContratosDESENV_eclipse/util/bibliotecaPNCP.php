@@ -6,13 +6,14 @@ class acessoPNCP {
     static $ID_SISTEMA = 2276;
     
 	//static $CD_BLOCO_ASSINATURA_APOST = 1164280;
+    static $FLAG_EXECUTAR = true;
     static $CNPJ_SEFAZ_TESOURO = "10572014000133";
     static $CNPJ_SEFAZ_PROFISCO = "10572014001024";
     
     static $CD_UNIDADE_DILC = "2202";
     
 	static $LOGIN = "c100a62f-bde6-49e5-ba67-6a3bbf99f8c6";
-	static $NOME = "SECRATARIA DA FAZENDA DO ESTADO DE PERNAMBUCO";
+	static $NOME = "SECRETARIA DA FAZENDA DO ESTADO DE PERNAMBUCO";
 	static $EMAIL = "daniel.ribeiro@sefaz.pe.gov.br";
 	static $SENHA = "owS1CEKhv8uSSY8o";
 	
@@ -60,12 +61,14 @@ class acessoPNCP {
 		$vocontratoinfo->getDadosBanco($registro);	
 				
 		$retorno["cnpj"]= codificarString($cnpj);
-		$retorno["cnpjCompra"]= codificarString($cnpj);
-		$retorno["anoCompra"]= $registro[voProcLicitatorio::$nmAtrAno];
 		
-		//GERADO PELO PNCP
-		//a dificuldade vai ser encontrar esse numero!!
-		$retorno["sequencialCompra"]= "XXX";
+		$contratacaoPLPNCP = $vocontratoinfo->plContratacaoPNCP;
+		$arraydados = getArrayDadosPorNumeroPNCP($contratacaoPLPNCP);
+		$cnpjcompra = $arraydados[0];
+		
+		$retorno["cnpjCompra"]= codificarString($cnpjcompra);		
+		$retorno["anoCompra"]= $vocontratoinfo->anoPlContratacaoPNCP;
+		$retorno["sequencialCompra"]= $vocontratoinfo->cdPlContratacaoPNCP;
 		
 		$retorno["tipoContratoId"]= dominioPNCPTpContrato::$CD_CONTRATO;
 		$retorno["numeroContratoEmpenho"]= getCodigoContratoPNCP($vocontrato);
@@ -89,23 +92,71 @@ class acessoPNCP {
 		$retorno["tipoPessoaFornecedorSubContratado"]= "";		
 		$retorno["nomeRazaoSocialFornecedorSubContratado"]= "";
 		
-		$retorno["objetoContrato"]= codificarString($vocontrato->objeto);//"Contrato para exemplificar uso da API PNCP.";
+		$objeto = $vocontrato->objeto;
+		//varDumpAdmin($objeto);
+		$objeto = codificarStringMaior($objeto);
 		
-		$retorno["informacaoComplementar"]= "Termo enviado pelo Econti-SEFAZ-PE";
+		$retorno["objetoContrato"]= $objeto;//"Contrato para exemplificar uso da API PNCP.";*/
+		
+		$retorno["informacaoComplementar"]= "Upload realizado pelo Econti";		
+		//$retorno["informacaoComplementar"]= mb_convert_encoding("Integração realizada pelo Econti", 'UTF-8', 'ISO-8859-1');
 		
 		$retorno["valorInicial"]= $vocontrato->vlGlobalSQL;
-		$retorno["numeroParcelas"]= $vocontrato->numPrazo;//2;
+		$retorno["numeroParcelas"]= getNumParcelasContrato($vocontrato);//2;
 		$retorno["valorParcela"]= $vocontrato->vlMensalSQL;//5000.0000;
 		$retorno["valorGlobal"]= $vocontrato->vlGlobalSQL;//10000.0000;
 		$retorno["dataAssinatura"]= $vocontrato->dtAssinaturaSQL;//"2024-07-28";
 		$retorno["dataVigenciaInicio"]= $vocontrato->dtVigenciaInicialSQL;//"2024-07-28";
 		$retorno["dataVigenciaFim"]= $vocontrato->dtVigenciaFinalSQL;//"2024-07-29";
+		
 		//$retorno["identificadorCipi"]= $vocontrato->getCodigoContratoFormatado();
 		//$retorno["urlCipi"]= "https://www.sefaz.pe.gov.br/";		
 		//$retorno["urlCipi"]= "";
 		
 		return $retorno;
 	}
+}
+
+function getNumParcelasContrato($vocontrato){
+    //$vocontrato = new vocontrato();
+    $retorno = $vocontrato->numPrazo;    
+    if(!isAtributoValido($retorno)){
+        /*$pdataini = $pArray[0];
+        $pdatafim = $pArray[1];
+        $isDataHML = getAtributoComoBooleano($pArray[2], true);
+        $levantarExcecao = getAtributoComoBooleano($pArray[3]);
+        $casasdecimais= $pArray[4];*/
+        
+        $retorno = getQtdMesesEntreDatasArray(array($vocontrato->dtVigenciaInicialSQL, $vocontrato->dtVigenciaFinalSQL, false, true, 0));
+    }
+    return $retorno;
+}
+
+function validarRegistroContratoPNCP($registro){
+    $vocontratoinfo = new voContratoInfo();
+    $vocontratoinfo->getDadosBanco($registro);
+    
+    $vocontrato = new vocontrato();
+    $vocontrato->getDadosBanco($registro);
+    
+    if($vocontrato == null){
+        $vocontrato = new vocontrato();
+        $vocontrato->getDadosBanco($registro);
+    }
+    
+    //varDumpAdmin($vocontrato);
+    if(!isContratoValido($vocontrato)){
+        throw new excecaoErroPublicacaoPNCP("Contrato invï¿½lido!");
+    }
+    
+    if(!isAtributoValido($vocontratoinfo->anoPlContratacaoPNCP) || !isAtributoValido($vocontratoinfo->cdPlContratacaoPNCP)){
+        throw new excecaoErroPublicacaoPNCP("Dados contratação PL inválidos!");
+    }    
+    $tpcontrato = $vocontrato->tipo;
+    $fonte = dominioTipoFonteRecurso::getTpFontePorTpContrato($tpcontrato);
+    if(!isAtributoValido($fonte)){
+        throw new excecaoAtributoInvalido("Tipo da fonte não pode ser nulo");
+    }    
 }
 
 /**
@@ -117,18 +168,21 @@ function incluirContratoPNCP($array){
     $token = $array[0];
     $registro = $array[1];
     $vocontrato = $array[2];
-    if($vocontrato = null){
+    
+    if($vocontrato == null){
         $vocontrato = new vocontrato();
         $vocontrato->getDadosBanco($registro);
     }
+    
+    validarRegistroContratoPNCP($registro);
+    
     $tpcontrato = $vocontrato->tipo;    
     $fonte = dominioTipoFonteRecurso::getTpFontePorTpContrato($tpcontrato);
-    if(!isAtributoValido($fonte)){
-        throw new excecaoAtributoInvalido("Tipo da fonte não pode ser nulo");
-    } 
+
     $cnpj = acessoPNCP::getCNPJPorFonte($fonte);    
     $arrayjson = acessoPNCP::montarArrayJsonContrato($registro, $cnpj);
     
+    //sdfsdfs s sdf 
     $retorno = envioRequisicaoPNPC($token, $arrayjson);
         
     return $retorno;
@@ -144,6 +198,11 @@ function envioRequisicaoPNPC($token, $arrayjson){
     $arrayjson = $array[1];*/
 
     $retorno = enviarRequisicaoComToken($arrayjson, $token);
+    
+    varDumpAdmin($retorno);
+    // location: https://treina.pncp.gov.br/pncp-api/v1/orgaos/10572014000133/contratos/2024/2
+    //$location = $retorno[location];
+    
     
     $msg = getStringAposConector($retorno, "message", 1);
     $msg = getStringAposConector($msg, "\":\"", 1);
@@ -162,7 +221,7 @@ function testeRequisicaoPNPC(){
 	$colecao = $db->consultarContratoPorChave($vocontrato, false);
 	$registro = $colecao[0];
 	
-	$arrayjson = acessoPNCP::montarArrayJson($registro);
+	$arrayjson = acessoPNCP::montarArrayJsonContrato($registro, acessoPNCP::$CNPJ_SEFAZ_TESOURO);
 	
 	$token = getTokenAcesso();
 	$retorno = enviarRequisicaoComToken($arrayjson, $token);
@@ -175,6 +234,41 @@ function codificarString($data){
 	return utf8_encode($data);
 }
 
+function removerAcentosAlternativo($string){
+    $map = array(
+        'á' => 'a', 'à' => 'a', 'â' => 'a', 'ã' => 'a', 'ä' => 'a', 'å' => 'a',
+        'é' => 'e', 'è' => 'e', 'ê' => 'e', 'ë' => 'e',
+        'í' => 'i', 'ì' => 'i', 'î' => 'i', 'ï' => 'i',
+        'ó' => 'o', 'ò' => 'o', 'ô' => 'o', 'õ' => 'o', 'ö' => 'o',
+        'ú' => 'u', 'ù' => 'u', 'û' => 'u', 'ü' => 'u',
+        'ç' => 'c', 'ñ' => 'n',
+        'Á' => 'A', 'À' => 'A', 'Â' => 'A', 'Ã' => 'A', 'Ä' => 'A', 'Å' => 'A',
+        'É' => 'E', 'È' => 'E', 'Ê' => 'E', 'Ë' => 'E',
+        'Í' => 'I', 'Ì' => 'I', 'Î' => 'I', 'Ï' => 'I',
+        'Ó' => 'O', 'Ò' => 'O', 'Ô' => 'O', 'Õ' => 'O', 'Ö' => 'O',
+        'Ú' => 'U', 'Ù' => 'U', 'Û' => 'U', 'Ü' => 'U',
+        'Ç' => 'C', 'Ñ' => 'N'
+    );
+    
+    $string = str_replace(array_keys($map), array_values($map), $string);
+    return $string;
+}
+function removerAcentos($string){
+    // Remove caracteres especiais (acentos, cedilhas, etc.)
+    //$string = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $string);
+    $string = iconv('ISO-8859-1', 'ASCII//TRANSLIT//IGNORE', $string);    
+    
+    // Remove qualquer caractere que não seja letra, número ou espaço
+    //$string = preg_replace('/[^a-zA-Z0-9\s]/', '', $string);
+    
+    return $string;
+}
+
+function codificarStringMaior($data){
+    $data = removerAcentosAlternativo($data);    
+    return $data;
+}
+
 function getStringAposConector($palavra, $conector, $indiceRetorno){
 	$array = explode($conector, $palavra);
 	return $array[$indiceRetorno];
@@ -182,7 +276,7 @@ function getStringAposConector($palavra, $conector, $indiceRetorno){
 
 function getTokenAcesso() {
 	$url = acessoPNCP::getServidorAPI(true);
-	$retorno = enviarRequisicaoComToken(acessoPNCP::getArrayUserESenha(), "access_token", $url);
+	$retorno = enviarRequisicaoComToken(acessoPNCP::getArrayUserESenha(), "access_token", $url, false, true);
 	//varDumpAdmin("RETORNO SOLIC.TOKEN $retorno");
 	//$token = $retorno;
 	$token = getStringAposConector($retorno, "Bearer ", 1);
@@ -203,14 +297,16 @@ function getTokenAcesso() {
 	return $token; 
 }
 
-function enviarRequisicaoComToken($arrayjson, $token, $url=null, $trazerComoString=false) {
+function enviarRequisicaoComToken($arrayjson, $token, $url=null, $trazerComoString=false, $forcaoconexao=false) {
 		if(!isAtributoValido($url)){
 			// URL do endpoint
 			$url = acessoPNCP::getServidorAPI();
 		}	
 								
-		$payload = json_encode($arrayjson);
+		$payload = json_encode($arrayjson, JSON_UNESCAPED_UNICODE);
+		//$payload = json_encode($arrayjson);
 		
+		echo "<br>";
 		varDumpAdmin(" URL: $url");		
 		varDumpAdmin("JSON $payload");
 		
@@ -221,15 +317,15 @@ function enviarRequisicaoComToken($arrayjson, $token, $url=null, $trazerComoStri
 		// Inicializa cURL
 		$ch = curl_init($url);
 		
-		// Configura as opções da requisição
+		// Configura as opï¿½ï¿½es da requisiï¿½ï¿½o
 		curl_setopt($ch, CURLOPT_HTTP_VERSION, CURL_HTTP_VERSION_1_1);
 		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true); // Retornar a resposta como string
-		curl_setopt($ch, CURLOPT_POST, true); // Definir o método como POST
-		//curl_setopt($ch, CURLOPT_PUT, true); // Definir o método como PUT
+		curl_setopt($ch, CURLOPT_POST, true); // Definir o mï¿½todo como POST
+		//curl_setopt($ch, CURLOPT_PUT, true); // Definir o mï¿½todo como PUT
 		curl_setopt($ch, CURLOPT_POSTFIELDS, $payload); // Adicionar o payload
 		curl_setopt($ch, CURLOPT_HEADER, !$trazerComoString);
 		curl_setopt($ch, CURLOPT_HTTPHEADER, [
-				'Content-Type: application/json', // Definir o tipo de conteúdo
+				'Content-Type: application/json;', // Definir o tipo de conteï¿½do
 				'Content-Length: ' . strlen($payload), // Definir o comprimento do payload
 				'Authorization: Bearer ' . $token // Adicionar o Bearer Token
 		]);
@@ -241,19 +337,21 @@ function enviarRequisicaoComToken($arrayjson, $token, $url=null, $trazerComoStri
 			curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
 		}
 	
-		// Executa a requisição e armazena a resposta
-		$response = curl_exec($ch);
-
-		if ($response === false) {
-			$error = curl_error($ch);
-			$errno = curl_errno($ch);
-			echo "Erro cURL: " . $error . " (Código: " . $errno . ")\n";
-		}else{
-		    echo "Operação realizada com sucesso!\n";
+		if($forcaoconexao || acessoPNCP::$FLAG_EXECUTAR){
+    		// Executa a requisiï¿½ï¿½o e armazena a resposta
+    		$response = curl_exec($ch);
+    
+    		if ($response === false) {
+    			$error = curl_error($ch);
+    			$errno = curl_errno($ch);
+    			echo "Erro cURL: " . $error . " (Código: " . $errno . ")\n";
+    		}else{
+    		    echo "Operação realizada com sucesso!\n";
+    		}
+    	
+    		// Fecha a sessï¿½o cURL
+    		curl_close($ch);
 		}
-	
-		// Fecha a sessão cURL
-		curl_close($ch);
 	
 		// Retorna a resposta
 		return $response;
@@ -265,85 +363,6 @@ function enviarRequisicaoComToken($arrayjson, $token, $url=null, $trazerComoStri
 		 $resposta = enviarRequisicaoComToken($cnpj, anoCompra, $token);
 		 echo $resposta;*/
 	}
-
-function enviarRequisicaoComTokenTESTE2($arrayjson, $token, $url=null, $trazerComoString=false) {
-	if(!isAtributoValido($url)){
-		// URL do endpoint
-		$url = acessoPNCP::getServidorAPI();
-	}
-	//varDumpAdmin($url);
-	// Payload a ser enviado
-	/*$payload = json_encode([
-	 "cnpjCompra" => $cnpj,
-	 "anoCompra" => $anoCompra // Colocar todos os campos pra montar o payload. Ajusta o método pra receber o objeto
-	 ]);*/
-
-	/*$curlOptions = [
-	 CURLOPT_URL => 'http://example.com/upload.php',
-	 CURLOPT_POST => true,
-	 CURLOPT_HEADER => false,
-	 CURLOPT_RETURNTRANSFER => true,
-	 CURLOPT_POSTFIELDS => $request,
-	 ];
-
-	$ch = curl_init();
-	curl_setopt_array($ch, $curlOptions);
-
-	$response = curl_exec($ch);*/
-
-	$payload = $arrayjson;
-	$arrayjson[CURLOPT_URL] = $url;
-	//$payload = json_encode($arrayjson);
-	//varDumpAdmin($payload);
-	if($payload === false){
-		throw new excecaoGenerica("Erro montando JSON.");
-	}
-
-	// Inicializa cURL
-	//$ch = curl_init($url);
-
-	$ch = curl_init($url);
-	curl_setopt_array($ch, $payload);
-	//$ch = curl_init($url);
-
-	// Configura as opções da requisição
-	curl_setopt($ch, CURLOPT_RETURNTRANSFER, true); // Retornar a resposta como string
-	curl_setopt($ch, CURLOPT_POST, true); // Definir o método como POST
-	//curl_setopt($ch, CURLOPT_PUT, true); // Definir o método como PUT
-	curl_setopt($ch, CURLOPT_POSTFIELDS, $payload); // Adicionar o payload
-	curl_setopt($ch, CURLOPT_HEADER, !$trazerComoString);
-	curl_setopt($ch, CURLOPT_HTTPHEADER, [
-			'Content-Type: application/json', // Definir o tipo de conteúdo
-			'Content-Length: ' . strlen($payload), // Definir o comprimento do payload
-			'Authorization: Bearer ' . $token // Adicionar o Bearer Token
-	]);
-
-	if(!dominioTabelas::$IS_VALIDACAO_CERTIFICADO_PNCP_ATIVO){
-		//DESABILITAR CERTIFICADO
-		curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
-		curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
-	}
-
-	// Executa a requisição e armazena a resposta
-	$response = curl_exec($ch);
-
-	// Verifica se houve algum erro
-	if (curl_errno($ch)) {
-		echo 'Erro: ' . curl_error($ch);
-	}
-	// Fecha a sessão cURL
-	curl_close($ch);
-
-	// Retorna a resposta
-	return $response;
-
-	// Exemplo de uso
-	/*$cnpj = "10000000000003";
-	 $anoCompra = "2021";
-	 $token = "seu_token_aqui"; // Substitua pelo seu Bearer Token
-	 $resposta = enviarRequisicaoComToken($cnpj, anoCompra, $token);
-	 echo $resposta;*/
-}
 
 function iniciar(){
 	

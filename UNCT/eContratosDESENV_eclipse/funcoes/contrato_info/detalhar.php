@@ -318,12 +318,8 @@ function iniciar(){
 	        <TR>
 	            <TH class="campoformulario" width="1%" nowrap>Sistemas.Externos:</TH>
 	            <TD class="campoformulario" colspan=3>
-	            <?php	            
-	            echo getTextoHTMLTagMouseOver("Contrato.Efisco('principal')", "Informação encontrada, geralmente, na nota de empenho. " . voContratoInfo::$MSG_FORMATO_CONTRATOEFISCO) . ":";
-	            echo getInputText(voContratoInfo::$nmAtrCdContratoEfisco, voContratoInfo::$nmAtrCdContratoEfisco, $vo->getCodigoContratoEfisco(), constantes::$CD_CLASS_CAMPO_READONLY, 26);
-	            
-	            echo " | " . getTextoHTMLTagMouseOver("Contrato.PEIntegrado", "Número do contrato cadastrado no PEIntegrado") . ":";
-	            echo getInputText(voContratoInfo::$nmAtrContratoPEIntegrado, voContratoInfo::$nmAtrContratoPEIntegrado, $vo->contratoPEIntegrado, constantes::$CD_CLASS_CAMPO_READONLY, 30);	             
+	            <?php
+	            echo getComponenteCamposSisteasExternos($vo, true);
 				?>
 	            </TD>
 	        </TR>

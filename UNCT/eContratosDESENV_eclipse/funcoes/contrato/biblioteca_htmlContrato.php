@@ -7318,8 +7318,51 @@ function isTipoContratoValido($vocontrato, $naovalidadata){
 	$iscontratodescontinuado = in_array($tipo, dominioTipoContrato::getColecaoContratosDescontinuados()) || $isdescricaodescontinuada;
 	if(!$naovalidadata && !$isInclusaoMenor2025 && $isMater && $iscontratodescontinuado){
 		throw new excecaoAtributoInvalido("Tipo '".dominioTipoContrato::getDescricao($tipo)."' descontinuado para novos contratos MATER. Utilize aqueles indicados pela gestão.");
-	}
-	
+	}	
+}
+
+function getComponenteCamposSisteasExternos($vo, $isDetalhamento=false){
+    $classreadonly = constantes::$CD_CLASS_CAMPO_READONLY;
+    if($isDetalhamento){
+        $campoefisco .= getInputText(voContratoInfo::$nmAtrCdContratoEfisco, voContratoInfo::$nmAtrCdContratoEfisco, $vo->getCodigoContratoEfisco(), $classreadonly, 30);
+        $campoPEI .= getInputText(voContratoInfo::$nmAtrContratoPEIntegrado, voContratoInfo::$nmAtrContratoPEIntegrado, $vo->contratoPEIntegrado, $classreadonly, 30);
+        $arrayCampoPLPNCP = array(voContratoInfo::$nmAtrPlContratacaoPNCP,voContratoInfo::$nmAtrPlContratacaoPNCP, $vo->plContratacaoPNCP, $classreadonly, 30);
+        $campoPLPNCP = getInputTextArray($arrayCampoPLPNCP);
+        $campoContratoPNCP .= getInputText(voContratoInfo::$nmAtrContratoPNCP, voContratoInfo::$nmAtrContratoPNCP, $vo->contratoPNCP, $classreadonly, 30);
+    }else{
+        $campoefisco .= getInputText(voContratoInfo::$nmAtrCdContratoEfisco, voContratoInfo::$nmAtrCdContratoEfisco, $vo->getCodigoContratoEfisco(true), constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 30, null, " onkeyup='formatarCampoContratoEfisco(this, event);' required ");
+        $campoPEI .= getInputText(voContratoInfo::$nmAtrContratoPEIntegrado, voContratoInfo::$nmAtrContratoPEIntegrado, $vo->contratoPEIntegrado, constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 30, null, " required ");
+
+        $arrayCampoPLPNCP = array(voContratoInfo::$nmAtrPlContratacaoPNCP,voContratoInfo::$nmAtrPlContratacaoPNCP, $vo->plContratacaoPNCP, constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 30, 30, true, false, " required ");
+        $campoPLPNCP = getInputTextArray($arrayCampoPLPNCP);
+        
+        $campoContratoPNCP .= getInputText(voContratoInfo::$nmAtrContratoPNCP, voContratoInfo::$nmAtrContratoPNCP, $vo->contratoPNCP, constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 30, 30, " required ");        
+    }
+    
+    $arrayBidimensionalLinhaXCelula[] = array(
+        "&nbsp;<b>PNCP</b>.Contratação(PL):",
+        getTextoHTMLTagMouseOver("", "Processo da contratação gerado pelo PNCP - ex.formato: 10572014001024-1-000001/2025") . $campoPLPNCP,
+    );
+    $arrayBidimensionalLinhaXCelula[] = array(
+        "&nbsp;<b>PNCP</b>.Contrato:",
+        getTextoHTMLTagMouseOver("", "Contrato gerado pelo PNCP - ex.formato: 10572014001024-1-000001/2025").$campoContratoPNCP,
+    );
+    $arrayBidimensionalLinhaXCelula[] = array(
+        "&nbsp;<b>Efisco</b>.Contrato('principal'):",
+        getTextoHTMLTagMouseOver("", "Informação encontrada, geralmente, na nota de empenho. " . voContratoInfo::$MSG_FORMATO_CONTRATOEFISCO. ")"). $campoefisco,
+    );
+    
+    $msgAlternaticaProfisco = "* Ao cadastrar o contrato no PEIntegrado, atentar para o fato de que apenas a modalidade PREGÃO tem o PL processado no sistema.";
+    if($voContrato->tipo != dominioTipoContrato::$CD_TIPO_PROFISCO){
+        $msgAlternaticaProfisco = "";
+    }
+    
+    $arrayBidimensionalLinhaXCelula[] = array(
+        "&nbsp;<b>PEIntegrado</b>.Contrato:",
+        getTextoHTMLTagMouseOver("", "Número do contrato cadastrado no PEIntegrado"). $campoPEI . $msgAlternaticaProfisco,
+    );
+    
+    return getHTMLTABLE($arrayBidimensionalLinhaXCelula);    
 }
 
 ?>

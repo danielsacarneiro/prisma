@@ -2,6 +2,7 @@
 include_once(caminho_util."dominio.class.php");
 
 Class dominioPNCPTpContrato extends dominio{
+    //conforme https://www.gov.br/pncp/pt-br/central-de-conteudo/manuais/manual-de-integracao-pncp no item 5.9 tipo de contrato (tabela de dominio)
 	
 	static $CD_CONTRATO = 1;
 	static $CD_COMODATO = 2;

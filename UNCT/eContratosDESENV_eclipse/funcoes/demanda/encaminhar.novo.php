@@ -436,7 +436,8 @@ async function isFormularioValido() {
 						
 			var trocarResp = isPrioridadeAlta && isUsuRespDesativado && <?=getJSExpressaoBoolean(isUsuarioVinculoSetor(dominioSetor::$CD_SETOR_GEAC, $vousuariologado))?>;	
 			if(selecionarRespAutom){		
-				var confirmacao = confirm("Deseja selecionar o responsável automaticamente?");
+				//var confirmacao = confirm("Deseja selecionar o responsável automaticamente?");
+				var confirmacao = await meuConfirmPersonalizado("Deseja selecionar o responsável automaticamente?");
 				if(confirmacao){				
 					carregaDadosProximoResponsavel("<?=voDemanda::$nmAtrCdPessoaRespUNCT?>");						
 					return false;
@@ -639,8 +640,9 @@ async function isFormularioValido() {
 
 		var campoSEI = getElementByIdValido("<?=voDemandaTramitacao::$nmAtrProtocolo?>");
 		var isSeiVazio = !isAtributoValido(campoSEI.value);		
-		if(isSeiVazio){		
-			if(!confirm("Confirma operação sem informar SEI?")){
+		if(isSeiVazio && isInclusao){		
+			var resultSEI = await meuConfirmPersonalizado("Confirma operação sem informar SEI?");
+			if(!resultSEI){
 				campoSEI.focus();				
 				return false;
 			}
@@ -1363,8 +1365,6 @@ echo getInputHidden(voDemanda::$ID_REQ_InExibirDemandasAConsolidar, voDemanda::$
 </BODY>
 </HTML>
 <?php
-//echo getMensagemConfirmacaoEconti("A demanda se trata de um RERRA de contrato MATER ainda não PUBLICADO?");
-
 }catch(Exception $ex){
 	putObjetoSessao("vo", $vo);
 	tratarExcecaoHTML($ex);	

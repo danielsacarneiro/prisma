@@ -1115,6 +1115,7 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 				dominioFaseDemanda::$CD_ASSINADO =>  "$nmTab." . vocontrato::$nmAtrDtAssinaturaContrato,
 				dominioFaseDemanda::$CD_PUBLICADO => "$nmTab." . vocontrato::$nmAtrDtPublicacaoContrato,
 				dominioFaseDemanda::$CD_PEINTEGRADO => voContratoInfo::$nmAtrContratoPEIntegrado,
+		      dominioFaseDemanda::$CD_PNCP => voContratoInfo::$nmAtrPlContratacaoPNCP,
 		);
 	
 		return $retorno;

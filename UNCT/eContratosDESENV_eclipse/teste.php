@@ -72,13 +72,28 @@ try{
 	IdUnidade Valor informado no cadastro do serviço realizado no SEI
 	IdUsuario Opcional. Filtra determinado usuário.*/	
 	
-	//echo getTokenAcesso();	
-	//testeRequisicaoPNPC();
 
 	$vocontrato = new vocontrato();
-	$vocontrato->anoContrato = 2023;
-	$vocontrato->cdContrato = 7;
+	$vocontrato->anoContrato = 2024;
+	$vocontrato->cdContrato = 16;
 	$vocontrato->tipo = 'U';
+	$vocontrato->cdEspecie = "CM";
+	$vocontrato->sqEspecie = 1;
+	
+	$db = new dbcontrato();
+	$filtro = new filtroManterContrato(false);
+	$filtro->anoContrato = 2024;
+	$filtro->cdContrato = 16;
+	$filtro->tipo = 'U';
+	$filtro->cdEspecie = "CM";
+	$filtro->sqEspecie = 1;
+	$filtro->inDesativado = "N";
+	
+	$colecao = $db->consultarTelaConsulta(array($filtro));
+	$registro = $colecao[0];	
+	
+	$token = getTokenAcesso();	
+	incluirContratoPNCP(array($token, $registro));
 	
 	//varDumpAdmin(getTokenAcesso());
 	
@@ -86,57 +101,6 @@ try{
 	
 		
 	?>
-
-<!DOCTYPE html>
-<html>
-<head>
-<title>Confirmação Personalizada</title>
-<style>
-  #dialogo {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background-color: white;
-    padding: 20px;
-    border: 1px solid black;
-    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
-    display: none;
-  }
-</style>
-</head>
-<body>
-
-<button onclick="mostrarDialogo()">Mostrar Confirmação</button>
-
-<div id="dialogo">
-  <p>Você tem certeza?</p>
-  <button id="botaoSim">Sim, continuar</button>
-  <button id="botaoNao">Não, cancelar</button>
-</div>
-
-<script>
-  const dialogo = document.getElementById("dialogo");
-  const botaoSim = document.getElementById("botaoSim");
-  const botaoNao = document.getElementById("botaoNao");
-
-  function mostrarDialogo() {
-    dialogo.style.display = "block";
-
-    botaoSim.onclick = function() {
-      alert("Sim clicado!");
-      dialogo.style.display = "none";
-    };
-
-    botaoNao.onclick = function() {
-      alert("Não clicado!");
-      dialogo.style.display = "none";
-    };
-  }
-</script>
-
-</body>
-</html>
 
 <HTML>
 <HEAD>
@@ -190,25 +154,6 @@ function getDiasBissextoAMAisIntervaloDatas(){
 	alert(retorno);
 	return retorno;
 }
-
-async function executarAcaoComConfirmacao() {
-	  const resultado = await meuConfirmPersonalizado("Você tem certeza que deseja continuar?");
-
-	  if (resultado) {
-	    alert("Usuário confirmou!");
-	    // Aqui você executa a ação se o usuário confirmar
-	  } else {
-	    alert("Usuário cancelou!");
-	    // Aqui você lida com o cancelamento
-	  }
-
-	  alert("Esta linha só será executada após o popup ser fechado.");
-	}
-
-	// Chamada da função de exemplo
-executarAcaoComConfirmacao();
-
-alert("Esta linha será executada imediatamente, antes do popup ser fechado.");
 
 </SCRIPT>
 </HEAD>

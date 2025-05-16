@@ -80,6 +80,11 @@ class dbcontrato extends dbprocesso {
 				$nmTabelaPessoa . "." . vopessoa::$nmAtrDoc,
 				"$nmTabelaContratoInfo." . voContratoInfo::$nmAtrInEscopo,
 				"$nmTabelaContratoInfo." . voContratoInfo::$nmAtrCdClassificacao,
+		    "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrAnoPlContratacaoPNCP,
+		    "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrCdPlContratacaoPNCP,
+		    "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrPlContratacaoPNCP,
+		    "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrProcLicitatorio,
+		    
 				getSQLCOALESCE(array("$nmTabelaContratoInfo.".voProcLicitatorio::$nmAtrCdModalidade, vocontrato::$nmAtrCdModalidadeProcessoLicContrato), voProcLicitatorio::$nmAtrCdModalidade),
 				getSQLCOALESCE($arrayCoalesce, vocontrato::$nmAtrProcessoLicContrato),
 				getSQLCOALESCE($arrayCoalesceNmContratada, vopessoa::$nmAtrNome),
