@@ -12,6 +12,8 @@ class dominioTipoDemandaContrato extends dominio {
 	static $class_cor_reajuste = "dadosdestacadoreajuste";	
 	static $class_cor_mater = "dadosdestacadomater";	
 	static $class_cor_acrescimo = "dadosdestacadoacrescimo";
+	
+	static $class_destaque_borda_redonda = "destaque-borda-arredondada";	
 		
 	static $CD_TIPO_DEMANDA_CONTRATO = "01";
 	static $CD_TIPO_ACRESCIMO = "03";
@@ -286,15 +288,18 @@ class dominioTipoDemandaContrato extends dominio {
 	
 	static function getColecaoCores(){		
 		foreach (array_keys(static::getColecaoAlteraVLUnitario()) as $item){
-			$retorno[$item] = static::$class_cor_reajuste;
+			//$retorno[$item] = static::$class_cor_reajuste;
+			$retorno[$item] = getCorClassDestaqueBordaRedonda("_azul");			
 		}
 		
 		foreach (array_keys(static::getColecaoAlteraVigencia(FALSE,FALSE)) as $item){
-			$retorno[$item] = static::$class_cor_mater;
+			//$retorno[$item] = static::$class_cor_mater;
+			$retorno[$item] = getCorClassDestaqueBordaRedonda("_vermelho");
 		}
 		
 		foreach (array_keys(static::getColecaoAlteraQuantidade()) as $item){
-			$retorno[$item] = static::$class_cor_acrescimo;
+			//$retorno[$item] = static::$class_cor_acrescimo;
+			$retorno[$item] = getCorClassDestaqueBordaRedonda("_verde");
 		}
 		
 		return $retorno;

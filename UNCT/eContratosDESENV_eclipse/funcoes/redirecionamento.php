@@ -39,9 +39,14 @@ if(dominioTabelas::$IN_DOC_GERADO == $tp){
 	$linkSEI = getLinkSEIAcessoDireto($chave);
 }
 
-redirecionarPagina($linkSEI);
-}catch (Exception $ex){
-	tratarExcecaoHTML($ex,null, "mensagemErro.php","funcaoJS=window.close");
+redirecionarPagina($linkSEI, true);
+}catch (Exception $ex){    
+    //$caminho = getCaminhoServidorFuncoes();
+        
+    $pagina = "mensagemErro.php";
+    
+    //redirecionarPagina($pagina);
+    tratarExcecaoHTML($ex,null,$pagina,"&funcaoJS=window.close");
 }
 ?>
             			</TD>

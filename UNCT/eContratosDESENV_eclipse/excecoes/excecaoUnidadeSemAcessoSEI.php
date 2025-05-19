@@ -14,7 +14,7 @@ class excecaoUnidadeSemAcessoSEI extends excecaoGenerica
 	public function __construct($message = null, Exception $previous = null) {		
 		// código
 		// garante que tudo está corretamente inicializado
-		$messagetemp = 'Acesso ao SEI indisponível. Contate o ' . voMensageria::$EXCELENTISSIMO_SR_DOUTOR;
+		$messagetemp = 'Acesso ao SEI indisponível';
 		if(isAtributoValido($message)){
 			$conector = "<br>";
 		}

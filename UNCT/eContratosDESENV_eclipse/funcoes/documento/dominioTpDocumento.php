@@ -54,6 +54,8 @@ class dominioTpDocumento extends dominio {
 	static $CD_TP_DOC_CIENCIAGESTOR_FISCAL = "TG";
 	static $DS_TP_DOC_CIENCIAGESTOR_FISCAL = "Termo.Ciencia";
 	
+	static $CD_TP_DOC_GARANTIA = "GA";
+	
 	static $CD_TP_DOC_DECLARACAO = "DL";
 	static $DS_TP_DOC_DECLARACAO = "Declaração";
 	
@@ -194,6 +196,7 @@ class dominioTpDocumento extends dominio {
 				//self::$CD_TP_DOC_TERMO_QUITACAO => self::$DS_TP_DOC_TERMO_QUITACAO,
 				self::$CD_TP_DOC_TERMO_COMPROMISSO => self::$DS_TP_DOC_TERMO_COMPROMISSO,
 				self::$CD_TP_DOC_TAC => self::$DS_TP_DOC_TAC,
+		      self::$CD_TP_DOC_GARANTIA => "Garantia",
 		);
 		
 		if($comComum)

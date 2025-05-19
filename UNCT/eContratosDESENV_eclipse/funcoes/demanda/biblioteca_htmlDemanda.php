@@ -2407,7 +2407,8 @@ function getSEIExibicaoPadraoEconti($SEI, $linkExterno=false, $imagem="", $label
 			$arrayimagemlink[6] = false;
 			$retorno = getImagemLinkArray($arrayimagemlink);				
 		}else{
-			//$retorno = getLinkTexto($SEI, $href, null, false, true, $classlink);			
+			//$retorno = getLinkTexto($SEI, $href, null, false, true, $classlink);		    
+		    //$SEI = voDemandaTramitacao::getNumeroPRTComMascara($SEI, false);
 			$retorno = getTextoLink($SEI, $href, null, false, true, $classlink, $textomouseover);
 			//getTextoLink($texto, $href, $javascript=null, $isJanelaAuxiliar=false, $isAbrirOutraJanela=false, $class="linkNormal", $textomouseover = null)
 		}

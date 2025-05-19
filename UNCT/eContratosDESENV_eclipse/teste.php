@@ -92,8 +92,8 @@ try{
 	$colecao = $db->consultarTelaConsulta(array($filtro));
 	$registro = $colecao[0];	
 	
-	$token = getTokenAcesso();	
-	incluirContratoPNCP(array($token, $registro));
+	//$token = getTokenAcesso();	
+	//incluirContratoPNCP(array($token, $registro));
 	
 	//varDumpAdmin(getTokenAcesso());
 	
@@ -103,6 +103,51 @@ try{
 	?>
 
 <HTML>
+
+<style>
+  .destaque-sublinhado-ondulado {
+    text-decoration: underline wavy red; /* Cor, estilo */
+  }
+
+  .destaque-sublinhado-pontilhado {
+    text-decoration: underline dotted blue;
+  }
+</style>
+
+<p>Esta palavra tem um <span class="destaque-sublinhado-ondulado">sublinhado ondulado</span>.</p>
+<p>Esta palavra tem um <span class="destaque-sublinhado-pontilhado">sublinhado pontilhado</span>.</p>
+
+2.
+<style>
+  .destaque-circulo {
+    display: inline-block;
+    border: 2px solid green;
+    border-radius: 50%; /* Cria um círculo se largura e altura forem iguais */
+    padding: 0.2em 0.4em; /* Ajuste o padding para o tamanho do círculo */
+  }
+</style>
+
+<p>Esta palavra está em um <span class="destaque-circulo">círculo</span>.</p>
+
+3.
+<style>
+  .destaque-caixa {
+    background-color: lightyellow;
+    color: black;
+    border: 1px solid orange;
+    padding: 0.1em 0.3em;
+  }
+
+  .destaque-borda-arredondada {
+    background-color: lightyellow;
+    border: 2px solid blue;
+    border-radius: 5px;
+    padding: 0.1em 0.3em;
+  }
+</style>
+
+<p>Esta palavra está em uma <span class="destaque-caixa">caixa de destaque</span>.</p>
+<p>Esta palavra tem uma <span class="destaque-borda-arredondada">borda arredondada</span>.</p>
 <HEAD>
 
 <link rel="stylesheet" href="estilo.css"/>

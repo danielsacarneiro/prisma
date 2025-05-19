@@ -173,22 +173,20 @@ function levantarExcecaoSEI($message){
 }
 
 function tratarExcecaoSEI($ex){
-	//$ex = new Exception();
-	//if($ex != null){
-		$msg = $ex->getMessage();
-		$conector = "<br>"; 
-	//}
+	$msg = $ex->getMessage();
+	$conector = "<br>"; 
+
 	$msg .= $conector . "Se é caso de acesso, sugere-se o envio do processo à unidade requisitada.";
-	$exnova = new excecaoServicoSEIIndisponivel($msg, $ex);
+	//$exnova = new excecaoServicoSEIIndisponivel($msg, $ex);
+	$exnova = new excecaoServicoSEIIndisponivel($msg);
 	if(!($ex instanceof excecaoUnidadeSemAcessoSEI) 
 			&& 
 			(existeStr1NaStr2(excecaoUnidadeSemAcessoSEI::$MSG_UNIDADE_SEM_ACESSO_SEI, $msg) || existeStr1NaStr2(excecaoUnidadeSemAcessoSEI::$MSG_UNIDADE_SEM_ACESSO_DOC, $msg))
 			){
-		$exnova = new excecaoUnidadeSemAcessoSEI($msg, $ex);
+		//$exnova = new excecaoUnidadeSemAcessoSEI($msg, $ex);
+		$exnova = new excecaoUnidadeSemAcessoSEI($msg);
 		$exnova->setInVerificarOutraUnidade(true);
-	/*}else if(existeStr1NaStr2(excecaoUnidadeSemAcessoSEI::$MSG_OPERACAO_NAO_CONFIGURADA, $msg)){
-		$exnova = new excecaoUnidadeSemAcessoSEI($msg, $ex);
-		$exnova->setInVerificarOutraUnidade(true);*/					
+
 	}else{
 		$exnova = $ex;
 	}
@@ -261,28 +259,25 @@ function consultarProcessoSEIVariasUnidades($objWS, $SEI){
 			$arrayret =  getIdUnidadeSEIUsuarioArray();
 			$arrayidund = $arrayret[0]; 
 			$cdSetorUsu = $arrayret[1];
-		
-			//varDumpAdmin(1);
+					
 			foreach ($arrayidund as $idUnid){
 				try{
-					$log .= "<br>Buscando na unidade '$idUnid'";
+				    $log.= "<br>Buscando na unidade '$idUnid'";
 					$ret = consultarProcessoSEI($objWS, $SEI, $idUnid);
 					$achou = true;
 					break;
 				}catch (excecaoUnidadeSemAcessoSEI $ex){
-					$msgExecao .= "<br>" . $ex->getMessage();
+				    $log.= "<br>" . $ex->getMessage();
 				}				
 			}
 			
 			if(!$achou){
-				$exnova = new excecaoServicoSEIIndisponivel($msgExecao . $log);
-				throw $exnova;
+			    $exnova = new excecaoServicoSEIIndisponivel($log, null, true);
+			    tratarExcecaoSEI($exnova);
 			}
 				
 		}catch(Exception $ex){
-			$log .= "<br>" . $ex->getMessage();
-			$extemp = new excecaoSEINaoReconhecida($log, $ex);
-			tratarExcecaoSEI($extemp);
+		    throw $ex;
 		}
 				
 	}else{

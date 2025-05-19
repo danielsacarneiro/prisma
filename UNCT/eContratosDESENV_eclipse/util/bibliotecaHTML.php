@@ -1193,7 +1193,10 @@ function getLinkTextoSEI($texto, $href, $javascript=null, $class="linkNormal") {
 function getLinkTexto($texto, $href, $javascript=null, $isJanelaAuxiliar=false, $isAbrirOutraJanela=false, $class="linkNormal") {	
 	return getTextoLink($texto, $href, $javascript, $isJanelaAuxiliar, $isAbrirOutraJanela, $class);
 }
-function getTextoLink($texto, $href, $javascript=null, $isJanelaAuxiliar=false, $isAbrirOutraJanela=false, $class="linkNormal", $textomouseover = null) { 
+function getTextoLink($texto, $href, $javascript=null, $isJanelaAuxiliar=false, $isAbrirOutraJanela=false, $class="linkNormal", $textomouseover = null, $idalternativo=null) {
+    if(!isAtributoValido($idalternativo)){
+        $idalternativo = $texto;
+    }
 	//echooAdmin($href);	
 	if($isAbrirOutraJanela){
 		$novaJanela = " target='_blank' ";
@@ -1215,7 +1218,7 @@ function getTextoLink($texto, $href, $javascript=null, $isJanelaAuxiliar=false, 
 		$textomouseoverlink = "onMouseOver=\"toolTip('$textomouseover')\" onMouseOut=\"toolTip()\"";
 	}	
 	
-	$html = "<A id='lnkFramework$texto' name='lnkFramework$texto' " . $linktemp . " $novaJanela class='$class' $javascript $textomouseoverlink $onclicklink>$texto</A>";
+	$html = "<A id='lnkFramework$idalternativo' name='lnkFramework$idalternativo' " . $linktemp . " $novaJanela class='$class' $javascript $textomouseoverlink $onclicklink>$texto</A>";
 	return $html;
 }
 
@@ -1850,7 +1853,7 @@ function tratarExcecaoHTML($ex, $vo = null, $paginaErro="../mensagemErro.php", $
 		putObjetoSessao ( excecaoGenerica::$ID_REQ_SESSAO_EX, $ex );
 	}
 	
-	$msg = $ex->getMessage ();
+	/*$msg = $ex->getMessage ();
 	if(isAtributoValido($ex->msgAdicional)){
 		$msg .= $ex->msgAdicional;
 	}	
@@ -1858,16 +1861,18 @@ function tratarExcecaoHTML($ex, $vo = null, $paginaErro="../mensagemErro.php", $
 	$msg .= "<br>".getTrace();	
 	
 	$msg = str_replace ( "\n", ".", $msg );
-	$msg = str_replace ( "<br>", ".", $msg );
+	$msg = str_replace ( "<br>", ".", $msg );*/
 	
-	echo $msg;
+	//echo $msg;	
 
 	$queryComplemento = constantes::$ID_REQ_CD_LUPA . "=" . getAtributoBooleanoComoString(isLupa()).$paramComplem;
-	header ( "Location: $paginaErro?$queryComplemento&texto=" . $msg, TRUE, 307 );
 	
-	/*<script language="JavaScript">
-	window.location="pagina1.php";
-	</script>*/
+	//$msg = "teste";
+	$paginaredirecionamento = "$paginaErro";
+	//$paginaredirecionamento .= "?" . "$queryComplemento&texto=" . $msg;
+	$paginaredirecionamento .= "?" . "$queryComplemento";	
+	
+	header ( "Location: $paginaredirecionamento", TRUE, 307 );
 }
 function getStrComPuloLinhaHTML($str) {
 	return getStrComPuloLinhaGenerico ( $str, "<br>" );
@@ -2637,10 +2642,13 @@ function getTagHTMLFechaTabela(){
 	  </TABLE>";
 }
 
-function redirecionarPagina($pagina){
+function redirecionarPagina($pagina, $NAOlevantarexcecao=false, $vo=null){
 	try{		
 		header("Location: $pagina",TRUE,307);
 	}catch(Exception $ex){
+	    if(!$NAOlevantarexcecao){
+	        throw $ex;
+	    }
 		tratarExcecaoHTML($ex, $vo);
 	}		
 }
@@ -3241,4 +3249,14 @@ function getMensagemConfirmacaoEconti($msg="Deseja continuar?", $opcaoSIM="Sim",
     </body>
     </html>";
     return $html;
+}
+
+function getCorClassDestaqueBordaRedonda($cor=null){
+    return dominioTipoDemandaContrato::$class_destaque_borda_redonda . $cor;
+}
+
+function getHTMLTextoSpan($texto, $cor){
+    $class = dominioTipoDemandaContrato::$class_destaque_borda_redonda . $cor;
+    $retorno = "<span class='$class'>$texto</span>";
+    return $retorno;
 }

@@ -3690,9 +3690,9 @@ function getVOContratoEventoPorData($vocontrato, $data=null, $chaveCompleta=fals
 	$filtro->cdAtrOrdenacao = vocontrato::getNmTabela() . "." . vocontrato::$nmAtrDtAssinaturaContrato . " DESC, " . vocontratoevento::$nmAtrDtReferencia . " DESC ";
 	$colecao = $db->consultarContratoItens($filtro);
 		
-	//pega o mais possivel de ser retornado
-	$tam = sizeof($colecao);
+	//pega o mais possivel de ser retornado	
 	if(!isColecaoVazia($colecao)){
+	    $tam = sizeof($colecao);
 		$registro = $colecao[0];
 		//echooAdmin($registro[filtroManterContratoEvento::$NmColQTDEventos]);
 		$voeventofim = voContratoEvento::getVODeRegistroBanco($registro);
@@ -4086,7 +4086,7 @@ function getContratoEventoTermoAnterior($vocontratoevento, $levantarExcecao = tr
 /**
  * retorna em formato de array os percentuais por item
  * PASSOU A USAR VALOR PQ O QUANTITATIVO NEM SEMPRE EH EXATO
- * @param unknown $vocontratoinfo
+ * @param $vocontratoinfo
  * @return number[]
  */
 function getArrayPercentuaisExecucaoContrato($vocontratoinfo, $vlMaterAtualizadoTela, $trazerSomenteAssinados=true){
@@ -4870,8 +4870,10 @@ function getHTMLTableReajusteContrato($vocontrato){
 			if(isColecaoVazia($colecaoReajustes)){
 				$dadosSimulacao .= "<TD class='tabeladadosdestacado' nowrap> ERRO AO CONSULTAR: NÃO EXISTE CONTRATO EVENTO </TD>\n";
 				$tituloSimulacaoConteudo .= $dadosSimulacao;
+			}else{
+			    $tamReajuste = sizeof($colecaoReajustes);
 			}
-			$tamReajuste = sizeof($colecaoReajustes);
+			
 			if($tamReajuste == 1){
 				$dadosSimulacao = "<TR>";
 				$dadosSimulacao .= "<TD class='tabeladadosdestacado' nowrap> SEM DADOS DE REAJUSTE </TD>\n";

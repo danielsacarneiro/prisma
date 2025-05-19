@@ -5,6 +5,7 @@
 class excecaoGenerica extends Exception
 {	
 	static $ID_REQ_SESSAO_EX= "ID_REQ_SESSAO_EX";
+	static $MSG_SEM_LOG = "MSG_SEM_LOG";
 	
 	static $CD_EXCECAO_SUCESSO = 1;
 	static $CD_EXCECAO_OBJETO_SESSAO_INEXISTENTE = 2;
@@ -32,6 +33,7 @@ class excecaoGenerica extends Exception
 	
 	var $mensagemSozinha = "";
 	var $msgAdicional;
+	var $semAcumularLog;
 	
     // Redefine a exceção de forma que a mensagem não seja opcional
     public function __construct($message, $code = 0, Exception $previous = null) {
@@ -65,6 +67,5 @@ class excecaoGenerica extends Exception
     function acrescentarMsgExcecao($str, $separador = "<br>"){
     	$this->message .= $separador . $str;
     }
-    
-    
+        
 }

@@ -153,9 +153,15 @@ function confirmar() {
 					echo getTextoHTMLNegrito("| Será prorrogado?:"). dominioSimNao::getHtmlDetalhamentoRadio(voContratoInfo::$nmAtrInSeraProrrogado, voContratoInfo::$nmAtrInSeraProrrogado, $voContratoInfo->inSeraProrrogado);
 				}
 				
+				$SEiprorrog = "Nenhum";
+				echo getTextoHTMLNegrito("| SEI.Prorrogação: ");  
 				if(isAtributoValido($vo->SEIProrrogacao)){
-					echo getTextoHTMLNegrito("| SEI.Prorrogação: "). getDetalhamentoHTML("", "", voDemandaTramitacao::getNumeroPRTComMascara($vo->SEIProrrogacao, false));
+				    $SEiprorrog = $vo->SEIProrrogacao;				    
+				    $SEiprorrog = voDemandaTramitacao::getNumeroPRTComMascara($SEiprorrog, false);
+				    $SEiprorrog = getSEIExibicaoPadraoEconti($SEiprorrog);
+					//echo getTextoHTMLNegrito("| SEI.Prorrogação: "). getDetalhamentoHTML("", "", voDemandaTramitacao::getNumeroPRTComMascara($vo->SEIProrrogacao, false));
 				}
+				echo $SEiprorrog;
 				?>
 				
 				</TD>

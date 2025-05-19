@@ -231,8 +231,8 @@ class dbDemanda extends dbprocesso {
 	/**
 	 * para metodo exportarplanilha
 	 * 
-	 * @param unknown $filtro        	
-	 * @return unknown|void|string
+	 * @param string $filtro        	
+	 * @return void|string
 	 */
 	function consultarTelaConsultaFiltro($filtro) {
 		//static::$FLAG_PRINTAR_SQL = true;
@@ -849,8 +849,7 @@ class dbDemanda extends dbprocesso {
 	
 	/**
 	 * consulta demanda tramitacao simples
-	 * 
-	 * @param unknown $vo        	
+	 *         	
 	 * @return string
 	 */
 	function consultarDemandaTramitacao($vo) {
@@ -914,8 +913,7 @@ class dbDemanda extends dbprocesso {
 	
 	/**
 	 * consulta demanda tramitacao gestao
-	 * 
-	 * @param unknown $vo        	
+	 *         	
 	 * @return string
 	 */
 	function consultarDemandaGestaoTramitacao($vo) {
@@ -1142,9 +1140,6 @@ class dbDemanda extends dbprocesso {
 	/**
 	 * consulta do proximo responsavel em demandas
 	 * 
-	 * @param unknown $filtro        	
-	 * @param unknown $cdResponsavelDemanda        	
-	 * @param unknown $tpUsuario        	
 	 * @return string
 	 */
 	function consultarProximoUsuarioDemanda($filtro, $cdResponsavelDemanda = null, $nmAtributoUsuDemanda = null, $cdSetorVinculado = null) {
@@ -1154,7 +1149,8 @@ class dbDemanda extends dbprocesso {
 		}
 		
 		// $incaracteristicas = dominioUsuarioCaracteristicas::getDescricaoStatic($nmAtributoUsuDemanda,dominioUsuarioCaracteristicas::getColecaoTipoUsuario());
-		$incaracteristicas = dominioUsuarioCaracteristicas::getColecaoTipoUsuario ( dominioFilaUsuarioDistribuicao::getCdFilaDistribuicao ( $filtro->vodemanda ) ) [$nmAtributoUsuDemanda];
+		$array = dominioUsuarioCaracteristicas::getColecaoTipoUsuario ( dominioFilaUsuarioDistribuicao::getCdFilaDistribuicao ( $filtro->vodemanda ) );
+		$incaracteristicas =  $array[$nmAtributoUsuDemanda];
 		/*
 		 * if(filaapost){
 		 * $incaracteristicas[] = apoio;
@@ -1250,8 +1246,8 @@ class dbDemanda extends dbprocesso {
 	/**
 	 * tabela recupera os dados dos usuarios
 	 * 
-	 * @param unknown $atributos_retorno        	
-	 * @param unknown $incaracteristicas        	
+	 * @param string $atributos_retorno        	
+	 * @param string $incaracteristicas        	
 	 * @return string
 	 */
 	static function getSQLTabelaUsuarios($nmTabelaWPUsers, $nmTabelaUsuarioInfo, $atributos_retorno, $incaracteristicas, $where_comple = null, $operador_carac = "AND", $sqlComplementoWHERECaracteristicas = null) {
@@ -1704,8 +1700,7 @@ class dbDemanda extends dbprocesso {
 	
 	/**
 	 * so sera permitido alterar dados da demanda (e nao da tramitacao) se as condicionantes forem resolvidas
-	 * 
-	 * @param unknown $voDemandaBase        	
+	 *         	
 	 * @throws excecaoGenerica
 	 */
 	function validaCondicionantesJuridicas($vo, $voDemandaBase) {
@@ -1747,9 +1742,7 @@ class dbDemanda extends dbprocesso {
 	/**
 	 * atualmente, $voContratoDemandaAtualizado so eh setado quando da atualizacao automatica das publicacoes
 	 * $vodemandatram eh opcional pro caso de precisar de informacoes da tramitacao atual quando existir
-	 * 
-	 * @param unknown $vo        	
-	 * @param unknown $voContratoDemandaAtualizado        	
+	 *         	        	
 	 * @throws excecaoGenerica
 	 * @throws excecaoChaveRegistroInexistente
 	 * @throws excecaoAtributoInvalido
@@ -1801,7 +1794,7 @@ class dbDemanda extends dbprocesso {
 		
 		$isDemandaBaseNaoRevisada = ! dominioFaseDemanda::existeItemArrayOuStrCampoSeparador ( dominioFaseDemanda::$CD_REVISAO_UNCT, $voDemandaBase->fase, true );
 		$isDemandaNOVARevisada = dominioFaseDemanda::existeItemArrayOuStrCampoSeparador ( dominioFaseDemanda::$CD_REVISAO_UNCT, $vo->fase, true );
-		$permiteRevisao = existePeloMenosUmaCaracteristicaUsuario ( dominioFaseDemanda::getColecaoPermissaoCaracteristicasUsuario () [dominioFaseDemanda::$CD_REVISAO_UNCT] );
+		$permiteRevisao = existePeloMenosUmaCaracteristicaUsuario (dominioFaseDemanda::getColecaoPermissaoCaracteristicasUsuario ()[dominioFaseDemanda::$CD_REVISAO_UNCT]);
 		if ($isDemandaBaseNaoRevisada && $isDemandaNOVARevisada) {
 			if (! $permiteRevisao) {
 				throw new excecaoGenerica ( "Usuário não tem permissão para indicar revisão da demanda." );
@@ -2070,13 +2063,24 @@ class dbDemanda extends dbprocesso {
 					}
 					
 					$temGarantia = $vocontratoInfo->inTemGarantia == constantes::$CD_SIM;
-					$garantiaOk = ! $temGarantia || (isAtributoValido ( $vo->fase ) && existeItemNoArrayOuString ( dominioFaseDemanda::$CD_GARANTIA_PRESTADA, $vo->fase ));
+					$garantiaOkSinalizada = isAtributoValido ( $vo->fase ) && existeItemNoArrayOuString ( dominioFaseDemanda::$CD_GARANTIA_PRESTADA, $vo->fase );					
+					$garantiaNAOOkSinalizada = isAtributoValido ( $vo->fase ) && existeItemNoArrayOuString ( dominioFaseDemanda::$CD_GARANTIA_NAO_PRESTADA, $vo->fase );
+					$garantiaSinalizada = $garantiaOkSinalizada || $garantiaNAOOkSinalizada;
 					
 					$isaumentodespesa = dominioTipoDemandaContrato::getColecaoAumentoDespesa ();
-					$validaGarantia = $isEspecieContratoMater || $isProrrog || $isAumentoDespesa;
-					if (! ($garantiaOk || ! $validaGarantia)) {
-						throw new excecaoGenerica ( "Fechamento não permitido: verifique a garantia do contrato. |" . $vocontratoDemanda->getCodigoContratoFormatado ( true ) );
+					$validaGarantia = $temGarantia && ($isEspecieContratoMater || $isProrrog || $isAumentoDespesa);
+					if ($validaGarantia) {
+					    if(!$garantiaSinalizada){
+    						 throw new excecaoGenerica ( "Fechamento não permitido: informe a fase de prestação da garantia na demanda/contrato. |" . $vocontratoDemanda->getCodigoContratoFormatado ( true ) );
+					    }else{
+					        $existeDocTermoGarantia = getDocumentoContrato ( $vocontratoDemanda, dominioTpDocumento::$CD_TP_DOC_GARANTIA) != null;
+					        if (! $existeDocTermoGarantia) {
+					            throw new excecaoGenerica ( "Fechamento não permitido: inclua o documento '".dominioTpDocumento::getDescricao(dominioTpDocumento::$CD_TP_DOC_GARANTIA)
+					                ."' na demanda. |" . $vocontratoDemanda->getCodigoContratoFormatado ( true ) );
+					        }					        
+					    }
 					}
+					
 					$voContratoMater = getContratoMater ( $vocontratoDemanda );
 					
 					$temPendenciaContratoEnvioSAD = isAtributoValido ( $vocontratoInfo->inPendencias ) && existeItemNoArrayOuString ( dominioAutorizacao::$CD_AUTORIZ_SAD, $vocontratoInfo->inPendencias );
@@ -2199,10 +2203,8 @@ class dbDemanda extends dbprocesso {
 	
 	/**
 	 * atualiza a demanda para uma nova distribuicao em caso de numeracao de apostilamento
-	 * @param unknown $vo
 	 * @param string $isAlteracaoTelaDemanda
 	 * @param string $comControleTransacao
-	 * @param unknown $vocontratoatualizado
 	 */
 	function atualizarDemandaRedistribuicao($vo) {
 		//$vo = new voDemanda();
@@ -2496,8 +2498,7 @@ class dbDemanda extends dbprocesso {
 	 * Se ainda assim for necessário, a mesma demanda deve ser utilizada, nao sendo permitido incluir
 	 * uma nova demanda para o mesmo termo aditivo de prorrogacao, que deve ser unificada com o novo evento que se deseja registrar
 	 * RESUMINDO: havendo uma demanda de prorrogacao aberta, para o mesmo contrato, esta deve ser utilizada para qualquer novo evento
-	 * 
-	 * @param unknown $voDemanda        	
+	 *         	
 	 * @return boolean
 	 */
 	function isDemandaTermoExistente($voDemanda) {
@@ -2790,10 +2791,8 @@ class dbDemanda extends dbprocesso {
 	
 	/**
 	 * alterar especifico da demanda permite inclusao de encaminhamento
-	 * 
-	 * @param unknown $voentidade        	
-	 * @param unknown $pArrayNmAtributos
-	 * @return NULL|unknown
+	 *         	
+	 * @param array $pArrayNmAtributos
 	 */
 	function alterarVOAtributosEspecificosDemanda($vodemanda, $pArrayNmAtributos, $registrodemanda = null, $levantarExcecao = true) {
 		$array = $this->alterarVOAtributosEspecificosDemandaArray($vodemanda, $pArrayNmAtributos, $registrodemanda, $levantarExcecao); 

@@ -886,7 +886,7 @@ function exportarPlanilha(){
 		
 		
 		$linkMontaFiltroUsuUNCT = "&nbsp;"
-				. getTextoLink("|<mark>FiltroApost.Robô</mark>", "#", 
+        . getTextoLink("|<mark>FiltroApost.Robô</mark>", "#", 
 						"onClick='setFiltroDemandaRoboApost(pArrayIdCamposFiltroExportarPlanilhaRoboApost, arrayCamposCheckBoxApostEmpenho, hashCamposNameIdCheckBoxApost, $valorStringBoolean);'");
 			
 		$jsSetFiltroDemandaUsuario = "setFiltroDemandaPorUsuario(pArrayFiltroUsuarioDemanda)";
