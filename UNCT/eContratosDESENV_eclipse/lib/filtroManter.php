@@ -289,8 +289,8 @@ class filtroManter extends multiplosConstrutores {
 
 	/**
 	 * retorna o filtro preenchido pelo usuario
-	 * @param unknown $comAtributoOrdenacao
-	 * @return unknown
+	 * @param string $comAtributoOrdenacao
+	 * @return string
 	 */
 	function getSQLFiltroPreenchido($comAtributoOrdenacao=true) {
 		$this->getFiltroConsultaSQL ( $comAtributoOrdenacao );
@@ -299,7 +299,7 @@ class filtroManter extends multiplosConstrutores {
 	
 	/**
 	 * substitui os campos de substituicao pelo filtro consultado
-	 * @return unknown
+	 * @return string
 	 */
 	function getSQLQueryComFiltroSubstituicao($query, $sqlFiltro, $comClausulaWHERE = true) {
 		
@@ -587,7 +587,7 @@ class filtroManter extends multiplosConstrutores {
 		
 	/**
 	 * serve para guardar o filtro usado na consulta: sem WHERE ou ORDER BY
-	 * @param unknown $strFiltro
+	 * @param string $strFiltro
 	 * @return boolean
 	 */
 	function setSQLFiltro($strFiltro){
@@ -601,8 +601,8 @@ class filtroManter extends multiplosConstrutores {
 	/**
 	 * meetodo correto para consultar se eh caso de historico ou nao
 	 * eh preciso passar o voprincipal como parametro para que o sql saiba em que tabela validarah se eh caso de historico
-	 * @param unknown $cdHistorico
-	 * @param unknown $voPrincipal
+	 * @param string $cdHistorico
+	 * @param string $voPrincipal
 	 */
 	function setCdHistorico($inHistorico, $voPrincipal){
 		$this->voPrincipal = $voPrincipal;
@@ -670,7 +670,7 @@ class filtroManter extends multiplosConstrutores {
 	
 	/**
 	 * formula = combinacao matematica entre varias colunas
-	 * @param unknown $arrayAtributos
+	 * @param string $arrayAtributos
 	 * @return string|mixed
 	 */
 	function getStringSQLAtributosTotalizadosFormula(){

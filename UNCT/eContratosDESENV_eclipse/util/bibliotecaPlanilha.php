@@ -894,7 +894,6 @@ function getStringFormatoPlanilha($str){
 }
 
 function converterFormatoString($str){
-	//return  mb_convert_encoding($str, "iso-8859-15");
 	//retira antes
 	$str = str_replace("\xC2\xAD", "", $str); // "\xC2\xAD" é o traco naoseparavel do word a representação UTF-8 do caractere
 	$str = utf8_encode($str);
@@ -1531,18 +1530,5 @@ function definirCabecalhoDownloadArquivo($nmarquivo=null){
 	// Ou
 	header("Content-Type: application/vnd.openxmlformats-officedocument.wordprocessingml.document"); // Para .docx
 	header("Content-Disposition: attachment; filename=$nmarquivo");
-	
-	/*
-	header ("Expires: Mon, 26 Jul 1997 05:00:00 GMT");
-	header ("Last-Modified: " . gmdate("D,d M YH:i:s") . " GMT");
-	header ("Cache-Control: no-cache, must-revalidate");
-	header ("Pragma: no-cache");
-	header('Content-Type: text/html; charset=ISO-8859-1');
-	// Configurao header para forcar download
-	header ("Content-type: application/x-msexcel");
-	//header ("Content-type: application/vnd.ms-excel");
-	header ("Content-Disposition: attachment; filename=$nmarquivo" );
-	header ("Content-Description: PHP Generated Data" );
-	*/
-	
+		
 }

@@ -434,16 +434,26 @@ class dbContratoInfo extends dbprocesso {
 		$queryJoin .= "\n AND ";
 		$queryJoin .= "$nmTabelaARP." . voARP::$nmAtrInDesativado . "='N'";
 	
-		$seiProrrog = $filtro->inTemSEIProrrogMensageria;
-		if (isAtributoValido($seiProrrog)) {
-	
+		$istpconsultaDILC = $filtro->tipoConsulta == filtroConsultarContratoConsolidacao::$TP_CONSULTA_TRAZER_DADOS_PRORROG;
+		$temDadosMensageriaSelecionado = $filtro->isTrazerDadosMensageria();
+		if ($temDadosMensageriaSelecionado) {		    
 			$arrayJoin[] = voMensageria::$nmAtrAnoContrato;
 			$arrayJoin[] = voMensageria::$nmAtrTipoContrato;
-			$arrayJoin[] = voMensageria::$nmAtrCdContrato;
+			$arrayJoin[] = voMensageria::$nmAtrCdContrato;	
 	
-			$JoinMenageria .= "\n LEFT JOIN " . static::getTabelaTemporariaRegistroMaximo(voMensageria::$nmAtrSq, $nmTabelaContratoInfo, new voMensageria(), $arrayJoin, " where " . voMensageria::$nmAtrInDesativado . "='N'");
-			$queryJoin .= $JoinMenageria;
-			//varDumpAdmin($JoinMenageria);
+			/*$nmtabMensageriaProrrog = "TAB_MSG_PRORROG";
+			$JoinMensageria .= static::getTabelaTemporariaRegistroMaximo(voMensageria::$nmAtrSq, $nmTabelaContratoInfo, new voMensageria(), $arrayJoin, " where " . voMensageria::$nmAtrInDesativado . "='N'"
+			    , null
+			    ,$nmtabMensageriaProrrog);
+						
+			$queryJoin .= "\n LEFT JOIN $JoinMensageria ";
+			//varDumpAdmin($JoinMenageria);			
+			$arrayColunasRetornadas[] = "$nmtabMensageriaProrrog." . voMensageria::$nmAtrSEIProrrogacao;*/
+						
+			$JoinMensageria .= static::getTabelaTemporariaRegistroMaximo(voMensageria::$nmAtrSq, $nmTabelaContratoInfo, new voMensageria(), $arrayJoin, " where " . voMensageria::$nmAtrInDesativado . "='N'");			
+			$queryJoin .= "\n LEFT JOIN $JoinMensageria ";
+			//varDumpAdmin($JoinMenageria);			
+			$arrayColunasRetornadas[] = voMensageria::$nmAtrSEIProrrogacao;			
 		}
 	
 		$queryJoin .= "\n LEFT JOIN $nmTabelaPessoaContrato $nmTabelaPessoaGestorContratoInfo ";
@@ -491,9 +501,7 @@ class dbContratoInfo extends dbprocesso {
 		$queryJoin .= "\n AND ";
 		$queryJoin .= $nmTabDemandaContratoATUAL . "." . voDemandaContrato::$nmAtrCdEspecieContrato . "=" . $nmTabContratoATUAL . "." . filtroConsultarContratoConsolidacao::$NmColCdEspecieContratoAtual;
 		$queryJoin .= "\n AND ";
-		$queryJoin .= $nmTabDemandaContratoATUAL . "." . voDemandaContrato::$nmAtrSqEspecieContrato . "=" . $nmTabContratoATUAL . "." . filtroConsultarContratoConsolidacao::$NmColSqEspecieContratoAtual;
-	
-		$istpconsultaDILC = $filtro->tipoConsulta == filtroConsultarContratoConsolidacao::$TP_CONSULTA_TRAZER_DADOS_PRORROG;
+		$queryJoin .= $nmTabDemandaContratoATUAL . "." . voDemandaContrato::$nmAtrSqEspecieContrato . "=" . $nmTabContratoATUAL . "." . filtroConsultarContratoConsolidacao::$NmColSqEspecieContratoAtual;		
 	
 		if($istpconsultaDILC){
 			$nmTabelaEventualDemandaProrrog = "TABELA_DEMANDA_PRORROGACAO";
@@ -522,21 +530,26 @@ class dbContratoInfo extends dbprocesso {
 					$queryJoin .= "\n ON ";
 					$queryJoin .= $nmTabelaEventualDemandaProrrog . "." . voDemanda::$nmAtrCdPessoaRespUNCT . "=" . $nmTabelaWPUsers . "." . vousuario::$nmAtrID;
 	
-					$nmTabelaMensageria = voMensageria::getNmTabela();
-					$voMensageria = new voMensageria();
-					$arrayatributosJoin[] = $voMensageria::$nmAtrAnoContrato;
-					$arrayatributosJoin[] = $voMensageria::$nmAtrCdContrato;
-					$arrayatributosJoin[] = $voMensageria::$nmAtrTipoContrato;
-	
-					$queryJoinMensageria = getQueryEntidadeTermoAtual($voMensageria, $voMensageria::$nmAtrSq, $arrayatributosJoin);
-					//echoFlag($queryJoinMensageria);
-					$queryJoin .= "\n $queryJoinMensageria ";
-					$queryJoin .= "\n ON ";
-					$queryJoin .= "$nmTabContratoATUAL." . vocontrato::$nmAtrAnoContrato . "= $nmTabelaMensageria." . voMensageria::$nmAtrAnoContrato;
-					$queryJoin .= "\n AND ";
-					$queryJoin .= "$nmTabContratoATUAL." . vocontrato::$nmAtrCdContrato . "= $nmTabelaMensageria." . voMensageria::$nmAtrCdContrato;
-					$queryJoin .= "\n AND ";
-					$queryJoin .= "$nmTabContratoATUAL." . vocontrato::$nmAtrTipoContrato . "= $nmTabelaMensageria." . voMensageria::$nmAtrTipoContrato;
+					//ALTERACAO REALIZADA DANIEL EM 20.05.2025
+					//DADOS MENSAGERIA FORAM DESLOCADOS PARA ONDE TEM $temDadosMensageriaSelecionado ACIMA
+					//se ja nao trouxe, faz o join de mensageria
+					/*if(!$temDadosMensageriaSelecionado){
+    					$nmTabelaMensageria = voMensageria::getNmTabela();
+    					$voMensageria = new voMensageria();
+    					$arrayatributosJoin[] = $voMensageria::$nmAtrAnoContrato;
+    					$arrayatributosJoin[] = $voMensageria::$nmAtrCdContrato;
+    					$arrayatributosJoin[] = $voMensageria::$nmAtrTipoContrato;
+    	
+    					$queryJoinMensageria = getQueryEntidadeTermoAtual($voMensageria, $voMensageria::$nmAtrSq, $arrayatributosJoin);
+    					//echoFlag($queryJoinMensageria);
+    					$queryJoin .= "\n $queryJoinMensageria ";
+    					$queryJoin .= "\n ON ";
+    					$queryJoin .= "$nmTabContratoATUAL." . vocontrato::$nmAtrAnoContrato . "= $nmTabelaMensageria." . voMensageria::$nmAtrAnoContrato;
+    					$queryJoin .= "\n AND ";
+    					$queryJoin .= "$nmTabContratoATUAL." . vocontrato::$nmAtrCdContrato . "= $nmTabelaMensageria." . voMensageria::$nmAtrCdContrato;
+    					$queryJoin .= "\n AND ";
+    					$queryJoin .= "$nmTabContratoATUAL." . vocontrato::$nmAtrTipoContrato . "= $nmTabelaMensageria." . voMensageria::$nmAtrTipoContrato;
+					}*/
 	
 					$queryJoin .= "\n LEFT JOIN $nmTabelaOrgaoGestor $nmTabelaOrgaoInterveniente ";
 					$queryJoin .= "\n ON ";

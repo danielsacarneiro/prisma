@@ -9,7 +9,7 @@ try{
 	//inicia os parametros
 	inicio();
 
-	$titulo = "MENU de Funções";
+	$titulo = "MENU de Funï¿½ï¿½es";
 	setCabecalho($titulo);
 	
 	include_once(caminho_util. "dominioTabelas.php");
@@ -68,9 +68,9 @@ try{
 		
 	/*Entrada
 	SiglaSistema Valor informado no cadastro do sistema realizado no SEI
-	IdentificacaoServico Valor informado no cadastro do serviço realizado no SEI
-	IdUnidade Valor informado no cadastro do serviço realizado no SEI
-	IdUsuario Opcional. Filtra determinado usuário.*/	
+	IdentificacaoServico Valor informado no cadastro do serviï¿½o realizado no SEI
+	IdUnidade Valor informado no cadastro do serviï¿½o realizado no SEI
+	IdUsuario Opcional. Filtra determinado usuï¿½rio.*/	
 	
 
 	$vocontrato = new vocontrato();
@@ -82,9 +82,9 @@ try{
 	
 	$db = new dbcontrato();
 	$filtro = new filtroManterContrato(false);
-	$filtro->anoContrato = 2024;
-	$filtro->cdContrato = 16;
-	$filtro->tipo = 'U';
+	$filtro->anoContrato = 2025;
+	$filtro->cdContrato = 6;
+	$filtro->tipo = 'P';
 	$filtro->cdEspecie = "CM";
 	$filtro->sqEspecie = 1;
 	$filtro->inDesativado = "N";
@@ -92,8 +92,13 @@ try{
 	$colecao = $db->consultarTelaConsulta(array($filtro));
 	$registro = $colecao[0];	
 	
-	//$token = getTokenAcesso();	
-	//incluirContratoPNCP(array($token, $registro));
+	$token = getTokenAcesso();	
+	$array = incluirContratoPNCP(array($token, $registro), false);
+	//echo $array[1];
+	
+	
+	echo getSEIExibicaoPadraoEconti("1500000349.000001/2025-84", true);
+	
 	
 	//varDumpAdmin(getTokenAcesso());
 	
@@ -122,12 +127,12 @@ try{
   .destaque-circulo {
     display: inline-block;
     border: 2px solid green;
-    border-radius: 50%; /* Cria um círculo se largura e altura forem iguais */
-    padding: 0.2em 0.4em; /* Ajuste o padding para o tamanho do círculo */
+    border-radius: 50%; /* Cria um cï¿½rculo se largura e altura forem iguais */
+    padding: 0.2em 0.4em; /* Ajuste o padding para o tamanho do cï¿½rculo */
   }
 </style>
 
-<p>Esta palavra está em um <span class="destaque-circulo">círculo</span>.</p>
+<p>Esta palavra estï¿½ em um <span class="destaque-circulo">cï¿½rculo</span>.</p>
 
 3.
 <style>
@@ -146,7 +151,7 @@ try{
   }
 </style>
 
-<p>Esta palavra está em uma <span class="destaque-caixa">caixa de destaque</span>.</p>
+<p>Esta palavra estï¿½ em uma <span class="destaque-caixa">caixa de destaque</span>.</p>
 <p>Esta palavra tem uma <span class="destaque-borda-arredondada">borda arredondada</span>.</p>
 <HEAD>
 
@@ -217,7 +222,9 @@ function getDiasBissextoAMAisIntervaloDatas(){
             			<TD class="conteinerconteudodados">
             			 <DIV id="div_conteudodados" class="conteudodados">
 							<TABLE id="table_conteudodados" class="conteudodados" cellpadding="0" cellspacing="0">
-	            <?php	           
+	            <?php	
+	            echo getHTMLTextoSpanCaixa("FiltroApost.Robï¿½");
+	            
 	            echo getInputText("asd", "asd", "daniel", null, 20, null, "onBlur=copiarTextoParaAreaTransferencia('asdasassdsasddsa','teste');");
 	            $conteudo = getInputText("teste", "teste", "daniel");
 	            //echo getInputHidden("teste", "teste", "daniel");

@@ -327,8 +327,12 @@ Class voContratoInfo extends voentidade{
 			}						
 		}
 		
+		//$votermo = new vocontrato();
 		$isMater = $votermo != null && $votermo->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER;
 		$isapost = $votermo != null && $votermo->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO;
+		$isTermoEventoObrigatorio = $votermo != null && existePeloMenosUmItemNoArrayOuString(dominioTipoDemandaContrato::getColecaoDemandaContratoExecucaoObrigatorio(), $votermo->inCaracteristicas);
+		$isApostEventoObrigatorio = $isTermoEventoObrigatorio && $isapost;
+		
 		$isTQ = $votermo != null && $votermo->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOQUITACAO;
 		$validaDtProposta = false;
 		$isSUiGeneres = existeItemNoArrayOuString(dominioCaracteristicasContratoInfo::$CD_CONTRATO_SUIGENERIS, $this->inCaracteristicas);
@@ -355,7 +359,8 @@ Class voContratoInfo extends voentidade{
 				}
 		
 				//$vodemanda = new voDemanda();
-				$isValidarPEIntegrado = !$isDemandaFechadaObs && isContratoNLC($this, false);
+				//$isValidarPEIntegrado = !($isDemandaFechadaObs || !$isApostEventoObrigatorio) && isContratoNLC($this, false);
+				$isValidarPEIntegrado = !($isDemandaFechadaObs || !$isApostEventoObrigatorio);
 				if($isValidarPEIntegrado){
 					$retorno["Contrato.PEIntegrado"] = $this->contratoPEIntegrado;
 					$contratoPNCP = $this->contratoPNCP;

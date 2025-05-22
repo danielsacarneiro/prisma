@@ -633,6 +633,7 @@ function habilitarCampoComMudancaClasse(idCampoTexto, idCheckbox, pvalorOriginal
   const requireOriginal = campoTexto ? campoTexto.required : false; // Armazena a classe original
   const readonlyOriginal = campoTexto ? campoTexto.readOnly : false; // Armazena a classe original
   const classnamereadonly = "camporeadonly";
+  const classnamenaoobrigatorio = "camponaoobrigatorio";
   
   var idCampoTextoClasseOriginal = idCampoTexto + "classe";
   var campoclasseOriginal = getElementByIdValido(idCampoTextoClasseOriginal); 
@@ -649,7 +650,7 @@ function habilitarCampoComMudancaClasse(idCampoTexto, idCheckbox, pvalorOriginal
       if (checkbox.checked) {
 		//alert(1);
         campoTexto.className = classnamereadonly;
-		campoTexto.required = false;
+		//campoTexto.required = false;
 		campoTexto.readOnly = true;
 		
 		if(pvlOpcionalSeChecado){
@@ -657,12 +658,21 @@ function habilitarCampoComMudancaClasse(idCampoTexto, idCheckbox, pvalorOriginal
 		}
       } else {
 		var array = campoclasseOriginal.value.split("*");
+		var classnovonome =  array[0]; // Restaura a classe original;
+		var readonlny = array[1] === "true";
+		var required = array[3] === "true"; 
+		if(required){
+			//isso pq se era readonly original, mas foi selecionado checkbox, quer dizer que eh pra mudar pra editavel
+			//ainda que o original seja readonly
+			classnovonome =  classnamenaoobrigatorio;
+			readonlny = false;
+		} 
 		//alert(2);
 		//alert(array[0] + "*" + array[1] + "*" + array[2]);
-        campoTexto.className = array[0]; // Restaura a classe original
-		campoTexto.readOnly = array[1] === "true";
+        campoTexto.className = classnovonome;
+		campoTexto.readOnly = readonlny;
 		campoTexto.disabled = array[2] === "true";		
-		campoTexto.required = array[3] === "true";
+		campoTexto.required = required;
 		if(!pManterVazioAposSelecionado){
 			campoTexto.value = pvalorOriginal;
 		}else{
@@ -2839,6 +2849,24 @@ function isAtributoValido($valor){
 
 function tratarExcecao(ex){
 	exibirMensagem(ex.stack);
+}
+
+//FUNCAO CALLBACK UMA FUNCAO DENTRO DA OUTRA
+//Permite executar novas funcoes JS com mais seguranca, considerando que havera o tratamento de excecao padrao
+// Função que recebe um callback (neste caso, a função anônima)
+function realizarOperacao(callback) {
+	var retorno = true;
+	try{
+		retorno = callback(); // A função anônima é executada aqui
+	}catch(ex){
+		//exibirMensagem (exfim.error);
+		tratarExcecao(ex);
+		//throw exfim;
+		exibirMensagem("Erro ao executar: utilize 'ctrl+f5' e tente novamente ANTES de informar ao Administrador!");
+		return false;
+	}
+	
+	return retorno;
 }
 
 function confirmarFormulario($msg) {

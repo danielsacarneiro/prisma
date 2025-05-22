@@ -412,7 +412,7 @@ function getQtdMesesEntreDatasArray($pArray) {
 		//echooAdmin( $total_dias/$numMediaDiasMes);
 		
 		//funcao para arredondar para cima, considerando que 30.5 dias por mes eh soma abaixo do total
-		$total_meses = round(($total_dias/$numMediaDiasMes), $casasdecimais, PHP_ROUND_HALF_UP);		
+		$total_meses = round(($total_dias/$numMediaDiasMes), $casasdecimais, PHP_ROUND_HALF_UP);
 		//$total_meses = 15;
 		
 		/*echo "data inicial $dataini e data final $datafim";

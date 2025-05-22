@@ -476,10 +476,8 @@ function getMensagemContratosProrrogAVencer(&$count = 0) {
 		$filtro->qtdDiasParaVencimento = voMensageria::$NUM_DIAS_AVISO_ENCERRAMENTO_URGENTE;		
 		$filtro->isTrazerDadosDemandaContrato = true;
 		$filtro->tipoConsulta = filtroConsultarContratoConsolidacao::$TP_CONSULTA_TRAZER_DADOS_PRORROG;
-		//$filtro->cdTpDemandaContratoAtual = "tete";
+		$filtro->inTrazerDadosMensageria = true;				
 
-		//$filtro->arrayColunasAdicionais [] = voDemanda::getNmTabela () . "." . voDemanda::$nmAtrProtocolo;
-		//$filtro->faseDemandaCompleta = array(dominioFaseDemanda::$CD_ASSINADO_FISICO, constantes::$CD_OPCAO_EXCETO);
 		$dbprocesso = new dbContratoInfo ();
 		$colecao = $dbprocesso->consultarTelaConsultaConsolidacao ( $filtro );
 		

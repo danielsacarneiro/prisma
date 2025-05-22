@@ -1,5 +1,4 @@
 <?php
-//header ('Content-type: text/html; charset=ISO-8859-1');
 include_once 'normativos.php';
 
   Class constantes {
@@ -29,8 +28,6 @@ include_once 'normativos.php';
   	static $FLAG_LOG_JOB_ATIVADO = false;
   	STATIC $DATA_INVALIDA_CONVERTIDA_DE_STRING = "31/12/1969";
   	static $NM_SERVIDOR = 'sf013800'; // lembrar de alterar tambem em 'C:\xampp\htdocs\wordpress\wp-config.php'
-  	
-  	static $LINK_SERVIDOR_TREINAMENTO = 'https://sei4treina.pe.gov.br/'; 
   	
 	static $nomeSistema = "e-CONTi 3.0";
 	static $TAMANHO_MAXIMO_NM_ARQUIVO = 40;	

@@ -90,8 +90,8 @@ function getTpDemandaContrato($nmCampoTpDemandaContrato, $nmCampoTpDemandaReajus
 }
 /**
  * Gera um filtro predeterminado para a consulta de demandas com reajuste prontos para serem calculados (com data base vencida)
- * @param unknown $filtro
- * @return unknown
+ * @param string $filtro
+ * @return string
  */
 function getFiltroManterDemandaDataBaseReajusteVencida(){
 		$filtro = new filtroManterDemanda ( false );
@@ -119,8 +119,8 @@ function getFiltroManterDemandaDataBaseReajusteVencida(){
 
 /**
  * Consulta a demanda a partir de um filtro predeterminado
- * @param unknown $filtro
- * @return unknown
+ * @param string $filtro
+ * @return string
  */
 function consultarFiltroManterDemandaTelaConsulta($filtro){
 	$voDemanda = new voDemanda ();
@@ -130,7 +130,7 @@ function consultarFiltroManterDemandaTelaConsulta($filtro){
 
 /**
  * Verifica se uma demanda eh de reajuste pronto para ser calculado 
- * @param unknown $voDemanda
+ * @param string $voDemanda
  * @return string
  */
 function isSinalizarDemandaReajustePeriodoNaoTranscorrido ($voDemanda){
@@ -159,7 +159,7 @@ function isSinalizarDemandaReajustePeriodoNaoTranscorrido ($voDemanda){
 
 /**
  * verifica se o contrato da demanda permite prorrogacao e se eh servico continuo
- * @param unknown $voDemanda
+ * @param string $voDemanda
  * @return boolean
  */
 function isContratoPermiteProrrogacao($voContrato){
@@ -437,8 +437,8 @@ function getImagemLinkLupaMenor($voentidade){
 
 /**
  * voAtual pode ser vodemandatram ou vocontrato ou vodocumento
- * @param unknown $pArray
- * @return string|unknown
+ * @param string $pArray
+ * @return string|string
  */
 function getHtmlDocumentoArray($pArray) {
 	$voAtual = $pArray[0];
@@ -533,8 +533,8 @@ function getHtmlDocumento($voAtualDemandatram, $comDescricaoPorExtenso = false, 
 
 /**
  * monta a grid da tela de detalhamento demanda
- * @param unknown $colecaoTramitacao
- * @param unknown $isDetalhamento
+ * @param string $colecaoTramitacao
+ * @param string $isDetalhamento
  */
 
 function mostrarGridDemanda($colecaoTramitacao, $isDetalhamento) {
@@ -675,8 +675,8 @@ function mostrarGridDemanda($colecaoTramitacao, $isDetalhamento) {
 
 /**
  * monta a grid da tela de detalhamento demanda gestao
- * @param unknown $colecaoTramitacao
- * @param unknown $isDetalhamento
+ * @param string $colecaoTramitacao
+ * @param string $isDetalhamento
  */
 
 function mostrarGridDemandaGestao($colecaoTramitacao, $isDetalhamento) {
@@ -1305,9 +1305,7 @@ function getVODemandaPorContrato($vocontrato, $levantaExcecao = false, $situacao
 				}else{
 					$registrobanco = null;
 				}
-			}
-			
-			if(sizeof($colecao) >= 1){
+			}else if(sizeof($colecao) >= 1){
 				$registrobanco = $colecao[0];
 				if($levantaExcecao && sizeof($colecao) > 1){
 					throw new excecaoGenerica("Há mais de uma demanda para o termo em questão. Regularize-as. |Contrato:" . $vocontrato->getCodigoContratoFormatado(true) . ".");
@@ -1374,7 +1372,7 @@ function getVODemandaProrrogPorContrato($vocontrato, $levantaExcecao = false){
 
 /**
  * retorna a demanda, se existir, do contrato substituto
- * @param unknown $vocontrato
+ * @param string $vocontrato
  * @param string $levantaExcecao
  * @throws excecaoChaveRegistroInexistente
  * @throws excecaoGenerica
@@ -1540,8 +1538,8 @@ function enviarEmailRevisor($vo, $voDemandaInclusao=null){
 
 /**
  * envia email para os responsavel e apoio da demanda
- * @param unknown $vo
- * @param unknown $voDemandaInclusao
+ * @param string $vo
+ * @param string $voDemandaInclusao
  */
 function enviarEmailResponsavel($vo, $voDemandaInclusao=null){
 	$isInclusao=$voDemandaInclusao != null;
@@ -1650,9 +1648,9 @@ function getLinhaHTMLDemandaGestaoMetas($colecao, $descricaoOpcional=null){
 /**
  * funcao que retorna o proximo responsavel da demanda
  * 
- * @param unknown $vodemanda
+ * @param string $vodemanda
  * @throws excecaoConsultaVazia
- * @return unknown
+ * @return string
  * @deprecated
  */
 function getVOUsuarioProxDemanda($vodemanda=null, $inTipoUsuario=null, $cdResponsavelDemanda = null){
@@ -1751,8 +1749,14 @@ function getVOUsuarioProxDemandaArray($vodemanda=null, $inTipoUsuario=null, $cdR
 /**
  * inclui demanda para monitoramento do caso de contrato que vai encerrar e nao tem prorrog
  */
-function incluirDemandaContratoProrrogMonitoramento($vocontrato){
+function incluirDemandaContratoProrrogMonitoramento($vocontrato, $registro=null){
 	//$vocontrato = new vocontrato();
+    if($registro != null){
+	   $vomensageria = new voMensageria();
+	   $vomensageria->getDadosBanco($registro);
+	   $seiprorrog = $vomensageria->SEIProrrogacao;
+    }
+    
 	$dscontrato = $vocontrato->getMensagemRetornoTelaSucesso();
 	$isconvenio = in_array($vocontrato->tipo, dominioTipoContrato::getColecaoConvenios());
 	if($isconvenio){
@@ -1775,8 +1779,16 @@ function incluirDemandaContratoProrrogMonitoramento($vocontrato){
 	
 	$vodemanda->tpDemandaContrato =  $tpDemandaContrato;
 	$vodemanda->tipo = dominioTipoDemanda::$CD_TIPO_DEMANDA_CONTRATO;
-	$vodemanda->cdSetorAtual = $vodemanda->cdSetor = dominioSetor::$CD_SETOR_GEAC;
-	$vodemanda->texto = "INCLUSAO AUTOMATICA:VERIFICAR URGENTE COM O GESTOR SE HAVERÁ PRORROGAÇÃO OU SUBSTITUTO - termo deve ser reenumerado quando necessário.";
+	$vodemanda->cdSetorDestino = $vodemanda->cdSetorAtual = $vodemanda->cdSetor = dominioSetor::$CD_SETOR_GEAC;
+	$vodemanda->texto = "INCLUSAO AUTOMATICA:VERIFICAR URGENTE COM O GESTOR SE HAVERÁ PRORROGAÇÃO OU SUBSTITUTO - termo deve ser reenumerado quando necessário."; 
+	
+	$textotram .= "Passos:\n1.Solicitar o envio do SEI da prorrogacao ao gestor;";
+	$textotram .= "\n2.Caso não haja prorrogação, solicitar que o gestor formalize tal informação DOCUMENTALMENTE (via email, encaminhado ao GEAC ou via SEI);";
+	$textotram .= "\n3.Confirme se eventual SEI informado na demanda está correto;";
+	$vodemanda->textoTram = $textotram;
+	if(isAtributoValido($seiprorrog)){
+	    $vodemanda->prt = $seiprorrog;
+	}
 	
 	//$vousu = getVOUsuarioProxDemanda($vodemanda, voDemanda::$nmAtrCdPessoaRespUNCT, null);
 	$vodemanda->dbprocesso->copiarConexao($vocontrato->dbprocesso);	
@@ -1957,8 +1969,8 @@ function getColecaoDemandasAtualizarPublicacao(){
 
 /**
  * atualiza demanda via texto inserido por formulario
- * @param unknown $texto
- * @param unknown $datahtmlpublicacao
+ * @param string $texto
+ * @param string $datahtmlpublicacao
  * @throws excecaoAtributoInvalido
  * @return string
  */
@@ -2099,7 +2111,7 @@ function enviarEmailAtualizacaoPublicacao($iscriacaoArquivo=false, $conteudoextr
 
 /**
  * atualiza a situacao das demandas para os contratos publicados
- * @param unknown $file_endereco
+ * @param string $file_endereco
  */
 function atualizarArquivoPublicacaoContratoArquivo($fileendereco, $datahtmlpublicacao){
 	$dbdemandaTram = new dbDemandaTramitacao();
@@ -2229,8 +2241,8 @@ function getDetalhamentoARPPorDemanda($vodemanda, $isTelaDetalhamentoDemanda = t
 
 /**
  * busca uma data de vigencia para ajudar o analista a identificar as demandas a vencer
- * @param unknown $registro
- * @return unknown
+ * @param string $registro
+ * @return string
  */
 function getDtVigenciaAExibirConsultaDemanda($registro){	
 	$vodemanda = new voDemanda();
@@ -2255,10 +2267,10 @@ function getDtVigenciaAExibirConsultaDemanda($registro){
 }
 
 /**
- * @param unknown $voContratoDemanda
- * @param unknown $voDemanda
- * @param unknown $countATENCAO
- * @param unknown $conectorAlerta
+ * @param string $voContratoDemanda
+ * @param string $voDemanda
+ * @param string $countATENCAO
+ * @param string $conectorAlerta
  * @return string[]
  */
 function getHTMLInfoDemandasAConsolidar(&$countATENCAO, $voContratoDemanda, $voDemandaExcludente=null, $conectorAlerta=null){
@@ -2296,7 +2308,7 @@ function temDocAutomaticoDemanda($vodemtramparam){
 }
 /**
  * retorna um vodocumento para ser incluido automatico
- * @param unknown $vodemantram
+ * @param string $vodemantram
  * @throws excecaoAtributoObrigatorio
  * @throws excecaoAtributoInvalido
  * @return voDocumento
@@ -2346,7 +2358,6 @@ function getVODocumentoInclusaoTramitacaoDespacho($vodemantram){
 
 		$retorno->cdSetor = $cdSetorDoc;
 		$retorno->cdDocSEI = $docSEI;
-		$retorno->linkSEI = $linkSEI;
 		
 		$vocontrato = $vodemantram->getContrato();
 		if($vocontrato != null){
@@ -2360,8 +2371,8 @@ function getVODocumentoInclusaoTramitacaoDespacho($vodemantram){
 
 /**
  * verifica se mais de uma demanda pode ser aberta para o mesmo contrato
- * @param unknown $voDemanda
- * @param unknown $vocontratoparam
+ * @param string $voDemanda
+ * @param string $vocontratoparam
  * @throws excecaoAtributoObrigatorio
  * @return boolean
  */
@@ -2396,6 +2407,7 @@ function getCdContratoLinkSEIRegistro($vocontrato){
 
 function getSEIExibicaoPadraoEconti($SEI, $linkExterno=false, $imagem="", $labelOpcional = "",$classlink="linkNormal", $voDemanda=null, $comLinkCopiar=true, $textomouseover = null){
 	if(isAtributoValido($SEI)){
+	    //$SEI = voDemanda::formataPRTParaApenasNumero($SEI);
 		$href = "../";
 		if($linkExterno){
 			$href = url_sistema . "funcoes/";			
@@ -2409,7 +2421,9 @@ function getSEIExibicaoPadraoEconti($SEI, $linkExterno=false, $imagem="", $label
 		}else{
 			//$retorno = getLinkTexto($SEI, $href, null, false, true, $classlink);		    
 		    //$SEI = voDemandaTramitacao::getNumeroPRTComMascara($SEI, false);
+		    //$SEI = "1500000001007689202473";
 			$retorno = getTextoLink($SEI, $href, null, false, true, $classlink, $textomouseover);
+			//varDumpAdmin($retorno);
 			//getTextoLink($texto, $href, $javascript=null, $isJanelaAuxiliar=false, $isAbrirOutraJanela=false, $class="linkNormal", $textomouseover = null)
 		}
 		

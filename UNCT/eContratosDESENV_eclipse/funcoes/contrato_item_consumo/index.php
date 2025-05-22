@@ -566,7 +566,9 @@ inserirInputsFormConsultar($numTotalRegistros);
                         <TABLE class="barraacoesaux" cellpadding="0" cellspacing="0">
 	                   	<TR> 
                             <?php 
-                            echo getBotoesRodape();
+                            if(isUsuarioAdmin()){
+                                echo getBotoesRodape();
+                            }
                             ?>
 							<!-- <TD class="botaofuncao"><?=getBotao("bttSaldo", "Saldo.Total", 'botaofuncaog', false, "onClick='javascript:saldoConsumo();' accesskey='s'")?></TD>-->
 							<TD class="botaofuncao"><?=getBotao("bttSaldoSCI", "Saldo", 'botaofuncaog', false, "onClick='javascript:saldoConsumo(true);' accesskey='s'")?></TD>

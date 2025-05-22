@@ -899,7 +899,7 @@ function iniciar(){
 </HEAD>
 <BODY class="paginadados" onload="iniciar();">
 	  
-<FORM id="frm_principal" name="frm_principal"  method="post" action="confirmar.php" onSubmit="return confirmar(event);">
+<FORM id="frm_principal" name="frm_principal"  method="post" action="<?=getFuncaoFormSubmit()?>>" onSubmit="return confirmar(event);">
 
 <INPUT type="hidden" id="funcao" name="funcao" value="<?=$funcao?>">
 <?php 

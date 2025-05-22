@@ -397,8 +397,8 @@ class voentidade extends multiplosConstrutores {
 	 * com essa atualizacao, fiz essa marretada
 	 * DANIEL EM 25/04/2025
 	 * Enter description here ...
-	 * @param unknown_type $separador
-	 * @param unknown_type $comTiposExplicitos
+	 * @param string $separador
+	 * @param string $comTiposExplicitos
 	 */
 	function getValorChaveHTML2($separador = null, $comTiposExplicitos=false) {
 		// pega do filho
@@ -451,7 +451,7 @@ class voentidade extends multiplosConstrutores {
 		// devera ser implementado no vo especifico
 		return $this->getValoresWhereSQLChave ( $isHistorico );
 	}
-	function getSubmitTelaRetornoConfirmar() {		
+	function getSubmitTelaRetornoConfirmar() {
 		//MARRETA!!
 		$nmClasseExcecao = get_class(new voDemandaTramitacao());
 		$nmClasseThis = get_class($this);		
@@ -465,7 +465,7 @@ class voentidade extends multiplosConstrutores {
 		if(!$isNmMetodoRetornoValido && $isClasseExcecao){
 			$nmTabela = voDemanda::getNmTabela();
 		}
-				
+		
 		$vo = $this->getVOEntidadePaginaARetornar();
 		if(isAtributoValido($vo)){
 			$nmTabela = $vo->getNmTabela();			
@@ -480,8 +480,18 @@ class voentidade extends multiplosConstrutores {
 		$temParametroConsultar = isAtributoValido(getAtributoHTMLGETouPOST("consultar"));
 		if($temParametroConsultar){
 			$retorno = "$nmTabela/" . getLinkRetornoConsulta($nmpaginaretorno);
-		}
-	
+			//$msgmonitorada .= "TEVE PARAMETRO CONSULTAR!!";
+		}	
+		
+		/*$monitorar = isUsuarioAdmin();
+		if($monitorar){
+		    $msgmonitorada .= "<br>ERRO MONITORADO!!! LEMBRAR DE OLHAR O RETORNO DO ENCAMINHAMENTO DE DEMANDA SEM FILTRO EXECUTADO";
+		    $msgmonitorada .= "-  que nao deve retornar consulta realizada! Tudo isso para evitar consulta de milhares de registro sem filtro";
+		    
+		    $msgmonitorada .= "<br><br> RETORNO METODO: $retorno";
+		    echo $msgmonitorada;
+		    //RETORNO METODO: demanda/index.php?consultar=S
+		}*/	
 		return $retorno ; 
 	}
 	
@@ -518,8 +528,8 @@ class voentidade extends multiplosConstrutores {
 	
 	/**
 	 * metodo utilizado para buscar a chave primaria de uma tabela que usa (total ou parcialmente) outra entidade como sua chave primaria
-	 * @param unknown $isHistorico
-	 * @param unknown $nmOutraTabela
+	 * @param string $isHistorico
+	 * @param string $nmOutraTabela
 	 * @return mixed
 	 */
 	function getValoresWhereSQLChaveComOutraTabela($isHistorico, $nmOutraTabela=null) {
@@ -612,9 +622,10 @@ class voentidade extends multiplosConstrutores {
 	
 	/**
 	 * Seta o atributo apenas se ele sofreu alteracao na tela
-	 * @param unknown $voTela
-	 * @param unknown $nmAtributo
-	 * @return falso se nao foi alterado, verdadeiro caso contrario
+	 * @param string $voTela
+	 * @param string $nmAtributo
+	 * retorna falso se nao foi alterado, verdadeiro caso contrario
+	 * @return boolean 
 	 */
 	function setAtributoTelaSeAlterado($voTela, $nmAtributo, $vlAtributoTelaOpcional=null){
 		$retorno = $this->setAtributoTelaSeAlteradoArray($voTela, $nmAtributo, $vlAtributoTelaOpcional);
@@ -639,7 +650,7 @@ class voentidade extends multiplosConstrutores {
 	
 	/**
 	 * cria nomes alternativos que podem ser usados temporariamente no codigo
-	 * @param unknown $nmAtributo
+	 * @param string $nmAtributo
 	 * @param string $nmAlternativo
 	 * @return boolean
 	 */
@@ -649,8 +660,8 @@ class voentidade extends multiplosConstrutores {
 	
 	/**
 	 * Acrescenta o nome da entidade na descricao dos atributos obrigatorios
-	 * @param unknown $array
-	 * @return unknown
+	 * @param string $array
+	 * @return string
 	 */
 	function getValoresAtributosObrigatoriosPorEntidade($array){
 		
@@ -674,9 +685,9 @@ class voentidade extends multiplosConstrutores {
 	/**
 	 * recupera o atributo de formulario que permite inclusao de multiplos valores
 	 * ex.: pendencias em contratoinfo, ou caracteristicas na demanda
-	 * @param unknown $atributo
-	 * @param unknown $IDAtributo
-	 * @return unknown|string
+	 * @param string $atributo
+	 * @param string $IDAtributo
+	 * @return string|string
 	 */	
 	static function getAtributoFormularioMultiplosValores($atributo, $IDAtributo){
 		$atributo = $_POST[$IDAtributo];
@@ -714,7 +725,7 @@ class voentidade extends multiplosConstrutores {
 	
 	/**
 	 * funcao que copia as chaves de um VO para outro
-	 * @param unknown $vo
+	 * @param string $vo
 	 * @throws excecaoMetodoNaoImplementado
 	 */
 	function copiarChavePrimaria($vo){
@@ -738,8 +749,8 @@ class voentidade extends multiplosConstrutores {
 	
 	/**
 	 * retorna um novo VO apenas com a chave definida
-	 * @param unknown $vo
-	 * @return unknown
+	 * @param string $vo
+	 * @return string
 	 */
 	static function getVOApenasComChave($vo){
 		$nmClasse = get_class($vo);
@@ -773,7 +784,7 @@ class voentidade extends multiplosConstrutores {
 	
 	/**
 	 * serve se $caracteristica for string com campo separador ou array
-	 * @param unknown $caracteristica
+	 * @param string $caracteristica
 	 * @param string $campoSeparador
 	 */
 	STATIC function acrescentaValorAtributoMultiplo($valorOriginal, $valorAAcrescentar, $campoSeparador = CAMPO_SEPARADOR){
@@ -813,7 +824,7 @@ class voentidade extends multiplosConstrutores {
 	
 	/**
 	 * a entrada deve ter o formato $valor_atributo_entidade => descricao do atributo
-	 * @param unknown $array
+	 * @param string $array
 	 * @throws excecaoAtributoObrigatorio
 	 * @throws excecaoGenerica
 	 */
@@ -870,7 +881,7 @@ class voentidade extends multiplosConstrutores {
 	
 	/**
 	 * normaliza aqueles atributos que exigem transformacao pra HTML, como por ex DATA
-	 * @param unknown $voentidade
+	 * @param string $voentidade
 	 */
 	static function normalizarAtributosFromVOGenerico($voentidade){
 		$array = (array)$voentidade;
@@ -1037,8 +1048,8 @@ class voentidade extends multiplosConstrutores {
 	
 	/**
 	 * presume que a comparacao sera feita sempre com um VO da base
-	 * @param unknown $nmcoluna
-	 * @param unknown $vocomparar
+	 * @param string $nmcoluna
+	 * @param string $vocomparar
 	 * @param string $isVOACompararBaseSQL
 	 * @return boolean
 	 */

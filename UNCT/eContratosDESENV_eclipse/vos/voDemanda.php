@@ -547,7 +547,7 @@ class voDemanda extends voentidade {
 	
 	/**
 	 * verifica se o prt inserido eh do SEI
-	 * @param unknown $numPRT
+	 * @param string $numPRT
 	 * @return boolean
 	 */
 	static function isPRTSEI($numPRT) {
@@ -566,7 +566,7 @@ class voDemanda extends voentidade {
 	
 	/**
 	 * verifica se eh numero SEI padrao ou outro formado SEI, como os SEIs de termo de adesao da SAD no formato 003.2020.011.SEFAZ.001
-	 * @param unknown $numPRT
+	 * @param string $numPRT
 	 * @return boolean
 	 */
 	static function isSEIPadrao($numPRT) {

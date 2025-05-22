@@ -40,12 +40,9 @@ if(dominioTabelas::$IN_DOC_GERADO == $tp){
 }
 
 redirecionarPagina($linkSEI, true);
-}catch (Exception $ex){    
-    //$caminho = getCaminhoServidorFuncoes();
-        
-    $pagina = "mensagemErro.php";
-    
-    //redirecionarPagina($pagina);
+
+}catch (Exception $ex){        
+    $pagina = "mensagemErro.php";    
     tratarExcecaoHTML($ex,null,$pagina,"&funcaoJS=window.close");
 }
 ?>

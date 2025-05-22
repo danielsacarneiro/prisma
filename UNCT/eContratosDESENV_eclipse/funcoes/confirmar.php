@@ -168,9 +168,10 @@ function validarTela() {
 
 </HEAD>
 <BODY class="paginadados" onload="">
-	  
-<FORM name="frm_principal" method="post" action="<?=$vo->getSubmitTelaRetornoConfirmar()?>"> 
 <?php
+$retornosubmit = $vo->getSubmitTelaRetornoConfirmar();
+echo "<FORM name='frm_principal' method='post' action='$retornosubmit'>"; 
+
 inserirInputsFormManter();
 ?>
 <TABLE id="table_conteiner" class="conteiner" cellpadding="0" cellspacing="0">

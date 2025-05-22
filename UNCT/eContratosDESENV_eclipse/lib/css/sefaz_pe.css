@@ -1013,6 +1013,15 @@ TABLE.tabeladadosmenu {
     border: 1px solid #1A2E54;
     border-radius: 5px;
     padding: 0.0em 0.25em;
+    cursor: pointer;    
+  }
+  
+  .destaque-borda-arredondada:hover, .destaque-borda-arredondada_azul:hover, .destaque-borda-arredondada_verde:hover, .destaque-borda-arredondada_amarelo:hover, .destaque-borda-arredondada_vermelho:hover {
+	 /*background-color: darkgreen; 
+	 color: white; 
+	 border-color: darkgreen; 
+  	*/
+  	filter: brightness(0.9);
   }
 
 	.destaque-borda-arredondada_azul {
@@ -2324,6 +2333,14 @@ HR.protocolosmenu {
 	
 	.circulob{
 		border-radius: 50%;
-	}		
+	}
+	
+	.destaque-caixa {
+    background-color: lightyellow !important;
+    color: black !important;
+    border: 1px solid orange !important;
+    padding: 0.1em 0.3em !important;
+  }
+			
 		
 }

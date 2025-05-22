@@ -1430,7 +1430,7 @@ class dbprocesso {
 		}
 	}
 	
-	static function getTabelaTemporariaRegistroMaximo($atributoSq, $nmTabelaPrincipal, $voEntidade, $arrayAtributosJoin, $queryAdicionalWhereInterno = null, $strFiltroAdicional = null){
+	static function getTabelaTemporariaRegistroMaximo($atributoSq, $nmTabelaPrincipal, $voEntidade, $arrayAtributosJoin, $queryAdicionalWhereInterno = null, $strFiltroAdicional = null, $NM_TAB_MSG_ALTERNATIVO = NULL){
 		$nmTabelaEntidade = $voEntidade->getNmTabela();
 		$groupbyinterno = implode(",", $arrayAtributosJoin);
 		/*varDumpAdmin($arrayAtributosRetornados);
@@ -1457,11 +1457,18 @@ class dbprocesso {
 				
 		}
 
+		$temNMTabAlternativo = isAtributoValido($NM_TAB_MSG_ALTERNATIVO);
+		$nmTabAtributoEntidade  = $nmTabelaEntidade;
+		if($temNMTabAlternativo){
+		    $nmTabAtributoEntidade = $NM_TAB_MSG_ALTERNATIVO;
+		    $NM_TAB_MSG_ALTERNATIVO = " $NM_TAB_MSG_ALTERNATIVO ";		    
+		}
+		
 		$arrayAtributoChave = $voEntidade->getAtributosChavePrimaria();
-		$queryJoin .= "\n LEFT JOIN $nmTabelaEntidade ";
+		$queryJoin .= "\n LEFT JOIN $nmTabelaEntidade" . $NM_TAB_MSG_ALTERNATIVO;
 		$atributo = $arrayAtributoChave[0];
 		$queryJoin .= "\n ON ";
-		$queryJoin .= "$nmTabelaEntidade.$atributo=$nmTabRegistroMaximoJoin.$atributo";
+		$queryJoin .= "$nmTabAtributoEntidade.$atributo=$nmTabRegistroMaximoJoin.$atributo";
 
 		$tam = sizeof($arrayAtributoChave);
 		//varDumpAdmin($tam);

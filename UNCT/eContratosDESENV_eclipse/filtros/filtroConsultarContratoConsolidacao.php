@@ -142,6 +142,7 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 	var $inTemMensageria = "";
 	var $contratoEfisco = "";
 	var $inTemSEIProrrogMensageria = "";
+	var $inTrazerDadosMensageria = "";
 	var $inTemReajuste = "";
 	var $seiSubstituto = "";
 	var $inTrazerDadosContratoSubstituto = "";
@@ -157,6 +158,11 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 		parent::__construct1($pegarFiltrosDaTela);
 		$this->cdEspecie = dominioEspeciesContrato::getColecaoTermosQuePodemAlterarVigenciaEValor();
 		//echo "chamou construtor ok";
+	}
+	
+	function isTrazerDadosMensageria(){
+	    $istpconsultaDILC = $this->tipoConsulta == filtroConsultarContratoConsolidacao::$TP_CONSULTA_TRAZER_DADOS_PRORROG;
+	    return $istpconsultaDILC || isAtributoValido($this->inTemSEIProrrogMensageria) || $this->inTrazerDadosMensageria;
 	}
 	
 	function getFiltroFormulario() {
@@ -755,23 +761,47 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 		$faseDemanda = $this->faseDemanda;
 		//var_dump($faseDemanda);
 		if (isAtributoValido($faseDemanda)) {
-			//varDumpAdmin("teste");
+		    //varDumpAdmin($faseDemanda);
 			$arrayDominioFaseGeral = static::getDadosContratoDemandaColecaoCheckBox($nmTabContratoATUAL); 
 			$arrayDominioFaseInterno = static::getDadosContratoDemandaColecaoCheckBox($nmTabelaContrato);			 
 			//o trecho abaixo considera que mesmo que o filtro peca apenas os termos PUBLICADOS, os apostilamentos devem ser trazidos (posto que nao tem publicacao)
 			//o trecho abaixo foi comentado para permitir que a consulta consolidacao faca essa distincao: se pedir os publicados, os apostilamentos nao serao retornados (posto que nao sao publicados)
 			//$arrayCondicaoExtraGeral = static::getArrayCondicaoEspecialApostilamentoPorChave(dominioFaseDemanda::$CD_PUBLICADO,static::$NmTabContratoATUAL);
 			//$arrayCondicaoExtraInterno = static::getArrayCondicaoEspecialApostilamentoPorChave(dominioFaseDemanda::$CD_PUBLICADO,vocontrato::getNmTabela());
-						
+			
+			/*function getSQLBuscarAtributoSimOuNaoOuSeNulo(
+			    $colecaoAtributos, 
+			    $nmAtributoColecao, 
+			    $operador = "OR", 
+			    $isTpOperacaoSeNulo = true, 
+			    $arrayCondicaoSubstPorAtributo=null, 
+			    $arrayValorAverificarPorAtributo=null) {*/
+			
+			$cdSelecaoPNCP = dominio::getValorChaveCheckSimNaoDeColecao(dominioFaseDemanda::$CD_PNCP, $faseDemanda);
+			$temSelecaoPLPNCP = isAtributoValido($cdSelecaoPNCP);
+			if($temSelecaoPLPNCP){
+			    $nmaatributoPNCP = voContratoInfo::$nmAtrPlContratacaoPNCP;			    
+    			$arraytempPNCP[constantes::$CD_SIM] = " $nmaatributoPNCP IS NOT NULL AND $nmaatributoPNCP <> " . getVarComoString(constantes::$CD_OPCAO_NENHUM);
+    			$arraytempPNCP[constantes::$CD_NAO] = " $nmaatributoPNCP IS NULL OR  $nmaatributoPNCP = " . getVarComoString(constantes::$CD_OPCAO_NENHUM);
+    			$arrayCondicaoAdicional = array(dominioFaseDemanda::$CD_PNCP => $arraytempPNCP);
+		    }
+			
 			$strFiltroFase = getSQLBuscarAtributoSimOuNaoOuSeNulo (
 					$faseDemanda,
 					$arrayDominioFaseGeral,
-					constantes::$CD_OPCAO_AND);
+					constantes::$CD_OPCAO_AND,
+			        true,
+			         null,
+			     $arrayCondicaoAdicional
+			    );
 
 			$strFiltroFaseTabInterna = getSQLBuscarAtributoSimOuNaoOuSeNulo (
 					$faseDemanda,
 					$arrayDominioFaseInterno,
-					constantes::$CD_OPCAO_AND);
+					constantes::$CD_OPCAO_AND,
+			    true,
+			    null,
+			    $arrayCondicaoAdicional);
 				// echo $strFiltroTpDemanda;
 			
 			//indicar no filtro que se for apostilamento nao deve validar se foi publicado			
@@ -1074,8 +1104,8 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 	
 	/**
 	 * FUNCAO QUE CRIA O WHERE QUE VAI NO JOIN COM A TABELA DE DATA MAXIMA PARA TRAZER O SQMAXIMO, para aqueles termos de mesmo contrato assinados na mesma data
-	 * @param unknown $nmTabelaConsolidado
-	 * @param unknown $nmTabelaTermoMAXDataass
+	 * @param string $nmTabelaConsolidado
+	 * @param string $nmTabelaTermoMAXDataass
 	 * @return string
 	 */
 	static function getSqlFiltroSQMAximoContrato($nmTabelaConsolidado, $nmTabelaTermoMAXDataass){
@@ -1592,8 +1622,8 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 	
 	/**
 	 * informa que, a depender da chave, uma condicao especial devera ser tratada
-	 * @param unknown $chaveCondicaoEspecial
-	 * @param unknown $nmTabelaContrato
+	 * @param string $chaveCondicaoEspecial
+	 * @param string $nmTabelaContrato
 	 * @return string[]
 	 */
 	static function getArrayCondicaoEspecialApostilamentoPorChave($chaveCondicaoEspecial, $nmTabelaContrato=null){
@@ -1611,7 +1641,7 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 
 	/**
 	 * sql que considera apenas os apostilamentos que alteram o valor do contrato
-	 * @param unknown $nmTabelaContrato
+	 * @param string $nmTabelaContrato
 	 * @return string
 	 */
 	static function getSQLTermoApostAConsiderar($nmTabelaContrato = null){
@@ -1630,7 +1660,7 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 	/**
 	 * traz a condicao especial para o caso de apostilamento no consolidado
 	 * considerando que tal condicao deve ser somente validada se se tratar de apostilamento 
-	 * @param unknown $nmTabelaContrato
+	 * @param string $nmTabelaContrato
 	 * @return string
 	 */
 	static function getSQLEspecieApostilamentoCondicaoEspecial($atributoAComparar, $arrayCondicao){
@@ -1701,8 +1731,8 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 	/**
 	 * quando o $isFiltroExists = true, eh pq o metodo eh usado pra criar o filtro da consulta consolidacao
 	 * quando for false, eh pq ele eh usado como join na consulta, e nao como filtro, por isso tem que ter estrutura diferente
-	 * @param unknown $nmTabContratoATUAL
-	 * @param unknown $nmTabDemandaContratoATUAL
+	 * @param string $nmTabContratoATUAL
+	 * @param string $nmTabDemandaContratoATUAL
 	 * @param string $comSEIExistente
 	 * @param string $isFiltroExists
 	 * @return string
@@ -1885,8 +1915,8 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 	
 	/**
 	 * funcao que identifica o atributo correto considerando a implementacao posterior da tabela de contrato consolidada
-	 * @param unknown $nmatributo
-	 * @param unknown $nmtabela
+	 * @param string $nmatributo
+	 * @param string $nmtabela
 	 * @return string
 	 */
 	function getNmAtributoConsolidado($nmatributo, $nmtabela=null, $arrayatributosconsolidado = null){
@@ -1915,9 +1945,9 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 	
 	/**
 	 * funcao que define os atributos a serem retornados pela tabela do contrato consolidado atual
-	 * @param unknown $nmTabOpcional
-	 * @param unknown $nmatributoSQMAX
-	 * @param unknown $nmatributoDtAssinaturaMAX
+	 * @param string $nmTabOpcional
+	 * @param string $nmatributoSQMAX
+	 * @param string $nmatributoDtAssinaturaMAX
 	 * @return string
 	 */
 	static function getColecaoNomeAtributosTabelaContratoConsolidada($nmTabOpcional=null, $nmatributoSQMAX=null, $nmatributoDtAssinaturaMAX = null){

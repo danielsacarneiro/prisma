@@ -27,7 +27,7 @@ class dbContratoEmpenho extends dbprocesso {
 
 	/**
 	 * 
-	 * @param unknown $filtro
+	 * @param $filtro
 	 * @return string
 	 */
 	function consultarTelaConsultaFiltro($filtro) {
@@ -105,11 +105,16 @@ class dbContratoEmpenho extends dbprocesso {
 	static function getSQLJoinTabelaContratoComEmpenho($NmTabelaContrato, $NmTabelaResultado, $join = "LEFT JOIN"){
 		$nmTabela = voContratoEmpenho::getNmTabelaStatic ( false );		
 		$arrayColunasRetornadas = vocontrato::getAtributosChaveLogica();
-		$groupby = getSQLStringFormatadaColecaoIN($arrayColunasRetornadas);		
+		$groupby = getSQLStringFormatadaColecaoIN($arrayColunasRetornadas);
+		
+		$nmcolunavalor = voContratoEmpenho::$nmAtrValor;
+		//$querysoma = voContratoEmpenho::$nmAtrValor;
+		$querysoma = getSQLCASE(voContratoEmpenho::$nmAtrTipo, getVarComoString(dominioTipoContratoEmpenho::$CD_TIPO_NA), "-$nmcolunavalor", $nmcolunavalor);
+		
 		$queryFrom .= "SELECT $groupby
 					,COUNT(*)  AS ".filtroManterContratoEmpenho::$NmColNumEmpenhos ." 
-					,SUM(".voContratoEmpenho::$nmAtrValor.")  AS ".filtroManterContratoEmpenho::$NmColVlEmpenhos."
-					FROM $nmTabela GROUP BY $groupby";
+					,SUM($querysoma)  AS ".filtroManterContratoEmpenho::$NmColVlEmpenhos."
+					FROM $nmTabela GROUP BY $groupby"; 
 		
 		$queryFrom = "$join ($queryFrom) $NmTabelaResultado ON";
 		$separador = "AND";

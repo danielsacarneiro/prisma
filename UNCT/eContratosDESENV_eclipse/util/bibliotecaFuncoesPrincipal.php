@@ -342,11 +342,11 @@ function existePeloMenosUmaStr1ColecaoNaStr2($arrayStr1, $str2, $doinicio=false,
 
 /**
  * 
- * @param unknown $str1
- * @param unknown $str2
+ * @param string $str1
+ * @param string $str2
  * @param string $casesensitive
  * @param string $procurarTODASOcorrenciasST1ComSeparador se TRUE so retornara TRUE se todas as ocorrencias com separador em STr1 forem encontradas em STr2
- * @param unknown $camposeparador
+ * @param string $camposeparador
  * 
  * @return boolean
  */
@@ -388,8 +388,8 @@ function existeStr1NaStr2Mais($str1, $str2, $casesensitive = false, $procurarTOD
 /**
  * @deprecated
  * usar a funcao existeStr1NaStr2Mais
- * @param unknown $str2
- * @param unknown $str1comseparador
+ * @param string $str2
+ * @param string $str1comseparador
  * @param string $casesensitive
  * @return boolean
  */
@@ -517,7 +517,7 @@ function getMoedaMascaraImportacao($param) {
  * tem o is_numeric php
  * @deprecated 
  * usar is_numeric
- * @param unknown $param
+ * @param string $param
  * @return boolean
  */
 function isNumero($param) {
@@ -536,8 +536,8 @@ function isMoedaValido($param) {
  * @deprecated 
  * usar is_numeric
  * Enter description here ...
- * @param unknown_type $param
- * @param unknown_type $isDecimal
+ * @param string $param
+ * @param string $isDecimal
  */
 function isNumeroComDecimal($param, $isDecimal) {
 	//o traco é para valores negativos
@@ -593,8 +593,8 @@ function removeColecaoAtributos($colecaoAtributos, $arrayAtribRemover, $isBuscar
 
 /**
  * ambas as colecoes tem o formato chave => descricao
- * @param unknown $colecaoPrincipal
- * @param unknown $colecaoARemover
+ * @param string $colecaoPrincipal
+ * @param string $colecaoARemover
  */
 function removeColecaoAtributosComChave($colecaoPrincipal, $colecaoARemover) {
 	$retorno = array_diff_key($colecaoPrincipal, $colecaoARemover);
@@ -604,8 +604,8 @@ function removeColecaoAtributosComChave($colecaoPrincipal, $colecaoARemover) {
 
 /**
  * busca tambem por chave do array
- * @param unknown $input
- * @param unknown $elem
+ * @param string $input
+ * @param string $elem
  * @param string $isBuscarPorChave
  */
 function removeElementoArrayFull($input, $elem, $isBuscarPorChave=true) {
@@ -626,8 +626,8 @@ function removeElementoArrayFull($input, $elem, $isBuscarPorChave=true) {
 /**
  * remove apenas pelo value do array
  * para remover pela chave, usar a funcao removeElementoArrayFull
- * @param unknown $input
- * @param unknown $elem
+ * @param string $input
+ * @param string $elem
  * @return NULL
  */
 function removeElementoArray($input, $elem) {
@@ -663,9 +663,9 @@ function array_merge_keys() {
 
 /**
  *  * 
- * @param unknown $array1
- * @param unknown $array2
- * @return unknown[]
+ * @param string $array1
+ * @param string $array2
+ * @return string[]
  * 
  * funcao necessaria porque o array_merge funde as chaves
  */
@@ -799,7 +799,7 @@ function getLinkChamadaPHP() {
 
 /**
  * retorna um array com os dados SEFAZ do PL
- * @param unknown $param
+ * @param string $param
  * @throws excecaoNumProcLicImportacaoInvalido
  * @return string
  */
@@ -885,7 +885,7 @@ function getArrayDeStringCampoSeparador($chave) {
 
 /**
  * @deprecated
- * @param unknown $chave
+ * @param string $chave
  */
 function getStringCampoSeparadorComoArray($chave) {
 	return voentidade::getStringCampoSeparadorComoArray($chave);
@@ -910,11 +910,11 @@ function atualizarValorPercentual($valor, $percentual){
 
 /**
  * Formata os itens do array para o tamanho desejado
- * @param unknown $array
+ * @param string $array
  * @param number $qtdfinal
  * @param string $char
  * @throws excecaoGenerica
- * @return string|unknown
+ * @return string|string
  */
 function getArrayComItemTamanhoFormatado($array, $qtdfinal = 2, $char = "0") {
 	if($array == null){
@@ -929,10 +929,10 @@ function getArrayComItemTamanhoFormatado($array, $qtdfinal = 2, $char = "0") {
 
 /**
  * retorna uma string de um array atraves dos indices passados em outros array
- * @param unknown $arrayLeitura
- * @param unknown $arrayIndices
+ * @param string $arrayLeitura
+ * @param string $arrayIndices
  * @throws excecaoAtributoInvalido
- * @return number|boolean|unknown
+ * @return number|boolean|string
  */
 function getStringDoArrayPorIndices($arrayLeitura, $arrayIndices, $separador="<br>"){
 	$retorno = implode($separador, $arrayLeitura);
@@ -1030,8 +1030,8 @@ function isCampoMoedaFormatadado($valor){
 /**
  * corrige o valor moeda passado como parametro que esteja formatado incorretamente 
  * para permitir operacoes aritmeticas
- * @param unknown $valor
- * @return unknown|string|mixed
+ * @param string $valor
+ * @return string|string|mixed
  */
 function getValorMoedaComoDecimal($valor){
 	$retorno = $valor;
@@ -1058,7 +1058,7 @@ function getIndiceDaChaveDeUmArrayMultiplo($array, $key){
 
 /**
  * retorna string com apenas numeros
- * @param unknown $str
+ * @param string $str
  * @return mixed
  */
 function removerNaoNumericos($str, $permitirletras=false){
@@ -1284,11 +1284,11 @@ function getChaveVOPorArrayAtributos($voatual, $chaveAVerificar){
 
 /**
  * retorna uma colecao de um atributo especifico de uma colecao de registros
- * @param unknown $colecaoRegistro
- * @param unknown $voEntidadeDesejada
- * @param unknown $chaveAVerificar
- * @param unknown $atribValorEntidadeDesejado
- * @return unknown
+ * @param string $colecaoRegistro
+ * @param string $voEntidadeDesejada
+ * @param string $chaveAVerificar
+ * @param string $atribValorEntidadeDesejado
+ * @return string
  */
 function getColecaoAtributoDeUMAColecaoRegistro($colecaoRegistro, $nmAtributo, $arrayChave=null){
 	
@@ -1325,9 +1325,9 @@ function getColecaoAtributoDeUMAColecaoRegistro($colecaoRegistro, $nmAtributo, $
 
 /**
  * retorna uma colecao de VOs a partir de uma colecao de registro do banco
- * @param unknown $colecaoRegistro
- * @param unknown $voEntidadeDesejada
- * @return unknown
+ * @param string $colecaoRegistro
+ * @param string $voEntidadeDesejada
+ * @return string
  */
 function getColecaoVOEntidadeDeUMAColecaoRegistro($colecaoRegistro, $voEntidadeDesejada, $chaveAVerificar=null, $atribValorEntidadeDesejado=null, $atribValorEntidadeRegistroDesejado=null){
 	if(!isColecaoVazia($colecaoRegistro) && $voEntidadeDesejada != null){
@@ -1372,8 +1372,8 @@ function getColecaoVOEntidadeDeUMAColecaoRegistro($colecaoRegistro, $voEntidadeD
 
 /**
  * serve para retornar um item de uma colecao chaveada por um indice complexo, que nao permite o retorno do colecao[0]
- * @param unknown $colecaoItensAtual
- * @return unknown
+ * @param string $colecaoItensAtual
+ * @return string
  */
 function getItemPrimeiroColecaoChaveada($colecaoItensAtual){
 	if(!isColecaoVazia($colecaoItensAtual)){
@@ -1463,8 +1463,8 @@ function getCaracteristicasUsuarioLogado() {
 
 /**
  * para o caso de chaves que sao strings que representam numeros, como por ex "01" ou "001"
- * @param unknown $chave
- * @param unknown $array
+ * @param string $chave
+ * @param string $array
  * @return boolean
  */
 function existeChaveNoArray($chave, $array){
@@ -1567,9 +1567,9 @@ function getVlTotalArrayOuValor($arraybi){
  * retorna 1 se o primeiro é maior
  * retorna -1 se o segundo é maior
  * Enter description here ...
- * @param unknown_type $float1
- * @param unknown_type $float2
- * @param unknown_type $tolerancia
+ * @param string $float1
+ * @param string $float2
+ * @param string $tolerancia
  * nova versao PHP
  */
 function compararFloats($float1, $float2, $tolerancia = 0.0001) {

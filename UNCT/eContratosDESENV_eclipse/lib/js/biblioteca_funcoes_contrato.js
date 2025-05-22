@@ -747,7 +747,7 @@ function setFiltroContratosPortalTransparencia(pArrayIdCampos,pArrayEspeciesCont
 	}
 	campoInFiltroLAI.value = "S";
 	
-	exibirMensagem("Realize a consulta, e, após o retorno dos registros, clique em 'exportarPlanilha'.");
+	exibirMensagem("Realize a consulta, e, após o retorno dos registros, clique em 'exportarPlanilha'."); 
 }
 
 function setFiltroContratosLAI(pArrayIdCampos){

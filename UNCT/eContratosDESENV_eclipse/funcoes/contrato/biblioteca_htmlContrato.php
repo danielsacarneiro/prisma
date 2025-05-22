@@ -856,8 +856,8 @@ function getContratoEntradaArrayGenerico($pArray) {
 /**
  * @deprecated
  * usar o getContratoEntradaArrayGenerico
- * @param unknown $pArray
- * @return unknown
+ * @param string $pArray
+ * @return string
  */
 function getContratoEntradaArray($pArray) {
 	$vocontrato = $pArray[0];
@@ -907,17 +907,17 @@ function getContratoEntradaArray($pArray) {
 
 /**
  * 
- * @param unknown $vocontrato
- * @param unknown $arrayCssClass
- * @param unknown $arrayJavaScript
- * @param unknown $indiceContrato
- * @param unknown $isExibirContratadaSePreenchido
+ * @param string $vocontrato
+ * @param string $arrayCssClass
+ * @param string $arrayJavaScript
+ * @param string $indiceContrato
+ * @param string $isExibirContratadaSePreenchido
  * @param string $comChaveCompletaSeNulo
  * @param string $pIsAlterarDemanda
  * @param string $pcomChaveCompleta
- * @param unknown $arrayComplementoHTML
- * @param unknown $arrayNmCamposFormularioContrato
- * @return unknown
+ * @param string $arrayComplementoHTML
+ * @param string $arrayNmCamposFormularioContrato
+ * @return string
  */
 function getContratoEntradaDeDadosVOGenerico(	
 	$vocontrato,
@@ -1301,10 +1301,10 @@ function getCampoDadosContratoVOPorIndice($vocontrato, $indice, $isExibirContrat
 }
 /**
  * @deprecated
- * @param unknown $cdProcLic
- * @param unknown $anoProcLic
- * @param unknown $arrayCssClass
- * @param unknown $arrayComplementoHTML
+ * @param string $cdProcLic
+ * @param string $anoProcLic
+ * @param string $arrayCssClass
+ * @param string $arrayComplementoHTML
  */
 function getProcLicitatorioEntradaDados($cdProcLic, $anoProcLic, $arrayCssClass, $arrayComplementoHTML) {
 	$selectExercicio = new selectExercicio ();
@@ -1338,9 +1338,9 @@ function consultarContratosPAAP($voPAAP) {
 
 /**
  * verifica se ha outras demandas para o mesmo contrato que podem ser feitas juntas
- * @param unknown $vocontratoparam
+ * @param string $vocontratoparam
  * @throws excecaoGenerica
- * @return string|unknown|void
+ * @return string|string|void
  */
 function temDemandasParaConsolidar($vocontratoparam) {
 	if($vocontratoparam != null){
@@ -1781,9 +1781,9 @@ function getContratoMater($vocontrato){
 
 /**
  * retorna a consulta de consolidacao de um contrato especifico
- * @param unknown $vocontrato
+ * @param string $vocontrato
  * @throws excecaoChaveRegistroInexistente
- * @return unknown|string
+ * @return string|string
  */
 function getContratoConsolidacao($vocontrato, $pArray=null){
 	$comefeitos=$pArray[0];
@@ -1839,8 +1839,8 @@ function getUltimoContratoVigente($vocontrato, $pDtVigencia=null, $inTrazerPubli
 
 /**
  * VER SE TEM OUTRO METODO QUE FAZ O MESMO OBJETIVO
- * @param unknown $vocontrato
- * @param unknown $dataVigencia
+ * @param string $vocontrato
+ * @param string $dataVigencia
  */
 function getRegistroContratoVigenteValido($vocontrato, $dataVigencia, $levantarExcecao = true, $trazerapenasaditivos=false, $excluirTermo = false){
 	$contratoTemp = clone $vocontrato;
@@ -1880,8 +1880,8 @@ function getColecaoUltimoContratoDaExecucaoAssinado($vocontrato, $dataVigencia, 
 
 /**
  * retorna o contrato com o valor atualizado da execucao
- * @param unknown $votermo
- * @param unknown $dataVigencia
+ * @param string $votermo
+ * @param string $dataVigencia
  * @return vocontrato
  */
 function getVOContratoExecucao($votermo, $dataVigencia=null){	 
@@ -1898,10 +1898,10 @@ function getVOContratoExecucao($votermo, $dataVigencia=null){
 /**
  * traz o contrato vigente na data escolhida
  * se a data for nula, ele traz o MATER ou o ULTIMO vigente, a depender da escolha do usuario
- * @param unknown $pArray
+ * @param string $pArray
  * @throws excecaoChaveRegistroInexistente
  * @throws excecaoMaisDeUmRegistroRetornado
- * @return unknown|void|string
+ * @return string|void|string
  */
 function getContratoVigentePorArray($pArray, $isLevantarExcecao = true){
 	$vocontrato = $pArray[0];
@@ -2299,8 +2299,8 @@ function consultarContratoModificacaoArray($pArray){
 /**
  * retorna os eventuais termos que podem alterar a vigencia do contrato
  * servirao como base para a verificacao dos reajustes
- * @param unknown $recordSetContratoMod
- * @return unknown[]
+ * @param string $recordSetContratoMod
+ * @return string[]
  */
 function getColecaoContratosModVigencia($recordSetContratoMod) {
 	$retornoTemp = array();
@@ -2330,7 +2330,7 @@ function getDataAssinaturaReajusteValida($dataHTML, $trazerDataFormatoSQL = fals
 }
 /**
  * verifica se o reajuste deve ser aplicado ao contrato
- * @param unknown $voContratoModReajuste
+ * @param string $voContratoModReajuste
  * @return boolean
  */
 function isReajusteAAplicarContratoMod($voContratoAModificar, $registroModificacao, $ultimoVoContratoModRetornado = null){
@@ -2406,7 +2406,7 @@ function isReajusteAAplicarContratoMod($voContratoAModificar, $registroModificac
 
 /**
  * registra a prorrogacao para que seja exibida na execucao
- * @param unknown $voContratoModificacao
+ * @param string $voContratoModificacao
  * @return boolean
  */
 function isProrrogacaoNaoRegistrada($voContratoModificacao){
@@ -2434,7 +2434,7 @@ function getLinkPortarias() {
 
 /**
  * Texto a ser exibido nas telas de consultas
- * @param unknown $voContrato
+ * @param string $voContrato
  * @return string|mixed
  */
 function getTextoGridContrato($voContrato, $empresa=null, $porExtenso=true, $omitirEspecieMater = false, $exibirComplemento=true){
@@ -2654,7 +2654,7 @@ function getDuracaoEmMesesContratoAutorizacaoPGE_SAD($voContrato){
  * Ex.: a consulta de consolidacao retorna 9 contratos que vencem em fev.2021 , mas a consulta de contratos a vencer por ano, traz apenas 8 que vencem em fev.2021
  * isto porque o contrato que sobra tem um aditivo que vence em agosto.2021 (5 TA do CSAFI 04.2018), nao sendo computado como vencido em fev.2021 (4 TA)
  * Isto quer dizer que a data final de vigencia correta para o contrato em questao, considerando o ano de 2021, é dada pelo 5 TA, e nao pelo 4 TA
- * @param unknown $ano
+ * @param string $ano
  * @return string
  */
 function getContratosAVencerAno($ano=null){
@@ -2706,7 +2706,7 @@ function getContratosAVencerAno($ano=null){
 }
 /**
  * funcao chamada na tela manter contrato
- * @param unknown $chave
+ * @param string $chave
  * @return string
  */
 function getDadosManterContrato($chave) {
@@ -2832,7 +2832,7 @@ function getCamposManterContrato($recordSet, $voContratoInseridoNaTela=null){
 
 /**
  * formata os dados do proc lic por extenso no vocontrato
- * @param unknown $vocontrato
+ * @param string $vocontrato
  * @deprecated
  */
 function setProcLiciContratoFormatado(&$vocontrato){
@@ -2908,7 +2908,7 @@ function setProcLiciContratoFormatado(&$vocontrato){
 
 /**
  * verifica se estao validos os contratos inseridos na planilha ou ja podemos usasr os documentos inseridos na demanda com a nova sistematica de arquivos e pastas da UNCT
- * @param unknown $voContrato
+ * @param string $voContrato
  * @return boolean
  */
 function usarDocumentosContratoDaPlanilha($voContrato){
@@ -2918,8 +2918,8 @@ function usarDocumentosContratoDaPlanilha($voContrato){
 /**
  * se existir reajuste retroativo com data posterior ao da data do contrato, esse reajuste alterara o valor do contrato
  * caso contrario, o valor do contrato será o correto e nao precisa ser reajustado
- * @param unknown $vocontrato
- * @param unknown $recordset
+ * @param string $vocontrato
+ * @param string $recordset
  * @throws excecaoGenerica
  * @return boolean
  */
@@ -2982,10 +2982,10 @@ function getCodigoContratoMensageria($registro){
 
 /**
  * essa funcao serve para retornar o prazo da ultima prorrogacao (nao contando com as Ordens de paralisacao)
- * @param unknown $voContrato
- * @param unknown $idCampoFormulario
- * @param unknown $nmCampoFormulario
- * @return unknown[]|string[]
+ * @param string $voContrato
+ * @param string $idCampoFormulario
+ * @param string $nmCampoFormulario
+ * @return string[]|string[]
  */
 function getNumMesesUltimaProrrogacaoHTML($voContrato, $idCampoFormulario=null,$nmCampoFormulario=null ){
 	if(!isAtributoValido($idCampoFormulario)){
@@ -3034,8 +3034,8 @@ function getNumMesesPrazoTotalContrato($votermo){
 
 /**usar o getNumMesesUltimaProrrogContratoEventoArray ????
  * pega o termo da ultima prorrogacao
- * @param unknown $votermo
- * @param unknown $dtVigencia
+ * @param string $votermo
+ * @param string $dtVigencia
  * @return number
  * @deprecated
  */
@@ -3063,8 +3063,8 @@ function getVOContratoUltimaProrrogacao($votermo, $dtVigencia=null){
 
 /**
  * verifica se existe algum lembrete a exibir do contrato na demanda
- * @param unknown $vocontratoinfo
- * @return unknown|void|string
+ * @param string $vocontratoinfo
+ * @return string|void|string
  */
 function consultarLembreteContrato($vocontrato, $inHabilitados="S"){
 	//$vocontratoinfo = new voContratoInfo();
@@ -3770,9 +3770,9 @@ function getColecaoContratoEvento($vocontratoevento, $trazerSoEventos = false, $
 
 /**
  * retorna os itens do contrato atualizado em relacao a determinado evento
- * @param unknown $vocontrato
- * @param unknown $vocontratoevento
- * @return unknown[]|number[]|string[]
+ * @param string $vocontrato
+ * @param string $vocontratoevento
+ * @return string[]|number[]|string[]
  */
 function getArrayColecaoVOItensContratoAtualizadoPorEvento($vocontrato, $vocontratoeventoATUALopcional = null){ 
 	/*$vocontratomater = new vocontrato();
@@ -3796,8 +3796,8 @@ function getArrayColecaoVOItensContratoAtualizadoPorEvento($vocontrato, $vocontr
 /**
  * usa ordenacao extra para facilitar a exibicao da informacao
  * MARRETA ORDENACAO!
- * @param unknown $vocontratoevento
- * @param unknown $vocontratoeventoATUALopcional
+ * @param string $vocontratoevento
+ * @param string $vocontratoeventoATUALopcional
  * @return string|void|string
  */
 function getColecaoContratoItens($vocontratoevento,$vocontratoeventoATUALopcional = null){
@@ -3956,7 +3956,7 @@ function validarItensContrato($vocontratoTemp, $vocontratoinfo=null, $levantaExc
  * retorna o item anterior, cuja determinacao dependerá se a data de referencia foi passada
  * 	Se SIM foi passada: o termo anterior será o anterior à data de referencia (ou seja, o item anterior àquela data)
  *  Se NAO foi passada: a data será considerada a data de hoje, e o termo anterior sera o termo MAIS atual
- * @param unknown $vocontratoeventoitem
+ * @param string $vocontratoeventoitem
  * @param string $levantarExcecao
  * @param string $pegarDataHojeSeDtReferenciaNula
  * @throws excecaoAtributoObrigatorio
@@ -4284,7 +4284,7 @@ function getColecaoExecucaoItensPorContratoInfo($vocontratoinfo, $trazerassinado
  * retorna a colecao dos itens considerando a evolucao que sofreram durante a execucao  
  * no formato chave => arrayevolucao, onde chave eh o itemxlote
  * ATENCAO: a ordem dos eventos se refere a data de assinatura, por isso o ultimo evento possui o valor ATUALIZADO
- * @param unknown $vocontratoinfo
+ * @param string $vocontratoinfo
  * @throws excecaoAtributoInvalido
  * @return string
  */
@@ -4454,8 +4454,8 @@ function getColecaoItensContratoDeUmaString($vocontratoevento, $chavesItensImpor
 
 /**
  * funcao traz os itens do mater e os itens com valores atuais
- * @param unknown $vocontratoMATER
- * @return unknown[]
+ * @param string $vocontratoMATER
+ * @return string[]
  */
 function getArrayColecaoContratoExecucaoItens($vocontratoMATER, $comValoresUnitariosAtualizados=false, $trazerSomenteAssinados=true){
 	$vocontratoMater = clone $vocontratoMATER;
@@ -4764,7 +4764,7 @@ function getFiltroContratoModUltimaProrrogacao($votermo, $dtVigencia=null, $cons
 
 /**
  * calculo referencial do contrato so usara o valor unitario vezes a quantidade referencial
- * @param unknown $vocontratoevento
+ * @param string $vocontratoevento
  * @throws excecaoConsultaVazia
  * @return number
  */
@@ -4968,7 +4968,7 @@ function existeDemandaProrrogacaoAFazer($votermo, $incluirassinados=true){
 /**
  * Calcula o valor total acumulado do contrato, considerando os valores que deveriam ter sido aplicados no periodo regular
  * Atende pedido do pessoal do controle interno sefaz
- * @param unknown $vocontrato
+ * @param string $vocontrato
  * @return number
  */
 function getValorAcumuladoPorContrato($vocontrato) {
@@ -5074,10 +5074,10 @@ function getValorAcumuladoPorContrato($vocontrato) {
 
 /**
  * NA MODALIDADE pro-rata, a funcao calcula a qtd de meses e pega o valor por dia, considerando a referencia financeira FIXA de 30 dias por mes
- * @param unknown $dtInicial
- * @param unknown $dtFinal
- * @param unknown $vlMensalSQL
- * @param unknown $voEventoAtual
+ * @param string $dtInicial
+ * @param string $dtFinal
+ * @param string $vlMensalSQL
+ * @param string $voEventoAtual
  * @param string $isVlDiarioProRata
  * @throws excecaoAtributoObrigatorio
  * @return number
@@ -5213,7 +5213,7 @@ function getArrayValorMensalAcumuladoPorContrato($vocontratoeventoTemp, $arrayQt
 
 /**
  * formata processo licitatorio VOCONTRATOINFO
- * @param unknown $vocontrato
+ * @param string $vocontrato
  * @throws excecaoAtributoInvalido
  */
 function setProcLiciContratoINFOFormatado(&$vocontratoinfo, $levantarExcecao=true, $isPLObrigatorio=true){
@@ -6371,7 +6371,7 @@ function validarEmpenhosContrato($vo){
 
 /**
  *
- * @param unknown $pArray
+ * @param string $pArray
  */
 function getContratoHTMLArray($pArray){
 	$vocontrato = $pArray[0];
@@ -6902,7 +6902,7 @@ function isPedidoReajusteTempestivoAno($votermovigente, $dtSolicitacao, $dtBaseR
 /**
  * COMPLEMENTAR FUNCAO PARA TODOS OS CASOS
  * A IDEIA EH PERMITIR INCLUSAO DE EVENTOS QUE AINDA NAO FORAM NUMERADOS, para validar as alteracoes de valores do contrato
- * @param unknown $vocontratoevento
+ * @param string $vocontratoevento
  * @throws excecaoGenerica
  */
 function isTpContratoEventoValido($vocontratoevento){ 
@@ -6935,7 +6935,7 @@ function isTpContratoEventoValido($vocontratoevento){
 
 /**
  * ATENCAO: DEVE ESTAR SINCRONIZADO COM O metodo getSQLDataContratoEventoTermoNaoNumerado 
- * @param unknown $vocontratoevento
+ * @param string $vocontratoevento
  * @return boolean
  */
 function isContratoEventoTermoNaoNumerado($vocontratoevento){
@@ -7223,7 +7223,7 @@ function isContratoNLC($vocontratoinfo, $levantarexcecao=true){
 
 /**
  * 
- * @param unknown $vo
+ * @param string $vo
  * @throws excecaoGenerica
  * @return boolean
  */
@@ -7325,19 +7325,16 @@ function isTipoContratoValido($vocontrato, $naovalidadata){
 
 function getComponenteCamposSisteasExternos($vo, $isDetalhamento=false){
     $classreadonly = constantes::$CD_CLASS_CAMPO_READONLY;
+    $arrayCampoPLPNCP = array(voContratoInfo::$nmAtrPlContratacaoPNCP,voContratoInfo::$nmAtrPlContratacaoPNCP, $vo->plContratacaoPNCP, constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 30, 30, true, $isDetalhamento, " required ");
+    $campoPLPNCP = getInputTextArray($arrayCampoPLPNCP);
+    
     if($isDetalhamento){
         $campoefisco .= getInputText(voContratoInfo::$nmAtrCdContratoEfisco, voContratoInfo::$nmAtrCdContratoEfisco, $vo->getCodigoContratoEfisco(), $classreadonly, 30);
         $campoPEI .= getInputText(voContratoInfo::$nmAtrContratoPEIntegrado, voContratoInfo::$nmAtrContratoPEIntegrado, $vo->contratoPEIntegrado, $classreadonly, 30);
-        $arrayCampoPLPNCP = array(voContratoInfo::$nmAtrPlContratacaoPNCP,voContratoInfo::$nmAtrPlContratacaoPNCP, $vo->plContratacaoPNCP, $classreadonly, 30);
-        $campoPLPNCP = getInputTextArray($arrayCampoPLPNCP);
         $campoContratoPNCP .= getInputText(voContratoInfo::$nmAtrContratoPNCP, voContratoInfo::$nmAtrContratoPNCP, $vo->contratoPNCP, $classreadonly, 30);
     }else{
         $campoefisco .= getInputText(voContratoInfo::$nmAtrCdContratoEfisco, voContratoInfo::$nmAtrCdContratoEfisco, $vo->getCodigoContratoEfisco(true), constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 30, null, " onkeyup='formatarCampoContratoEfisco(this, event);' required ");
-        $campoPEI .= getInputText(voContratoInfo::$nmAtrContratoPEIntegrado, voContratoInfo::$nmAtrContratoPEIntegrado, $vo->contratoPEIntegrado, constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 30, null, " required ");
-
-        $arrayCampoPLPNCP = array(voContratoInfo::$nmAtrPlContratacaoPNCP,voContratoInfo::$nmAtrPlContratacaoPNCP, $vo->plContratacaoPNCP, constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 30, 30, true, false, " required ");
-        $campoPLPNCP = getInputTextArray($arrayCampoPLPNCP);
-        
+        $campoPEI .= getInputText(voContratoInfo::$nmAtrContratoPEIntegrado, voContratoInfo::$nmAtrContratoPEIntegrado, $vo->contratoPEIntegrado, constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 30, null, " required ");        
         $campoContratoPNCP .= getInputText(voContratoInfo::$nmAtrContratoPNCP, voContratoInfo::$nmAtrContratoPNCP, $vo->contratoPNCP, constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 30, 30, " required ");        
     }
     

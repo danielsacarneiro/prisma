@@ -50,8 +50,8 @@ Class dominioTpDadosSQL extends dominio{
 	/**
 	 * serve para formatar os dados do voentidade vindo da html, convertido em base, mas desde que fique igual ao valor quando eh recuperado da base
 	 * sem as aspas portanto
-	 * @param unknown $valor
-	 * @return unknown|string
+	 * @param string $valor
+	 * @return string|string
 	 */
 	static function getFuncaoSQLFormatadoAlteracaoEspecifica($valor, $tpDadoSQL){
 		$retorno = $valor;
@@ -75,7 +75,7 @@ Class dominioTpDadosSQL extends dominio{
 
 /**
  * traz tabela atual + historico para ser usado no join
- * @param unknown $vo
+ * @param string $vo
  * @return string
  */
 function getSQLTabelaTrazendoHistorico($vo){
@@ -186,11 +186,11 @@ function getDataSQL($dataWeb) {
 
 /**
  * consulta que permite trazer os vigentes incluindo data futura com alguma validacao se necessaria
- * @param unknown $pNmTableEntidade
- * @param unknown $pNmColDtInicioVigencia
- * @param unknown $pNmColDtFimVigencia
- * @param unknown $sqlValidacaoComplementarDtFutura
- * @return unknown
+ * @param string $pNmTableEntidade
+ * @param string $pNmColDtInicioVigencia
+ * @param string $pNmColDtFimVigencia
+ * @param string $sqlValidacaoComplementarDtFutura
+ * @return string
  */
 function getSQLDataVigenteSqSimplesComDataFutura($pNmTableEntidade, $pNmColDtInicioVigencia, $pNmColDtFimVigencia, $sqlValidacaoComplementarDtFutura) {		
 	//pega filtro vigencia com data futura apenas para os ja assinados, posto que ja podem ser considerados como vigentes	
@@ -414,7 +414,7 @@ function getSQLIntervaloDatas($tableEntidade, $pNmColDataAComparar, $data1, $dat
 
 /**
  * $colecaoAtributos eh array binario com chave a coluna retornada e a descricao eh o alias desejado
- * @param unknown $colecaoAtributos
+ * @param string $colecaoAtributos
  * @param string $isString
  * @param string $comparenteses
  * @return string|mixed
@@ -446,7 +446,7 @@ function getSQLColunaComAlias($atributo, $alias=null) {
 
 /**
  * para facilitar a localizacao da funcao
- * @param unknown $colecaoValores
+ * @param string $colecaoValores
  * @param string $isString
  * @param string $comparenteses
  * @return string
@@ -503,8 +503,8 @@ function getSQLStringArgumentosFormatadoColecao($colecaoValores, $nmAtributo, $o
 
 /**
  * Busca dentro de um atributo string com campo separador no banco de dados
- * @param unknown $colecaoAtributos
- * @param unknown $nmAtributo
+ * @param string $colecaoAtributos
+ * @param string $nmAtributo
  * @param string $operador
  * @return string
  */
@@ -573,8 +573,8 @@ function getSQLBuscarStringCampoSeparador($colecaoValores, $nmAtributo, $operado
  * $arrayCondicaoSubstPorAtributo substitui a condicao normal por aquela passada pelo array
  * $arrayValorAverificarPorAtributo substitui a verificacao de NULL ou NOT null pela comparacao com o valor passado pelo array
  * 
- * @param unknown $colecaoAtributos
- * @param unknown $nmAtributoColecao
+ * @param string $colecaoAtributos
+ * @param string $nmAtributoColecao
  * @param string $operador
  * @return string
  */
@@ -607,6 +607,7 @@ function getSQLBuscarAtributoSimOuNaoOuSeNulo($colecaoAtributos, $nmAtributoCole
 						if($arrayValorAverificarPorAtributo != null && $arrayValorAverificarPorAtributo[$chave] != null){
 							
 							$arraycomparar = $arrayValorAverificarPorAtributo[$chave];
+							//varDumpAdmin($arraycomparar);
 							$filtroselecao = $arraycomparar[$opcaoSelecionada]; 
 							/*if (constantes::$CD_NAO == $opcaoSelecionada) {
 								$comparacaoTemp = " = $str_comparar";
@@ -638,10 +639,20 @@ function getSQLBuscarAtributoSimOuNaoOuSeNulo($colecaoAtributos, $nmAtributoCole
 
 					//para o caso de algum atributo precisar de uma validacao a mais					
 					if($arrayCondicaoSubstPorAtributo != null && isAtributoValido($arrayCondicaoSubstPorAtributo[$chave])){
-						$condicaoExtra = $arrayCondicaoSubstPorAtributo[$chave];
-						if(isAtributoValido($condicaoExtra)){							
-							$condicao = str_replace(constantes::$CD_CAMPO_SUBSTITUICAO, $condicao, $condicaoExtra);							
-							$retorno .= $separador . $condicao;							
+						$arraytemp = $condicaoExtra = $arrayCondicaoSubstPorAtributo[$chave];
+						if(isAtributoValido($condicaoExtra)){						    
+						    if(!is_array($condicaoExtra)){
+						        $condicao = str_replace(constantes::$CD_CAMPO_SUBSTITUICAO, $condicao, $condicaoExtra);
+						        $retorno .= $separador . $condicao;						        
+						    }else{
+						        $novooperador = $arraytemp[0];
+						        $condicaoExtra = $arraytemp[1];
+						        //se for array, eh pq tem a indicacao da operacao da nova condicao
+						        $condicao = str_replace(constantes::$CD_CAMPO_SUBSTITUICAO, $condicao, $condicaoExtra); 
+						        $retorno .= $novooperador . $condicao;						        
+						    }
+						    
+						    
 							//varDumpAdmin($retorno);
 						}						
 					}else{
@@ -792,9 +803,9 @@ function getDataSQLSomaDias($data1, $dias) {
 /**
  * funcao que serve para indicar o atributo que sera comparado e se sera operacao de igual ou de diferenca
  * via de regra, recebera um array bidirecional: posicao 0 eh a operacao, posicao 1, os dados
- * @param unknown $param
- * @param unknown $nmTabelaAtributo
- * @param unknown $nmTabela
+ * @param string $param
+ * @param string $nmTabelaAtributo
+ * @param string $nmTabela
  * @return string
  */
  function getSQLFiltroAtributoArrayComparacao($param, $nmAtributo, $nmTabelaParam=null, $isString = true){
@@ -882,7 +893,7 @@ function getSQLFiltroDataINValida($nmAtributo){
 
 /**
  * retorna o formato sql para comparar tuplas, inclusive informando, quando necessario, se o valor/tipo do atributo exige aspas ou nao
- * @param unknown $arrayBiAtributosEValoresETipo
+ * @param string $arrayBiAtributosEValoresETipo
  * @param string $operacao
  * @return string
  */
@@ -919,11 +930,11 @@ function getComparacaoWhereDataVigencia($nmAtributoTabela){
 
 /**
  * $arrayatributosJoin eh usado quando outros atributos farao parte da clausula JOIN com a tabela principal
- * @param unknown $voentidade
- * @param unknown $nmAtributoSq
- * @param unknown $arrayatributosJoin
+ * @param string $voentidade
+ * @param string $nmAtributoSq
+ * @param string $arrayatributosJoin
  * @param string $joinTabs
- * @param unknown $nmTabRETORNOEntidadeATUAL
+ * @param string $nmTabRETORNOEntidadeATUAL
  * @return string
  */
 function getQueryEntidadeTermoAtual($voentidade, $nmAtributoSq, $arrayatributosJoinSEMSQ = null, $joinTabs = "\n LEFT JOIN ") {	
@@ -973,7 +984,7 @@ function getSQLComparacaoSeCampoNULO($param){
 
 /**
  * funcao que serve pra comparar valor, ou se o campo eh ou nao preenchido
- * @param unknown $param
+ * @param string $param
  * @return string
  */
 function getSQLComparacaoValorOuIsNULL($param){
@@ -1002,9 +1013,9 @@ function getValorHTMLPorTpDado($valor, $tpdado=null){
 
 /**
  * A CONCLUIR
- * @param unknown $voentidade
- * @param unknown $atributocamposeparador
- * @param unknown $nmTabeTemporariaAuxiliar
+ * @param string $voentidade
+ * @param string $atributocamposeparador
+ * @param string $nmTabeTemporariaAuxiliar
  */
 function getSqlCriarTabelaTemporariaEntidade($voentidade, $atributocamposeparador, $nmTabeTemporariaAuxiliar=null){
 	$voentidade = new voARP();

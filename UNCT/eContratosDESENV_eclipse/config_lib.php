@@ -91,7 +91,7 @@ function getCaminhoServidorFuncoes(){
     return url_sistema . "funcoes/";
 }
 
-header ('Content-type: text/html; charset=ISO-8859-1');
+header ('Content-type: text/html; charset=' . constantes::$CD_CODIFICACAO_PADRAO_ECONTI);
 
 $base = getPastaRoot();
 //echo $base; 

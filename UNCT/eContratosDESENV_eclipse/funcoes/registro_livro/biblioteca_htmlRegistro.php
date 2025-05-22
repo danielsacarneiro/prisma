@@ -332,7 +332,7 @@ function getTextoPublicacaoGeral($cdusuresp=null){
 
 /**
  * retorna a publicacao das chaves selecionadas
- * @param unknown $chave
+ * @param string $chave
  * @return string
  */
 function getDadosPublicacaoChaves($chave) {
@@ -342,7 +342,7 @@ function getDadosPublicacaoChaves($chave) {
 	foreach ($array as $chave){
 		$indice++;
 		if($chave != ""){
-			$retorno .= getDadosPublicacaoContrato($chave, $indice);
+			$retorno .= getDadosPublicacaoContrato($chave, $indice, false, true);
 			$tempublic = true;
 		}
 	}
@@ -360,7 +360,7 @@ function getDadosPublicacaoChaves($chave) {
 
 /**
  * retorna publicacao de uma chave somente
- * @param unknown $chaveContrato
+ * @param string $chaveContrato
  * @throws excecaoChaveRegistroInexistente
  * @throws excecaoMaisDeUmRegistroRetornado
  * @return string
@@ -399,7 +399,8 @@ function getDadosPublicacaoContratoArray($array) {
 		
 		//$vocontratotemp = new vocontrato();
 		if(!$isValidacaoDemanda && isAtributoValido($vocontratotemp->dtPublicacao)){
-			throw new excecaoGenerica("Termo já publicado em '".$vocontratotemp->dtPublicacao."'.");
+		    $publicacao .= getTextoHTMLDestaqueAmarelo("Termo já publicado em '".$vocontratotemp->dtPublicacao."'.") . "<br>";
+			//throw new excecaoGenerica("Termo já publicado em '".$vocontratotemp->dtPublicacao."'.");
 		}
 		
 		$isMater = $vocontratotemp->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER;
@@ -422,7 +423,7 @@ function getDadosPublicacaoContratoArray($array) {
 		}
 						
 		//$publicacao = getModeloPublicacaoPreenchido($registrobanco);
-		$publicacao = getModeloPublicacaoPreenchido($registrobanco, false, $usarValorAnual);		
+		$publicacao .= getModeloPublicacaoPreenchido($registrobanco, false, $usarValorAnual);		
 		
 		//varDumpAdmin("tamanho $tamanho data " . $registrobanco[vocontrato::$nmAtrDtPublicacaoContrato] . " anodemanda " .$registrobanco[voContratoLicon::$nmAtrAnoDemanda] );
 		/*if ($tamanho > 1 
@@ -435,7 +436,9 @@ function getDadosPublicacaoContratoArray($array) {
 			//se ja houve publicacao anterior, deve ser alertado
 			//o alerta eh igual aquele levantado em caso de mais de um registro. Dai irem para a mesma opcao
 			//levantando a mesma excecao
-			throw new excecaoAtributoInvalido("Termo $id já possui data de publicação '$data' .");
+			
+			$publicacao .= "<br>". getTextoHTMLDestaqueAmarelo("Termo $id já possui data de publicação '$data' .");
+			//throw new excecaoAtributoInvalido("Termo $id já possui data de publicação '$data' .");
 		}
 		
 		$vocontrato = new vocontrato();
@@ -457,7 +460,6 @@ function getDadosPublicacaoContratoArray($array) {
 		//varDumpAdmin($arrayDocs);
 		if(!$existePDFContratoNaDemanda){
 			if($vodemanda == null){
-				//$vodemanda = getVODemandaPorContrato($vocontrato, true, dominioSituacaoDemanda::$CD_SITUACAO_EM_PUBLICACAO);
 				$vodemanda = getVODemandaPorContrato($vocontrato, true);
 			}
 			$dstpdoc = dominioTpDocumento::$CD_TP_DOC_CONTRATO . "-" . dominioTpDocumento::$DS_TP_DOC_CONTRATO;
@@ -468,6 +470,7 @@ function getDadosPublicacaoContratoArray($array) {
 		if(!$isValidacaoDemanda){			
 			//var_dump($vocontrato);
 			$vodemanda = getVODemandaPorContrato($vocontrato, true, dominioSituacaoDemanda::$CD_SITUACAO_EM_PUBLICACAO); 
+			//$vodemanda = getVODemandaPorContrato($vocontrato, true);
 			//$vodemanda = new voDemanda();
 			if($vodemanda->situacao != dominioSituacaoDemanda::$CD_SITUACAO_EM_PUBLICACAO){
 				throw new excecaoGenerica("Para publicação, a situação da demanda relacionada deve ser '".dominioSituacaoDemanda::$DS_SITUACAO_EM_PUBLICACAO."'.|".$vodemanda->getMensagemRetornoTelaSucesso());
@@ -500,7 +503,6 @@ function getDadosPublicacaoContratoArray($array) {
 
 /**
  * valida inclusao em sistemas externos
- * @param unknown $vocontratotemp
  * @return boolean
  */
 function isRegistroSistemasExternosValido($vocontratotemp){

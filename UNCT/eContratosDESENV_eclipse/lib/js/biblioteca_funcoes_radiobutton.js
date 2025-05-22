@@ -5,15 +5,15 @@
  */
 
 /*
- Descrição:
- - Contém funções para tratamento de radiobuttons
+ Descriï¿½ï¿½o:
+ - Contï¿½m funï¿½ï¿½es para tratamento de radiobuttons
 
- Dependências:
+ Dependï¿½ncias:
  - biblioteca_funcoes_principal.js
 */
 
 // Verifica se algum "radiobutton" esta selecionado na colecao com nome "pNmRadioButton" passado como parametro.
-// Se  pSemMensagem igual a true, não exibe mensagem
+// Se  pSemMensagem igual a true, nï¿½o exibe mensagem
 // Utilizado em telas de consulta.
 function isRadioButtonConsultaSelecionado(pNmRadioButton, pSemMensagem) {
 	var i = 0;
@@ -45,7 +45,7 @@ function isRadioButtonConsultaSelecionado(pNmRadioButton, pSemMensagem) {
 }
 
 // Verifica se algum "radiobutton" esta selecionado na colecao com nome "pNmRadioButton" passado como parametro.
-// Se  pSemMensagem igual a true, não exibe mensagem
+// Se  pSemMensagem igual a true, nï¿½o exibe mensagem
 // Utilizado em telas de consulta.
 function isRadioButtonSelecionado(pNmRadioButton, pSemMensagem) {
 	var i = 0;
@@ -73,7 +73,7 @@ function isRadioButtonSelecionado(pNmRadioButton, pSemMensagem) {
 	return false;
 }
 
-// Retorna um Array com os campos que compõem o valor do radiobutton "pRadioButton" passado como parâmetro
+// Retorna um Array com os campos que compï¿½em o valor do radiobutton "pRadioButton" passado como parï¿½metro
 // Os campos devem estar separados pela constante CD_CAMPO_SEPARADOR
 function retornarValorRadioButtonSelecionadoComoArray(pNmRadioButton, pSemMensagem) {
 	var i;
@@ -155,7 +155,7 @@ function retornarValorRadioButtonSelecionado(pNmRadioButton) {
 	return "";
 }
 
-// Retorna um Array de Arrays com os campos que compõem o valor do radiobutton "pRadioButton" passado como parâmetro
+// Retorna um Array de Arrays com os campos que compï¿½em o valor do radiobutton "pRadioButton" passado como parï¿½metro
 // Os campos devem estar separados pela constante CD_CAMPO_SEPARADOR
 function retornarValoresTodosRadioButtonComoArrayDeArray(pNmRadioButton, pSemMensagem) {
     var i;
@@ -169,7 +169,7 @@ function retornarValoresTodosRadioButtonComoArrayDeArray(pNmRadioButton, pSemMen
         }
         retorno = ""; 
     } else {
-        // Caso exista só um registro no formulário
+        // Caso exista sï¿½ um registro no formulï¿½rio
 		if (!radioButton.length) {
             valorRadioButton = radioButton.value;
             retorno = new Array(1); 
@@ -185,6 +185,32 @@ function retornarValoresTodosRadioButtonComoArrayDeArray(pNmRadioButton, pSemMen
 
     return retorno;
 }
+
+/**
+         * Seleciona um radio button em um grupo pelo seu nome e valor.
+         *
+         * @param {string} radioGroupName O atributo 'name' do grupo de radio buttons.
+         * @param {string} valueToSelect O atributo 'value' do radio button a ser selecionado.
+         * @returns {boolean} True se o radio button foi encontrado e selecionado, false caso contrÃ¡rio.
+         */
+        function selecionarRadio(radioGroupName, valueToSelect) {
+            // ObtÃ©m todos os elementos input do tipo 'radio' que possuem o 'name' especificado.
+            const radioButtons = document.querySelectorAll(`input[type="radio"][name="${radioGroupName}"]`);
+
+            // Itera sobre a NodeList de radio buttons
+            for (const radio of radioButtons) {
+                // Verifica se o 'value' do radio button atual corresponde ao 'valueToSelect'
+                if (radio.value === valueToSelect) {
+                    // Se encontrar, marca o radio button
+                    radio.checked = true;
+                    //console.log(`Radio button '${radioGroupName}' com valor '${valueToSelect}' selecionado.`);
+                    return true; // Retorna true indicando sucesso
+                }
+            }
+
+            //console.warn(`Radio button '${radioGroupName}' com valor '${valueToSelect}' nÃ£o encontrado.`);
+            return false; // Retorna false se nÃ£o encontrou o radio button
+        }
 
 // Seleciona o radiobutton com valor igual a "pVlRadioButton" passado como parametro
 function selecionarRadioButton(pRadioButton, pVlRadioButton) {

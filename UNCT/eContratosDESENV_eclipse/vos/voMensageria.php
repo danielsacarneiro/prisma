@@ -7,8 +7,8 @@ include_once(caminho_funcoes."mensageria/dominioTipoMensageria.php");
 class voMensageria extends voentidade {
 	
 	static $IN_EXIBIR_ERROS = true;
-	static $ATIVADO_LETREIRO = false;
-	static $MSG_TEMPORARIA_LETREIRO = "COMPORTEM-SE e sejam felizes!";
+	static $ATIVADO_LETREIRO = true;
+	static $MSG_TEMPORARIA_LETREIRO = "Integração com o SEI indisponivel. ATI já está verificando o erro!";
 	
 	static $MSG_ALERTA_INCLUSAO_AUTOMATICA = "Alerta incluído automaticamente";
 		 

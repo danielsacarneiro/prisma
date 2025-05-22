@@ -183,13 +183,12 @@ class dominioFuncao extends dominio {
 		
 		$link = "agendamento.php?".constantes::$ID_REQ_IN_ENVIAR_EMAIL ."=N";				
 		//$link =  "javascript:var confirmatela=confirm( \"Confirma Operação?\" );if(confirmatela){abrirJanelaAuxiliar( \"$link\",true,false,false);}";		
-		$link = getLinkJanelaAuxiliar($link, true);
-		$colecaoGeral[static::$CD_PAINEL] = array(dominioIcones::$ID_ICONE => dominioIcones::$calendario, dominioMenu::$LINK => $link) ;
-		 
+		$link = getLinkJanelaAuxiliar($link, true, static::getDescricao(static::$CD_PAINEL));
+		$colecaoGeral[static::$CD_PAINEL] = array(dominioIcones::$ID_ICONE => dominioIcones::$calendario, dominioMenu::$LINK => $link) ;		 
 		
 		if(isUsuarioExcelentissimo()){
 			$link = "agendamento.php?".constantes::$ID_REQ_IN_ENVIAR_EMAIL ."=S";			
-			$link = getLinkJanelaAuxiliar($link, true);			
+			$link = getLinkJanelaAuxiliar($link, true, static::getDescricao(static::$CD_EMAIL));			
 			$colecaoGeral[static::$CD_EMAIL] = array(dominioIcones::$ID_ICONE => dominioIcones::$carta, dominioMenu::$LINK => $link) ;			
 		}
 		
@@ -639,10 +638,14 @@ function getSecao($array){
   <div class="container-fluid content-area">
     <div class="row">
     <?php
-    function getLinkJanelaAuxiliar($link, $comopcaoconfirmar=false){
+    function getLinkJanelaAuxiliar($link, $comopcaoconfirmar=false, $textoComplemento=null){
+        if(isAtributoValido($textoComplemento)){
+            $textoComplemento = " $textoComplemento";
+            $textoComplemento = strtoupper($textoComplemento);
+        }
     	$linktemp = "abrirJanelaAuxiliar(\"$link\",true,false,false);";
     	if($comopcaoconfirmar){
-    		$retorno =  "javascript:var confirmatela=confirm( \"Confirma Operação?\" );if(confirmatela){$linktemp}";
+    	    $retorno =  "javascript:var confirmatela=confirm( \"Confirma Operação".$textoComplemento."?\" );if(confirmatela){$linktemp}";
     	}else{
     		$retorno = "javascript:$linktemp";
     	}
@@ -679,7 +682,7 @@ function getSecao($array){
     
     if(isUsuarioExcelentissimo()){
 			$link = "teste.php?";			
-			$link = getLinkJanelaAuxiliar($link, true);			
+			$link = getLinkJanelaAuxiliar($link, true, "TESTE");			
 			$colecaoMenuAdm["Página TESTE"] = array(dominioIcones::$ID_ICONE => dominioIcones::$administrador, dominioMenu::$LINK => $link) ;			
 	}    
         

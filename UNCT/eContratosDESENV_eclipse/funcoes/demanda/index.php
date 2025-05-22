@@ -216,13 +216,16 @@ function exportarPlanilha(){
 	var campoFiltroRobo = getElementByIdValido('<?=filtroManterDemanda::$ID_REQ_InFiltroExportarPlanilhaRoboApost?>');
 	var isplanilharobo = campoFiltroRobo.value == "S";
 
+	var msg = "Exportação de planilha comum!";
 	if(isplanilharobo){
-		var confirmaPlanilha = confirm("A exportação da planilha implica em alteração das demandas consultadas. Deseja continuar?");
-		if(!confirmaPlanilha){
-			return;
-		}
+		msg = "A exportação da planilha de apostilamento implica em alteração das demandas consultadas!";
 	}
-	
+
+	var confirmaPlanilha = confirm(msg + " Deseja continuar?");
+	if(!confirmaPlanilha){
+		return;
+	}
+		
 	var url = "../exportarPlanilha.php?<?=filtroManter::$ID_REQ_NmFiltroExportarPlanilha . "=" . $filtro->nmFiltro?>";		
 	abrirJanelaAuxiliar(url, true, false, false);
 }
@@ -278,18 +281,21 @@ function exportarPlanilha(){
  .situacaodadosdestacadocinza {
     background-color: #B5B5B5;
 	color: black;
- }
- 
-    
+ }    
  </style>
+ 
 </HEAD>
 <BODY class="paginadados" onload="iniciar();">
 	  
 <FORM name="frm_principal" method="post" action="index.php?consultar=S">
-
+<!-- 
 <INPUT type="hidden" name="utilizarSessao" value="N">
 <INPUT type="hidden" id="numTotalRegistros" value="<?=$numTotalRegistros?>">
-<INPUT type="hidden" name="consultar" id="consultar" value="N">    
+<INPUT type="hidden" name="consultar" id="consultar" value="N">
+-->
+<?php
+inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);    
+?>
 
 <TABLE id="table_conteiner" class="conteiner" cellpadding="0" cellspacing="0">
     <TBODY>
@@ -328,11 +334,7 @@ function exportarPlanilha(){
 	            <TH class="campoformulario" nowrap width="1%">PRT/SEI :</TH>
 	            <TD class="campoformulario">				
 	            <INPUT type="text" onkeyup="formatarCampoPRT(this, event);" id="<?=voDemandaTramitacao::$nmAtrProtocolo?>" name="<?=voDemandaTramitacao::$nmAtrProtocolo?>" value="<?php echo($filtro->vodemanda->prt);?>" class="camponaoobrigatorio" size="25">
-	            <?php 
-	            echo " é SEI?: " . $comboSimNao->getHtmlCombo(filtroManterDemanda::$NmAtrInSEI,
-	            								filtroManterDemanda::$NmAtrInSEI, 
-	            								$filtro->inSEI, true, "camponaoobrigatorio", false,"");
-	            								
+	            <?php	            								
 				 $comboPrioridade = new select(dominioPrioridadeDemanda::getColecao());
 				 echo " |Prioridade:" . $comboPrioridade->getHtmlCombo(voDemanda::$nmAtrPrioridade,voDemanda::$nmAtrPrioridade, $filtro->vodemanda->prioridade, true, "camponaoobrigatorio", false, "");
 				 echo "|".getTextoHTMLDestacado("Monitorar", "red", false).": " . $comboSimNao->getHtmlCombo(filtroManterDemanda::$ID_REQ_InMonitorar,
@@ -835,6 +837,10 @@ function exportarPlanilha(){
 						filtroManterDemanda::$ID_REQ_NuTempoVidaMinimoUltimaTram,
 				);
 				echo getBorracha($nmCamposDoc, "");
+				
+				echo " |<b>Legado</b>: é SEI?: " . $comboSimNao->getHtmlCombo(filtroManterDemanda::$NmAtrInSEI,
+				    filtroManterDemanda::$NmAtrInSEI,
+				    $filtro->inSEI, true, "camponaoobrigatorio", false,"");				
 				?>
 				</TD>											
 			</TR>
@@ -881,13 +887,14 @@ function exportarPlanilha(){
 		echo getInputHidden(filtroManterDemanda::$ID_REQ_InFiltroExportarPlanilhaRoboApost, filtroManterDemanda::$ID_REQ_InFiltroExportarPlanilhaRoboApost, $inFiltroPlanilhaRoboApost);
 		//$filtro = new filtroManterDemanda();		
 		$valorStringBoolean = dominioSimNao::getString($permitirExportarPlanilhaRobo);
-		$valorStringBoolean = "\"$valorStringBoolean\"";
-		//echo " pode? $valorStringBoolean | filtro " . $filtro->inFiltroPlanilhaRoboApostilamento;
+		$valorStringBoolean = "'$valorStringBoolean'";
+		//varDumpAdmin($valorStringBoolean);
+		//echo " pode? $valorStringBoolean | filtro " . $filtro->inFiltroPlanilhaRoboApostilamento;		
 		
-		
-		$linkMontaFiltroUsuUNCT = "&nbsp;"
-        . getTextoLink("|<mark>FiltroApost.Robô</mark>", "#", 
-						"onClick='setFiltroDemandaRoboApost(pArrayIdCamposFiltroExportarPlanilhaRoboApost, arrayCamposCheckBoxApostEmpenho, hashCamposNameIdCheckBoxApost, $valorStringBoolean);'");
+		$textolinkfiltroapost = "|<mark>FiltroApost.Robô</mark>";
+	    $linkMontaFiltroUsuUNCT = "&nbsp;"
+            . getTextoLink($textolinkfiltroapost, "#",
+                "onClick=\"setFiltroDemandaRoboApost(pArrayIdCamposFiltroExportarPlanilhaRoboApost, arrayCamposCheckBoxApostEmpenho, hashCamposNameIdCheckBoxApost, $valorStringBoolean)\"");    
 			
 		$jsSetFiltroDemandaUsuario = "setFiltroDemandaPorUsuario(pArrayFiltroUsuarioDemanda)";
 		
@@ -1093,12 +1100,13 @@ function exportarPlanilha(){
                         
                         $dtHtmlUltMov = getData($dataUltimaMovimentacao);
                         $msgAlertaSq = getJSTextoHTMLTabelaTagMouseOver("id.:".$voAtual->toString(true) . " $nmRevisor".$registro[filtroManterDemanda::$NmColULTIMO_DESPACHO].", em $dtHtmlUltMov.");
-                       
+                        
+                        $nmradio = "rdb_consulta";
                 ?>
-                <TR class="<?=$classLinha?>">
+                <TR class="<?=$classLinha?>" <?=getJSLinhaSelecionarRegistro($voAtual)?>>
                     <TD class="tabeladados" <?=$msgAlertaSq?>>
                     <?php 
-                    echo getHTMLRadioButtonConsulta("rdb_consulta", "rdb_consulta", $voAtual);
+                    echo getHTMLRadioButtonConsulta($nmradio, $nmradio, $voAtual);
                     if(isContratoValido($voContratoDadosDemandaAtual)){
                     	$chavedemanda = $voAtual->getValorChaveHTML();
                     	$idchavehtlcontratohid = $chavedemanda;

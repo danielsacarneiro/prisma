@@ -648,8 +648,8 @@ class dbDemandaTramitacao extends dbprocesso {
 	
 	/**
 	 * atualiza a fase da demanda, verificando se foi atualizado o SEI de registro
-	 * @param unknown $voDemandaPai
-	 * @param unknown $voDemTram
+	 * @param string $voDemandaPai
+	 * @param string $voDemTram
 	 */
 	function alteraCampoFaseRegistro(&$voDemandaPai, &$voDemTram){
 		//$voDemTram = new voDemandaTramitacao();
@@ -696,7 +696,7 @@ class dbDemandaTramitacao extends dbprocesso {
 	 * se existir alteracao a fazer, ja faz no vo
 	 * 
 	 * RETORNA NULO se nao houver alteracao a fazer
-	 * @param unknown $vo
+	 * @param string $vo
 	 * @return boolean
 	 */
 	function getVODemandaPaiAAlterarEncaminhamento($vo){
@@ -810,7 +810,7 @@ class dbDemandaTramitacao extends dbprocesso {
 	/**
 	 * verifica se a fase da demanda foi alterada na tela
 	 * usada para saber se eh necessario alterar a demanda na tela de encaminhamento
-	 * @param unknown $vo
+	 * @param string $vo
 	 * @throws excecaoGenerica
 	 * @return boolean
 	 */
@@ -850,11 +850,11 @@ class dbDemandaTramitacao extends dbprocesso {
 	
 	/**
 	 * envia vodoc para o SEI
-	 * @param unknown $objWS
-	 * @param unknown $vo
-	 * @param unknown $SEI
-	 * @param unknown $serieDocSEI
-	 * @return unknown
+	 * @param string $objWS
+	 * @param string $vo
+	 * @param string $SEI
+	 * @param string $serieDocSEI
+	 * @return string
 	 */
 	function enviarDocSEIVODoc($objWS, $voPrincipal, $vodoc, $SEI, $serieDocSEI=null,$concluirSEIAOFinal=false, $criarSEISeNaoExistir=false){
 		//$voPrincipal = NEW voDemanda();
@@ -901,16 +901,16 @@ class dbDemandaTramitacao extends dbprocesso {
 	
 	/**
 	 * envia qualquer doc para o SEI
-	 * @param unknown $objWS
-	 * @param unknown $vo
-	 * @param unknown $nmarquivo
-	 * @param unknown $SEI
-	 * @param unknown $numDocSEI
-	 * @param unknown $enderecofile
-	 * @param unknown $serieDocSEI
-	 * @param unknown $numDocumentoOpcional
+	 * @param string $objWS
+	 * @param string $vo
+	 * @param string $nmarquivo
+	 * @param string $SEI
+	 * @param string $numDocSEI
+	 * @param string $enderecofile
+	 * @param string $serieDocSEI
+	 * @param string $numDocumentoOpcional
 	 * @throws excecaoGenerica
-	 * @return unknown
+	 * @return string
 	 */
 	function enviarDocSEI($objWS, $vo, $nmarquivo, $SEI = null, $numDocSEI=null,$enderecofile=null, $serieDocSEI=null, $numDocumentoOpcional = null, $concluirSEIAOFinal=false, $criarSEISeNaoExistir=false){
 		$seiupload = $SEI;
@@ -1106,14 +1106,14 @@ class dbDemandaTramitacao extends dbprocesso {
 	
 	/**
 	 * MUITO CUIDADO COM O $isTramitacaoPrincipal = FALSE
-	 * @param unknown $vo
+	 * @param string $vo
 	 * @param string $comControleTransacao
-	 * @param unknown $vocontratoatualizado
+	 * @param string $vocontratoatualizado
 	 * @param string $alterarDemandaPAI
 	 * 
 	 * $forcarNAOalterarVOPAI INCLUIDO PARA IMPEDIR QUE O VODEMANDAPAI SEJA ALTERADO NA TRAMITACAO, POSTO ISSO SER O PADRAO DA TRAMITACAO PELA PAGINA
 	 * @throws Exception
-	 * @return unknown
+	 * @return string
 	 */
 	function encaminharDemanda(&$vo, $comControleTransacao=true, $vocontratoatualizado=null, $isTramitacaoPrincipal=true, $forcarNAOalterarVOPAI=false) { 
 		//se $isTramitacaoPrincipal == true, eh a primeira vez que entra no metodo e deve verificar se tem doc automatico pra incluir
@@ -1239,8 +1239,8 @@ class dbDemandaTramitacao extends dbprocesso {
 	
 	/**
 	 * email quando houver despacho direcionado ao apoio
-	 * @param unknown $vo
-	 * @param unknown $assunto
+	 * @param string $vo
+	 * @param string $assunto
 	 */
 	function enviarEmailPadraoApoio($vo, $assunto){
 		$arraymensagem = voMensageriaRegistro::getTextoPadraoEmailDespachoDemanda($vo, $assunto);
@@ -1321,9 +1321,9 @@ class dbDemandaTramitacao extends dbprocesso {
 	
 	/**
 	 * email despacho padrao com o controle de log
-	 * @param unknown $assunto
-	 * @param unknown $msg
-	 * @param unknown $listaEmailTemp
+	 * @param string $assunto
+	 * @param string $msg
+	 * @param string $listaEmailTemp
 	 * @return boolean[]|string[]
 	 */
 	function enviarEmailDespacho($assunto, $msg, $listaEmailTemp){
@@ -1350,7 +1350,7 @@ class dbDemandaTramitacao extends dbprocesso {
 	
 	/**
 	 * funcao especifica para o envio de email automatico a depender da configuracao da demanda
-	 * @param unknown $vo
+	 * @param string $vo
 	 * @return string
 	 */
 	function enviarEmailTramitacao($vo) {
@@ -1459,8 +1459,8 @@ class dbDemandaTramitacao extends dbprocesso {
 	/**
 	 * usar o encaminharDemanda
 	 * SEM CONTROLE DE TRANSACAO - PARA TRANSACOES SIMPLES
-	 * @param unknown $vo	  
-	 * @return unknown
+	 * @param string $vo	  
+	 * @return string
 	 */
 	function encaminhar($vo) { 
 		$this->encaminharDemanda ( $vo );
@@ -1469,8 +1469,8 @@ class dbDemandaTramitacao extends dbprocesso {
 	
 	/**
 	 * usado para qualquer encaminhamento automatico
-	 * @param unknown $registro
-	 * @param unknown $despacho
+	 * @param string $registro
+	 * @param string $despacho
 	 * @param string $comControleTransacao
 	 * @throws excecaoGenerica
 	 */
@@ -1717,7 +1717,7 @@ class dbDemandaTramitacao extends dbprocesso {
 	}
 	/**
 	 * cria e inclui documento automatico na tramitacao
-	 * @param unknown $vodemtram
+	 * @param string $vodemtram
 	 */
 	function incluirDocumentoTramDespacho(&$vodemtramparam, $isIncluirNovaTramitacao=true){
 		//$vodemtramparam = new voDemandaTramitacao();		
@@ -1762,7 +1762,7 @@ class dbDemandaTramitacao extends dbprocesso {
 	
 	/**
 	 * presume-se que a distribuicao ocorre na inclusao da demanda
-	 * @param unknown $vo
+	 * @param string $vo
 	 * @param string $isinclusaoDemanda
 	 */
 	function distribuirUsuRespDemanda($vo, $isinclusaoDemanda=true) {

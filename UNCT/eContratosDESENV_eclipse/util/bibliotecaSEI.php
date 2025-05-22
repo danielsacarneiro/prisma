@@ -16,10 +16,14 @@ function getObjetoComunicacaoSEI(){
 	if(dominioTabelas::isServicoSEIDisponivel()){
 		try{
 			$strWSDL = getServidorAPISEI();
-			if(!@file_get_contents($strWSDL)) {
-				throw new excecaoServicoSEIIndisponivel('Arquivo WSDL '.$strWSDL.' não encontrado.');
-			}			
-			$objWS = new SoapClient($strWSDL, array('encoding'=>'ISO-8859-1'));
+			
+			//$strWSDL = "http://sei.pe.gov.br/sei/controlador_ws.php?servico=sei";
+			if(!file_get_contents($strWSDL)) {
+			    //throw new excecaoServicoSEIIndisponivel("Arquivo WSDL '$strWSDL' não encontrado.<br>Tente novamente mais tarde.");
+				throw new excecaoServicoSEIIndisponivel("O arquivo manipulador WSDL '$strWSDL' não encontrado.<br>Tente novamente mais tarde.");
+			}
+			//varDumpAdmin("CONECTADO");
+			$objWS = new SoapClient($strWSDL, array('encoding'=>constantes::$CD_CODIFICACAO_PADRAO_ECONTI));
 			//para uso com MTOM utilizar um componente que dê suporte a esta característica (ex.: BeSimpleSoap)
 			//$objWS = new BeSimple\SoapClient\SoapClient($strWSDL, array ('encoding'=>'ISO-8859-1',
 			// 'attachment_type'=>BeSimple\SoapCommon\Helper::ATTACHMENTS_TYPE_MTOM,
@@ -80,8 +84,8 @@ function getIdUnidadeSEIUsuarioColecao(){
 
 /**
  * 
- * @param unknown $unid
- * @param unknown $msgOpcional
+ * @param string $unid
+ * @param string $msgOpcional
  * @throws excecaoGenerica
  * @return string
  * @deprecated
@@ -99,8 +103,8 @@ function getIdUnidadeSEIUsuarioPorUnidadeEConti($unid, $msgOpcional=null){
 
 /**
  * recebe unidade econti e retorna unidade SEI
- * @param unknown $unid
- * @param unknown $msgOpcional
+ * @param string $unid
+ * @param string $msgOpcional
  * @throws excecaoGenerica
  * @return string[]
  */
@@ -210,8 +214,8 @@ function consultarProcedimentoPorUnidade($objWS, $SEI, $unidSEI){
 }
 /**
  * consulta SEI atraves do numero SEI
- * @param unknown $objWS
- * @return unknown
+ * @param $objWS
+ * @return string
  * @deprecated usar o consultarProcessoSEIVariasUnidades
  */
 function consultarProcessoSEI($objWS, $SEI, $idUnd = null){
@@ -247,11 +251,11 @@ function consultarProcessoSEI($objWS, $SEI, $idUnd = null){
 
 /**
  * faz a consulta dos processos SEIs em todas as unidades do usuario registrado no econti
- * @param unknown $objWS
- * @param unknown $SEI
+ * @param $objWS
+ * @param string $SEI
  * @throws excecaoUnidadeSemAcessoSEI
  * @throws excecaoServicoSEIIndisponivel
- * @return unknown
+ * @return string
  */
 function consultarProcessoSEIVariasUnidades($objWS, $SEI){
 	if(dominioTabelas::isServicoSEIDisponivel()){
@@ -348,10 +352,10 @@ function consultarDocumentoSEI($objWS, $numDoc, $idUnidadeUSU=null){
  1 - restrito
  2 - sigiloso
  Null - o documento assumirá o nível de acesso e hipótese legal sugeridos para o tipo do processo, conforme cadastro no SEI.
- * @param unknown $objWS
- * @param unknown $SEI
+ * @param $objWS
+ * @param string $SEI
  * @param number $nivelAcesso
- * @param unknown $observacao
+ * @param string $observacao
  */
 function gerarProcessoSEI($objWS, $SEIACriar, $tpProcedimento=null, $assunto=null, $SEIRelacionado=null, $nivelAcesso = 0, $observacao=null){
 	if(!isAtributoValido($tpProcedimento)){
@@ -499,14 +503,14 @@ function criarDocumentoSEIComoFisico($SEI, $retoorno, $cdSerie = null, $numDocum
 
 /**
  * 
- * @param unknown $SEI
- * @param unknown $nomearvore
- * @param unknown $enderecoarquivo
- * @param unknown $documentomodelo
- * @param unknown $cdSerie
+ * @param string $SEI
+ * @param string $nomearvore
+ * @param string $enderecoarquivo
+ * @param string $documentomodelo
+ * @param string $cdSerie
  * @throws excecaoAtributoInvalido
  * @throws excecaoServicoSEIIndisponivel
- * @return NULL[]|number[]|string[]|unknown[]
+ * @return NULL[]|number[]|string[]|string[]
  */
 function gerarDocumento($SEI, $nomearvore, $enderecoarquivofisico = null, $documentomodelo = null, $cdSerie = null, $numDocumentoOpcional = null, $gerarComoPDF=false) {
 	$docfisico = isAtributoValido ( $enderecoarquivofisico );
@@ -587,13 +591,13 @@ function gerarDocumento($SEI, $nomearvore, $enderecoarquivofisico = null, $docum
 
 /**
  * verifica se inclui ou se copia o doc no SEI
- * @param unknown $objWS
- * @param unknown $seiupload
- * @param unknown $nmarquivo
- * @param unknown $numDocSEIAcopiar
- * @param unknown $enderecofile
- * @param unknown $serieDocSEI
- * @return unknown
+ * @param $objWS
+ * @param string $seiupload
+ * @param string $nmarquivo
+ * @param string $numDocSEIAcopiar
+ * @param string $enderecofile
+ * @param string $serieDocSEI
+ * @return string
  */
 function uploadDocumentoSEI($objWS, $seiupload, $nmarquivo, $numDocSEIAcopiar=null,$enderecofile=null, $serieDocSEI=null, $numDocumentoOpcional = null){ 
 	if(isAtributoValido($numDocSEIAcopiar)){
@@ -635,10 +639,10 @@ function gerarDocumentoInterno($SEI, $cdSerie=null) {
 
 /**
  * a funcao busca o acesso em todas as unidades relacionadas ao usuario
- * @param unknown $numDoc
- * @param unknown $objWS
+ * @param string $numDoc
+ * @param $objWS
  * @throws excecaoGenerica
- * @return unknown
+ * @return string
  */
 function getLinkSEIAcessoDiretoDocumento($numDoc, $objWS = null){ 
 	try{
@@ -692,7 +696,7 @@ function getLinkSEIAcessoDireto($SEI){
 	try{
 		if(isAtributoValido($SEI)){
 			$objWS = getObjetoComunicacaoSEI();
-			//$ret = consultarProcessoSEI($objWS, $SEI);
+			
 			$ret = consultarProcessoSEIVariasUnidades($objWS, $SEI);
 			
 			$href = $ret->LinkAcesso;

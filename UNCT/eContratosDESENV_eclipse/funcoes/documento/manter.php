@@ -521,7 +521,6 @@ inserirInputsFormManter();
 	            //echo getContratoEntradaDeDadosVOSimples(null, constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, true, true, false, true);
 	            
 	            $pArray = array($vocontrato, constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, true, true, false, true, "criarNomeDocumento();");
-	            varDumpAdmin($vocontrato);
 	            echo getContratoEntradaArray($pArray);
 	             
 	            ?></TD>

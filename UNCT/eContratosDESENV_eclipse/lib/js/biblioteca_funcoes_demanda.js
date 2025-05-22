@@ -50,7 +50,7 @@ function formataFormTpDemandaReajuste(pIDCampoTipo, pIDCampoDivMontanteA, pColec
 		}
 	
 		if(pExibirMensagemErro){
-			exibirMensagem(nmCampo + " n„o encontrado.");
+			exibirMensagem(nmCampo + " nÔøΩo encontrado.");
 		}
 		
 		return;
@@ -98,7 +98,7 @@ function formataFormTpDemandaReajusteContrato(pIDCampoTipoDemanda,
 		}
 	
 		if(pExibirMensagemErro){
-			exibirMensagem(nmCampo + " n„o encontrado.");
+			exibirMensagem(nmCampo + " nÔøΩo encontrado.");
 		}
 		
 		return;
@@ -179,7 +179,7 @@ function formatarSituacaoDemanda(pIdCampoSituacao, pIdCampoCheckBoxRevisado, pCa
 	
 	if(campoCheckRevisado != null){
 		if(campoCheckRevisado.type != "checkbox"){
-			exibirMensagem("Verifique o campo que chamou a validaÁ„o.");
+			exibirMensagem("Verifique o campo que chamou a validaÔøΩÔøΩo.");
 			return;
 		}
 		
@@ -195,7 +195,7 @@ function formatarSituacaoDemanda(pIdCampoSituacao, pIdCampoCheckBoxRevisado, pCa
 			if(campoSituacao.value == CD_SITUACAO_DEMANDA_A_REVISAR){
 				//alert(pCampoCheckBoxRevisadoOpcional.name + " " + pCampoCheckBoxRevisadoOpcional.id);
 				
-				exibirMensagem("Alterando situaÁ„o...");
+				exibirMensagem("Alterando situaÔøΩÔøΩo...");
 				campoSituacao.value = CD_SITUACAO_DEMANDA_EM_ANDAMENTO;			
 			}
 		}	
@@ -211,7 +211,7 @@ function isContinuarMesmoComLembrete(pIdCampoTemLembrete){
 	var isSituacaoFechada = campoSituacao != null && campoSituacao.value == <?=dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_FECHADA?>;*/
 	//alert("lembrete" + temLembreteDemanda + "|situacao" + isSituacaoFechada);
 	if(temLembreteDemanda){
-		retorno = confirm("H· LEMBRETES PENDENTES para a presente demanda. Continuar mesmo assim?");
+		retorno = confirm("H√Å LEMBRETES PENDENTES para a presente demanda. Continuar mesmo assim?");
 	}	
 	return retorno;
 }
@@ -248,7 +248,7 @@ function selecionaResponsavelDistribuicao(idcampousuresp,nmcampousuresp, pIdCrit
 		campoCdusuresp.value = campoCdusurespprox.value;
 		//alert(campoCdusurespprox.value);
 	}else{
-		exibirMensagem("N„o h· usu·rio para selecionar!");
+		exibirMensagem("N√£o h√° usu√°rio para selecionar!");
 	}
 	
 	/*alert(campoCdusuresp[1].value);
@@ -256,15 +256,15 @@ function selecionaResponsavelDistribuicao(idcampousuresp,nmcampousuresp, pIdCrit
 
 	//se for select-one, nao precisa selecionar o nome
 	if(campoCdusuresp.type != "select-one"){
-		var desresponsavel = "respons·vel";
+		var desresponsavel = "responsÔøΩvel";
 		if(campoCdusurespprox != null && campoCdusurespprox.value != null){
 			campoNmusuresp.value = campoNmusurespprox.value;
 		}else{
-			exibirMensagem("N„o h· "+desresponsavel+" a indicar. Verifique com a gest„o.");
+			exibirMensagem("N√£o h√° "+desresponsavel+" a indicar. Verifique com a gest√£o.");
 		}
 	}
 	if(campoCriterioFila != null){
-		exibirMensagem("CritÈrio: " + campoCriterioFila.value);
+		exibirMensagem("Crit√©rio: " + campoCriterioFila.value);
 	}
 }
 
@@ -286,25 +286,25 @@ function convocarAssinaturaArray(pArray){
 	var empenho = arrayChave[4];
 	var temEmpenho = empenho != -1;
 	if(!temEmpenho){
-		var isContinuarSemEmpenho = confirm("O termo N√O POSSUI EMPENHO registrado: deseja continuar?\n" + msgConfirmacaoSIMNAO + ".");
+		var isContinuarSemEmpenho = confirm("O termo N√ÉO POSSUI EMPENHO registrado: deseja continuar?\n" + msgConfirmacaoSIMNAO + ".");
 		if(!isContinuarSemEmpenho){
 			return;
 		}			
 	}
 
 	if(cdSituacao != cdSituacaoDemandaAssinatura){
-		var isContinuar = confirm("A situaÁ„o da demanda N√O È 'Em Assinatura': deseja continuar?\n" +msgConfirmacaoSIMNAO +".");
+		var isContinuar = confirm("A situa√ß√£o da demanda N√ÉO √â 'Em Assinatura': deseja continuar?\n" +msgConfirmacaoSIMNAO +".");
 		if(!isContinuar){
 			return;
 		}			
 	}	
 
-	var isAssinaturaSEI = confirm("O termo ser· assinado pelo SEI?\n"+msgConfirmacaoSIMNAO+".");
+	var isAssinaturaSEI = confirm("O termo serÔøΩ assinado pelo SEI?\n"+msgConfirmacaoSIMNAO+".");
 	var inAssinaturaSEI = "N";
 	var inEmailSEIAtualizado = "S";
 	if(isAssinaturaSEI){
 		inAssinaturaSEI = "S";
-		var isEmailSEIAtualizado = confirm("O email do assinante est· atualizado no econti?\n"+msgConfirmacaoSIMNAO+".");
+		var isEmailSEIAtualizado = confirm("O email do assinante est√° atualizado no econti?\n"+msgConfirmacaoSIMNAO+".");
 		if(!isEmailSEIAtualizado){
 			inEmailSEIAtualizado = "N";
 		}
@@ -314,7 +314,7 @@ function convocarAssinaturaArray(pArray){
     abrirJanelaAuxiliar(url, true, false, false);	    
 }
 
-function setFiltroDemandaRoboApost(pArrayIdCampos,pArrayIdCamposCheckBox, pHashCamposNameIdCheckBoxApost, $pPermitirExportarPlanilhaRobo){
+function setFiltroDemandaRoboApost(pArrayIdCampos,pArrayIdCamposCheckBox, pHashCamposNameIdCheckBoxApost, pPermitirExportarPlanilhaRobo){
 	//alert("inicio");
 	//se tiver mais de um filtro oculto, LEMBRAR DE MUDAR AQUI
 	var nmCampoFiltroOculto = "nmAtrInFiltroOculto";
@@ -329,9 +329,10 @@ function setFiltroDemandaRoboApost(pArrayIdCampos,pArrayIdCamposCheckBox, pHashC
 	campoSetorAtual.value = 2;
 	selecionaSelectMultiple(campoSituacao, new Array('7'));
 	campoEspecieContrato.value = "AP";
-	//nao eh qq pessoa que pode exportar para o robÙ
+	//nao eh qq pessoa que pode exportar para o robÔøΩ
 	campoInFiltroExportarRoboApost.value = "N";
-	if($pPermitirExportarPlanilhaRobo == "S"){
+	//alert("param export planilha robo " + pPermitirExportarPlanilhaRobo);
+	if(pPermitirExportarPlanilhaRobo == "S"){
 		campoInFiltroExportarRoboApost.value = "S";
 	}
 	
@@ -347,7 +348,7 @@ function setFiltroDemandaRoboApost(pArrayIdCampos,pArrayIdCamposCheckBox, pHashC
 	/*var pArrayIDCamposExcecao = new Array(idCampoTipoContrato);
 	limparFormularioGeral(pArrayIDCamposExcecao);*/
 	
-	exibirMensagem("Realize a consulta, e, apÛs o retorno dos registros, clique em 'exportarPlanilha'.");
+	exibirMensagem("Realize a consulta, e, ap√≥s o retorno dos registros, clique em 'exportarPlanilha'. A exporta√ß√£o s√≥ √© permitida √† CHEFIA.");
 }
 
 function formataCampoEnvioEmailAuxiliar(msgDespachoAProcurar, pNmCampoTextoDespacho, pNmCampoInEnvioEmailAux, pNmCampoCdPessoaDestino){
@@ -360,7 +361,7 @@ function formataCampoEnvioEmailAuxiliar(msgDespachoAProcurar, pNmCampoTextoDespa
 	var campoCdPessoaDestino = getElementByIdValido(pNmCampoCdPessoaDestino);
 	
 	if(campoTextoDespacho == null){
-		exibirMensagem("Campo texto para verificar envio de mensagem auxiliar inv·lido!");
+		exibirMensagem("Campo texto para verificar envio de mensagem auxiliar inv√°lido!");
 		return false;
 	}
 	var msgDespachoAComparar = campoTextoDespacho.value;
@@ -379,10 +380,10 @@ function formataCampoEnvioEmailAuxiliar(msgDespachoAProcurar, pNmCampoTextoDespa
 	var campoInEnvioEmailAux = getElementByIdValido(pNmCampoInEnvioEmailAux);
 	campoInEnvioEmailAux.value = "N";
 	if(isPerguntarEnvioEmail){		
-		var enviaremailapoio = confirm("Confirma envio de email de aviso ao(s) relacionado(s) ‡ demanda?");
+		var enviaremailapoio = confirm("Confirma envio de email de aviso ao(s) relacionado(s) ÔøΩ demanda?");
 		if(enviaremailapoio){
 			/*if(!isAtributoValido(campoCdPessoaDestino.value)){
-				exibirMensagem("Para envio de email, a indicaÁ„o do APOIO È obrigatÛria!");
+				exibirMensagem("Para envio de email, a indicaÔøΩÔøΩo do APOIO ÔøΩ obrigatÔøΩria!");
 				//carregaDadosProximoResponsavel(pNmCampoCdPessoaDestino);
 				return false;
 			}*/								

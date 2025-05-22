@@ -31,7 +31,7 @@ class dominio extends multiplosConstrutores {
 		
 	/**
 	 *
-	 * @param unknown $chave        	
+	 * @param string $chave        	
 	 * @deprecated
 	 *
 	 */
@@ -129,7 +129,7 @@ class dominio extends multiplosConstrutores {
 	
 	/**
 	 * 
-	 * @param unknown $colecaochave
+	 * @param string $colecaochave
 	 * @param string $isDescricaoMaiuscula
 	 * @return string
 	 */
@@ -163,8 +163,8 @@ class dominio extends multiplosConstrutores {
 	
 	/**
 	 * verifica se existe qualquer item em $chaveColecao UNIDIMENSIONAL dentro de $arrayOuStringSeparador (que pode ser array ou string com camposeparador)
-	 * @param unknown $chaveColecao
-	 * @param unknown $arrayOuStringSeparador
+	 * @param string $chaveColecao
+	 * @param string $arrayOuStringSeparador
 	 * @param string $isChaveStringNumeroComZeroAEsquerda
 	 * @return boolean
 	 */
@@ -174,8 +174,8 @@ class dominio extends multiplosConstrutores {
 	
 	/**
 	 * indica quantas chaves dentro do array ou string separador existem para uma determinada colecao UNIDIMENSIONAL
-	 * @param unknown $chaveColecao
-	 * @param unknown $arrayOuStringSeparador
+	 * @param string $chaveColecao
+	 * @param string $arrayOuStringSeparador
 	 * @param string $isChaveStringNumeroComZeroAEsquerda
 	 * @return boolean
 	 */
@@ -285,10 +285,10 @@ class dominio extends multiplosConstrutores {
 	 * parametro $pStrChaveCodificada cria um codigo para chaves de dominios diferentes, mas que podem ter valores iguais
 	 * por ex.: dominio01 = (01 => 'daniel') e dominio02 = (01=>'alice') . Usados no HTML contendo o id como chave, serao sobrescritos, 
 	 * causando problemas no request e nas validacoes html
-	 * @param unknown $chaves
-	 * @param unknown $colecao
-	 * @param unknown $pChaveCodificada
-	 * @return string|unknown[]
+	 * @param string $chaves
+	 * @param string $colecao
+	 * @param string $pChaveCodificada
+	 * @return string|string[]
 	 */
 	/*static function getColecaoApenasComElementos($chaves, $colecao = null, $pStrChaveCodificada=null) {
 		// usado para o caso de um dominio que tenha a colecao chamar sem o 2 argumento
@@ -375,8 +375,8 @@ class dominio extends multiplosConstrutores {
 	 * parametro $usarIdCodificado cria um codigo para chaves de dominios diferentes, mas que podem ter valores iguais
 	 * por ex.: dominio01 = (01 => 'daniel') e dominio02 = (01=>'alice') . Usados no HTML contendo o id como chave, serao sobrescritos, 
 	 * causando problemas no request e nas validacoes html
-	 * @param unknown $nm
-	 * @param unknown $opcaoSelecionada
+	 * @param string $nm
+	 * @param string $opcaoSelecionada
 	 * @param number $qtdItensPorColuna
 	 * @param string $usarIdCodificado
 	 * @return string
@@ -435,7 +435,7 @@ class dominio extends multiplosConstrutores {
 	
 	/**
 	 * $pLegendaAjuda eh array com chave igual a chave do check
-	 * @param unknown $pArray
+	 * @param array $pArray
 	 * @return string
 	 */
 	static function getHtmlChecksBoxArray($pArray) {
@@ -539,7 +539,8 @@ class dominio extends multiplosConstrutores {
 		}
 		
 		$i=1;
-		$strABRETD = "<TD valign='top' nowrap>";
+		//$strABRETD = "<TD valign='top' nowrap>";
+		$strABRETD = "<TD nowrap>";
 		$html.="\n$strABRETD";
 		$novaTD = false;
 		
@@ -563,7 +564,8 @@ class dominio extends multiplosConstrutores {
 			$descricao = static::getDescricaoStatic($chave,$colecao);
 			if(!isColecaoVazia($pColecaoCoresPorItem)){
 				$classcores = $pColecaoCoresPorItem[$chave];
-				$descricao = "<span class='$classcores'>$descricao</span>"; 
+				$jsclick = "onClick=\"javascript:getElementById('$id').checked=!getElementById('$id').checked;\"";
+				$descricao = "<span class='$classcores' $jsclick>$descricao</span>"; 
 			}
 			if(!$comOpcaoSimNao){
 				//sem o simnao, a validacao segue o rito normal
@@ -634,9 +636,9 @@ class dominio extends multiplosConstrutores {
 	
 	/**
 	 * Retorna chave formatada a ser utilizada no checkboxsimnao
-	 * @param unknown $chave
-	 * @param unknown $colecaoSelecionada
-	 * @return unknown
+	 * @param string $chave
+	 * @param string $colecaoSelecionada
+	 * @return string
 	 */
 	static function getChaveCheckSimNaoHtml($cd, $simnao="N"){
 		return $cd . constantes::$CD_CAMPO_SEPARADOR . $simnao;
@@ -644,7 +646,7 @@ class dominio extends multiplosConstrutores {
 	
 	/**
 	 * permite ao html reconhecer a existencia dos checks simnao e seleciona-los corretamente
-	 * @param unknown $colecaoDominio
+	 * @param string $colecaoDominio
 	 * @return string
 	 */
 	static function getChaveCheckSimNao($chave, $colecaoSelecionada){
@@ -669,8 +671,8 @@ class dominio extends multiplosConstrutores {
 	
 	/**
 	 * retorna o selecionado (S ou N) de um checkSimOUNao de um array do formulario
-	 * @param unknown $chave
-	 * @param unknown $colecaoarray
+	 * @param string $chave
+	 * @param string $colecaoarray
 	 * @param string $trazerNOT
 	 * @return string|mixed
 	 */
@@ -726,8 +728,8 @@ class dominio extends multiplosConstrutores {
 	
 	/**
 	 * busca encontrar uma chave em $string (com separador ou nao), determinada pela ordem em que aparece em $colecao 
-	 * @param unknown $string
-	 * @param unknown $colecao
+	 * @param string $string
+	 * @param string $colecao
 	 * @return mixed
 	 */
 	static function getChaveDeUmaStringPorExtenso($string, $colecao=null) {
@@ -807,7 +809,7 @@ class dominio extends multiplosConstrutores {
 	 * retorna uma string no formato de colecao separada por separador e por aspas
 	 * @param string $separador
 	 * @param string $aspas
-	 * @param unknown $colecao
+	 * @param string $colecao
 	 * @return string|mixed
 	 */
 	static function getColecaoCdsSeparador($separador = ",", $aspas = "\"", $colecao = null, $nmCampoHTMLOpcional = null, $isArrayUnidimensional=false) {
@@ -850,7 +852,7 @@ class dominio extends multiplosConstrutores {
 	
 	/**
 	 * retorna as chaves de uma colecao como uma string com campo separador
-	 * @param unknown $colecao
+	 * @param string $colecao
 	 * @param string $limitador
 	 * @return string|mixed
 	 */
@@ -884,7 +886,7 @@ class dominio extends multiplosConstrutores {
 	
 	/**
 	 * para a necessidade de alterar o metodo de chaves da classe dominio
-	 * @param unknown $chave
+	 * @param string $chave
 	 */
 	static function getStringCampoSeparadorComoArray($chave, $campoSeparador = CAMPO_SEPARADOR) {
 		$array = explode ( $campoSeparador, $chave );

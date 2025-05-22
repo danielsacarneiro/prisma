@@ -78,12 +78,12 @@ include_once 'voDocumento.php';
   		$cdDocSEI = $vo->cdDocSEI;
   		
   		if(!isAtributoValido($linkSEI)){
-  			$linkSEI = getLinkSEIAcessoDiretoDocumento($cdDocSEI);
+  			//$linkSEI = getLinkSEIAcessoDiretoDocumento($cdDocSEI);
   			$vo->linkSEI = $linkSEI;
   		}
-  		if(isAtributoValido($cdDocSEI) xor isAtributoValido($linkSEI)){
+  		/*if(isAtributoValido($cdDocSEI) xor isAtributoValido($linkSEI)){
   			throw new excecaoGenerica("Inclua ambos os valores 'link.SEI' e 'num.Doc.SEI' ou indique 'sem.Link'.");
-  		}
+  		}*/
   	}
   	
   	function incluir($vo) {

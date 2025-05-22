@@ -255,7 +255,7 @@ function setTituloPaginaPorNivel($titulo, $qtdNiveisAcimaEmSeEncontraPagina) {
 		$titulo = constantes::$nomeSistema . " : $titulo";
 	}
 	
-	$codificacaoHTML = "\n<meta http-equiv='Content-Type' content='text/html; charset=iso-8859-1'>";
+	$codificacaoHTML = "\n<meta http-equiv='Content-Type' content='text/html; charset=".constantes::$CD_CODIFICACAO_PADRAO_ECONTI."'>";
 	$html = $codificacaoHTML;
 	$html .= "\n<TITLE>$titulo</TITLE>";
 	$html .= "\n<LINK href='" . $pastaCSS . "sefaz_pe.css' rel='stylesheet' type='text/css'>\n";
@@ -729,10 +729,9 @@ function getBotaoGeralArray($array) {
 /**
  * utilizado para acessar qualquer manutencao de qualquer entidade nas paginas consulta
  * ver exemplo index da demanda
- * @param unknown $voentidade
  * @param string $nmbotao
  * @param string $comTD
- * @param unknown $htmlextra
+ * @param string $htmlextra
  * @return string
  */
 function getBotaoManutencao($voentidade, $nmbotao = "Manutenção", $comTD=true, $htmlextra=null) { 
@@ -1010,7 +1009,7 @@ function getLinkPesquisa($link, $imagem = "lupa.png") {
 
 /**
  * direciona para a pagina de consulta da funcao
- * @param unknown $voEntidade
+ * @param string $voEntidade
  * @return string
  */
 function getURLConsultaVO($voEntidade) {
@@ -1100,13 +1099,13 @@ function getLinkPesquisaVOListar(
 
 /**
  * para agilizar a funcao listar, pode pensar em usar o metodo acima getLinkPesquisaVOListar
- * @param unknown $voEntidade
+ * @param string $voEntidade
  * @param string $nmPagina
  * @param string $imagem
  * @param string $permiteLupaGeral
  * @param string $isFuncaoListar
  * @param string $buscarPorChave
- * @return unknown
+ * @return string
  */
 function getLinkPesquisaVOMais(
 		$voEntidade, 
@@ -1447,7 +1446,7 @@ function getJSBorracha($nmCampos, $jsComplementar=null){
 }
 /**
  * 
- * @param unknown $nmCampos
+ * @param string $nmCampos
  * @return string
  */
 function getBorracha($nmCampos, $jsComplementar=null) {
@@ -1560,11 +1559,11 @@ function getInputFile($id, $nm, $complementoHTML) {
 /**
  * @deprecated
  * checkbox que recebe string pra dizer que esta checado
- * @param unknown $idRadio
- * @param unknown $nmRadio
- * @param unknown $chave
- * @param unknown $checked
- * @param unknown $complementoHTML
+ * @param string $idRadio
+ * @param string $nmRadio
+ * @param string $chave
+ * @param string $checked
+ * @param string $complementoHTML
  * @return string
  */
 function getCheckBox($idRadio, $nmRadio, $chave, $checked = null, $complementoHTML = null) {
@@ -1574,11 +1573,11 @@ function getCheckBox($idRadio, $nmRadio, $chave, $checked = null, $complementoHT
 
 /**
  * checkbox que recebe um booleano pra dizer check
- * @param unknown $idRadio
- * @param unknown $nmRadio
- * @param unknown $chave
- * @param unknown $checked
- * @param unknown $complementoHTML
+ * @param string $idRadio
+ * @param string $nmRadio
+ * @param string $chave
+ * @param string $checked
+ * @param string $complementoHTML
  * @return string
  */
 function getCheckBoxBoolean($idRadio, $nmRadio, $chave, $checked = null, $complementoHTML = null, $descricao=null, $textoHTMLAnterior=null, $pLegendaAjuda=null) {
@@ -1609,11 +1608,11 @@ function getCheckBoxBoolean($idRadio, $nmRadio, $chave, $checked = null, $comple
 
 /**
  * monta um check booleano sim-nao para a opcao
- * @param unknown $idRadio
- * @param unknown $nmRadio
- * @param unknown $chave
- * @param unknown $checked
- * @param unknown $complementoHTML
+ * @param string $idRadio
+ * @param string $nmRadio
+ * @param string $chave
+ * @param string $checked
+ * @param string $complementoHTML
  * @return string
  */
 function getCheckBoxArray($pArray) {
@@ -1747,10 +1746,10 @@ function getInputHidden($idText, $nmText, $value=null, $complementoHTML = null) 
 /**
  * funcao que inclui um hidden na pagina com o valor do atributo na base, para posterior comparacao
  * geralmente usada na validacao de VOs, na verificacao se tais atributos sofreram ou nao alteracao na pagina
- * @param unknown $idText
- * @param unknown $nmText
- * @param unknown $value
- * @param unknown $complementoHTML
+ * @param string $idText
+ * @param string $nmText
+ * @param string $value
+ * @param string $complementoHTML
  * @return string
  */
 function getInputHiddenACompararBanco($idText, $nmText, $value, $complementoHTML = null) {
@@ -2027,8 +2026,8 @@ function getCampoDadosVOAnoCd($vo, $arrayParametroXNmAtributo, $nmClass = "campo
 			"ano" => VO::$nmAtrAno
 			...
 	);
- * @param unknown $vo
- * @param unknown $arrayParametroXNmAtributo
+ * @param string $vo
+ * @param string $arrayParametroXNmAtributo
  * @param string $temLupa
  * @throws excecaoGenerica
  */
@@ -2179,8 +2178,8 @@ function getParametrosSubmitRetorno(){
 
 /**
  * funcao chamada na pagina index da entidade
- * @param unknown $paginamanter
- * @param unknown $funcao
+ * @param string $paginamanter
+ * @param string $funcao
  * @return string
  */
 function getLinkManter($paginamanter, $funcao=null){
@@ -2282,8 +2281,8 @@ function getFuncaoJSDetalhar($caminhoPagina=null, $isNovaGuia=false, $nmFuncaoJS
 
 /**
  * deve ser chamado na tab TR ou TD ou TH
- * @param unknown $texto
- * @param unknown $tag
+ * @param string $texto
+ * @param string $tag
  * @param string $comImagemInterrogacao
  * @return string
  */
@@ -2464,7 +2463,7 @@ function getDivHtmlExpansivel($nmDiv, $conteudoDiv=null, $visivel=false, $class 
 
 /**
  * permite esconder filtros pouco usados nas telas
- * @param unknown $pArray
+ * @param string $pArray
  * @return string
  */
 function getTagHTMlAbreLDivFiltroExpansivel($pArrayParam){
@@ -2552,8 +2551,8 @@ function getDivHtmlExpansivelArray($pArray){
 
 /**
  * recupera um atributo com o valor a comparar entre aquele inserido pelo usuario e o que esta na base de dados
- * @param unknown $nmAtributo
- * @return unknown
+ * @param string $nmAtributo
+ * @return string
  */
 function getAtributoTelaACompararBanco($nmAtributo){
 	$nmAtributo .= constantes::$DS_BANCO;
@@ -2562,7 +2561,7 @@ function getAtributoTelaACompararBanco($nmAtributo){
 
 /**
  * retorna varios inputs hidden
- * @param unknown $pArray
+ * @param string $pArray
  */
 function getInputHiddenPorArrayNomeAlternativo($pArray){
 	foreach ($pArray as $id => $valor){
@@ -2574,7 +2573,7 @@ function getInputHiddenPorArrayNomeAlternativo($pArray){
 
 /**
  * monta variavel hash pra ser usada no java script
- * @param unknown $pArray
+ * @param string $pArray
  * @return string
  */
 function montarHashNomeAlternativo($pArrayAtributos, $nmVariavelJS,$isChaveString=false, $isValorString=true){
@@ -2699,7 +2698,7 @@ function getAtributoHTMLGETouPOST($nmAtributo) {
 function inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar=false){
 	/*foreach ($pArrayBiDimensional as $id => $valor){
 	 $html .= getInputHidden($id, $id, $valor);
-	 }*/
+	 }*/    
 	
 	$idutilizarSessao ="utilizarSessao";
 	$idnumTotalRegistros ="numTotalRegistros";
@@ -2752,7 +2751,7 @@ function inserirInputsFormDetalhar($vo){
 
 /**
  * usada para transformar um boolean php em expressao booleana JS
- * @param unknown $boolean
+ * @param string $boolean
  * @return string
  */
 function getExpressaoBooleanJS($boolean, $seTRUE=true, $aspasDuplas=false){
@@ -2806,7 +2805,7 @@ function getDescricaoEspecieContrato($chave){
 
 /**
  * $arrayBidimensionalLinhaXCelula é array (linhas) de array (celulas)
- * @param unknown $arrayBidimensionalLinhaXCelula
+ * @param string $arrayBidimensionalLinhaXCelula
  * @param number $cellpadding
  * @param string $valign
  * @return string
@@ -2861,14 +2860,21 @@ function getInputTextArray($array){
 	$comCampoOpcaoNenhumCheckBox = getAtributoComoBooleano($array[6]);
 	$isdetalhamento= getAtributoComoBooleano($array[7]);
 	$js = $array[8];
-	
-	
+		
+	$isopnNenhum = $valueCD == constantes::$CD_OPCAO_NENHUM || $valueCD == constantes::$CD_OPCAO_NENHUM_INTEIRO;
 	if(!isAtributoValido($class)){
 		$class = constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO;
 	}
+	
+	$valueCDTela = $valueCD;
+	if($isopnNenhum){
+	    $class = constantes::$CD_CLASS_CAMPO_READONLY;
+	    $valueCDTela = constantes::$DS_OPCAO_NENHUM;;
+	}	
 		
-	if($isdetalhamento){		
-		$retorno = getDetalhamentoHTML($idCd, $nmCd, $valueCD);		
+	if($isdetalhamento){	    
+	    $retorno = getDetalhamentoHTML("", "", $valueCDTela);
+	    $retorno .= getInputHidden($idCd, $nmCd, $valueCD);				
 	}else{
 		if($comCampoOpcaoNenhumCheckBox){
 			$nmCamposDocApagar = array(
@@ -2900,10 +2906,9 @@ function getInputTextArray($array){
 	               . ".value=vlnegativo;";
 			
 			$jsapagar = getJSBorracha($nmCamposDocApagar, $jscheck);
-			$valueCDTela = $valueCD;
-			if($valueCD == $cdnenhum){
+			/*if($valueCD == $cdnenhum){
 			    $valueCDTela = $dsnenhum;
-			}
+			}*/
 			//varDumpAdmin($jsapagar);
 			$checkhtml = getInputCampoCheckBox($idCheck, $idCheck,$cdnenhum, $valueCD, $dsnenhum, "onClick=\"javascript:$jsapagar;\"");			
 			$retorno = getInputText($idCdTela, $nmCdTela, $valueCDTela, $class, $tam, $tammax, $js . " onKeyUp=\"$campohiddenjs.value=this.value\"") . $checkhtml;
@@ -3019,7 +3024,7 @@ function getBooleanoComoStringHTMLChecked($boo){
 
 /**
  * componente recebe datahtml
- * @param unknown $array
+ * @param string $array
  */
 function getComponenteHTMLPeriodoDiasMesesAnos($array){
 	$pNmCampoDtInicio = $array[0];
@@ -3260,3 +3265,21 @@ function getHTMLTextoSpan($texto, $cor){
     $retorno = "<span class='$class'>$texto</span>";
     return $retorno;
 }
+
+function getHTMLTextoSpanCaixa($texto){
+    $retorno = "<span class='destaque-caixa'>$texto</span>";
+    return $retorno;
+}
+
+function getJSLinhaSelecionarRegistro($voAtual, $nmradio = "rdb_consulta"){
+    //bibli.principal
+    //formato funcao callback equivale a uma funcao dentro da outra
+    //realizarOperacao(() => somar(20, 8));
+    
+    $chaveregistro = $voAtual->getValorChaveHTML ();    
+    //$jsselectLinha = "selecionarRadio('$nmradio', '$chaveregistro')";
+    $jsselectLinha = "realizarOperacao(() => selecionarRadio('$nmradio', '$chaveregistro'))";
+    $jsselectLinha = "onClick=\"$jsselectLinha\";";
+    return $jsselectLinha;
+}
+

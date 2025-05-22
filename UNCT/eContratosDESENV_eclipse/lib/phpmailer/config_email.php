@@ -205,7 +205,7 @@ class email_sefaz extends multiplosConstrutores{
 		// Define os dados técnicos da Mensagem
 		// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 		$mail->IsHTML(true); // Define que o e-mail será enviado como HTML
-		$mail->CharSet = 'iso-8859-1'; // Charset da mensagem (opcional)
+		$mail->CharSet = constantes::$CD_CODIFICACAO_PADRAO_ECONTI; // Charset da mensagem (opcional)
 		$mail->SMTPAutoTLS = false;
 		$mail->SMTPDebug = STATIC::$SMTP_DEBUG;//SMTP::DEBUG_SERVER;
 				
