@@ -21,7 +21,7 @@ Class dominioTpDadosSQL extends dominio{
 		$this->colecao = self::getColecao();
 	}
 	// ...............................................................
-	// Fun√ß√µes ( Propriedades e m√©todos da classe )
+	// Fun√É¬ß√É¬µes ( Propriedades e m√É¬©todos da classe )
 	static function getColecao(){
 		return array(
 				static::$CD_TP_DADO_DATA => static::$DS_TP_DADO_DATA,
@@ -42,7 +42,7 @@ Class dominioTpDadosSQL extends dominio{
 		}elseif ($tpdado == static::$CD_TP_DADO_NUMERO){
 			$retorno = "getVarComoNumero";					
 		}else{
-			throw new excecaoGenerica("Tipo de dados SQL inexistente para determinar funÁ„o SQL!");
+			throw new excecaoGenerica("Tipo de dados SQL inexistente para determinar fun√ß√£o SQL!");
 		}
 		return $retorno;
 	}
@@ -680,7 +680,7 @@ function getSQLLike($param) {
 function substituirCaracterEspecial($strOrigem, $strDestino, $param) {
 	$retorno = null;
 	if ($param != null) {
-		$retorno = str_replace ( $strOrigem, $strDestino, utf8_encode ( $param ) );
+		$retorno = str_replace ( $strOrigem, $strDestino, $param);
 		// $retorno = str_replace($strOrigem, $strDestino, $param);
 	}
 	return $retorno;
@@ -692,7 +692,7 @@ function getVarComoString($param, $aspasSimples=true) {
 		if ($param != null) {
 			// corrige a existencia de aspas simples pq dah pau no banco
 			$valor = str_replace ( "'", '"', $param );
-			$valor = str_replace("\xC2\xAD", "", $valor); // "\xC2\xAD" È o traco naoseparavel do word a representaÁ„o UTF-8 do caractere
+			$valor = str_replace("\xC2\xAD", "", $valor); // "\xC2\xAD" √© o traco naoseparavel do word a representa√ß√£o UTF-8 do caractere
 			if(is_string($valor)){
 				$retorno = "'" . trim ( $valor ) . "'";
 			}else{
@@ -716,11 +716,11 @@ function getVarComoNumero($param) {
 	}else{
 		if(is_array($param)){
 			return getArrayComoStringCampoSeparador($param) . "AO VER ESSA MENSAGEM, INFORMAR AO " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR;
-			//throw new excecaoGenerica("Par‚metro incluÌdo n„o deve ser array.");
+			//throw new excecaoGenerica("Par√¢metro inclu√≠do n√£o deve ser array.");
 		}
 		
 		if(trim($param) != "" && trim($param) != constantes::$CD_CAMPO_NULO)
-			throw new excecaoGenerica("Par‚metro incluÌdo n„o È um n˙mero: $param .");
+			throw new excecaoGenerica("Par√¢metro inclu√≠do n√£o √© um n√∫mero: $param .");
 	}
 	return $retorno;
 }
@@ -743,7 +743,7 @@ function getVarComoDataSQL($param, $comaspas=true) {
 		//$retorno = str_replace("''", "'", $retorno);
 		
 		if (!isDataValidaNaoVazia($retornosql)){
-			throw new excecaoAtributoInvalido("Atributo data SQL inv·lido: $retorno.");
+			throw new excecaoAtributoInvalido("Atributo data SQL inv√°lido: $retorno.");
 		}
 	}
 	
@@ -770,10 +770,10 @@ function getDecimalSQL($param, $setaStrNullSeNulo=true) {
 	// echo $valor;
 	if (is_numeric($valor )) { 
 		$retorno = $valor;
-		 //echoo("$valor … N⁄MERO! <BR>");
+		 //echoo("$valor √â N√öMERO! <BR>");
 	}else{
 		if(trim($param) != "")
-			throw new excecaoGenerica("Par‚metro incluÌdo n„o È um decimal: $param .");
+			throw new excecaoGenerica("Par√¢metro inclu√≠do n√£o √© um decimal: $param .");
 	}	
 	 //echoo(" $param retornando $valor");
 	
@@ -989,7 +989,7 @@ function getSQLComparacaoSeCampoNULO($param){
  */
 function getSQLComparacaoValorOuIsNULL($param){
 	if($param == null){
-		throw new excecaoAtributoInvalido("Parametro para comparacao de valor n„o pode ser nulo");
+		throw new excecaoAtributoInvalido("Parametro para comparacao de valor n√£o pode ser nulo");
 	}
 	//retira eventual aspas simples so pra comparar com o constantes
 	$paramsemaspassimples = str_replace("'", "", $param);

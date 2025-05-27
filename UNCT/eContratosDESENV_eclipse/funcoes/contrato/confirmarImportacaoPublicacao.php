@@ -11,7 +11,7 @@ try{
 	$arquivoARRAY = getArquivoUpLoadValidoArray(voDocumento::$ID_REQ_FILE_UPLOAD, false);
 	$arquivo = $arquivoARRAY[1];
 	
-	$titulo = $nmFuncao = "IMPORTAR PUBLICA«√O";
+	$titulo = $nmFuncao = "IMPORTAR PUBLICA√á√ÉO";
 	$log = atualizarArquivoPublicacaoContratoTexto($texto, $datahtmlpublicacao, $arquivo);
         
     $classMensagem = "campomensagemverde";
@@ -19,14 +19,14 @@ try{
     	$nmFuncaoDesc = " '" . getTextoHTMLSublinhado($nmFuncao) . "'";
     }
     
-    $msg = "OPERAC√O$nmFuncaoDesc REALIZADA COM SUCESSO";    
+    $msg = "OPERAC√ÉO$nmFuncaoDesc REALIZADA COM SUCESSO";    
     
     
 }catch(Exception $e) {
     $msgErro = "Codigo.Erro:".$e->getCode();
     $msgErro .= "<br>Messagem:".$e->getMessage();
     $classMensagem = "campomensagemvermelho";
-    $msg = "OPERAC√O$nmFuncaoDesc FALHOU.<br>$msgErro";
+    $msg = "OPERAC√ÉO$nmFuncaoDesc FALHOU.<br>$msgErro";
     
     if($vo != null && $vo->getMensagemRetornoTelaSucesso() != ""){
     	$msgComplementar = $vo->getMensagemRetornoTelaSucesso();

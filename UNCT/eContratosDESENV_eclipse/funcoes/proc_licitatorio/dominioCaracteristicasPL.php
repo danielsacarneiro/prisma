@@ -4,7 +4,7 @@ include_once (caminho_util . "constantes.class.php");
 
 class dominioCaracteristicasPL extends dominio {
 	static $CD_REGISTRO_PRECOS = "RP";
-	static $DS_REGISTRO_PRECOS = "Registro.Preços";
+	static $DS_REGISTRO_PRECOS = "Registro.PreÃ§os";
 	
 	static function getColecao() {
 		$retorno = array (

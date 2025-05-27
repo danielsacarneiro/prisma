@@ -2,7 +2,7 @@
 include_once (caminho_lib . "dbprocesso.obj.php");
 include_once (caminho_util . "bibliotecaPlanilha.php");
 
-//o db nao herdada do dbcontratoitem porque precisa usar metodos de mesmo nome da classe avÙ, e isso nao eh possivel em php
+//o db nao herdada do dbcontratoitem porque precisa usar metodos de mesmo nome da classe av√¥, e isso nao eh possivel em php
 class dbContratoConsumoItem extends dbprocesso {
 	//static $FLAG_PRINTAR_SQL = true;
 
@@ -598,7 +598,7 @@ class dbContratoConsumoItem extends dbprocesso {
 		$arraygroupbysaldo = voContratoEventoItem::getAtributosChavePrimaria();		
 		$isSaldoTAAcumuladoPorEscopo = $filtro->isSaldoTACumulavel;
 		if($isSaldoTAAcumuladoPorEscopo){
-			//o saldo acumulado deixara de 1 TA apenas, e passar· a ser de todo o contrato
+			//o saldo acumulado deixara de 1 TA apenas, e passar√° a ser de todo o contrato
 			$arraygroupbysaldo = voContratoInfo::getAtributosChavePrimaria();
 			$arraygroupbysaldo[]  = voContratoEventoItem::$nmAtrCdItem;				
 		}
@@ -659,22 +659,22 @@ class dbContratoConsumoItem extends dbprocesso {
 		
 		$idvoconsumo = $vo->getMensagemRetornoTelaSucesso();
 		if(!isAtributoValido($qtdconsumo) && !isAtributoValido($valor)){
-			throw new excecaoAtributoInvalido("InformaÁıes de quantidade e valor inv·lidos. Verifique a planilha: $idvoconsumo");
+			throw new excecaoAtributoInvalido("Informa√ß√µes de quantidade e valor inv√°lidos. Verifique a planilha: $idvoconsumo");
 		}
 		
 		if(!isAtributoValido($numdoc)){
-			throw new excecaoAtributoInvalido("N˙mero do documento SEI inv·lido '$numdoc': $idvoconsumo");
+			throw new excecaoAtributoInvalido("N√∫mero do documento SEI inv√°lido '$numdoc': $idvoconsumo");
 		}
 		if(!isAtributoValido($dtreferencia)){
-			throw new excecaoAtributoInvalido("Data inv·lida '$dtreferencia': $idvoconsumo");
+			throw new excecaoAtributoInvalido("Data inv√°lida '$dtreferencia': $idvoconsumo");
 		}
 					
 		if(!isAtributoValido($valor)){
-			throw new excecaoAtributoInvalido("Atributo 'valor' n„o pode ser zero: $idvoconsumo");
+			throw new excecaoAtributoInvalido("Atributo 'valor' n√£o pode ser zero: $idvoconsumo");
 		}
 		
 		if(!isAtributoValido($qtdconsumo)){
-			throw new excecaoAtributoInvalido("Atributo 'qtd' n„o pode ser zero: $idvoconsumo");
+			throw new excecaoAtributoInvalido("Atributo 'qtd' n√£o pode ser zero: $idvoconsumo");
 		}	
 				
 		//$vo = new voContratoConsumoItem();

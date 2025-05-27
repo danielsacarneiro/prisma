@@ -126,7 +126,7 @@ function alterar() {
 	            <?php
 
 	            echo "Ano: " . $selectExercicio->getHtmlCombo(voDemandaPL::$nmAtrAnoDemanda,voDemandaPL::$nmAtrAnoDemanda, $filtro->anoDemanda, true, "camponaoobrigatorio", false, "");?>
-			  Número: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voDemandaPL::$nmAtrCdDemanda?>" name="<?=voDemandaPL::$nmAtrCdDemanda?>"  value="<?php echo(complementarCharAEsquerda($filtro->cdDemanda, "0", TAMANHO_CODIGOS));?>"  class="camponaoobrigatorio" size="6" maxlength="5">
+			  NÃºmero: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voDemandaPL::$nmAtrCdDemanda?>" name="<?=voDemandaPL::$nmAtrCdDemanda?>"  value="<?php echo(complementarCharAEsquerda($filtro->cdDemanda, "0", TAMANHO_CODIGOS));?>"  class="camponaoobrigatorio" size="6" maxlength="5">
 			  </TD>			  
 			</TR>
 			<TR>
@@ -142,11 +142,11 @@ function alterar() {
 				</TD>
 	        </TR>			
 	        <TR>
-	            <TH class="campoformulario" nowrap width="1%">Proc.Licitatório:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Proc.LicitatÃ³rio:</TH>
 	            <TD class="campoformulario" nowrap width="1%">
 	            <?php
 	            echo "Ano: " . $selectExercicio->getHtmlCombo(voProcLicitatorio::$nmAtrAno,voProcLicitatorio::$nmAtrAno, $filtro->anoProc, true, "camponaoobrigatorio", false, "");?>
-			  	Número: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voProcLicitatorio::$nmAtrCd?>" name="<?=voProcLicitatorio::$nmAtrCd?>"  value="<?php echo(complementarCharAEsquerda($filtro->cdProc, "0", TAMANHO_CODIGOS_SAFI));?>"  class="camponaoobrigatorio" size="6" maxlength="5">
+			  	NÃºmero: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voProcLicitatorio::$nmAtrCd?>" name="<?=voProcLicitatorio::$nmAtrCd?>"  value="<?php echo(complementarCharAEsquerda($filtro->cdProc, "0", TAMANHO_CODIGOS_SAFI));?>"  class="camponaoobrigatorio" size="6" maxlength="5">
 			  	</TD>
 				<TH class="campoformulario" nowrap width="1%">Modalidade:</TH>
 	            <TD class="campoformulario">
@@ -154,7 +154,7 @@ function alterar() {
 	            $selectModalidade = new select(dominioModalidadeProcLicitatorio::getColecao());
 	            echo $selectModalidade->getHtmlCombo(voProcLicitatorio::$nmAtrCdModalidade,voProcLicitatorio::$nmAtrCdModalidade, $filtro->cdModalidade, true, "camponaoobrigatorio", false, "");
 	            ?>
-			  	Número <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voProcLicitatorio::$nmAtrNumModalidade?>" name="<?=voProcLicitatorio::$nmAtrNumModalidade?>"  value="<?php echo(complementarCharAEsquerda($filtro->numModalidade, "0", TAMANHO_CODIGOS_SAFI));?>"  class="camponaoobrigatorio" size="6" maxlength="5">
+			  	NÃºmero <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voProcLicitatorio::$nmAtrNumModalidade?>" name="<?=voProcLicitatorio::$nmAtrNumModalidade?>"  value="<?php echo(complementarCharAEsquerda($filtro->numModalidade, "0", TAMANHO_CODIGOS_SAFI));?>"  class="camponaoobrigatorio" size="6" maxlength="5">
 			  </TD>			  
 			</TR>			            
 	        <?php	        
@@ -168,7 +168,7 @@ function alterar() {
 			  <TR>
                 <TH class="campoformulario" nowrap>Contratada:</TH>
                 <TD class="campoformulario" width="1%">
-                Cód: <INPUT type="text" id="<?=vopessoa::$nmAtrCd?>" name="<?=vopessoa::$nmAtrCd?>"  value="<?php echo complementarCharAEsquerda($filtro->cdPessoa, "0", TAMANHO_CODIGOS);?>"  class="camponaoobrigatorio" size="7" >
+                CÃ³d: <INPUT type="text" id="<?=vopessoa::$nmAtrCd?>" name="<?=vopessoa::$nmAtrCd?>"  value="<?php echo complementarCharAEsquerda($filtro->cdPessoa, "0", TAMANHO_CODIGOS);?>"  class="camponaoobrigatorio" size="7" >
                 Nome: <INPUT type="text" id="<?=vopessoa::$nmAtrNome?>" name="<?=vopessoa::$nmAtrNome?>"  value="<?php echo($nome);?>"  class="camponaoobrigatorio" size="30" ></TD>
                 <TH class="campoformulario" width="1%" nowrap>CNPJ/CPF:</TH>
                 <TD class="campoformulario"><INPUT type="text" id="<?=vopessoa::$nmAtrDoc?>" name="<?=vopessoa::$nmAtrDoc?>" onkeyup="formatarCampoCNPFouCNPJ(this, event);" value="<?php echo($doc);?>" class="camponaoobrigatorio" size="20" maxlength="18"></TD>
@@ -178,7 +178,7 @@ function alterar() {
             $comboTpDoc = new select(dominioTpDocumento::getColecaoDocsPAAP());
             ?>	                    
             <TR>
-	            <TH class="campoformulario" nowrap>Situação:</TH>
+	            <TH class="campoformulario" nowrap>SituaÃ§Ã£o:</TH>
 				<TD class="campoformulario" width="1%">
 				<?php
 				$comboSituacaoPL = new select(dominioSituacaoPL::getColecao());
@@ -229,7 +229,7 @@ function alterar() {
 	                    <TH class="headertabeladados" rowspan="2" width="1%" nowrap>Pregoeiro</TH>
 	                    <TH class="headertabeladados" rowspan="2" width="1%" nowrap>CPL</TH>
 	                    <TH class="headertabeladados" rowspan="2"  width="1%" nowrap>Dt.Abertura</TH>
-	                    <TH class="headertabeladados" rowspan="2"  width="1%" nowrap>Situação</TH>
+	                    <TH class="headertabeladados" rowspan="2"  width="1%" nowrap>SituaÃ§Ã£o</TH>
                     </TR>
                     <TR>
 	                    <TH class="headertabeladados" width="1%" nowrap>Ano</TH>
@@ -301,7 +301,7 @@ function alterar() {
                     <TD class="tabeladadosalinhadocentro" colspan=<?=$colspan?>><?=$paginacao->criarLinkPaginacaoGET()?></TD>
                 </TR>				
                 <TR>
-                    <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s) na página: <?=$i?></TD>
+                    <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s) na pÃ¡gina: <?=$i?></TD>
                 </TR>
                 <TR>
                     <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s): <?=$numTotalRegistros?></TD>

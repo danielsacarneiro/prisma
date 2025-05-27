@@ -22,7 +22,7 @@ include_once(caminho_util."dominio.class.php");
   	static $DS_ASSESSOR_GEAC = "Assessor.GEAC";
   	static $DS_AUTORIZACAO_NIVEL1 = "Supervisor";
   	static $DS_ADMINISTRATIVO = "Lista.Apoio";
-  	static $DS_DISTRIBUICAO_DEMANDA = "Lista.Distribui��o";
+  	static $DS_DISTRIBUICAO_DEMANDA = "Lista.Distribuição";
   	static $DS_DISTRIBUICAO_DEMANDA_APOST = "Lista.GEAC_APOST";
   	static $DS_REVISAO_DEMANDA = "Lista.Revisao";
   	static $DS_PREGOEIRO = "Pregoeiro";
@@ -34,7 +34,7 @@ include_once(caminho_util."dominio.class.php");
 		$this->colecao = self::getColecao();
 	}	
 // ...............................................................
-// Funções ( Propriedades e métodos da classe )
+// FunÃ§Ãµes ( Propriedades e mÃ©todos da classe )
 
 	static function getColecao(){
 		return array(

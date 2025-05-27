@@ -136,14 +136,14 @@ function confirmar() {
 	            			maxlength="10" required> 				            
 			</TR>	        
 			<TR>
-	            <TH class="campoformulario" nowrap>ObservaÁ„o:</TH>
+	            <TH class="campoformulario" nowrap>Observa√ß√£o:</TH>
 	            <TD class="campoformulario" colspan="3"><textarea rows="5" cols="80" id="<?=voRegistroLivro::$nmAtrObservacao?>" name="<?=voRegistroLivro::$nmAtrObservacao?>" class="camponaoobrigatorio" ><?php echo($vo->obs);?></textarea>
 	            <SCRIPT language="JavaScript" type="text/javascript">
 	            	colecaoIDCamposRequired = [
 	            		"<?=voRegistroLivro::$nmAtrObservacao?>",	            		
 	            		];
 	            </SCRIPT>
-	            <br><INPUT type="checkbox" id="checkResponsabilidade" name="checkResponsabilidade" value="" onClick="validaFormRequiredCheckBox(this, colecaoIDCamposRequired);"> *Assumo a responsabilidade de n„o incluir os valores obrigatÛrios.	            				            
+	            <br><INPUT type="checkbox" id="checkResponsabilidade" name="checkResponsabilidade" value="" onClick="validaFormRequiredCheckBox(this, colecaoIDCamposRequired);"> *Assumo a responsabilidade de n√£o incluir os valores obrigat√≥rios.	            				            
 				</TD>
 	        </TR>	        
 <TR>

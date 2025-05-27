@@ -2,7 +2,7 @@
 include_once (caminho_lib . "dbprocesso.obj.php");
 include_once (caminho_util . "bibliotecaPlanilha.php");
 
-//o db nao herdada do dbcontratoitem porque precisa usar metodos de mesmo nome da classe avô, e isso nao eh possivel em php
+//o db nao herdada do dbcontratoitem porque precisa usar metodos de mesmo nome da classe avÃ´, e isso nao eh possivel em php
 class dbFilaDistribuicao extends dbprocesso {
 	static $FLAG_PRINTAR_SQL = false;
 
@@ -272,7 +272,7 @@ class dbFilaDistribuicao extends dbprocesso {
 	function validarInclusao($vo) {
 		//$vo = new voFilaDistribuicao();		
 		if(!isAtributoValido($vo->tpfila)){
-			throw new excecaoAtributoObrigatorio("Tipo da fila é obrigatório!");
+			throw new excecaoAtributoObrigatorio("Tipo da fila Ã© obrigatÃ³rio!");
 		}
 		
 		/*$filtro = new filtroManterFilaDistribuicao(false);
@@ -295,7 +295,7 @@ class dbFilaDistribuicao extends dbprocesso {
 			//varDumpAdmin("data inicio $dataini e data fim $datafim");
 						
 			if(!isDataHoraFimMaiorDhInicio($dataini, $datafim)){
-				//throw new excecaoGenerica("Distribuição desatualizada. Refaça a operação: Tempo passado: | Tempo consultado: ");
+				//throw new excecaoGenerica("DistribuiÃ§Ã£o desatualizada. RefaÃ§a a operaÃ§Ã£o: Tempo passado: | Tempo consultado: ");
 			}				
 		}*/
 	}	

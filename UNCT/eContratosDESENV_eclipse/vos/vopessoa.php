@@ -49,7 +49,7 @@ include_once (caminho_funcoes . "pessoa/dominioPessoaCaracteristicas.php");
         var $endereco = "";
 
 // ...............................................................
-// Funções ( Propriedades e métodos da classe )
+// FunÃ§Ãµes ( Propriedades e mÃ©todos da classe )
 
    function __construct() {
        parent::__construct();
@@ -208,7 +208,7 @@ include_once (caminho_funcoes . "pessoa/dominioPessoaCaracteristicas.php");
 		if($isCNPJ){
 			if(!isAtributoValido($cdPessoaRepresentante)){
 				$msg = "Informe o representante legal do '$dsVinculo'.";
-				$msg .= "Acaso n�o exista no sistema, cadastre-o na fun��o '".vopessoa::getTituloJSP()."', com o v�nculo '".dominioVinculoPessoa::$DS_VINCULO_CONTATO ."'.";
+				$msg .= "Acaso não exista no sistema, cadastre-o na função '".vopessoa::getTituloJSP()."', com o vínculo '".dominioVinculoPessoa::$DS_VINCULO_CONTATO ."'.";
 				throw new excecaoAtributoObrigatorio($msg);
 			}
 			
@@ -216,7 +216,7 @@ include_once (caminho_funcoes . "pessoa/dominioPessoaCaracteristicas.php");
 			$vopessoaTemp->cd = $cdPessoaRepresentante;
 			$vopessoaTemp = $this->dbprocesso->consultarPorChaveVO($vopessoaTemp);
 			if(!isAtributoValido($vopessoaTemp->doc)){
-				throw new excecaoAtributoObrigatorio("Inclua o documento do representante legal na fun��o '" . vopessoa::getTituloJSP() . "'.");
+				throw new excecaoAtributoObrigatorio("Inclua o documento do representante legal na função '" . vopessoa::getTituloJSP() . "'.");
 			}				
 		}
 	}

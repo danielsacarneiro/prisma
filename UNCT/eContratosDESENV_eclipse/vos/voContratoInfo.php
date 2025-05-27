@@ -11,7 +11,7 @@ Class voContratoInfo extends voentidade{
 	static $MSG_FORMATO_CONTRATOEFISCO = "Utilize o formato informado no empenho ou CCCCC/AAAA/UGUGUG.";
 	static $NM_TABELA_RERRA = "NM_TABELA_RERRA";
 	static $NmColNumRerra = "NmColNumRerra";
-	static $TEXTO_TAG_CONTRATO_SUBST = "SEI da demanda do contrato MATER substituto da presente contrataÁ„o.";
+	static $TEXTO_TAG_CONTRATO_SUBST = "SEI da demanda do contrato MATER substituto da presente contrata√ß√£o.";
 	static $IDREQNmPessoaGestor = "IDREQNmPessoaGestor";
 	static $IDREQNmPessoaFiscal = "IDREQNmPessoaFiscal";
 	static $IDREQInConsultaDadosPessoa = "IDREQInConsultaDadosPessoa";
@@ -126,7 +126,7 @@ Class voContratoInfo extends voentidade{
 		
 	var $dbprocesso = null;
 	// ...............................................................
-	// Funcoes ( Propriedades e m√©todos da classe )
+	// Funcoes ( Propriedades e m√É¬©todos da classe )
 
 	function __construct() {
 		parent::__construct();
@@ -154,19 +154,19 @@ Class voContratoInfo extends voentidade{
 	}
 	
 	public static function getTituloJSP(){
-		return  "CONTRATO-INFORMA«’ES GERAIS";
+		return  "CONTRATO-INFORMA√á√ïES GERAIS";
 	}
 
 	public static function getTituloJSPConsolidacaoGestor(){
-		return  "CONTRATO-CONSOLIDA«√O-GESTOR";
+		return  "CONTRATO-CONSOLIDA√á√ÉO-GESTOR";
 	}
 	
 	public static function getTituloJSPConsolidacao(){
-		return  "CONTRATO-CONSOLIDA«√O";
+		return  "CONTRATO-CONSOLIDA√á√ÉO";
 	}
 	
 	public static function getTituloJSPContratosAVencerAno(){
-		return  "CONTRATOS-CONSOLIDA«√O-A VENCER";
+		return  "CONTRATOS-CONSOLIDA√á√ÉO-A VENCER";
 	}
 	
 	public static function getNmFuncaoConsolidacao(){
@@ -304,14 +304,14 @@ Class voContratoInfo extends voentidade{
 	 */
 	function getValoresAtributosObrigatorios($votermo=null, &$vodemanda=null){		
 		$retorno = array(
-				"Estudo.TÈcnico.SAD" => $this->inEstudoTecnicoSAD,
-				"ClassificaÁ„o" => $this->cdClassificacao,
+				"Estudo.T√©cnico.SAD" => $this->inEstudoTecnicoSAD,
+				"Classifica√ß√£o" => $this->cdClassificacao,
 				"Contratante/Interveniente" => $this->cdOrgaoInterveniente,
-				"ProrrogaÁ„o" => $this->inPrazoProrrogacao,
+				"Prorroga√ß√£o" => $this->inPrazoProrrogacao,
 				"Escopo" => $this->inEscopo,
 				"Credenciamento" => $this->inCredenciamento,
 				"Tem.Garantia" => $this->inTemGarantia,
-				"Check.CaracterÌsticas" => $this->inCaracteristicas,
+				"Check.Caracter√≠sticas" => $this->inCaracteristicas,
 		);
 		
 		if($vodemanda != null){
@@ -323,7 +323,7 @@ Class voContratoInfo extends voentidade{
 			//varDumpAdmin($vodemanda);
 			
 			if($isDemandaFechadaObs && !$isDemandaDespachoValidoFechadaObs){
-				throw new excecaoAtributoObrigatorio("Informe no despacho da demanda a pendÍncia encontrada no fechamento.");
+				throw new excecaoAtributoObrigatorio("Informe no despacho da demanda a pend√™ncia encontrada no fechamento.");
 			}						
 		}
 		
@@ -343,7 +343,7 @@ Class voContratoInfo extends voentidade{
 		$isNAOCredenciamento = $this->inCredenciamento == 'N';
 		
 		if(!$isConvenio){			
-			$retorno["Proc.LicitatÛrio"] = $this->procLicitatorio;
+			$retorno["Proc.Licitat√≥rio"] = $this->procLicitatorio;
 			if(!$isSUiGeneres){
 				$retorno["ATA"] = $this->voarp->cdOrgaoGestor;
 				if($this->voarp->cdOrgaoGestor != constantes::$CD_OPCAO_NENHUM_INTEIRO){
@@ -387,7 +387,7 @@ Class voContratoInfo extends voentidade{
 		}
 		
 		if($isSUiGeneres){
-			$this->acrescentarMsgComplementarRetornoTela("Contrato '".dominioCaracteristicasContratoInfo::$DS_CONTRATO_SUIGENERIS."'. Algumas validaÁıes foram desativadas.");
+			$this->acrescentarMsgComplementarRetornoTela("Contrato '".dominioCaracteristicasContratoInfo::$DS_CONTRATO_SUIGENERIS."'. Algumas valida√ß√µes foram desativadas.");
 		}
 		$NAOValidaDadosComplementares = $isTQ || $isapost || $isSUiGeneres;  
 		if(!$isAdesaoSAD){			
@@ -410,11 +410,11 @@ Class voContratoInfo extends voentidade{
 					$dbpessoa = new dbpessoa();
 					$colecao = $dbpessoa->consultarTelaConsulta($filtropessoa);
 					if(isColecaoVazia($colecao)){
-						throw new excecaoConsultaVazia("Consulta de gestor e fiscal do contrato n„o pode ser vazia!");
+						throw new excecaoConsultaVazia("Consulta de gestor e fiscal do contrato n√£o pode ser vazia!");
 					}					
 				
 					if(sizeof($colecao)>2){
-						throw new excecaoAtributoInvalido("Consulta de gestor e fiscal n„o deve retornar mais que 2 registros.");
+						throw new excecaoAtributoInvalido("Consulta de gestor e fiscal n√£o deve retornar mais que 2 registros.");
 					}
 						
 					foreach ($colecao as $registrobanco){
@@ -443,7 +443,7 @@ Class voContratoInfo extends voentidade{
 					$retorno["Fiscal"] = $this->cdPessoaFiscal;
 				}else{
 					echoo("Demanda Prioridade BAIXA. Informe ao " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR);
-					$vodemanda->setMsgComplementarRetornoTela("Prioridade demanda BAIXA: inclus„o de fiscal n„o validada!", false);				
+					$vodemanda->setMsgComplementarRetornoTela("Prioridade demanda BAIXA: inclus√£o de fiscal n√£o validada!", false);				
 				}*/
 			}
 		}
@@ -700,27 +700,27 @@ Class voContratoInfo extends voentidade{
 	}
 	
 	static function getTextoAlertaManifestacaoSAD(){
-		$retorno .=	"ATEN«√O: contrato exige apreciaÁ„o da SAD. Verifique se È caso tambÈm de envio ‡ PGE.";
+		$retorno .=	"ATEN√á√ÉO: contrato exige aprecia√ß√£o da SAD. Verifique se √© caso tamb√©m de envio √† PGE.";
 	
 		return $retorno;
 	}
 	
-	static function getTextoAlertaContratoLocaÁ„o(){
-		$retorno .=	"ATEN«√O: Contratos de locaÁ„o de imÛvel N√O se submetem ao art. 57, II, lei 8666/93.";
-		$retorno .= " Tais contratos v„o para a SAD em qualquer situaÁ„o de RENOVA«√O/PRORROGA«√O,";
-		$retorno .=	" inclusive exige-se laudo de avaliaÁ„o a cada 5 anos (60meses, art6, par 2, da portaria),";
-		$retorno .=	" de acordo com a portaria 1.116/2016. Em se tratando de REAJUSTE, È dispens·vel o envio ‡ SAD (art 7, da mesma portaria).";
+	static function getTextoAlertaContratoLoca√ß√£o(){
+		$retorno .=	"ATEN√á√ÉO: Contratos de loca√ß√£o de im√≥vel N√ÉO se submetem ao art. 57, II, lei 8666/93.";
+		$retorno .= " Tais contratos v√£o para a SAD em qualquer situa√ß√£o de RENOVA√á√ÉO/PRORROGA√á√ÉO,";
+		$retorno .=	" inclusive exige-se laudo de avalia√ß√£o a cada 5 anos (60meses, art6, par 2, da portaria),";
+		$retorno .=	" de acordo com a portaria 1.116/2016. Em se tratando de REAJUSTE, √© dispens√°vel o envio √† SAD (art 7, da mesma portaria).";
 		
 		return $retorno;		
 	}
 	
 	static function getTextoAlertaContratoMaodeObra(){
-		$retorno .=	"ATEN«√O: O art. 3∫ da Lei Estadual n∫ 12.525/2003 impıe a fixaÁ„o de garantia de execuÁ„o em 5% (cinco por cento) do valor global do contrato.";	
+		$retorno .=	"ATEN√á√ÉO: O art. 3¬∫ da Lei Estadual n¬∫ 12.525/2003 imp√µe a fixa√ß√£o de garantia de execu√ß√£o em 5% (cinco por cento) do valor global do contrato.";	
 		return $retorno;
 	}
 
 	static function getTextoAlertaContratoCredenciamento(){
-		$retorno .=	"ATEN«√O: Contratos de credenciamento N√O EXIGEM aprovaÁ„o da PGE (art. 1, par 5, do Decreto Estadual n 37.271/11)"; 
+		$retorno .=	"ATEN√á√ÉO: Contratos de credenciamento N√ÉO EXIGEM aprova√ß√£o da PGE (art. 1, par 5, do Decreto Estadual n 37.271/11)"; 
 		$retorno .=	" e SAD (art. 5, VI, Decreto Estadual n 42.048/15), salvo a minuta, na fase do edital.";
 
 		
@@ -833,7 +833,7 @@ Class voContratoInfo extends voentidade{
 	}
 	
 	static function getMSG_ALERTA_FORMATO_CONTRATOEFISCO(){
-		return "Formato do Contrato Efisco inv·lido. " . static::$MSG_FORMATO_CONTRATOEFISCO;		
+		return "Formato do Contrato Efisco inv√°lido. " . static::$MSG_FORMATO_CONTRATOEFISCO;		
 	}
 	
 	function getArrayAtributosFiltroListar($filtro){
@@ -861,7 +861,7 @@ Class voContratoInfo extends voentidade{
 	            $cnpjTermoForm = documentoPessoa::getNumeroDocFormatado($cnpjTermo, true);
 	            $cnpjPNCPForm = documentoPessoa::getNumeroDocFormatado($cnpjPNCP, true);
 	            
-	            $message = "CNPJ do termo '$cnpjTermoForm' difere daquele registrado para a SEFAZ '$cnpjPNCPForm' em relaÁ„o ‡ fonte de recurso.";
+	            $message = "CNPJ do termo '$cnpjTermoForm' difere daquele registrado para a SEFAZ '$cnpjPNCPForm' em rela√ß√£o √† fonte de recurso.";
 	            throw new excecaoGenerica($message);
 	        }
 	    }

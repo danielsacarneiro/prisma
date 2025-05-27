@@ -66,11 +66,11 @@ $readonly = "readonly";
 
 $nmFuncao = "DETALHAR ";
 
-$titulo = "VALORES-EXECUÇÃO";
+$titulo = "VALORES-EXECUÃ‡ÃƒO";
 $complementoTit = "";
 $isExclusao = false;
 if($isHistorico)
-	$complementoTit = " Histórico";
+	$complementoTit = " HistÃ³rico";
 
 $funcao = @$_GET["funcao"];
 if($funcao == constantes::$CD_FUNCAO_EXCLUIR){
@@ -160,7 +160,7 @@ function confirmar() {
 	          </TR>
 <TR>
 	<TD halign="left" colspan="4">
-	<DIV class="textoseparadorgrupocampos">&nbsp;Item(ns) - <?=$tamanho?> registros (com valores unitários ATUALIZADOS, <?=getTextoHTMLDestacado("cujos termos foram assinados", "red", false)?>):</DIV>
+	<DIV class="textoseparadorgrupocampos">&nbsp;Item(ns) - <?=$tamanho?> registros (com valores unitÃ¡rios ATUALIZADOS, <?=getTextoHTMLDestacado("cujos termos foram assinados", "red", false)?>):</DIV>
 	</TD>
 </TR>        	        	        		
 		<TR>
@@ -182,11 +182,11 @@ function confirmar() {
         	</TR>
 			<TR>
                     <TH class="headertabeladados" width="1%" nowrap>Qtd.</TH>
-                    <TH class="headertabeladados" width="1%" nowrap>Vl.Unitário</TH>
+                    <TH class="headertabeladados" width="1%" nowrap>Vl.UnitÃ¡rio</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Fator</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Global</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Qtd.</TH>
-                    <TH class="headertabeladados" width="1%" nowrap>Vl.Unitário</TH>
+                    <TH class="headertabeladados" width="1%" nowrap>Vl.UnitÃ¡rio</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Fator</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Global</TH>                    
         	</TR>        	
@@ -373,10 +373,10 @@ function confirmar() {
 			$tituloSimulacaoConteudo .=
 			"<TH class='headertabeladados' width='90%' nowrap>Cd.Efisco</TH>"
 					. "<TH class='headertabeladadosalinhadocentro' width='1%' nowrap>Qtd.</TH>"
-					. "<TH class='headertabeladados' width='1%' nowrap>Vl.Unitário</TH>"
+					. "<TH class='headertabeladados' width='1%' nowrap>Vl.UnitÃ¡rio</TH>"
 							. "<TH class='headertabeladados' width='1%' nowrap>Fator</TH>"
 									. "<TH class='headertabeladadosalinhadocentro' width='1%' nowrap>Valor</TH>"
-											. "<TH class='headertabeladadosalinhadocentro' width='1%' >(%)Operação</TH>"
+											. "<TH class='headertabeladadosalinhadocentro' width='1%' >(%)OperaÃ§Ã£o</TH>"
 													. "<TH class='headertabeladados' width='1%' >(%)Total.Acres</TH>"
 															. "<TH class='headertabeladados' width='1%' >(%)Total.Supres</TH>";
 			
@@ -506,7 +506,7 @@ function confirmar() {
 															$tituloSimulacaoConteudo .= "<TR>";
 															$tituloSimulacaoConteudo .= "<TD class='headertabeladadosalinhadodireita' colspan=5></TD>\n";
 															$tituloSimulacaoConteudo .= "<TD class='headertabeladadosalinhadodireita'>" . getBorracha ( $arrayNmCamposBorracha, "document.frm_simulacao.reset();" );
-															$tituloSimulacaoConteudo .= getTextoHTMLTagMouseOver ( "", "Limpe os campos para uma nova simulação: as operações sucessivas são acumuláveis." );
+															$tituloSimulacaoConteudo .= getTextoHTMLTagMouseOver ( "", "Limpe os campos para uma nova simulaÃ§Ã£o: as operaÃ§Ãµes sucessivas sÃ£o acumulÃ¡veis." );
 															$tituloSimulacaoConteudo .= "</TD>\n";
 															$tituloSimulacaoConteudo .= "</TR>";
 			
@@ -527,8 +527,8 @@ function confirmar() {
 															$comboTpSimulacao = $selectTpSimulacao->getHtmlComboArray ( $array );
 															$tituloSimulacao = "";
 															$tituloSimulacao .= "<TR>";
-															//$tituloSimulacao .= "<TD class='conteinerfiltro' colspan=4> <b>Simulação (a partir da situação ATUAL do CONTRATO): $comboTpSimulacao </b>";
-															$tituloSimulacao .= "<TD class='conteinerfiltro' colspan=4> <b>Simulação (a partir da situação ATUAL do CONTRATO)</b>&nbsp;";
+															//$tituloSimulacao .= "<TD class='conteinerfiltro' colspan=4> <b>SimulaÃ§Ã£o (a partir da situaÃ§Ã£o ATUAL do CONTRATO): $comboTpSimulacao </b>";
+															$tituloSimulacao .= "<TD class='conteinerfiltro' colspan=4> <b>SimulaÃ§Ã£o (a partir da situaÃ§Ã£o ATUAL do CONTRATO)</b>&nbsp;";
 															$tituloSimulacao .= getDivHtmlExpansivel ( "simulacao", $tituloSimulacaoConteudo, true );
 															$tituloSimulacao .= "</TD>";
 															$tituloSimulacao .= "</TR>";

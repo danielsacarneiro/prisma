@@ -179,32 +179,32 @@ class email_sefaz extends multiplosConstrutores{
 		foreach ($listaDestinatarios as $destinatario){
 			$mail->AddAddress($destinatario, '');
 			//$mail->AddCC('ciclano@site.net', 'Ciclano'); // Copia
-			//$mail->AddBCC('fulano@dominio.com.br', 'Fulano da Silva'); // Cópia Oculta
+			//$mail->AddBCC('fulano@dominio.com.br', 'Fulano da Silva'); // CÃ³pia Oculta
 		}
 	}
 	
 	function criarEmail($listaDestinatarios){
 		$mail = new PHPMailer();
-		// Define os dados do servidor e tipo de conexão
+		// Define os dados do servidor e tipo de conexÃ£o
 		// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-		$mail->isSMTP(); // Define que a mensagem será SMTP
-		$mail->Host = $this->Host; // Endereço do servidor SMTP
-		$mail->Port= $this->Port; // Endereço do servidor SMTP
-		//$mail->SMTPAuth = true; // Usa autenticação SMTP? (opcional)
+		$mail->isSMTP(); // Define que a mensagem serÃ¡ SMTP
+		$mail->Host = $this->Host; // EndereÃ§o do servidor SMTP
+		$mail->Port= $this->Port; // EndereÃ§o do servidor SMTP
+		//$mail->SMTPAuth = true; // Usa autenticaÃ§Ã£o SMTP? (opcional)
 		//$mail->SMTPSecure = 'ssl';
 		//$mail->SMTPSecure = 'tls';
-		$mail->Username = $this->Username; // Usuário do servidor SMTP
+		$mail->Username = $this->Username; // UsuÃ¡rio do servidor SMTP
 		$mail->Password = $this->Password; // Senha do servidor SMTP
 		// Define o remetente
 		// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 		$mail->From = $this->Username; // Seu e-mail
 		$mail->FromName = $this->FromName; // Seu nome	
-		// Define os destinatário(s)
+		// Define os destinatÃ¡rio(s)
 		// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 		static::setListaEmail($mail, $listaDestinatarios);	
-		// Define os dados técnicos da Mensagem
+		// Define os dados tÃ©cnicos da Mensagem
 		// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-		$mail->IsHTML(true); // Define que o e-mail será enviado como HTML
+		$mail->IsHTML(true); // Define que o e-mail serÃ¡ enviado como HTML
 		$mail->CharSet = constantes::$CD_CODIFICACAO_PADRAO_ECONTI; // Charset da mensagem (opcional)
 		$mail->SMTPAutoTLS = false;
 		$mail->SMTPDebug = STATIC::$SMTP_DEBUG;//SMTP::DEBUG_SERVER;
@@ -225,16 +225,16 @@ class email_sefaz extends multiplosConstrutores{
 			$assunto = "AVISO";
 		}
 		
-		$assunto .= " " . constantes::$nomeSistema . " - ATENÇÃO";
+		$assunto .= " " . constantes::$nomeSistema . " - ATENÃ‡ÃƒO";
 		
 		$mail->Subject  = $assunto; // Assunto da mensagem
 		
 		$mail->Body = $mensagem;
-		$mail->AltBody = "Mensagem em texto plano (não html)! \r\n $mensagem :)";
+		$mail->AltBody = "Mensagem em texto plano (nÃ£o html)! \r\n $mensagem :)";
 		
 		// Envia o e-mail
 		$enviado = $mail->Send();
-		// Limpa os destinatários e os anexos
+		// Limpa os destinatÃ¡rios e os anexos
 		$mail->ClearAllRecipients();
 		$mail->ClearAttachments();
 		

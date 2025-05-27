@@ -3,17 +3,17 @@ include_once(caminho_util."dominio.class.php");
 
 Class dominioClassificacaoContrato extends dominio{
     /*
-     (cÛdigo = 1) Cess„o
-     (cÛdigo = 2) Compras
-     (cÛdigo = 3) Inform·tica (TIC)
-     (cÛdigo = 4) Internacional
-     (cÛdigo = 5) LocaÁ„o ImÛveis
-     (cÛdigo = 6) M„o de Obra
-     (cÛdigo = 7) Obras
-     (cÛdigo = 8) ServiÁos
-     (cÛdigo = 9) ServiÁos de Engenharia
-     (cÛdigo = 10) ServiÁos de Sa˙de
-     (cÛdigo = 11) AlienaÁ„o de bens mÛveis/imÛveis
+     (c√≥digo = 1) Cess√£o
+     (c√≥digo = 2) Compras
+     (c√≥digo = 3) Inform√°tica (TIC)
+     (c√≥digo = 4) Internacional
+     (c√≥digo = 5) Loca√ß√£o Im√≥veis
+     (c√≥digo = 6) M√£o de Obra
+     (c√≥digo = 7) Obras
+     (c√≥digo = 8) Servi√ßos
+     (c√≥digo = 9) Servi√ßos de Engenharia
+     (c√≥digo = 10) Servi√ßos de Sa√∫de
+     (c√≥digo = 11) Aliena√ß√£o de bens m√≥veis/im√≥veis
      */
     
 	/* ANTES PNCP
@@ -29,11 +29,11 @@ Class dominioClassificacaoContrato extends dominio{
     
     
     /* ACRESCIDOS
-    (cÛdigo = 1) Cess„o
-    (cÛdigo = 3) Inform·tica (TIC)
-    (cÛdigo = 4) Internacional
-    (cÛdigo = 10) ServiÁos de Sa˙de
-    (cÛdigo = 11) AlienaÁ„o de bens mÛveis/imÛveis*/
+    (c√≥digo = 1) Cess√£o
+    (c√≥digo = 3) Inform√°tica (TIC)
+    (c√≥digo = 4) Internacional
+    (c√≥digo = 10) Servi√ßos de Sa√∫de
+    (c√≥digo = 11) Aliena√ß√£o de bens m√≥veis/im√≥veis*/
 	
 	
     static $CD_CESSAO = 1;
@@ -52,14 +52,14 @@ Class dominioClassificacaoContrato extends dominio{
 	
 	static $CD_A_CLASSIFICAR = 99;
 
-	static $DS_SERVICOS = 'ServiÁos';
-	static $DS_SERVICOS_ENGENHARIA = 'ServiÁos.Eng.';
-	static $DS_FORNECIMENTO_AQUISICAO = "Fornec./AquisiÁ„o";
-	static $DS_MAO_OBRA = "Terc. M„o de Obra";
-	static $DS_LOCACAO_IMOVEL = "LocaÁ„o imÛvel";
-	static $DS_LOCACAO_VEICULO = "LocaÁ„o veÌculo";
+	static $DS_SERVICOS = 'Servi√ßos';
+	static $DS_SERVICOS_ENGENHARIA = 'Servi√ßos.Eng.';
+	static $DS_FORNECIMENTO_AQUISICAO = "Fornec./Aquisi√ß√£o";
+	static $DS_MAO_OBRA = "Terc. M√£o de Obra";
+	static $DS_LOCACAO_IMOVEL = "Loca√ß√£o im√≥vel";
+	static $DS_LOCACAO_VEICULO = "Loca√ß√£o ve√≠culo";
 	static $DS_SERV_REFORMA_EDIFICIO = "Reforma/Obra Edf/Equip.";
-	static $DS_SERVICOS_MANUTENCAO_VEICULOS = "Man.VeÌculos";
+	static $DS_SERVICOS_MANUTENCAO_VEICULOS = "Man.Ve√≠culos";
 	
 	static $DS_A_CLASSIFICAR = "*A classificar*";
 	
@@ -69,21 +69,21 @@ Class dominioClassificacaoContrato extends dominio{
 		$this->colecao = self::getColecao();
 	}
 	// ...............................................................
-	// Fun√ß√µes ( Propriedades e m√©todos da classe )
+	// Fun√É¬ß√É¬µes ( Propriedades e m√É¬©todos da classe )
 
 	static function getColecao(){
 		return array(				
-		    self::$CD_CESSAO => "Cess„o",
+		    self::$CD_CESSAO => "Cess√£o",
 		    self::$CD_FORNECIMENTO_AQUISICAO => self::$DS_FORNECIMENTO_AQUISICAO,
-		    self::$CD_INFORMATICA => "Inform·tica(TIC)",
+		    self::$CD_INFORMATICA => "Inform√°tica(TIC)",
 		    self::$CD_INTERNACIONAL => "Internacional",
 		    self::$CD_LOCACAO_IMOVEL => self::$DS_LOCACAO_IMOVEL,
 		    self::$CD_MAO_OBRA => self::$DS_MAO_OBRA,
 		    self::$CD_SERV_REFORMA_EDIFICIO => self::$DS_SERV_REFORMA_EDIFICIO,
 		    self::$CD_SERVICOS => self::$DS_SERVICOS,
 		    self::$CD_SERVICOS_ENGENHARIA => self::$DS_SERVICOS_ENGENHARIA,		    
-		    self::$CD_SAUDE => "Serv.Sa˙de",
-		    self::$CD_ALIENACAO => "AlienaÁ„o de bens",
+		    self::$CD_SAUDE => "Serv.Sa√∫de",
+		    self::$CD_ALIENACAO => "Aliena√ß√£o de bens",
 		    self::$CD_LOCACAO_VEICULO => self::$DS_LOCACAO_VEICULO,
 		    self::$CD_SERVICOS_MANUTENCAO_VEICULOS => self::$DS_SERVICOS_MANUTENCAO_VEICULOS,
 		    self::$CD_A_CLASSIFICAR => self::$DS_A_CLASSIFICAR,
@@ -96,7 +96,7 @@ Class dominioClassificacaoContrato extends dominio{
 	}
 	
 	/**
-	 * define a classificacao do contrato que incidir· no art 75 , I NLC
+	 * define a classificacao do contrato que incidir√° no art 75 , I NLC
 	 * @return string[]
 	 */
 	static function getColecaoValorLimiteEspecificoLicitacoes(){

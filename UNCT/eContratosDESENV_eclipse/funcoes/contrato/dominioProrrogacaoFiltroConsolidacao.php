@@ -7,15 +7,15 @@ Class dominioProrrogacaoFiltroConsolidacao extends dominio{
 	static $CD_PERMITE_EXCEPCIONAL = 3;
 	static $CD_NAOPERMITE_EXCEPCIONAL = 4;
 
-	static $DS_PRORROGAVEL  = "Prorrog�veis";
-	static $DS_NAOPRORROGAVEL  = "N�o prorrog�veis";
+	static $DS_PRORROGAVEL  = "Prorrogáveis";
+	static $DS_NAOPRORROGAVEL  = "Não prorrogáveis";
 	static $DS_PERMITE_EXCEPCIONAL = "Permitem excepcional";
-	static $DS_NAOPERMITE_EXCEPCIONAL = "J� tiveram excepcional";
+	static $DS_NAOPERMITE_EXCEPCIONAL = "Já tiveram excepcional";
 	
 	// ...............................................................
 	// Construtor
 	// ...............................................................
-	// Funções ( Propriedades e métodos da classe )
+	// FunÃ§Ãµes ( Propriedades e mÃ©todos da classe )
 
 	static function getColecao(){
 		return array(

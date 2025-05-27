@@ -23,7 +23,7 @@ class filtroManterFilaDistribuicao extends filtroManterUsuario {
 				voFilaDistribuicao::$nmAtrTpFila => "Tp.Fila",
 				voFilaDistribuicao::$nmAtrCdSetor => "Setor",
 				voFilaDistribuicao::$nmAtrSq => "Sq.",				
-				voFilaDistribuicao::$nmAtrIdUsuario => "Usu·rio",				
+				voFilaDistribuicao::$nmAtrIdUsuario => "Usu√°rio",				
 		);
 		return $varAtributos;
 	}	

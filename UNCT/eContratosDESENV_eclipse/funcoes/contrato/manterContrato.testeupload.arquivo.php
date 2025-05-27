@@ -94,7 +94,7 @@ function isFormularioValido() {
 	var documento = document.frm_principal;
 	var campoFormularioValido = documento.<?=voentidade::$ID_REQ_IN_FORMULARIO_VALIDO?>;
 	if (campoFormularioValido != null && campoFormularioValido.value == 'N'){
-		exibirMensagem("Para continuar, corriga os ALERTAS no topo da p·gina.");
+		exibirMensagem("Para continuar, corriga os ALERTAS no topo da p√°gina.");
 		return false;		
 	}
 
@@ -122,7 +122,7 @@ function isNmArquivoValido(){
 		return false;
 	}
 	if(chave != null && chave.length > tamMaximo){
-		exibirMensagem("Reescreva o nome do arquivo com no m·ximo <?=CONSTANTES::$TAMANHO_MAXIMO_NM_ARQUIVO?> caracteres.");
+		exibirMensagem("Reescreva o nome do arquivo com no m√°ximo <?=CONSTANTES::$TAMANHO_MAXIMO_NM_ARQUIVO?> caracteres.");
 		campo.focus();
 		return false;
 	}

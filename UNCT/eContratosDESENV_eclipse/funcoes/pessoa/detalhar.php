@@ -35,7 +35,7 @@ $titulo = $vo::getTituloJSP();
 $complementoTit = "";
 $isExclusao = false;
 if($isHistorico)
-    $complementoTit = " HistÛrico";
+    $complementoTit = " Hist√≥rico";
 
 $funcao = @$_GET["funcao"];
 if($funcao == constantes::$CD_FUNCAO_EXCLUIR){
@@ -100,7 +100,7 @@ function confirmar() {
             <?php }
             ?>            
 			<TR>
-                <TH class="campoformulario" nowrap width=1%>CÛdigo:</TH>
+                <TH class="campoformulario" nowrap width=1%>C√≥digo:</TH>
                 <TD class="campoformulario" colspan=3><INPUT type="text" value="<?php echo(complementarCharAEsquerda($vo->cd, "0", TAMANHO_CODIGOS));?>"  class="camporeadonlyalinhadodireita" size="5" readonly></TD>
             </TR>                                            
 			<TR>
@@ -123,19 +123,19 @@ function confirmar() {
                 <TD class="campoformulario" width="1%" colspan=3><INPUT type="text" id="<?=vopessoa::$nmAtrTel?>" name="<?=vopessoa::$nmAtrTel?>"  value="<?php echo($vo->tel);?>"  class="camporeadonly" size="50" readonly></TD>
             </TR>
 			<TR>
-                <TH class="campoformulario" nowrap width=1%>EndereÁo:</TH>
+                <TH class="campoformulario" nowrap width=1%>Endere√ßo:</TH>
                 <TD class="campoformulario" width="1%" colspan=3>
                 				<textarea rows="2" cols="60" id="<?=vopessoa::$nmAtrEndereco?>" name="<?=vopessoa::$nmAtrEndereco?>" class="camporeadonly" readonly><?php echo($vo->endereco);?></textarea>
 				</TD>
             </TR>
 			<TR>
-                <TH class="campoformulario" nowrap width=1%>ObservaÁ„o:</TH>
+                <TH class="campoformulario" nowrap width=1%>Observa√ß√£o:</TH>
                 <TD class="campoformulario" width="1%" colspan=3>
                 				<textarea rows="2" cols="60" id="<?=vopessoa::$nmAtrObservacao?>" name="<?=vopessoa::$nmAtrObservacao?>" class="camporeadonly" readonly><?php echo($vo->obs);?></textarea>
 				</TD>
             </TR>            
             <TR>
-                <TH class="campoformulario" nowrap>VÌnculo:</TH>
+                <TH class="campoformulario" nowrap>V√≠nculo:</TH>
 		       <TD class="campoformulario" colspan=3>
 		         <TABLE id="campoformulario" class="campoformulario" cellpadding="0" cellspacing="0">						
 		             <TBODY>
@@ -179,8 +179,8 @@ function confirmar() {
 			                	}			                	
 			                ?>		                    
 		                    <TD class="tabeladados">
-		                    <b>”rg„o Gestor</b>: <?php echo complementarCharAEsquerda($cdGestor, "0", TAMANHO_CODIGOS) . " - " . $gestor;?>
-		                    <br><b>AtribuiÁ„o de PAAP</b>: <?php echo dominioSimNao::getDescricaoStatic($inPAAP);?>
+		                    <b>√ìrg√£o Gestor</b>: <?php echo complementarCharAEsquerda($cdGestor, "0", TAMANHO_CODIGOS) . " - " . $gestor;?>
+		                    <br><b>Atribui√ß√£o de PAAP</b>: <?php echo dominioSimNao::getDescricaoStatic($inPAAP);?>
 							<br><b>Pregoeiro</b>: <?php echo dominioSimNao::getDescricaoStatic($inPregoeiro);?>
 							</TD>
 							<?php
@@ -189,7 +189,7 @@ function confirmar() {
 							if($cdVinculo == dominioVinculoPessoa::$CD_VINCULO_CONTRATADO){
 								include_once(caminho_util. "dominioSimNao.php");
 								if($vo->inPAT == null){
-									$vo->inPAT = "N„o informado";
+									$vo->inPAT = "N√£o informado";
 								}
 								?>
 							<TD class="tabeladados">PAT: <?php echo dominioSimNao::getDescricaoStatic($vo->inPAT);?></TD>
@@ -210,7 +210,7 @@ function confirmar() {
 		                <TR>
 		                	<TD class="tabeladados">
 		                    <?php 
-		                    echo getTextoHTMLNegrito("CaracterÌsticas: "); 
+		                    echo getTextoHTMLNegrito("Caracter√≠sticas: "); 
 		                    ?>		                	
 		                	</TD>
 		                    <TD class="tabeladados">

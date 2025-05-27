@@ -138,14 +138,14 @@ class voPenalidadePA extends voentidade {
 	}
 	
 	static function getCampoFundamentoModelo(){
-		return constantes::$CD_MODELO_TEXTO . " Cláusula Décima do instrumento contratual, inciso XXX, alínea 'AAA' e art. 7º da Lei nº 10.520/02 c/c art. 87 da Lei nº 8.666/93.";
+		return constantes::$CD_MODELO_TEXTO . " ClÃ¡usula DÃ©cima do instrumento contratual, inciso XXX, alÃ­nea 'AAA' e art. 7Âº da Lei nÂº 10.520/02 c/c art. 87 da Lei nÂº 8.666/93.";
 	}
 	
 	function getMensagemComplementarTelaSucesso() {
 		$sq = complementarCharAEsquerda($this->sq, "0", TAMANHO_CODIGOS);
 		$retorno = "Penalidade: $sq-PAAP " . formatarCodigoAno ( $this->cdPA, $this->anoPA );
 		if ($this->sqHist != null) {
-			$retorno .= "<br>Núm. Histórico: " . complementarCharAEsquerda ( $this->sqHist, "0", TAMANHO_CODIGOS );
+			$retorno .= "<br>NÃºm. HistÃ³rico: " . complementarCharAEsquerda ( $this->sqHist, "0", TAMANHO_CODIGOS );
 		}
 		return $retorno;
 	}

@@ -46,7 +46,7 @@ Class voARP extends voentidade{
 	
 	var $dbprocesso = null;
 	// ...............................................................
-	// Funcoes ( Propriedades e mÃ©todos da classe )
+	// Funcoes ( Propriedades e mÃƒÂ©todos da classe )
 
 	function __construct() {
 		parent::__construct();
@@ -72,7 +72,7 @@ Class voARP extends voentidade{
 	}
 	 
 	public static function getTituloJSP(){
-		return  "ATA-REGISTRO-PREÇOS";
+		return  "ATA-REGISTRO-PREÃ‡OS";
 	}
 	
 	public static function getNmTabela(){
@@ -150,12 +150,12 @@ Class voARP extends voentidade{
 				"CPL" => $this->vopl->cdCPL,
 				"Orgao.Gestor" => $this->cdOrgaoGestor,
 				"Contratada" => $this->cdDocPessoaContratada,
-				"Check.Características" => $this->inCaracteristicas,
+				"Check.CaracterÃ­sticas" => $this->inCaracteristicas,
 				"Dt.Assinatura" => $this->dtAssinatura,
 				"Dt.Inicio" => $this->dtVigenciaInicio,
 				"Dt.Fim" => $this->dtVigenciaFim,
 				"Valor" => $this->valor,				
-				"Número completo da ARP" => $this->arp,
+				"NÃºmero completo da ARP" => $this->arp,
 		);
 		
 		$validaDtProposta = false;
@@ -169,7 +169,7 @@ Class voARP extends voentidade{
 		
 		$isARPSEFAZ = isOrgaoSEFAZ($this->voorgaogestor->cd);
 		if($isARPSEFAZ){
-			$retorno["Ano.demanda"] = array($this->vodemanda->ano,"A demanda é necessária para o monitoramento do setor|" . $this->getMensagemRetornoTelaSucesso());
+			$retorno["Ano.demanda"] = array($this->vodemanda->ano,"A demanda Ã© necessÃ¡ria para o monitoramento do setor|" . $this->getMensagemRetornoTelaSucesso());
 			$retorno["Cd.demanda"] = $this->vodemanda->cd;				
 		}
 		

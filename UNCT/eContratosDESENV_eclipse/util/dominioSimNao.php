@@ -99,7 +99,7 @@ Class dominioSimNao extends dominio{
 	
 	
 	// ...............................................................
-// Funções( Propriedades e metodos da classe )
+// FunÃ§Ãµes( Propriedades e metodos da classe )
 	
 }
 ?>

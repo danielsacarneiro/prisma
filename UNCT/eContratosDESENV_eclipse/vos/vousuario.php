@@ -50,7 +50,7 @@ Class vousuario extends voentidade{
 	}*/	
 	
 	public static function getTituloJSP(){
-		return  "USU�RIO";
+		return  "USUÁRIO";
 	}
 	
 	public static function getNmTabela(){
@@ -91,7 +91,7 @@ Class vousuario extends voentidade{
 	}	
 	
 // ...............................................................
-// Funções ( Propriedades e métodos da classe )
+// FunÃ§Ãµes ( Propriedades e mÃ©todos da classe )
 		
 	function getUsuarioBanco($registrobanco){
 		

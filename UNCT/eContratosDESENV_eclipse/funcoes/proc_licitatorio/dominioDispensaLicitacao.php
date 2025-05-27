@@ -87,7 +87,7 @@ class dominioDispensaLicitacao extends dominio {
 	static function getValorLimiteDispensa($cdclassificacao, $levantaexcecao = true) {
 		if(!isAtributoValido($cdclassificacao)){
 			if($levantaexcecao){
-				throw new excecaoAtributoObrigatorio("A classificação do contrato é obrigatória para definição do valor limite de dispensa.");
+				throw new excecaoAtributoObrigatorio("A classificaÃ§Ã£o do contrato Ã© obrigatÃ³ria para definiÃ§Ã£o do valor limite de dispensa.");
 			}else{
 				return 0;
 			}

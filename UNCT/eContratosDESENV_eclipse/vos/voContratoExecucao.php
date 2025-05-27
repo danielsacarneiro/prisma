@@ -7,7 +7,7 @@ class voContratoExecucao extends voentidade {
 	var $vocontratoMOD;
 
 	// ...............................................................
-	// Funcoes ( Propriedades e mÃ©todos da classe )
+	// Funcoes ( Propriedades e mÃƒÂ©todos da classe )
 	function __construct($arrayChave = null) {
 		parent::__construct1 ($arrayChave);
 		//apenas tera historico quando reajuste retroativo for incluido
@@ -26,7 +26,7 @@ class voContratoExecucao extends voentidade {
 		$this->vocontratoMOD = new voContratoModificacao();
 	}
 	public static function getTituloJSP() {
-		return "EXECUÇÃO-CONSOLIDADA";
+		return "EXECUÃ‡ÃƒO-CONSOLIDADA";
 	}
 	public static function getNmTabela() {
 		return "contrato_exec";
@@ -132,7 +132,7 @@ class voContratoExecucao extends voentidade {
 	}
 
 	function getMensagemComplementarTelaSucesso() {
-		$retorno = "Contrato-Execução: " . $this->toString(true);		
+		$retorno = "Contrato-ExecuÃ§Ã£o: " . $this->toString(true);		
 		return $retorno;
 	}			
 }

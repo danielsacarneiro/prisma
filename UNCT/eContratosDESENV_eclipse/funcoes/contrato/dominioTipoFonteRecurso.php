@@ -17,7 +17,7 @@ Class dominioTipoFonteRecurso extends dominio{
 		$this->colecao = self::getColecao();
 	}	
 // ...............................................................
-// Funções ( Propriedades e métodos da classe )
+// FunÃ§Ãµes ( Propriedades e mÃ©todos da classe )
 	
 	static function getColecao(){		
 		$retorno[static::$CD_TESOURO] = static::$DS_TESOURO;

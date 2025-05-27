@@ -43,13 +43,13 @@ function getServicosMenu(){
 	//$corcontratos =  $cordemanda = $corpl = "laranja";
 	
 	$itensservico[] = array("Documentos", "s01.documento.png", caminho_funcoesHTML . "documento");
-	$itensservico[] = array("”rg„os", "s01.orgao.png", caminho_funcoesHTML . "gestor");
+	$itensservico[] = array("√ìrg√£os", "s01.orgao.png", caminho_funcoesHTML . "gestor");
 	$itensservico[] = array("Pessoas", "s01.pessoa.png", caminho_funcoesHTML . "pessoa", $nmTileLArgo);
 	$itensservico[] = array("Registro", "s01.registro.png", caminho_funcoesHTML . "registro_livro");	
 	$itensservico[] = array("Mensageria", "S08.mensageria.png", caminho_funcoesHTML . voMensageria::getNmTabela());
 		
 	if(isUsuarioChefia()){
-		$itensservico[] = array("Usu·rios", "S05.usuarios.png", caminho_funcoesHTML . voUsuarioInfo::getNmTabela(),$nmTile, $cordemanda);
+		$itensservico[] = array("Usu√°rios", "S05.usuarios.png", caminho_funcoesHTML . voUsuarioInfo::getNmTabela(),$nmTile, $cordemanda);
 	}
 	
 	$servicos[] = array("TABELAS", $itensservico);
@@ -57,7 +57,7 @@ function getServicosMenu(){
 	$itensservico=null;
 	$itensservico[] = array("Contratos", "s02.contrato.png", caminho_funcoesHTML . "contrato", $nmTileLArgo, $corcontratos);
 	$itensservico[] = array("GERAL", "s02.contrato.geral.png", caminho_funcoesHTML . "contrato_info", $nmTile, $corcontratos);
-	$itensservico[] = array("ConsolidaÁ„o", "s02.contrato.consolidacao.png", caminho_funcoesHTML . "contrato_consolidacao", $nmTileLArgo, $corcontratos);
+	$itensservico[] = array("Consolida√ß√£o", "s02.contrato.consolidacao.png", caminho_funcoesHTML . "contrato_consolidacao", $nmTileLArgo, $corcontratos);
 	$itensservico[] = array("Eventos", "s02.contrato.png", caminho_funcoesHTML . "contrato_evento",$nmTile, $corcontratos);
 	$itensservico[] = array("Itens", "s02.contrato.png", caminho_funcoesHTML . "contratoev_item",$nmTile, $corcontratos);
 	$itensservico[] = array("S.Externos", "s02.contrato.licon.png", caminho_funcoesHTML . "contrato_licon",$nmTile, $corcontratos);
@@ -70,12 +70,12 @@ function getServicosMenu(){
 	$itensservico[] = array("Demandas", "s03.demanda.png", caminho_funcoesHTML . "demanda", $nmTileLArgo, $cordemanda);
 	$itensservico[] = array("PAAP", "s05.paap.png", caminho_funcoesHTML . "pa", $nmTile, $cordemanda);
 	$itensservico[] = array("Penalidades", "s05.penalidade.png", caminho_funcoesHTML . "pa_penalidade", $nmTile, $cordemanda);
-	$itensservico[] = array("Proc LicitatÛrio", "s06.proclic.png", caminho_funcoesHTML . "proc_licitatorio", $nmTileLArgo, $corpl);
+	$itensservico[] = array("Proc Licitat√≥rio", "s06.proclic.png", caminho_funcoesHTML . "proc_licitatorio", $nmTileLArgo, $corpl);
 	$itensservico[] = array("ARP", "s06.proclic.png", caminho_funcoesHTML . "arp", $nmTile, $corpl);
 	if(isUsuarioAdmin()){
 		$itensservico[] = array("ARP-Itens", "s06.proclic.png", caminho_funcoesHTML . voARPItem::getNmTabela(),$nmTile, $corpl);
 	}	
-	$servicos[] = array("DEMANDAS | PAAP | Proc.LicitatÛrio", $itensservico);
+	$servicos[] = array("DEMANDAS | PAAP | Proc.Licitat√≥rio", $itensservico);
 	
 	$itensservico=null;
 	$itensservico[] = array("Compras", "S07.compras.png", caminho_funcoesHTML . voSolicCompra::getNmTabela());
@@ -102,7 +102,7 @@ function getMenuHTML(){
 	
 		if(isAtributoValido($linha)){
 			$grupo = $linha[0];
-			$grupods = "<h><b>ServiÁo $grupo</b></h>";
+			$grupods = "<h><b>Servi√ßo $grupo</b></h>";
 			$linhanovomenu .= $grupods;
 			$linhanovomenu .= "\n<div class='linha'>";
 	
@@ -195,7 +195,7 @@ function inicioComValidacaoUsuario($validarPermissaoAcesso, $validarRedirecionam
 	
 	define ( 'id_user', $idUsuario );
 	//echo $idUsuario;
-	define ( 'name_user', utf8_decode($nomeUsuario));
+	define ( 'name_user', $nomeUsuario);
 	
 	define ( 'anoDefault', date ( 'Y' ) );
 	define ( 'dtHoje', getDataHoje () );
@@ -225,7 +225,9 @@ function getListaFavoritos(){
 		}
 		
 		$titulo = getStringMinuscula($titulo);
-		//$titulo = mb_strtolower("CONSOLIDA«√O");
+		//$titulo = strtolower($titulo);
+ 
+		//$titulo = mb_strtolower("CONSOLIDA√á√ÉO");
 		//$html .= " | " . getLinkTexto($titulo, "../$pagina/index.php?funcao=" . constantes::$CD_FUNCAO_LISTAR . "&chave=" . $voContratoInfo->getValorChaveHTML(), null, true);
 		$pasta = getPastaFuncoes();
 		$html .= " | " . getLinkTexto($titulo, $pasta . "$pagina/index.php", null, false, true, "linkbrancofav");
@@ -278,6 +280,40 @@ function getPastaImagensPorNivel($qtdNiveisAcimaEmSeEncontraPagina) {
 	return $pastaImagens;
 }
 
+/**
+ * Ol√° de Recife novamente!
+
+A informa√ß√£o que Locale atual para LC_TIME: bra √© a chave para entender o porqu√™ voc√™ est√° vendo os caracteres ÔøΩ (mojibake).
+O Problema: bra n√£o √© UTF-8
+Quando o setlocale(LC_TIME, ...) resulta em bra, isso significa que o sistema operacional 
+(muito provavelmente Windows, j√° que bra √© um nome de locale comum l√°) est√° usando uma codifica√ß√£o de caracteres que n√£o √© UTF-8 para 
+formatar as strings retornadas por strftime(). Geralmente, para bra no Windows, a codifica√ß√£o √© Windows-1252 (ou CP1252), 
+que √© uma varia√ß√£o da ISO-8859-1 e n√£o suporta todos os caracteres acentuados da mesma forma que UTF-8.
+ * como o sistema operacional eh windows, ele esta retornando o formato em iso
+ * dai a necessidade de converter para utf8, padrao usado pelo econti
+ */
+function getDataCabecalho(){
+    date_default_timezone_set ( 'America/Recife' );
+    // Tenta configurar o locale para Portugu√™s do Brasil.
+    // Em ambientes Windows, 'pt_BR' ou 'bra' geralmente resultam em uma codifica√ß√£o como CP1252.
+    //setlocale(LC_TIME, 'pt_BR', 'bra', 'Portuguese_Brazil.1252');    
+    setlocale ( LC_ALL, 'pt_BR', 'pt_BR.iso-8859-1', 'pt_BR.utf-8', 'portuguese' );
+    
+    //$current_locale = setlocale(LC_TIME, 0);
+    //echo "Locale atual para LC_TIME: " . $current_locale . "\n\n";    
+    
+    // Confirma o locale ativo para debug (opcional, j√° sabemos que √© 'bra')
+    // echo "Locale atual para LC_TIME: " . setlocale(LC_TIME, 0) . "\n\n";
+    
+    $hour = date ( "H" );
+    $minute = date ( "i" );
+    $diaExtenso = strftime ( '%A, %d de %B de %Y', strtotime ( 'today' ) ) . ", " . $hour . ":" . $minute;    
+    
+    // CONVERTE A STRING OBTIDA PARA UTF-8
+    $diaExtenso = utf8_encode($diaExtenso);
+    return $diaExtenso;
+}
+
 function setCabecalhoPorNivel($titulo, $qtdNiveisAcimaEmSeEncontraPagina, $mail = null) {
 	// se precisar fazer o mesmo para pasta menu		
 	$pastaMenu = subirNivelPasta ( caminho_menu, $qtdNiveisAcimaEmSeEncontraPagina );
@@ -288,20 +324,7 @@ function setCabecalhoPorNivel($titulo, $qtdNiveisAcimaEmSeEncontraPagina, $mail 
 		$titulo = " - " . $titulo;
 	}
 	
-	date_default_timezone_set ( 'America/Recife' );
-	setlocale ( LC_ALL, 'pt_BR', 'pt_BR.iso-8859-1', 'pt_BR.utf-8', 'portuguese' );
-	/*
-	 * 	//descomentar a linha extension=php_intl.dll no php.ini
-	 * $data = new DateTime();
-	 * $formatter = new IntlDateFormatter('pt_BR',
-	 * IntlDateFormatter::FULL,
-	 * IntlDateFormatter::GREGORIAN);
-	 * //$diaExtenso = $formatter->format($data);
-	 */
-	
-	$hour = date ( "H" );
-	$minute = date ( "i" );
-	$diaExtenso = strftime ( '%A, %d de %B de %Y', strtotime ( 'today' ) ) . ", " . $hour . ":" . $minute;
+	$diaExtenso = getDataCabecalho();
 	
 	$ehMontagemPorEmail = $mail != null; 
 	
@@ -333,7 +356,7 @@ function setCabecalhoPorNivel($titulo, $qtdNiveisAcimaEmSeEncontraPagina, $mail 
 		}		
 	}
 	
-	$nmSetor = "<br>&nbsp;&nbsp;".dominioSetor::$DS_SETOR_SUAD."/LICITA«’ES E CONTRATOS";
+	$nmSetor = "<br>&nbsp;&nbsp;".dominioSetor::$DS_SETOR_SUAD."/LICITA√á√ïES E CONTRATOS";
 	
 	/*$numcolspan = 1; 
 	if(!$ehMontagemPorEmail){
@@ -376,7 +399,7 @@ function setCabecalhoPorNivel($titulo, $qtdNiveisAcimaEmSeEncontraPagina, $mail 
 								";
 		
 	}else{
-		$montagemcantosuperiordireito = "Envio autom·tico";
+		$montagemcantosuperiordireito = "Envio autom√°tico";
 		$cabecalho .= "<TABLE id='table_conteiner' class='conteiner' cellpadding='0' cellspacing='0'>
 		<TBODY>
 		<TR class=headertabeladadospreto>
@@ -398,7 +421,7 @@ function setCabecalhoPorNivel($titulo, $qtdNiveisAcimaEmSeEncontraPagina, $mail 
 	}
 	
 	if(excecaoSistemaEmManutencao::$FLAG_MANUTENCAO){
-		$cabecalho .= getTextoHTMLDestaqueAmarelo("SISTEMA EM MANUTEN«√O!");
+		$cabecalho .= getTextoHTMLDestaqueAmarelo("SISTEMA EM MANUTEN√á√ÉO!");
 	}
 	// <a href='javascript:limparFormulario();' ><img title='Limpar' src='imagens/borracha.jpg' width='20' height='20'></a>
 	// <a href='http:/wordpress' ><img title='Home' src='imagens/botao_home_laranja.png' width='20' height='20'></a>
@@ -465,7 +488,7 @@ function incluirUsuarioDataHoraDetalhamento($voEntidade) {
 	$retorno = "";
 	if ($voEntidade->dhInclusao != null) {
 		$retorno .= "<TR>
-		            <TH class='campoformulario' nowrap>Data Inclus„o:</TH>
+		            <TH class='campoformulario' nowrap>Data Inclus√£o:</TH>
 		            <TD class='campoformulario' width='1%'>
 		            	<INPUT type='text' 
 		            	       id='" . voentidade::$nmAtrDhInclusao . "' 
@@ -475,7 +498,7 @@ function incluirUsuarioDataHoraDetalhamento($voEntidade) {
 		            			size='20' 
 		            			maxlength='10' readonly>
 					</TD>
-		            <TH class='campoformulario' width='1%' nowrap>Usu·rio Inclus„o:</TH>
+		            <TH class='campoformulario' width='1%' nowrap>Usu√°rio Inclus√£o:</TH>
 		            <TD class='campoformulario'>
 		            	<INPUT type='text' 
 		            	       id='" . voentidade::$nmAtrCdUsuarioInclusao . "' 
@@ -490,7 +513,7 @@ function incluirUsuarioDataHoraDetalhamento($voEntidade) {
 	
 	if ($voEntidade->dhUltAlteracao != null) {
 		$retorno .= "<TR>
-	            <TH class='campoformulario' nowrap>Data Ult.AlteraÁ„o:</TH>
+	            <TH class='campoformulario' nowrap>Data Ult.Altera√ß√£o:</TH>
 	            <TD class='campoformulario' width='1%'>
 	            	<INPUT type='text'	            	        
 	            			value='" . getDataHoraSQLComoString ( $voEntidade->dhUltAlteracao ) . "'
@@ -503,7 +526,7 @@ function incluirUsuarioDataHoraDetalhamento($voEntidade) {
 	            			value='" . $voEntidade->dhUltAlteracao . "'>
 	            					
 				</TD>
-	            <TH class='campoformulario' nowrap width='1%'>Usu·rio Ult.AlteraÁ„o:</TH>
+	            <TH class='campoformulario' nowrap width='1%'>Usu√°rio Ult.Altera√ß√£o:</TH>
 	            <TD class='campoformulario'>
 	            	<INPUT type='text' 
 	            	       id='" . voentidade::$nmAtrCdUsuarioUltAlteracao . "' 
@@ -519,7 +542,7 @@ function incluirUsuarioDataHoraDetalhamento($voEntidade) {
 	if ($voEntidade->sqHist != null) {
 		$nmusuHistorico = $voEntidade->nmUsuarioOperacao;
 		
-		$retorno .= "\n<TR>\n" . "<TH class='textoseparadorgrupocampos' halign='left' colspan='4'>" . "<DIV class='campoformulario' id='div_tramitacao'>&nbsp;&nbsp;Dados da OperaÁ„o</DIV>" . "</TH>" . "</TR>";
+		$retorno .= "\n<TR>\n" . "<TH class='textoseparadorgrupocampos' halign='left' colspan='4'>" . "<DIV class='campoformulario' id='div_tramitacao'>&nbsp;&nbsp;Dados da Opera√ß√£o</DIV>" . "</TH>" . "</TR>";
 		
 		$retorno .= "<TR>
 		            <TH class='campoformulario' nowrap>Data:</TH>
@@ -532,7 +555,7 @@ function incluirUsuarioDataHoraDetalhamento($voEntidade) {
 		            			size='20'
 		            			maxlength='10' readonly>
 					</TD>
-		            <TH class='campoformulario' nowrap>Usu·rio:</TH>
+		            <TH class='campoformulario' nowrap>Usu√°rio:</TH>
 		            <TD class='campoformulario'>
 		            	<INPUT type='text'
 		            	       id='" . voentidade::$nmAtrCdUsuarioOperacao . "'
@@ -563,7 +586,7 @@ function getDsEspecie($voContrato, $porExtenso = true, $omitirEspecieMater=false
 	$apenasMaterPorExtenso = $isEspecieMater && $apenasMaterPorExtenso;
 	
 	if ($especie != null || $cdEspecie != null) {
-		$sep_grau = "∫";
+		$sep_grau = "¬∫";
 		if($semcaracterEspecial){
 			$sep_grau = "";
 		}
@@ -734,7 +757,7 @@ function getBotaoGeralArray($array) {
  * @param string $htmlextra
  * @return string
  */
-function getBotaoManutencao($voentidade, $nmbotao = "ManutenÁ„o", $comTD=true, $htmlextra=null) { 
+function getBotaoManutencao($voentidade, $nmbotao = "Manuten√ß√£o", $comTD=true, $htmlextra=null) { 
 	if($voentidade != null){
 		if(!isAtributoValido($chaveHtml)){
 			$chaveHtml = $voentidade->getValorChaveHTML();
@@ -757,7 +780,7 @@ function getBotaoManutencao($voentidade, $nmbotao = "ManutenÁ„o", $comTD=true, $
 						\n window.open(link, '_blank');
 						\n window.close();";
 						
-		$jsAux  .=  "\n }else{exibirMensagem('N„o h· registro para manutenÁ„o.');}";//fecha o if
+		$jsAux  .=  "\n }else{exibirMensagem('N√£o h√° registro para manuten√ß√£o.');}";//fecha o if
 		$jsAux  .= "\n }"; //fecha a funcao
 				 	
 		$jsAux = "\n".getTagHTMLAbreJavaScript() . $jsAux
@@ -1390,11 +1413,11 @@ function getComponenteConsultaPaginacaoArray($arrayParam) {
 	}
 	
 	if ($temPaginacao) {
-		$html .= " Num.Registros por p·gina: " . $comboQtdRegistros->getHtmlOpcao ( "qtdRegistrosPorPag", "qtdRegistrosPorPag", $qtdRegistrosPorPag, false );
+		$html .= " Num.Registros por p√°gina: " . $comboQtdRegistros->getHtmlOpcao ( "qtdRegistrosPorPag", "qtdRegistrosPorPag", $qtdRegistrosPorPag, false );
 	}
 	
 	if ($temHistorico)
-		$html .= " &nbsp;HistÛrico: " . $radioHistorico->getHtmlRadio ( "cdHistorico", "cdHistorico", $cdHistorico, false, false );
+		$html .= " &nbsp;Hist√≥rico: " . $radioHistorico->getHtmlRadio ( "cdHistorico", "cdHistorico", $cdHistorico, false, false );
 	
 	$classbotao = "botaoconsulta";
 	if(isAtributoValido($classBotaoConsultar)){
@@ -1900,7 +1923,7 @@ function getInputDadosHTMLCodigoAno($idAno, $idCd, $ano, $cd, $tamanhoCodigo = n
 		$valueAno = "";
 	}	
 		
-	$retorno .= "N˙mero: <INPUT type='text' id='$idCd' name='$idCd' value='$valueCd'  class='$class' size='6' $readonly>";
+	$retorno .= "N√∫mero: <INPUT type='text' id='$idCd' name='$idCd' value='$valueCd'  class='$class' size='6' $readonly>";
 	$retorno .= "Ano: <INPUT type='text' id='$idAno' name='$idAno' value='$valueAno'  class='$class' size='5' onBlur='this.value = completarNumeroComZerosEsquerda(this.value, 3);' $readonly>";
 	
 	return $retorno;
@@ -1911,7 +1934,7 @@ function getDetalhamentoHTMLCodigoAno($ano, $cd, $tamanhoCodigo = null) {
 		$tamanhoCodigo = TAMANHO_CODIGOS;
 	}
 	$retorno .= "Ano: <INPUT type='text' value='$ano'  class='camporeadonly' size='5' readonly>";
-	$retorno .= "N˙mero: <INPUT type='text' value='" . complementarCharAEsquerda ( $cd, "0", $tamanhoCodigo ) . "'  class='camporeadonlyalinhadodireita' size='6' readonly>";	
+	$retorno .= "N√∫mero: <INPUT type='text' value='" . complementarCharAEsquerda ( $cd, "0", $tamanhoCodigo ) . "'  class='camporeadonlyalinhadodireita' size='6' readonly>";	
 	return $retorno;
 }
 
@@ -1928,7 +1951,7 @@ function getEntradaDadosCdAno($cd, $ano, $pNmCampoCd, $pNmCampoAno, $arrayCssCla
 	$htmlCd = $arrayComplementoHTML [0];
 	$htmlAno = $arrayComplementoHTML [1];
 
-	echo "N˙m: <INPUT type='text' onkeyup='validarCampoNumericoPositivo(this)' id='" . $pNmCampoCd . "' name='" . $pNmCampoCd . "'  value='" . complementarCharAEsquerda ( $cd, "0", TAMANHO_CODIGOS_SAFI ) . "'  class='" . $cssCd . "' size='5' maxlength='5'  " . $htmlCd . ">";
+	echo "N√∫m: <INPUT type='text' onkeyup='validarCampoNumericoPositivo(this)' id='" . $pNmCampoCd . "' name='" . $pNmCampoCd . "'  value='" . complementarCharAEsquerda ( $cd, "0", TAMANHO_CODIGOS_SAFI ) . "'  class='" . $cssCd . "' size='5' maxlength='5'  " . $htmlCd . ">";
 	echo "&nbsp;Ano: " . $selectExercicio->getHtmlCombo ( $pNmCampoAno, $pNmCampoAno, $ano, true, $cssAno, false, $htmlAno );
 }
 
@@ -1965,12 +1988,12 @@ function getColecaoComoVariavelJS($colecao, $nmVariavelJS, $isChaveString=false,
 }
 
 function getHTMLTextoObjetoNaoEncontrato(){
-	return "<INPUT type='text' class='camporeadonly' size=30 readonly value='N√O ENCONTRADO'>\n";
+	return "<INPUT type='text' class='camporeadonly' size=30 readonly value='N√ÉO ENCONTRADO'>\n";
 }
 
 function getCampoDadosVOAnoCd($vo, $arrayParametroXNmAtributo, $nmClass = "camponaoobrigatorio", $arrayComplementoHTML=null) {
 	if($arrayParametroXNmAtributo == null)
-		throw new excecaoGenerica("Atributo de par‚metros de cÛdigos vazio.");
+		throw new excecaoGenerica("Atributo de par√¢metros de c√≥digos vazio.");
 
 		$required = "";
 		if ($nmClass == constantes::$CD_CLASS_CAMPO_OBRIGATORIO) {
@@ -2009,7 +2032,7 @@ function getCampoDadosVOAnoCd($vo, $arrayParametroXNmAtributo, $nmClass = "campo
 		$pIDCampoAno = $pNmCampoAno;
 		//$strCamposALimparSeparador = $pIDCampoCd . "*" . $pIDCampoAno;
 		?>
-	N˙m:
+	N√∫m:
 <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)"
 	id="<?=$pIDCampoCd?>" name="<?=$pNmCampoCd?>"
 	value="<?php echo(complementarCharAEsquerda($cd, "0", TAMANHO_CODIGOS_SAFI));?>"
@@ -2033,7 +2056,7 @@ function getCampoDadosVOAnoCd($vo, $arrayParametroXNmAtributo, $nmClass = "campo
  */
 function getCampoDetalhamentoVOChave($vo,$arrayParametroXNmAtributo,$temLupa=true) {
 	if($arrayParametroXNmAtributo == null)
-		throw new excecaoGenerica("Atributo de par‚metros de cÛdigos vazio.");
+		throw new excecaoGenerica("Atributo de par√¢metros de c√≥digos vazio.");
 				
 		$arrayAtributosChave = array_keys($arrayParametroXNmAtributo);
 		for ($i=0;$i<sizeof($arrayParametroXNmAtributo);$i++){
@@ -2068,7 +2091,7 @@ function getCampoDetalhamentoVOChave($vo,$arrayParametroXNmAtributo,$temLupa=tru
 
 function getCampoDadosVOAnoCdDetalhamento($vo,$arrayParametroXNmAtributo,$temLupa=true) {
 	if($arrayParametroXNmAtributo == null)
-		throw new excecaoGenerica("Atributo de par‚metros de cÛdigos vazio.");	
+		throw new excecaoGenerica("Atributo de par√¢metros de c√≥digos vazio.");	
 
 		$chaves = array_keys($arrayParametroXNmAtributo);
 		$atribCd = $chaves[0];
@@ -2293,7 +2316,7 @@ function getJSTextoHTMLTabelaTagMouseOver($texto){
 	$texto = str_replace("\n", "", $texto);
 	//$texto = str_replace("'", "", $texto);
 	//metodo da bbiblio js	
-	$retorno = "onMouseOver=\"try{toolTip('$texto');}catch(ex){toolTip('Erro de exibiÁ„o');}\" onMouseOut=\"toolTip()\"";	
+	$retorno = "onMouseOver=\"try{toolTip('$texto');}catch(ex){toolTip('Erro de exibi√ß√£o');}\" onMouseOut=\"toolTip()\"";	
 	return $retorno;
 }
 
@@ -2535,7 +2558,8 @@ function getDivHtmlExpansivelArray($pArray){
 	//biblioteca_funcoes_principal.js
 	$scriptOnLoad = "esconderDiv(document.getElementById('$nmDiv'), null, true);";
 	$scriptOnClick = setarInFiltroOculto() . ";esconderDiv(document.getElementById('$nmDiv'), null, document.getElementById('$nmDiv').style.display=='');";
-	$pastaimagens = getPastaImagens();
+	$pastaimagens = getEnderecoImagens(true);
+ 
 	$imagem = "<img  title='Entrar' src='" . $pastaimagens . "sinal_mais.gif' width='15' height='15'>";	
 	$link = "<a href=\"javascript:$scriptOnClick\" >$imagem</a>";
 	//$html = "$imagem<DIV class='$class' id='$nmDiv' name='$nmDiv' onLoad='ocultarElemento('$nmDiv')'>$conteudoDiv</DIV>";
@@ -2652,20 +2676,30 @@ function redirecionarPagina($pagina, $NAOlevantarexcecao=false, $vo=null){
 	}		
 }
 
-function redirecionarConfirmarVO($vo){
+function redirecionarConfirmarVO($vo, $parametrosAlternativos=null){
+    $pegarDadosFormulario = !isAtributoValido($parametrosAlternativos);
 	try{
-		$vo->getDadosFormulario();
+	    if($pegarDadosFormulario){
+		  $vo->getDadosFormulario();
+		  $funcaoPost = @$_POST["funcao"];
+	    }else{
+	        $temfuncao = existeStr1NaStr2("funcao", $parametrosAlternativos);
+	        $parametros .= "&$parametrosAlternativos";	        
+	    }
 		
 		putObjetoSessao("vo", $vo);	
 		$complemento = getParametrosSubmitRetorno();
 		if(isAtributoValido($complemento)){
-			$parametros = "&$complemento";
+			$parametros .= "&$complemento";
 		}
-		
-		$funcaoPost = @$_POST["funcao"];
+	
 		if(!isAtributoValido($funcaoPost)){
-			//so permite pegar funcao do GET senao tiver no POST
-			$funcao = @$_GET["funcao"];
+		    //tenta pegar do parametro
+		    if(!$temfuncao){
+		        //so permite pegar funcao do GET senao tiver no POST e nem em parametrosalternativos
+		        $funcao = @$_GET["funcao"];		        
+		    }
+		    
 			if($funcao == constantes::$CD_FUNCAO_EXCLUIR_VARIOS){
 				$chaves = @$_GET["chave"];
 				$parametros .= "&funcao=$funcao&chaves=$chaves";
@@ -2804,7 +2838,7 @@ function getDescricaoEspecieContrato($chave){
 }
 
 /**
- * $arrayBidimensionalLinhaXCelula È array (linhas) de array (celulas)
+ * $arrayBidimensionalLinhaXCelula √© array (linhas) de array (celulas)
  * @param string $arrayBidimensionalLinhaXCelula
  * @param number $cellpadding
  * @param string $valign
@@ -2943,7 +2977,7 @@ function getInputTextCodigoDescricao($array){
 		$cd = null;
 	}
 	$retorno = "Cd.:" . getInputText($idCd, $idCd, complementarZerosAEsquerda($cd), constantes::$CD_CLASS_CAMPO_READONLY, 5)
-	. "DescriÁ„o:" . getInputText($idDS, $idDS, $valueDS, constantes::$CD_CLASS_CAMPO_READONLY);
+	. "Descri√ß√£o:" . getInputText($idDS, $idDS, $valueDS, constantes::$CD_CLASS_CAMPO_READONLY);
 	 
 	$idCheck = select::getIDCheckExceto($idCd);
 	if(!$isdetalhamento){
@@ -3151,7 +3185,7 @@ function getComponenteHTMLPeriodoDiasMesesAnosDetalhamento($array){
 	$htmlradio .= getTextoHTMLNegrito("|Prazo $htmlPrazo");
 	$html .= $htmlradio;
 		
-	/*$html .= " PerÌodo em: ";
+	/*$html .= " Per√≠odo em: ";
 	 $html .= getInputText($idcampodias, $idcampodias, $pvlCampoDia, $nmclass, 3, 2, "$jscamponumerico $jsonblur") . "(dias) ";
 	 $html .= getInputText($idcampodias, $idcampodias, $pvlCampoMes, $nmclass, 3, 2, "$jscamponumerico $jsonblur") . "(meses) ";
 	 $html .= getInputText($idcampodias, $idcampodias, $pvlCampoAno, $nmclass, 3, 2, "$jscamponumerico $jsonblur") . "(anos)";*/
@@ -3197,17 +3231,17 @@ function getCookie($name){
     return $_COOKIE[$name];
 } 
 
-function getMensagemConfirmacaoEconti($msg="Deseja continuar?", $opcaoSIM="Sim", $opcaoNAO = "N„o",$comBotaoTeste=false){
+function getMensagemConfirmacaoEconti($msg="Deseja continuar?", $opcaoSIM="Sim", $opcaoNAO = "N√£o",$comBotaoTeste=false){
     $nmfuncao = "mostrarConfirm";
     $htmlbotaoteste = "";
     if($comBotaoTeste){
-        $htmlbotaoteste = "<button onclick='$nmfuncao()'>Mostrar ConfirmaÁ„o</button>";
+        $htmlbotaoteste = "<button onclick='$nmfuncao()'>Mostrar Confirma√ß√£o</button>";
     }
     $html = "
     <!DOCTYPE html>
     <html>
     <head>
-    <title>ConfirmaÁ„o Personalizada</title>
+    <title>Confirma√ß√£o Personalizada</title>
     <style>
     #dialogo {
         position: fixed;
@@ -3227,7 +3261,7 @@ function getMensagemConfirmacaoEconti($msg="Deseja continuar?", $opcaoSIM="Sim",
     <div id='dialogo'>
     <p>$msg</p>
     <button id='botaoSim'>Sim</button>
-    <button id='botaoNao'>N„o</button>
+    <button id='botaoNao'>N√£o</button>
     </div>
     <script>
     const dialogo = document.getElementById('dialogo');
@@ -3244,7 +3278,7 @@ function getMensagemConfirmacaoEconti($msg="Deseja continuar?", $opcaoSIM="Sim",
         };
         
         botaoNao.onclick = function() {
-            //alert('N„o clicado!');
+            //alert('N√£o clicado!');
             dialogo.style.display = 'none';
             return false;
         };

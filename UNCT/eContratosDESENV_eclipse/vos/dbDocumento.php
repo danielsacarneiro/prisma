@@ -130,10 +130,10 @@ include_once 'voDocumento.php';
   			try{
   				$excluiu = removeArquivo($enderecoarquivo);
   			}catch(excecaoArquivoInexistente $ex){
-  				$vo->acrescentarMsgComplementarRetornoTela("Arquivo físico '".$vo->link."' inexistente.");
+  				$vo->acrescentarMsgComplementarRetornoTela("Arquivo fÃ­sico '".$vo->link."' inexistente.");
   			}
   			if($excluiu){
-  				$vo->acrescentarMsgComplementarRetornoTela("Arquivo físico '".$vo->link."' removido.");
+  				$vo->acrescentarMsgComplementarRetornoTela("Arquivo fÃ­sico '".$vo->link."' removido.");
   			}
   		}
   		parent::excluir($vo);

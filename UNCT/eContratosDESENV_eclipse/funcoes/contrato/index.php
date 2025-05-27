@@ -107,7 +107,7 @@ function validaFormulario() {
 	isConsultarArquivo = document.frm_principal.cdConsultarArquivo.value;
 	if(isConsultarArquivo != "<?=dominioConsultaArquivoContrato::$CD_CONSULTA_COMUM?>"){							
 		var colecaoNmCamposForm = ["<?=vocontrato::$nmAtrCdContrato?>", "<?=vocontrato::$nmAtrContratadaContrato?>"];
-		var colecaoDescricaoCamposForm = ["Número do Contrato", " ou Nome Contratada"];
+		var colecaoDescricaoCamposForm = ["NÃºmero do Contrato", " ou Nome Contratada"];
 		if(!isPeloMenosUmCampoFormularioSelecionado(colecaoNmCamposForm, colecaoDescricaoCamposForm, true))
 			return false;	
 	}
@@ -217,7 +217,7 @@ function limparTpContratoExportarPlanilha(){
 	var campoInFiltroLAI = getElementByIdValido("<?=filtroManterContrato::$ID_REQ_IN_FILTRO_LAI?>");
 	var msgcomplementar = "";
 	if(campoInFiltroLAI != null && campoInFiltroLAI.value == "S"){
-		msgcomplementar = "Filtro Portal Transparência selecionado.\n";
+		msgcomplementar = "Filtro Portal TransparÃªncia selecionado.\n";
 	}
 	
 	var campoTipoContrato = document.getElementById("<?=vocontrato::$nmAtrTipoContrato."[]"?>");
@@ -344,7 +344,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 							require_once (caminho_util . "/selectOR_AND.php");
 							$comboOuE = new selectOR_AND();
 							?>
-				            <TH class="campoformulario" width="1%" nowrap>Autorização:</TH>
+				            <TH class="campoformulario" width="1%" nowrap>AutorizaÃ§Ã£o:</TH>
 				            <TD class="campoformulario">
 				            <INPUT type="checkbox" id="<?=vocontrato::$nmAtrCdAutorizacaoContrato.dominioAutorizacao::$CD_AUTORIZ_SAD?>" name="<?=$nmCheckAutorizacaoArray?>" value="<?=dominioAutorizacao::$CD_AUTORIZ_SAD?>>" <?=dominioAutorizacao::checkedTemAutorizacao(dominioAutorizacao::$CD_AUTORIZ_SAD, $colecaoAutorizacao)?> >SAD
 				            <INPUT type="checkbox" id="<?=vocontrato::$nmAtrCdAutorizacaoContrato.dominioAutorizacao::$CD_AUTORIZ_PGE?>" name="<?=$nmCheckAutorizacaoArray?>" value="<?=dominioAutorizacao::$CD_AUTORIZ_PGE?>>" <?=dominioAutorizacao::checkedTemAutorizacao(dominioAutorizacao::$CD_AUTORIZ_PGE, $colecaoAutorizacao)?>>PGE
@@ -396,7 +396,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	        require_once (caminho_funcoes . voProcLicitatorio::getNmTabela() . "/biblioteca_htmlProcLicitatorio.php");	         
 	        ?>
 	        <TR>
-	            <TH class="campoformulario" nowrap width="1%">Características:</TH>
+	            <TH class="campoformulario" nowrap width="1%">CaracterÃ­sticas:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            <?php
 	            $idCaracteristicas = vocontrato::$nmAtrInCaracteristicas;
@@ -423,7 +423,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	            </TD>
 	        </TR>
 	        <TR>
-	            <TH class="campoformulario" nowrap width="1%">Proc.Licitatório:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Proc.LicitatÃ³rio:</TH>
 	            <TD class="campoformulario" colspan=3><?php getCampoDadosProcLicitatorio($filtro->voproclic);?>
 	            |Extenso: 
 	            <INPUT type="text" id="<?=vocontrato::$nmAtrProcessoLicContrato?>" name="<?=vocontrato::$nmAtrProcessoLicContrato?>"  value="<?php echo($filtro->dsproclic);?>"  class="camponaoobrigatorio" size="15" >
@@ -475,7 +475,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                         			size="10" 
                         			maxlength="10" >                        	 
                         	<?php
-                        	echo "| ".getTextoHTMLNegrito("Publicação").": Tem? " . $comboSimNao->getHtmlCombo(filtroManterContrato::$ID_REQ_InPublicado,
+                        	echo "| ".getTextoHTMLNegrito("PublicaÃ§Ã£o").": Tem? " . $comboSimNao->getHtmlCombo(filtroManterContrato::$ID_REQ_InPublicado,
                         			filtroManterContrato::$ID_REQ_InPublicado, 
                         			$filtro->inPublicado, true, "camponaoobrigatorio", false,"");
                         	
@@ -497,7 +497,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 				</TD>
          </TR>
 		 <TR>
-				<TH class="campoformulario" nowrap>Intervalo.Vigência:&nbsp;</TH>
+				<TH class="campoformulario" nowrap>Intervalo.VigÃªncia:&nbsp;</TH>
 				<TD class="campoformulario" colspan=3>
                           	Data Inicial: <INPUT type="text" 
                         	       id="<?=filtroManterContrato::$ID_REQ_DtInicio1?>" 
@@ -540,7 +540,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 				</TD>
          </TR>	         	
          <TR>
-			<TH class="campoformulario" nowrap>Tp.Vigência:</TH>
+			<TH class="campoformulario" nowrap>Tp.VigÃªncia:</TH>
 			<?php
 			include_once(caminho_util."dominioTpVigencia.php");
 			$comboVigencia = new select(dominioTpVigencia::getColecao());						
@@ -556,7 +556,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                         			class="camponaoobrigatorio" 
                         			size="10" 
                         			maxlength="10" >
-			| <?=getTextoHTMLMouseOverTag("Intervalo de vigência", "Consulta por início e fim de vigência.")?>: 
+			| <?=getTextoHTMLMouseOverTag("Intervalo de vigÃªncia", "Consulta por inÃ­cio e fim de vigÃªncia.")?>: 
 			<INPUT type="text" 
                         	       id="<?=vocontrato::$nmAtrDtVigenciaInicialContrato?>" 
                         	       name="<?=vocontrato::$nmAtrDtVigenciaInicialContrato?>" 
@@ -573,7 +573,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                         			class="camponaoobrigatorio" 
                         			size="10" 
                         			maxlength="10" > 
-			| <?=getTextoHTMLMouseOverTag("Vigente no intervalo", "Período intrínseco à vigência contratual.")?>: 
+			| <?=getTextoHTMLMouseOverTag("Vigente no intervalo", "PerÃ­odo intrÃ­nseco Ã  vigÃªncia contratual.")?>: 
 			<INPUT type="text" 
                         	       id="<?=vocontrato::$nmAtrDtExecucaoInicialContrato?>" 
                         	       name="<?=vocontrato::$nmAtrDtExecucaoInicialContrato?>" 

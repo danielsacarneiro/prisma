@@ -163,7 +163,7 @@ TD.tabeladadosdestacadoamarelo{
 						
 						$tamAtributos = sizeof($arrayAtributos);
 						
-						$dsTitulo = "PLANILHA EXTRAÇÃO DILC :: " . constantes::$nomeSistema;
+						$dsTitulo = "PLANILHA EXTRAÃ‡ÃƒO DILC :: " . constantes::$nomeSistema;
 						$iscontrato = true;
 						?>
 							<TH class="headertabeladados" colspan=<?=$numcolunasAexibir?>><?=$dsTitulo?></TH>

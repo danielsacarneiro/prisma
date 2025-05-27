@@ -114,20 +114,20 @@ function formatarFormNovoUsuarioPadrao() {
 				<TH class="campoformulario" >Nome:</TH>
 				<TD class="campoformulario"><INPUT type="text" id="<?=voUsuarioInfo::$nmAtrName?>" name="<?=voUsuarioInfo::$nmAtrName?>" value="<?php echo $vo->name;?>"  class="camporeadonly" size="30" readonly>
 				<?php
-				//echo "Setor.Vínculo:" . $comboSetor->getHtmlCombo(voUsuarioInfo::$nmAtrCdSetorVinculo,voUsuarioInfo::$nmAtrCdSetorVinculo, $vo->cdSetorVinculo, true, "camponaoobrigatorio", false, " required ");
+				//echo "Setor.VÃ­nculo:" . $comboSetor->getHtmlCombo(voUsuarioInfo::$nmAtrCdSetorVinculo,voUsuarioInfo::$nmAtrCdSetorVinculo, $vo->cdSetorVinculo, true, "camponaoobrigatorio", false, " required ");
 				$idSetorVinculo = voUsuarioInfo::$nmAtrCdSetorVinculo;
 				$arraySetor = array($idSetorVinculo,$idSetorVinculo, $vo->cdSetorVinculo, true, true, "camponaoobrigatorio", false, " required ", null, false, constantes::$CD_NAO);
-				echo "Setor.Vínculo:" . $comboSetor->getHtmlComboArray($arraySetor);						
+				echo "Setor.VÃ­nculo:" . $comboSetor->getHtmlComboArray($arraySetor);						
 				?>
 				</TD>
 	        </TR>			
 		<TR>
-	            <TH class="campoformulario" nowrap width="1%">Características:</TH>
+	            <TH class="campoformulario" nowrap width="1%">CaracterÃ­sticas:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            <?php	            
 	            $isusuavancado = isUsuarioChefia(); 
 	            $varJSisusuAvancado = getExpressaoBooleanJS($isusuavancado);
-	            $jsOnClickAdicional = "if(!($varJSisusuAvancado)){exibirMensagem('Usuário não tem permissão para alteração.');this.checked = this.defaultChecked;}";	            
+	            $jsOnClickAdicional = "if(!($varJSisusuAvancado)){exibirMensagem('UsuÃ¡rio nÃ£o tem permissÃ£o para alteraÃ§Ã£o.');this.checked = this.defaultChecked;}";	            
 	            //$jsOnClickAdicional = "alert(1)";
 	            $arrayParamCarac = array($nmCampoCarac, $vo->inCaracteristicas, null, 1, false, "$jsOnClickAdicional", false, " ");
 	            //$arrayParamCarac[12] = true;

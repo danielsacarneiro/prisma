@@ -5,7 +5,7 @@ class dominioSituacaoSolicCompra extends dominio {
 	static $CD_SITUACAO_CONCLUIDA = 2;
 	
 	static $DS_SITUACAO_ABERTA = "Aberta";
-	static $DS_SITUACAO_CONCLUIDA = "Concluída";
+	static $DS_SITUACAO_CONCLUIDA = "ConcluÃ­da";
 	// ...............................................................
 	// Construtor
 	function __construct() {

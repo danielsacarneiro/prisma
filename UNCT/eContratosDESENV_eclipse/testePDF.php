@@ -7,7 +7,7 @@ include_once(caminho_util."bibliotecaDataHora.php");
 //inicia os parametros
 inicio();
 
-$titulo = "TESTE de Funções UNCT";
+$titulo = "TESTE de FunÃ§Ãµes UNCT";
 setCabecalho($titulo);
 
 ?>
@@ -33,7 +33,7 @@ setCabecalho($titulo);
 					<TABLE id="table_conteudodados" class="conteudodados" cellpadding="0" cellspacing="0">
 					<TR>					
 		                <TH class="campoformulario" nowrap width=1% colspan=2>
-						<iframe src="http://sf300451/wordpress/UNCT/eContratosDesenv_eclipse/docs/SAD OF 983-15_NEGATIVA_SAD_CONSÓRCIO RECIFAZ_C-SAFI 031-11.PDF" width="600" height="780" style="border: none;"></iframe>
+						<iframe src="http://sf300451/wordpress/UNCT/eContratosDesenv_eclipse/docs/SAD OF 983-15_NEGATIVA_SAD_CONSÃ“RCIO RECIFAZ_C-SAFI 031-11.PDF" width="600" height="780" style="border: none;"></iframe>
 						</TH>
 		            </TR>
 					</TABLE>

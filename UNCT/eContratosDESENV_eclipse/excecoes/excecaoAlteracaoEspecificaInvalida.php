@@ -1,13 +1,13 @@
 <?php
 /**
- * Define uma classe de exceção
+ * Define uma classe de exceÃ§Ã£o
 */
 class excecaoAlteracaoEspecificaInvalida extends excecaoGenerica {
 	var $voentidade = null;
-	// Redefine a exceção de forma que a mensagem não seja opcional
-	public function __construct($message = "<br>Alteração específica inválida.", Exception $previous = null, $voentidade=null) {
-		// código
-		// garante que tudo está corretamente inicializado
+	// Redefine a exceÃ§Ã£o de forma que a mensagem nÃ£o seja opcional
+	public function __construct($message = "<br>AlteraÃ§Ã£o especÃ­fica invÃ¡lida.", Exception $previous = null, $voentidade=null) {
+		// cÃ³digo
+		// garante que tudo estÃ¡ corretamente inicializado
 		parent::__construct($message, excecaoGenerica::$CD_EXCECAO_ALTERACAO_ESPECIFICA_INVALIDA, $previous);
 		$this->voentidade = $voentidade;
 	}

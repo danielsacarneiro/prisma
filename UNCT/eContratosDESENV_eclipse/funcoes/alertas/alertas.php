@@ -47,7 +47,7 @@ function getMensagemPorSituacao(&$count = 0, $cdSetor=null, $cdSituacao=null){
 
 		$colecao = $dbprocesso->consultarTelaConsulta ( $voDemanda, $filtro );
 		$array =array(
-					constantes::$CD_COLUNA_CHAVE => 'RESPONSÁVEL',
+					constantes::$CD_COLUNA_CHAVE => 'RESPONSÃVEL',
 					constantes::$CD_COLUNA_VALOR => filtroManterDemanda::$NM_COL_NOME_RESP_UNCT,
 		);
 		$colunasAAcrescentar = incluirColunaColecaoArray($colunasAAcrescentar, $array);
@@ -77,7 +77,7 @@ function getMensagemAltaPrioridade(&$count = 0, $cdSetor=null, $comInfoCompletaD
 	$dsSetor = dominioSetor::getDescricao($cdSetor);
 	$dsSetor = "($dsSetor)";
 	
-	$assunto = "ALTA PRIORIDADE (demandas ainda 'não assinadas') $dsSetor:";
+	$assunto = "ALTA PRIORIDADE (demandas ainda 'nÃ£o assinadas') $dsSetor:";
 	$assunto = getSequenciaAssunto($assunto, $count);
 	
 	try {
@@ -107,7 +107,7 @@ function getMensagemAltaPrioridade(&$count = 0, $cdSetor=null, $comInfoCompletaD
 		if($comInfoCompletaDemanda){
 			$colecao = $dbprocesso->consultarTelaConsulta ( $voDemanda, $filtro );
 			$array =array(
-					constantes::$CD_COLUNA_CHAVE => 'RESPONSÁVEL',
+					constantes::$CD_COLUNA_CHAVE => 'RESPONSÃVEL',
 					constantes::$CD_COLUNA_VALOR => filtroManterDemanda::$NM_COL_NOME_RESP_UNCT,
 			);
 			$colunasAAcrescentar = incluirColunaColecaoArray($colunasAAcrescentar, $array);
@@ -118,7 +118,7 @@ function getMensagemAltaPrioridade(&$count = 0, $cdSetor=null, $comInfoCompletaD
 			//$msg = getCorpoMensagemDemandaContratoColecao($assunto, $colecao, $colunasAAcrescentar);
 		}else{
 			$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Ano.PL', voProcLicitatorio::$nmAtrAno);
-			$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Código.PL', voProcLicitatorio::$nmAtrCd, constantes::$TAMANHO_CODIGOS_SAFI);				
+			$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'CÃ³digo.PL', voProcLicitatorio::$nmAtrCd, constantes::$TAMANHO_CODIGOS_SAFI);				
  
 			$retorno = getCorpoMensagemDemandaPorColecao($assunto, $filtro, $colunasAAcrescentar, true);
 		}
@@ -132,7 +132,7 @@ function getMensagemAltaPrioridade(&$count = 0, $cdSetor=null, $comInfoCompletaD
 }
 
 function getMensagemPAAPAbertoNaoEncaminhado(&$count = 0){
-	$assunto = "PAAP´S PENDENTES DE ABERTURA:";
+	$assunto = "PAAPÂ´S PENDENTES DE ABERTURA:";
 	$assunto = getSequenciaAssunto($assunto, $count);
 	try {
 		$filtro = new filtroConsultarDemandaPAAP( false );
@@ -157,8 +157,8 @@ function getMensagemPAAPAbertoNaoEncaminhado(&$count = 0){
 
 		$dbprocesso = new dbPA();
 		$colecao = $dbprocesso->consultarDemandaPAAP($filtro );
-		$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Dt.Inclusão', voPA::$nmAtrDhInclusao, constantes::$CD_TP_DADO_DATA);
-		$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Dt.Última.Mov', filtroManterDemanda::$NmColDhUltimaMovimentacao, constantes::$CD_TP_DADO_DATA);
+		$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Dt.InclusÃ£o', voPA::$nmAtrDhInclusao, constantes::$CD_TP_DADO_DATA);
+		$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Dt.Ãšltima.Mov', filtroManterDemanda::$NmColDhUltimaMovimentacao, constantes::$CD_TP_DADO_DATA);
 		$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Dias.Abertos', filtroManterDemanda::$NmColQtdDiasDataDtReferencia, null, 20, constantes::$CD_ALERTA_TP_VALIDACAO_MAIORQUE);
 
 		$msg = getCorpoMensagemDemandaContratoColecao($assunto, $colecao, $colunasAAcrescentar);
@@ -193,10 +193,10 @@ function getMensagemPAAPAExecutar(&$count = 0){
 		$dbprocesso = new dbPA();
 		$colecao = $dbprocesso->consultarDemandaPAAP($filtro );
 		$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Ano PAAP', voPA::$nmAtrAnoPA);
-		$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Nº PAAP', voPA::$nmAtrCdPA, constantes::$TAMANHO_CODIGOS_SAFI);
-		$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'RESPONSÁVEL', filtroConsultarDemandaPAAP::$NmColRESP_PAAP);
-		$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Dt.Inclusão', voPA::$nmAtrDhInclusao, constantes::$CD_TP_DADO_DATA);
-		$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Dt.Última.Mov', filtroManterDemanda::$NmColDhUltimaMovimentacao, constantes::$CD_TP_DADO_DATA);
+		$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'NÂº PAAP', voPA::$nmAtrCdPA, constantes::$TAMANHO_CODIGOS_SAFI);
+		$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'RESPONSÃVEL', filtroConsultarDemandaPAAP::$NmColRESP_PAAP);
+		$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Dt.InclusÃ£o', voPA::$nmAtrDhInclusao, constantes::$CD_TP_DADO_DATA);
+		$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Dt.Ãšltima.Mov', filtroManterDemanda::$NmColDhUltimaMovimentacao, constantes::$CD_TP_DADO_DATA);
 
 		$msg = getCorpoMensagemDemandaContratoColecao($assunto, $colecao, $colunasAAcrescentar, true);
 
@@ -232,10 +232,10 @@ function getMensagemFimPrazoPAAP(&$count = 0){
 		$dbprocesso = new dbPA();
 		$colecao = $dbprocesso->consultarDemandaPAAP($filtro );	
 		$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Ano PAAP', voPA::$nmAtrAnoPA);
-		$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Nº PAAP', voPA::$nmAtrCdPA, constantes::$TAMANHO_CODIGOS_SAFI);
-		$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'RESPONSÁVEL', filtroConsultarDemandaPAAP::$NmColRESP_PAAP);
-		$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Dt.Inclusão', voPA::$nmAtrDhInclusao, constantes::$CD_TP_DADO_DATA);
-		$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Dt.Última.Mov', filtroManterDemanda::$NmColDhUltimaMovimentacao, constantes::$CD_TP_DADO_DATA);
+		$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'NÂº PAAP', voPA::$nmAtrCdPA, constantes::$TAMANHO_CODIGOS_SAFI);
+		$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'RESPONSÃVEL', filtroConsultarDemandaPAAP::$NmColRESP_PAAP);
+		$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Dt.InclusÃ£o', voPA::$nmAtrDhInclusao, constantes::$CD_TP_DADO_DATA);
+		$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Dt.Ãšltima.Mov', filtroManterDemanda::$NmColDhUltimaMovimentacao, constantes::$CD_TP_DADO_DATA);
 		
 		$msg = getCorpoMensagemDemandaContratoColecao($assunto, $colecao, $colunasAAcrescentar, true);
 	
@@ -334,7 +334,7 @@ function getMensagemSistemasExternos(&$count = 0){
 		$colunasAAcrescentar = incluirColunaColecaoArray($colunasAAcrescentar, $coluna1);
 		
 		$array =array(
-				constantes::$CD_COLUNA_CHAVE => 'RESPONSÁVEL',
+				constantes::$CD_COLUNA_CHAVE => 'RESPONSÃVEL',
 				constantes::$CD_COLUNA_VALOR => filtroManterDemanda::$NM_COL_NOME_RESP_UNCT,
 		);
 		$colunasAAcrescentar = incluirColunaColecaoArray($colunasAAcrescentar, $array);		
@@ -350,7 +350,7 @@ function getMensagemSistemasExternos(&$count = 0){
 }
 
 function getMensagemContratosNaoIncluidosPlanilha(&$count = 0){
-	$assunto = "Contratos não incluídos:";
+	$assunto = "Contratos nÃ£o incluÃ­dos:";
 	$assunto = getSequenciaAssunto($assunto, $count);
 
 	try {
@@ -387,7 +387,7 @@ function getMensagemContratosNaoIncluidosPlanilha(&$count = 0){
 		$colunas = incluirColunaColecao($colunas, 'NUMERO', voDemandaContrato::$nmAtrSqEspecieContrato);
 		
 		$array =array(
-				constantes::$CD_COLUNA_CHAVE => 'RESPONSÁVEL',
+				constantes::$CD_COLUNA_CHAVE => 'RESPONSÃVEL',
 				constantes::$CD_COLUNA_VALOR => vousuario::$nmAtrName,
 		);
 		$colunas = incluirColunaColecaoArray($colunas, $array);
@@ -405,7 +405,7 @@ function getMensagemContratosNaoIncluidosPlanilha(&$count = 0){
 }
 
 function getMensagemContratosNaoRegistradosLivro(&$count = 0){
-	$assunto = "Contratos não registrados:";
+	$assunto = "Contratos nÃ£o registrados:";
 	$assunto = getSequenciaAssunto($assunto, $count);
 
 	try {
@@ -463,8 +463,8 @@ function getMensagemContratosNaoRegistradosLivro(&$count = 0){
 /** ALERTAS DILC **/
 
 function getMensagemContratosProrrogAVencer(&$count = 0) {
-	//echooAdmin("AQUÊEEEEEEEEEEEEEEE");
-	$assunto = "CONTRATOS A VENCER, NÃO IMPRESSOS, EM " . voMensageria::$NUM_DIAS_AVISO_ENCERRAMENTO_URGENTE . " DIA(S), COM PRORROGAÇÃO PENDENTE" 
+	//echooAdmin("AQUÃŠEEEEEEEEEEEEEEE");
+	$assunto = "CONTRATOS A VENCER, NÃƒO IMPRESSOS, EM " . voMensageria::$NUM_DIAS_AVISO_ENCERRAMENTO_URGENTE . " DIA(S), COM PRORROGAÃ‡ÃƒO PENDENTE" 
 			. getTextoHTMLDestacado ( "<br>" . voMensageria::$MSG_GESTAO_URGENTE );
 	$assunto = getSequenciaAssunto ( $assunto, $count );
 	
@@ -495,7 +495,7 @@ function getMensagemContratosProrrogAVencer(&$count = 0) {
 		$colunasAAcrescentar = incluirColunaColecao ( $colunasAAcrescentar, constantes::$CD_COLUNA_CONTRATO, null );		
 		
 		$array2 =array(
-				constantes::$CD_COLUNA_CHAVE => "Situação",
+				constantes::$CD_COLUNA_CHAVE => "SituaÃ§Ã£o",
 				constantes::$CD_COLUNA_VALOR => vodemanda::$nmAtrSituacao,
 				constantes::$CD_COLUNA_TP_DADO =>  constantes::$CD_TP_DADO_DOMINIO,
 				constantes::$CD_COLUNA_NM_CLASSE_DOMINIO =>  "dominioSituacaoDemanda",
@@ -512,8 +512,8 @@ function getMensagemContratosProrrogAVencer(&$count = 0) {
 		);		
 		$colunasAAcrescentar = incluirColunaColecaoArray ( $colunasAAcrescentar, $array2);
 		
-		$colunasAAcrescentar = incluirColunaColecao ( $colunasAAcrescentar, 'Início.Vigência', filtroConsultarContratoConsolidacao::$NmColDtInicioVigencia, constantes::$CD_TP_DADO_DATA );
-		$colunasAAcrescentar = incluirColunaColecao ( $colunasAAcrescentar, 'Fim.Vigência', filtroConsultarContratoConsolidacao::$NmColDtFimVigencia, constantes::$CD_TP_DADO_DATA );		
+		$colunasAAcrescentar = incluirColunaColecao ( $colunasAAcrescentar, 'InÃ­cio.VigÃªncia', filtroConsultarContratoConsolidacao::$NmColDtInicioVigencia, constantes::$CD_TP_DADO_DATA );
+		$colunasAAcrescentar = incluirColunaColecao ( $colunasAAcrescentar, 'Fim.VigÃªncia', filtroConsultarContratoConsolidacao::$NmColDtFimVigencia, constantes::$CD_TP_DADO_DATA );		
 		$colunasAAcrescentar = incluirColunaColecao ( $colunasAAcrescentar, 'Prazo(dias)', filtroConsultarContratoConsolidacao::$NmColQtdDiasParaVencimento );
 		
 		$msg = getCorpoMensagemPorColecao ( $assunto, $colecao, $colunasAAcrescentar, true );
@@ -526,9 +526,9 @@ function getMensagemContratosProrrogAVencer(&$count = 0) {
 
 function getMensagemEmailsGestorNaoRespondidos(&$count = 0){
 	$assunto = "CONTRATOS COM "
-			. getTextoHTMLDestacado(complementarCharAEsquerda(voMensageria::$NUM_MSGS_MAX_NAO_RESPONDIDAS, "0",3). " EMAILS NAO RESPONDIDOS(OU MAIS) ou SEI´s NÃO TRAMITADOS") 
+			. getTextoHTMLDestacado(complementarCharAEsquerda(voMensageria::$NUM_MSGS_MAX_NAO_RESPONDIDAS, "0",3). " EMAILS NAO RESPONDIDOS(OU MAIS) ou SEIÂ´s NÃƒO TRAMITADOS") 
 			." PELO GESTOR."
-			. getTextoHTMLDestacado("<br>*** Sugere-se gestão junto aos responsáveis.");
+			. getTextoHTMLDestacado("<br>*** Sugere-se gestÃ£o junto aos responsÃ¡veis.");
 	$assunto = getSequenciaAssunto($assunto, $count);
 	try {
 		$filtro = new filtroManterMensageria(false );
@@ -594,8 +594,8 @@ function getMensagemContratosAVencerSEISubstituto(&$count = 0){
 				);
 				$colunasAAcrescentar = incluirColunaColecaoArray($colunasAAcrescentar, $array);
 
-				$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Início.Vigência', filtroConsultarContratoConsolidacao::$NmColDtInicioVigencia, constantes::$CD_TP_DADO_DATA);
-				$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Fim.Vigência', filtroConsultarContratoConsolidacao::$NmColDtFimVigencia, constantes::$CD_TP_DADO_DATA);
+				$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'InÃ­cio.VigÃªncia', filtroConsultarContratoConsolidacao::$NmColDtInicioVigencia, constantes::$CD_TP_DADO_DATA);
+				$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Fim.VigÃªncia', filtroConsultarContratoConsolidacao::$NmColDtFimVigencia, constantes::$CD_TP_DADO_DATA);
 				//$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Prazo(dias)', filtroConsultarContratoConsolidacao::$NmColQtdDiasParaVencimento);
 				
 				$array =array(
@@ -632,8 +632,8 @@ function getMensagemContratosAVencerGestor(&$count = 0){
 		$colecao = $dbprocesso->consultarTelaConsultaConsolidacao ($filtro);
 		
 		$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, constantes::$CD_COLUNA_CONTRATO, null);
-		$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Início.Vigência', filtroConsultarContratoConsolidacao::$NmColDtInicioVigencia, constantes::$CD_TP_DADO_DATA);
-		$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Fim.Vigência', filtroConsultarContratoConsolidacao::$NmColDtFimVigencia, constantes::$CD_TP_DADO_DATA);
+		$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'InÃ­cio.VigÃªncia', filtroConsultarContratoConsolidacao::$NmColDtInicioVigencia, constantes::$CD_TP_DADO_DATA);
+		$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Fim.VigÃªncia', filtroConsultarContratoConsolidacao::$NmColDtFimVigencia, constantes::$CD_TP_DADO_DATA);
 		//$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Prazo(dias)', filtroConsultarContratoConsolidacao::$NmColQtdDiasParaVencimento);
 		
 		$array =array(
@@ -656,7 +656,7 @@ function getMensagemContratosAVencerGestor(&$count = 0){
 
 function getMensagemContratosAVencerImprorrogaveisGestor(&$count = 0){
 	$assunto = "CONTRATOS A VENCER (". voMensageria::$NUM_DIAS_CONTRATOS_A_VENCER ." dias)"
-			. getTextoHTMLDestacado("IMPRORROGÁVEIS")
+			. getTextoHTMLDestacado("IMPRORROGÃVEIS")
 			. " " . getTextoHTMLDestacado(voMensageria::$MSG_SEM_DEMANDA_ECONTI, "black", false, constantes::$CD_TEXTO_MARCADO). ":";
 	$assunto = getSequenciaAssunto($assunto, $count);
 	try {
@@ -671,8 +671,8 @@ function getMensagemContratosAVencerImprorrogaveisGestor(&$count = 0){
 		$colecao = $dbprocesso->consultarTelaConsultaConsolidacao ($filtro);
 
 		$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, constantes::$CD_COLUNA_CONTRATO, null);
-		$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Início.Vigência', filtroConsultarContratoConsolidacao::$NmColDtInicioVigencia, constantes::$CD_TP_DADO_DATA);
-		$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Fim.Vigência', filtroConsultarContratoConsolidacao::$NmColDtFimVigencia, constantes::$CD_TP_DADO_DATA);
+		$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'InÃ­cio.VigÃªncia', filtroConsultarContratoConsolidacao::$NmColDtInicioVigencia, constantes::$CD_TP_DADO_DATA);
+		$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Fim.VigÃªncia', filtroConsultarContratoConsolidacao::$NmColDtFimVigencia, constantes::$CD_TP_DADO_DATA);
 		//$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Prazo(dias)', filtroConsultarContratoConsolidacao::$NmColQtdDiasParaVencimento);
 		
 		$array =array(
@@ -727,7 +727,7 @@ function getMensagemDemandasMonitoradas(&$count = 0){
 		);
 		$colunasAAcrescentar = incluirColunaColecaoArray($colunasAAcrescentar, $array);
 		$array =array(
-				constantes::$CD_COLUNA_CHAVE => 'RESPONSÁVEL',
+				constantes::$CD_COLUNA_CHAVE => 'RESPONSÃVEL',
 				constantes::$CD_COLUNA_VALOR => filtroManterDemanda::$NM_COL_NOME_RESP_UNCT,
 		);
 		$colunasAAcrescentar = incluirColunaColecaoArray($colunasAAcrescentar, $array);
@@ -752,7 +752,7 @@ function getMensagemDemandasMonitoradas(&$count = 0){
 }
 
 function getMensagemDemandasPrazoLimitePropostaAVencer(&$count = 0){
-	$assunto = "URGENTE => DEMANDAS DE CONTRATOS NÃO ASSINADOS CUJAS PROPOSTAS VENCERÃO EM BREVE:";
+	$assunto = "URGENTE => DEMANDAS DE CONTRATOS NÃƒO ASSINADOS CUJAS PROPOSTAS VENCERÃƒO EM BREVE:";
 	$assunto = getTextoHTMLDestacado($assunto) ;
 	$assunto = getSequenciaAssunto($assunto, $count);
 	try {
@@ -779,7 +779,7 @@ function getMensagemDemandasPrazoLimitePropostaAVencer(&$count = 0){
 		$colecao = $dbprocesso->consultarTelaConsulta ( $voDemanda, $filtro );
 
 		$array =array(
-				constantes::$CD_COLUNA_CHAVE => 'RESPONSÁVEL',
+				constantes::$CD_COLUNA_CHAVE => 'RESPONSÃVEL',
 				constantes::$CD_COLUNA_VALOR => filtroManterDemanda::$NM_COL_NOME_RESP_UNCT,
 		);
 		$colunasAAcrescentar = incluirColunaColecaoArray($colunasAAcrescentar, $array);
@@ -824,7 +824,7 @@ function getMensagemDemandasPrazoLimitePropostaAVencer(&$count = 0){
 }
 
 function getMensagemDemandasDeContratosAVencer(&$count = 0){
-	$assunto = "URGENTE => DEMANDAS CUJOS CONTRATOS VENCERAM OU VENCERÃO EM BREVE:";
+	$assunto = "URGENTE => DEMANDAS CUJOS CONTRATOS VENCERAM OU VENCERÃƒO EM BREVE:";
 	$assunto = getTextoHTMLDestacado($assunto) ;
 	$assunto = getSequenciaAssunto($assunto, $count); 
 	try {
@@ -865,7 +865,7 @@ function getMensagemDemandasDeContratosAVencer(&$count = 0){
 		$colecao = $dbprocesso->consultarTelaConsulta ( $voDemanda, $filtro );
 				
 		$array =array(
-				constantes::$CD_COLUNA_CHAVE => 'RESPONSÁVEL',
+				constantes::$CD_COLUNA_CHAVE => 'RESPONSÃVEL',
 				constantes::$CD_COLUNA_VALOR => filtroManterDemanda::$NM_COL_NOME_RESP_UNCT,
 		);		
 		$colunasAAcrescentar = incluirColunaColecaoArray($colunasAAcrescentar, $array);
@@ -948,7 +948,7 @@ function getMensagemDemandaIniciais(&$count = 0){
 		$colecao = $dbprocesso->consultarTelaConsulta ( $voDemanda, $filtro );
 
 		$array =array(
-				constantes::$CD_COLUNA_CHAVE => 'RESPONSÁVEL',
+				constantes::$CD_COLUNA_CHAVE => 'RESPONSÃVEL',
 				constantes::$CD_COLUNA_VALOR => filtroManterDemanda::$NM_COL_NOME_RESP_UNCT,
 		);
 		$colunasAAcrescentar = incluirColunaColecaoArray($colunasAAcrescentar, $array);
@@ -1035,7 +1035,7 @@ function getMensagemContratosLicon(&$count = 0){
 		}
 		
 		$array =array(
-				constantes::$CD_COLUNA_CHAVE => 'NÚMERO',
+				constantes::$CD_COLUNA_CHAVE => 'NÃšMERO',
 				constantes::$CD_COLUNA_VALOR => filtroManterContrato::$NmColCOUNTFiltroManter,
 				constantes::$CD_COLUNA_TP_DADO =>  constantes::$TAMANHO_CODIGOS_SAFI,
 				constantes::$CD_COLUNA_VL_REFERENCIA =>  getValorMaximoLiconAlerta(),
@@ -1068,7 +1068,7 @@ function getMensagemContratosAVencerSemRespostaSAFI($prazo, &$count = 0, $coleca
 	
 	$retornarColecao = $isConsultar= isColecaoVazia($colecao);
 	
-	$assunto = "CONTRATOS A VENCER em $prazo (dias), SEM CONFIRMAÇÃO DE RESPOSTA, "
+	$assunto = "CONTRATOS A VENCER em $prazo (dias), SEM CONFIRMAÃ‡ÃƒO DE RESPOSTA, "
 			. getTextoHTMLDestacado(voMensageria::$MSG_SEM_DEMANDA_ECONTI, "black", false, constantes::$CD_TEXTO_MARCADO). ":";
 
 			$assunto = getSequenciaAssunto($assunto, $count);
@@ -1098,14 +1098,14 @@ function getMensagemContratosAVencerSemRespostaSAFI($prazo, &$count = 0, $coleca
 				$colunasAAcrescentar = incluirColunaColecaoArray($colunasAAcrescentar, $array);*/
 				
 				$array =array(
-						constantes::$CD_COLUNA_CHAVE => 'Prorrogável',
+						constantes::$CD_COLUNA_CHAVE => 'ProrrogÃ¡vel',
 						constantes::$CD_COLUNA_VALOR => filtroConsultarContratoConsolidacao::$NmColInProrrogavel,
 						constantes::$CD_COLUNA_TP_DADO => constantes::$CD_TP_DADO_DOMINIO,
 						constantes::$CD_COLUNA_NM_CLASSE_DOMINIO => "dominioSimNao", 						
 				);
 				$colunasAAcrescentar = incluirColunaColecaoArray($colunasAAcrescentar, $array);
-				$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Início.Vigência', filtroConsultarContratoConsolidacao::$NmColDtInicioVigencia, constantes::$CD_TP_DADO_DATA);
-				$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Fim.Vigência', filtroConsultarContratoConsolidacao::$NmColDtFimVigencia, constantes::$CD_TP_DADO_DATA);
+				$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'InÃ­cio.VigÃªncia', filtroConsultarContratoConsolidacao::$NmColDtInicioVigencia, constantes::$CD_TP_DADO_DATA);
+				$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Fim.VigÃªncia', filtroConsultarContratoConsolidacao::$NmColDtFimVigencia, constantes::$CD_TP_DADO_DATA);
 				//$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Prazo(dias)', filtroConsultarContratoConsolidacao::$NmColQtdDiasParaVencimento);
 
 				$array1 =array(

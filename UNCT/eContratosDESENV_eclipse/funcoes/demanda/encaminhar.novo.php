@@ -106,7 +106,7 @@ function atualizaResponsavelProximaDemanda(){
 		var tpUsuario = campoTpUsuario.value;
 		selecionaResponsavelDistribuicao(tpUsuario,"<?=$idNomeusuResp?>", "<?=dominioFilaUsuarioDistribuicao::$ID_REQ_CRITERIO_FILA?>");
 	}else{
-		exibirMensagem("Verifique o tipo de usu·rio para selecionar.");
+		exibirMensagem("Verifique o tipo de usu√°rio para selecionar.");
 	}
 }
 
@@ -221,7 +221,7 @@ function isValorCoberturaNEValido(pDtInicial, pVlMensal, pVlEmpenho, comMSG=true
 	var strvlcobertura = getValorMoedaHTML(vlcobertura,2);
 
 	if(comMSG){
-		exibirMensagem("Valor de empenho '"+strvlDeEmpenho+"' deve cobrir "+dias+" dias (pro rata), totalizando '"+strvlcobertura+"', atÈ o fim do QUADRIMESTRE '"+pDtfinalQuadrimestre+"'");
+		exibirMensagem("Valor de empenho '"+strvlDeEmpenho+"' deve cobrir "+dias+" dias (pro rata), totalizando '"+strvlcobertura+"', at√© o fim do QUADRIMESTRE '"+pDtfinalQuadrimestre+"'");
 	} 
 
 	var retorno = pVlEmpenho >= vlcobertura;
@@ -274,8 +274,8 @@ function isCoberturaNEContratualValida(pNmCampoVlEmpenho, pNmCampoVlMensal, pNmC
 		//alert(strvlDeEmpenho + " " + strvlEsperado);
 		
 		var texto = "O valor do(s) empenho(s) '"
-				+strvlDeEmpenho+"' n„o È suficiente para o(s) "+numMesesAconsiderar+" mes(es) restante(s), referentes ‡ liberaÁ„o financeira QUADRIMESTRAL do estado ('"
-				+strvlEsperado+"'). Deseja continuar com o dÈfict de '"+strvlDiferenca+"'?";
+				+strvlDeEmpenho+"' n√£o √© suficiente para o(s) "+numMesesAconsiderar+" mes(es) restante(s), referentes √† libera√ß√£o financeira QUADRIMESTRAL do estado ('"
+				+strvlEsperado+"'). Deseja continuar com o d√©fict de '"+strvlDiferenca+"'?";
 			
 			//alert(texto);
 		if(!retorno && !pSemMsg){		
@@ -319,7 +319,7 @@ async function isFormularioValido() {
 		var isTpDemandaContrato = campoTipoDemanda.value == "<?=dominioTipoDemanda::$CD_TIPO_DEMANDA_CONTRATO?>";
 		if(isTpDemandaEdital){
 			if(campoPessoaContrato != null){		
-				exibirMensagem("Tipo da Demanda n„o permite inclus„o de contrato");	
+				exibirMensagem("Tipo da Demanda n√£o permite inclus√£o de contrato");	
 				return false;		
 			}
 		}
@@ -345,7 +345,7 @@ async function isFormularioValido() {
 	 
 		if(isInclusao){			
 			if(!isMater && isUsuarioATJA){
-				exibirMensagem("Usu·rio n„o tem permiss„o para numerar o termo, Utilize o contrato \"MATER\" para registrar a demanda.");			
+				exibirMensagem("Usu√°rio n√£o tem permiss√£o para numerar o termo, Utilize o contrato \"MATER\" para registrar a demanda.");			
 				return false;			
 			}
 			
@@ -353,7 +353,7 @@ async function isFormularioValido() {
 			var temContratoSelecionado = !isCheckBoxConsultaSelecionado('<?=vodemanda::$ID_REQ_InTemContrato?>', true);
 			if(temContratoSelecionado && campoTipoDemanda.value == "<?=dominioTipoDemanda::$CD_TIPO_DEMANDA_CONTRATO?>"){
 				if(!isCheckBoxConsultaSelecionado('<?=$nmCampoTpDemandaContrato?>', true)){
-					exibirMensagem('Demanda de Contrato exige preenchimento das informaÁıes complementares.');			
+					exibirMensagem('Demanda de Contrato exige preenchimento das informa√ß√µes complementares.');			
 					return false;		
 				}
 			}
@@ -364,12 +364,12 @@ async function isFormularioValido() {
 			}
 
 			if(isRERRA){				
-				//if(confirm("A demanda se trata de um RERRA de contrato MATER ainda n„o PUBLICADO?")){					
-				//if(meuConfirmPersonalizado("A demanda se trata de um RERRA de contrato MATER ainda n„o PUBLICADO?")){
-				var resultconfirm = await meuConfirmPersonalizado("A demanda se trata de um RERRA de contrato MATER ainda n„o PUBLICADO?"); 
-				//var resultconfirm = confirm("A demanda se trata de um RERRA de contrato MATER ainda n„o PUBLICADO?");
+				//if(confirm("A demanda se trata de um RERRA de contrato MATER ainda n√£o PUBLICADO?")){					
+				//if(meuConfirmPersonalizado("A demanda se trata de um RERRA de contrato MATER ainda n√£o PUBLICADO?")){
+				var resultconfirm = await meuConfirmPersonalizado("A demanda se trata de um RERRA de contrato MATER ainda n√£o PUBLICADO?"); 
+				//var resultconfirm = confirm("A demanda se trata de um RERRA de contrato MATER ainda n√£o PUBLICADO?");
 				if(resultconfirm){
-					if(confirm("Deseja alterar o prÛprio MATER, sendo desnecess·ria a presente demanda, passÌvel de arquivamento?")){
+					if(confirm("Deseja alterar o pr√≥prio MATER, sendo desnecess√°ria a presente demanda, pass√≠vel de arquivamento?")){
 						return false;
 					}	 
 				}	 
@@ -392,7 +392,7 @@ async function isFormularioValido() {
 				var item = colecaoARP[0];
 				//.item(0).value = chave;
 				if(item.value == null || !isCampoDataValido(item, true, null, true)){
-					var continuar = confirm("ARP relacionada ao contrato n„o foi publicada. Deseja continuar?");
+					var continuar = confirm("ARP relacionada ao contrato n√£o foi publicada. Deseja continuar?");
 					if(!continuar){
 						return false;
 					}
@@ -436,25 +436,25 @@ async function isFormularioValido() {
 						
 			var trocarResp = isPrioridadeAlta && isUsuRespDesativado && <?=getJSExpressaoBoolean(isUsuarioVinculoSetor(dominioSetor::$CD_SETOR_GEAC, $vousuariologado))?>;	
 			if(selecionarRespAutom){		
-				//var confirmacao = confirm("Deseja selecionar o respons·vel automaticamente?");
-				var confirmacao = await meuConfirmPersonalizado("Deseja selecionar o respons·vel automaticamente?");
+				//var confirmacao = confirm("Deseja selecionar o respons√°vel automaticamente?");
+				var confirmacao = await meuConfirmPersonalizado("Deseja selecionar o respons√°vel automaticamente?");
 				if(confirmacao){				
 					carregaDadosProximoResponsavel("<?=voDemanda::$nmAtrCdPessoaRespUNCT?>");						
 					return false;
 				}else if(isUsuLogadoGEAC){
-					exibirMensagem("Selecione o usu·rio respons·vel.");
+					exibirMensagem("Selecione o usu√°rio respons√°vel.");
 					campoRespUNCT.focus();
 					return false;
 				}
 			}else if(trocarResp){
 				var campoNmResp = getElementByIdValido("<?=$idNomeusuResp?>");
-				var nmresp = "do respons·vel da demanda";
-				var msgDesejaAlterarResp = "alter·-lo";
+				var nmresp = "do respons√°vel da demanda";
+				var msgDesejaAlterarResp = "alter√°-lo";
 				if(campoNmResp != null){
 					nmresp = "de " + campoNmResp.value;
-					msgDesejaAlterarResp = "alterar o respons·vel da demanda";
+					msgDesejaAlterarResp = "alterar o respons√°vel da demanda";
 				}
-				var confirmacao = confirm("ATEN«√O: considerando a prioridade da demanda e a situaÁ„o atual "+nmresp+", deseja "+msgDesejaAlterarResp+"?");
+				var confirmacao = confirm("ATEN√á√ÉO: considerando a prioridade da demanda e a situa√ß√£o atual "+nmresp+", deseja "+msgDesejaAlterarResp+"?");
 				if(confirmacao){				
 					carregaDadosProximoResponsavel("<?=voDemanda::$nmAtrCdPessoaRespUNCT?>");						
 					return false;
@@ -484,7 +484,7 @@ async function isFormularioValido() {
 		var selecionarATJAutom = isUsuarioATJA && isSetorDestinoATJ && campoRespATJ != null && !isAtributoValido(campoRespATJ.value);
 		//var selecionarATJAutom = true;
 		if(selecionarATJAutom){		
-			var confirmacao = confirm("Deseja selecionar o respons·vel jurÌdico automaticamente?");
+			var confirmacao = confirm("Deseja selecionar o respons√°vel jur√≠dico automaticamente?");
 			if(confirmacao){				
 				carregaDadosProximoResponsavel("<?=voDemanda::$nmAtrCdPessoaRespATJA?>");
 				return false;
@@ -497,13 +497,13 @@ async function isFormularioValido() {
 		//var temVistoATJA = isItemCheckBoxSelecionado("<?=$nmCampoFaseHtml?>", "<?=dominioFaseDemanda::$CD_VISTO_JURIDICO?>");
 		<?=getColecaoComoVariavelJS(dominioFaseDemanda::getColecaoFaseVistoJuridico(), "arrayFaseVisto")?>;
 		var temVistoATJA = isPeloMenosUmItemCheckBoxSelecionado("<?=$nmCampoFaseHtml?>", arrayFaseVisto);		
-		if(temVistoCondicionado && !confirm("H· visto condicionado, deseja continuar?")){
+		if(temVistoCondicionado && !confirm("H√° visto condicionado, deseja continuar?")){
 			return false;
 		}
 		
-		var msgSemvistoATJA = "A demanda n„o possui visto jurÌdico.";		
+		var msgSemvistoATJA = "A demanda n√£o possui visto jur√≠dico.";		
 		if(!temVistoATJA && <?=getExpressaoBooleanJS(dominioSetor::$CD_SETOR_ATJA == $vo->cdSetorAtual, false, true)?> && setorDestino == "<?=dominioSetor::$CD_SETOR_SAFI?>"){		
-			exibirMensagem(msgSemvistoATJA + " Para envio ‡ autoridade competente, verifique a necessidade de manifestaÁ„o da <?=dominioSetor::$DS_SETOR_ATJA?>.");
+			exibirMensagem(msgSemvistoATJA + " Para envio √† autoridade competente, verifique a necessidade de manifesta√ß√£o da <?=dominioSetor::$DS_SETOR_ATJA?>.");
 		}
 	
 		var isAlertaATJA = isSituacaoEmAssinaturaSAFI && !temVistoATJA;
@@ -518,7 +518,7 @@ async function isFormularioValido() {
 		var inPassouFornecedor = campoInFornecedor != null;
 		var isAlertaAssinaturaEmpresa = isSituacaoEmAssinaturaSAFI && !inPassouFornecedor;
 		if(isAlertaAssinaturaEmpresa){
-			var msgSemAssinaturaFornecedor = "A demanda n„o passou pelo fornecedor.";
+			var msgSemAssinaturaFornecedor = "A demanda n√£o passou pelo fornecedor.";
 			retorno = confirm(msgSemAssinaturaFornecedor + " Deseja continuar o envio para autoridade competente?");
 			if(!retorno){
 				return false; 
@@ -542,15 +542,15 @@ async function isFormularioValido() {
 		var campoTextoDespacho = getElementByIdValido("<?=voDemandaTramitacao::$nmAtrTexto?>");
 		var textoDespacho = campoTextoDespacho.value;
 		var textoDespachoCAIXAALTA = textoDespacho.toUpperCase();
-		if((textoDespachoCAIXAALTA.indexOf("REVISAO") != -1 || textoDespachoCAIXAALTA.indexOf("REVIS√O") != -1) && !isSituacaoARevisar){
-			exibirMensagem("ATEN«√O: o despacho contÈm a palavra 'revis„o'. Verifique se È necess·rio alterar a situaÁ„o da demanda para '<?=dominioSituacaoDemanda::$DS_SITUACAO_DEMANDA_A_REVISAR?>'!");
+		if((textoDespachoCAIXAALTA.indexOf("REVISAO") != -1 || textoDespachoCAIXAALTA.indexOf("REVIS√ÉO") != -1) && !isSituacaoARevisar){
+			exibirMensagem("ATEN√á√ÉO: o despacho cont√©m a palavra 'revis√£o'. Verifique se √© necess√°rio alterar a situa√ß√£o da demanda para '<?=dominioSituacaoDemanda::$DS_SITUACAO_DEMANDA_A_REVISAR?>'!");
 		}
 
 		//encerra as msgs de orientacao apos selecao dos reponsaveis
 		if(isInclusao){
 			if(isApostilamentoSelecionado){
-				var msg = "Para demandas de apostilamento, certifique-se que o mesmo j· tenha pagamento autorizado. Caso contr·rio, a demanda deve ser criada como 'contrato MATER', para posterior numeraÁ„o.";			
-				msg += "\nATEN«√O: lembrar de indicar se a demanda se trata de 'Reajuste'.";
+				var msg = "Para demandas de apostilamento, certifique-se que o mesmo j√° tenha pagamento autorizado. Caso contr√°rio, a demanda deve ser criada como 'contrato MATER', para posterior numera√ß√£o.";			
+				msg += "\nATEN√á√ÉO: lembrar de indicar se a demanda se trata de 'Reajuste'.";
 				exibirMensagem(msg);
 			}
 		}
@@ -585,7 +585,7 @@ async function isFormularioValido() {
 		var nmCampoEmpenho = '<?=vocontrato::$nmAtrNumEmpenhoContrato?>';
 		var isEmpenhoValido = isContratoEmpenhoValido(nmCampoEmpenho);
 		if(isMater && isSituacaoEmAssinatura && !isEmpenhoValido){
-			exibirMensagem("Contrato MATER exige empenho prÈvio. Cadastre-o no sistema ou informe ‡ gest„o.");
+			exibirMensagem("Contrato MATER exige empenho pr√©vio. Cadastre-o no sistema ou informe √† gest√£o.");
 			return false;
 		}
 			
@@ -607,7 +607,7 @@ async function isFormularioValido() {
 		var validaEmpenho = isEmpenhoValido && !isTermoAssinado && (isMater || isTA);		
 				
 		if(sugestaoAltSituacaoEmpenho){		
-			var confirmacao = confirm("Contrato sem empenho registrado: se houver repercuss„o financeira, deseja alterar a situaÁ„o para <?=dominioSituacaoDemanda::$DS_SITUACAO_AGUARDANDO_EMPENHO?>?");
+			var confirmacao = confirm("Contrato sem empenho registrado: se houver repercuss√£o financeira, deseja alterar a situa√ß√£o para <?=dominioSituacaoDemanda::$DS_SITUACAO_AGUARDANDO_EMPENHO?>?");
 			if(confirmacao){				
 				campoSituacao.value = <?=dominioSituacaoDemanda::$CD_SITUACAO_AGUARDANDO_EMPENHO?>;
 				return false;
@@ -623,7 +623,7 @@ async function isFormularioValido() {
 		var campoDocExpresso = getElementByIdValido('<?=$idInfoDocAutomatico?>');
 		var temDocExpresso = campoDocExpresso!=null && isAtributoValido(campoDocExpresso.value);		
 		if(confirmaInclusaoDocAut){		
-			var confirmacaoDoc = confirm("Confirma inclus„o de documento EXTRA autom·tico?");
+			var confirmacaoDoc = confirm("Confirma inclus√£o de documento EXTRA autom√°tico?");
 			if(!confirmacaoDoc){				
 				return false;
 			}
@@ -631,7 +631,7 @@ async function isFormularioValido() {
 
 		var campoDemandasAConsolidar = getElementByIdValido('<?=voDemandaTramitacao::$ID_REQ_InDemandasAConsolidar?>');		
 		if(campoDemandasAConsolidar != null && campoDemandasAConsolidar.value == "S"){
-			exibirMensagem("Considerando haver demandas n„o concluÌdas para o mesmo contrato, verifique a possibilidade de unific·-las no mesmo termo!");
+			exibirMensagem("Considerando haver demandas n√£o conclu√≠das para o mesmo contrato, verifique a possibilidade de unific√°-las no mesmo termo!");
 		}
 
 		if(!confirmarEnvioDocAutomaticoSEI()){
@@ -641,7 +641,7 @@ async function isFormularioValido() {
 		var campoSEI = getElementByIdValido("<?=voDemandaTramitacao::$nmAtrProtocolo?>");
 		var isSeiVazio = !isAtributoValido(campoSEI.value);		
 		if(isSeiVazio && isInclusao){		
-			var resultSEI = await meuConfirmPersonalizado("Confirma operaÁ„o sem informar SEI?");
+			var resultSEI = await meuConfirmPersonalizado("Confirma opera√ß√£o sem informar SEI?");
 			if(!resultSEI){
 				campoSEI.focus();				
 				return false;
@@ -675,7 +675,7 @@ function confirmarEnvioDocAutomaticoSEI(){
 	var temMaisDeumDocAEnviarSEI = isCheckEnvioSEIMarcado && temDocExpresso && temDocComum;
 
 	if(temMaisDeumDocAEnviarSEI){
-		exibirMensagem("Para envio ao SEI, permite-se a seleÁ„o de apenas 1(um) documento.");
+		exibirMensagem("Para envio ao SEI, permite-se a sele√ß√£o de apenas 1(um) documento.");
 		return false;
 	}
 
@@ -699,7 +699,7 @@ function confirmarEnvioDocAutomaticoSEI(){
 			return false;
 		}
 			
-		confirmacao = confirm("Confirma 'upload' autom·tico do arquivo '"+chavedoc+"' para o SEI indicado?");
+		confirmacao = confirm("Confirma 'upload' autom√°tico do arquivo '"+chavedoc+"' para o SEI indicado?");
 		if(!confirmacao){				
 			return false;
 		}
@@ -708,7 +708,7 @@ function confirmarEnvioDocAutomaticoSEI(){
 	}
 
 	if(exibirOrientacaoUpload){
-		exibirMensagem("Para envio de documento ao SEI, È necess·rio selecionar algum documento. Desmarque o campo de 'upload', refazendo a operaÁ„o.");
+		exibirMensagem("Para envio de documento ao SEI, √© necess√°rio selecionar algum documento. Desmarque o campo de 'upload', refazendo a opera√ß√£o.");
 		return false;
 	}
 
@@ -718,7 +718,7 @@ function confirmarEnvioDocAutomaticoSEI(){
 function formatarSituacaoEncaminhar(pCampoSituacao){	
 	//alert(pCampoSituacao.type);
 	if(pCampoSituacao != null && pCampoSituacao.value == "<?=dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_ABERTA?>"){
-		//exibirMensagem("SituaÁ„o n„o permitida. Alterando para '<?=dominioSituacaoDemanda::$DS_SITUACAO_DEMANDA_EM_ANDAMENTO?>'.");
+		//exibirMensagem("Situa√ß√£o n√£o permitida. Alterando para '<?=dominioSituacaoDemanda::$DS_SITUACAO_DEMANDA_EM_ANDAMENTO?>'.");
 		pCampoSituacao.value = "<?=dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_EM_ANDAMENTO?>";		
 	}
 }
@@ -783,9 +783,9 @@ function avisoReajuste(){
 		var isApostilamento = cdEspecie == "<?=dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO?>"; 
 		//alert(isApostilamento);
 		if(isApostilamento && isTpdDemandaContratoReajuste()){
-			var msg = "A numeraÁ„o do apostilamento deve se dar, via de regra, pela DILC ou UNCT.";
-			msg += "\nSe o reajuste est· pendente de autorizaÁ„o da autoridade competente, utilize o contrato MATER para cadastro da demanda.";
-			msg += "\nCaso contr·rio, apenas use a numeraÁ„o indicada pelo sistema se tiver certeza.";
+			var msg = "A numera√ß√£o do apostilamento deve se dar, via de regra, pela DILC ou UNCT.";
+			msg += "\nSe o reajuste est√° pendente de autoriza√ß√£o da autoridade competente, utilize o contrato MATER para cadastro da demanda.";
+			msg += "\nCaso contr√°rio, apenas use a numera√ß√£o indicada pelo sistema se tiver certeza.";
 			exibirMensagem(msg);
 		}
 	}catch(ex){
@@ -869,7 +869,7 @@ function transferirDadosDocAutomatico(link, docSEI, ano, setor, tpdoc){
 	var textoDocAut = "<?=voDemandaTramDoc::$TX_DESPACHO_ID_INCLUSAOAUT_DOC?>";
 
 	if(campoDespacho.value.indexOf(textoDocAut) != -1){
-		exibirMensagem("Documento expresso j· incluÌdo.");
+		exibirMensagem("Documento expresso j√° inclu√≠do.");
 		return false;
 	}
 
@@ -942,7 +942,7 @@ echo getInputHidden(voDemanda::$ID_REQ_InExibirDemandasAConsolidar, voDemanda::$
 	        	getDemandaDetalhamento($vo);
 	        ?>	        	        
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">Setor Respons·vel:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Setor Respons√°vel:</TH>
 	            <TD class="campoformulario" width="1%">
 	            <?php echo $comboSetor->getHtmlCombo("","", $vo->cdSetor, true, "camporeadonly", false, " disabled ");?>
 	            <TH class="campoformulario" nowrap width="1%">Prioridade:</TH>
@@ -962,13 +962,13 @@ echo getInputHidden(voDemanda::$ID_REQ_InExibirDemandasAConsolidar, voDemanda::$
 				</TD>
 	        </TR>
 	        <TR>
-	            <TH class="campoformulario" nowrap width="1%">TÌtulo:</TH>
+	            <TH class="campoformulario" nowrap width="1%">T√≠tulo:</TH>
 	            <TD class="campoformulario" colspan=3>				
 	            <INPUT type="text" value="<?=$vo->texto?>"  class="camporeadonly" size="80" readonly>
 				</TD>
 	        </TR>	        
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">SituaÁ„o:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Situa√ß√£o:</TH>
 	            <TD class="campoformulario" width="1%">
 	            <?php 
 	            //echo $comboSituacao->getHtmlCombo("","", $vo->situacao, true, "camporeadonly", false, " disabled ");
@@ -1023,7 +1023,7 @@ echo getInputHidden(voDemanda::$ID_REQ_InExibirDemandasAConsolidar, voDemanda::$
 	            <TH class="campoformulario" nowrap width="1%">
 	            <?php 
 	            echo voSolicCompra::getNomeObjetoJSP();
-	            echo getTextoHTMLTagMouseOver("", "NumeraÁ„o exclusiva do " . constantes::$nomeSistema);	             
+	            echo getTextoHTMLTagMouseOver("", "Numera√ß√£o exclusiva do " . constantes::$nomeSistema);	             
 	            ?>:
 	            </TH>
 	            <TD class="campoformulario" colspan=3>
@@ -1036,9 +1036,9 @@ echo getInputHidden(voDemanda::$ID_REQ_InExibirDemandasAConsolidar, voDemanda::$
 	        require_once (caminho_funcoes . voProcLicitatorio::getNmTabela() . "/biblioteca_htmlProcLicitatorio.php");
 	        ?>
 	        <TR>
-	            <TH class="campoformulario" nowrap width="1%">Proc.LicitatÛrio
+	            <TH class="campoformulario" nowrap width="1%">Proc.Licitat√≥rio
 	            <?php 
-	            echo getTextoHTMLTagMouseOver("", "NumeraÁ„o da modalidade somente È exigida na inclus„o do registro na funÁ„o ".voProcLicitatorio::getTituloJSP().".");
+	            echo getTextoHTMLTagMouseOver("", "Numera√ß√£o da modalidade somente √© exigida na inclus√£o do registro na fun√ß√£o ".voProcLicitatorio::getTituloJSP().".");
 	            ?>	            
 	            :</TH>
 	            <TD class="campoformulario" colspan=3>
@@ -1070,7 +1070,7 @@ echo getInputHidden(voDemanda::$ID_REQ_InExibirDemandasAConsolidar, voDemanda::$
 		            	"<?=vocontrato::$nmAtrSqEspecieContrato?>",
 		            	];
 	            </SCRIPT>
-                    <div id="<?=voDemanda::$ID_REQ_DIV_REAJUSTE_MONTANTE_A?>"> <b>InformaÁıes complementares</b>
+                    <div id="<?=voDemanda::$ID_REQ_DIV_REAJUSTE_MONTANTE_A?>"> <b>Informa√ß√µes complementares</b>
 		                <?php		                
 		                $arrayTipoDemandaContrato = array($nmCampoTpDemandaContrato, "", dominioTipoDemandaContrato::getColecao(), 2, true, "formataFormTpDemandaContrato();avisoReajuste();");
 		                $arrayTipoDemandaContrato[18] = dominioTipoDemandaContrato::getColecaoCores();
@@ -1084,7 +1084,7 @@ echo getInputHidden(voDemanda::$ID_REQ_InExibirDemandasAConsolidar, voDemanda::$
 			            echo getInputHidden(voDemanda::$nmAtrInTpDemandaReajusteComMontanteA, voDemanda::$nmAtrInTpDemandaReajusteComMontanteA);
 			            ?>
                     </div>	            
-	            <INPUT type="checkbox" id="<?=vodemanda::$ID_REQ_InTemContrato?>" name="<?=vodemanda::$ID_REQ_InTemContrato?>" onClick="validaFormRequiredCheckBox(this, colecaoIDCamposRequired);"> *N„o tem contrato.
+	            <INPUT type="checkbox" id="<?=vodemanda::$ID_REQ_InTemContrato?>" name="<?=vodemanda::$ID_REQ_InTemContrato?>" onClick="validaFormRequiredCheckBox(this, colecaoIDCamposRequired);"> *N√£o tem contrato.
 	            </TD>
 	        </TR>
 			<TR>
@@ -1102,7 +1102,7 @@ echo getInputHidden(voDemanda::$ID_REQ_InExibirDemandasAConsolidar, voDemanda::$
 				</TD>				
 	        </TR>	 
 	        <TR>
-	            <TH class="campoformulario" nowrap width="1%">TÌtulo:</TH>
+	            <TH class="campoformulario" nowrap width="1%">T√≠tulo:</TH>
 	            <TD class="campoformulario" colspan=3>				
 	            <INPUT type="text" id="<?=voDemanda::$nmAtrTexto?>" name="<?=voDemanda::$nmAtrTexto?>" value=""  class="campoobrigatorio" size="80" required>	            	                        	                        
 	        </TR>
@@ -1172,10 +1172,10 @@ echo getInputHidden(voDemanda::$ID_REQ_InExibirDemandasAConsolidar, voDemanda::$
 				$arrayParamUsuario[11] = dominioUsuarioCaracteristicas::$CD_ADMINISTRATIVO;
 				$htmlapoio = getComponenteHTMLUsuarioPorSetor($arrayParamUsuario, $arraySetor);
 				
-				$dsTituloResp = getTextoHTMLTagMouseOver(getTextoHTMLNegrito("Resp.") .":", "Colaborador respons·vel por acompanhar a demanda.");
-				$dsTituloApoio = getTextoHTMLTagMouseOver(getTextoHTMLNegrito("Apoio") .":", "Colaborador respons·vel pela triagem e instruÁ„o.");				
-				$dsTituloATJ = getTextoHTMLTagMouseOver(getTextoHTMLNegrito("Resp.") .":", "Respons·vel jurÌdico por acompanhar a demanda.");
-				$dsTituloATJRevisor = getTextoHTMLTagMouseOver(getTextoHTMLNegrito("Revisor.") .":", "JurÌdico respons·vel pela revis„o.");
+				$dsTituloResp = getTextoHTMLTagMouseOver(getTextoHTMLNegrito("Resp.") .":", "Colaborador respons√°vel por acompanhar a demanda.");
+				$dsTituloApoio = getTextoHTMLTagMouseOver(getTextoHTMLNegrito("Apoio") .":", "Colaborador respons√°vel pela triagem e instru√ß√£o.");				
+				$dsTituloATJ = getTextoHTMLTagMouseOver(getTextoHTMLNegrito("Resp.") .":", "Respons√°vel jur√≠dico por acompanhar a demanda.");
+				$dsTituloATJRevisor = getTextoHTMLTagMouseOver(getTextoHTMLNegrito("Revisor.") .":", "Jur√≠dico respons√°vel pela revis√£o.");
 				
 				$arrayBidimensionalLinhaXCelula[] = array(getTextoHTMLNegrito(dominioSetor::$DS_SETOR_GEAC,true),"", getTextoHTMLNegrito(dominioSetor::$DS_SETOR_ATJA,true), "");						
 				
@@ -1184,7 +1184,7 @@ echo getInputHidden(voDemanda::$ID_REQ_InExibirDemandasAConsolidar, voDemanda::$
 						$dsTituloATJ,
 						$htmlatja);
 				//$arrayBidimensionalLinhaXCelula[] = array("Apoio (EM BREVE)", $htmlatja);
-				$dsTituloRevisor = getTextoHTMLTagMouseOver(getTextoHTMLNegrito("Revisor") .":", "Colaborador respons·vel pela revis„o.");
+				$dsTituloRevisor = getTextoHTMLTagMouseOver(getTextoHTMLNegrito("Revisor") .":", "Colaborador respons√°vel pela revis√£o.");
 								
 				$arrayBidimensionalLinhaXCelula[] = array($dsTituloRevisor,
 									$htmlrevisor,
@@ -1236,7 +1236,7 @@ echo getInputHidden(voDemanda::$ID_REQ_InExibirDemandasAConsolidar, voDemanda::$
 	             	
 	             	$arrayimagem[] = $link;
 	             	$arrayimagem[] = "//novomenu//s01.documento.veloz.png";
-	             	$arrayimagem[3] = "Relacione via despacho um documento EXTRA de forma mais r·pida!";
+	             	$arrayimagem[3] = "Relacione via despacho um documento EXTRA de forma mais r√°pida!";
 	             	$arrayimagem[4] = voDocumento::$NM_DOC_EXPRESSO;
 	             	$arrayimagem[5] = true;
 	             	echo getImagemLinkArray($arrayimagem);
@@ -1289,7 +1289,7 @@ echo getInputHidden(voDemanda::$ID_REQ_InExibirDemandasAConsolidar, voDemanda::$
 		        	. getBorracha($nmCampo);		        	
 		        	
 		        	$arraytemp = array($nmCampoCaracteristicasDemTramHtml, $vo->inCaracteristicas, null, 1, false, "", false, "");
-		        	$descricao = getTextoHTMLTagMouseOver("Upload.SEI", "Upload autom·tico do documento ao SEI indicado (apenas UM documento ser· enviado, com prioridade para o \"".voDocumento::$NM_DOC_EXPRESSO."\").");
+		        	$descricao = getTextoHTMLTagMouseOver("Upload.SEI", "Upload autom√°tico do documento ao SEI indicado (apenas UM documento ser√° enviado, com prioridade para o \"".voDocumento::$NM_DOC_EXPRESSO."\").");
 		        	$arraytemp[19] = "&nbsp;&nbsp;&nbsp;$descricao ";		        	 
 		        	//$arraytemp[20] = "Informe se deseja enviar automaticamente o documento para o SEI.";
 		        	$dadoslinha2 =  dominioCaracteristicasDemandaTram::getHtmlChecksBoxArray($arraytemp);		        	 

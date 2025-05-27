@@ -28,7 +28,7 @@ $titulo = $vo::getTituloJSP();
 $complementoTit = "";
 $isExclusao = false;
 if($isHistorico)
-	$complementoTit = " Histórico";
+	$complementoTit = " HistÃ³rico";
 
 $funcao = @$_GET["funcao"];
 if($funcao == constantes::$CD_FUNCAO_EXCLUIR){
@@ -109,9 +109,9 @@ echo getInputHidden(voContratoConsumoItem::$nmAtrSq, voContratoConsumoItem::$nmA
             echo "Projeto.: ". $comboProjeto->getHTMLDetalhamento(voContratoConsumoItem::$nmAtrCdItemNivel2, voContratoConsumoItem::$nmAtrCdItemNivel2, $vo->cdItemNivel2);            
             echo "TipoDoc.: ". $combo->getHTMLDetalhamento(voContratoConsumoItem::$nmAtrTpDoc, voContratoConsumoItem::$nmAtrTpDoc, $vo->tpDoc);            
             
-			echo getTextoHTMLTagMouseOver(" Num.DOC:", "Número da fatura/OS.");
+			echo getTextoHTMLTagMouseOver(" Num.DOC:", "NÃºmero da fatura/OS.");
 			echo getInputText(voContratoConsumoItem::$nmAtrNumDoc, voContratoConsumoItem::$nmAtrNumDoc, $vo->numDoc, $strhtmlClass, 4, null, " readonly");
-			echo getTextoHTMLTagMouseOver(" Doc.SEI:", "Id.Documento do SEI que registra a operação.");
+			echo getTextoHTMLTagMouseOver(" Doc.SEI:", "Id.Documento do SEI que registra a operaÃ§Ã£o.");
 			echo getInputText(voContratoConsumoItem::$nmAtrIdDocSEI, voContratoConsumoItem::$nmAtrIdDocSEI, $vo->idDocSEI, $strhtmlClass, 12, null, " readonly");
  
             echo "Data" . ": " . getInputTextData(voContratoConsumoItem::$nmAtrDtReferencia, voContratoConsumoItem::$nmAtrDtReferencia, getData($vo->dtReferencia), constantes::$CD_CLASS_CAMPO_READONLY, " readonly ");
@@ -134,13 +134,13 @@ echo getInputHidden(voContratoConsumoItem::$nmAtrSq, voContratoConsumoItem::$nmA
             </TD>            
         </TR>    
         <TR>
-            <TH class="campoformulario" nowrap width="1%">Observação:</TH>
+            <TH class="campoformulario" nowrap width="1%">ObservaÃ§Ã£o:</TH>
             <TD class="campoformulario" colspan="3"><textarea rows="3" cols="70" id="<?=voContratoConsumoItem::$nmAtrObs?>" name="<?=voContratoConsumoItem::$nmAtrObs?>" 
 	            class="camporeadonly" readonly><?=$vo->obs?></textarea>
             <?php            
             include_once(caminho_util. "dominioSimNao.php");
             $comboSimNao = new select(dominioSimNao::getColecao());            
-            echo " Autorização de saldo extra?: " . $comboSimNao->getHTMLDetalhamento(voContratoConsumoItem::$nmAtrInAutorizacaoSaldoGestao,voContratoConsumoItem::$nmAtrInAutorizacaoSaldoGestao, $vo->inAutorizacaoSaldo);            
+            echo " AutorizaÃ§Ã£o de saldo extra?: " . $comboSimNao->getHTMLDetalhamento(voContratoConsumoItem::$nmAtrInAutorizacaoSaldoGestao,voContratoConsumoItem::$nmAtrInAutorizacaoSaldoGestao, $vo->inAutorizacaoSaldo);            
             ?>           
 	            
 	         </TD>

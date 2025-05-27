@@ -48,7 +48,7 @@ class voContratoConsumoItem extends voentidade {
 	var $isPermiteSaldoNegativo = false; 
 
 	// ...............................................................
-	// Funcoes ( Propriedades e m√©todos da classe )
+	// Funcoes ( Propriedades e m√É¬©todos da classe )
 	function __construct($arrayChave = null) {
 		parent::__construct1 ($arrayChave);
 		//apenas tera historico quando reajuste retroativo for incluido
@@ -318,7 +318,7 @@ class dominioTpDocConsumo extends dominio {
 
 	static $DS_DOC_OS = "Ordem.Servico";
 	static $DS_DOC_FATURA = "Fatura";
-	static $DS_DOC_NAO_FATURADO = "OS.N„o.Faturada";
+	static $DS_DOC_NAO_FATURADO = "OS.N√£o.Faturada";
 	// ...............................................................
 	// Construtor
 	function __construct() {
@@ -354,9 +354,9 @@ class dominioTpDocConsumo extends dominio {
 				
 		static $DS_Almoxarifado= "Almoxarifado";
 		static $DS_Chatbot= "Chatbot";
-		static $DS_Compras= "Planej.ContrataÁ„o";
+		static $DS_Compras= "Planej.Contrata√ß√£o";
 		static $DS_Contratos= "Contratos";
-		static $DS_Diarias= "Di·rias.Passagens";
+		static $DS_Diarias= "Di√°rias.Passagens";
 		static $DS_GerencFinanceiro= "Gerenc.Financeiro";
 		static $DS_ManutPredial= "Manut.Predial";
 		static $DS_MercadoriasApreend= "Mercadorias.Apreend";
@@ -364,9 +364,9 @@ class dominioTpDocConsumo extends dominio {
 		static $DS_Portal= "Central.Serv.Internos";
 		static $DS_ProjetosArq= "Servicos.Arq";
 		static $DS_SuprimentoIndv= "Suprimento.Indv";
-		static $DS_Sustentacao= "SustentaÁ„o";
+		static $DS_Sustentacao= "Sustenta√ß√£o";
 		static $DS_Portal_Contribuinte ="Portal.Contribuinte";
-		static $DS_Chatbot_Sustent ="SustentaÁ„o.Chatbot";
+		static $DS_Chatbot_Sustent ="Sustenta√ß√£o.Chatbot";
 		
 		static $CD_ITEM_SUST_SERVICOS_ITEM21 = 5220475;
 		static $CD_ITEM_SUST_PORTAL_ITEM20 = 5220467;
@@ -507,20 +507,20 @@ class dominioTpDocConsumo extends dominio {
 		}
 		static function getColecao() {
 			$retorno = array (
-					5220386 => array(17, "ServiÁo de Desenvolvimento Low-Code e ImplantaÁ„o de AplicaÁıes e Sistemas de InformaÁ„o na(s) soluÁ„o(ıes) tecnolÛgica(s)"),
-					5220394 => array(18, "ServiÁo de OperaÁ„o Assistida para AplicaÁıes e Sistemas de InformaÁ„o, desenvolvidos em Tecnologia Low-Code, na(s) soluÁ„o(ıes) tecnolÛgica(s)"),
-					5220459 => array(19, "ServiÁo de manutenÁ„o e suporte tÈcnico de 2∫ nÌvel para AplicaÁıes e Sistemas de InformaÁ„o, desenvolvidos em Tecnologia Low-Code, na(s) soluÁ„o(ıes) tecnolÛgica(s)"),
-					5220467 => array(20, "ServiÁo de ConstruÁ„o, ImplantaÁ„o e manutenÁ„o de Interfaces Digitais do tipo Portais Web e integraÁ„o de interfaces, na(s) soluÁ„o(ıes) tecnolÛgica(s)"),
-					5220475 => array(21, "ServiÁo de TransformaÁ„o, Design, Desenvolvimento, ImplantaÁ„o e ManutenÁ„o de Processos e ServiÁos P˙blicos digitais, com o uso da(s) soluÁ„o(ıes) tecnolÛgica(s)"),
-					5220483 => array(22, "ServiÁo de CapacitaÁ„o TÈcnica Especializada em An·lise e Gest„o de  Processos e de TransformaÁ„o Digital, Perfil Analista de TransformaÁ„o Digital  na(s) soluÁ„o(ıes) tecnolÛgica(s)"),
-					5220491 => array(23, "ServiÁo de CapacitaÁ„o TÈcnica Especializada em Tecnologia de Gerenciamento de Processos e Gest„o de Documentos, Perfil Desenvolvedor AutomaÁ„o de Processos na(s) soluÁ„o(ıes) tecnolÛgica(s)"),
-					5220513 => array(25, "ServiÁo de CapacitaÁ„o TÈcnica Especializada em Tecnologia de Gerenciamento de Processos e Gest„o de Documentos, Perfil Administrador/ Gestor TÈcnico na(s) soluÁ„o(ıes) tecnolÛgica(s)"),
-					5220521 => array(26, "ServiÁo de CapacitaÁ„o TÈcnica Especializada em Tecnologia LOW-CODE para Desenvolvimento de AplicaÁıes, Perfil Desenvolvedor Low-Code na(s) soluÁ„o(ıes) tecnolÛgica(s)"),
-					5220530 => array(27, "ServiÁo de CapacitaÁ„o TÈcnica Especializada em Tecnologia LOW-CODE para Desenvolvimento de AplicaÁıes, Perfil Administrador/ Gestor TÈcnico na(s) soluÁ„o(ıes) tecnolÛgica(s)"),
-					5220548 => array(28, "ServiÁo de CapacitaÁ„o TÈcnica Especializada em Tecnologia FRONT-END para ConstruÁ„o de Interfaces Digitais, Perfil Desenvolvedor Front-End na(s) soluÁ„o(ıes) tecnolÛgica(s)"),
-					5220556 => array(29, "ServiÁo de CapacitaÁ„o TÈcnica Especializada em Tecnologia FRONT-END para ConstruÁ„o de Interfaces Digitais, Perfil Gestor de Conte˙do e Operador de Interfaces Digitais e Portais Web na(s) soluÁ„o(ıes) tecnolÛgica(s)"),
-					5220564 => array(30, "ServiÁo de CapacitaÁ„o TÈcnica Especializada em Tecnologia FRONT-END para ConstruÁ„o de Interfaces Digitais, Perfil Administrador/ Gestor TÈcnico na(s) soluÁ„o(ıes) tecnolÛgica(s)"),
-					5220572 => array(31, "ServiÁo de CapacitaÁ„o TÈcnica Especializada para UtilizaÁ„o do Produto Desenvolvido na SoluÁ„o TecnolÛgica, Perfil Usu·rio de NegÛcio"),					
+					5220386 => array(17, "Servi√ßo de Desenvolvimento Low-Code e Implanta√ß√£o de Aplica√ß√µes e Sistemas de Informa√ß√£o na(s) solu√ß√£o(√µes) tecnol√≥gica(s)"),
+					5220394 => array(18, "Servi√ßo de Opera√ß√£o Assistida para Aplica√ß√µes e Sistemas de Informa√ß√£o, desenvolvidos em Tecnologia Low-Code, na(s) solu√ß√£o(√µes) tecnol√≥gica(s)"),
+					5220459 => array(19, "Servi√ßo de manuten√ß√£o e suporte t√©cnico de 2¬∫ n√≠vel para Aplica√ß√µes e Sistemas de Informa√ß√£o, desenvolvidos em Tecnologia Low-Code, na(s) solu√ß√£o(√µes) tecnol√≥gica(s)"),
+					5220467 => array(20, "Servi√ßo de Constru√ß√£o, Implanta√ß√£o e manuten√ß√£o de Interfaces Digitais do tipo Portais Web e integra√ß√£o de interfaces, na(s) solu√ß√£o(√µes) tecnol√≥gica(s)"),
+					5220475 => array(21, "Servi√ßo de Transforma√ß√£o, Design, Desenvolvimento, Implanta√ß√£o e Manuten√ß√£o de Processos e Servi√ßos P√∫blicos digitais, com o uso da(s) solu√ß√£o(√µes) tecnol√≥gica(s)"),
+					5220483 => array(22, "Servi√ßo de Capacita√ß√£o T√©cnica Especializada em An√°lise e Gest√£o de  Processos e de Transforma√ß√£o Digital, Perfil Analista de Transforma√ß√£o Digital  na(s) solu√ß√£o(√µes) tecnol√≥gica(s)"),
+					5220491 => array(23, "Servi√ßo de Capacita√ß√£o T√©cnica Especializada em Tecnologia de Gerenciamento de Processos e Gest√£o de Documentos, Perfil Desenvolvedor Automa√ß√£o de Processos na(s) solu√ß√£o(√µes) tecnol√≥gica(s)"),
+					5220513 => array(25, "Servi√ßo de Capacita√ß√£o T√©cnica Especializada em Tecnologia de Gerenciamento de Processos e Gest√£o de Documentos, Perfil Administrador/ Gestor T√©cnico na(s) solu√ß√£o(√µes) tecnol√≥gica(s)"),
+					5220521 => array(26, "Servi√ßo de Capacita√ß√£o T√©cnica Especializada em Tecnologia LOW-CODE para Desenvolvimento de Aplica√ß√µes, Perfil Desenvolvedor Low-Code na(s) solu√ß√£o(√µes) tecnol√≥gica(s)"),
+					5220530 => array(27, "Servi√ßo de Capacita√ß√£o T√©cnica Especializada em Tecnologia LOW-CODE para Desenvolvimento de Aplica√ß√µes, Perfil Administrador/ Gestor T√©cnico na(s) solu√ß√£o(√µes) tecnol√≥gica(s)"),
+					5220548 => array(28, "Servi√ßo de Capacita√ß√£o T√©cnica Especializada em Tecnologia FRONT-END para Constru√ß√£o de Interfaces Digitais, Perfil Desenvolvedor Front-End na(s) solu√ß√£o(√µes) tecnol√≥gica(s)"),
+					5220556 => array(29, "Servi√ßo de Capacita√ß√£o T√©cnica Especializada em Tecnologia FRONT-END para Constru√ß√£o de Interfaces Digitais, Perfil Gestor de Conte√∫do e Operador de Interfaces Digitais e Portais Web na(s) solu√ß√£o(√µes) tecnol√≥gica(s)"),
+					5220564 => array(30, "Servi√ßo de Capacita√ß√£o T√©cnica Especializada em Tecnologia FRONT-END para Constru√ß√£o de Interfaces Digitais, Perfil Administrador/ Gestor T√©cnico na(s) solu√ß√£o(√µes) tecnol√≥gica(s)"),
+					5220572 => array(31, "Servi√ßo de Capacita√ß√£o T√©cnica Especializada para Utiliza√ß√£o do Produto Desenvolvido na Solu√ß√£o Tecnol√≥gica, Perfil Usu√°rio de Neg√≥cio"),					
 			);
 	
 			return $retorno;

@@ -29,7 +29,7 @@ Class vousuarioMeta extends voentidade{
 	}	
 	
 	public static function getTituloJSP(){
-		return  "DADOS META-USU�RIO";
+		return  "DADOS META-USUÁRIO";
 	}
 	
 	public static function getNmTabela(){
@@ -75,7 +75,7 @@ Class vousuarioMeta extends voentidade{
 	}
 	
 // ...............................................................
-// Funções ( Propriedades e métodos da classe )
+// FunÃ§Ãµes ( Propriedades e mÃ©todos da classe )
 		
 	function getUsuarioBanco($registrobanco){		
 		$this->id = $registrobanco[static::$nmAtrID];

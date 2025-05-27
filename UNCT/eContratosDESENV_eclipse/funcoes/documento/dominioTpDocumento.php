@@ -57,41 +57,41 @@ class dominioTpDocumento extends dominio {
 	static $CD_TP_DOC_GARANTIA = "GA";
 	
 	static $CD_TP_DOC_DECLARACAO = "DL";
-	static $DS_TP_DOC_DECLARACAO = "Declaração";
+	static $DS_TP_DOC_DECLARACAO = "DeclaraÃ§Ã£o";
 	
 	static $DS_TP_DOC_PAAP = "PAAP(digitalizado)";
 	static $DS_TP_DOC_APOSTILAMENTO = "Apostilamento";
-	static $DS_TP_DOC_CONTROLE_AQUISICAO = "Controle Aquisição";
+	static $DS_TP_DOC_CONTROLE_AQUISICAO = "Controle AquisiÃ§Ã£o";
 	static $DS_TP_DOC_COTA = "Cota";
 	static $DS_TP_DOC_CHECKLIST = "Checklist";
 	static $DS_TP_DOC_CI = "CI";
-	static $DS_TP_DOC_DECISAO = "Decisão";
+	static $DS_TP_DOC_DECISAO = "DecisÃ£o";
 	static $DS_TP_DOC_DEFESA = "Defesa";
 	static $DS_TP_DOC_DESPACHO = "Despacho";
-	// static $DS_TP_DOC_INTIMACAO = "Intimação";
+	// static $DS_TP_DOC_INTIMACAO = "IntimaÃ§Ã£o";
 	static $DS_TP_DOC_EDITAL = "Edital";
-	static $DS_TP_DOC_LEGISLACAO = "Legislação";
-	static $DS_TP_DOC_NOTA_TECNICA = "Nota Técnica";
-	static $DS_TP_DOC_NOTA_IMPUTACAO = "Nota de Imputação";
-	// static $DS_TP_DOC_NOTIFICACAO = "Notificação";
-	static $DS_TP_DOC_OFICIO = "Ofício";
+	static $DS_TP_DOC_LEGISLACAO = "LegislaÃ§Ã£o";
+	static $DS_TP_DOC_NOTA_TECNICA = "Nota TÃ©cnica";
+	static $DS_TP_DOC_NOTA_IMPUTACAO = "Nota de ImputaÃ§Ã£o";
+	// static $DS_TP_DOC_NOTIFICACAO = "NotificaÃ§Ã£o";
+	static $DS_TP_DOC_OFICIO = "OfÃ­cio";
 	static $DS_TP_DOC_OUTROS = "Outros";
 	static $DS_TP_DOC_PARECER = "Parecer";
 	static $DS_TP_DOC_PLANILHA_CUSTOS = "Planilha";
 	static $DS_TP_DOC_PLANILHA_LICON = "Planilha Licon";
-	static $DS_TP_DOC_PROPOSTA_PRECOS = "Proposta de Preços";
-	static $DS_TP_DOC_PUBLICACAO_PAAP = "Publicação";
-	static $DS_TP_DOC_PUBLICACAO = "Publicação";
-	static $DS_TP_DOC_RELATORIO = "Relatório";
-	// static $DS_TP_DOC_RELATORIO_CONCLUSAO = "Relatório Com Alegações Finais";
+	static $DS_TP_DOC_PROPOSTA_PRECOS = "Proposta de PreÃ§os";
+	static $DS_TP_DOC_PUBLICACAO_PAAP = "PublicaÃ§Ã£o";
+	static $DS_TP_DOC_PUBLICACAO = "PublicaÃ§Ã£o";
+	static $DS_TP_DOC_RELATORIO = "RelatÃ³rio";
+	// static $DS_TP_DOC_RELATORIO_CONCLUSAO = "RelatÃ³rio Com AlegaÃ§Ãµes Finais";
 	static $DS_TP_DOC_MINUTA = "Minuta";
-	static $DS_TP_DOC_CERTIDAO_TRANSITO_JULGADO = "Certidão Transito Julgado";
-	//static $DS_TP_DOC_TERMO_CONST_CREDITO = "Termo Const. Crédito";
-	static $DS_TP_DOC_TERMO_CONST_CREDITO = "Termo.Const.Crédito";
+	static $DS_TP_DOC_CERTIDAO_TRANSITO_JULGADO = "CertidÃ£o Transito Julgado";
+	//static $DS_TP_DOC_TERMO_CONST_CREDITO = "Termo Const. CrÃ©dito";
+	static $DS_TP_DOC_TERMO_CONST_CREDITO = "Termo.Const.CrÃ©dito";
 	static $DS_TP_DOC_CONTRATO = "Contrato";
 	static $DS_TP_DOC_ARP = "ARP";
 	static $DS_TP_DOC_TERMO_CONVALIDACAO = "Termo.Convalidacao";
-	static $DS_TP_DOC_TERMO_QUITACAO = "Termo.Quitação";
+	static $DS_TP_DOC_TERMO_QUITACAO = "Termo.QuitaÃ§Ã£o";
 	static $DS_TP_DOC_TERMO_COMPROMISSO = "Termo.Compromisso";
 	static $DS_TP_DOC_TERMO_REFERENCIA = "Termo.Referencia";
 	
@@ -166,7 +166,7 @@ class dominioTpDocumento extends dominio {
 				self::$CD_TP_DOC_DESPACHO => self::$DS_TP_DOC_DESPACHO,
 				self::$CD_TP_DOC_OFICIO => self::$DS_TP_DOC_OFICIO,
 				self::$CD_TP_DOC_OUTROS => self::$DS_TP_DOC_OUTROS,
-				self::$CD_TP_DOC_NOTA_TECNICA => "Nota Técnica",
+				self::$CD_TP_DOC_NOTA_TECNICA => "Nota TÃ©cnica",
 				self::$CD_TP_DOC_PARECER => self::$DS_TP_DOC_PARECER,
 				self::$CD_TP_DOC_PROPOSTA_PRECOS => self::$DS_TP_DOC_PROPOSTA_PRECOS,
 				self::$CD_TP_DOC_PUBLICACAO_PAAP => self::$DS_TP_DOC_PUBLICACAO_PAAP,
@@ -233,7 +233,7 @@ class dominioTpDocumento extends dominio {
 		}ELSE if($tipoContrato == dominioTipoContrato::$CD_TIPO_PROFISCO){
 			$retorno = "CONTRATOS DIGITALIZADOS PROFISCO II";	
 		}ELSE if($tipoContrato == dominioTipoContrato::$CD_TIPO_CONVENIO){
-				$retorno = "CONVÊNIOS DIGITALIZADOS";
+				$retorno = "CONVÃŠNIOS DIGITALIZADOS";
 		}				
 		
 		return $retorno;

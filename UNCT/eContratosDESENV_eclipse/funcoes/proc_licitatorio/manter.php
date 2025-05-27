@@ -125,7 +125,7 @@ function setCdPregoeiro(){
 	            <TH class="campoformulario" nowrap width="1%"><?=voSolicCompra::getNomeObjetoJSP(true)?>:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            <?php 
-	            echo getTextoHTMLTagMouseOver("", "Numeração exclusiva do " . constantes::$nomeSistema);
+	            echo getTextoHTMLTagMouseOver("", "NumeraÃ§Ã£o exclusiva do " . constantes::$nomeSistema);
 	            getCampoDadosSolicCompra($vo->vosoliccompra, constantes::$CD_CLASS_CAMPO_OBRIGATORIO);
 	            ?>
 	            </TD>
@@ -154,7 +154,7 @@ function setCdPregoeiro(){
 			$comboSituacao = new select(dominioSituacaoPL::getColecao());
 	        ?>
 			<TR>
-	            <TH class="campoformulario" width="1%" nowrap>Situação:</TH>
+	            <TH class="campoformulario" width="1%" nowrap>SituaÃ§Ã£o:</TH>
 	            <TD class="campoformulario" colspan=3><?php echo $comboSituacao->getHtmlCombo(voProcLicitatorio::$nmAtrSituacao,voProcLicitatorio::$nmAtrSituacao, $vo->situacao, true, "campoobrigatorio", false, " required ");?></TD>
 				</TD>
 	        </TR>
@@ -169,7 +169,7 @@ function setCdPregoeiro(){
 		        echo getDetalhamentoHTML("", "", "SEFAZ");		        		        
 		        echo "Ano: " . $selectExercicio->getHtmlCombo(voProcLicitatorio::$nmAtrAno,voProcLicitatorio::$nmAtrAno, $vo->ano, true, "campoobrigatorio", false, " required ");
 		        ?>			            
-			    Número: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voProcLicitatorio::$nmAtrCd?>" name="<?=voProcLicitatorio::$nmAtrCd?>"  value="<?php echo(complementarCharAEsquerda($vo->cd, "0", 3));?>"  class="camponaoobrigatorioalinhadodireita" size="6" maxlength="5" required>
+			    NÃºmero: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voProcLicitatorio::$nmAtrCd?>" name="<?=voProcLicitatorio::$nmAtrCd?>"  value="<?php echo(complementarCharAEsquerda($vo->cd, "0", 3));?>"  class="camponaoobrigatorioalinhadodireita" size="6" maxlength="5" required>
 	        </TR>	        			            
 	        <?php 
 	       }
@@ -183,7 +183,7 @@ function setCdPregoeiro(){
 				<TD class="campoformulario" nowrap width="1%">
 				<?php 
 				echo $comboModalidade->getHtmlCombo(voProcLicitatorio::$nmAtrCdModalidade,voProcLicitatorio::$nmAtrCdModalidade, $vo->cdModalidade, true, "campoobrigatorio", false, " required ");
-				echo " Número: "
+				echo " NÃºmero: "
 				?>
 				<INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voProcLicitatorio::$nmAtrNumModalidade?>" name="<?=voProcLicitatorio::$nmAtrNumModalidade?>"  value="<?php echo(complementarCharAEsquerda($vo->numModalidade, "0", 5));?>"  class="campoobrigatorio" size="6" maxlength="5" required>
 				</TD>
@@ -192,7 +192,7 @@ function setCdPregoeiro(){
 				</TD>				
 			</TR>
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">Características:</TH>
+	            <TH class="campoformulario" nowrap width="1%">CaracterÃ­sticas:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            <?php 
 	            $itemNenhum = constantes::$CD_OPCAO_NENHUM;
@@ -231,7 +231,7 @@ function setCdPregoeiro(){
 				</TD>
         	</TR>
 			<TR>
-	            <TH class="campoformulario" nowrap>Dt.Publicação.EDITAL:</TH>
+	            <TH class="campoformulario" nowrap>Dt.PublicaÃ§Ã£o.EDITAL:</TH>
 	            <TD class="campoformulario" colspan="3">
 	            	<INPUT type="text" 
 	            	       id="<?=voProcLicitatorio::$nmAtrDtPublicacao?>" 
@@ -254,7 +254,7 @@ function setCdPregoeiro(){
 	            onkeyup="formatarCampoMoedaComSeparadorMilhar(this, 2, event);" class="camponaoobrigatorioalinhadodireita" size="15" required></TD>
 	        </TR>						        
 			<TR>
-	            <TH class="campoformulario" nowrap>Observação:</TH>
+	            <TH class="campoformulario" nowrap>ObservaÃ§Ã£o:</TH>
 	            <TD class="campoformulario" colspan="3"><textarea rows="5" cols="80" id="<?=voProcLicitatorio::$nmAtrObservacao?>" name="<?=voProcLicitatorio::$nmAtrObservacao?>" class="camponaoobrigatorio" ><?php echo($vo->obs);?></textarea>
 	            <SCRIPT language="JavaScript" type="text/javascript">
 	            	colecaoIDCamposRequired = [
@@ -266,7 +266,7 @@ function setCdPregoeiro(){
 	            		"<?=voSolicCompra::$nmAtrCd?>",
 	            		];
 	            </SCRIPT>
-	            <br><INPUT type="checkbox" id="checkResponsabilidade" name="checkResponsabilidade" value="" onClick="validaFormRequiredCheckBox(this, colecaoIDCamposRequired);"> *Assumo a responsabilidade de não incluir os valores obrigatórios.	            				            
+	            <br><INPUT type="checkbox" id="checkResponsabilidade" name="checkResponsabilidade" value="" onClick="validaFormRequiredCheckBox(this, colecaoIDCamposRequired);"> *Assumo a responsabilidade de nÃ£o incluir os valores obrigatÃ³rios.	            				            
 				</TD>
 	        </TR>	        
 <TR>

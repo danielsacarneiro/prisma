@@ -116,7 +116,7 @@ class voDemanda extends voentidade {
 	var $emailEnvioApoio;
 		
 	// ...............................................................
-	// Funcoes ( Propriedades e mÃ©todos da classe )
+	// Funcoes ( Propriedades e mÃƒÂ©todos da classe )
 	function __construct($arrayChave = null) {
 		parent::__construct ($arrayChave);
 		$this->temTabHistorico = true;
@@ -144,7 +144,7 @@ class voDemanda extends voentidade {
 		return "Demanda";
 	}
 	public static function getTituloDemandaGestaoPorSetor() {
-		return "DEMANDA GESTÃO POR SETOR";
+		return "DEMANDA GESTÃƒO POR SETOR";
 	}
 	public static function getTituloDemandaRendimentoJSP() {
 		return "DEMANDA RENDIMENTO";
@@ -153,13 +153,13 @@ class voDemanda extends voentidade {
 		return "METAS";
 	}
 	public static function getTituloDemandaUsuarioMesJSP() {
-		return "DEMANDAS REALIZADAS - USUÁRIO POR MÊS";
+		return "DEMANDAS REALIZADAS - USUÃRIO POR MÃŠS";
 	}
 	public static function getTituloDemandaUsuarioJSP() {
-		return "DEMANDA USUÁRIO";
+		return "DEMANDA USUÃRIO";
 	}
 	public static function getTituloDemandaGestaoJSP() {
-		return "DEMANDA GESTÃO";
+		return "DEMANDA GESTÃƒO";
 	}
 	public static function getTituloJSP() {
 		return "DEMANDA";
@@ -539,7 +539,7 @@ class voDemanda extends voentidade {
 			//$isValido = ($tamanho == 18 || $tamanho == 22) && isNumero($formatado);
 			$isValido = $tamanho == 18 || static::isPRTSEI($numPRT);
 			if($levantarExcecao && !$isValido){
-				throw new excecaoGenerica("PRT Inválido. Tamanho PRT: $tamanho");
+				throw new excecaoGenerica("PRT InvÃ¡lido. Tamanho PRT: $tamanho");
 			}
 		}
 		return $isValido;
@@ -671,7 +671,7 @@ class voDemanda extends voentidade {
 		}
 		
 		if ($this->sqHist != null) {
-			$retorno .= "<br>Núm. Histórico: " . complementarCharAEsquerda ( $this->sqHist, "0", TAMANHO_CODIGOS );
+			$retorno .= "<br>NÃºm. HistÃ³rico: " . complementarCharAEsquerda ( $this->sqHist, "0", TAMANHO_CODIGOS );
 		}
 		
 		$sei = $this->prt;

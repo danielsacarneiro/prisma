@@ -134,7 +134,7 @@ function validaFormulario() {
 	            <?php
 	            $selectExercicio = new selectExercicio();
 	            echo "Ano: " . $selectExercicio->getHtmlCombo(voPA::$nmAtrAnoPA,voPA::$nmAtrAnoPA, $filtro->anoPA, true, "camponaoobrigatorio", false, "");?>
-			  Número: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voPA::$nmAtrCdPA?>" name="<?=voPA::$nmAtrCdPA?>"  value="<?php echo(complementarCharAEsquerda($filtro->cdPA, "0", TAMANHO_CODIGOS_SAFI));?>"  class="camponaoobrigatorio" size="6" maxlength="5">
+			  NÃºmero: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voPA::$nmAtrCdPA?>" name="<?=voPA::$nmAtrCdPA?>"  value="<?php echo(complementarCharAEsquerda($filtro->cdPA, "0", TAMANHO_CODIGOS_SAFI));?>"  class="camponaoobrigatorio" size="6" maxlength="5">
 			  </TD>			  
 			</TR>			            
 	        <TR>
@@ -143,7 +143,7 @@ function validaFormulario() {
 	            <?php
 
 	            echo "Ano: " . $selectExercicio->getHtmlCombo(voPA::$nmAtrAnoDemanda,voPA::$nmAtrAnoDemanda, $filtro->anoDemanda, true, "camponaoobrigatorio", false, "");?>
-			  Número: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voPA::$nmAtrCdDemanda?>" name="<?=voPA::$nmAtrCdDemanda?>"  value="<?php echo(complementarCharAEsquerda($filtro->cdDemanda, "0", TAMANHO_CODIGOS));?>"  class="camponaoobrigatorio" size="6" maxlength="5">
+			  NÃºmero: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voPA::$nmAtrCdDemanda?>" name="<?=voPA::$nmAtrCdDemanda?>"  value="<?php echo(complementarCharAEsquerda($filtro->cdDemanda, "0", TAMANHO_CODIGOS));?>"  class="camponaoobrigatorio" size="6" maxlength="5">
 			  </TD>			  
 			</TR>			            
 	        <?php	        
@@ -157,7 +157,7 @@ function validaFormulario() {
 			<TR>
                 <TH class="campoformulario" nowrap>Contratada:</TH>
                 <TD class="campoformulario" width="1%" nowrap>
-                Cód: <INPUT type="text" id="<?=vopessoa::$nmAtrCd?>" name="<?=vopessoa::$nmAtrCd?>"  value="<?php echo complementarCharAEsquerda($filtro->cdPessoa, "0", TAMANHO_CODIGOS);?>"  class="camponaoobrigatorio" size="7" >
+                CÃ³d: <INPUT type="text" id="<?=vopessoa::$nmAtrCd?>" name="<?=vopessoa::$nmAtrCd?>"  value="<?php echo complementarCharAEsquerda($filtro->cdPessoa, "0", TAMANHO_CODIGOS);?>"  class="camponaoobrigatorio" size="7" >
                 Nome: <INPUT type="text" id="<?=vopessoa::$nmAtrNome?>" name="<?=vopessoa::$nmAtrNome?>"  value="<?php echo($nome);?>"  class="camponaoobrigatorio" size="30" ></TD>
                 <TH class="campoformulario" width="1%" nowrap>CNPJ/CPF:</TH>
                 <TD class="campoformulario"><INPUT type="text" id="<?=vopessoa::$nmAtrDoc?>" name="<?=vopessoa::$nmAtrDoc?>" onkeyup="formatarCampoCNPFouCNPJ(this, event);" value="<?php echo($doc);?>" class="camponaoobrigatorio" size="20" maxlength="18"></TD>
@@ -167,7 +167,7 @@ function validaFormulario() {
             $comboTpDoc = new select(dominioTpDocumento::getColecaoDocsPAAP());
             ?>	                    
             <TR>
-	            <TH class="campoformulario" nowrap>Situação:</TH>
+	            <TH class="campoformulario" nowrap>SituaÃ§Ã£o:</TH>
 				<TD class="campoformulario" width="1%">
                      <?php
                     include_once("biblioteca_htmlPA.php");                    
@@ -178,7 +178,7 @@ function validaFormulario() {
 				<?php echo $comboTpDoc->getHtmlSelect(voDocumento::$nmAtrTp,voDocumento::$nmAtrTp, $filtro->tpDocumento, true, "camponaoobrigatorio", true);?>								
 			</TR>
             <TR>
-				<TH class="campoformulario" nowrap>Servidor Responsável:</TH>
+				<TH class="campoformulario" nowrap>Servidor ResponsÃ¡vel:</TH>
                 <TD class="campoformulario" colspan="3">
                      <?php
                     include_once(caminho_funcoes."pessoa/biblioteca_htmlPessoa.php");                    
@@ -223,10 +223,10 @@ function validaFormulario() {
 						</TH>
 						<TH class="headertabeladados" rowspan="2">Contrato/PL</TH>
 	                    <TH class="headertabeladados" rowspan="2" width="1%" nowrap >Doc.Contratada</TH>
-	                    <TH class="headertabeladados" rowspan="2" width="90%">Descrição</TH>
+	                    <TH class="headertabeladados" rowspan="2" width="90%">DescriÃ§Ã£o</TH>
 	                    <TH class="headertabeladados" rowspan="2" width="1%" nowrap>Servidor.Resp.</TH>
 	                    <TH class="headertabeladados" rowspan="2"  width="1%" nowrap>Dt.Abertura</TH>
-	                    <TH class="headertabeladados" rowspan="2"  width="1%" nowrap>Situação</TH>
+	                    <TH class="headertabeladados" rowspan="2"  width="1%" nowrap>SituaÃ§Ã£o</TH>
                     </TR>
                     <TR>
 	                    <TH class="headertabeladados" width="1%" nowrap>Ano</TH>
@@ -316,7 +316,7 @@ function validaFormulario() {
                     <TD class="tabeladadosalinhadocentro" colspan=<?=$colspan?>><?=$paginacao->criarLinkPaginacaoGET()?></TD>
                 </TR>				
                 <TR>
-                    <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s) na página: <?=$i?></TD>
+                    <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s) na pÃ¡gina: <?=$i?></TD>
                 </TR>
                 <TR>
                     <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s): <?=$numTotalRegistros?></TD>

@@ -272,7 +272,7 @@ class dbContratoModificacao extends dbprocesso {
 		$filtro->vocontrato = clone $votermo;
 		$dtAssinatura = $votermo->dtAssinatura;
 		if(!isAtributoValido($dtAssinatura)){
-			/*$msg = "Data assinatura do presente termo não pode ser nula.";
+			/*$msg = "Data assinatura do presente termo nÃ£o pode ser nula.";
 			throw new excecaoGenerica($msg);*/
 			$dtAssinatura = getDataHoje();
 		}
@@ -282,7 +282,7 @@ class dbContratoModificacao extends dbprocesso {
 		$existeTermoComDataAssinaturaPosterior = !isColecaoVazia($colecao); 
 		
 		if($existeTermoComDataAssinaturaPosterior){
-			$msg = "Já existe um termo com data de assinatura posterior ao presente termo. Os termos devem ser incluídos por ordem de assinatura.";
+			$msg = "JÃ¡ existe um termo com data de assinatura posterior ao presente termo. Os termos devem ser incluÃ­dos por ordem de assinatura.";
 			$msg .= "Para continuar, exclua o termo assinado a posterior, e inclua-o novamente na ordem correta.";
 			throw new excecaoGenerica($msg);	
 		}		
@@ -299,7 +299,7 @@ class dbContratoModificacao extends dbprocesso {
 		
 		//$vocontratoinfo = new voContratoInfo();
 		if($vocontratoinfo->inEscopo == null){
-			throw new excecaoGenerica("Informação 'contrato por escopo' inexistente. Informe-a no cadastro do contrato em 'Informações Adicionais'.");
+			throw new excecaoGenerica("InformaÃ§Ã£o 'contrato por escopo' inexistente. Informe-a no cadastro do contrato em 'InformaÃ§Ãµes Adicionais'.");
 		}
 		
 		$inCaracteristicasContratoInfo = $vocontratoinfo->inCaracteristicas;
@@ -319,13 +319,13 @@ class dbContratoModificacao extends dbprocesso {
 			if(!isCompativelTpContratoModXCaracteristicas($vo->tpModificacao, $vocontratoTemp->inCaracteristicas)){
 				$dstpMod = dominioTpContratoModificacao::getDescricao($vo->tpModificacao);
 				$dsCaracteristicas = dominioTipoDemandaContrato::getDescricaoChaveArrayOuComSeparador($vocontratoTemp->inCaracteristicas, dominioTipoDemandaContrato::getColecaoCaracteristicasContrato(), false, true);			
-				throw new excecaoGenerica("Tipo de Execução ('$dstpMod') do presente registro não corresponde às características ('$dsCaracteristicas') do mesmo na função '".vocontrato::getTituloJSP()."'. Revise-os e tente novamente.");
+				throw new excecaoGenerica("Tipo de ExecuÃ§Ã£o ('$dstpMod') do presente registro nÃ£o corresponde Ã s caracterÃ­sticas ('$dsCaracteristicas') do mesmo na funÃ§Ã£o '".vocontrato::getTituloJSP()."'. Revise-os e tente novamente.");
 			}
 			
 			//verifica se a data da prorroga
 			//$vocontratoTemp = new vocontrato();
 			if(!$this->isContratoExecValidoPorData($vo)){
-				throw new excecaoGenerica("Termo inserido não pertence a um intervalo de vigência válido. Verifique se as prorrogações estão sem descontinuidade.");				
+				throw new excecaoGenerica("Termo inserido nÃ£o pertence a um intervalo de vigÃªncia vÃ¡lido. Verifique se as prorrogaÃ§Ãµes estÃ£o sem descontinuidade.");				
 			}
 		}
 		
@@ -363,12 +363,12 @@ class dbContratoModificacao extends dbprocesso {
 		
 		$arraycontratoVigente = array($vocontratoTemp, null, true);
 		$arraycontratoVigente[4] = $dtVigencia;
-		//inclui o contrato mater pra checar se o registro a incluir está na vigencia correta
+		//inclui o contrato mater pra checar se o registro a incluir estÃ¡ na vigencia correta
 		$arraycontratoVigente[5] = true;
 		//echoo("consultando contrato vigente::'$dtInicioEfeitos'");
 		$colecao = consultarContratoModificacaoArray($arraycontratoVigente);
 		if(!$isNaoValidaData && isColecaoVazia($colecao)){
-			$msg = getTextoHTMLSublinhado("Não existe termo-execução vigente na data de início de efeitos '$dtVigencia' indicada. Regularize-a.");
+			$msg = getTextoHTMLSublinhado("NÃ£o existe termo-execuÃ§Ã£o vigente na data de inÃ­cio de efeitos '$dtVigencia' indicada. Regularize-a.");
 			throw new excecaoGenerica("$msg");				
 		}		
 			//var_dump($colecao);
@@ -384,8 +384,8 @@ class dbContratoModificacao extends dbprocesso {
 			}
 			$strExibir .= ".";
 			$strDestaque = getTextoHTMLDestacado("na mesma data '".$vo->dtModificacao."'", "white");
-			throw new excecaoGenerica("A prorrogação, para este termo, deve ser incluída antes de qualquer outro evento $strDestaque.
-					<br>Os registros abaixo devem ser excluídos e incluídos após a prorrogação:$strExibir");
+			throw new excecaoGenerica("A prorrogaÃ§Ã£o, para este termo, deve ser incluÃ­da antes de qualquer outro evento $strDestaque.
+					<br>Os registros abaixo devem ser excluÃ­dos e incluÃ­dos apÃ³s a prorrogaÃ§Ã£o:$strExibir");
 		}
 	}
 	
@@ -401,7 +401,7 @@ class dbContratoModificacao extends dbprocesso {
 		$data = $voContratoModParam->dtModificacao;
 		$voContrato = $voContratoModParam->vocontrato;
 		//$voContrato = $voContrato->dbprocesso->consultarPorChaveVO($voContrato);		
-		//se primeira prorrogacao, nao valida data, porque o anterior eh o mater, que nao está no cadastroexec
+		//se primeira prorrogacao, nao valida data, porque o anterior eh o mater, que nao estÃ¡ no cadastroexec
 		//MARRETA: MINIMIZA OS PROBLEMAS, NAO OS RESOLVE, posto que posso ter uma OP 1 e um TA 1, e nao sera a primeira prorrog		
 		//$isNaoValidaData = isAtributoValido($voContrato->inCaracteristicas) && existeItemNoArrayOuString(dominioTipoDemandaContrato::$CD_NAO_VALIDA_DATA, $voContrato->inCaracteristicas);
 		if(!$isProrrogacao || $voContrato->sqEspecie == 1 || $isNaoValidaData){
@@ -410,7 +410,7 @@ class dbContratoModificacao extends dbprocesso {
 		}		
 		
 		if($data == null){
-			throw new excecaoAtributoObrigatorio("Data obrigatória para o método 'isContratoExecValidoPorData'.");
+			throw new excecaoAtributoObrigatorio("Data obrigatÃ³ria para o mÃ©todo 'isContratoExecValidoPorData'.");
 		}		
 		
 		//consulta se a prorrogacao a ser incluida esta com vigencia valida, se completa o periodo das prorrogacoes anteriores
@@ -437,7 +437,7 @@ class dbContratoModificacao extends dbprocesso {
 
 	function incluir($vo) {
 		if(voContratoModificacao::$FLAG_REMOVER_CONTRATOMOD){
-			throw new excecaoGenerica("Considerando o cadastro de itens do contrato, esta opcao nao é mais necessária. Informe ao " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR); 	
+			throw new excecaoGenerica("Considerando o cadastro de itens do contrato, esta opcao nao Ã© mais necessÃ¡ria. Informe ao " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR); 	
 		}
 		
 		$this->validarInclusao ( $vo );
@@ -458,7 +458,7 @@ class dbContratoModificacao extends dbprocesso {
 		return $retorno;
 	}
 	function alterar($vo) {
-		throw new excecaoGenerica ( "Operação não permitida." );
+		throw new excecaoGenerica ( "OperaÃ§Ã£o nÃ£o permitida." );
 		// $this->validarInclusao($vo);
 		// return parent::alterar($vo);
 	}
@@ -511,7 +511,7 @@ class dbContratoModificacao extends dbprocesso {
 		//echo $numMesContrato;
 		//var_dump($recordSet);
 		if(isColecaoVazia($recordSet)){
-			throw new excecaoGenerica("Verifique se o cadastro das execuções corresponde à realidade.<br>Confirme se o período de vigência das execuções está correto.");
+			throw new excecaoGenerica("Verifique se o cadastro das execuÃ§Ãµes corresponde Ã  realidade.<br>Confirme se o perÃ­odo de vigÃªncia das execuÃ§Ãµes estÃ¡ correto.");
 		}
 			foreach ( $recordSet as $registro) {
 				$voTemp = new voContratoModificacao ();

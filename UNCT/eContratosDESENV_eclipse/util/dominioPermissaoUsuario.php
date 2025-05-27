@@ -9,8 +9,8 @@ include_once("dominio.class.php");
   	static $cd_usuario_nivel2 = "subscriber";
   	 
   	static $DS_usuario_admin = "Administrador";
-  	static $DS_usuario_nivel1 = "NÌvel1";
-  	static $DS_usuario_nivel2 = "NÌvel2";
+  	static $DS_usuario_nivel1 = "N√≠vel1";
+  	static $DS_usuario_nivel2 = "N√≠vel2";
  
  // ...............................................................
 // Construtor
@@ -107,7 +107,7 @@ include_once("dominio.class.php");
     static function isFuncaoAcessoListaBranca($voOUfuncao, $incarac){
     	//$vo = new voUsuarioInfo();
     	if(!isAtributoValido($voOUfuncao)){
-    		throw new excecaoAtributoObrigatorio("Nome da funÁ„o para acesso via lista branca inv·lido.");
+    		throw new excecaoAtributoObrigatorio("Nome da fun√ß√£o para acesso via lista branca inv√°lido.");
     	}
     	
     	if($voOUfuncao instanceof voentidade){

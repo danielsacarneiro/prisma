@@ -126,7 +126,7 @@ function detalharDemandaRendimento(){
                 <TH class="campoformulario" nowrap width="1%">
                        <?php                        
                         	/*$comboMeses = new select(dominioMeses::getColecao());
-                        	echo "Mês " . $comboMeses->getHtmlCombo(filtroConsultarDemandaUsuario::$ID_REQ_MES
+                        	echo "MÃªs " . $comboMeses->getHtmlCombo(filtroConsultarDemandaUsuario::$ID_REQ_MES
                         			,filtroConsultarDemandaUsuario::$ID_REQ_MES
                         			,$filtro->mesFiltro
                         			, true
@@ -157,8 +157,8 @@ function detalharDemandaRendimento(){
          <TABLE id="table_tabeladados" class="tabeladados" cellpadding="0" cellspacing="0">						
              <TBODY>
                 <TR>
-                    <TH class="headertabeladados" width="90%">ESPÉCIE</TH>
-                    <TH class="headertabeladados"width="1%" nowrap >Média(Dias)</TH>                                       
+                    <TH class="headertabeladados" width="90%">ESPÃ‰CIE</TH>
+                    <TH class="headertabeladados"width="1%" nowrap >MÃ©dia(Dias)</TH>                                       
                 </TR>
                 <?php
                 if(!isColecaoVazia($colecao)){

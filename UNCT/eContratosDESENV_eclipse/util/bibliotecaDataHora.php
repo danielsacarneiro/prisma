@@ -45,7 +45,7 @@ function getDataHTMLDeDataExcel($dataSQL){
 	if(sizeof($array) != 3){
 		$array = explode("-", $dataSQL);		
 		if(sizeof($array) != 3){
-			throw new excecaoAtributoInvalido("Data SQL inv·lida: '$dataSQL'");
+			throw new excecaoAtributoInvalido("Data SQL inv√°lida: '$dataSQL'");
 		}		
 	}
 	
@@ -106,16 +106,16 @@ function isDataValidaNaoVazia($dataSQL, $temHora=false) {
 }
 
 function isDataValidaHtml($dat){
-	$data = explode("/","$dat"); // fatia a string $dat em pedacos, usando / como referÍncia
+	$data = explode("/","$dat"); // fatia a string $dat em pedacos, usando / como refer√™ncia
 	
 	$d = $data[0];
 	$m = $data[1];
 	$y = $data[2];
 
 	/*
-	// verifica se a data È v·lida!
-	// 1 = true (v·lida)
-	// 0 = false (inv·lida)	
+	// verifica se a data √© v√°lida!
+	// 1 = true (v√°lida)
+	// 0 = false (inv√°lida)	
 	try{
 		$res = checkdate($m,$d,$y);
 		$res == 1;
@@ -243,7 +243,7 @@ function getDataFormatoSQL($data) {
 $data1 = new DateTime( '2013-12-11' );
 $data2 = new DateTime( '1994-04-17' );
 $intervalo = $data1->diff( $data2 );
-echo "Intervalo È de {$intervalo->y} anos, {$intervalo->m} meses e {$intervalo->d} dias"; */
+echo "Intervalo √© de {$intervalo->y} anos, {$intervalo->m} meses e {$intervalo->d} dias"; */
 
 function getMesDataHTML($datahtml){
 	$formato = 'd/m/Y';
@@ -318,12 +318,12 @@ function getQtdDiasEntreDatas($datainihtml, $datafimhtml, $ishtml=true) {
 		$diferenca_mostra_dias = $diferenca->format('%d');
 		$total_dias = ($diferenca_mostra_anos+$diferenca_mostra_meses)*$numMediaDiasMes+$diferenca_mostra_dias;*/
 		
-		// Calcula a diferenÁa em segundos entre as datas
+		// Calcula a diferen√ßa em segundos entre as datas
 		$diferenca = strtotime($datafim) - strtotime($dataini);
-		//Calcula a diferenÁa em dias
+		//Calcula a diferen√ßa em dias
 		$total_dias = floor($diferenca/(60*60*24));
 	}catch (Exception $ex){
-		echo "Erro ao calcular n˙mero de dias para o perÌodo informado. Verifique as datas do perÌodo.";
+		echo "Erro ao calcular n√∫mero de dias para o per√≠odo informado. Verifique as datas do per√≠odo.";
 		$total_dias = 0;
 	}
 	
@@ -337,8 +337,8 @@ function getQtdDiasEntreDatas($datainihtml, $datafimhtml, $ishtml=true) {
 /**
  * @deprecated
  * usar o getQtdMesesEntreDatasArray
- * @param unknown $pdataini
- * @param unknown $pdatafim
+ * @param string $pdataini
+ * @param string $pdatafim
  * @param string $isDataHML
  * @param string $levantarExcecao
  * @param number $casasdecimais
@@ -354,7 +354,7 @@ function getQtdMesesEntreDatas($pdataini, $pdatafim, $isDataHML = true, $levanta
 			throw $ex;
 		}else{	
 			if($comMsgOrientacao){
-				echo "Erro ao calcular n˙mero de meses para o intervalo informado. Verifique as datas do perÌodo.";
+				echo "Erro ao calcular n√∫mero de meses para o intervalo informado. Verifique as datas do per√≠odo.";
 				$retorno = 0;
 			}
 		}		
@@ -364,7 +364,7 @@ function getQtdMesesEntreDatas($pdataini, $pdatafim, $isDataHML = true, $levanta
 
 /**
  * 
- * @param unknown $pArray
+ * @param string $pArray
  * @throws excecaoGenerica
  * @return number
  */
@@ -382,13 +382,13 @@ function getQtdMesesEntreDatasArray($pArray) {
 		$dataini = $pdataini;
 		$datafim = $pdatafim;
 		
-		$msgEx = "PerÌodo indicado inv·lido para o c·lculo do prazo.";
+		$msgEx = "Per√≠odo indicado inv√°lido para o c√°lculo do prazo.";
 		if(!isAtributoValido($pdataini)){ 
-			throw new excecaoGenerica("Data inÌcio n„o informada. $msgEx");
+			throw new excecaoGenerica("Data in√≠cio n√£o informada. $msgEx");
 		}
 		
 		if(!isAtributoValido($pdatafim)){
-			throw new excecaoGenerica("Data fim n„o informada. $msgEx");
+			throw new excecaoGenerica("Data fim n√£o informada. $msgEx");
 		}
 		
 		if($isDataHML){
@@ -421,7 +421,7 @@ function getQtdMesesEntreDatasArray($pArray) {
 	}catch (Exception $ex){
 		$msgaux = "<br><br>".$ex->getTrace();
 		if($levantarExcecao){			
-			$message = "Erro ao calcular n˙mero de meses para o intervalo informado. Verifique as datas do perÌodo.<br>" . $ex->getMessage() . $msgaux; 
+			$message = "Erro ao calcular n√∫mero de meses para o intervalo informado. Verifique as datas do per√≠odo.<br>" . $ex->getMessage() . $msgaux; 
 			throw  new excecaoGenerica($message, null, $ex);
 		}
 		$total_meses = 0;
@@ -514,7 +514,7 @@ function somarDiasUteisNaData($str_data,$int_qtd_dias_somar = 7) {
 
 function isFeriado($data){	
 	if($data == null || $data == "")
-		throw new excecaoGenerica("Data inv·lida || verificacao feriado");
+		throw new excecaoGenerica("Data inv√°lida || verificacao feriado");
 	
 	$data = str_replace("/", "-", $data);	
 	$acomparar = date('d/m', strtotime($data));
@@ -602,11 +602,11 @@ function compararDataHora($dataHora1, $dataHora2) {
 	}
 	
 	/*if ($date1 < $date2) {
-		return "A primeira data/hora È anterior ‡ segunda.";
+		return "A primeira data/hora √© anterior √† segunda.";
 	} elseif ($date1 > $date2) {
-		return "A primeira data/hora È posterior ‡ segunda.";
+		return "A primeira data/hora √© posterior √† segunda.";
 	} else {
-		return "As datas/horas s„o iguais.";
+		return "As datas/horas s√£o iguais.";
 	}*/
 	
 	return $retorno;
@@ -664,6 +664,73 @@ function getDataMesDiferente($dtBasehtml, $mes, $semDia=false){
 			. $array[2];
 	return $retorno;
 }
+
+/**
+ * Converte uma string de data para um objeto DateTime.
+ *
+ * @param string $dataString A string contendo a data (ex: '2025-05-23', '23/05/2025 10:30:00', 'May 23, 2025').
+ * @param string|null $formato Espera o formato da string se for preciso para valida√ß√£o,
+ * sen√£o tentar√° adivinhar (strtotime-like).
+ * @return DateTime|false Um objeto DateTime em caso de sucesso, ou false em caso de falha.
+ */
+function getStringComoData(string $dataString, ?string $formato = 'Y-m-d')
+{
+    if ($formato) {
+        // Tenta criar o objeto DateTime a partir de um formato espec√≠fico
+        $dataObjeto = DateTime::createFromFormat($formato, $dataString);
+    } else {
+        // Tenta criar o objeto DateTime a partir de uma string que o PHP possa entender (similar a strtotime)
+        $dataObjeto = new DateTime($dataString);
+    }
+    
+    // Verifica se a cria√ß√£o foi bem-sucedida
+    // createFromFormat retorna false em caso de falha
+    // O construtor de DateTime lan√ßa uma Exception em caso de falha,
+    // ent√£o precisamos captur√°-la se o formato for null.
+    if ($formato === null) {
+        try {
+            $dataObjeto = new DateTime($dataString);
+        } catch (Exception $e) {
+            return false; // Falha na convers√£o
+        }
+    } else {
+        $dataObjeto = DateTime::createFromFormat($formato, $dataString);
+    }
+    
+    // Para createFromFormat, √© bom verificar o √∫ltimo erro para valida√ß√£o rigorosa
+    // E tamb√©m checar se o formato restante da string √© vazio (sem caracteres extras)
+    if ($dataObjeto !== false && ($formato === null || $dataObjeto->format($formato) === $dataString)) {
+        return $dataObjeto;
+    }
+    
+    return false; // Retorna false se a convers√£o falhar
+}
+
+function getStringComoDataDMYParaYMD(string $dataString): string|false
+{
+    // O formato de entrada esperado √© 'd/m/Y'
+    $formatoOriginal = 'd/m/Y';
+    
+    // Tenta criar um objeto DateTime a partir da string e do formato original
+    $dataObjeto = DateTime::createFromFormat($formatoOriginal, $dataString);
+    
+    // Verifica se a cria√ß√£o do objeto foi bem-sucedida E se n√£o houve erros ou warnings
+    // durante o parsing (garantindo que a string foi completamente parseada)
+    if ($dataObjeto instanceof DateTime) {
+        $erros = DateTime::getLastErrors();
+        // Se houver warnings ou erros, significa que a string n√£o casou perfeitamente
+        if ($erros['warning_count'] > 0 || $erros['error_count'] > 0) {
+            return false; // Falha na valida√ß√£o ou parsing incompleto
+        }
+        
+        // Se tudo estiver OK, formata para 'YYYY-MM-DD' e retorna
+        return $dataObjeto->format('Y-m-d');
+    }
+    
+    // Retorna false se o objeto DateTime n√£o foi criado (string inv√°lida, formato errado)
+    return false;
+}
+
 
 
 ?>

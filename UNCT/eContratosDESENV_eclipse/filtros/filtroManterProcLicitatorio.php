@@ -362,7 +362,7 @@ class filtroManterProcLicitatorio extends filtroManter{
 		$varAtributos = array(
 				voProcLicitatorio::$nmAtrCd=> "P.L.",
 				voProcLicitatorio::$nmAtrAno=> "Ano",
-				"$nmTabela.".voProcLicitatorio::$nmAtrDhUltAlteracao=> "Dt.AlteraÁ„o",
+				"$nmTabela.".voProcLicitatorio::$nmAtrDhUltAlteracao=> "Dt.Altera√ß√£o",
 		);
 		
 		return $varAtributos;

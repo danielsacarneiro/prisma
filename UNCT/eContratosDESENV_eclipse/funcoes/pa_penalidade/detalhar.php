@@ -34,7 +34,7 @@ $titulo = $vo->getTituloJSP();
 $complementoTit = "";
 $isExclusao = false;
 if($isHistorico)
-	$complementoTit = " Histórico";
+	$complementoTit = " HistÃ³rico";
 
 $funcao = @$_GET["funcao"];
 if($funcao == constantes::$CD_FUNCAO_EXCLUIR){
@@ -108,7 +108,7 @@ function confirmar() {
 				 </TD>
 	        </TR>
 			<TR>
-		         <TH class="campoformulario" nowrap width="1%">Número:</TH>
+		         <TH class="campoformulario" nowrap width="1%">NÃºmero:</TH>
 		         <TD class="campoformulario" colspan=3>
 		         <?php 
 		         echo getInputText(voPenalidadePA::$nmAtrSq, voPenalidadePA::$nmAtrSq, complementarCharAEsquerda($vo->sq, "0", TAMANHO_CODIGOS_SAFI), constantes::$CD_CLASS_CAMPO_READONLY);
@@ -123,17 +123,17 @@ function confirmar() {
 
 	        ?>
 			<TR>
-	            <TH class="campoformulario" nowrap>Descrição/Fundamento:</TH>
+	            <TH class="campoformulario" nowrap>DescriÃ§Ã£o/Fundamento:</TH>
 	            <TD class="campoformulario" colspan="3"><textarea rows="3" cols="80" class="camporeadonly" readonly><?php echo($vo->fundamento);?></textarea>
 				</TD>
 	        </TR>
 			<!-- <TR>
-	            <TH class="campoformulario" nowrap>Observação:</TH>
+	            <TH class="campoformulario" nowrap>ObservaÃ§Ã£o:</TH>
 	            <TD class="campoformulario" colspan="3"><textarea rows="5" cols="80" class="camporeadonly" readonly><?php echo($vo->obs);?></textarea>
 				</TD>
 	        </TR>-->
 			<TR>
-	            <TH class="campoformulario" nowrap>Data Aplicação:</TH>
+	            <TH class="campoformulario" nowrap>Data AplicaÃ§Ã£o:</TH>
 	            <TD class="campoformulario" colspan="3">
 	            	<INPUT type="text" 
 	            	       id="<?=voPenalidadePA::$nmAtrDtAplicacao?>" 

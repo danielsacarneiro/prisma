@@ -24,7 +24,7 @@ $titulo = $vo->getTituloJSP();
 $complementoTit = "";
 $isExclusao = false;
 if($isHistorico)
-	$complementoTit = " Histórico";
+	$complementoTit = " HistÃ³rico";
 
 $funcao = @$_GET["funcao"];
 if($funcao == constantes::$CD_FUNCAO_EXCLUIR){
@@ -77,7 +77,7 @@ function encaminhar() {
 	var situacao = "'" + arrayChave[3] + "'";
 	var strSituacaoFechada = "<?=dominioSituacaoDemanda::getColecaoChavesComoStringSeparador(dominioSituacaoDemanda::getColecaoEncerrada())?>";
 	if(strSituacaoFechada.indexOf(situacao) != -1){
-		exibirMensagem('Encaminhamento não permitido. Verifique a situação da demanda.');
+		exibirMensagem('Encaminhamento nÃ£o permitido. Verifique a situaÃ§Ã£o da demanda.');
 		return;
 	}
 	//alert(situacao);
@@ -153,7 +153,7 @@ function confirmar() {
 	        getDemandaDetalhamentoComLupa($vo, false);
 	        ?>
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">Setor Responsável:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Setor ResponsÃ¡vel:</TH>
 	            <TD class="campoformulario" width="1%">
 	            <?php echo $comboSetor->getHtmlCombo("","", $vo->cdSetor, true, "camporeadonly", false, " disabled ");?>
 				</TD>
@@ -164,7 +164,7 @@ function confirmar() {
 	            echo $comboPrioridade->getHtmlCombo(voDemanda::$nmAtrPrioridade,voDemanda::$nmAtrPrioridade, $vo->prioridade, true, "camporeadonly", false, " disabled ");
 	            echo " | " . getTextoHTMLTagMouseOver(getTextoHTMLDestacado("Monitorar?"), "Permite aviso por email.") . ": " . dominioSimNao::getHtmlDetalhamentoRadio("", "", $vo->inMonitorar);
 	            if($vo->dtMonitoramento != null){
-	            echo " | " . getTextoHTMLTagMouseOver("Dt.Monitoramento", "Data de início do monitoramento.") . ":";
+	            echo " | " . getTextoHTMLTagMouseOver("Dt.Monitoramento", "Data de inÃ­cio do monitoramento.") . ":";
 	            ?>
          	            	 <INPUT type="text" 
          	            	       id="<?=voDemandaTramitacao::$nmAtrDtMonitoramento?>" 
@@ -179,7 +179,7 @@ function confirmar() {
 				</TD>				
 	        </TR>
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">Data.Referência:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Data.ReferÃªncia:</TH>
 	            <TD class="campoformulario" colspan=3>	            	            	            
 	            <INPUT type="text" value="<?=getData($vo->dtReferencia);?>"  class="camporeadonly" size="12" readonly>
             	</TD>	        
@@ -248,7 +248,7 @@ function confirmar() {
 	            </TD>				
 	        </TR>
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">Situação:</TH>
+	            <TH class="campoformulario" nowrap width="1%">SituaÃ§Ã£o:</TH>
 	            <TD class="campoformulario" width="1%">
 	            <?php 
 	            echo $comboSituacao->getHtmlCombo("","", $vo->situacao, true, "camporeadonly", false, " disabled ");	            

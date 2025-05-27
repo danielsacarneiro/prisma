@@ -15,8 +15,8 @@
 					<TH class="headertabeladados" width="20%">Contratada</TH>
                     <TH class="headertabeladados" width="80%">Objeto</TH>						
                     <TH class="headertabeladados" width="1%" nowrap>Assinatura</TH>
-                    <TH class="headertabeladados" width="1%" nowrap>PublicaÁ„o</TH>
-                    <TH class="headertabeladados" width="1%" nowrap>InÌcio</TH>
+                    <TH class="headertabeladados" width="1%" nowrap>Publica√ß√£o</TH>
+                    <TH class="headertabeladados" width="1%" nowrap>In√≠cio</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Fim</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Mensal</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Global</TH>
@@ -145,7 +145,7 @@
                     <TD class="tabeladadosalinhadocentro" colspan=<?=$colspan?>><?=$filtro->paginacao->criarLinkPaginacaoGET()?></TD>
                 </TR>				
                 <TR>
-                    <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s) na p·gina: <?=$i?></TD>
+                    <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s) na p√°gina: <?=$i?></TD>
                 </TR>
                 <TR>
                     <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s): <?=$numTotalRegistros?></TD>
@@ -169,7 +169,7 @@
                        <TD>
                         <TABLE class="barraacoesaux" cellpadding="0" cellspacing="0">
 	                   	<TR>
-	                   	    <!-- <TD class="botaofuncao"><?=getBotao("bttEstatistica", "EstatÌsticas", null, false, "onClick='javascript:estatisticas();' accesskey='e'")?></TD> -->
+	                   	    <!-- <TD class="botaofuncao"><?=getBotao("bttEstatistica", "Estat√≠sticas", null, false, "onClick='javascript:estatisticas();' accesskey='e'")?></TD> -->
 	                   	    <TD class="botaofuncao">
 	                   	    <?php 
 	                   	    //echo getBotao("bttReativar", "Reativar", null, false, "onClick='javascript:reativar();' accesskey='r'")
@@ -178,7 +178,7 @@
 	                   	    }
 	                   	    ?>
 	                   	    </TD>
-	                   	    <TD class="botaofuncao"><?=getBotao("bttMovimentacao", "MovimentaÁıes", null, false, "onClick='javascript:movimentacoes();' accesskey='m'")?></TD>
+	                   	    <TD class="botaofuncao"><?=getBotao("bttMovimentacao", "Movimenta√ß√µes", null, false, "onClick='javascript:movimentacoes();' accesskey='m'")?></TD>
 	                   		<?php
 	                   		/*$arrayBotoesARemover = array(constantes::$CD_FUNCAO_EXCLUIR,
 	                   				constantes::$CD_FUNCAO_INCLUIR,

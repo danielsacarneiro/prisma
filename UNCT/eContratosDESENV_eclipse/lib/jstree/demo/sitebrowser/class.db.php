@@ -866,7 +866,7 @@ namespace vakata\database
 			return $this->iid;
 		}
 
-		// Функция mysql_query?
+		// Ð¤ÑÐ½ÐºÑÐ¸Ñ mysql_query?
 		//  - http://okbob.blogspot.com/2009/08/mysql-functions-for-postgresql.html
 		//  - http://www.xach.com/aolserver/mysql-to-postgresql.html
 		//  - REPLACE unixtimestamp / limit / curdate

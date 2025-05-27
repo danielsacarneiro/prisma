@@ -26,7 +26,7 @@ Class dominioPNCPTpContrato extends dominio{
 	// ...............................................................
 	// Construtor
 	// ...............................................................
-	// Funções ( Propriedades e métodos da classe )
+	// FunÃ§Ãµes ( Propriedades e mÃ©todos da classe )
 
 	static function getColecao(){
 		return array(				

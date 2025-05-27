@@ -24,7 +24,7 @@ Class voUsuarioInfo extends vousuario{
 	var $cdSetorVinculo = null;
 	var $inCaracteristicas = null;
 	// ...............................................................
-	// Funcoes ( Propriedades e mÃ©todos da classe )
+	// Funcoes ( Propriedades e mÃƒÂ©todos da classe )
 
 	//os outros atributos estao na classe PAI vousuario que representa o wp_users wordpress com adaptacoes
 	//lembrando que o vousuarioinfo eh um hibrido entre os dados do econti e os dados do wordpress, 
@@ -39,7 +39,7 @@ Class voUsuarioInfo extends vousuario{
 	}	
 	
 	public static function getTituloJSP(){
-		return  "USUÁRIO-INFORMAÇÕES ADICIONAIS";
+		return  "USUÃRIO-INFORMAÃ‡Ã•ES ADICIONAIS";
 	}
 
 	public static function getNmTabela(){
@@ -156,7 +156,7 @@ Class voUsuarioInfo extends vousuario{
 	}
 	
 	function getMensagemComplementarTelaSucesso(){
-		$retorno = "Usuário informações adicionais: " . $this->name . " (".complementarCharAEsquerda($this->id, "0", TAMANHO_CODIGOS).")";
+		$retorno = "UsuÃ¡rio informaÃ§Ãµes adicionais: " . $this->name . " (".complementarCharAEsquerda($this->id, "0", TAMANHO_CODIGOS).")";
 		return $retorno; 
 	}	
 	

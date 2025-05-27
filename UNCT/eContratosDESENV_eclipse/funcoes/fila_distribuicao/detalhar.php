@@ -107,13 +107,13 @@ function confirmar() {
 				<TH class="campoformulario" >Nome:</TH>
 				<TD class="campoformulario"><INPUT type="text" id="<?=voUsuarioInfo::$nmAtrName?>" name="<?=voUsuarioInfo::$nmAtrName?>" value="<?php echo $vo->name;?>"  class="camporeadonly" size="30" readonly>
 				<?php
-				echo "Setor.Vínculo:" . dominioSetor::getHtmlDetalhamento(voUsuarioInfo::$nmAtrCdSetorVinculo,voUsuarioInfo::$nmAtrCdSetorVinculo, $vo->cdSetorVinculo);
+				echo "Setor.VÃ­nculo:" . dominioSetor::getHtmlDetalhamento(voUsuarioInfo::$nmAtrCdSetorVinculo,voUsuarioInfo::$nmAtrCdSetorVinculo, $vo->cdSetorVinculo);
 				?>				
 				</TD>					            
 	        </TR>			
 			<TR>
 				</TD>	            	        	            		            
-	            <TH class="campoformulario" nowrap width="1%">Características:</TH>
+	            <TH class="campoformulario" nowrap width="1%">CaracterÃ­sticas:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            <?php 
 	            echo dominioUsuarioCaracteristicas::getHtmlChecksBoxDetalhamento("", $vo->inCaracteristicas, 1);	             

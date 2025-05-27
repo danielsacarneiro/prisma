@@ -27,7 +27,7 @@ class voContratoLicon extends voentidade {
 	var $dbprocesso = "";
 	
 	// ...............................................................
-	// Funcoes ( Propriedades e métodos da classe )
+	// Funcoes ( Propriedades e mÃ©todos da classe )
 	function __construct($arrayChave = null) {
 		parent::__construct1 ($arrayChave);
 		$this->temTabHistorico = true;

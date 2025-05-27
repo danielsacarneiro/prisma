@@ -98,7 +98,7 @@ function detalharDemandaRendimento(){
                 $selectExercicio = new selectExercicio();
 				echo $selectExercicio->getHtmlCombo(vocontrato::$nmAtrAnoContrato,vocontrato::$nmAtrAnoContrato, $ano, true, "camponaoobrigatorio", false, " onChange='document.frm_principal.submit();'");
 				?> 
-				*contratos registrados, MESMO QUE AINDA NÃO PROVOQUEM EFEITOS.               
+				*contratos registrados, MESMO QUE AINDA NÃƒO PROVOQUEM EFEITOS.               
                 </TD>
              </TR>
 			 <!-- <TR>
@@ -112,7 +112,7 @@ function detalharDemandaRendimento(){
                         			onBlur="document.frm_principal.submit();"  
                         			class="camponaoobrigatorio" 
                         			size="10" 
-                        			maxlength="10" > * serão retornados os contratos vigentes nesta data, que se encerram nos meses abaixo
+                        			maxlength="10" > * serÃ£o retornados os contratos vigentes nesta data, que se encerram nos meses abaixo
                 </TD>
             </TR> -->
        </TBODY>
@@ -127,7 +127,7 @@ function detalharDemandaRendimento(){
          <TABLE id="table_tabeladados" class="tabeladados" cellpadding="0" cellspacing="0">						
              <TBODY>
                 <TR>
-                    <TH class="headertabeladados" width="90%">Mês</TH>
+                    <TH class="headertabeladados" width="90%">MÃªs</TH>
                     <TH class="headertabeladados"width="1%" nowrap >Num.Contratos</TH>                                       
                 </TR>
                 <?php	

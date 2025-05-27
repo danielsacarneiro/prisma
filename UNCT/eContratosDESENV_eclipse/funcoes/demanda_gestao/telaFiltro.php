@@ -14,7 +14,7 @@ $selectExercicio = new selectExercicio(constantes::$ANO_INICIO);
 	            <TH class="campoformulario" nowrap width="1%">Demanda:</TH>
 	            <TD class="campoformulario" nowrap width="1%">
 	            <?php echo "Ano: " . $selectExercicio->getHtmlCombo(voDemanda::$nmAtrAno,voDemanda::$nmAtrAno, $filtro->vodemanda->ano, true, "camponaoobrigatorio", false, "");?>
-			  Número: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voDemanda::$nmAtrCd?>" name="<?=voDemanda::$nmAtrCd?>"  value="<?php echo(complementarCharAEsquerda($filtro->vodemanda->cd, "0", TAMANHO_CODIGOS));?>"  class="camponaoobrigatorio" size="6" maxlength="5">
+			  NÃºmero: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voDemanda::$nmAtrCd?>" name="<?=voDemanda::$nmAtrCd?>"  value="<?php echo(complementarCharAEsquerda($filtro->vodemanda->cd, "0", TAMANHO_CODIGOS));?>"  class="camponaoobrigatorio" size="6" maxlength="5">
 			  </TD>			  
 			  </TD>
 			  	<TH class="campoformulario" nowrap width="1%">Prioridade:</TH>
@@ -26,11 +26,11 @@ $selectExercicio = new selectExercicio(constantes::$ANO_INICIO);
                 Setor.Resp.: <?php echo $comboSetor->getHtmlCombo(voDemanda::$nmAtrCdSetor,voDemanda::$nmAtrCdSetor, $filtro->vodemanda->cdSetor, true, "camponaoobrigatorio", false, "");?>                
 				<font color=red><b>Setor.Atual</b>:</font> <?php echo $comboSetor->getHtmlCombo(voDemandaTramitacao::$nmAtrCdSetorDestino,voDemandaTramitacao::$nmAtrCdSetorDestino, $filtro->vodemanda->cdSetorDestino, true, "camponaoobrigatorio", false, "");?>
 				Passou.por: <?php echo $comboSetor->getHtmlCombo(filtroManterDemanda::$NmAtrCdSetorPassagem,filtroManterDemanda::$NmAtrCdSetorPassagem, $filtro->cdSetorPassagem, true, "camponaoobrigatorio", false, "");?>
-				A partir da implementação em: <?php echo $comboSetorImplantacaoEconti->getHtmlCombo(filtroManterDemanda::$NmAtrCdSetorImplementacaoEConti,filtroManterDemanda::$NmAtrCdSetorImplementacaoEConti, $filtro->cdSetorImplementacaoEconti, true, "camponaoobrigatorio", false, "");?>
+				A partir da implementaÃ§Ã£o em: <?php echo $comboSetorImplantacaoEconti->getHtmlCombo(filtroManterDemanda::$NmAtrCdSetorImplementacaoEConti,filtroManterDemanda::$NmAtrCdSetorImplementacaoEConti, $filtro->cdSetorImplementacaoEconti, true, "camponaoobrigatorio", false, "");?>
 				</TD>				
             </TR>           
             <TR>
-                <TH class="campoformulario" nowrap width="1%">Situação:</TH>
+                <TH class="campoformulario" nowrap width="1%">SituaÃ§Ã£o:</TH>
                 <TD class="campoformulario" width="1%"><?php echo $comboSituacao->getHtmlCombo(voDemanda::$nmAtrSituacao,voDemanda::$nmAtrSituacao."[]", $filtro->vodemanda->situacao, true, "camponaoobrigatorio", false, " multiple ", true);?></TD>
                 <TH class="campoformulario" nowrap width="1%" rowspan=3>Tipo:</TH>
                 <TD class="campoformulario" rowspan=3>
@@ -65,7 +65,7 @@ $selectExercicio = new selectExercicio(constantes::$ANO_INICIO);
 	        require_once (caminho_funcoes . voPA::getNmTabela() . "/biblioteca_htmlPA.php");
 	        ?>
 	        <TR>
-	            <TH class="campoformulario" nowrap width="1%">Proc.Licitatório:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Proc.LicitatÃ³rio:</TH>
 	            <TD class="campoformulario"><?php getCampoDadosProcLicitatorio($filtro->voproclic);?>
 	            </TD>
 	        </TR>	                    
@@ -79,7 +79,7 @@ $selectExercicio = new selectExercicio(constantes::$ANO_INICIO);
 	            </TD>
 	        </TR>	                    
 	        <TR>
-	            <TH class="campoformulario" nowrap width="1%">Título:</TH>
+	            <TH class="campoformulario" nowrap width="1%">TÃ­tulo:</TH>
 	            <TD class="campoformulario" nowrap width="1%">				
 	            <INPUT type="text" id="<?=voDemanda::$nmAtrTexto?>" name="<?=voDemanda::$nmAtrTexto?>" value="<?=$filtro->vodemanda->texto?>"  class="camponaoobrigatorio" size="50">
 	            </TD>
@@ -87,13 +87,13 @@ $selectExercicio = new selectExercicio(constantes::$ANO_INICIO);
 	            <TD class="campoformulario">				
 	            <INPUT type="text" onkeyup="formatarCampoPRT(this, event);" id="<?=voDemandaTramitacao::$nmAtrProtocolo?>" name="<?=voDemandaTramitacao::$nmAtrProtocolo?>" value="<?php echo($filtro->vodemanda->prt);?>" class="camponaoobrigatorio" size="30">
 	            <?php 
-	            echo " é SEI?: " . $comboSimNao->getHtmlCombo(filtroManterDemanda::$NmAtrInSEI,
+	            echo " Ã© SEI?: " . $comboSimNao->getHtmlCombo(filtroManterDemanda::$NmAtrInSEI,
 	            								filtroManterDemanda::$NmAtrInSEI, 
 	            								$filtro->inSEI, true, "camponaoobrigatorio", false,"");?>
 	            </TD>	            	                        	                        
 	        </TR>            
 			<TR>
-	            <TH class="campoformulario" nowrap>Dt.Referência:</TH>
+	            <TH class="campoformulario" nowrap>Dt.ReferÃªncia:</TH>
 	            <TD class="campoformulario" width="1%">
 	            	<INPUT type="text" 
 	            	       id="<?=filtroManterDemanda::$NmAtrDtReferenciaInicial?>" 
@@ -112,7 +112,7 @@ $selectExercicio = new selectExercicio(constantes::$ANO_INICIO);
 	            			size="10" 
 	            			maxlength="10">					            
 	            </TD>
-	            <TH class="campoformulario" nowrap width="1%">Dt.Últ.Mov.:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Dt.Ãšlt.Mov.:</TH>
 	            <TD class="campoformulario">
 	            	<INPUT type="text" 
 	            	       id="<?=filtroManterDemanda::$NmAtrDtUltimaMovimentacaoInicial?>" 
@@ -177,7 +177,7 @@ $selectExercicio = new selectExercicio(constantes::$ANO_INICIO);
 				require_once (caminho_util . "/selectOR_AND.php");
 				$comboOuE = new selectOR_AND();
 				?>
-	            <TH class="campoformulario" nowrap>Autorização:</TH>
+	            <TH class="campoformulario" nowrap>AutorizaÃ§Ã£o:</TH>
 	            <TD class="campoformulario">
 	            <INPUT type="checkbox" id="<?=vocontrato::$nmAtrCdAutorizacaoContrato.dominioAutorizacao::$CD_AUTORIZ_SAD?>" name="<?=$nmCheckAutorizacaoArray?>" value="<?=dominioAutorizacao::$CD_AUTORIZ_SAD?>>" <?=dominioAutorizacao::checkedTemAutorizacao(dominioAutorizacao::$CD_AUTORIZ_SAD, $colecaoAutorizacao)?> >SAD
 	            <INPUT type="checkbox" id="<?=vocontrato::$nmAtrCdAutorizacaoContrato.dominioAutorizacao::$CD_AUTORIZ_PGE?>" name="<?=$nmCheckAutorizacaoArray?>" value="<?=dominioAutorizacao::$CD_AUTORIZ_PGE?>>" <?=dominioAutorizacao::checkedTemAutorizacao(dominioAutorizacao::$CD_AUTORIZ_PGE, $colecaoAutorizacao)?>>PGE
@@ -196,14 +196,14 @@ $selectExercicio = new selectExercicio(constantes::$ANO_INICIO);
 				require_once (caminho_funcoes . vocontrato::getNmTabela() . "/dominioClassificacaoContrato.php");
 				$comboClassificacao = new select(dominioClassificacaoContrato::getColecao());
 				?>
-	            <TH class="campoformulario" nowrap>Classificação:</TH>
+	            <TH class="campoformulario" nowrap>ClassificaÃ§Ã£o:</TH>
 	            <TD class="campoformulario" width="1%" colspan=3>
 	            <?php 
 	            echo $comboClassificacao->getHtmlCombo(voContratoInfo::$nmAtrCdClassificacao,voContratoInfo::$nmAtrCdClassificacao, $filtro->cdClassificacaoContrato, true, "camponaoobrigatorio", true, "");
 	            //$radioMaodeObra = new radiobutton ( dominioSimNao::getColecao());
-	            //echo "&nbsp;&nbsp;Mão de obra incluída (planilha de custos)?: " . $radioMaodeObra->getHtmlRadioButton ( voContratoInfo::$nmAtrInMaoDeObra, voContratoInfo::$nmAtrInMaoDeObra, $vo->inMaoDeObra, false, " required " );
+	            //echo "&nbsp;&nbsp;MÃ£o de obra incluÃ­da (planilha de custos)?: " . $radioMaodeObra->getHtmlRadioButton ( voContratoInfo::$nmAtrInMaoDeObra, voContratoInfo::$nmAtrInMaoDeObra, $vo->inMaoDeObra, false, " required " );
 	            
-	            echo "&nbsp;&nbsp;Mão de obra incluída (planilha de custos)?: ";
+	            echo "&nbsp;&nbsp;MÃ£o de obra incluÃ­da (planilha de custos)?: ";
 	            echo $comboSimNao->getHtmlCombo(voContratoInfo::$nmAtrInMaoDeObra,voContratoInfo::$nmAtrInMaoDeObra, $filtro->inMaoDeObra, true, "camponaoobrigatorio", false,"");
 	            ?>
 	        </TR>
@@ -225,7 +225,7 @@ $selectExercicio = new selectExercicio(constantes::$ANO_INICIO);
 				echo $comboSetor->getHtmlCombo(voDocumento::$nmAtrCdSetor,voDocumento::$nmAtrCdSetor, $filtro->cdSetorDocumento, true, "camponaoobrigatorio", false, "");				
 				echo "Tipo: ". $comboTpDoc->getHtmlSelect(voDocumento::$nmAtrTp,voDocumento::$nmAtrTp, $filtro->tpDocumento, true, "camponaoobrigatorio", true);
 				?>
-				Número: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voDocumento::$nmAtrSq?>" name="<?=voDocumento::$nmAtrSq?>"  value="<?php echo(complementarCharAEsquerda($filtro->sqDocumento, "0", TAMANHO_CODIGOS));?>"  class="camponaoobrigatorio" size="6" maxlength="5">
+				NÃºmero: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voDocumento::$nmAtrSq?>" name="<?=voDocumento::$nmAtrSq?>"  value="<?php echo(complementarCharAEsquerda($filtro->sqDocumento, "0", TAMANHO_CODIGOS));?>"  class="camponaoobrigatorio" size="6" maxlength="5">
 				<?php 
 				$nmCamposDoc = array(
 						voDocumento::$nmAtrTp,
@@ -237,13 +237,13 @@ $selectExercicio = new selectExercicio(constantes::$ANO_INICIO);
 				?>
 			</TR>
             <TR>
-	            <TH class="campoformulario" nowrap width="1%">Usuário:</TH>
+	            <TH class="campoformulario" nowrap width="1%">UsuÃ¡rio:</TH>
 				<TD class="campoformulario" colspan=3><?php echo $comboUsuTramitacao->getHtmlSelect(filtroManterDemanda::$NmAtrCdUsuarioTramitacao,filtroManterDemanda::$NmAtrCdUsuarioTramitacao, $filtro->cdUsuarioTramitacao, true, "camponaoobrigatorio", false);?>
 			</TR>
             <TR>
-				<TH class="campoformulario" nowrap width="1%">Tempo.Vida.Mínimo:</TH>
+				<TH class="campoformulario" nowrap width="1%">Tempo.Vida.MÃ­nimo:</TH>
 				<TD class="campoformulario" colspan=3>				
-				Última Tramitação: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=filtroManterDemanda::$ID_REQ_NuTempoVidaMinimoUltimaTram?>" name="<?=filtroManterDemanda::$ID_REQ_NuTempoVidaMinimoUltimaTram?>"  value="<?php echo(complementarCharAEsquerda($filtro->nuTempoVidaMinimoUltimaTram, "0", TAMANHO_CODIGOS_SAFI));?>"  class="camponaoobrigatorio" size="3" maxlength="3"> (dias)|				
+				Ãšltima TramitaÃ§Ã£o: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=filtroManterDemanda::$ID_REQ_NuTempoVidaMinimoUltimaTram?>" name="<?=filtroManterDemanda::$ID_REQ_NuTempoVidaMinimoUltimaTram?>"  value="<?php echo(complementarCharAEsquerda($filtro->nuTempoVidaMinimoUltimaTram, "0", TAMANHO_CODIGOS_SAFI));?>"  class="camponaoobrigatorio" size="3" maxlength="3"> (dias)|				
 				Total: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=filtroManterDemanda::$ID_REQ_NuTempoVidaMinimo?>" name="<?=filtroManterDemanda::$ID_REQ_NuTempoVidaMinimo?>"  value="<?php echo(complementarCharAEsquerda($filtro->nuTempoVidaMinimo, "0", TAMANHO_CODIGOS_SAFI));?>"  class="camponaoobrigatorio" size="3" maxlength="3"> (dias)
 				<?php 
 				$nmCamposDoc = array(

@@ -8,7 +8,7 @@ class dominioContratoProducaoEfeitos extends dominio {
 	static $CD_VISTO_ULTTERMO = "N";
 	
 	static $DS_VISTO_COM_EFEITOS = "Com efeitos";
-	static $DS_VISTO_ULTTERMO = "Últ.Termo";	
+	static $DS_VISTO_ULTTERMO = "Ãšlt.Termo";	
 	
 	static function getColecao() {
 		$retorno = array (

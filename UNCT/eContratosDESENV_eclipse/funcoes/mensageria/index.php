@@ -67,7 +67,7 @@ function detalhar(isExcluir) {
     		return;        
 
         if (!isApenasUmCheckBoxSelecionado("document.frm_principal.rdb_consulta", true)){
-        	if(confirm("Confirmar M˙ltiplas Exclusıes?")){
+        	if(confirm("Confirmar M√∫ltiplas Exclus√µes?")){
         		excluirMultiplos();
         		return;
     		}else{
@@ -159,7 +159,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	            <TD class="campoformulario" nowrap width="1%">
 				<?php				                        
 				echo "|Sq.Mensageria".getInputText(voMensageria::$nmAtrSq, voMensageria::$nmAtrSq, $filtro->sq, constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 3, 3, " onkeyup='validarCampoNumerico(this, event, false);'");
-				echo "<br>|Num. MÌnimo de Msgs: " . getInputText(filtroManterMensageria::$ID_REQ_NumMsgsEnviadas, filtroManterMensageria::$ID_REQ_NumMsgsEnviadas, $filtro->numMsgsEnviadas, constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 3, 3, " onkeyup='validarCampoNumerico(this, event, false);'");
+				echo "<br>|Num. M√≠nimo de Msgs: " . getInputText(filtroManterMensageria::$ID_REQ_NumMsgsEnviadas, filtroManterMensageria::$ID_REQ_NumMsgsEnviadas, $filtro->numMsgsEnviadas, constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 3, 3, " onkeyup='validarCampoNumerico(this, event, false);'");
                 ?>
 				</TD>
 	            <TH class="campoformulario" nowrap width="1%">Tipo:</TH>
@@ -192,7 +192,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	            <?php 
 	            getContratoEntradaDeDados($filtro->tipoContrato, $filtro->cdContrato, $filtro->anoContrato, $arrayCssClass, null, null);
 	            ?></TD>
-				<TH class="campoformulario" nowrap>Ser·.Prorrog?:</TH>
+				<TH class="campoformulario" nowrap>Ser√°.Prorrog?:</TH>
                 <TD class="campoformulario" >
                 <?php
                 $comboSimNao = new select(dominioSimNao::getColecao());                
@@ -208,11 +208,11 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                 <TD class="campoformulario" ><INPUT type="text" id="<?=vopessoa::$nmAtrDoc?>" name="<?=vopessoa::$nmAtrDoc?>" onkeyup="formatarCampoCNPFouCNPJ(this, event);" value="<?php echo($filtro->docContratada);?>" class="camponaoobrigatorio" size="20" maxlength="18"></TD>
             </TR>
 			<TR>
-                <TH class="campoformulario" nowrap>ObservaÁ„o:</TH>
+                <TH class="campoformulario" nowrap>Observa√ß√£o:</TH>
                 <TD class="campoformulario" colspan=3><INPUT type="text" id="<?=voMensageria::$nmAtrObs?>" name="<?=voMensageria::$nmAtrObs?>"  value="<?php echo($filtro->obs);?>"  class="camponaoobrigatorio" size="30"></TD>
             </TR>
 			<TR>
-				<TH class="campoformulario" nowrap>Tp.VigÍncia:</TH>
+				<TH class="campoformulario" nowrap>Tp.Vig√™ncia:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            <?php
 	            include_once(caminho_util."dominioTpVigencia.php");
@@ -228,7 +228,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                         			class="camponaoobrigatorio" 
                         			size="10" 
                         			maxlength="10" >	            						            
-	            | PerÌodo.Inclusao:
+	            | Per√≠odo.Inclusao:
 	            	<INPUT type="text" 
 	            	       id="<?=voMensageria::$nmAtrDtInicio?>" 
 	            	       name="<?=voMensageria::$nmAtrDtInicio?>" 
@@ -275,7 +275,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                     <TH class="headertabeladados" width="80%">Contratada</TH>
                     <TH class="headertabeladados" width="1%">CNPJ/CNPF</TH>                    
                     <TH class="headertabeladados" width="1%">Tipo</TH>
-                    <TH class="headertabeladados" width="1%" nowrap>Dt.Inclus„o</TH>
+                    <TH class="headertabeladados" width="1%" nowrap>Dt.Inclus√£o</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Dt.Inicio</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Dt.Fim</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Dh.Ult.Envio</TH>
@@ -312,7 +312,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                                                                    
                         $dsPessoa = $voPessoa->nome;
                         if($dsPessoa == null){
-                        	$dsPessoa = "<B>CONTRATO N√O INCLUÕDO</B>";
+                        	$dsPessoa = "<B>CONTRATO N√ÉO INCLU√çDO</B>";
                         }
                         $habilitado = dominioSimNao::getDescricaoStatic($voAtual->inHabilitado);
                         $cdtipo = $voAtual->tipo;
@@ -364,7 +364,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                     <TD class="tabeladadosalinhadocentro" colspan=<?=$colspan?>><?=$paginacao->criarLinkPaginacaoGET()?></TD>
                 </TR>				
                 <TR>
-                    <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s) na p·gina: <?=$i?></TD>
+                    <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s) na p√°gina: <?=$i?></TD>
                 </TR>
                 <TR>
                     <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s): <?=$numTotalRegistros?></TD>

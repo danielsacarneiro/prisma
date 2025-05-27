@@ -14,7 +14,7 @@ Class dbDemandaContrato extends dbprocesso{
             $array = dominioTipoContrato::getColecaoContratosDescontinuados();
             if(in_array($tpcontrato, $array) && $ano >=2025){
                 throw new excecaoAtributoInvalido("Tipo de instrumento '".dominioTipoContrato::getDescricao($tpcontrato)
-                    ."' descontinuado a partir de 2025. <br>Contacte, se necess·rio, o " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR . ".");
+                    ."' descontinuado a partir de 2025. <br>Contacte, se necess√°rio, o " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR . ".");
             }
         }
         

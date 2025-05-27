@@ -1,14 +1,14 @@
 <?php
 /**
- * Define uma classe de exceção
+ * Define uma classe de exceÃ§Ã£o
 */
 class excecaoAtributoInvalido extends excecaoGenerica
 {
-	// Redefine a exceção de forma que a mensagem não seja opcional
-	public function __construct($message = "Atributo Inválido.", Exception $previous = null) {
-		// código
+	// Redefine a exceÃ§Ã£o de forma que a mensagem nÃ£o seja opcional
+	public function __construct($message = "Atributo InvÃ¡lido.", Exception $previous = null) {
+		// cÃ³digo
 
-		// garante que tudo está corretamente inicializado
+		// garante que tudo estÃ¡ corretamente inicializado
 		parent::__construct($message, excecaoGenerica::$CD_EXCECAO_ATRIBUTO_INVALIDO , $previous);
 	}
 

@@ -76,7 +76,7 @@ class voContratoModificacao extends voentidade {
 	var $obs;
 
 	// ...............................................................
-	// Funcoes ( Propriedades e m√©todos da classe )
+	// Funcoes ( Propriedades e m√É¬©todos da classe )
 	function __construct($arrayChave = null) {
 		parent::__construct1 ($arrayChave);
 		//apenas tera historico quando reajuste retroativo for incluido
@@ -95,7 +95,7 @@ class voContratoModificacao extends voentidade {
 		$this->vocontrato = new vocontrato();
 	}
 	public static function getTituloJSP() {
-		return "CONTRATO-EXECU«√O (AcrÈscimos/Supressıes/Reajustes)";
+		return "CONTRATO-EXECU√á√ÉO (Acr√©scimos/Supress√µes/Reajustes)";
 	}
 	public static function getNmTabela() {
 		return "contrato_mod";
@@ -349,7 +349,7 @@ class voContratoModificacao extends voentidade {
 	}
 
 	function getMensagemComplementarTelaSucesso() {
-		$retorno = "Contrato-ExecuÁ„o: " . $this->toString(true);
+		$retorno = "Contrato-Execu√ß√£o: " . $this->toString(true);
 		
 		try{
 			$vocontrato = $this->vocontrato;		
@@ -360,7 +360,7 @@ class voContratoModificacao extends voentidade {
 			$vlGlobalContrato = getValorMoedaComoDecimal($vocontrato->vlGlobal);
 			
 			if($vlGlobalMod != $vlGlobalContrato){
-				$retorno .= getTextoHTMLSublinhado("<br><br>ATEN«√O: verifique se o valor do contrato deve ser alterado na funcao '".vocontrato::getTituloJSP()."'."); 
+				$retorno .= getTextoHTMLSublinhado("<br><br>ATEN√á√ÉO: verifique se o valor do contrato deve ser alterado na funcao '".vocontrato::getTituloJSP()."'."); 
 			}
 		}catch (Exception $ex){
 			$retorno .= "<br><br>" . $ex->getMessage();
@@ -371,7 +371,7 @@ class voContratoModificacao extends voentidade {
 	function getPercentualAcrescimoAtual(){
 		$percAcrescimo = 0;
 		if($this->vlGlobalModAtual == null){
-			throw new excecaoGenerica("Valor Global ModificaÁ„o Atual n„o pode ser nulo.");
+			throw new excecaoGenerica("Valor Global Modifica√ß√£o Atual n√£o pode ser nulo.");
 		}
 		
 		$vlGlobalAtual = floatval($this->vlGlobalAtual);

@@ -6,7 +6,7 @@ include_once("voDemandaContrato.php");
 
   Class voDemandaTramitacao extends voDemanda { 	
   	
-  	static $MSG_INFO_DEMANDA_REGISTRADA_AUTO = "Tramitação registrada automaticamente!";
+  	static $MSG_INFO_DEMANDA_REGISTRADA_AUTO = "TramitaÃ§Ã£o registrada automaticamente!";
   	static $nmAtrInResponsabilidadePRT = "nmAtrInResponsabilidadePRT";
   	static $nmAtrFaseRegistroBanco = "nmAtrFaseRegistroBanco";
   	static $ID_REQ_InPassouFornecedor = "ID_REQ_InPassouFornecedor";
@@ -31,7 +31,7 @@ include_once("voDemandaContrato.php");
   	var $voDoc = null;  	
   	 
 // ...............................................................
-// Funcoes ( Propriedades e mÃ©todos da classe )
+// Funcoes ( Propriedades e mÃƒÂ©todos da classe )
 
    function __construct() {
        parent::__construct();
@@ -63,7 +63,7 @@ include_once("voDemandaContrato.php");
    }
    
    public static function getTituloJSP(){
-		return  "DEMANDA TRAMITAÇÃO";
+		return  "DEMANDA TRAMITAÃ‡ÃƒO";
    }
     
     public static function getNmTabela(){
@@ -325,7 +325,7 @@ include_once("voDemandaContrato.php");
 		}
 		
 		if ($this->sqHist != null) {
-			$retorno .= "<br>Núm. Histórico: " . complementarCharAEsquerda ( $this->sqHist, "0", TAMANHO_CODIGOS );
+			$retorno .= "<br>NÃºm. HistÃ³rico: " . complementarCharAEsquerda ( $this->sqHist, "0", TAMANHO_CODIGOS );
 		}
 		return $retorno;
 	}

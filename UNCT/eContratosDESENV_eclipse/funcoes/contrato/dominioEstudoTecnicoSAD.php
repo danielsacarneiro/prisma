@@ -17,19 +17,19 @@ Class dominioEstudoTecnicoSAD extends dominio{
 	static $DS_LIMPEZA_HOSPITALAR = "Limpeza hospitalar";	
 	static $DS_LIMPEZA_ESCOLAR = "Limpeza escolar";
 	static $DS_PORTARIA = "Portaria";
-	static $DS_VIGILANCIA = "Vigil�ncia";
+	static $DS_VIGILANCIA = "Vigilância";
 	static $DS_APOIO_ADM = "Apoio administrativo";	
-	//static $DS_NAO_SEAPLICA = "*N�o se aplica*";
+	//static $DS_NAO_SEAPLICA = "*Não se aplica*";
 	
 	static $CD_OBJ_PADRONIZADO = "OBJ-PADRON.";
 	static $CD_ESTUDO_TECNICO = "EST_TECNICO";
 	
 	static $DS_OBJ_PADRONIZADO = "Obj.Padronizado";
-	static $DS_ESTUDO_TECNICO = "Estudo.T�cnico";
+	static $DS_ESTUDO_TECNICO = "Estudo.Técnico";
 	// ...............................................................
 	// Construtor
 	// ...............................................................
-	// Funções ( Propriedades e métodos da classe )
+	// FunÃ§Ãµes ( Propriedades e mÃ©todos da classe )
 
 	static function getColecao(){
 		return array(				

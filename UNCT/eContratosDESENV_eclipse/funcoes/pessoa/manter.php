@@ -127,7 +127,7 @@ function validaAssinaturaSEI(){
 			var isIncidenteInformado = existeString1EmString2(msgincidente, obs);
 			var msgNaoInformado = "<?=voMensageria::getMSGSemIncidenteCadastroPessoaSEI()?>";
 			var isIncidenteDispensado = existeString1EmString2(msgNaoInformado, obs);
-			var msg = "Informe o n˙mero do incidente de cadastro do fornecedor externo no SEI, no campo de 'observaÁıes', no seguinte formato: \n" + msgassinaturaSEI + ".";
+			var msg = "Informe o n√∫mero do incidente de cadastro do fornecedor externo no SEI, no campo de 'observa√ß√µes', no seguinte formato: \n" + msgassinaturaSEI + ".";
 			msg += "\nAcaso seja totalmente desconhecido, digite: \n"+msgNaoInformado+".";
 	
 			var numeroIncidente = "";		
@@ -157,7 +157,7 @@ function validaVinculo(){
 	var vinculo = document.frm_principal.<?=vopessoavinculo::$nmAtrCd?>.value;
 	if(vinculo == <?=dominioVinculoPessoa::$CD_VINCULO_SERVIDOR?>){		
 		if (!isCampoTextoValido(document.frm_principal.<?=vogestor::$nmAtrCd?>, true, 1, <?=TAMANHO_CODIGOS?>, true)){
-			exibirMensagem("Selecione o ”rg„o Gestor!");
+			exibirMensagem("Selecione o √ìrg√£o Gestor!");
 		    return false;
 		}
 	}	
@@ -208,7 +208,7 @@ function alteracaoNome(){
 	var vinculo = document.getElementById("<?=vopessoavinculo::$nmAtrCd?>");
 	var isFornecedor = vinculo.value == <?=dominioVinculoPessoa::$CD_VINCULO_CONTRATADO?>;
 	if(isFornecedor){ 
-		exibirMensagem("Em se tratando de fornecedor, para identificaÁ„o futura, inclua o nome antigo no campo de observaÁıes.");
+		exibirMensagem("Em se tratando de fornecedor, para identifica√ß√£o futura, inclua o nome antigo no campo de observa√ß√µes.");
 	}
 }
 
@@ -243,12 +243,12 @@ function transferirDadosPessoa(cd, nm) {
 	         
 	        if(!$isInclusao){?>
 	        	<TR>
-	        	<TH class="campoformulario" nowrap width=1%>CÛdigo:</TH>
+	        	<TH class="campoformulario" nowrap width=1%>C√≥digo:</TH>
 	        	<TD class="campoformulario" colspan=3><INPUT type="text" value="<?php echo(complementarCharAEsquerda($vo->cd, "0", TAMANHO_CODIGOS));?>"  class="camporeadonlyalinhadodireita" size="5" readonly></TD>
 	        	</TR>        	 
 	        <?php }?>            
             <!-- <TR>
-                <TH class="campoformulario" nowrap>”rg„o Gestor:</TH>
+                <TH class="campoformulario" nowrap>√ìrg√£o Gestor:</TH>
                 <TD class="campoformulario" colspan="3">
                      <?php
                     include_once(caminho_funcoes. "gestor/biblioteca_htmlGestor.php");
@@ -279,7 +279,7 @@ function transferirDadosPessoa(cd, nm) {
                 <TD class="campoformulario" width="1%" colspan=3><INPUT type="text" id="<?=vopessoa::$nmAtrTel?>" name="<?=vopessoa::$nmAtrTel?>"  value="<?php echo($vo->tel);?>"  class="camponaoobrigatorio" size="50" maxlength="100"></TD>
             </TR>    
 			<TR>
-                <TH class="campoformulario" nowrap width=1%>EndereÁo:</TH>
+                <TH class="campoformulario" nowrap width=1%>Endere√ßo:</TH>
                 <TD class="campoformulario" width="1%" colspan=3>
                 				<textarea rows="2" cols="60" id="<?=vopessoa::$nmAtrEndereco?>" name="<?=vopessoa::$nmAtrEndereco?>" class="camponaoobrigatorio" maxlength="300"><?php echo($vo->endereco);?></textarea>
 				</TD>
@@ -288,7 +288,7 @@ function transferirDadosPessoa(cd, nm) {
             $idobs = vopessoa::$nmAtrObservacao;            
             ?>                 
 			<TR>
-                <TH class="campoformulario" nowrap width=1%>ObservaÁ„o:</TH>
+                <TH class="campoformulario" nowrap width=1%>Observa√ß√£o:</TH>
                 <TD class="campoformulario" width="1%" colspan=3>
                 				<textarea rows="2" cols="60" id="<?=$idobs?>" name="<?=$idobs?>" class="camponaoobrigatorio" maxlength="300"><?php echo($vo->obs);?></textarea>
                 				<?php
@@ -308,15 +308,15 @@ function transferirDadosPessoa(cd, nm) {
 				</TD>
             </TR>     
             <TR>
-                <TH class="campoformulario" nowrap>VÌnculo:</TH>
+                <TH class="campoformulario" nowrap>V√≠nculo:</TH>
                 <TD class="campoformulario" colspan="3" nowrap>
                      <?php
                     include_once("biblioteca_htmlPessoa.php");
                     echo getComboPessoaVinculo(vopessoavinculo::$nmAtrCd, vopessoavinculo::$nmAtrCd, $vopessoavinculo->cd, "camponaoobrigatorio", " required onChange='verificaVinculo();' ");                    
                     ?>                     
                     <div id="<?=vogestor::getNmTabela()?>">
-	                    ”rg„o Gestor/CÛdigo:<INPUT type="text" id="<?=vogestor::$nmAtrCd?>" name="<?=vogestor::$nmAtrCd?>" value="<?=complementarCharAEsquerda($colecao[vogestor::$nmAtrCd], "0", TAMANHO_CODIGOS)?>"  class="camporeadonly" size="5" readonly>
-	                    DescriÁ„o: <INPUT type="text" id="<?=vogestor::$nmAtrDescricao?>" name="<?=vogestor::$nmAtrDescricao?>" value="<?=$colecao[vogestor::$nmAtrDescricao]?>"   class="camporeadonly" size="30" readonly>
+	                    √ìrg√£o Gestor/C√≥digo:<INPUT type="text" id="<?=vogestor::$nmAtrCd?>" name="<?=vogestor::$nmAtrCd?>" value="<?=complementarCharAEsquerda($colecao[vogestor::$nmAtrCd], "0", TAMANHO_CODIGOS)?>"  class="camporeadonly" size="5" readonly>
+	                    Descri√ß√£o: <INPUT type="text" id="<?=vogestor::$nmAtrDescricao?>" name="<?=vogestor::$nmAtrDescricao?>" value="<?=$colecao[vogestor::$nmAtrDescricao]?>"   class="camporeadonly" size="30" readonly>
 	                    <?php echo getLinkPesquisa("../gestor");?>
                     </div>
                     <div id="<?=vopessoa::$ID_REQ_DIV_CONTRATADO?>">
@@ -325,7 +325,7 @@ function transferirDadosPessoa(cd, nm) {
 			            	 <TR>
 					            <TH class="campoformulario" nowrap width="1%">Representante:</TH>
 					            <TD class="campoformulario" colspan="3">
-				                    CÛdigo:<INPUT type="text" id="<?=vopessoavinculo::$nmAtrCdPessoaRepresentante?>" name="<?=vopessoavinculo::$nmAtrCdPessoaRepresentante?>" value="<?=complementarCharAEsquerda($colecao[vopessoavinculo::$nmAtrCdPessoaRepresentante], "0", TAMANHO_CODIGOS)?>"  class="camporeadonly" size="5" readonly>
+				                    C√≥digo:<INPUT type="text" id="<?=vopessoavinculo::$nmAtrCdPessoaRepresentante?>" name="<?=vopessoavinculo::$nmAtrCdPessoaRepresentante?>" value="<?=complementarCharAEsquerda($colecao[vopessoavinculo::$nmAtrCdPessoaRepresentante], "0", TAMANHO_CODIGOS)?>"  class="camporeadonly" size="5" readonly>
 				                    Nome: <INPUT type="text" id="<?=vopessoavinculo::$ID_REQ_NmRepresentante?>" name="<?=vopessoavinculo::$ID_REQ_NmRepresentante?>" value="<?=$colecao[vopessoavinculo::$ID_REQ_NmRepresentante]?>"   class="camporeadonly" size="30" readonly>
 				                    <?php 
 				                    $linkpessoa = "../" . vopessoa::getNmTabela()."/index.php?" . constantes::$ID_REQ_PERMITE_BOTAO_GERAL_LUPA . "=S&funcao=" . constantes::$CD_FUNCAO_LISTAR;
@@ -344,7 +344,7 @@ function transferirDadosPessoa(cd, nm) {
 				                <?php					            
 					            $arrayParamCaracteristicas = array($nmCampoCaracteristicasHtml, $vo->inCaracteristicas , dominioPessoaCaracteristicas::getColecao(), 1, false, "", false, " ");
 					            $arraylegenda[dominioPessoaCaracteristicas::$CD_DISPENSA_PGE] = "Dispensa de acordo com a portaria PGE.";
-					            $arraylegenda[dominioPessoaCaracteristicas::$CD_FORNECEDOR_INTERNO] = "Entidade que trabalha com o SEI. Tem acesso de usu·rio INTERNO.";
+					            $arraylegenda[dominioPessoaCaracteristicas::$CD_FORNECEDOR_INTERNO] = "Entidade que trabalha com o SEI. Tem acesso de usu√°rio INTERNO.";
 					            $arrayParamCaracteristicas[20] = $arraylegenda; 
 					            echo dominio::getHtmlChecksBoxArray($arrayParamCaracteristicas);
 
@@ -357,7 +357,7 @@ function transferirDadosPessoa(cd, nm) {
 				        	<TR>
 				        	<TD class="campoformulario" colspan=4>
 				                <?php 
-					            echo "Participa do PAT (Programa de AlimentaÁ„o do Trabalhador)?: ";
+					            echo "Participa do PAT (Programa de Alimenta√ß√£o do Trabalhador)?: ";
 					            echo $comboSimNao->getHtmlCombo(vopessoa::$nmAtrInPAT,vopessoa::$nmAtrInPAT, $vo->inPAT, true, "camponaoobrigatorio", false,"");
 					            ?>				        	
 				        	</TD>
@@ -367,8 +367,8 @@ function transferirDadosPessoa(cd, nm) {
                     </div>
                     <div id="<?=vopessoa::$ID_REQ_DIV_SERVIDOR?>">
 		                <?php 
-			            echoo("Tem atribuiÁ„o de instruir PAAP?: ". $comboSimNao->getHtmlCombo(vopessoavinculo::$nmAtrInAtribuicaoPAAP,vopessoavinculo::$nmAtrInAtribuicaoPAAP, $vopessoavinculo->inAtribuicaoPAAP, true, "camponaoobrigatorio", false," required "));
-			            echo "… pregoeiro?: ".$comboSimNao->getHtmlCombo(vopessoavinculo::$nmAtrInAtribuicaoPregoeiro ,vopessoavinculo::$nmAtrInAtribuicaoPregoeiro , $vopessoavinculo->inAtribuicaoPregoeiro, true, "camponaoobrigatorio", false," required ");
+			            echoo("Tem atribui√ß√£o de instruir PAAP?: ". $comboSimNao->getHtmlCombo(vopessoavinculo::$nmAtrInAtribuicaoPAAP,vopessoavinculo::$nmAtrInAtribuicaoPAAP, $vopessoavinculo->inAtribuicaoPAAP, true, "camponaoobrigatorio", false," required "));
+			            echo "√â pregoeiro?: ".$comboSimNao->getHtmlCombo(vopessoavinculo::$nmAtrInAtribuicaoPregoeiro ,vopessoavinculo::$nmAtrInAtribuicaoPregoeiro , $vopessoavinculo->inAtribuicaoPregoeiro, true, "camponaoobrigatorio", false," required ");
 			            ?>
                     </div>
             </TR>               

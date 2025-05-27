@@ -247,7 +247,7 @@ inserirInputsFormConsultar($numTotalRegistros);
 					<TH class="headertabeladados" width="1%" nowrap >Tipo</TH>
                     <TH class="headertabeladados" width="80%" nowrap>Contrato</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Carac.</TH>
-					<TH class="headertabeladados" width="1%" nowrap>Dt.Referência</TH>
+					<TH class="headertabeladados" width="1%" nowrap>Dt.ReferÃªncia</TH>
                     <TH class="headertabeladados" width="1%" nowrap >Qtd</TH>
                     <TH class="headertabeladados" width="1%" nowrap >Vl.Unit</TH>
                     <TH class="headertabeladados" width="1%" nowrap >Fator</TH>
@@ -327,7 +327,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                     <TD class="tabeladadosalinhadocentro" colspan=<?=$colspan?>><?=$paginacao->criarLinkPaginacaoGET()?></TD>
                 </TR>				
                 <TR>
-                    <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s) na página: <?=$i?></TD>
+                    <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s) na pÃ¡gina: <?=$i?></TD>
                 </TR>
                 <TR>
                     <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s): <?=$numTotalRegistros?></TD>

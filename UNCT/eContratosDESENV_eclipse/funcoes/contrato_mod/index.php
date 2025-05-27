@@ -238,7 +238,7 @@ function montarChaveContrato(){
 				</TD>				
             </TR>
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">Dt.ModificaÁ„o:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Dt.Modifica√ß√£o:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            	            	<INPUT type="text" 
 	            	       id="<?=voContratoModificacao::$nmAtrDtModificacao?>" 
@@ -277,16 +277,16 @@ function montarChaveContrato(){
                   ?>
                     <TH class="headertabeladadosalinhadocentro" width="1%" nowrap>Sq.</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Contrato</TH>
-                    <TH class="headertabeladados" width="1%">EspÈcie</TH>
+                    <TH class="headertabeladados" width="1%">Esp√©cie</TH>
                     <TH class="headertabeladados" width="20%">Contratada</TH>                    
 					<TH class="headertabeladados" width="1%">Tipo</TH>
-					<TH class="headertabeladados" width="1%" nowrap>Õndice</TH>
+					<TH class="headertabeladados" width="1%" nowrap>√çndice</TH>
 					<TH class="headertabeladados" width="1%" nowrap>Valor.Ref</TH>					
 					<TH class="headertabeladados" width="1%">Mensal.Atual</TH>
 					<TH class="headertabeladados" width="1%" >Global.Atual</TH>
-					<TH class="headertabeladados" width="1%">Vl.ReferÍncia</TH>
+					<TH class="headertabeladados" width="1%">Vl.Refer√™ncia</TH>
 					<TH class="headertabeladados" width="1%" nowrap>%.Contrato</TH>
-					<TH class="headertabeladados" width="1%" nowrap>Dt.InÌcio</TH>
+					<TH class="headertabeladados" width="1%" nowrap>Dt.In√≠cio</TH>
 					<TH class="headertabeladados" width="1%" nowrap>Dt.Fim</TH>
 					<TH class="headertabeladados" width="1%">Assinatura</TH>					
                     <TH class="headertabeladados" width="1%" >Registro</TH>
@@ -325,7 +325,7 @@ function montarChaveContrato(){
                                                                    
                         $dsPessoa = $voPessoa->nome;
                         if($dsPessoa == null){
-                        	$dsPessoa = "<B>CONTRATO N√O INCLUÕDO</B>";
+                        	$dsPessoa = "<B>CONTRATO N√ÉO INCLU√çDO</B>";
                         }
                         
                         $dsPessoa = substr($dsPessoa, 0, 14) . "...";
@@ -425,8 +425,8 @@ function montarChaveContrato(){
                        <TD>
                         <TABLE class="barraacoesaux" cellpadding="0" cellspacing="0">
 	                   	<TR>
-	                   		<TD class="botaofuncao"><?=getBotao("bttExecucao", "ExecuÁ„o", null, false, "onClick='javascript:abrirExecucao();' accesskey='x'")?></TD>
-	                   		<TD class="botaofuncao"><?=getBotao("bttMovimentacao", "MovimentaÁıes", null, false, "onClick='javascript:movimentacoes();' accesskey='m'")?></TD> 
+	                   		<TD class="botaofuncao"><?=getBotao("bttExecucao", "Execu√ß√£o", null, false, "onClick='javascript:abrirExecucao();' accesskey='x'")?></TD>
+	                   		<TD class="botaofuncao"><?=getBotao("bttMovimentacao", "Movimenta√ß√µes", null, false, "onClick='javascript:movimentacoes();' accesskey='m'")?></TD> 
                             <?php
                             $arrayBotoesARemover = array(constantes::$CD_FUNCAO_ALTERAR);
                             echo getBotoesRodapeComRestricao($arrayBotoesARemover, true);

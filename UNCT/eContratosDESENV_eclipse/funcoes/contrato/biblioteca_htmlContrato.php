@@ -18,14 +18,14 @@ require_once (caminho_vos . "voMensageria.php");
  */
 function isContratoARP($vocontratoInfo){
 	if(!isContratoValido($vocontratoInfo)){
-		throw new excecaoAtributoObrigatorio("Contrato n„o pode ser nulo para validaÁ„o de ARP.");
+		throw new excecaoAtributoObrigatorio("Contrato n√£o pode ser nulo para valida√ß√£o de ARP.");
 	}
 	
 	$voarp = $vocontratoInfo->voarp;	
 	//$vocontratoInfo = new voContratoInfo();
 	$cdorgaogestor = $voarp->cdOrgaoGestor;
 	if(!isAtributoValido($cdorgaogestor)){
-		throw new excecaoAtributoObrigatorio("InformaÁ„o da ARP È obrigatÛria para o termo em quest„o.");
+		throw new excecaoAtributoObrigatorio("Informa√ß√£o da ARP √© obrigat√≥ria para o termo em quest√£o.");
 	}	
 	
 	return $cdorgaogestor != constantes::$CD_OPCAO_NENHUM_INTEIRO;
@@ -248,7 +248,7 @@ function getContratoDetalhamentoParam($arrayParametro) {
 			$voContratoInfoPK->getDadosBanco($colecao);
 		}catch (excecaoChaveRegistroInexistente $ex){
 				//echooAdmin($ex->getMessage());
-			echo "<br>".getTextoHTMLDestacado("Para exibir informaÁıes complementares, realize o cadastro completo das informaÁıes GERAIS do contrato");
+			echo "<br>".getTextoHTMLDestacado("Para exibir informa√ß√µes complementares, realize o cadastro completo das informa√ß√µes GERAIS do contrato");
 		}		
 				
 		if ($temLupa) {			
@@ -257,7 +257,7 @@ function getContratoDetalhamentoParam($arrayParametro) {
 			$voContratoInfo->anoContrato = $voContrato->anoContrato;
 			$voContratoInfo->tipo = $voContrato->tipo;
 						
-				//neste caso, est· no contrato È detalhado
+				//neste caso, est√° no contrato √© detalhado
 				echo getLinkPesquisa ( "../contrato/detalharContrato.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&chave=" . $chaveContrato ) . "&nbsp;";
 				/*echo "&nbsp;".getImagemLink("../" .voContratoInfo::getNmFuncaoConsolidacao()."/index.php?funcao=" . constantes::$CD_FUNCAO_LISTAR . "&chave=" . $voContratoInfo->getValorChaveHTML()
 							, "/novomenu/s02.contrato.consolidacao.png", null, null, "Con.", '_blank');							
@@ -293,7 +293,7 @@ function getContratoDetalhamentoParam($arrayParametro) {
 					$cdOpcaoSituacaoContrato = constantes::$CD_SIM;
 				}else{
 					$cdOpcaoSituacaoContrato = constantes::$CD_OPCAO_TODOS;
-					$labellinkperc = "Exibir· n„o somente dos eventos assinados.";
+					$labellinkperc = "Exibir√° n√£o somente dos eventos assinados.";
 				}
 											
 				echo " | " . getTextoLink("Percentuais", "../" .voContratoEvento::getNmTabela()."/det.acrescimo.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR
@@ -316,6 +316,13 @@ function getContratoDetalhamentoParam($arrayParametro) {
 				$linkSEIRegistro = getSEIExibicaoPadraoEconti($voContrato->getSEIRegistro(), false,"SEI.png","Reg.");								
 				if(isAtributoValido($linkSEIRegistro)){
 					echo " | $linkSEIRegistro";
+				}
+				
+				if(isUsuarioAdmin()){
+				    $linkPNCP = getLinkTexto("PNCP", getLinkContratoPNCP('10572014000133', 2024, 14), null, false, true);
+				    
+				    //function getLinkTexto($texto, $href, $javascript=null, $isJanelaAuxiliar=false, $isAbrirOutraJanela=false, $class="linkNormal") {
+    				echo " | $linkPNCP";
 				}
 				
 			$conectorTemp = "<br>";			
@@ -358,7 +365,7 @@ function getContratoDetalhamentoParam($arrayParametro) {
 			$vocontratotemp = clone $voContrato;
 						
 			if(!isContratoValido($vocontratotemp)){
-				throw new excecaoGenerica("Selecione um contrato v·lido|" . getNmFuncaoChamada());
+				throw new excecaoGenerica("Selecione um contrato v√°lido|" . getNmFuncaoChamada());
 			}					
 						
 			$arrayContratoEnvioSAD = getInfoContratoEnvioSADPGEArray($vocontratotemp, dominioSetor::$CD_SETOR_SAD, $voContratoInfoPK, $voPessoaTemp, $vodemanda);
@@ -389,7 +396,7 @@ function getContratoDetalhamentoParam($arrayParametro) {
 			//echo getTextoHTMLNegrito(constantes::$nomeSistema . ": ");
 			$strPendencia="*";
 			$strUltimoTermoVigente = $vocontratotemp->getEspecieFormatada(true);
-			echo getTextoHTMLDestacado("<br>AutorizaÁ„o", "black", true) . "($strUltimoTermoVigente)";
+			echo getTextoHTMLDestacado("<br>Autoriza√ß√£o", "black", true) . "($strUltimoTermoVigente)";
 			
 			$exibirSAD = $isContratoEnvioSAD || $isExcecaoSAD;
 			$exibirPGE = $isContratoEnvioPGE || $isExcecaoPGE;
@@ -434,7 +441,7 @@ function getContratoDetalhamentoParam($arrayParametro) {
 			 
 		}catch (excecaoChaveRegistroInexistente $ex){
 			//echooAdmin($ex->getMessage());
-			echo "<br>".getTextoHTMLDestacado("Para exibir informaÁıes complementares, realize o cadastro completo do contrato");
+			echo "<br>".getTextoHTMLDestacado("Para exibir informa√ß√µes complementares, realize o cadastro completo do contrato");
 		}		
 				
 		
@@ -467,7 +474,7 @@ function alertaContratoInfoNaoCadastrado($vocontratoinfo){
 	try{
 		$db->consultarPorChaveVO($vocontratoinfo);
 	}catch(excecaoChaveRegistroInexistente $ex){
-		$texto = "ALERTA: InformaÁıes Adicionais ao contrato inexistentes. Providencie o cadastro urgentemente.";
+		$texto = "ALERTA: Informa√ß√µes Adicionais ao contrato inexistentes. Providencie o cadastro urgentemente.";
 		$retorno = getTextoLink($texto, "../contrato_info", null, false, true);		
 		//ECHO getTextoHTMLDestacado();
 	}	
@@ -585,7 +592,7 @@ function getInfoContratoEnvioSADPGEDemanda($arrayparam){
 	if(!isAtributoValido($cdModalidadeLic)){
 		$cdModalidadeLic = $voContratoVerificar->cdModalidadeLic;		
 		if(!$isConvenio && !isAtributoValido($cdModalidadeLic)){
-			$msgComplementar = $conectormsg."Preencha a modalidade da licitaÁ„o para informaÁ„o correta.";
+			$msgComplementar = $conectormsg."Preencha a modalidade da licita√ß√£o para informa√ß√£o correta.";
 			$conectormsg = "<br>";
 		}
 	}
@@ -610,7 +617,7 @@ function getInfoContratoEnvioSADPGEDemanda($arrayparam){
 		}
 		//echoo ("vl base: $vlAComparar");		
 	}else{
-		throw new excecaoGenerica("Setor para validaÁ„o inv·lido|" . getNmFuncaoChamada());
+		throw new excecaoGenerica("Setor para valida√ß√£o inv√°lido|" . getNmFuncaoChamada());
 	}
 			
 	//o 57 inc IV NAO tem parecer referencial ainda
@@ -1076,7 +1083,7 @@ function getContratoEntradaDeDadosVOGenericoArray($pArray){
 		echo $comboTipoContrato;
 	}
 	?>
-	N˙mero:
+	N√∫mero:
 <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)"
 	id="<?=$pIDCampoCdContrato?>" name="<?=$pNmCampoCdContrato?>"
 	value="<?php echo(complementarCharAEsquerda($cdContrato, "0", TAMANHO_CODIGOS_SAFI));?>"
@@ -1115,7 +1122,7 @@ function getContratoEntradaDeDadosVOGenericoArray($pArray){
 	if($pcomChaveCompleta){
 	?>
 		<br>
-		<INPUT type="text" id="<?=$pIDCampoSqEspecieContrato?>" name="<?=vocontrato::$nmAtrSqEspecieContrato?>" value="<?=$sqEspecie;?>"  class="<?=$cssSqEspecieContrato?>" size="3" maxlength=2 <?=$htmlSqEspecieContrato?>> ∫
+		<INPUT type="text" id="<?=$pIDCampoSqEspecieContrato?>" name="<?=vocontrato::$nmAtrSqEspecieContrato?>" value="<?=$sqEspecie;?>"  class="<?=$cssSqEspecieContrato?>" size="3" maxlength=2 <?=$htmlSqEspecieContrato?>> ¬∫
 		<?php				
 		//cria o combo
 		$combo = new select(dominioEspeciesContrato::getColecao());
@@ -1139,7 +1146,7 @@ function getContratoEntradaDeDadosVOGenericoArray($pArray){
 	}
 	
 	if($indiceContrato != null && $indiceContrato != ""){
-		echo getTextoHTMLNegrito(" $indiceContrato ∫ REGISTRO");
+		echo getTextoHTMLNegrito(" $indiceContrato ¬∫ REGISTRO");
 	}
 	
 	if($isTpContratoMultiple){
@@ -1317,7 +1324,7 @@ function getProcLicitatorioEntradaDados($cdProcLic, $anoProcLic, $arrayCssClass,
 	$pNmCampoCdProcLicitatorio = voProcLicitatorio::$nmAtrCd;
 	$pNmCampoAnoProcLicitatorio = voProcLicitatorio::$nmAtrAno;
 	
-	echo "N˙mero: <INPUT type='text' onkeyup='validarCampoNumericoPositivo(this)' id='" . $pNmCampoCdProcLicitatorio . "' name='" . $pNmCampoCdProcLicitatorio . "'  value='" . complementarCharAEsquerda ( $cdProcLic, "0", TAMANHO_CODIGOS_SAFI ) . "'  class='" . $cssCdProcLic . "' size='5' maxlength='5'  " . $htmlCdProcLic . ">";
+	echo "N√∫mero: <INPUT type='text' onkeyup='validarCampoNumericoPositivo(this)' id='" . $pNmCampoCdProcLicitatorio . "' name='" . $pNmCampoCdProcLicitatorio . "'  value='" . complementarCharAEsquerda ( $cdProcLic, "0", TAMANHO_CODIGOS_SAFI ) . "'  class='" . $cssCdProcLic . "' size='5' maxlength='5'  " . $htmlCdProcLic . ">";
 	echo "&nbsp;Ano: " . $selectExercicio->getHtmlCombo ( $pNmCampoAnoProcLicitatorio, $pNmCampoAnoProcLicitatorio, $anoProcLic, true, $cssAnoProcLic, false, $htmlAnoProcLic );
 }
 function consultarContratosDemanda($voDemanda) {
@@ -1456,7 +1463,7 @@ function temPAAPAberto($vocontrato) {
 			|| $vocontrato->anoContrato == null 
 			|| $vocontrato->cdContrato == null  
 			|| $vocontrato->tipo == null){
-		throw new excecaoGenerica("Para consulta de PAAP¥s, o contrato deve ser informado.");
+		throw new excecaoGenerica("Para consulta de PAAP¬¥s, o contrato deve ser informado.");
 	}
 	
 	try{
@@ -1465,7 +1472,7 @@ function temPAAPAberto($vocontrato) {
 		//var_dump($registroContratoTemp);
 	
 	}catch (excecaoChaveRegistroInexistente $ex){
-		throw new excecaoGenerica("Verifique se o contrato foi incluÌdo corretamente em suas funÁıes correspondentes.");		
+		throw new excecaoGenerica("Verifique se o contrato foi inclu√≠do corretamente em suas fun√ß√µes correspondentes.");		
 	}
 		$voContratoDemanda = new vocontrato();
 		$voContratoDemanda->getDadosBanco($registroContratoTemp[0]);
@@ -1474,7 +1481,7 @@ function temPAAPAberto($vocontrato) {
 		$docContratada = $voContratoDemanda->docContratada;
 		
 		if($pLevantaExcecao && $docContratada == null){
-			throw new excecaoGenerica("Para consulta de PAAP¥s, o documento do fornecedor deve ser informado.");
+			throw new excecaoGenerica("Para consulta de PAAP¬¥s, o documento do fornecedor deve ser informado.");
 		}			
 		
 		//consulta primeiro para o doc da contratada		
@@ -1522,7 +1529,7 @@ function getDadosContratoMod($chave) {
 		try{
 			$retorno = getCamposContratoMod($vo, $arrayParamComplemento);
 		}catch(excecaoChaveRegistroInexistente $ex){
-			$retorno = "Dados: <INPUT type='text' class='camporeadonly' size=50 readonly value='N√O ENCONTRADO - VERIFIQUE O CONTRATO'>\n";		
+			$retorno = "Dados: <INPUT type='text' class='camporeadonly' size=50 readonly value='N√ÉO ENCONTRADO - VERIFIQUE O CONTRATO'>\n";		
 		}catch(excecaoMaisDeUmRegistroRetornado $ex){
 			$retorno = "Dados: <INPUT type='text' class='camporeadonly' size=50 readonly value='MAIS DE UM T.A. VIGENTE - VERIFIQUE O CONTRATO'>\n";
 		}			
@@ -1555,12 +1562,12 @@ function getDadosContratoItemConsumo($chave, $tpdoc = null) {
 			
 	$isEscopo = getAtributoComoBooleano($inEscopo);
 	//echo $inEscopo;	
-	$retorno = "<INPUT type='text' class='camporeadonly' size=50 readonly value='N√O ENCONTRADO - VERIFIQUE O ".voContratoEventoItem::getTituloJSP()."'>";
+	$retorno = "<INPUT type='text' class='camporeadonly' size=50 readonly value='N√ÉO ENCONTRADO - VERIFIQUE O ".voContratoEventoItem::getTituloJSP()."'>";
 	try{
 		if (isAtributoValido($chave)) {
 			
 			if(!isAtributoValido($tpdoc)){
-				$retorno .= "<br>Tpd.Documento inv·lido";
+				$retorno .= "<br>Tpd.Documento inv√°lido";
 				return $retorno;
 			}
 			$vocontratoeventoitem = new voContratoEventoItem();
@@ -1577,7 +1584,7 @@ function getDadosContratoItemConsumo($chave, $tpdoc = null) {
 			$voconsumo->inArea = $inArea;
 			//varDumpAdmin($isPermissaoSaldoTotal);
 			if($isPermissaoSaldoTotal){
-				$msgcomplementar .= getTextoHTMLDestacado("Permiss„o de uso do saldo Total!") . "<br>";
+				$msgcomplementar .= getTextoHTMLDestacado("Permiss√£o de uso do saldo Total!") . "<br>";
 			} 
 			$voconsumo->sq = $sq;
 			if($tpdoc == dominioTpDocConsumo::$CD_DOC_OS){
@@ -1622,7 +1629,7 @@ function getDadosContratoItemConsumo($chave, $tpdoc = null) {
 function getDadosContratoEventoItem($chave) {
 	$db = new dbContratoEventoItem();
 	//echo $chave;
-	$retorno = "<INPUT type='text' class='camporeadonly' size=50 readonly value='N√O ENCONTRADO - VERIFIQUE O ".voContratoEventoItem::getTituloJSP()."'>";	
+	$retorno = "<INPUT type='text' class='camporeadonly' size=50 readonly value='N√ÉO ENCONTRADO - VERIFIQUE O ".voContratoEventoItem::getTituloJSP()."'>";	
 	try{
 		if (isAtributoValido($chave)) {
 			$vocontratoeventoitem = new voContratoEventoItem();
@@ -1698,7 +1705,7 @@ function getDadosContratoEvento($chave, $vocontratoeventoparam=null, $isTrazerSo
 			$comp .= getInputHidden(voContratoEvento::$nmAtrSq, voContratoEvento::$nmAtrSq, $vocontratoevento->sq);
 			$comp .= getInputHidden(voContratoInfo::$nmAtrInEscopo, voContratoInfo::$nmAtrInEscopo, $vocontratoinfo->inEscopo);
 			$idDtReferencia = voContratoEvento::$nmAtrDtReferencia;
-			$comp .= " |Dt.ReferÍncia:" . getInputTextData($idDtReferencia, $idDtReferencia, getData($vocontratoevento->dtReferencia), constantes::$CD_CLASS_CAMPO_READONLY);
+			$comp .= " |Dt.Refer√™ncia:" . getInputTextData($idDtReferencia, $idDtReferencia, getData($vocontratoevento->dtReferencia), constantes::$CD_CLASS_CAMPO_READONLY);
 			$comp .= " |Vl.Mensal: " . getInputText($idText, $nmText, getMoeda($vocontratoevento->vlMensal), constantes::$CD_CLASS_CAMPO_READONLY_DIREITA);
 			$comp .= " |Vl.Global: " . getInputText($idText, $nmText, getMoeda($vocontratoevento->vlGlobal), constantes::$CD_CLASS_CAMPO_READONLY_DIREITA);			
 			$comp .= getInputHidden(voContratoEvento::$nmAtrVlIndice, voContratoEvento::$nmAtrVlIndice, $vocontratoevento->vlIndice);
@@ -1718,7 +1725,7 @@ function getDadosContratoEvento($chave, $vocontratoeventoparam=null, $isTrazerSo
 				
 			
 		}catch(excecaoChaveRegistroInexistente $ex){
-			$retorno = "<INPUT type='text' class='camporeadonly' size=50 readonly value='N√O ENCONTRADO - VERIFIQUE O CONTRATO'>";
+			$retorno = "<INPUT type='text' class='camporeadonly' size=50 readonly value='N√ÉO ENCONTRADO - VERIFIQUE O CONTRATO'>";
 		}
 	
 	return $retorno;
@@ -1737,7 +1744,7 @@ function getDadosContratoLicon($chave) {
 				//varDumpAdmin($recordSet);
 				$retorno = getCamposContratoLicon($recordSet);
 			}catch(excecaoChaveRegistroInexistente $ex){
-				$retorno = "Dados: <INPUT type='text' class='camporeadonly' size=50 readonly value='N√O ENCONTRADO - VERIFIQUE O CONTRATO'>\n";
+				$retorno = "Dados: <INPUT type='text' class='camporeadonly' size=50 readonly value='N√ÉO ENCONTRADO - VERIFIQUE O CONTRATO'>\n";
 			}
 						
 	}
@@ -2053,7 +2060,7 @@ function getCamposContratoMod($vo, $arrayParamComplemento = null){
 		//var_dump($voContratoReferencia);		
 	//traz o valor atualizado do contrato segundo o e-conti
 	$dbcontratomod = new dbContratoModificacao();
-	//como est· calculando valor para inserir, busca por todos os termos, assinados ou nao
+	//como est√° calculando valor para inserir, busca por todos os termos, assinados ou nao
 	$registroExecucao = $dbcontratomod->consultarExecucaoTermoEspecifico($voContratoMater, $dtEfeitoModificacao, false);
 	//pega o contratomod que primeiro chegou ao valor correto, posto que, ainda que haja posterior prorrogacao com o mesmo valor
 	//o valor correto foi determinado pelo contratomod anterior de 'reajuste'
@@ -2065,7 +2072,7 @@ function getCamposContratoMod($vo, $arrayParamComplemento = null){
 	$vlMensalAtualizadoParaFinsMod = getMoeda($vlMensalAtualizadoParaFinsMod);
 	$vlGlobalAtualizadoParaFinsMod = getMoeda($vlGlobalAtualizadoParaFinsMod);	
 	
-	$numMesesPeriodoTermo = "N„o.informado";
+	$numMesesPeriodoTermo = "N√£o.informado";
 	$dsTermoAnterior = "MATER";
 	$isContratoPorEscopo = $voContratoInfo->inEscopo == constantes::$CD_SIM;
 	if($isContratoPorEscopo){ 
@@ -2084,15 +2091,15 @@ function getCamposContratoMod($vo, $arrayParamComplemento = null){
 		$retorno .= ", Prazo (meses): " . getInputText(voContratoInfo::$nmAtrNumPrazo, voContratoInfo::$nmAtrNumPrazo, $numMesesPeriodoTermo, constantes::$CD_CLASS_CAMPO_READONLY) . "<br>";
 	}
 	
-	$retorno .= getTextoHTMLNegrito("VIG NCIA"). " determinada pelo " . getTextoHTMLNegrito(getContratoDetalhamentoAvulso($voContratoVigenteNaData, true));
+	$retorno .= getTextoHTMLNegrito("VIG√äNCIA"). " determinada pelo " . getTextoHTMLNegrito(getContratoDetalhamentoAvulso($voContratoVigenteNaData, true));
 	$retorno .= " de " . getInputText(vocontrato::$nmAtrDtVigenciaInicialContrato, vocontrato::$nmAtrDtVigenciaInicialContrato, getData($voContratoVigenteNaData->dtVigenciaInicial), constantes::$CD_CLASS_CAMPO_READONLY);
 	$retorno .= " a " . getInputText(vocontrato::$nmAtrDtVigenciaFinalContrato, vocontrato::$nmAtrDtVigenciaFinalContrato, getData($voContratoVigenteNaData->dtVigenciaFinal), constantes::$CD_CLASS_CAMPO_READONLY) . "<br>";	
 
 	if($voContratoModEspecificoReajustado->vlMensalAtual != null){		
-		$retorno .= getTextoHTMLNegrito("EXECU«√O"). " determinada pelo "
+		$retorno .= getTextoHTMLNegrito("EXECU√á√ÉO"). " determinada pelo "
 			. getTextoHTMLNegrito(getContratoDetalhamentoAvulso($voContratoModEspecificoReajustado->vocontrato, true));
 		if($voContratoModEspecificoReajustado->sq != null){
-			$retorno.= " SeqMod.n∫. ".$voContratoModEspecificoReajustado->sq;
+			$retorno.= " SeqMod.n¬∫. ".$voContratoModEspecificoReajustado->sq;
 		}
 		$retorno.= "<br>";
 		//serve para buscar os valores de execucao atual
@@ -2111,21 +2118,21 @@ function getCamposContratoMod($vo, $arrayParamComplemento = null){
 		//$numMesesUltimaProrrogacao = getNumMesesUltimaProrrogacao($voContratoVigenteNaData, null, getAtributoComoBooleano($voContratoInfo->inEscopo));
 		$numMesesUltimaProrrogacao = getNumMesesUltimaProrrogacaoContratoInfo($voContratoVigenteNaData);
 		
-		$retorno .= getTextoHTMLNegrito("Dados.$dsTermoAnterior:") . " InÌcio: " . getInputText(voContratoInfo::$ID_REQ_DtVigenciaInicialMater, voContratoInfo::$ID_REQ_DtVigenciaInicialMater, getData($voContratoMater->dtVigenciaInicial), constantes::$CD_CLASS_CAMPO_READONLY);
+		$retorno .= getTextoHTMLNegrito("Dados.$dsTermoAnterior:") . " In√≠cio: " . getInputText(voContratoInfo::$ID_REQ_DtVigenciaInicialMater, voContratoInfo::$ID_REQ_DtVigenciaInicialMater, getData($voContratoMater->dtVigenciaInicial), constantes::$CD_CLASS_CAMPO_READONLY);
 		$retorno .= "| Prazos(meses): $dsTermoAnterior: " . getInputText(voContratoInfo::$nmAtrNumPrazoMater, voContratoInfo::$nmAtrNumPrazoMater, $numMesesPeriodoMater, constantes::$CD_CLASS_CAMPO_OBRIGATORIO, null, null, "");
-		$retorno .= " ⁄ltima.ProrrogaÁ„o: " . getInputText(voContratoModificacao::$ID_REQ_NumPrazoUltimaProrrogacao, voContratoModificacao::$ID_REQ_NumPrazoUltimaProrrogacao, $numMesesUltimaProrrogacao, constantes::$CD_CLASS_CAMPO_READONLY);
+		$retorno .= " √öltima.Prorroga√ß√£o: " . getInputText(voContratoModificacao::$ID_REQ_NumPrazoUltimaProrrogacao, voContratoModificacao::$ID_REQ_NumPrazoUltimaProrrogacao, $numMesesUltimaProrrogacao, constantes::$CD_CLASS_CAMPO_READONLY);
 		
 		$jsCopiaVlMensalReajuste = "document.frm_principal." . voContratoModificacao::$ID_REQ_VL_BASE_REAJUSTE . ".value = this.value;";
 		$javaScriptOnKeyUpMoeda = " onkeyup='formatarCampoMoedaComSeparadorMilhar(this, 2, event);$jsCopiaVlMensalReajuste;' ";
 		$javaScriptOnBlurVlMensalExecucao= " onBlur='getValorGlobalDoMensal(this, document.frm_principal.".vocontrato::$nmAtrVlGlobalContrato.");formataForm(true);' ";
 		
-		$retorno .= "<br>Valor Mensal ExecuÁ„o: " . getInputText(vocontrato::$nmAtrVlMensalContrato, vocontrato::$nmAtrVlMensalContrato, $vlMensalExecucao, constantes::$CD_CLASS_CAMPO_OBRIGATORIO, null, null, "$javaScriptOnKeyUpMoeda $javaScriptOnBlurVlMensalExecucao");
+		$retorno .= "<br>Valor Mensal Execu√ß√£o: " . getInputText(vocontrato::$nmAtrVlMensalContrato, vocontrato::$nmAtrVlMensalContrato, $vlMensalExecucao, constantes::$CD_CLASS_CAMPO_OBRIGATORIO, null, null, "$javaScriptOnKeyUpMoeda $javaScriptOnBlurVlMensalExecucao");
 		$retorno .= " Valor Mensal Termo: " . getInputText(voContratoModificacao::$ID_REQ_VlMensalContratoInseridoTela, voContratoModificacao::$ID_REQ_VlMensalContratoInseridoTela, $vlMensalTermoInseridoTela, constantes::$CD_CLASS_CAMPO_READONLY);
-		$retorno .= " Valor Mensal ReferÍncia (%AcrÈscimos): " . getInputText(voContratoModificacao::$nmAtrVlMensalModAtual, voContratoModificacao::$nmAtrVlMensalModAtual, $vlMensalAtualizadoParaFinsMod, constantes::$CD_CLASS_CAMPO_OBRIGATORIO, null, null, $javaScriptOnKeyUpMoeda);
+		$retorno .= " Valor Mensal Refer√™ncia (%Acr√©scimos): " . getInputText(voContratoModificacao::$nmAtrVlMensalModAtual, voContratoModificacao::$nmAtrVlMensalModAtual, $vlMensalAtualizadoParaFinsMod, constantes::$CD_CLASS_CAMPO_OBRIGATORIO, null, null, $javaScriptOnKeyUpMoeda);
 
-		$retorno .= "<br>Valor Global ExecuÁ„o: " . getInputText(vocontrato::$nmAtrVlGlobalContrato, vocontrato::$nmAtrVlGlobalContrato, $voContrato->vlGlobal, constantes::$CD_CLASS_CAMPO_OBRIGATORIO, null, null, $javaScriptOnKeyUpMoeda);
+		$retorno .= "<br>Valor Global Execu√ß√£o: " . getInputText(vocontrato::$nmAtrVlGlobalContrato, vocontrato::$nmAtrVlGlobalContrato, $voContrato->vlGlobal, constantes::$CD_CLASS_CAMPO_OBRIGATORIO, null, null, $javaScriptOnKeyUpMoeda);
 		$retorno .= " Valor Global Termo: " . getInputText(voContratoModificacao::$ID_REQ_VlGlobalContratoInseridoTela, voContratoModificacao::$ID_REQ_VlGlobalContratoInseridoTela, $vlGlobalTermoInseridoTela, constantes::$CD_CLASS_CAMPO_READONLY);
-		$retorno .= " Valor Global ReferÍncia (%AcrÈscimos): " . getInputText(voContratoModificacao::$nmAtrVlGlobalModAtual, voContratoModificacao::$nmAtrVlGlobalModAtual, $vlGlobalAtualizadoParaFinsMod, constantes::$CD_CLASS_CAMPO_READONLY);
+		$retorno .= " Valor Global Refer√™ncia (%Acr√©scimos): " . getInputText(voContratoModificacao::$nmAtrVlGlobalModAtual, voContratoModificacao::$nmAtrVlGlobalModAtual, $vlGlobalAtualizadoParaFinsMod, constantes::$CD_CLASS_CAMPO_READONLY);
 		
 		
 		//coloca informacao sobre escopo
@@ -2141,12 +2148,12 @@ function getHTMLContratoPorEscopo($vocontratoinfo){
 	$inEscopo = $vocontratoinfo->inEscopo;
 	$isContratoPorEscopo =  $inEscopo == constantes::$CD_SIM;
 	
-	$textoContratoEscopo = "InformaÁ„o 'Contrato por Escopo' inexistente";
+	$textoContratoEscopo = "Informa√ß√£o 'Contrato por Escopo' inexistente";
 	if($inEscopo != null){
 		if($isContratoPorEscopo){
 			$textoContratoEscopo = "Contrato por Escopo (incluir valor adicional/suprimido em 'Valor Global Referencial')";
 		}else{
-			$textoContratoEscopo = "N√O … Contrato por Escopo";
+			$textoContratoEscopo = "N√ÉO √â Contrato por Escopo";
 		}
 		$retorno .= getInputHidden(voContratoInfo::$nmAtrInEscopo, voContratoInfo::$nmAtrInEscopo, $inEscopo);
 	}
@@ -2165,9 +2172,9 @@ function getCamposContratoLicon($recordSet){
 	
 	if($voContrato != null){		
 		$retorno .= getTextoHTMLNegrito("PL") .":". getInputText("", "", $voContratoInfo->procLicitatorio, constantes::$CD_CLASS_CAMPO_READONLY);
-		$retorno .= "<br>".getTextoHTMLNegrito("VigÍncia").":" . getInputText("", "", getData($voContrato->dtVigenciaInicial), constantes::$CD_CLASS_CAMPO_READONLY);
+		$retorno .= "<br>".getTextoHTMLNegrito("Vig√™ncia").":" . getInputText("", "", getData($voContrato->dtVigenciaInicial), constantes::$CD_CLASS_CAMPO_READONLY);
 		$retorno .= " a " . getInputText("", "", getData($voContrato->dtVigenciaFinal), constantes::$CD_CLASS_CAMPO_READONLY);
-		$retorno .= "|".getTextoHTMLNegrito("PublicaÁ„o").": " . getInputText("", "", getData($voContrato->dtPublicacao), constantes::$CD_CLASS_CAMPO_READONLY);
+		$retorno .= "|".getTextoHTMLNegrito("Publica√ß√£o").": " . getInputText("", "", getData($voContrato->dtPublicacao), constantes::$CD_CLASS_CAMPO_READONLY);
 		$retorno .= "|".getTextoHTMLNegrito("Assinatura").": " . getInputText("", "", getData($voContrato->dtAssinatura), constantes::$CD_CLASS_CAMPO_READONLY);
 		$retorno .= "<br>".getTextoHTMLNegrito("Valores").": Mensal: " . getInputText("", "", getMoeda($voContrato->vlMensalSQL,2), constantes::$CD_CLASS_CAMPO_READONLY);
 		$retorno .= "|Global: " . getInputText("", "", getMoeda($voContrato->vlGlobalSQL,2), constantes::$CD_CLASS_CAMPO_READONLY);
@@ -2226,7 +2233,7 @@ function getInformacaoCPL($registroBanco, $mostrarTodasPortarias = true){
 	if (isAtributoValido($cpl)) {
 		$complemento .= "<br>CPL: " . $cpl;		
 	}else if(existeStr1NaStr2("CCD", $proclic)){
-		$complemento = "<br>CCD-Comiss„o de Compra Direta, criada pelo PEIntegrado. Incluir como Processo Administrativo!";
+		$complemento = "<br>CCD-Comiss√£o de Compra Direta, criada pelo PEIntegrado. Incluir como Processo Administrativo!";
 	}
 	if ($nmPregoeiro != null) {
 		$complemento .= "-" . $nmPregoeiro;
@@ -2234,7 +2241,7 @@ function getInformacaoCPL($registroBanco, $mostrarTodasPortarias = true){
 	$complemento = getTextoHTMLNegrito ( $complemento );
 	$retorno .= $complemento;
 	//$retorno .= "<br><br>Todas Portarias:<br>" . dominioComissaoProcLicitatorio::getNumPortariaTodasCPL ( $anoPortaria );
-	$retorno .= getTextoHTMLDestacado("<br><br>Portarias Comissıes: buscar a PORTARIA da CPL relacionada ao processo na consulta de processos licitatÛrios do LICON, indo em 'listar processos'.");
+	$retorno .= getTextoHTMLDestacado("<br><br>Portarias Comiss√µes: buscar a PORTARIA da CPL relacionada ao processo na consulta de processos licitat√≥rios do LICON, indo em 'listar processos'.");
 	
 	return $retorno;
 }
@@ -2567,7 +2574,7 @@ function getArrayContratoDemandaPorSEI($SEI, $formatadoemcores=true){
 			//$retorno = "Contrato MATER inexistente para o SEI informado.";
 		}
 	}else{
-		$retorno = "N˙mero de SEI vazio.";
+		$retorno = "N√∫mero de SEI vazio.";
 	}
 	
 	return array($temcontrato,$retorno);
@@ -2604,7 +2611,7 @@ function getArrayVOContratoDemandaPorSEIComFiltro($filtro, $retornarContratosVar
 					$vodemanda = voDemanda::getVODeRegistroBanco($registrobanco);
 					$retorno[1] = $vodemanda; 
 				}else{
-					$retorno[0] = "H· mais de um contrato por demanda. Verifique e tente novamente.";
+					$retorno[0] = "H√° mais de um contrato por demanda. Verifique e tente novamente.";
 				}
 			}
 		}
@@ -2647,13 +2654,13 @@ function getDuracaoEmMesesContratoAutorizacaoPGE_SAD($voContrato){
 
 /**
  * o resultado da consulta abaixo, por consolidar, mes a mes, os contratos que vencem em determinado ano
- * pode apresentar resultado diferente da consulta de consolidacao, se feita buscando os contratos que vencem em certo m s
- * isto porque, na consolidacao, os contratos que vencem em certo mÍs podem tambÈm vencer em um mÍs mais a frente, num novo aditivo
- * dai que aquele contrato, considerando o ano como um todo, nao encerrar· no mes consultado no filtro de consolidacao, e sim mais a frente
- * nao incrementando o n˙mero de contratos vencidos para o mes consultado em consolidacao
+ * pode apresentar resultado diferente da consulta de consolidacao, se feita buscando os contratos que vencem em certo m√äs
+ * isto porque, na consolidacao, os contratos que vencem em certo m√™s podem tamb√©m vencer em um m√™s mais a frente, num novo aditivo
+ * dai que aquele contrato, considerando o ano como um todo, nao encerrar√° no mes consultado no filtro de consolidacao, e sim mais a frente
+ * nao incrementando o n√∫mero de contratos vencidos para o mes consultado em consolidacao
  * Ex.: a consulta de consolidacao retorna 9 contratos que vencem em fev.2021 , mas a consulta de contratos a vencer por ano, traz apenas 8 que vencem em fev.2021
  * isto porque o contrato que sobra tem um aditivo que vence em agosto.2021 (5 TA do CSAFI 04.2018), nao sendo computado como vencido em fev.2021 (4 TA)
- * Isto quer dizer que a data final de vigencia correta para o contrato em questao, considerando o ano de 2021, È dada pelo 5 TA, e nao pelo 4 TA
+ * Isto quer dizer que a data final de vigencia correta para o contrato em questao, considerando o ano de 2021, √© dada pelo 5 TA, e nao pelo 4 TA
  * @param string $ano
  * @return string
  */
@@ -2722,7 +2729,7 @@ function getDadosManterContrato($chave) {
 			$msg = " na data $dataVigencia";
 			
 			if(!isDiaUtil($dataVigencia)){
-				return  "Dados: <INPUT type='text' class='camporeadonly' size=50 readonly value='Data de assinatura inv·lida: verifique se o dia È ˙til.'>\n";
+				return  "Dados: <INPUT type='text' class='camporeadonly' size=50 readonly value='Data de assinatura inv√°lida: verifique se o dia √© √∫til.'>\n";
 			}				
 			//echo $msg;
 		}
@@ -2731,7 +2738,7 @@ function getDadosManterContrato($chave) {
 			$recordSet =  getColecaoUltimoContratoDaExecucaoAssinado($vo, $dataVigencia, true);
 			//$recordSet = getUltimoContratoVigente($vo, $dataVigencia);			
 		}catch(excecaoChaveRegistroInexistente $ex){
-			$retorno = "Dados: <INPUT type='text' class='camporeadonly' size=50 readonly value='⁄ltimo termo vigente n„o encontrado$msg.'>\n";
+			$retorno = "Dados: <INPUT type='text' class='camporeadonly' size=50 readonly value='√öltimo termo vigente n√£o encontrado$msg.'>\n";
 		}catch(Exception $ex){
 			$msg = $ex->getMessage();
 			$retorno = "Dados: <INPUT type='text' class='camporeadonly' size=50 readonly value='$msg.'>\n";
@@ -2774,7 +2781,7 @@ function getCamposManterContrato($recordSet, $voContratoInseridoNaTela=null){
 		if(!$isInclusaoMater){
 			if(!$temContratoInfo){
 				$nmfuncaoContratoInfo = voContratoInfo::getNmTabela();
-				$texto = "ATEN«√O$countATENCAO: Contrato deve ser incluÌdo em '".voContratoInfo::getTituloJSP()."'.";
+				$texto = "ATEN√á√ÉO$countATENCAO: Contrato deve ser inclu√≠do em '".voContratoInfo::getTituloJSP()."'.";
 				$retorno .= getInputHidden(voentidade::$ID_REQ_IN_FORMULARIO_VALIDO, voentidade::$ID_REQ_IN_FORMULARIO_VALIDO, constantes::$CD_NAO);
 				$retorno .= $conectorAlerta . getTextoLink($texto, "../$nmfuncaoContratoInfo", null, false, true);
 				$conectorAlerta = "<BR>";
@@ -2783,11 +2790,11 @@ function getCamposManterContrato($recordSet, $voContratoInseridoNaTela=null){
 			}
 		
 			if($voContrato != null){
-				$retorno .= getTextoHTMLDestacado(getTextoLink("Copiar dados ˙ltimo termo vigente ("
+				$retorno .= getTextoHTMLDestacado(getTextoLink("Copiar dados √∫ltimo termo vigente ("
 					. getTextoHTMLNegrito(getContratoDetalhamentoAvulso($voContrato, true)) 
 					. ").", "#", "onclick='$nmFuncaoJSCopiaDados()'")) . "<br>";
 					
-				$retorno .= "VigÍncia: " . getInputText(vocontrato::$ID_REQ_DtVigenciaInicialTermoAnterior, vocontrato::$ID_REQ_DtVigenciaInicialTermoAnterior, getData($voContrato->dtVigenciaInicial), constantes::$CD_CLASS_CAMPO_READONLY);
+				$retorno .= "Vig√™ncia: " . getInputText(vocontrato::$ID_REQ_DtVigenciaInicialTermoAnterior, vocontrato::$ID_REQ_DtVigenciaInicialTermoAnterior, getData($voContrato->dtVigenciaInicial), constantes::$CD_CLASS_CAMPO_READONLY);
 				$retorno .= " a " . getInputText(vocontrato::$ID_REQ_DtVigenciaFinalTermoAnterior, vocontrato::$ID_REQ_DtVigenciaFinalTermoAnterior, getData($voContrato->dtVigenciaFinal), constantes::$CD_CLASS_CAMPO_READONLY);
 				
 				//echo $voContrato->toString();
@@ -2876,8 +2883,8 @@ function setProcLiciContratoFormatado(&$vocontrato){
 					
 					$isModalidadeValida = dominioModalidadeProcLicitatorio::existeItem($tipoModalidade);
 					if(!$isModalidadeValida){				
-						$msg = "Modalidade '$tipoModalidadeini' (ou '$tipoModalidade') do PL inexistente. Verifique se o formato informado obedece o padr„o 'NUMERO.ANO.COMISSAO.MODALIDADE.NUMERO.ORGAO'.";
-						$msg .= "<br>Caso contr·rio, " . voMensageria::$MSG_SOLICITACAO_CADASTRO_NO_SISTEMA;
+						$msg = "Modalidade '$tipoModalidadeini' (ou '$tipoModalidade') do PL inexistente. Verifique se o formato informado obedece o padr√£o 'NUMERO.ANO.COMISSAO.MODALIDADE.NUMERO.ORGAO'.";
+						$msg .= "<br>Caso contr√°rio, " . voMensageria::$MSG_SOLICITACAO_CADASTRO_NO_SISTEMA;
 						throw new excecaoAtributoInvalido($msg);
 					}
 				}
@@ -2917,7 +2924,7 @@ function usarDocumentosContratoDaPlanilha($voContrato){
 
 /**
  * se existir reajuste retroativo com data posterior ao da data do contrato, esse reajuste alterara o valor do contrato
- * caso contrario, o valor do contrato ser· o correto e nao precisa ser reajustado
+ * caso contrario, o valor do contrato ser√° o correto e nao precisa ser reajustado
  * @param string $vocontrato
  * @param string $recordset
  * @throws excecaoGenerica
@@ -2929,8 +2936,8 @@ function existeReajusteRetroativoComEfeitos($vocontrato, $recordset){
 	//$vocontrato = new vocontrato();
 	
 	if($dtAssinaturaTermo == null){
-		//$msg = "Data assinatura inv·lida para validaÁ„o do valor da prorrogaÁ„o em contrato modificaÁ„o|". $vocontrato->getCodigoContratoFormatado(true);
-		$msg = "ATEN«√O: Para correta exibiÁ„o dos valores, verifique a data de assinatura do ". $vocontrato->getCodigoContratoFormatado(true);
+		//$msg = "Data assinatura inv√°lida para valida√ß√£o do valor da prorroga√ß√£o em contrato modifica√ß√£o|". $vocontrato->getCodigoContratoFormatado(true);
+		$msg = "ATEN√á√ÉO: Para correta exibi√ß√£o dos valores, verifique a data de assinatura do ". $vocontrato->getCodigoContratoFormatado(true);
 		echoo(getTextoHTMLDestacado($msg));
 		//throw new excecaoAtributoInvalido($msg);		
 	}else{	
@@ -3019,7 +3026,7 @@ function getNumMesesVigenciaTermo($votermo){
 function getNumMesesPrazoTotalContrato($votermo){
 	$colecao = getContratoConsolidacao($votermo);	
 	if(isColecaoVazia($colecao)){
-		throw new excecaoGenerica("N„o existe contrato para c·lculo do perÌodo total.");
+		throw new excecaoGenerica("N√£o existe contrato para c√°lculo do per√≠odo total.");
 	}
 	
 	//echo "NAO  eh vazia";
@@ -3189,7 +3196,7 @@ function isTermoConvalidado($vocontrato){
 	//$vocontrato = new vocontrato();
 	$inCaracteristicas = $vocontrato->inCaracteristicas;
 	if(!isAtributoValido($inCaracteristicas)){
-		throw new excecaoAtributoObrigatorio("Campo 'caracteristicas' n„o pode ser nulo.");
+		throw new excecaoAtributoObrigatorio("Campo 'caracteristicas' n√£o pode ser nulo.");
 	}
 	$retorno = existeItemNoArrayOuString(dominioTipoDemandaContrato::$CD_TIPO_CONVALIDADO, $inCaracteristicas);
 
@@ -3201,7 +3208,7 @@ function isTermoProrrogacaoContrato($vocontrato){
 	//$vocontrato = new vocontrato();	
 	$inCaracteristicas = $vocontrato->inCaracteristicas;
 	if(!isAtributoValido($inCaracteristicas)){
-		throw new excecaoAtributoObrigatorio("Campo 'caracteristicas' n„o pode ser nulo.");
+		throw new excecaoAtributoObrigatorio("Campo 'caracteristicas' n√£o pode ser nulo.");
 	}	
 	$retorno = existeItemNoArrayOuString(dominioTipoDemandaContrato::$CD_TIPO_PRORROGACAO, $inCaracteristicas);
 	
@@ -3210,7 +3217,7 @@ function isTermoProrrogacaoContrato($vocontrato){
 
 function setFiltroConsultarContratoProrrogacaoValido($filtro, $consultaTelaConsolidacao=false){
 	//$filtro = new filtroConsultarContratoConsolidacao();
-	//a validacao se d· por contrato assinado (deveria ser publicado)
+	//a validacao se d√° por contrato assinado (deveria ser publicado)
 	$filtro->faseDemanda = array(dominio::getChaveCheckSimNaoHtml(dominioFaseDemanda::$CD_ASSINADO, constantes::$CD_SIM));
 	if(!$consultaTelaConsolidacao){
 		$filtro->inContratoProrrogacaoValida = "S";
@@ -3277,7 +3284,7 @@ function isCompativelTpContratoModXCaracteristicas($tpMod , $inCaracContrato){
 	}*/
 	
 	if(!isAtributoValido($inCaracContrato)){
-		throw new excecaoAtributoObrigatorio("Preencha o campo 'CaracterÌsticas' em '".vocontrato::getTituloJSP()."'");
+		throw new excecaoAtributoObrigatorio("Preencha o campo 'Caracter√≠sticas' em '".vocontrato::getTituloJSP()."'");
 	}
 	
 	$colecaoChaveada = dominioTpContratoModificacao::getColecaoChaveadaTpModificacaoCaracteristicasContrato();
@@ -3308,7 +3315,7 @@ function isPermiteDtFimVigenciaTermoNula($pArray){
 		}
 		
 		if($voContratoInfo == null){
-			throw new excecaoAtributoObrigatorio("Verifique se o contrato 'informaÁıes adicionais' foi corretamente indicado.");
+			throw new excecaoAtributoObrigatorio("Verifique se o contrato 'informa√ß√µes adicionais' foi corretamente indicado.");
 		}else if(!isAtributoValido($inPrazoProrrogInfo)){
 			$voContratoInfo = new voContratoInfo();
 			throw new excecaoAtributoObrigatorio("Verifique se o 'inPrazoProrrogInfo' do contrato foi corretamente indicado|" . getTextoHTMLNegrito(voContratoInfo::getTituloJSP()));
@@ -3351,7 +3358,7 @@ function isApostilamentoDemandaValido($vocontratoTemp, $levantaExcecao=true){
 				try{
 					$vocontrato = $dbcontrato->consultarPorChaveVO($vocontrato);
 				}catch (excecaoChaveRegistroInexistente $ex){
-					throw new excecaoGenerica("Insira o termo em quest„o na funÁ„o '".vocontrato::getTituloJSP()."'");
+					throw new excecaoGenerica("Insira o termo em quest√£o na fun√ß√£o '".vocontrato::getTituloJSP()."'");
 				}
 			}
 			
@@ -3375,14 +3382,14 @@ function isApostilamentoDemandaValido($vocontratoTemp, $levantaExcecao=true){
 						$vocontratoTempVO->getDadosBanco($registrocontratoTemp[0]);
 						$iscontratoencerrado = isDataRetroativa($vocontratoTempVO->dtVigenciaFinal);*/
 						if(!$existeContratoVigente){
-							throw new excecaoGenerica("N„o existe contrato vigente para apostilar na data de assinatura '$dtAssinaturaHTML'. Se deseja continuar, indique '"
+							throw new excecaoGenerica("N√£o existe contrato vigente para apostilar na data de assinatura '$dtAssinaturaHTML'. Se deseja continuar, indique '"
 									. dominioTipoDemandaContrato::$DS_NAO_VALIDA_DATA 
-									."' no termo em quest„o, ou inclua-o como MATER.");
+									."' no termo em quest√£o, ou inclua-o como MATER.");
 						}
 						
 						//se nao for o primeiro apostilamento, deve validar se o anterior foi assinado, para confirmar a numeracao correta
 						if ($vocontrato->sqEspecie > 1) {
-							$msgRegularizacaoApostilamento = "Regularize-o " . getTextoHTMLSublinhado ( "OU verifique se a numeraÁ„o est· correta" ) . " OU selecione 'MATER'.";
+							$msgRegularizacaoApostilamento = "Regularize-o " . getTextoHTMLSublinhado ( "OU verifique se a numera√ß√£o est√° correta" ) . " OU selecione 'MATER'.";
 							$vocontratoapostanterior = clone $vocontrato;
 							$vocontratoapostanterior->sqEspecie = $vocontrato->sqEspecie - 1;
 							$dbcontrato = new dbcontrato ();
@@ -3390,7 +3397,7 @@ function isApostilamentoDemandaValido($vocontratoTemp, $levantaExcecao=true){
 								$vocontratoapostanterior = $dbcontrato->consultarPorChaveVO ( $vocontratoapostanterior );
 								// so valida se for no fechamento da demanda
 								if ($vocontratoapostanterior->dtAssinatura == null) {
-									$msg = "Apostilamento " . getTextoHTMLSublinhado ( "ANTERIOR N√O ASSINADO" ) . ". $msgRegularizacaoApostilamento";
+									$msg = "Apostilamento " . getTextoHTMLSublinhado ( "ANTERIOR N√ÉO ASSINADO" ) . ". $msgRegularizacaoApostilamento";
 									$msg .= $vocontratoapostanterior->getMensagemRetornoTelaSucesso();
 									throw new excecaoGenerica ( $msg );
 								}
@@ -3405,7 +3412,7 @@ function isApostilamentoDemandaValido($vocontratoTemp, $levantaExcecao=true){
 					}
 					
 				}else{
-					throw new excecaoGenerica("OperaÁ„o inv·lida para o contrato em quest„o.");
+					throw new excecaoGenerica("Opera√ß√£o inv√°lida para o contrato em quest√£o.");
 				}
 			}
 		} catch ( Exception $ex ) {
@@ -3430,12 +3437,12 @@ function criarInfoContratoAutorizacao($arrayInfo){
 	}
 	$cola = "|"; 
 	if(!isColecaoVazia($retornoSIM)){
-		$retorno = "…: ".implode($cola, $retornoSIM);
+		$retorno = "√â: ".implode($cola, $retornoSIM);
 		$conector = "\n";
 	}
 	
 	if(!isColecaoVazia($retornoNAO)){
-		$retorno .= $conector . "N√O …: ". implode($cola, $retornoNAO);
+		$retorno .= $conector . "N√ÉO √â: ". implode($cola, $retornoNAO);
 	}
 	
 	return $retorno;	
@@ -3447,7 +3454,7 @@ function getTermoExecucaoValido($colecaoExecucao){
 		$dtAssinaturaHtmlAtual = getData($voContratoAtual->dtAssinatura);
 		
 		foreach($colecaoExecucao as $registro){
-			//ja o valor do ultimo documento, depender· do ultimo assinado
+			//ja o valor do ultimo documento, depender√° do ultimo assinado
 			$voContratoAtual = getVODeRegistroBanco($registro, new vocontrato());
 			$dtAssinaturaHtmlTemp = getData($voContratoAtual->dtAssinatura);
 			if(isAtributoValido($dtAssinaturaHtmlTemp)){
@@ -3516,7 +3523,7 @@ function validarEventoContratoEscopo($inCaracteristicasTermo, $vocontratoinfo){
 	$cdCaracModVigencia = dominioCaracteristicasContrato::$CD_TIPO_ALTERACAO_VIGENCIA;
 	$isCaracModVigencia = existeItemNoArrayOuString($cdCaracModVigencia, $inCaracteristicasTermo);
 	if($isEscopo && $isCaracModVigencia){
-		throw new excecaoGenerica("Para contrato por escopo n„o È necess·rio inclus„o de evento de '". dominioCaracteristicasContrato::getDescricao($cdCaracModVigencia)."'.");
+		throw new excecaoGenerica("Para contrato por escopo n√£o √© necess√°rio inclus√£o de evento de '". dominioCaracteristicasContrato::getDescricao($cdCaracModVigencia)."'.");
 	}	
 }
 
@@ -3548,7 +3555,7 @@ function validaDemandaContratoEvento($vocontrato, $voDemanda, $isFechamentoDeman
 				
 	if($isExcecaoContratoValidacao){		
 		//$voDemanda = new voDemanda();
-		$voDemanda->setMsgComplementarRetornoTela("Contrato do tipo '".dominioTipoContrato::getDescricao($vocontrato->tipo)."' n„o exige validaÁ„o completa.", false);
+		$voDemanda->setMsgComplementarRetornoTela("Contrato do tipo '".dominioTipoContrato::getDescricao($vocontrato->tipo)."' n√£o exige valida√ß√£o completa.", false);
 	}
 		
 	$isValidarItensContrato = !$isExcecaoContratoValidacao && ($isdemandacomevento || validarItensContrato($vocontrato, null, true, $isFechamentoDemanda));
@@ -3556,7 +3563,7 @@ function validaDemandaContratoEvento($vocontrato, $voDemanda, $isFechamentoDeman
 	if($isValidarItensContrato){
 		if($isTpDemandaEXCLUSIVAMENTEContratoOutros){
 			//SE EH pra validar contrato, a demanda NAO pode ser somente outros
-			throw new excecaoGenerica("Verifique se o tipo da demanda e as caracterÌsticas do termo relacionado est„o condizentes com o objetivo desejado.");
+			throw new excecaoGenerica("Verifique se o tipo da demanda e as caracter√≠sticas do termo relacionado est√£o condizentes com o objetivo desejado.");
 		}else{			
 			$isApostilamento = $vocontrato->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO;
 			
@@ -3575,8 +3582,8 @@ function validaDemandaContratoEvento($vocontrato, $voDemanda, $isFechamentoDeman
 				}
 				//$vocontratoDemanda = new vocontrato();
 				if($qtdtipoContratoMod != $qtdEventos){
-					$msg = "Necess·rio regularizar o presente termo na funÁ„o '".voContratoEvento::getTituloJSP()
-					."', ou as caracterÌsticas da prÛpria demanda. <br>H· diferenÁa na quantidade de registro(s): Demanda: $qtdtipoContratoMod | Eventos: $qtdEventos .";
+					$msg = "Necess√°rio regularizar o presente termo na fun√ß√£o '".voContratoEvento::getTituloJSP()
+					."', ou as caracter√≠sticas da pr√≥pria demanda. <br>H√° diferen√ßa na quantidade de registro(s): Demanda: $qtdtipoContratoMod | Eventos: $qtdEventos .";
 					$msg .= "<br>Verifique, inclusive, se os eventos foram corretamente indicados na demanda, no termo e em eventos.";
 					
 					$dsTpDemandaContrato = $voDemanda->tpDemandaContrato;
@@ -3597,7 +3604,7 @@ function validaDemandaContratoEvento($vocontrato, $voDemanda, $isFechamentoDeman
 				}
 				
 				if(!isAtributoValido($vocontrato->vlGlobalSQL)){
-					throw new excecaoGenerica("O valor do contrato n„o pode ser nulo registrado na funÁ„o '".vocontrato::getTituloJSP() ."'.");
+					throw new excecaoGenerica("O valor do contrato n√£o pode ser nulo registrado na fun√ß√£o '".vocontrato::getTituloJSP() ."'.");
 				}
 				
 				//echo "valor contrato: " . $vocontrato->vlGlobalSQL . "| valor evento: " . $vocontratoevTemp->vlGlobal;
@@ -3609,7 +3616,7 @@ function validaDemandaContratoEvento($vocontrato, $voDemanda, $isFechamentoDeman
 				
 				//varDumpAdmin($vocontratoevTemp);
 				if($vlInformadotemp != $vlEsperadotemp){
-					throw new excecaoGenerica("O valor do contrato encontra-se divergente daquele registrado na funÁ„o '".voContratoEvento::getTituloJSP() ."'
+					throw new excecaoGenerica("O valor do contrato encontra-se divergente daquele registrado na fun√ß√£o '".voContratoEvento::getTituloJSP() ."'
 							.<br>Valor esperado: ".getMoeda($vlEsperado)." |Valor informado: " . getMoeda($vlInformado));
 				}
 				
@@ -3618,7 +3625,7 @@ function validaDemandaContratoEvento($vocontrato, $voDemanda, $isFechamentoDeman
 					//varDumpAdmin($vocontrato);
 					$dtAValidar = $vocontrato->dtVigenciaInicialSQL;
 					if(!isAtributoValido($dtAValidar)){
-						throw new excecaoAtributoObrigatorio("Preencha o perÌodo de vigÍncia do " . $vocontrato->getMensagemRetornoTelaSucesso());
+						throw new excecaoAtributoObrigatorio("Preencha o per√≠odo de vig√™ncia do " . $vocontrato->getMensagemRetornoTelaSucesso());
 					}
 					$dtAComparar =  $vocontratoevTemp->dtReferencia;
 					$isDataEfeitosValida =  $dtAComparar == $dtAValidar;
@@ -3626,9 +3633,9 @@ function validaDemandaContratoEvento($vocontrato, $voDemanda, $isFechamentoDeman
 					$NAOLevantaExcecaoDataEfeitos = $isTQ || $isProrrog || $isDataEfeitosValida; 
 					if(!$NAOLevantaExcecaoDataEfeitos){ 
 						$msg = "A data dos efeitos '".getData($dtAComparar)."' do ('".$vocontratoevTemp->getMensagemRetornoTelaSucesso()
-								."') registrado n„o confere com o inÌcio de vigÍncia '".getData($dtAValidar)."' do " . $vocontrato->getMensagemRetornoTelaSucesso();
+								."') registrado n√£o confere com o in√≠cio de vig√™ncia '".getData($dtAValidar)."' do " . $vocontrato->getMensagemRetornoTelaSucesso();
 						
-								$msg .= "<br> Verifique, inclusive, se n„o esqueceu de informar ao sistema que se trata de uma prorrogaÁ„o.";
+								$msg .= "<br> Verifique, inclusive, se n√£o esqueceu de informar ao sistema que se trata de uma prorroga√ß√£o.";
 						
 						$votempevento = clone $vocontratoevTemp;
 						$votempevento->dtReferencia = $dtAValidar;
@@ -3643,7 +3650,7 @@ function validaDemandaContratoEvento($vocontrato, $voDemanda, $isFechamentoDeman
 				$msgtemp = "Verifique se os itens foram corretamente informados para o termo '". $vocontrato->getMensagemRetornoTelaSucesso() . "'.";
 				if($isModVigenciaMSG){
 					$dsmodvi = dominioCaracteristicasContrato::$DS_TIPO_ALTERACAO_VIGENCIA;
-					$msgtemp .= "<br>Ainda que se trate de PRORROGA«√O, faz-se necess·rio o cadastro dos itens, posto se tratar de '$dsmodvi '.";
+					$msgtemp .= "<br>Ainda que se trate de PRORROGA√á√ÉO, faz-se necess√°rio o cadastro dos itens, posto se tratar de '$dsmodvi '.";
 				}			
 
 				throw new excecaoGenerica($msgtemp);
@@ -3708,7 +3715,7 @@ function getVOContratoEventoPorData($vocontrato, $data=null, $chaveCompleta=fals
 				
 				if(!isAtributoValido($dataSQLAComparar)){
 					//$voevento = new voContratoEvento();
-					throw new excecaoAtributoInvalido("Data de referÍncia do termo/evento consultado È nula." . $voevento->getMensagemRetornoTelaSucesso());
+					throw new excecaoAtributoInvalido("Data de refer√™ncia do termo/evento consultado √© nula." . $voevento->getMensagemRetornoTelaSucesso());
 				}				
 				
 				//echooAdmin("aqui ".getData($dataSQLAComparar)." E $data");
@@ -3838,7 +3845,7 @@ function validarItensContrato($vocontratoTemp, $vocontratoinfo=null, $levantaExc
 		$isconvenio = dominioTipoContrato::isConvenioEAfins($vocontratoTemp->tipo);
 		$isMater = $vocontratoTemp->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER;
 		if(!isAtributoValido($vocontratoinfo->inEscopo)){
-			throw new excecaoAtributoObrigatorio("Atributo 'ESCOPO' deve ser informado na funÁ„o '".voContratoInfo::getTituloJSP()."'");
+			throw new excecaoAtributoObrigatorio("Atributo 'ESCOPO' deve ser informado na fun√ß√£o '".voContratoInfo::getTituloJSP()."'");
 		}
 		
 		$isEscopo = getAtributoComoBooleano($vocontratoinfo->inEscopo);
@@ -3854,7 +3861,7 @@ function validarItensContrato($vocontratoTemp, $vocontratoinfo=null, $levantaExc
 		}
 		
 		if(!isAtributoValido($inCaracteristicasTermo)){
-			throw new excecaoAtributoObrigatorio("Indique as caractÈristicas do termo analisado na funÁ„o '".vocontrato::getTituloJSP()."'.");
+			throw new excecaoAtributoObrigatorio("Indique as caract√©risticas do termo analisado na fun√ß√£o '".vocontrato::getTituloJSP()."'.");
 		}
 		
 		//throw new excecaoGenerica("DEU PAU! $inCaracteristicasTermo");
@@ -3877,29 +3884,29 @@ function validarItensContrato($vocontratoTemp, $vocontratoinfo=null, $levantaExc
 				//$vocontratoTemp = new vocontrato();
 				$dtConsultar = $vocontratoTemp->dtVigenciaInicial;
 			}*/
-			//confirma se o valor est· de acordo com o ultimo incluso no item
+			//confirma se o valor est√° de acordo com o ultimo incluso no item
 			//$vocontratoeventotemp = new voContratoEvento();
 			if(!isAtributoValido($dtConsultar)){
 				$dtConsultar = getDataHoje();
-				//throw new excecaoAtributoObrigatorio("Preencha a data de inÌcio de vigÍncia do termo.");				
+				//throw new excecaoAtributoObrigatorio("Preencha a data de in√≠cio de vig√™ncia do termo.");				
 			}
 			
 			if(!$naovalidata){
 				$msgComplementar = " na data '$dtConsultar'";
-				$msgComplementarFim = "Data de referÍncia do evento nula n„o È permitida.";
+				$msgComplementarFim = "Data de refer√™ncia do evento nula n√£o √© permitida.";
 			}
 			
 			//varDumpAdmin($dtConsultar);			
 			//echooAdmin($vocontratoTemp->toString() . " dt '$dtConsultar' naovalidata '$naovalidata' assinados? '$considerarsomenteassinados'");
 			$vocontratoeventotemp = getVOContratoEventoPorData($vocontratoTemp, $dtConsultar, false, $naovalidata, $considerarsomenteassinados);
 			
-			$msgTemp .= "<br>Data referÍncia utilizada '$dtConsultar'";
+			$msgTemp .= "<br>Data refer√™ncia utilizada '$dtConsultar'";
 			$conectormsg = "<br>";
 
 			//varDumpAdmin($vocontratoeventotemp); 
 			if($vocontratoeventotemp == null){
-				throw new excecaoGenerica("N„o h· '".voContratoEventoItem::getTituloJSP()."' v·lidos$msgComplementar
-						. Favor regularizar. Sugere-se verificar se todos os campos necess·rios (como por ex. a Dt.Efeitos/ReferÍncia) foram informados.$msgComplementarFim");
+				throw new excecaoGenerica("N√£o h√° '".voContratoEventoItem::getTituloJSP()."' v√°lidos$msgComplementar
+						. Favor regularizar. Sugere-se verificar se todos os campos necess√°rios (como por ex. a Dt.Efeitos/Refer√™ncia) foram informados.$msgComplementarFim");
 			}
 				
 			if(!$isMater){			
@@ -3919,7 +3926,7 @@ function validarItensContrato($vocontratoTemp, $vocontratoinfo=null, $levantaExc
 					
 					//varDumpAdmin($vocontratoTemp);
 					//ALTERADO EM 10/12/2024 PARA CONSULTAR APENAS OS ASSINADOS - CUIDADO AO ALTERAR
-					//ESSA ALTERACAO FOI FEITA PRA LIBERAR PRA ASSINATURA UM APOSTILAMENTO COMUM, para rodar o robÙ					
+					//ESSA ALTERACAO FOI FEITA PRA LIBERAR PRA ASSINATURA UM APOSTILAMENTO COMUM, para rodar o rob√¥					
 					/*$arrayvlAtual = getValorReferencialContratoArray($vocontratoTemp, $vocontratoinfo, null, true, true);										
 					$vlAtual = $arrayvlAtual[0];
 					$numMesesVlAtual = $arrayvlAtual[1];*/
@@ -3933,7 +3940,7 @@ function validarItensContrato($vocontratoTemp, $vocontratoinfo=null, $levantaExc
 				/*$vlAcomparar = round($vlAcomparar,2);
 				$vlAtual = round($vlAtual,2);*/
 				if($vlAcomparar != $vlAtual){
-					$msgTemp .= $conectormsg . "Valor do contrato est· em desacordo com o '".voContratoEvento::getTituloJSP()."' relacionado (".$vocontratoeventotemp->toString().").";
+					$msgTemp .= $conectormsg . "Valor do contrato est√° em desacordo com o '".voContratoEvento::getTituloJSP()."' relacionado (".$vocontratoeventotemp->toString().").";
 					$msgTemp .= "<br>Valor esperado: " . getMoeda($vlAcomparar) . ", para '$numMesesVlAcomparar' meses.";
 					$msgTemp .= "<br>Valor REFERENCIAL do termo: " . getMoeda($vlAtual) . " mensais.";
 											
@@ -3953,9 +3960,9 @@ function validarItensContrato($vocontratoTemp, $vocontratoinfo=null, $levantaExc
 }
 
 /**
- * retorna o item anterior, cuja determinacao depender· se a data de referencia foi passada
- * 	Se SIM foi passada: o termo anterior ser· o anterior ‡ data de referencia (ou seja, o item anterior ‡quela data)
- *  Se NAO foi passada: a data ser· considerada a data de hoje, e o termo anterior sera o termo MAIS atual
+ * retorna o item anterior, cuja determinacao depender√° se a data de referencia foi passada
+ * 	Se SIM foi passada: o termo anterior ser√° o anterior √† data de referencia (ou seja, o item anterior √†quela data)
+ *  Se NAO foi passada: a data ser√° considerada a data de hoje, e o termo anterior sera o termo MAIS atual
  * @param string $vocontratoeventoitem
  * @param string $levantarExcecao
  * @param string $pegarDataHojeSeDtReferenciaNula
@@ -4228,7 +4235,7 @@ function getArrayPercentuaisExecucaoContrato($vocontratoinfo, $vlMaterAtualizado
 			}			
 			
 			/*if(floatval($vlItemMATER) == 0){
-				throw new excecaoAtributoInvalido("Valor do item em relaÁ„o ao contrato mater n„o pode ser zero.");				
+				throw new excecaoAtributoInvalido("Valor do item em rela√ß√£o ao contrato mater n√£o pode ser zero.");				
 			}*/					
 			
 			if(floatval($vlItemMATER) != 0){
@@ -4259,7 +4266,7 @@ function getArrayPercentuaisExecucaoContrato($vocontratoinfo, $vlMaterAtualizado
 				//verificar o que acontece quando tem reajuste, se o valor vlItemMATERTemp esta correto
 				//posto que deve tambem considerar o valor reajustado para calcular o percentual do item junto ao contrato
 				$percSupressaoItemContrato = 100*$vlItemMATERTemp/$vlMATERAtualizado;
-				echo "Confirmar se o percentual do item '$chaveitem' 100% suprimido est· correto.";
+				echo "Confirmar se o percentual do item '$chaveitem' 100% suprimido est√° correto.";
 			}
 				
 			//varDumpAdmin("100*$vlTotalSuprimidoItem/$vlMATERAtualizadoContratoTEMP");
@@ -4302,7 +4309,7 @@ function getColecaoExecucaoItensPorContratoInfoArray($vocontratoinfo, $trazerass
 
 	$vocontrato = $vocontratoevento->vocontrato;
 	if(!isContratoValido($vocontrato)){
-		throw new excecaoAtributoInvalido("Consulta de itens inv·lida: verifique o contrato.");
+		throw new excecaoAtributoInvalido("Consulta de itens inv√°lida: verifique o contrato.");
 	}
 
 	$db = new dbContratoEventoItem();
@@ -4391,7 +4398,7 @@ function getContratoInfoItensAtual($vocontratoinfo, $trazerSomenteAssinados=true
 	
 	$vocontrato = $vocontratoevento->vocontrato;
 	if(!isContratoValido($vocontrato)){
-		throw new excecaoAtributoInvalido("Consulta de itens inv·lida: verifique o contrato.");
+		throw new excecaoAtributoInvalido("Consulta de itens inv√°lida: verifique o contrato.");
 	}
 	
 	$db = new dbContratoEventoItem();	
@@ -4434,7 +4441,7 @@ function getColecaoItensContratoDeUmaString($vocontratoevento, $chavesItensImpor
 	$filtroItens->colecaoCdItens = $arrayCdItens;	
 	$colecaoItens = $dbitem->consultarTelaConsultaFiltro($filtroItens);
 	if(isColecaoVazia($colecaoItens)){
-		throw new excecaoAtributoInvalido("Colecao de itens importados n„o pode ser vazia.");
+		throw new excecaoAtributoInvalido("Colecao de itens importados n√£o pode ser vazia.");
 	}
 	
 	$vlTotal = 0;
@@ -4474,7 +4481,7 @@ function getArrayColecaoContratoExecucaoItens($vocontratoMATER, $comValoresUnita
 	$colecaoREGISTROItensMater = getColecaoContratoItens($vocontratoMater,$vocontratoeventoAtual);
 	//var_dump($colecaoREGISTROItensMater);	
 	if(isColecaoVazia($colecaoREGISTROItensMater)){
-		$message = "N„o h· itens cadastrados para o contrato MATER. Regularize-os, inclusive os ".voContratoEvento::getTituloJSP()."¥s seguintes, se necess·rio, e tente novamente.";
+		$message = "N√£o h√° itens cadastrados para o contrato MATER. Regularize-os, inclusive os ".voContratoEvento::getTituloJSP()."¬¥s seguintes, se necess√°rio, e tente novamente.";
 		throw new excecaoGenerica($message);
 	}	
 	
@@ -4483,7 +4490,7 @@ function getArrayColecaoContratoExecucaoItens($vocontratoMATER, $comValoresUnita
 	$iscontratoAtualMater = $vocontratoeventoitematual == NULL 
 		|| $vocontratoeventoitematual->vocontratoevento->vocontrato->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER;
 	if($iscontratoAtualMater){
-		//pq se for MAter, a colecao ja est· em $colecaoREGISTROItensMater
+		//pq se for MAter, a colecao ja est√° em $colecaoREGISTROItensMater
 		/*$colecaoItensAtual = getColecaoVOEntidadeDeUMAColecaoRegistro($colecaoREGISTROItensMater, new voContratoEventoItem(),
 				voContratoEventoItem::getColecaoNomeAtributosChaveItemIsolado());*/		
 		$colecaoItensAtual = null;		
@@ -4559,7 +4566,7 @@ function getFiltroContratoEventoUltimaProrrogacao($votermo, $dtVigenciaHTML=null
 	if(!isAtributoValido($incarac)){
 		$votermo = (new dbcontrato())->consultarPorChaveVO($votermo);
 		$incarac = $votermo->inCaracteristicas;
-		//throw new excecaoAtributoObrigatorio("Indique as caracterÌsticas do termo.");
+		//throw new excecaoAtributoObrigatorio("Indique as caracter√≠sticas do termo.");
 	}
 	$isMater = $votermo->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER;
 	$isProrrog = dominioCaracteristicasContrato::existeItemArrayOuStrCampoSeparador(dominioCaracteristicasContrato::$CD_TIPO_PRORROGACAO, $incarac, true);
@@ -4632,7 +4639,7 @@ function getNumMesesUltimaProrrogContratoEventoArray(
 	$inEscopo = $voContratoInfoPK->inEscopo;
 	
 	if(!isAtributoValido($inEscopo)){
-		throw new excecaoGenerica("Necess·rio incluir a informaÁ„o 'Por Escopo' do termo na funÁ„o '".voContratoInfo::getTituloJSP()."'.");
+		throw new excecaoGenerica("Necess√°rio incluir a informa√ß√£o 'Por Escopo' do termo na fun√ß√£o '".voContratoInfo::getTituloJSP()."'.");
 	}
 	
 	$isEscopo = $inEscopo == "S";	
@@ -4711,8 +4718,8 @@ function isProrrogacaoValida($termo, $vocontratoinfo=null, $levantarExcecao=true
 		if($levantarExcecao){
 			//$termo = new vocontrato();
 			$msgAlternativa = "Verifique se se trata de Contrato por escopo OU "
-				.getTextoHTMLDestacado("ModificaÁ„o FORMAL de vigÍncia", "white").", OU se h· algum RERRA alterando a condiÁ„o contratual: " . $termo->getMensagemRetornoTelaSucesso();					
-			throw new excecaoAtributoInvalido("O prazo de prorrogaÁ„o n„o est· de acordo com o termo anterior (Prazo informado: $qtdMeses meses|Prazo esperado: $qtdMesesUltProrrog meses).<br>$msgAlternativa");
+				.getTextoHTMLDestacado("Modifica√ß√£o FORMAL de vig√™ncia", "white").", OU se h√° algum RERRA alterando a condi√ß√£o contratual: " . $termo->getMensagemRetornoTelaSucesso();					
+			throw new excecaoAtributoInvalido("O prazo de prorroga√ß√£o n√£o est√° de acordo com o termo anterior (Prazo informado: $qtdMeses meses|Prazo esperado: $qtdMesesUltProrrog meses).<br>$msgAlternativa");
 		}
 	}	
 	
@@ -4868,7 +4875,7 @@ function getHTMLTableReajusteContrato($vocontrato){
 			$colecaoChaveItens = getColecaoVOEntidadeDeUMAColecaoRegistro($colecaoItensMater, new voContratoEventoItem(), voContratoEventoItem::getColecaoNomeAtributosChaveItemIsolado());
 			//var_dump($colecaoReajustes);
 			if(isColecaoVazia($colecaoReajustes)){
-				$dadosSimulacao .= "<TD class='tabeladadosdestacado' nowrap> ERRO AO CONSULTAR: N√O EXISTE CONTRATO EVENTO </TD>\n";
+				$dadosSimulacao .= "<TD class='tabeladadosdestacado' nowrap> ERRO AO CONSULTAR: N√ÉO EXISTE CONTRATO EVENTO </TD>\n";
 				$tituloSimulacaoConteudo .= $dadosSimulacao;
 			}else{
 			    $tamReajuste = sizeof($colecaoReajustes);
@@ -4931,7 +4938,7 @@ function getValorReferencialContratoArray($vocontrato, $voContratoInfoPK = null,
 	
 	//$vocontrato = new vocontrato();
 	if($vlGlobal == null || $vlGlobal <= 0){
-		throw new excecaoAtributoObrigatorio("Valor global do contrato inv·lido: " . $vocontrato->getMensagemRetornoTelaSucesso());
+		throw new excecaoAtributoObrigatorio("Valor global do contrato inv√°lido: " . $vocontrato->getMensagemRetornoTelaSucesso());
 	}
 	//varDumpAdmin($vocontrato);
 	//echooAdmin($vocontrato->toString() . " MESES $numMeses e " . $vocontrato->vlGlobalSQL);
@@ -5084,11 +5091,11 @@ function getValorAcumuladoPorContrato($vocontrato) {
  */
 function getValorAcumulado($dtInicial, $dtFinal, $vlMensalSQL, $voEventoAtual, $isVlDiarioProRata=false){
 	if(!isAtributoValido($dtInicial)){
-		$atributo = "Data de vigÍncia INICIAL";
+		$atributo = "Data de vig√™ncia INICIAL";
 		$vl = $dtInicial;
 	}
 	if(!isAtributoValido($dtFinal)){
-		$atributo = "Data de vigÍncia FINAL";
+		$atributo = "Data de vig√™ncia FINAL";
 		$vl = $dtFinal;
 	}
 	if(!isAtributoValido($vlMensalSQL) || $vlMensalSQL <= 0){
@@ -5098,7 +5105,7 @@ function getValorAcumulado($dtInicial, $dtFinal, $vlMensalSQL, $voEventoAtual, $
 	
 	//$voEventoAtual = new voContratoEvento();
 	if($atributo != null){
-		throw new excecaoAtributoObrigatorio("$atributo do contrato inv·lido(a) para determinar o valor acumulado: VALOR REFER NCIA: '$vl' |" 
+		throw new excecaoAtributoObrigatorio("$atributo do contrato inv√°lido(a) para determinar o valor acumulado: VALOR REFER√äNCIA: '$vl' |" 
 				. $voEventoAtual->getMensagemRetornoTelaSucesso());
 	}
 	
@@ -5259,8 +5266,8 @@ function setProcLiciContratoINFOFormatado(&$vocontratoinfo, $levantarExcecao=tru
 		if(isAtributoValido($tipoModalidade)){
 			$isModalidadeValida = dominioModalidadeProcLicitatorio::existeItem($tipoModalidade);
 			if(!$isModalidadeValida && $levantarExcecao){
-				$msg = "Modalidade de licitaÁ„o '$tipoModalidade' inexistente. Verifique se o formato informado obedece o padr„o 'NUMERO.ANO.COMISSAO.MODALIDADE.NUMERO.ORGAO'.";
-				$msg .= "<br>Caso contr·rio, " . voMensageria::$MSG_SOLICITACAO_CADASTRO_NO_SISTEMA;
+				$msg = "Modalidade de licita√ß√£o '$tipoModalidade' inexistente. Verifique se o formato informado obedece o padr√£o 'NUMERO.ANO.COMISSAO.MODALIDADE.NUMERO.ORGAO'.";
+				$msg .= "<br>Caso contr√°rio, " . voMensageria::$MSG_SOLICITACAO_CADASTRO_NO_SISTEMA;
 				throw new excecaoAtributoInvalido($msg);
 			}			
 		}
@@ -5268,7 +5275,7 @@ function setProcLiciContratoINFOFormatado(&$vocontratoinfo, $levantarExcecao=tru
 				
 		if(!isAtributoValido($orgao) && $levantarExcecao){
 			if($levantarExcecao){
-				$msg = "”rg„o da licitaÁ„o '$orgao' inexistente.";
+				$msg = "√ìrg√£o da licita√ß√£o '$orgao' inexistente.";
 				$msg .= "<br>" . voMensageria::$MSG_SOLICITACAO_CADASTRO_NO_SISTEMA;
 				throw new excecaoAtributoInvalido($msg.$msgcomplemento);
 			}
@@ -5281,7 +5288,7 @@ function setProcLiciContratoINFOFormatado(&$vocontratoinfo, $levantarExcecao=tru
 		if($isprocSEFAZ){
 			$isSetorValido = isAtributoValido($cdOrgao);
 			if(!$isSetorValido && $levantarExcecao){
-				$msg = "”rg„o da licitaÁ„o '$orgao' inexistente.";
+				$msg = "√ìrg√£o da licita√ß√£o '$orgao' inexistente.";
 				$msg .= "<br>" . voMensageria::$MSG_SOLICITACAO_CADASTRO_NO_SISTEMA;
 				throw new excecaoAtributoInvalido($msg.$msgcomplemento);
 			}				
@@ -5291,13 +5298,13 @@ function setProcLiciContratoINFOFormatado(&$vocontratoinfo, $levantarExcecao=tru
 			//throw new excecaoAtributoInvalido("EH SEFAZ  $cdCPL E $dscpl");
 			$isCPLValido = isAtributoValido($cdCPL) && isAtributoValido($dscpl);
 			if(!$isCPLValido && $levantarExcecao){
-				$msg = "Comiss„o de licitaÁ„o '$dscpl' inexistente.";
+				$msg = "Comiss√£o de licita√ß√£o '$dscpl' inexistente.";
 				$msg .= "<br>" . voMensageria::$MSG_SOLICITACAO_CADASTRO_NO_SISTEMA;
 				throw new excecaoAtributoInvalido($msg.$msgcomplemento);
 			}
 			
 			if($levantarExcecao && !isAtributoValido($cdOrgao)){
-				throw new excecaoAtributoInvalido("InformaÁ„o do ”rg„o Licitante obrigatÛria para PL SEFAZ.");
+				throw new excecaoAtributoInvalido("Informa√ß√£o do √ìrg√£o Licitante obrigat√≥ria para PL SEFAZ.");
 			}				
 		}
 		
@@ -5340,7 +5347,7 @@ function setProcLiciContratoINFOFormatado(&$vocontratoinfo, $levantarExcecao=tru
 		if($tpContrato == dominioTipoContrato::$CD_TIPO_CONVENIO){
 			$vocontratoinfo->procLicitatorio = constantes::$DS_NAOINFORMADO;
 		}else if($isPLObrigatorio && $tpContrato != dominioTipoContrato::$CD_TIPO_CONTRATO_GESTAO && $levantarExcecao){
-			$msg = "IndicaÁ„o de processo licitatÛrio v·lido obrigatÛria.";
+			$msg = "Indica√ß√£o de processo licitat√≥rio v√°lido obrigat√≥ria.";
 			throw new excecaoAtributoInvalido($msg);
 		}		
 	}
@@ -5438,7 +5445,7 @@ function validaConsultaSaldo($filtro, $colecao, $levantarExcecao = true){
 	if(isColecaoVazia($colecao)){
 		$retorno = false;
 		if($levantarExcecao){
-			throw new excecaoAtributoInvalido("N„o h· item '$cditem'x'$sqlote' registrado.Tp.Doc.: $tpDoc");
+			throw new excecaoAtributoInvalido("N√£o h√° item '$cditem'x'$sqlote' registrado.Tp.Doc.: $tpDoc");
 		}
 	}else if(sizeof($colecao) > 1){
 		$retorno = false;
@@ -5560,7 +5567,7 @@ function getArraySaldoOSItem($vocontratoconsumoitem, $levantarExcecao=true, $isE
 	//varDumpAdmin($colecao);	
 	if(isColecaoVazia($colecao)){
 		if($levantarExcecao){
-			throw new excecaoAtributoInvalido("N„o h· item '$cditem'x'$sqlote' registrado.Tp.Doc.: $tpDoc"); 
+			throw new excecaoAtributoInvalido("N√£o h√° item '$cditem'x'$sqlote' registrado.Tp.Doc.: $tpDoc"); 
 		}	
 	}else if(sizeof($colecao) > 1){
 		//echo imprimeColecao($colecao);		
@@ -5591,9 +5598,9 @@ function getArraySaldoOSItem($vocontratoconsumoitem, $levantarExcecao=true, $isE
 			$descricaosaldo = "(Original 3TA)";
 		}else{
 			$qtdItemTermo = "'SALDO CONSOLIDADO'";
-			$descricaosaldo = "(saldo anterior n„o comprometido)";
+			$descricaosaldo = "(saldo anterior n√£o comprometido)";
 		}		
-		$msgcompl .= "<br>TERMO: QTD: " . $qtdItemTermo . "| " . "QTD.Utiliz·vel$descricaosaldo: " . getMoeda($qtdItemRemanescenteTermo) ."<br>";
+		$msgcompl .= "<br>TERMO: QTD: " . $qtdItemTermo . "| " . "QTD.Utiliz√°vel$descricaosaldo: " . getMoeda($qtdItemRemanescenteTermo) ."<br>";
 		if(isAtributoValido($qtdComprometida)){
 			$msgcompl .= "Qtd.Comprometida anterior: " . getMoeda($qtdComprometida) ."<br>";
 		}		
@@ -5601,12 +5608,12 @@ function getArraySaldoOSItem($vocontratoconsumoitem, $levantarExcecao=true, $isE
 		
 		//if(isAtributoValido($qtdConsumoOutraArea)){
 		/*if(isItemCompatilhadoCentralIt($cditem) && !$isPermissaoSaldoTotal){
-			$msgcompl .= getTextoHTMLDestaqueAmarelo("<br>ATEN«√O: EXISTE VALOR UTILIZADO PELA OUTRA ¡REA! Verifique se nao se trata de saldo compartilhado.<br><br>");
+			$msgcompl .= getTextoHTMLDestaqueAmarelo("<br>ATEN√á√ÉO: EXISTE VALOR UTILIZADO PELA OUTRA √ÅREA! Verifique se nao se trata de saldo compartilhado.<br><br>");
 		}*/
 		
 		if(isItemCompatilhadoCentralIt($cditem) && !$isPermissaoSaldoTotal){
 			//$msgcompl .= getTagHtmlJavaScript("alert(1);");
-			throw new excecaoGenerica("<br>ATEN«√O: EXISTE VALOR UTILIZADO PELA OUTRA ¡REA! Verifique se nao se trata de saldo compartilhado.<br><br>");			
+			throw new excecaoGenerica("<br>ATEN√á√ÉO: EXISTE VALOR UTILIZADO PELA OUTRA √ÅREA! Verifique se nao se trata de saldo compartilhado.<br><br>");			
 		}
 
 		$vocontratoitembase = voContratoEventoItem::getVODeRegistroBanco($registro);
@@ -5615,8 +5622,8 @@ function getArraySaldoOSItem($vocontratoconsumoitem, $levantarExcecao=true, $isE
 		if(!isAtributoValido($saldoqtd) || !isAtributoValido($saldovalor)){
 			if($levantarExcecao){
 				//$msgcompl = "<br>Valor solicitado: " . getMoeda($saldovalor). "|" . "QTD solicitada: " . getMoeda($saldoqtd);
-				$msgcompl .= "<br>Valor disponÌvel: " . getMoeda($saldovalor). "|" . "QTD disponÌvel: " . getMoeda($saldoqtd);
-				throw new excecaoAtributoInvalido("N„o h· saldo disponÌvel para o item '$cditem'x'$sqlote'.$msgcompl");
+				$msgcompl .= "<br>Valor dispon√≠vel: " . getMoeda($saldovalor). "|" . "QTD dispon√≠vel: " . getMoeda($saldoqtd);
+				throw new excecaoAtributoInvalido("N√£o h√° saldo dispon√≠vel para o item '$cditem'x'$sqlote'.$msgcompl");
 			}
 		}	
 		
@@ -5630,7 +5637,7 @@ function getArraySaldoOSItem($vocontratoconsumoitem, $levantarExcecao=true, $isE
 				
 		$isFonteSelecionada = existePeloMenosUmItemNoArrayOuString(dominioCaracteristicasContratoConsumo::getColecaoFonteRecurso(), $incaracter);
 		if(!$isFonteSelecionada){
-			throw new excecaoAtributoObrigatorio("ObrigatÛria a seleÁ„o da fonte de recurso a utilizar!");
+			throw new excecaoAtributoObrigatorio("Obrigat√≥ria a sele√ß√£o da fonte de recurso a utilizar!");
 		}
 		
 		//varDumpAdmin($incaracter);		
@@ -5643,7 +5650,7 @@ function getArraySaldoOSItem($vocontratoconsumoitem, $levantarExcecao=true, $isE
 		setFiltroContratoConsumo($filtroFonte, $vocontratoconsumoitem, $isEscopo, false, true);
  
 		//SE A FONTE FOR TESOURO, COMO AMBAS AS AREAS COMPARTILHAM DO SALDO, O VALOR CONSUMIDO DEVERAH SER O TOTAL DAS AREAS
-		$strfontecomplementar = " [POR ¡REA]";
+		$strfontecomplementar = " [POR √ÅREA]";
 		if($isFonteTesouroSelecionada){
 			$filtroFonte->inArea = null;
 			$filtroFonte->sqLote = null;
@@ -5670,7 +5677,7 @@ function getArraySaldoOSItem($vocontratoconsumoitem, $levantarExcecao=true, $isE
 		//consumo da fonte sera o que foi faturado SOMADO com o que se tem de OS nao faturada
 		$qtdConsumoFonte = $colecaoSaldoRegistro[0];
 		$vlConsumoFonte = $colecaoSaldoRegistro[1];
-		$msgOrientacaoFonteItem = "VALOR N√O FATURADO: <br>" . $colecaoSaldoRegistro[3];
+		$msgOrientacaoFonteItem = "VALOR N√ÉO FATURADO: <br>" . $colecaoSaldoRegistro[3];
 		//varDumpAdmin($qtdConsumoFonte);		
 		
 		//PEGA AGORA OS FATURADOS
@@ -5695,7 +5702,7 @@ function getArraySaldoOSItem($vocontratoconsumoitem, $levantarExcecao=true, $isE
 		varDumpAdmin("SALDO $saldofontearea");*/
 				
 		if(floatval($saldofontearea) <= 0){
-			throw new excecaoAtributoInvalido("N„o h· saldo disponÌvel para a FONTE RECURSO selecionada.");
+			throw new excecaoAtributoInvalido("N√£o h√° saldo dispon√≠vel para a FONTE RECURSO selecionada.");
 		}
 		
 		/*$numEmpenho = "2024NE000036";
@@ -5714,9 +5721,9 @@ function getArraySaldoOSItem($vocontratoconsumoitem, $levantarExcecao=true, $isE
 			$numEmpenho = "2025NE000176";
 		}
 				
-		/*O de reforÁo do empenho NE000036 (·rea tribut·ria) È o NE000186 (UG PROFISCO), a OS deve constar o 2024NE000036.
-		Da mesma forma deve constar o empenho 2024NE000037 para ·rea meio (UG PROFISCO).
-		J· em relaÁ„o ao empenho processado com recursos do tesouro (2024NE000647) UG 150101, deve constar na OS.*/
+		/*O de refor√ßo do empenho NE000036 (√°rea tribut√°ria) √© o NE000186 (UG PROFISCO), a OS deve constar o 2024NE000036.
+		Da mesma forma deve constar o empenho 2024NE000037 para √°rea meio (UG PROFISCO).
+		J√° em rela√ß√£o ao empenho processado com recursos do tesouro (2024NE000647) UG 150101, deve constar na OS.*/
 		
 		if(isAtributoValido($msgOrientacaoFonteItem)){
 			$msgOrientacaoFonteItem = getTextoHTMLDestacado($msgOrientacaoFonteItem);
@@ -5730,7 +5737,7 @@ function getArraySaldoOSItem($vocontratoconsumoitem, $levantarExcecao=true, $isE
 		
 		//varDumpAdmin("caracteristicas consumo: $incaracter");
 		if($qdtSaldoLivre > 0 || $vlSaldoLivre > 0){
-			$msgcompl .= getTextoHTMLDestaqueAmarelo("Saldo n„o faturado a liberar: QTD: " . getMoeda($qdtSaldoLivre,4). " |" . "Valor: " . getMoeda($vlSaldoLivre,4)) . "<br>";
+			$msgcompl .= getTextoHTMLDestaqueAmarelo("Saldo n√£o faturado a liberar: QTD: " . getMoeda($qdtSaldoLivre,4). " |" . "Valor: " . getMoeda($vlSaldoLivre,4)) . "<br>";
 			//$msgcompl .= getInputHidden(filtroConsultarContratoConsumoItemSaldo::$nmColQTDSALDO_NAO_FATURADO_OS, filtroConsultarContratoConsumoItemSaldo::$nmColQTDSALDO_NAO_FATURADO_OS, $qdtSaldoLivre);
 			//$msgcompl .= getInputHidden(filtroConsultarContratoConsumoItemSaldo::$nmColVLSALDO_NAO_FATURADO_OS, filtroConsultarContratoConsumoItemSaldo::$nmColVLSALDO_NAO_FATURADO_OS, $vlSaldoLivre);			 
 			$isUsarSaldoLivre = existeItemNoArrayOuString(dominioCaracteristicasContratoConsumo::$CD_SALDO_LIVRE_FATURA, $incaracter);
@@ -5746,13 +5753,13 @@ function getArraySaldoOSItem($vocontratoconsumoitem, $levantarExcecao=true, $isE
 		$PERMITE_NEGATIVO = $vocontratoconsumoitem->isPermiteSaldoNegativo;
 		if(!$PERMITE_NEGATIVO && $levantarExcecao){
 			if(!isAtributoValido($saldoqtd) || $saldoqtd < $qtdconsumo){
-				$msgtemp = "QTD consumo insuficiente. QTD disponÌvel:'".getMoeda($saldoqtd)."'| Consumo: '".getMoeda($qtdconsumo)."'. $idvoconsumo";
-				$msgtemp .= "<br> Valor exato: QTD disponÌvel:'$saldoqtd'| Consumo: '$qtdconsumo'";
+				$msgtemp = "QTD consumo insuficiente. QTD dispon√≠vel:'".getMoeda($saldoqtd)."'| Consumo: '".getMoeda($qtdconsumo)."'. $idvoconsumo";
+				$msgtemp .= "<br> Valor exato: QTD dispon√≠vel:'$saldoqtd'| Consumo: '$qtdconsumo'";
 				throw new excecaoGenerica($msgtemp);
-				//echoo("QTD consumo insuficiente. QTD disponÌvel:'".getMoeda($saldoqtd)."'| Consumo: '".getMoeda($qtdconsumo)."'. $idvoconsumo");
+				//echoo("QTD consumo insuficiente. QTD dispon√≠vel:'".getMoeda($saldoqtd)."'| Consumo: '".getMoeda($qtdconsumo)."'. $idvoconsumo");
 			}else if(!isAtributoValido($saldovalor) || $saldovalor < $vlconsumo){
-				throw new excecaoGenerica("Saldo consumo insuficiente. Valor disponÌvel:'".getMoeda($saldovl)."'| Consumo: '".getMoeda($vlconsumo)."'. $idvoconsumo");
-				//echoo("Saldo consumo insuficiente. Valor disponÌvel:'".getMoeda($saldovl)."'| Consumo: '".getMoeda($vlconsumo)."'. $idvoconsumo");
+				throw new excecaoGenerica("Saldo consumo insuficiente. Valor dispon√≠vel:'".getMoeda($saldovl)."'| Consumo: '".getMoeda($vlconsumo)."'. $idvoconsumo");
+				//echoo("Saldo consumo insuficiente. Valor dispon√≠vel:'".getMoeda($saldovl)."'| Consumo: '".getMoeda($vlconsumo)."'. $idvoconsumo");
 			}			
 		}		
 								
@@ -5794,7 +5801,7 @@ function getArraySaldoOSItemAntigo($vocontratoconsumoitem, $levantarExcecao=true
 	//varDumpAdmin($colecao);
 	if(isColecaoVazia($colecao)){
 		if($levantarExcecao){
-			throw new excecaoAtributoInvalido("N„o h· item '$cditem'x'$sqlote' registrado.Tp.Doc.: $tpDoc");
+			throw new excecaoAtributoInvalido("N√£o h√° item '$cditem'x'$sqlote' registrado.Tp.Doc.: $tpDoc");
 		}
 	}else if(sizeof($colecao) > 1){
 		//echo imprimeColecao($colecao);
@@ -5825,21 +5832,21 @@ function getArraySaldoOSItemAntigo($vocontratoconsumoitem, $levantarExcecao=true
 			$descricaosaldo = "(Original 3TA)";
 		}else{
 			$qtdItemTermo = "'SALDO CONSOLIDADO'";
-			$descricaosaldo = "(saldo anterior n„o comprometido)";
+			$descricaosaldo = "(saldo anterior n√£o comprometido)";
 		}
-		$msgcompl .= "<br>TERMO: QTD: " . $qtdItemTermo . "| " . "QTD.Utiliz·vel$descricaosaldo: " . getMoeda($qtdItemRemanescenteTermo) ."<br>";
+		$msgcompl .= "<br>TERMO: QTD: " . $qtdItemTermo . "| " . "QTD.Utiliz√°vel$descricaosaldo: " . getMoeda($qtdItemRemanescenteTermo) ."<br>";
 		if(isAtributoValido($qtdComprometida)){
 			$msgcompl .= "Qtd.Comprometida anterior: " . getMoeda($qtdComprometida) ."<br>";
 		}
 		$msgcompl .= "Qtd.Consumida:" . getMoeda($qtConsumoAExibir) ."<br>";
 
 		/*if(isAtributoValido($qtdConsumoOutraArea)){
-			$msgcompl .= getTextoHTMLDestaqueAmarelo("<br>ATEN«√O: EXISTE VALOR UTILIZADO PELA OUTRA ¡REA! Verifique se nao se trata de saldo compartilhado.<br><br>");
+			$msgcompl .= getTextoHTMLDestaqueAmarelo("<br>ATEN√á√ÉO: EXISTE VALOR UTILIZADO PELA OUTRA √ÅREA! Verifique se nao se trata de saldo compartilhado.<br><br>");
 			}*/
 
 		if(isItemCompatilhadoCentralIt($cditem) && !$isPermissaoSaldoTotal){
 			//$msgcompl .= getTagHtmlJavaScript("alert(1);");
-			throw new excecaoGenerica("<br>ATEN«√O: EXISTE VALOR UTILIZADO PELA OUTRA ¡REA! Verifique se nao se trata de saldo compartilhado.<br><br>");
+			throw new excecaoGenerica("<br>ATEN√á√ÉO: EXISTE VALOR UTILIZADO PELA OUTRA √ÅREA! Verifique se nao se trata de saldo compartilhado.<br><br>");
 		}
 
 		$vocontratoitembase = voContratoEventoItem::getVODeRegistroBanco($registro);
@@ -5848,8 +5855,8 @@ function getArraySaldoOSItemAntigo($vocontratoconsumoitem, $levantarExcecao=true
 		if(!isAtributoValido($saldoqtd) || !isAtributoValido($saldovalor)){
 			if($levantarExcecao){
 				//$msgcompl = "<br>Valor solicitado: " . getMoeda($saldovalor). "|" . "QTD solicitada: " . getMoeda($saldoqtd);
-				$msgcompl .= "<br>Valor disponÌvel: " . getMoeda($saldovalor). "|" . "QTD disponÌvel: " . getMoeda($saldoqtd);
-				throw new excecaoAtributoInvalido("N„o h· saldo disponÌvel para o item '$cditem'x'$sqlote'.$msgcompl");
+				$msgcompl .= "<br>Valor dispon√≠vel: " . getMoeda($saldovalor). "|" . "QTD dispon√≠vel: " . getMoeda($saldoqtd);
+				throw new excecaoAtributoInvalido("N√£o h√° saldo dispon√≠vel para o item '$cditem'x'$sqlote'.$msgcompl");
 			}
 		}
 
@@ -5863,7 +5870,7 @@ function getArraySaldoOSItemAntigo($vocontratoconsumoitem, $levantarExcecao=true
 
 		$isFonteSelecionada = existePeloMenosUmItemNoArrayOuString(dominioCaracteristicasContratoConsumo::getColecaoFonteRecurso(), $incaracter);
 		if(!$isFonteSelecionada){
-			throw new excecaoAtributoObrigatorio("ObrigatÛria a seleÁ„o da fonte de recurso a utilizar!");
+			throw new excecaoAtributoObrigatorio("Obrigat√≥ria a sele√ß√£o da fonte de recurso a utilizar!");
 		}
 
 		$isFonteTesouroSelecionada = existeItemNoArrayOuString(dominioCaracteristicasContratoConsumo::$CD_SALDO_TESOURO, $incaracter);
@@ -5878,7 +5885,7 @@ function getArraySaldoOSItemAntigo($vocontratoconsumoitem, $levantarExcecao=true
 		setFiltroContratoConsumo($filtroFonte, $vocontratoconsumoitem, $isEscopo, false, true);
 
 		//SE A FONTE FOR TESOURO, COMO AMBAS AS AREAS COMPARTILHAM DO SALDO, O VALOR CONSUMIDO DEVERAH SER O TOTAL DAS AREAS
-		$strfontecomplementar = " [POR ¡REA]";
+		$strfontecomplementar = " [POR √ÅREA]";
 		if($isFonteTesouroSelecionada){
 			$filtroFonte->inArea = null;
 			$filtroFonte->sqLote = null;
@@ -5905,7 +5912,7 @@ function getArraySaldoOSItemAntigo($vocontratoconsumoitem, $levantarExcecao=true
 		//consumo da fonte sera o que foi faturado SOMADO com o que se tem de OS nao faturada
 		$qtdConsumoFonte = $colecaoSaldoRegistro[0];
 		$vlConsumoFonte = $colecaoSaldoRegistro[1];
-		$msgOrientacaoFonteItem = "VALOR N√O FATURADO: <br>" . $colecaoSaldoRegistro[3];
+		$msgOrientacaoFonteItem = "VALOR N√ÉO FATURADO: <br>" . $colecaoSaldoRegistro[3];
 		//varDumpAdmin($qtdConsumoFonte);
 
 
@@ -5931,7 +5938,7 @@ function getArraySaldoOSItemAntigo($vocontratoconsumoitem, $levantarExcecao=true
 		 varDumpAdmin("SALDO $saldofontearea");*/
 
 		if(floatval($saldofontearea) <= 0){
-			throw new excecaoAtributoInvalido("N„o h· saldo disponÌvel para a FONTE RECURSO selecionada.");
+			throw new excecaoAtributoInvalido("N√£o h√° saldo dispon√≠vel para a FONTE RECURSO selecionada.");
 		}
 
 		/*$numEmpenho = "2024NE000036";
@@ -5950,9 +5957,9 @@ function getArraySaldoOSItemAntigo($vocontratoconsumoitem, $levantarExcecao=true
 			$numEmpenho = "2025NE000176";
 		}
 
-		/*O de reforÁo do empenho NE000036 (·rea tribut·ria) È o NE000186 (UG PROFISCO), a OS deve constar o 2024NE000036.
-		 Da mesma forma deve constar o empenho 2024NE000037 para ·rea meio (UG PROFISCO).
-		 J· em relaÁ„o ao empenho processado com recursos do tesouro (2024NE000647) UG 150101, deve constar na OS.*/
+		/*O de refor√ßo do empenho NE000036 (√°rea tribut√°ria) √© o NE000186 (UG PROFISCO), a OS deve constar o 2024NE000036.
+		 Da mesma forma deve constar o empenho 2024NE000037 para √°rea meio (UG PROFISCO).
+		 J√° em rela√ß√£o ao empenho processado com recursos do tesouro (2024NE000647) UG 150101, deve constar na OS.*/
 
 		if(isAtributoValido($msgOrientacaoFonteItem)){
 			$msgOrientacaoFonteItem = getTextoHTMLDestacado($msgOrientacaoFonteItem);
@@ -5966,7 +5973,7 @@ function getArraySaldoOSItemAntigo($vocontratoconsumoitem, $levantarExcecao=true
 
 						//varDumpAdmin("caracteristicas consumo: $incaracter");
 						if($qdtSaldoLivre > 0 || $vlSaldoLivre > 0){
-							$msgcompl .= getTextoHTMLDestaqueAmarelo("Saldo n„o faturado a liberar: QTD: " . getMoeda($qdtSaldoLivre,4). " |" . "Valor: " . getMoeda($vlSaldoLivre,4)) . "<br>";
+							$msgcompl .= getTextoHTMLDestaqueAmarelo("Saldo n√£o faturado a liberar: QTD: " . getMoeda($qdtSaldoLivre,4). " |" . "Valor: " . getMoeda($vlSaldoLivre,4)) . "<br>";
 							//$msgcompl .= getInputHidden(filtroConsultarContratoConsumoItemSaldo::$nmColQTDSALDO_NAO_FATURADO_OS, filtroConsultarContratoConsumoItemSaldo::$nmColQTDSALDO_NAO_FATURADO_OS, $qdtSaldoLivre);
 							//$msgcompl .= getInputHidden(filtroConsultarContratoConsumoItemSaldo::$nmColVLSALDO_NAO_FATURADO_OS, filtroConsultarContratoConsumoItemSaldo::$nmColVLSALDO_NAO_FATURADO_OS, $vlSaldoLivre);
 							$isUsarSaldoLivre = existeItemNoArrayOuString(dominioCaracteristicasContratoConsumo::$CD_SALDO_LIVRE_FATURA, $incaracter);
@@ -5982,13 +5989,13 @@ function getArraySaldoOSItemAntigo($vocontratoconsumoitem, $levantarExcecao=true
 						$PERMITE_NEGATIVO = $vocontratoconsumoitem->isPermiteSaldoNegativo;
 						if(!$PERMITE_NEGATIVO && $levantarExcecao){
 							if(!isAtributoValido($saldoqtd) || $saldoqtd < $qtdconsumo){
-								$msgtemp = "QTD consumo insuficiente. QTD disponÌvel:'".getMoeda($saldoqtd)."'| Consumo: '".getMoeda($qtdconsumo)."'. $idvoconsumo";
-								$msgtemp .= "<br> Valor exato: QTD disponÌvel:'$saldoqtd'| Consumo: '$qtdconsumo'";
+								$msgtemp = "QTD consumo insuficiente. QTD dispon√≠vel:'".getMoeda($saldoqtd)."'| Consumo: '".getMoeda($qtdconsumo)."'. $idvoconsumo";
+								$msgtemp .= "<br> Valor exato: QTD dispon√≠vel:'$saldoqtd'| Consumo: '$qtdconsumo'";
 								throw new excecaoGenerica($msgtemp);
-								//echoo("QTD consumo insuficiente. QTD disponÌvel:'".getMoeda($saldoqtd)."'| Consumo: '".getMoeda($qtdconsumo)."'. $idvoconsumo");
+								//echoo("QTD consumo insuficiente. QTD dispon√≠vel:'".getMoeda($saldoqtd)."'| Consumo: '".getMoeda($qtdconsumo)."'. $idvoconsumo");
 							}else if(!isAtributoValido($saldovalor) || $saldovalor < $vlconsumo){
-								throw new excecaoGenerica("Saldo consumo insuficiente. Valor disponÌvel:'".getMoeda($saldovl)."'| Consumo: '".getMoeda($vlconsumo)."'. $idvoconsumo");
-								//echoo("Saldo consumo insuficiente. Valor disponÌvel:'".getMoeda($saldovl)."'| Consumo: '".getMoeda($vlconsumo)."'. $idvoconsumo");
+								throw new excecaoGenerica("Saldo consumo insuficiente. Valor dispon√≠vel:'".getMoeda($saldovl)."'| Consumo: '".getMoeda($vlconsumo)."'. $idvoconsumo");
+								//echoo("Saldo consumo insuficiente. Valor dispon√≠vel:'".getMoeda($saldovl)."'| Consumo: '".getMoeda($vlconsumo)."'. $idvoconsumo");
 							}
 						}
 
@@ -6044,7 +6051,7 @@ function getArraySaldoFaturaItem($vocontratoconsumoitem, $levantarExcecao=true){
 	//aqui se busca o total de fatura e total de OS, QUE EH DIFERENTE DO SALDO	
 	$colecao = $dbconsumo->consultarTelaConsultaFiltro($filtro);
 	if(isColecaoVazia($colecao)){
-		throw new excecaoAtributoInvalido("N„o h· item '$cditem'x'$sqlote' registrado.Numero Doc.: '$tpDoc'$numdoc");		
+		throw new excecaoAtributoInvalido("N√£o h√° item '$cditem'x'$sqlote' registrado.Numero Doc.: '$tpDoc'$numdoc");		
 	}
 	
 	$qtOS = 0;
@@ -6102,11 +6109,11 @@ function getArraySaldoFaturaItem($vocontratoconsumoitem, $levantarExcecao=true){
 				$saldoQTDAComparar = number_format($saldoQTDAComparar,2);
 								
 				if(!isAtributoValido($saldoQTDAComparar) || $saldoQTDAComparar < $qtdconsumo){
-					$msgtemp = "QTD consumo FATURA insuficiente. QTD disponÌvel:'".getMoeda($saldoQTDAComparar)."'| Consumo: '".getMoeda($qtdconsumo)."'. $idvoconsumo";
-					$msgtemp .= "<br> Valor exato: QTD disponÌvel:'$saldoQTDAComparar'| Consumo: '$qtdconsumo'";						
+					$msgtemp = "QTD consumo FATURA insuficiente. QTD dispon√≠vel:'".getMoeda($saldoQTDAComparar)."'| Consumo: '".getMoeda($qtdconsumo)."'. $idvoconsumo";
+					$msgtemp .= "<br> Valor exato: QTD dispon√≠vel:'$saldoQTDAComparar'| Consumo: '$qtdconsumo'";						
 					throw new excecaoGenerica($msgtemp);
 				}else if(!isAtributoValido($saldoVALORAComparar ) || $saldoVALORAComparar < $vlconsumo){
-					throw new excecaoGenerica("Saldo consumo FATURA insuficiente. Valor disponÌvel:'".getMoeda($saldoVALORAComparar)."'| Consumo: '".getMoeda($vlconsumo)."'. $idvoconsumo");
+					throw new excecaoGenerica("Saldo consumo FATURA insuficiente. Valor dispon√≠vel:'".getMoeda($saldoVALORAComparar)."'| Consumo: '".getMoeda($vlconsumo)."'. $idvoconsumo");
 				}
 			}			
 		
@@ -6260,7 +6267,7 @@ function isCaracteristicaContrato($vocontrato, $caracteristica){
 	//$vocontrato = new vocontrato();
 	$inCaracteristicas = $vocontrato->inCaracteristicas;
 	if(!isAtributoValido($inCaracteristicas)){
-		throw new excecaoAtributoObrigatorio("Para validaÁ„o das caracterÌsticas do termo, o campo especÌfico n„o pode ser nulo.");
+		throw new excecaoAtributoObrigatorio("Para valida√ß√£o das caracter√≠sticas do termo, o campo espec√≠fico n√£o pode ser nulo.");
 	}
 	if(!is_array($inCaracteristicas)){
 		$inCaracteristicas = getStringCampoSeparadorComoArray($inCaracteristicas);		
@@ -6285,14 +6292,14 @@ function isContratoAdesaoARP($voContratoInfoPK, $levantarExcecao=true){
 	$atrib = $voContratoInfoPK->voarp->cdOrgaoGestor;
 	$cdARP = $voContratoInfoPK->voarp->cd;
 	if(isAtributoValido($atrib) && $levantarExcecao){
-		throw new excecaoAtributoInvalido("IndicaÁ„o de ARP do Contrato info nao pode ser nula.");
+		throw new excecaoAtributoInvalido("Indica√ß√£o de ARP do Contrato info nao pode ser nula.");
 	}
 	
 	return  isAtributoValido($cdARP) && isAtributoValido($atrib) && $atrib != constantes::$CD_OPCAO_NENHUM_INTEIRO;
 }
 
 /**
- * usada na planilha de apostilamento do robÙ
+ * usada na planilha de apostilamento do rob√¥
  * @return string
  */
 function getDescricaoTermoDemanda(){	
@@ -6354,17 +6361,17 @@ function validarEmpenhosContrato($vo){
 
 	if($iscontratoSemEmpenho){
 		if($existeEmpenho){
-			throw new excecaoAtributoObrigatorio("Termo indicado n„o possui empenho.");
+			throw new excecaoAtributoObrigatorio("Termo indicado n√£o possui empenho.");
 		}
 	
 	}else{
 		if($termoTemEmpenho && !$existeEmpenho){
-			throw new excecaoAtributoObrigatorio("N„o foram encontrados empenhos relacionados. 
-					Verifique se foram incluÌdos na funÁ„o '".voContratoEmpenho::getTituloJSP()."' OU remova a data de assinatura, e tente novamente.");
+			throw new excecaoAtributoObrigatorio("N√£o foram encontrados empenhos relacionados. 
+					Verifique se foram inclu√≠dos na fun√ß√£o '".voContratoEmpenho::getTituloJSP()."' OU remova a data de assinatura, e tente novamente.");
 		}
 		
 		if(!$termoTemEmpenho && $existeEmpenho){
-			throw new excecaoAtributoObrigatorio("Termo indicado n„o possui empenho. Remova os empenhos relacionados ou indique existÍncia de empenho na funÁ„o '".vocontrato::getTituloJSP()."'.");
+			throw new excecaoAtributoObrigatorio("Termo indicado n√£o possui empenho. Remova os empenhos relacionados ou indique exist√™ncia de empenho na fun√ß√£o '".vocontrato::getTituloJSP()."'.");
 		}	
 	}	
 }
@@ -6469,7 +6476,7 @@ function getContratoHTMLArray($pArray){
 	echo $comboTipoContrato;
 	echo "</TD><TD>";
 	?>
-	N˙mero:
+	N√∫mero:
 <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)"
 	id="<?=$pIDCampoCdContrato?>" name="<?=$pNmCampoCdContrato?>"
 	value="<?php echo(complementarCharAEsquerda($cdContrato, "0", TAMANHO_CODIGOS_SAFI));?>"
@@ -6494,7 +6501,7 @@ function getContratoHTMLArray($pArray){
 	if($pcomChaveCompleta){
 	?>
 		<br>
-		<INPUT type="text" id="<?=$pIDCampoSqEspecieContrato?>" name="<?=vocontrato::$nmAtrSqEspecieContrato?>" value="<?=$sqEspecie;?>"  class="<?=$cssSqEspecieContrato?>" size="3" maxlength=2 <?=$htmlSqEspecieContrato?>> ∫
+		<INPUT type="text" id="<?=$pIDCampoSqEspecieContrato?>" name="<?=vocontrato::$nmAtrSqEspecieContrato?>" value="<?=$sqEspecie;?>"  class="<?=$cssSqEspecieContrato?>" size="3" maxlength=2 <?=$htmlSqEspecieContrato?>> ¬∫
 		<?php				
 		//cria o combo
 		$combo = new select(dominioEspeciesContrato::getColecao());
@@ -6588,7 +6595,7 @@ function getHTMLInfoHiddenItemContrato($voAtual, $voitemAtualizado, $voitemMATER
 	$dadosSimulacao .= "<TD class='tabeladadosdestacado' nowrap>$chaveitemisolado</TD>\n";
 	
 	$dadosSimulacao .= "<TD class='tabeladadosdestacado' nowrap>"
-			. "Supr/AcrÈs(Opcional):" . getInputText ( $idQTDAtualAcresOpcional, $idQTDAtualAcresOpcional, "", "camponaoobrigatorioalinhadodireita", $tamCampoMoeda, null, "$js" )
+			. "Supr/Acr√©s(Opcional):" . getInputText ( $idQTDAtualAcresOpcional, $idQTDAtualAcresOpcional, "", "camponaoobrigatorioalinhadodireita", $tamCampoMoeda, null, "$js" )
 			. "|Item:" . getInputText ( $idQTDAtual, $idQTDAtual, getMoeda ($qtdOriginal), "camponaoobrigatorioalinhadodireita", $tamCampoMoeda, null, $js )
 			. "</TD>\n";
 	
@@ -6596,7 +6603,7 @@ function getHTMLInfoHiddenItemContrato($voAtual, $voitemAtualizado, $voitemMATER
 	$dadosSimulacao .= "<TD class='tabeladadosdestacado' nowrap>" . getInputText ( $idCampoFa, $idCampoFa, getMoeda ( $voAtual->fator ), "camponaoobrigatorioalinhadodireita", $tammenor, null, $js ) . "</TD>\n";	
  
 	$dadosSimulacao .= "<TD class='tabeladadosdestacado' nowrap>"
-					. "Supr/AcrÈs(Opcional):" . getInputText ( $idVlAtualAcresOpcional, $idVlAtualAcresOpcional, "", "camponaoobrigatorioalinhadodireita", $tamCampoMoeda, null, "$js" )
+					. "Supr/Acr√©s(Opcional):" . getInputText ( $idVlAtualAcresOpcional, $idVlAtualAcresOpcional, "", "camponaoobrigatorioalinhadodireita", $tamCampoMoeda, null, "$js" )
 					. "|Item:" . getInputText ( $idVlAtual, $idVlAtual, getMoeda ( $vlOriginal, 4 ), "camponaoobrigatorioalinhadodireita", $tamCampoMoeda, null, "$js" )	
 					. "</TD>\n";
 	
@@ -6639,7 +6646,7 @@ function getEmailGestaoContratoArray($vocontrato, $registroemails=null){
 	}
 	
 	if(!$isEmailGestorValido){
-		$msg = "<br><br><u><b>Contrato SEM E-MAIL V¡LIDO para o Gestor.</b></u> ".$vocontrato->getMensagemRetornoTelaSucesso() .".";
+		$msg = "<br><br><u><b>Contrato SEM E-MAIL V√ÅLIDO para o Gestor.</b></u> ".$vocontrato->getMensagemRetornoTelaSucesso() .".";
 		throw new excecaoGenerica($msg);
 	}else{
 		//se o alerta for valido, acrescenta o e-mail do gestor
@@ -6769,7 +6776,7 @@ function getObsPeriodoReajusteContrato($array){
 					;					
 		$dstermovigente = getTextoHTMLNegrito("termo abaixo indicado");		
 		if(!$isPedidoTempestivo){
-			$msg = "Pedido intempestivo, considerando a vigÍncia do $dstermovigente.";
+			$msg = "Pedido intempestivo, considerando a vig√™ncia do $dstermovigente.";
 			return $msg;				
 		}
 		
@@ -6777,12 +6784,12 @@ function getObsPeriodoReajusteContrato($array){
 			$prazorestante = getQtdDiasEntreDatas(getDataHoje(), $dtBaseAnoReajuste);
 			$prazorestante = getTextoHTMLNegrito($prazorestante);
 			$prazorestante = " (restam $prazorestante dias)";
-			$msg = "Decurso do prazo para reajuste '$anoSolicNegrito'-" . ($anoSolic + 1) . "' ainda n„o consumado$prazorestante: a solicitaÁ„o È anterior ‡ consumaÁ„o da anualidade da data base '$dtBaseReajustehtmlNegrito' 
+			$msg = "Decurso do prazo para reajuste '$anoSolicNegrito'-" . ($anoSolic + 1) . "' ainda n√£o consumado$prazorestante: a solicita√ß√£o √© anterior √† consuma√ß√£o da anualidade da data base '$dtBaseReajustehtmlNegrito' 
 					para o $dstermovigente.";
 			
 			$isPreclusao = isDataFimMaiorDataInicio($dtLimiteTAAnteriorHTML, $dtSolicitacao);
 			if($isPreclusao){
-				$msg .= "<br>Se o pedido se refere a '$anoSolicAnteriorNegrito', h· preclus„o do direito por ter sido efetuado apÛs '$dtLimiteTAAnteriorHTMLNegrito', data limite em relaÁ„o ao termo anterior.";
+				$msg .= "<br>Se o pedido se refere a '$anoSolicAnteriorNegrito', h√° preclus√£o do direito por ter sido efetuado ap√≥s '$dtLimiteTAAnteriorHTMLNegrito', data limite em rela√ß√£o ao termo anterior.";
 			}
 			return $msg;
 		}
@@ -6791,7 +6798,7 @@ function getObsPeriodoReajusteContrato($array){
 		$periodo = getTextoHTMLNegrito($periodo);		
 		
 		$texto = "Considerando a data base de '$dtBaseReajustehtmlNegrito'
-			, e que a solicitaÁ„o ao reajuste ocorreu na vigÍncia do $dstermovigente, o perÌodo de c·lculo do Ìndice ser·: $periodo , concedido a partir de '$dtBaseReajustehtmlNegrito'.";		
+			, e que a solicita√ß√£o ao reajuste ocorreu na vig√™ncia do $dstermovigente, o per√≠odo de c√°lculo do √≠ndice ser√°: $periodo , concedido a partir de '$dtBaseReajustehtmlNegrito'.";		
 	}*/
 	
 	if(isAtributoValido($dtSolicitacao)){
@@ -6845,7 +6852,7 @@ function isPedidoReajusteTempestivoAno($votermovigente, $dtSolicitacao, $dtBaseR
 		$isPrazoReajusteCompleto = isDataFimMaiorDataInicio($dtBaseAnoReajuste, getDataHoje(), true);
 		
 	}else{
-		throw new excecaoGenerica("Para determinar tempestividade do pedido de reajuste, informe os campos necess·rios.");
+		throw new excecaoGenerica("Para determinar tempestividade do pedido de reajuste, informe os campos necess√°rios.");
 	}	
 	
 	$dstermovigente = getTextoHTMLNegrito($dstermovigente);
@@ -6854,7 +6861,7 @@ function isPedidoReajusteTempestivoAno($votermovigente, $dtSolicitacao, $dtBaseR
 	
 	$permitecalculoreajuste = $isPrazoReajusteCompleto && $isPedidoTempestivo;  
 	if(!$isPedidoTempestivo){
-		$msgtemp = "=> Pedido feito apÛs a data limite: h· preclus„o do direito, considerando que o termo vigente indicado tem como data final ". getTextoHTMLNegrito($dtFimPedidoReajusteTAVigenteHTML) .".";
+		$msgtemp = "=> Pedido feito ap√≥s a data limite: h√° preclus√£o do direito, considerando que o termo vigente indicado tem como data final ". getTextoHTMLNegrito($dtFimPedidoReajusteTAVigenteHTML) .".";
 		$msgtemp = getTextoHTMLDestacado($msgtemp , constantes::$CD_OPCAO_SEM_COR, false, "yellow");
 		$msg .= $conector . $msgtemp ;		
 		$conector = "<br>";
@@ -6869,7 +6876,7 @@ function isPedidoReajusteTempestivoAno($votermovigente, $dtSolicitacao, $dtBaseR
 	
 	if($permitecalculoreajuste){
 		$periodo = getTextoHTMLNegrito($periodo);		
-		$msgtemp = "=> o perÌodo de c·lculo do Ìndice ser·: de $periodo , concedido a partir da data base acima indicada.";
+		$msgtemp = "=> o per√≠odo de c√°lculo do √≠ndice ser√°: de $periodo , concedido a partir da data base acima indicada.";
 		$msgtemp = getTextoHTMLDestacado($msgtemp , "blue");
 		$msg .= $conector . $msgtemp;
 		$conector = "<br>";
@@ -6877,7 +6884,7 @@ function isPedidoReajusteTempestivoAno($votermovigente, $dtSolicitacao, $dtBaseR
 	
 	
 	/*if($isPreclusao){
-		$msg .= $conector . "=> h· preclus„o do direito, considerando que o termo vigente indicado tem como data final ". getTextoHTMLNegrito($dtFimPedidoReajusteTAVigenteHTML) .".";
+		$msg .= $conector . "=> h√° preclus√£o do direito, considerando que o termo vigente indicado tem como data final ". getTextoHTMLNegrito($dtFimPedidoReajusteTAVigenteHTML) .".";
 		$conector = "<br>";		
 	}*/
 	
@@ -6886,13 +6893,13 @@ function isPedidoReajusteTempestivoAno($votermovigente, $dtSolicitacao, $dtBaseR
 		$prazorestante = getQtdDiasEntreDatas(getDataHoje(), $dtBaseAnoReajuste);
 		$prazorestante = getTextoHTMLNegrito($prazorestante);
 		$prazorestante = " (restam $prazorestante dias)";
-		$msg = "Decurso do prazo para reajuste '$anoSolicNegrito' ainda n„o consumado$prazorestante: a solicitaÁ„o È anterior ‡ consumaÁ„o da anualidade da data base '$dtBaseReajustehtmlNegrito'
+		$msg = "Decurso do prazo para reajuste '$anoSolicNegrito' ainda n√£o consumado$prazorestante: a solicita√ß√£o √© anterior √† consuma√ß√£o da anualidade da data base '$dtBaseReajustehtmlNegrito'
 		para o $dstermovigente.";
 			
 		$isPreclusao = isDataFimMaiorDataInicio($dtLimiteTAAnteriorHTML, $dtSolicitacao);
 		
 		if($isPreclusao){
-			$msg .= "<br>Se o pedido se refere a '$anoSolicAnteriorNegrito', h· preclus„o do direito por ter sido efetuado apÛs '$dtLimiteTAAnteriorHTMLNegrito', data limite em relaÁ„o ao termo anterior.";
+			$msg .= "<br>Se o pedido se refere a '$anoSolicAnteriorNegrito', h√° preclus√£o do direito por ter sido efetuado ap√≥s '$dtLimiteTAAnteriorHTMLNegrito', data limite em rela√ß√£o ao termo anterior.";
 		}
 	}*/
 		 
@@ -6911,7 +6918,7 @@ function isTpContratoEventoValido($vocontratoevento){
 	
 	if(!isContratoValido($vocontrato, false)){
 		//varDumpAdmin($vocontrato);
-		throw new excecaoGenerica("As caracterÌsticas do termo È campo obrigatÛrio para determinar se seu tipo È permitido!");
+		throw new excecaoGenerica("As caracter√≠sticas do termo √© campo obrigat√≥rio para determinar se seu tipo √© permitido!");
 	}
 	$carac = $vocontrato->inCaracteristicas;
 	//$isTermoMater = $vocontrato->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER; 
@@ -7079,7 +7086,7 @@ function validaValorItemContrato($vocontrato, $levantarExcecao = true, $msgCompl
 						
 					/*$msgtermo = "QTD: $qtdTermo | VL: $vlTermo";
 					$msgtermoatual = "Atualizado:QTD $qtdTermoAtual | VL: $vlTermoAtual";
-					$msgFim = "Valor do termo inv·lido.<br>$msgtermo<br>$msgtermoatual ";*/
+					$msgFim = "Valor do termo inv√°lido.<br>$msgtermo<br>$msgtermoatual ";*/
 					
 					if($qtdTermo != $qtdTermoAtual){
 						$isAlteraQTD = true; 
@@ -7110,7 +7117,7 @@ function validaValorItemContrato($vocontrato, $levantarExcecao = true, $msgCompl
 				if(isAtributoValido($msgComplementar)){
 					$conector = "<br>";
 				}
-				$msgComplementar .= $conector . getTextoHTMLDestaqueAmarelo("N„o ha itens cadastrados para o presente termo.");
+				$msgComplementar .= $conector . getTextoHTMLDestaqueAmarelo("N√£o ha itens cadastrados para o presente termo.");
 			}
 			try{
 				$conector = "";
@@ -7125,13 +7132,13 @@ function validaValorItemContrato($vocontrato, $levantarExcecao = true, $msgCompl
 				
 				if($isTermoAlteraVlUnitario xor $isAlteraVlUnitario){
 					$levantarerro = true;
-					$atriberro .= $conector . "Vl.Unit·rio";
+					$atriberro .= $conector . "Vl.Unit√°rio";
 					$conector = " e ";					
 				}
 				
 				//verifica se eh caso de acrescimo qualitativo para nao levantar o erro indicado
 				if($levantarerro && $isacrescimoQualitativo){
-					$atriberro .= " " . getTextoHTMLDestaqueAmarelo("(TEM ALTERA«√O QUALITATIVA)");
+					$atriberro .= " " . getTextoHTMLDestaqueAmarelo("(TEM ALTERA√á√ÉO QUALITATIVA)");
 					//verifica se vai levantar o erro para o caso de NAO ser alteracao qualitativa
 					foreach ($arrayItens as $cdItemTemp => $booleanQualitativo){
 						if(!$booleanQualitativo){
@@ -7149,10 +7156,10 @@ function validaValorItemContrato($vocontrato, $levantarExcecao = true, $msgCompl
 						$strItens = getArrayComoStringCampoSeparador(array_keys($arrayItens), ",");
 						$strItens = "<br>Itens: ($strItens) ";
 					}
-					$msgOrientacao = "H· divergÍncia, em relaÁ„o ao evento atual, do(s) atributo(s) seguinte(s): $atriberro.
+					$msgOrientacao = "H√° diverg√™ncia, em rela√ß√£o ao evento atual, do(s) atributo(s) seguinte(s): $atriberro.
 							$strItens
 							<br>Evento Atual: '$idEventoAtual'
-							<br>Verifique se as alteraÁıes aos itens foram corretamente registradas, inclusive, se a DATA DE EFEITOS do termo desejado foi corretament informada.<br>";
+							<br>Verifique se as altera√ß√µes aos itens foram corretamente registradas, inclusive, se a DATA DE EFEITOS do termo desejado foi corretament informada.<br>";
 					
 					if(isAtributoValido($msgComplementar)){
 						$msgOrientacao .= "<br>$msgComplementar<br>";
@@ -7166,11 +7173,11 @@ function validaValorItemContrato($vocontrato, $levantarExcecao = true, $msgCompl
 				}
 			}
 		}else{
-			$msgOrientacao .= "Termo È o atual. Itens v·lidos.";
+			$msgOrientacao .= "Termo √© o atual. Itens v√°lidos.";
 		}
 		
 	}else{
-		$msgOrientacao .= "Termo n„o altera valor contratual.";
+		$msgOrientacao .= "Termo n√£o altera valor contratual.";
 	}		
 	
 	return array($valido, $msgOrientacao);	
@@ -7214,7 +7221,7 @@ function isContratoNLC($vocontratoinfo, $levantarexcecao=true){
 	//$vocontratoinfo = new voContratoInfo();
 	$cdprorrog = $vocontratoinfo->inPrazoProrrogacao;
 	if(!isAtributoValido($cdprorrog) && $levantarexcecao){
-		throw new excecaoAtributoObrigatorio("N„o È possÌvel verificar a Lei da contrataÁ„o posto que o campo 'PrazoPrrog.' n„o foi preenchido.");
+		throw new excecaoAtributoObrigatorio("N√£o √© poss√≠vel verificar a Lei da contrata√ß√£o posto que o campo 'PrazoPrrog.' n√£o foi preenchido.");
 	}
 	$colecaoNLC = dominioProrrogacaoContrato::getColecaoNovaLeiLicitacoes();
 	
@@ -7238,13 +7245,13 @@ function validaApostilamentoEmpenhoSemVigencia($vocontrato, $levantaexcecao = tr
 		$permiteapostForaVigencia = $vocontrato->dtAssinatura == $vocontrato->dtVigenciaInicial && $vocontrato->dtAssinatura == $vocontrato->dtVigenciaFinal;
 		if(!$permiteapostForaVigencia){
 			if($levantaexcecao){
-				throw new excecaoGenerica("Para apostilamento de empenho fora da vigÍncia, as datas devem ser iguais!");
+				throw new excecaoGenerica("Para apostilamento de empenho fora da vig√™ncia, as datas devem ser iguais!");
 			}
 		}else{
 			//dai nao precisa validar data!
 			$naovalidadata = true;
 			if($levantaexcecao){
-				$vocontrato->acrescentarMsgComplementarRetornoTela("Apostilamento de empenho permitido, ainda que para contrato n„o vigente!");
+				$vocontrato->acrescentarMsgComplementarRetornoTela("Apostilamento de empenho permitido, ainda que para contrato n√£o vigente!");
 			}
 		}
 	}		
@@ -7252,8 +7259,8 @@ function validaApostilamentoEmpenhoSemVigencia($vocontrato, $levantaexcecao = tr
 }
 
 function getLinkMovimentacoesContrato($voContrato, $comcontratada=true,$semdescricao=false, $separador="|", $dimensaoquadrada = 17){
-	$descricaoIMAGEMMov = "MovimentaÁıes";
-	$descricaoIMAGEMConso = "ConsolidaÁ„o";
+	$descricaoIMAGEMMov = "Movimenta√ß√µes";
+	$descricaoIMAGEMConso = "Consolida√ß√£o";
 	$descricaoIMAGEMGeral = "Geral";
 	$descricaoIMAGEMFornecedor = "Fornecedor";
 	
@@ -7319,7 +7326,7 @@ function isTipoContratoValido($vocontrato, $naovalidadata){
 	
 	$iscontratodescontinuado = in_array($tipo, dominioTipoContrato::getColecaoContratosDescontinuados()) || $isdescricaodescontinuada;
 	if(!$naovalidadata && !$isInclusaoMenor2025 && $isMater && $iscontratodescontinuado){
-		throw new excecaoAtributoInvalido("Tipo '".dominioTipoContrato::getDescricao($tipo)."' descontinuado para novos contratos MATER. Utilize aqueles indicados pela gest„o.");
+		throw new excecaoAtributoInvalido("Tipo '".dominioTipoContrato::getDescricao($tipo)."' descontinuado para novos contratos MATER. Utilize aqueles indicados pela gest√£o.");
 	}	
 }
 
@@ -7339,8 +7346,8 @@ function getComponenteCamposSisteasExternos($vo, $isDetalhamento=false){
     }
     
     $arrayBidimensionalLinhaXCelula[] = array(
-        "&nbsp;<b>PNCP</b>.ContrataÁ„o(PL):",
-        getTextoHTMLTagMouseOver("", "Processo da contrataÁ„o gerado pelo PNCP - ex.formato: 10572014001024-1-000001/2025") . $campoPLPNCP,
+        "&nbsp;<b>PNCP</b>.Contrata√ß√£o(PL):",
+        getTextoHTMLTagMouseOver("", "Processo da contrata√ß√£o gerado pelo PNCP - ex.formato: 10572014001024-1-000001/2025") . $campoPLPNCP,
     );
     $arrayBidimensionalLinhaXCelula[] = array(
         "&nbsp;<b>PNCP</b>.Contrato:",
@@ -7348,17 +7355,17 @@ function getComponenteCamposSisteasExternos($vo, $isDetalhamento=false){
     );
     $arrayBidimensionalLinhaXCelula[] = array(
         "&nbsp;<b>Efisco</b>.Contrato('principal'):",
-        getTextoHTMLTagMouseOver("", "InformaÁ„o encontrada, geralmente, na nota de empenho. " . voContratoInfo::$MSG_FORMATO_CONTRATOEFISCO. ")"). $campoefisco,
+        getTextoHTMLTagMouseOver("", "Informa√ß√£o encontrada, geralmente, na nota de empenho. " . voContratoInfo::$MSG_FORMATO_CONTRATOEFISCO. ")"). $campoefisco,
     );
     
-    $msgAlternaticaProfisco = "* Ao cadastrar o contrato no PEIntegrado, atentar para o fato de que apenas a modalidade PREG√O tem o PL processado no sistema.";
+    $msgAlternaticaProfisco = "* Ao cadastrar o contrato no PEIntegrado, atentar para o fato de que apenas a modalidade PREG√ÉO tem o PL processado no sistema.";
     if($voContrato->tipo != dominioTipoContrato::$CD_TIPO_PROFISCO){
         $msgAlternaticaProfisco = "";
     }
     
     $arrayBidimensionalLinhaXCelula[] = array(
         "&nbsp;<b>PEIntegrado</b>.Contrato:",
-        getTextoHTMLTagMouseOver("", "N˙mero do contrato cadastrado no PEIntegrado"). $campoPEI . $msgAlternaticaProfisco,
+        getTextoHTMLTagMouseOver("", "N√∫mero do contrato cadastrado no PEIntegrado"). $campoPEI . $msgAlternaticaProfisco,
     );
     
     return getHTMLTABLE($arrayBidimensionalLinhaXCelula);    

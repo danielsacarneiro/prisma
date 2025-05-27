@@ -27,8 +27,8 @@ function isPublicarValorAnual($termo){
 function getModeloPublicacaoPreenchido($registrobanco, $isARP=false, $usarValorAnual=false){
 	/*
 	 MODELO PUBLICACAO
-	 5∫ T.A. AO C-SAFI N∫ 017/17. ProrrogaÁ„o do prazo de vigÍncia do contrato mater.
-	 Contratada: ORGANIZA«’ES CERCRED LTDA EPP, CNPJ: 11.222.008/0001-19. VigÍncia: 01.01.2020 a 31.12.2020.
+	 5¬∫ T.A. AO C-SAFI N¬∫ 017/17. Prorroga√ß√£o do prazo de vig√™ncia do contrato mater.
+	 Contratada: ORGANIZA√á√ïES CERCRED LTDA EPP, CNPJ: 11.222.008/0001-19. Vig√™ncia: 01.01.2020 a 31.12.2020.
 	 */
 	$iscontrato = !$isARP;
 	$exigevalor = false;
@@ -58,7 +58,7 @@ function getModeloPublicacaoPreenchido($registrobanco, $isARP=false, $usarValorA
 		
 		$isAdesaoSAD = $termo->tipo == dominioTipoContrato::$CD_TIPO_ADESAO_SAD;
 		if($isAdesaoSAD){
-			$message = "Contratos '".dominioTipoContrato::$DS_TIPO_ADESAO_SAD."' possuem texto de publicaÁ„o prÛprio. Verifique no SEI relacionado ao '$contrato'.<br>";			
+			$message = "Contratos '".dominioTipoContrato::$DS_TIPO_ADESAO_SAD."' possuem texto de publica√ß√£o pr√≥prio. Verifique no SEI relacionado ao '$contrato'.<br>";			
 			$publicacao = getTextoHTMLDestacado($message);
 			return $publicacao;
 			//throw new excecaoGenerica($message);
@@ -89,15 +89,15 @@ function getModeloPublicacaoPreenchido($registrobanco, $isARP=false, $usarValorA
 		if($resumirobjeto){
 			$conectemp = "";
 			if($isprorrog){
-				$definicaoobjeto .= $conectemp."ProrrogaÁ„o";
+				$definicaoobjeto .= $conectemp."Prorroga√ß√£o";
 				$conectemp = ",";
 			}
 			if($isAcrescimo){
-				$definicaoobjeto .= $conectemp."AcrÈscimo";
+				$definicaoobjeto .= $conectemp."Acr√©scimo";
 				$conectemp = ",";
 			}
 			if($isSupressao){
-				$definicaoobjeto .= $conectemp."Supress„o";
+				$definicaoobjeto .= $conectemp."Supress√£o";
 				$conectemp = ",";
 			}
 			if($isReajuste){
@@ -123,7 +123,7 @@ function getModeloPublicacaoPreenchido($registrobanco, $isARP=false, $usarValorA
 	$publicacao = "$contrato $empresa $tpdoc:$doc ";
 	
 	if(!$resumirobjeto){
-		$objeto = getTextoHTMLDestacado("XXX[RESUMIR OBJETO AO M¡XIMO]", "blue")
+		$objeto = getTextoHTMLDestacado("XXX[RESUMIR OBJETO AO M√ÅXIMO]", "blue")
 		. $objeto
 		.getTextoHTMLDestacado("[RESUMIR]XXX", "blue");		
 	}
@@ -133,9 +133,9 @@ function getModeloPublicacaoPreenchido($registrobanco, $isARP=false, $usarValorA
 	$publicacao .= " Ass:$dataAssinatura";
 	$usarExpressaoAPArtirDe = !$isprorrog && ($isAcrescimo || $isSupressao);
 	if($datainicio == $datafim){
-		$publicacao .= " VigÍncia:$datainicio.";
+		$publicacao .= " Vig√™ncia:$datainicio.";
 	}else{
-		$publicacao .= " VigÍncia:";
+		$publicacao .= " Vig√™ncia:";
 		$conector = "";		
 		//sempre vai ter data de inicio
 		//if(isAtributoValido($datainicio)){
@@ -165,7 +165,7 @@ function getModeloPublicacaoPreenchido($registrobanco, $isARP=false, $usarValorA
 	if($isEscopo && (($isprorrog && !$isAumentaValor) || $isSemEmpenho)){
 		$dsValor = $semcusto;// . getTextoHTMLDestacado("[ATENCAO: CONFIRME SE PRORROG POR ESCOPO ou CONTRATO SEM EMPENHO/CUSTO]");
 	}else if(!isAtributoValido($valor) || $valor=="0,00"){
-		$dsValor = $semcusto . getTextoHTMLDestacado("[ATENCAO: CONFIRME SE O TERMO DE FATO N√O TEM VALOR]");		
+		$dsValor = $semcusto . getTextoHTMLDestacado("[ATENCAO: CONFIRME SE O TERMO DE FATO N√ÉO TEM VALOR]");		
 		if($exigevalor){			
 			$id = $termo->getMensagemRetornoTelaSucesso();
 			$message = "<br>Termo exige valor maior que zero. $id<br>";
@@ -185,7 +185,7 @@ function getModeloPublicacaoPreenchido($registrobanco, $isARP=false, $usarValorA
 			"Nome.Contratada" => $empresa,
 			"Tp.Doc.Contratada" => $tpdoc,
 			"Num.Doc.Contratada" =>$doc,
-			"Data.InÌcio.VigÍncia" => $datainicio,
+			"Data.In√≠cio.Vig√™ncia" => $datainicio,
 			"Contrato" => $contrato,
 			"Data.Assinatura" =>$dataAssinatura,
 			"Valor" =>$valor,
@@ -193,7 +193,7 @@ function getModeloPublicacaoPreenchido($registrobanco, $isARP=false, $usarValorA
 	
 	if(!$permiteDtFimNula){
 		//$arrayValidacao[]=$datafim;
-		$arrayAtributosObrigatorios = putElementoArray2NoArray1ComChaves ( $arrayAtributosObrigatorios, array("Data.Fim.VigÍncia" => $datafim));
+		$arrayAtributosObrigatorios = putElementoArray2NoArray1ComChaves ( $arrayAtributosObrigatorios, array("Data.Fim.Vig√™ncia" => $datafim));
 	}
 	
 	$indice = getIndiceArrayAtributoInValido(array_values($arrayAtributosObrigatorios));
@@ -201,13 +201,13 @@ function getModeloPublicacaoPreenchido($registrobanco, $isARP=false, $usarValorA
 	$arrayIndicesInvalidos = removeElementoArray($arrayIndicesInvalidos, $indice);
 	//como o indice ja vai no aviso abaixo, nao precisa ser listado de novo a seguir
 	if($indice != -1){
-		$msg = "$publicacao" . getTextoHTMLNegrito("<br><br>Atributo obrigatÛrio n„o pode ser vazio:<br> " . array_keys($arrayAtributosObrigatorios)[$indice]);
+		$msg = "$publicacao" . getTextoHTMLNegrito("<br><br>Atributo obrigat√≥rio n√£o pode ser vazio:<br> " . array_keys($arrayAtributosObrigatorios)[$indice]);
 		//varDumpAdmin($arrayIndicesInvalidos);
 		if(!isAtributoArrayVazio($arrayIndicesInvalidos)){
 			//varDumpAdmin($arrayAtributosObrigatorios);
 			$str = getStringDoArrayPorIndices(array_keys($arrayAtributosObrigatorios), $arrayIndicesInvalidos);
 			//if(isatributo){
-				$msg .= "<br><br>Verifique tambÈm: $str" ;
+				$msg .= "<br><br>Verifique tamb√©m: $str" ;
 			//}
 		}
 		throw new excecaoAtributoInvalido($msg);
@@ -276,7 +276,7 @@ function getTextoPublicacaoContratosArray($cdusuresp=null){
 	$colecao = $db->consultarTelaConsulta(new voDemanda(), $filtro); 
 	
 	if(!isColecaoVazia($colecao)){		
-		echoo(getTextoHTMLNegrito("Verificar se o valor ser· GLOBAL ou ANUAL."));
+		echoo(getTextoHTMLNegrito("Verificar se o valor ser√° GLOBAL ou ANUAL."));
 		foreach ($colecao as $registro){
 			$vocontrato = vocontrato::getVODeRegistroBanco($registro);
 			$usarValorAnual = isPublicarValorAnual($vocontrato);
@@ -303,7 +303,7 @@ function getTextoPublicacaoContratosArray($cdusuresp=null){
 }
 
 function getTextoPublicacaoGeral($cdusuresp=null){
-	$retorno .= "SUBTÕTULO: <b>EXTRATO DE CONTRATOS</b><br>";
+	$retorno .= "SUBT√çTULO: <b>EXTRATO DE CONTRATOS</b><br>";
 	$array = getTextoPublicacaoContratosArray($cdusuresp);
 
 	$retorno .= $array[0];	
@@ -312,7 +312,7 @@ function getTextoPublicacaoGeral($cdusuresp=null){
 	$numdemandas += $qtd;
 	 
 	$retorno .= constantes::$NM_AUTORIDADE_PUBLICACAO;
-	$retorno .= "<br><br>SUBTÕTULO: <b>EXTRATO DE ATAS DE REGISTRO DE PRE«O</b><br>";
+	$retorno .= "<br><br>SUBT√çTULO: <b>EXTRATO DE ATAS DE REGISTRO DE PRE√áO</b><br>";
 	//$retorno .= getTextoPublicacaoARPs($cdusuresp);
 	$array = getTextoPublicacaoARPArray($cdusuresp);
 	$retorno .= $array[0];
@@ -386,7 +386,7 @@ function getDadosPublicacaoContratoArray($array) {
 	$dbcontrato = new dbcontrato();
 	$id = $vocontrato->getMensagemRetornoTelaSucesso();
 	if(isAtributoValido($indice)){
-		$id = $id . "($indice ∫ REGISTRO)";
+		$id = $id . "($indice ¬∫ REGISTRO)";
 	}
 
 	try{
@@ -399,8 +399,8 @@ function getDadosPublicacaoContratoArray($array) {
 		
 		//$vocontratotemp = new vocontrato();
 		if(!$isValidacaoDemanda && isAtributoValido($vocontratotemp->dtPublicacao)){
-		    $publicacao .= getTextoHTMLDestaqueAmarelo("Termo j· publicado em '".$vocontratotemp->dtPublicacao."'.") . "<br>";
-			//throw new excecaoGenerica("Termo j· publicado em '".$vocontratotemp->dtPublicacao."'.");
+		    $publicacao .= getTextoHTMLDestaqueAmarelo("Termo j√° publicado em '".$vocontratotemp->dtPublicacao."'.") . "<br>";
+			//throw new excecaoGenerica("Termo j√° publicado em '".$vocontratotemp->dtPublicacao."'.");
 		}
 		
 		$isMater = $vocontratotemp->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER;
@@ -413,12 +413,12 @@ function getDadosPublicacaoContratoArray($array) {
 			$vocontratoremessa->getDadosBanco($registrobanco);
 			$isIncluidoSistemaExterno = in_array($vocontratoremessa->situacao, array_keys(dominioSituacaoContratoLicon::getColecaoIncluidoSucesso()));
 			if(!$isIncluidoSistemaExterno){
-				throw new excecaoGenerica("ObrigatÛrio o registro em $dsSistemaExterno: $id");
+				throw new excecaoGenerica("Obrigat√≥rio o registro em $dsSistemaExterno: $id");
 			}
 		}else{
 			if($vodemandaoriginal != null){
 				//$vodemandaoriginal = new voDemanda();
-				$vodemandaoriginal->acrescentarMsgComplementarRetornoTela(getTextoHTMLDestaqueAmarelo("AtenÁ„o ao prazo de envio dos dados em $dsSistemaExterno."));
+				$vodemandaoriginal->acrescentarMsgComplementarRetornoTela(getTextoHTMLDestaqueAmarelo("Aten√ß√£o ao prazo de envio dos dados em $dsSistemaExterno."));
 			}
 		}
 						
@@ -437,8 +437,8 @@ function getDadosPublicacaoContratoArray($array) {
 			//o alerta eh igual aquele levantado em caso de mais de um registro. Dai irem para a mesma opcao
 			//levantando a mesma excecao
 			
-			$publicacao .= "<br>". getTextoHTMLDestaqueAmarelo("Termo $id j· possui data de publicaÁ„o '$data' .");
-			//throw new excecaoAtributoInvalido("Termo $id j· possui data de publicaÁ„o '$data' .");
+			$publicacao .= "<br>". getTextoHTMLDestaqueAmarelo("Termo $id j√° possui data de publica√ß√£o '$data' .");
+			//throw new excecaoAtributoInvalido("Termo $id j√° possui data de publica√ß√£o '$data' .");
 		}
 		
 		$vocontrato = new vocontrato();
@@ -463,8 +463,8 @@ function getDadosPublicacaoContratoArray($array) {
 				$vodemanda = getVODemandaPorContrato($vocontrato, true);
 			}
 			$dstpdoc = dominioTpDocumento::$CD_TP_DOC_CONTRATO . "-" . dominioTpDocumento::$DS_TP_DOC_CONTRATO;
-			throw new excecaoGenerica("Para publicaÁ„o, insira o documento do tipo '$dstpdoc' na funÁ„o '"
-					.voDocumento::getTituloJSP()."' e relacione-o ‡ demanda.|".$vodemanda->getMensagemRetornoTelaSucesso());
+			throw new excecaoGenerica("Para publica√ß√£o, insira o documento do tipo '$dstpdoc' na fun√ß√£o '"
+					.voDocumento::getTituloJSP()."' e relacione-o √† demanda.|".$vodemanda->getMensagemRetornoTelaSucesso());
 		}
 		
 		if(!$isValidacaoDemanda){			
@@ -473,7 +473,7 @@ function getDadosPublicacaoContratoArray($array) {
 			//$vodemanda = getVODemandaPorContrato($vocontrato, true);
 			//$vodemanda = new voDemanda();
 			if($vodemanda->situacao != dominioSituacaoDemanda::$CD_SITUACAO_EM_PUBLICACAO){
-				throw new excecaoGenerica("Para publicaÁ„o, a situaÁ„o da demanda relacionada deve ser '".dominioSituacaoDemanda::$DS_SITUACAO_EM_PUBLICACAO."'.|".$vodemanda->getMensagemRetornoTelaSucesso());
+				throw new excecaoGenerica("Para publica√ß√£o, a situa√ß√£o da demanda relacionada deve ser '".dominioSituacaoDemanda::$DS_SITUACAO_EM_PUBLICACAO."'.|".$vodemanda->getMensagemRetornoTelaSucesso());
 			}		
 		}		
 
@@ -483,17 +483,17 @@ function getDadosPublicacaoContratoArray($array) {
 		
 	}catch (excecaoMaisDeUmRegistroRetornado $ex){
 		//informa a existencia de publicacao anterior e deixa pro usuario pensar o que fazer.
-		/*$publicacao = "<br>".getTextoHTMLDestacado("VERIFIQUE O $id. … POSSÕVEL QUE J¡ TENHA SIDO PUBLICADO. APAGUE PARA DESCONSIDERAR.")
+		/*$publicacao = "<br>".getTextoHTMLDestacado("VERIFIQUE O $id. √â POSS√çVEL QUE J√Å TENHA SIDO PUBLICADO. APAGUE PARA DESCONSIDERAR.")
 		. $publicacao;*/
 		
 		$publicacao = trataExcecaoPublicacao($ex
-				, "<br>".getTextoHTMLDestacado("VERIFIQUE O $id. … POSSÕVEL QUE J¡ TENHA SIDO PUBLICADO. APAGUE PARA DESCONSIDERAR: " . $ex->getMessage()) . $publicacao
+				, "<br>".getTextoHTMLDestacado("VERIFIQUE O $id. √â POSS√çVEL QUE J√Å TENHA SIDO PUBLICADO. APAGUE PARA DESCONSIDERAR: " . $ex->getMessage()) . $publicacao
 				, $levantaExcecao);
 		
 	}catch (Exception $ex){
 		//informa a existencia de publicacao anterior e deixa pro usuario pensar o que fazer.		
 		$publicacao = trataExcecaoPublicacao($ex
-				, "<br>".getTextoHTMLDestacado($ex->getMsgEconti()) //. "." . getTextoHTMLDestacado("H¡ DADOS N√O PREENCHIDOS DO $id.")
+				, "<br>".getTextoHTMLDestacado($ex->getMsgEconti()) //. "." . getTextoHTMLDestacado("H√Å DADOS N√ÉO PREENCHIDOS DO $id.")
 				, $levantaExcecao);		
 		
 	}		

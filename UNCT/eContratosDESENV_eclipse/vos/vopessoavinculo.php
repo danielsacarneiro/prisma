@@ -18,7 +18,7 @@ include_once(caminho_lib."voentidade.php");
         var $inAtribuicaoPregoeiro = "";
 
 // ...............................................................
-// Funcoes ( Propriedades e métodos da classe )
+// Funcoes ( Propriedades e mÃ©todos da classe )
 
    function __construct() {
        parent::__construct();

@@ -45,7 +45,7 @@ class dbContratoExecucao extends dbprocesso {
 	}
 	
 	function alterar($vo) {
-		throw new excecaoGenerica ( "Operação não permitida." );
+		throw new excecaoGenerica ( "OperaÃ§Ã£o nÃ£o permitida." );
 		// $this->validarInclusao($vo);
 		// return parent::alterar($vo);
 	}

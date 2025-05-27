@@ -148,7 +148,7 @@ function truncarStringHTMLArray($pArray){
 	$numMaximoPalavras = $pArray[6];
 	
 	//$arrayParam = array(null, $gestor, 15, true, false, "", 2);	
-	$retorno = substr($string, 0, $tamMAximo+0);
+	$retorno = mb_substr($string, 0, $tamMAximo+0);
 	//echoo("PALAVRA:$string - PARCIAL: $retorno MAX: $tamMAximo TAM: " .strlen($string));
 	$truncou = strlen($retorno) < strlen($string);
 
@@ -159,8 +159,7 @@ function truncarStringHTMLArray($pArray){
 		}
 		$retorno = rtrim($retorno) . $complem;
 
-		if($comDivExpansivel){
-			//$retorno .= getDivHtmlExpansivel($nmDiv, $string);
+		if($comDivExpansivel){			
 			$retorno .= getDivHtmlExpansivel($nmDiv, $string, false, 'campoformulario', $corTextoTruncado);
 		}
 	}
@@ -540,8 +539,8 @@ function isMoedaValido($param) {
  * @param string $isDecimal
  */
 function isNumeroComDecimal($param, $isDecimal) {
-	//o traco È para valores negativos
-	//o E È de exponencial
+	//o traco √© para valores negativos
+	//o E √© de exponencial
 	$referencia = "012345678-9E";
 	
 	if ($isDecimal)
@@ -562,10 +561,10 @@ function isNumeroComDecimal($param, $isDecimal) {
 		// if(strpos($referencia, "$val") === true){
 		// eh o mesmo que, pois a posicao zero eh zero, e isso eh falso qd transformado pra boolean
 		if (strpos ( $referencia, "$val" ) || $val == "0") {
-			// echo $val. " È numero <br>";
+			// echo $val. " √© numero <br>";
 			$retorno = true;
 		} else {
-			// echo $val. " nao È numero <br>";
+			// echo $val. " nao √© numero <br>";
 			$retorno = false;
 			break;
 		}
@@ -812,12 +811,12 @@ function getArrayFormatadoLinhaImportacaoPorSeparador($param) {
 	$tam = sizeof($array);	
 	
 	if($param == null){
-		throw new excecaoNumProcLicImportacaoInvalido("Parametro a separar Proc Licitatorio  inv·lido:$param.");
+		throw new excecaoNumProcLicImportacaoInvalido("Parametro a separar Proc Licitatorio  inv√°lido:$param.");
 	}
 	
 	if($tam<2){
 		//se chegou no $separador=".", e nao conseguiu pelo menos 2 atributos..eh porque o formato esta errado
-		throw new excecaoNumProcLicImportacaoInvalido("Formato Proc Licitatorio inv·lido:$param.");
+		throw new excecaoNumProcLicImportacaoInvalido("Formato Proc Licitatorio inv√°lido:$param.");
 	}
 		
 	//a partir daqui $tam so podera ser 1 ou >=2
@@ -833,12 +832,12 @@ function getArrayFormatadoLinhaImportacaoPorSeparador($param) {
 		try{
 			$cd = getNumeroEmbutidoString($cd);
 		}catch (Exception $ex){
-			throw new excecaoNumProcLicImportacaoInvalido("Formato Proc Licitatorio inv·lido:$param.");
+			throw new excecaoNumProcLicImportacaoInvalido("Formato Proc Licitatorio inv√°lido:$param.");
 		}
 	
 		
 		if(!isNumero($ano) || !isNumero($cd)){
-			throw new excecaoNumProcLicImportacaoInvalido("Formato Proc Licitatorio inv·lido:$param.");
+			throw new excecaoNumProcLicImportacaoInvalido("Formato Proc Licitatorio inv√°lido:$param.");
 		}
 		
 		if(strlen($ano)==2){
@@ -857,7 +856,7 @@ function getArrayFormatadoLinhaImportacaoPorSeparador($param) {
 	}else{
 		//apenas por seguranca
 		//a ideia eh nunca chegar aqui
-		throw new excecaoNumProcLicImportacaoInvalido("Tamanho Proc Licitatorio inv·lido:$param.");
+		throw new excecaoNumProcLicImportacaoInvalido("Tamanho Proc Licitatorio inv√°lido:$param.");
 	}
 			
 	return $retorno;	
@@ -918,7 +917,7 @@ function atualizarValorPercentual($valor, $percentual){
  */
 function getArrayComItemTamanhoFormatado($array, $qtdfinal = 2, $char = "0") {
 	if($array == null){
-		throw new excecaoGenerica("getArrayComItemTamanhoFormatado n„o deve receber valor nulo.");
+		throw new excecaoGenerica("getArrayComItemTamanhoFormatado n√£o deve receber valor nulo.");
 	}
 	for ($i = 0; $i<sizeof($array); $i++){
 		$item = $array[$i];
@@ -961,7 +960,7 @@ function getColecaoIndiceArrayAtributoInValido($atrib){
 				//considerando que a linha posterior remove um item do array
 				//o $i indica qts itens foram removidos, para somar no indice dado como resultado
 				$retorno[] = $indice+$i;
-				//remove o item do array e l  o array novamente
+				//remove o item do array e l√ä o array novamente
 				$atrib = removeElementoArrayFull($atrib, $indice, true);
 				//$i=0;
 				//$atrib[$indice] = null;
@@ -1065,7 +1064,7 @@ function removerNaoNumericos($str, $permitirletras=false){
 	$filtro = "/[^0-9]/";
 	if($permitirletras){
 		$filtro = "/[^A-Za-z0-9]/";
-		//preg_match('/^[A-Za-z0-9-]+$/u', 'lÍs-criolÍs-10');
+		//preg_match('/^[A-Za-z0-9-]+$/u', 'l√™s-criol√™s-10');
 	}
 	return preg_replace($filtro, "", $str);
 }
@@ -1119,9 +1118,9 @@ function getNumeroProtocoloFormatado($sei){
 function getSituacaoTermoPlanilhaPortalTransparencia($dataSQL){
 	$retorno = "";
 	if(!isDataValidaNaoVazia($dataSQL) || !isDataRetroativa(getData($dataSQL))){
-		$retorno = "EM EXECU«√O";
+		$retorno = "EM EXECU√á√ÉO";
 	}else{
-		$retorno = "CONCLUÕDO";
+		$retorno = "CONCLU√çDO";
 	}
 	
 	return $retorno;
@@ -1496,7 +1495,7 @@ function imprimeColecao($colecao){
 			echooAdmin("<br>");
 		}	
 	}else{
-		echooAdmin("NAO H¡ DADOS A EXIBIR.");
+		echooAdmin("NAO H√Å DADOS A EXIBIR.");
 	}
 }
 
@@ -1534,14 +1533,14 @@ function isAtributoVOData($atrib){
 }
 
 function somaArrayRecursivo($array) {
-	// Caso base: array vazio, a soma È 0
+	// Caso base: array vazio, a soma √© 0
 	if (empty($array)) {
 		return 0;
 	} else {
 		// Caso recursivo:
 		// 1. Remove o primeiro elemento do array
 		$primeiroElemento = array_shift($array);
-		// 2. Chama a funÁ„o recursivamente com o restante do array
+		// 2. Chama a fun√ß√£o recursivamente com o restante do array
 		$somaDoResto = somaArrayRecursivo($array);
 		// 3. Retorna a soma do primeiro elemento com a soma do resto
 		return $primeiroElemento + $somaDoResto;
@@ -1564,8 +1563,8 @@ function getVlTotalArrayOuValor($arraybi){
 
 /**
  * retorna 0 se igual (abaixo da tolerancia)
- * retorna 1 se o primeiro È maior
- * retorna -1 se o segundo È maior
+ * retorna 1 se o primeiro √© maior
+ * retorna -1 se o segundo √© maior
  * Enter description here ...
  * @param string $float1
  * @param string $float2
@@ -1575,7 +1574,7 @@ function getVlTotalArrayOuValor($arraybi){
 function compararFloats($float1, $float2, $tolerancia = 0.0001) {
 	$float1 += 0;
 	$float2 += 0;
-	// Verifica a diferenÁa absoluta entre os dois valores
+	// Verifica a diferen√ßa absoluta entre os dois valores
 	if (abs($float1 - $float2) < $tolerancia) {
 		return 0;
 	} elseif ($float1 > $float2) {
@@ -1592,7 +1591,7 @@ function getTrace() {
 		$item = $backtrace[$i];		
 		$retorno .= "<br>" . getVarComoString($item['function']);		
 	}
-	//$funcaoAnterior = $backtrace[1]['function']; // ObtÈm o nome da funÁ„o anterior
+	//$funcaoAnterior = $backtrace[1]['function']; // Obt√©m o nome da fun√ß√£o anterior
 	return $retorno;
 }
 

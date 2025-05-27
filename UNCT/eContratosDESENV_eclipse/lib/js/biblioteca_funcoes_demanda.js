@@ -268,6 +268,25 @@ function selecionaResponsavelDistribuicao(idcampousuresp,nmcampousuresp, pIdCrit
 	}
 }
 
+function getSituacaoDemanda(chave){
+	var pArray = chave.split("*");
+	return pArray[3];
+}
+	
+function getChaveRegistroSelecionadoVODemandaArray(chave){
+//IMPLEMENTAR METODO NO VOENTIDADE PARA GERAR ESSA FUNCAO DE FORMA AUTOMATICA
+//AINDA NAO UTILIZA, A COMPLETAR!!
+	var pArray = chave.split("*");
+	
+	var ano = pArray[0];
+	var cd = pArray[1];
+	var sqhist = pArray[2];	
+	var empenho = pArray[4];
+	
+	return str;
+}
+
+
 function convocarAssinaturaArray(pArray){
 	var funcao = pArray[0];
 	var idCampoRB = pArray[1];
@@ -299,7 +318,7 @@ function convocarAssinaturaArray(pArray){
 		}			
 	}	
 
-	var isAssinaturaSEI = confirm("O termo ser� assinado pelo SEI?\n"+msgConfirmacaoSIMNAO+".");
+	var isAssinaturaSEI = confirm("O termo será assinado pelo SEI?\n"+msgConfirmacaoSIMNAO+".");
 	var inAssinaturaSEI = "N";
 	var inEmailSEIAtualizado = "S";
 	if(isAssinaturaSEI){
@@ -380,7 +399,7 @@ function formataCampoEnvioEmailAuxiliar(msgDespachoAProcurar, pNmCampoTextoDespa
 	var campoInEnvioEmailAux = getElementByIdValido(pNmCampoInEnvioEmailAux);
 	campoInEnvioEmailAux.value = "N";
 	if(isPerguntarEnvioEmail){		
-		var enviaremailapoio = confirm("Confirma envio de email de aviso ao(s) relacionado(s) � demanda?");
+		var enviaremailapoio = confirm("Confirma envio de email de aviso ao(s) relacionado(s) à demanda?");
 		if(enviaremailapoio){
 			/*if(!isAtributoValido(campoCdPessoaDestino.value)){
 				exibirMensagem("Para envio de email, a indica��o do APOIO � obrigat�ria!");

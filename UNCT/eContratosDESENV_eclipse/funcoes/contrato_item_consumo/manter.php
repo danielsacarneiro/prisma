@@ -81,7 +81,7 @@ function isFormularioValido() {
 
 	var nmCampoCaracteristicas = "<?=$nmCampoCaracteristicasHtml?>";
 	if(!isCheckBoxSelecionado(nmCampoCaracteristicas, true)){
-		exibirMensagem("Selecione pelo menos um item 'CaracterÌsticas'.");		
+		exibirMensagem("Selecione pelo menos um item 'Caracter√≠sticas'.");		
 		return false;		
 	}
 	
@@ -265,7 +265,7 @@ function copiaDadosContratoEventoItem(){
 		setValorCampoMoedaComSeparadorMilhar(campoFator, arrayValores[2], 4);
 		setValorCampoMoedaComSeparadorMilhar(campoVlItem, arrayValores[3], 4); 
 	}else{
-		//exibirMensagem("Item n„o carregado!");
+		//exibirMensagem("Item n√£o carregado!");
 		limparCamposItem();
 	}
 }
@@ -297,7 +297,7 @@ function formatarProjeto(){
 	var nmCampoCaracteristicas = "<?=$nmCampoCaracteristicasHtml?>";	
 	var strColecaoProjetos = "<?=getArrayComoStringCampoSeparador(dominioProjetosCentralIT::getColecaoSustentacao())?>";
 
-	//combinou-se que somente a partir de setembro È que a sustentacao daria pelo tesouro
+	//combinou-se que somente a partir de setembro √© que a sustentacao daria pelo tesouro
 	var isSustentacaoTesouro = isDataMaiorOuIgual("01/09/2024",data, true);
 	//alert(isSustentacaoTesouro);
 
@@ -381,7 +381,7 @@ function carregaDadosContratoEventoItem(){
 	campoSqLote.value = sqLote; 
 
 	if(campoInEscopo == null || !isAtributoValido(campoInEscopo.value)){
-		exibirMensagem("InformaÁ„o de Escopo do contrato È obrigatÛria!");
+		exibirMensagem("Informa√ß√£o de Escopo do contrato √© obrigat√≥ria!");
 		return false;
 	}
 	var isTpDocOS = tpDoc == "OS";
@@ -440,10 +440,10 @@ function transferirDadosEventoItens(strItensChaves){
 		}
 		
 		campoDescricaoChavesItens.value = strDescricao;
-		exibirMensagem("ImportaÁ„o realizada com sucesso. Clique em confirmar para gravar a importaÁ„o.");
+		exibirMensagem("Importa√ß√£o realizada com sucesso. Clique em confirmar para gravar a importa√ß√£o.");
 		habilitarCamposItem(false);
 	}else{
-		exibirMensagem("ImportaÁ„o falhou.");
+		exibirMensagem("Importa√ß√£o falhou.");
 	}	
 }
 
@@ -472,7 +472,7 @@ function validaImportacao(pCampo){
 	if(campoFile.value != ""){
 		var extensao = getExtensaoDocumentoUpload(campoFile.value);
 		if(!(extensao == ".xlsx" || extensao == ".xls")){
-			exibirMensagem("Tipo de arquivo n„o permitido!");
+			exibirMensagem("Tipo de arquivo n√£o permitido!");
 			campoFile.value = "";
 			return;
 		}else{
@@ -532,7 +532,7 @@ function iniciar(){
 	        <TR>
 	            <TH class="campoformulario" colspan=4>
 	            <div id="<?=voContratoEventoItem::$NmDivDadosContratoEvento?>">
-	            	Selecione o termo a que se refere a alteraÁ„o de valores do contrato...
+	            	Selecione o termo a que se refere a altera√ß√£o de valores do contrato...
                 </div>	            
 	            </TH>
 	        </TR>
@@ -565,10 +565,10 @@ function iniciar(){
 			echo "TipoDoc.: ". $combo->getHtmlCombo(voContratoConsumoItem::$nmAtrTpDoc, voContratoConsumoItem::$nmAtrTpDoc, $vo->tpDoc, true, "campoobrigatorio", false, " onChange='carregaDadosContratoEventoItem();'");
 			
 			$combo = new select(dominioAreaSEFAZ::getColecao());
-			echo "|¡rea: ". $combo->getHtmlCombo(voContratoConsumoItem::$nmAtrInArea, voContratoConsumoItem::$nmAtrInArea, $vo->inArea, true, "camponaoobrigatorio", false
+			echo "|√Årea: ". $combo->getHtmlCombo(voContratoConsumoItem::$nmAtrInArea, voContratoConsumoItem::$nmAtrInArea, $vo->inArea, true, "camponaoobrigatorio", false
 					, " onChange=\"getElementByIdValido('".voContratoEventoItem::$nmAtrSqLote."').value=this.value;formatarProjeto();carregaDadosContratoEventoItem();\" required");
 				
-			echo "|" . getTextoHTMLTagMouseOver(" Num.DOC:", "N˙mero da fatura/OS.");
+			echo "|" . getTextoHTMLTagMouseOver(" Num.DOC:", "N√∫mero da fatura/OS.");
 			echo getInputText(voContratoConsumoItem::$nmAtrNumDoc, voContratoConsumoItem::$nmAtrNumDoc, $vo->numDoc, constantes::$CD_CLASS_CAMPO_OBRIGATORIO, 4, null
 					, " onChange='carregaDadosContratoEventoItem();' onkeyup='validarCampoNumericoPositivo(this);'");	
 			
@@ -588,7 +588,7 @@ function iniciar(){
             onkeyup="validarCampoNumericoPositivoAux(this);"
             onChange="carregaDadosContratoEventoItem();"
             >
-            <?=getTextoHTMLTagMouseOver("Lote", "Se assim desejar, indique o n˙mero do lote.")?>: 
+            <?=getTextoHTMLTagMouseOver("Lote", "Se assim desejar, indique o n√∫mero do lote.")?>: 
             <INPUT type="text" id="<?=voContratoEventoItem::$nmAtrSqLote?>" name="<?=voContratoEventoItem::$nmAtrSqLote?>"  
             value="<?php echo($vo->vocontratoeventoitem->sqLote);?>" 
             class="campoobrigatorio" size="3"
@@ -599,7 +599,7 @@ function iniciar(){
             <?php            
             include_once(caminho_util. "dominioSimNao.php");
             $comboSimNao = new select(dominioSimNao::getColecao());            
-            echo " AutorizaÁ„o de saldo extra?: " 
+            echo " Autoriza√ß√£o de saldo extra?: " 
 				. $comboSimNao->getHtmlCombo(voContratoConsumoItem::$nmAtrInAutorizacaoSaldoGestao,voContratoConsumoItem::$nmAtrInAutorizacaoSaldoGestao
 						, $vo->inAutorizacaoSaldo, true, "camponaoobrigatorio", false, "onChange='carregaDadosContratoEventoItem();'");   
             
@@ -614,7 +614,7 @@ function iniciar(){
 				
 				$arrayParamCarac = array($nmCampoCaracteristicasHtml, $vo->inCaracteristicas, dominioCaracteristicasContratoConsumo::getColecao(), 1, false, $javaScript, false, " ");
 				$arrayParamCarac[12] = true;
-				$arrayParamCarac[19] = "CaracterÌsticas";
+				$arrayParamCarac[19] = "Caracter√≠sticas";
 								
 				echo $varHTMLJSFonteRecurso . dominioCaracteristicasContratoConsumo::getHtmlChecksBoxArray($arrayParamCarac);
 				
@@ -631,19 +631,19 @@ function iniciar(){
             class="camponaoobrigatorioalinhadodireita" size="12" required>
             <?php 
             echo getCheckBoxBoolean(voContratoConsumoItem::$ID_REQ_InAtualizarValor, voContratoConsumoItem::$ID_REQ_InAtualizarValor, "", true, " onClick='getValorItem(document.frm_principal.".voContratoConsumoItem::$nmAtrVlConsumo.")' ", "Atualizar.Valor");
-            echo " (Conforme estipulado quando da formalizaÁ„o do 3 TA de prorrogaÁ„o, em reuni„o de planejamento, sobre os valores comprometidos.)";
+            echo " (Conforme estipulado quando da formaliza√ß√£o do 3 TA de prorroga√ß√£o, em reuni√£o de planejamento, sobre os valores comprometidos.)";
             ?>
             </TD>
         </TR>
 		<TR>	
-			<TH class="campoformulario" nowrap width="1%">Vl.Unit·rio:</TH>
+			<TH class="campoformulario" nowrap width="1%">Vl.Unit√°rio:</TH>
             <TD class="campoformulario" colspan="3"><INPUT type="text" id="<?=voContratoEventoItem::$nmAtrVlUnitario?>" name="<?=voContratoEventoItem::$nmAtrVlUnitario?>"  value="<?=getMoeda($vo->vocontratoeventoitem->vlUnitario,4);?>"
             onkeyup="formatarCampoMoedaComSeparadorMilhar(this, 4, event);" 
             class="camporeadonlyalinhadodireita" size="15" readonly>
             </TD>
         </TR>
         <TR>	
-			<TH class="campoformulario" nowrap width="1%"><?=getTextoHTMLTagMouseOver("Fator", "… a qts de vezes que o valor unitario deve ser multiplicado para ter o valor final do item. Se o valor unitario È mensal, o fator passa a ser a qtd de meses.")?>:</TH>
+			<TH class="campoformulario" nowrap width="1%"><?=getTextoHTMLTagMouseOver("Fator", "√â a qts de vezes que o valor unitario deve ser multiplicado para ter o valor final do item. Se o valor unitario √© mensal, o fator passa a ser a qtd de meses.")?>:</TH>
             <TD class="campoformulario" colspan="3"><INPUT type="text" id="<?=voContratoEventoItem::$nmAtrFator?>" name="<?=voContratoEventoItem::$nmAtrFator?>"  value="<?=getMoeda($vo->vocontratoeventoitem->fator);?>"
             onkeyup="formatarCampoMoedaComSeparadorMilhar(this, 4, event);"            
             class="camporeadonlyalinhadodireita" size="15" readonly>
@@ -682,7 +682,7 @@ function iniciar(){
 			<TH class="campoformulario" nowrap width="1%">Geral:</TH>
             <TD class="campoformulario" colspan=3>
             <?php 				
-			echo getTextoHTMLTagMouseOver(" Doc.SEI:", "Id.Documento do SEI que registra a operaÁ„o.");
+			echo getTextoHTMLTagMouseOver(" Doc.SEI:", "Id.Documento do SEI que registra a opera√ß√£o.");
             ?> 
             <INPUT type="text" id="<?=voContratoConsumoItem::$nmAtrIdDocSEI?>" name="<?=voContratoConsumoItem::$nmAtrIdDocSEI?>"  
             value="<?php echo($vo->idDocSEI);?>"
@@ -693,7 +693,7 @@ function iniciar(){
             </TD>            
         </TR> 
         <TR>
-	            <TH class="campoformulario" nowrap width="1%">ObservaÁ„o:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Observa√ß√£o:</TH>
 	            <TD class="campoformulario" colspan="3"><textarea rows="3" cols="70" id="<?=voContratoConsumoItem::$nmAtrObs?>" name="<?=voContratoConsumoItem::$nmAtrObs?>" 
 	            class="camponaoobrigatorio"><?=$vo->obs?></textarea>
 	            <SCRIPT language="JavaScript" type="text/javascript">
@@ -714,7 +714,7 @@ function iniciar(){
 			</TD>
 		</TR>
 		<TR>
-			<TH class="campoformulario" nowrap width="1%"><?=getTextoHTMLTagMouseOver("Arquivo.ImportaÁ„o", "Usar SOMENTE para incluir v·rios itens em planilha.")?>:</TH>
+			<TH class="campoformulario" nowrap width="1%"><?=getTextoHTMLTagMouseOver("Arquivo.Importa√ß√£o", "Usar SOMENTE para incluir v√°rios itens em planilha.")?>:</TH>
 		    <TD class="campoformulario" colspan=3>
 		    <?php 
 		    $jsUpload = "validaImportacao(this);";

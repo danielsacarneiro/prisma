@@ -1,13 +1,13 @@
 <?php
 /**
- * Define uma classe de exceção
+ * Define uma classe de exceÃ§Ã£o
 */
 class excecaoSEIDocumentoSemAcesso extends excecaoGenerica
 {	
-	// Redefine a exceção de forma que a mensagem não seja opcional
+	// Redefine a exceÃ§Ã£o de forma que a mensagem nÃ£o seja opcional
 	public function __construct($message = null, Exception $previous = null) {		
-		// código
-		// garante que tudo está corretamente inicializado
+		// cÃ³digo
+		// garante que tudo estÃ¡ corretamente inicializado
 		$messagetemp = 'Documento com acesso restrito. Contate o ' . voMensageria::$EXCELENTISSIMO_SR_DOUTOR;
 		if(isAtributoValido($message)){
 			$conector = "<br>";

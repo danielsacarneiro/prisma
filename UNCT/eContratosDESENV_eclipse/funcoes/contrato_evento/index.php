@@ -241,10 +241,10 @@ inserirInputsFormConsultar($numTotalRegistros);
 					<TH class="headertabeladados" width="1%" nowrap>Carac.</TH>
                     <TH class="headertabeladados" width="80%" nowrap>Contrato</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Carac.Termo</TH>
-                    <TH class="headertabeladados" width="1%" nowrap>Dt.Referência</TH>
+                    <TH class="headertabeladados" width="1%" nowrap>Dt.ReferÃªncia</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Dt.Assinatura</TH>
-                    <TH class="headertabeladados" width="1%" nowrap>Início.Vigência</TH>
-                    <TH class="headertabeladados" width="1%" nowrap>Fim.Vigência</TH>
+                    <TH class="headertabeladados" width="1%" nowrap>InÃ­cio.VigÃªncia</TH>
+                    <TH class="headertabeladados" width="1%" nowrap>Fim.VigÃªncia</TH>
                     <TH class="headertabeladados" width="1%" nowrap >Vl.Referencia</TH>
                     <TH class="headertabeladados" width="1%" nowrap >Vl.Global</TH>
                 </TR>
@@ -348,7 +348,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                     <TD class="tabeladadosalinhadocentro" colspan=<?=$colspan?>><?=$paginacao->criarLinkPaginacaoGET()?></TD>
                 </TR>				
                 <TR>
-                    <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s) na página: <?=$i?></TD>
+                    <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s) na pÃ¡gina: <?=$i?></TD>
                 </TR>
                 <TR>
                     <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s): <?=$numTotalRegistros?></TD>

@@ -10,10 +10,10 @@ Class dominioTpVigencia extends dominio{
 	static $CD_OPCAO_VIGENCIA_INVALIDA = 5;
 	
 	static $DS_OPCAO_VIGENTES = "Vigentes";
-	static $DS_OPCAO_NAO_VIGENTES = "N„o vigentes";
+	static $DS_OPCAO_NAO_VIGENTES = "N√£o vigentes";
 	static $DS_OPCAO_FUTURA = "Futura";
-	static $DS_OPCAO_VIGENCIA_VALIDA = "V·lidos";
-	static $DS_OPCAO_VIGENCIA_INVALIDA = "INv·lidos";
+	static $DS_OPCAO_VIGENCIA_VALIDA = "V√°lidos";
+	static $DS_OPCAO_VIGENCIA_INVALIDA = "INv√°lidos";
 	// ...............................................................
 	// Construtor
 	static function getColecao(){

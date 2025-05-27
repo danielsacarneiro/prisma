@@ -10,7 +10,7 @@ include_once(caminho_funcoes_alertas."/Biblioteca_alertas.php");
 try{
 inicio();
 
-$titulo = "TESTE de Funções UNCT";
+$titulo = "TESTE de FunÃ§Ãµes UNCT";
 setCabecalho($titulo);
 
 //echo getMensagemContratosProrrogAVencer()[0];
@@ -60,7 +60,7 @@ $numColunas = 2;
 							<TH class="headertabeladados" colspan=<?=$numColunas-1?>>SECRETARIA DA FAZENDA - SEFAZ</TH>
 							</TR>
 							<TR>
-							<TH class="headertabeladados" colspan=<?=$numColunas-1?>>ANEXO VI - MAPA DE ACORDOS DE COOPERAÇÃO TÉCNICA (ITEM 9.3 DO ANEXO I, DA PORTARIA SCGE No 27/2022)</TH>
+							<TH class="headertabeladados" colspan=<?=$numColunas-1?>>ANEXO VI - MAPA DE ACORDOS DE COOPERAÃ‡ÃƒO TÃ‰CNICA (ITEM 9.3 DO ANEXO I, DA PORTARIA SCGE No 27/2022)</TH>
 							</TR>
 				             <TR>
 				             <?php

@@ -17,7 +17,7 @@ include_once(caminho_util."dominio.class.php");
   	static function getColecao($comVinculoGestorAntigo = false) {
 		$retorno = array(
 				self::$CD_VINCULO_CONTRATADO => self::$DS_VINCULO_CONTRATADO,
-				self::$CD_VINCULO_USUARIO => "Usuário",
+				self::$CD_VINCULO_USUARIO => "UsuÃ¡rio",
 				self::$CD_VINCULO_SERVIDOR => "Servidor",
 				self::$CD_VINCULO_CONTATO => self::$DS_VINCULO_CONTATO,
 				);

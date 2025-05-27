@@ -114,7 +114,7 @@ function isNomeDocumentoValido(){
 	if(nomeDoc.indexOf(naoencontrado) == -1){
 		return true;
 	}else{
-		exibirMensagem("Verifique o trecho '" + naoencontrado + "' para o nome do contratado. Tente incluir o termo desejado na função 'contratos'.");
+		exibirMensagem("Verifique o trecho '" + naoencontrado + "' para o nome do contratado. Tente incluir o termo desejado na funÃ§Ã£o 'contratos'.");
 		criarNomeDocumento();
 		campoDoc.focus();
 		return false;
@@ -410,7 +410,7 @@ inserirInputsFormManter();
                 	/*echo getTextoHTMLTagMouseOver("Link para acesso direto", "colar o link obtido na opcao SEI \"Link para acesso direto\".") . ":";
                 	$idTextLinkSEI = voDocumento::$nmAtrLinkSEI;
                 	$borrachaUpload = getBorracha(array($idTextLinkSEI,$idTextCdDocSEI));                	
-                	echo getInputText($idTextLinkSEI, $idTextLinkSEI, $vo->linkSEI, null, 50,300, "onBlur=\"javascript:if(this.value.length > 300){exibirMensagem('Tamanho do link SEI inválido.');this.value = '';}\" required");*/
+                	echo getInputText($idTextLinkSEI, $idTextLinkSEI, $vo->linkSEI, null, 50,300, "onBlur=\"javascript:if(this.value.length > 300){exibirMensagem('Tamanho do link SEI invÃ¡lido.');this.value = '';}\" required");*/
                 	echo "| Num.Doc.SEI:" . getInputText($idTextCdDocSEI, $idTextCdDocSEI, $vo->cdDocSEI, null, 10,null, "required") . "$borrachaUpload";
                 	$idRadioCheck = "checkteste";
                 	$nmVariavelNmCamposCheck = "nmVariavelNmCamposCheck";

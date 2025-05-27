@@ -10,7 +10,7 @@ include_once(caminho_filtros . "filtroConsultarContratoPGE.php");
 //inicia os parametros
 inicio();
 
-$titulo = "RELATÓRIO CONTRATOS";
+$titulo = "RELATÃ“RIO CONTRATOS";
 setCabecalho($titulo);
 
 $voContrato = new voContrato();
@@ -136,7 +136,7 @@ function movimentacoes(){
 	var array = retornarValorRadioButtonSelecionadoComoArray("document.frm_principal.rdb_consulta", "*", false);
 	especie = array[4];
 	if(especie != <?=constantes::$CD_ESPECIE_CONTRATO_MATER;?>){
-		alert("Operação permitida apenas para contrato Mater.");
+		alert("OperaÃ§Ã£o permitida apenas para contrato Mater.");
 		return;
 	}
 
@@ -181,7 +181,7 @@ function movimentacoes(){
 			$tiposContrato = new select($dominioTipoContrato->colecao);
 			?>            
             <TR>
-                <TH class="campoformulario" nowrap>Número/Tipo:</TH>
+                <TH class="campoformulario" nowrap>NÃºmero/Tipo:</TH>
                 <TD class="campoformulario" colspan="3"><INPUT type="text" id="<?=vocontrato::$nmAtrCdContrato?>" name="<?=vocontrato::$nmAtrCdContrato?>"  value="<?php echo(complementarCharAEsquerda($cdContrato, "0", 3));?>"  class="camponaoobrigatorio" size="6" maxlength="5" >
                                                         <?php echo $tiposContrato->getHtml(vocontrato::$nmAtrTipoContrato,voContrato::$nmAtrTipoContrato, $tipo);?>
                 </TD>
@@ -192,7 +192,7 @@ function movimentacoes(){
 			$especiesContrato = new dominioEspeciesContrato();
 			$combo = new select($especiesContrato->colecao);						
 			?>
-    			<TH class="campoformulario" nowrap>Espécies:</TH>
+    			<TH class="campoformulario" nowrap>EspÃ©cies:</TH>
                 <TD class="campoformulario"><?php echo $combo->getHtmlSelect(vocontrato::$nmAtrCdEspecieContrato,vocontrato::$nmAtrCdEspecieContrato, $cdEspecie, true, "camponaoobrigatorio", true);?>
                 <INPUT type="text" id="<?=vocontrato::$nmAtrEspecieContrato?>" name="<?=vocontrato::$nmAtrEspecieContrato?>"  value="<?php echo($especie);?>"  class="camponaoobrigatorio" size="30" >
                 </TD>												                
@@ -296,7 +296,7 @@ function movimentacoes(){
                 </TD>
 		</TR>										
 		 <TR>
-               <TH class="campoformulario" nowrap>Data Inclusão:</TH>
+               <TH class="campoformulario" nowrap>Data InclusÃ£o:</TH>
                <TD class="campoformulario" colspan="3">
                         	<INPUT type="text" 
                         	       id="<?=vocontrato::$nmAtrDhInclusao?>" 
@@ -332,13 +332,13 @@ function movimentacoes(){
                     <TH class="headertabeladados" width="1%" nowrap>Ano</TH>
                     <TH class="headertabeladados" width="1%">Num.</TH>
                     <TH class="headertabeladados" width="1%">Tipo</TH>
-                    <TH class="headertabeladados" width="1%">Espécie</TH>
+                    <TH class="headertabeladados" width="1%">EspÃ©cie</TH>
                     <TH class="headertabeladados" width="20%">Contratada</TH>
                     <TH class="headertabeladados" width="1%">CNPJ/CNPF</TH>
                     <TH class="headertabeladados" width="50%">Objeto</TH>						
-                    <TH class="headertabeladados" width="1%" nowrap>Dt.Início</TH>
+                    <TH class="headertabeladados" width="1%" nowrap>Dt.InÃ­cio</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Dt.Fim</TH>
-                    <TH class="headertabeladados" width="1%" nowrap>Licitação</TH>
+                    <TH class="headertabeladados" width="1%" nowrap>LicitaÃ§Ã£o</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Vl.Mensal</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Vl.Global</TH>
                 </TR>
@@ -434,7 +434,7 @@ function movimentacoes(){
                         <TABLE class="barraacoesaux" cellpadding="0" cellspacing="0">
 	                   	<TR> 
                             <TD class="botaofuncao"><button id="bttdetalhar" class="botaofuncaop" type="button" onClick="javascript:detalhar(false);" accesskey="d">Detalhar</button></TD>
-                            <TD class="botaofuncao"><?=getBotao("bttMovimentacao", "Movimentações", null, false, "onClick='javascript:movimentacoes();' accesskey='m'")?></TD>
+                            <TD class="botaofuncao"><?=getBotao("bttMovimentacao", "MovimentaÃ§Ãµes", null, false, "onClick='javascript:movimentacoes();' accesskey='m'")?></TD>
                          </TR>
                          </TABLE>
 	                   </TD>

@@ -6,11 +6,13 @@ include_once (caminho_util . "biblioteca_htmlArquivo.php");
 class voentidade extends multiplosConstrutores {
 	static $ID_ENTIDADE = "ID_ENTIDADE";
 	
+	static $ID_ARRAY_PARAMETROS_COMPLEMENTARES = "ID_ARRAY_PARAMETROS_COMPLEMENTARES";
+	
 	static $NM_METODO_FILHO_Colunas_Atributos = "getColecaoColunasEAtributos";
 	static $ID_REQ_ALERTA_COMPLEMENTAR = "ID_REQ_ALERTA_COMPLEMENTAR";
 	static $NM_METODO_DEFINE_CHAVE = "defineChave";
 	static $DS_HISTORICO = "Hist.";
-	static $DS_OPERACAO = "Operação";
+	static $DS_OPERACAO = "OperaÃ§Ã£o";
 	static $nmTabelaSufixoHistorico = "_hist";
 	static $nmTabelaSufixoSequencial = "_seq";
 	
@@ -302,7 +304,7 @@ class voentidade extends multiplosConstrutores {
 	function getDadosBancoPorChave($registrobanco) {
 		/*if(is_array($registrobanco)){
 			//varDumpAdmin($registrobanco);
-			//throw new excecaoGenerica("Consulta por chave inválida. Existe mais de um registro consultado.");
+			//throw new excecaoGenerica("Consulta por chave invÃ¡lida. Existe mais de um registro consultado.");
 		}*/
 		$this->getDadosBanco ( $registrobanco );
 		
@@ -513,9 +515,9 @@ class voentidade extends multiplosConstrutores {
 	}
 	
 	function getMensagemComplementarTelaSucessoPadrao($titulo, $cd, $descricao, $sqHistorico = null) {
-		$retorno = "$titulo: " . $descricao . " (Código: " . complementarCharAEsquerda ( $cd, "0", TAMANHO_CODIGOS ) . ")";
+		$retorno = "$titulo: " . $descricao . " (CÃ³digo: " . complementarCharAEsquerda ( $cd, "0", TAMANHO_CODIGOS ) . ")";
 		if ($sqHistorico != null) {
-			$retorno .= "<br>" . "Histórico: " . complementarCharAEsquerda ( $sqHistorico, "0", TAMANHO_CODIGOS );
+			$retorno .= "<br>" . "HistÃ³rico: " . complementarCharAEsquerda ( $sqHistorico, "0", TAMANHO_CODIGOS );
 		}
 		return $retorno;
 	}
@@ -592,7 +594,7 @@ class voentidade extends multiplosConstrutores {
 	
 	static function getArrayComoStringCampoSeparador($array, $campoSeparador = CAMPO_SEPARADOR) {		
 		if($array == null){
-			throw new excecaoGenerica("getArrayComoStringCampoSeparador não deve receber valor nulo.");
+			throw new excecaoGenerica("getArrayComoStringCampoSeparador nÃ£o deve receber valor nulo.");
 		}else if(!is_array($array)){
 			return $array;
 		}
@@ -716,7 +718,7 @@ class voentidade extends multiplosConstrutores {
 				if($pLevantarExcecao){
 					throw new excecaoMetodoNaoImplementado($msg);
 				}else{
-					echoo("ATENÇÃO: Implementar método => $msg");
+					echoo("ATENÃ‡ÃƒO: Implementar mÃ©todo => $msg");
 				}
 			}
 		}
@@ -732,12 +734,12 @@ class voentidade extends multiplosConstrutores {
 		//$vo = new vocontrato();
 		$nmMetodo = static::$NM_METODO_DEFINE_CHAVE;
 		if(!method_exists($this, $nmMetodo)){
-			throw new excecaoMetodoNaoImplementado("Método '". static::$NM_METODO_DEFINE_CHAVE. "'não implementado na entidade " . $vo->getTituloJSP());
+			throw new excecaoMetodoNaoImplementado("MÃ©todo '". static::$NM_METODO_DEFINE_CHAVE. "'nÃ£o implementado na entidade " . $vo->getTituloJSP());
 		}
 				
 		$colecaoAtributos = $this->$nmMetodo();
 		if(isColecaoVazia($colecaoAtributos)){
-			throw new excecaoMetodoNaoImplementado("Método '". static::$NM_METODO_DEFINE_CHAVE. "' retorna lista vazia. Indique as chaves corretamente. 
+			throw new excecaoMetodoNaoImplementado("MÃ©todo '". static::$NM_METODO_DEFINE_CHAVE. "' retorna lista vazia. Indique as chaves corretamente. 
 					VOENTIDADE=" . $vo->getTituloJSP());
 		}
 		
@@ -859,7 +861,7 @@ class voentidade extends multiplosConstrutores {
 			
 		if(!isColecaoVazia($arrayRetorno)){
 			$msg = getArrayComoStringCampoSeparador($arrayRetorno, ";<br>");
-			$msg = "<br>Verifique o(s) seguinte(s) campo(s) da função relacionada: <br>'$msg' .";
+			$msg = "<br>Verifique o(s) seguinte(s) campo(s) da funÃ§Ã£o relacionada: <br>'$msg' .";
 			if(isAtributoValido($msgcomplementar)){
 				$msg .= "<br>$msgcomplementar";
 			}
@@ -914,13 +916,13 @@ class voentidade extends multiplosConstrutores {
 		return $vo;
 	}
 	
-	function temAtributo($vlAtributoABuscar, $atributoAVerificar=null, $nmAtributo = "Características"){
+	function temAtributo($vlAtributoABuscar, $atributoAVerificar=null, $nmAtributo = "CaracterÃ­sticas"){
 		if($atributoAVerificar == null){
 			$atributoAVerificar = $this->inCaracteristicas;
 		}
 		
 		if(!isAtributoValido($atributoAVerificar)){
-			throw new excecaoAtributoObrigatorio("Atributo '$nmAtributo' não pode ser nulo | " . $this->toString());
+			throw new excecaoAtributoObrigatorio("Atributo '$nmAtributo' nÃ£o pode ser nulo | " . $this->toString());
 		}		
 				
 		return existeItemNoArrayOuString($vlAtributoABuscar, $atributoAVerificar);		
@@ -996,7 +998,7 @@ class voentidade extends multiplosConstrutores {
 		}
 		
 		if($cdusu == null || $cdusu == -1){
-			throw new excecaoAtributoObrigatorio("Necessário logar no sistema.");
+			throw new excecaoAtributoObrigatorio("NecessÃ¡rio logar no sistema.");
 		}		
 		
 		$this->cdUsuarioInclusao = $cdusu;
@@ -1018,7 +1020,7 @@ class voentidade extends multiplosConstrutores {
 	function setColecaoAtributosAlterados($vocomparar, $isVOACompararBaseSQL=true){
 		$nmmetodo = static::$NM_METODO_FILHO_Colunas_Atributos;
 		if($vocomparar == null){
-			throw new excecaoAtributoInvalido("Entidade com os atributos a comparar não pode ser nulo.");
+			throw new excecaoAtributoInvalido("Entidade com os atributos a comparar nÃ£o pode ser nulo.");
 		}
 		
 		if (method_exists ( $this, $nmmetodo )) {

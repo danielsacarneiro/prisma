@@ -979,9 +979,9 @@ class filtroManterContrato extends filtroManter {
 				vocontrato::$nmAtrCdEspecieContrato => "Especie",
 				"ct_contratada" => "Contratada",
 				vocontrato::$nmAtrDtAssinaturaContrato => "Dt.Assinatura",
-				vocontrato::$nmAtrDtPublicacaoContrato => "Dt.Publicação",
-				vocontrato::$nmAtrDtVigenciaInicialContrato => "Inicio.Vigência",
-				vocontrato::$nmAtrDtVigenciaFinalContrato => "Fim.Vigência",
+				vocontrato::$nmAtrDtPublicacaoContrato => "Dt.PublicaÃ§Ã£o",
+				vocontrato::$nmAtrDtVigenciaInicialContrato => "Inicio.VigÃªncia",
+				vocontrato::$nmAtrDtVigenciaFinalContrato => "Fim.VigÃªncia",
 				"ct_valor_global" => "Vl.Global",
 				vocontrato::$nmAtrSqContrato => "Sq.",
 		);
@@ -1029,22 +1029,22 @@ class filtroManterContrato extends filtroManter {
 				
 		if($isconvenio){
 			//$colecaoAtributos[] = new colunaPlanilha("Tipo", vocontrato::$nmAtrTipoContrato, colunaPlanilha::$TP_DADO_DOMINIO, "dominioTipoContrato");
-			$colecaoAtributos[] = new colunaPlanilha("Nº DO ACORDO", vocontrato::$nmAtrCdContrato);
+			$colecaoAtributos[] = new colunaPlanilha("NÂº DO ACORDO", vocontrato::$nmAtrCdContrato);
 			$colecaoAtributos[] = new colunaPlanilha("ANO DO ACORDO", vocontrato::$nmAtrAnoContrato);
 			$colecaoAtributos[] = new colunaPlanilha("TERMO ADITIVO", vocontrato::$nmAtrSqEspecieContrato);
 			$colecaoAtributos[] = new colunaPlanilha("TIPO DO TERMO", vocontrato::$nmAtrCdEspecieContrato, colunaPlanilha::$TP_DADO_DOMINIO, "dominioEspeciesContrato");
-			$colecaoAtributos[] = new colunaPlanilha("PARTÍCIPE", "SEFAZ", colunaPlanilha::$TP_DADO_CONSTANTE);
+			$colecaoAtributos[] = new colunaPlanilha("PARTÃCIPE", "SEFAZ", colunaPlanilha::$TP_DADO_CONSTANTE);
 			$colecaoAtributos[] = new colunaPlanilha("CNPJ.ESTADUAL", "10.572.014/0001-33", colunaPlanilha::$TP_DADO_CONSTANTE);
-			$colecaoAtributos[] = new colunaPlanilha("OUTROS PARTÍCIPES", vopessoa::$nmAtrNome);
+			$colecaoAtributos[] = new colunaPlanilha("OUTROS PARTÃCIPES", vopessoa::$nmAtrNome);
 			$colunaPlanilhaTemp = new colunaPlanilha("CNPJ", vopessoa::$nmAtrDoc);
 			$colunaPlanilhaTemp->funcaoAExecutar = "getNumeroDocPessoaComMascaraExcel";
 			$colecaoAtributos[] = $colunaPlanilhaTemp;
 				
 			//$colecaoAtributos[] = new colunaPlanilha("CNPJ", "", colunaPlanilha::$TP_DADO_CONSTANTE);			
-			$colecaoAtributos[] = new colunaPlanilha("INÍCIO VIGÊNCIA", vocontrato::$nmAtrDtVigenciaInicialContrato);
-			$colecaoAtributos[] = new colunaPlanilha("FIM VIGÊNCIA", vocontrato::$nmAtrDtVigenciaFinalContrato);
+			$colecaoAtributos[] = new colunaPlanilha("INÃCIO VIGÃŠNCIA", vocontrato::$nmAtrDtVigenciaInicialContrato);
+			$colecaoAtributos[] = new colunaPlanilha("FIM VIGÃŠNCIA", vocontrato::$nmAtrDtVigenciaFinalContrato);
 			$colecaoAtributos[] = new colunaPlanilha("OBJETO", vocontrato::$nmAtrObjetoContrato);
-			$colunaPlanilhaTemp = new colunaPlanilha("SITUAÇÃO", vocontrato::$nmAtrDtVigenciaFinalContrato);
+			$colunaPlanilhaTemp = new colunaPlanilha("SITUAÃ‡ÃƒO", vocontrato::$nmAtrDtVigenciaFinalContrato);
 			$colunaPlanilhaTemp->funcaoAExecutar = "getSituacaoTermoPlanilhaPortalTransparencia";
 			$colecaoAtributos[] = $colunaPlanilhaTemp;							
 		}else{
@@ -1055,7 +1055,7 @@ class filtroManterContrato extends filtroManter {
 			$colecaoAtributos[] = new colunaPlanilha("Contratada", vopessoa::$nmAtrNome);
 			$colecaoAtributos[] = new colunaPlanilha("Objeto", vocontrato::$nmAtrObjetoContrato);
 			$colecaoAtributos[] = new colunaPlanilha("Assinatura", vocontrato::$nmAtrDtAssinaturaContrato);
-			$colecaoAtributos[] = new colunaPlanilha("Publicação", vocontrato::$nmAtrDtPublicacaoContrato);
+			$colecaoAtributos[] = new colunaPlanilha("PublicaÃ§Ã£o", vocontrato::$nmAtrDtPublicacaoContrato);
 			$colecaoAtributos[] = new colunaPlanilha("Inicio", vocontrato::$nmAtrDtVigenciaInicialContrato);
 			$colecaoAtributos[] = new colunaPlanilha("Fim", vocontrato::$nmAtrDtVigenciaFinalContrato);
 			$colecaoAtributos[] = new colunaPlanilha("Mensal", vocontrato::$nmAtrVlMensalContrato, colunaPlanilha::$TP_DADO_MOEDA);

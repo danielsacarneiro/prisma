@@ -112,14 +112,14 @@ function getDadosTramitacao($db, $isDetalhamento){
 			
 			//$html = "<SCRIPT language='JavaScript' type='text/javascript' src='". caminho_js. "biblioteca_funcoes_oficio.js'></SCRIPT>";			
 			
-			$html .= "Tramitação: \n";
+			$html .= "TramitaÃ§Ã£o: \n";
 			$html .= "<TABLE id='table_tabeladados' class='tabeladados' cellpadding='0' cellspacing='0'> \n";						
 			$html .= " <TBODY>  \n";
 			$html .= "        <TR>    \n"; 
 			if(!$isDetalhamento){
 				$html .= "<TH class='headertabeladados' width='1%'>&nbsp;&nbsp;X</TH>  \n";
 			}
-			$html .= "<TH class='headertabeladados' width='1%' nowrap>Número</TH>   \n";
+			$html .= "<TH class='headertabeladados' width='1%' nowrap>NÃºmero</TH>   \n";
 			$html .= "<TH class='headertabeladados' width='50%'>Fase</TH> \n";
 			$html .= "<TH class='headertabeladados' width='48%'>Anexo</TH> \n";
 			$html .= "<TH class='headertabeladados' width='1%' nowrap>Data</TH> \n";

@@ -1,14 +1,14 @@
 <?php
 /**
- * Define uma classe de exceção
+ * Define uma classe de exceÃ§Ã£o
 */
 class excecaoObjetoSessaoInexistente extends excecaoGenerica
 {
-	// Redefine a exceção de forma que a mensagem não seja opcional
+	// Redefine a exceÃ§Ã£o de forma que a mensagem nÃ£o seja opcional
 	public function __construct($message, $code = 0, Exception $previous = null) {
-		// código				
-		$message = "Objeto inexistente na sessão. '" . $message . "'";
-		// garante que tudo está corretamente inicializado
+		// cÃ³digo				
+		$message = "Objeto inexistente na sessÃ£o. '" . $message . "'";
+		// garante que tudo estÃ¡ corretamente inicializado
 		parent::__construct($message, $code, $previous);
 	}
 

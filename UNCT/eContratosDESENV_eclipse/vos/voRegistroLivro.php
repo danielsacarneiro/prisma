@@ -17,7 +17,7 @@ class voRegistroLivro extends voentidade {
 	var $obs = "";
 	
 	// ...............................................................
-	// Funcoes ( Propriedades e métodos da classe )
+	// Funcoes ( Propriedades e mÃ©todos da classe )
 	function __construct() {
 		parent::__construct ();
 		$this->temTabHistorico = true;	

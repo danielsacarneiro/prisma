@@ -1,15 +1,15 @@
 <?php
 /**
- * Define uma classe de exceção
+ * Define uma classe de exceÃ§Ã£o
 */
 class excecaoServicoSEIIndisponivel extends excecaoGenerica{
 	
-	// Redefine a exceção de forma que a mensagem não seja opcional
+	// Redefine a exceÃ§Ã£o de forma que a mensagem nÃ£o seja opcional
 	public function __construct($message = null, Exception $previous = null, $semacumularlog=false) {		
-		// código
-		// garante que tudo está corretamente inicializado
+		// cÃ³digo
+		// garante que tudo estÃ¡ corretamente inicializado
 	    if(!$semacumularlog){
-    		$messagetemp = 'Acesso ao SEI indisponível';
+    		$messagetemp = 'Acesso ao SEI indisponÃ­vel';
     		if(isAtributoValido($message)){
     			$conector = "<br>";
     		}

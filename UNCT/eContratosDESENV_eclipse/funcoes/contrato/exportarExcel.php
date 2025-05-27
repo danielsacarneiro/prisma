@@ -6,7 +6,7 @@ include_once(caminho_util. "select.php");
 include_once(caminho_vos . "dbcontrato.php");
 
 
-// Configurações header para forçar o download
+// ConfiguraÃ§Ãµes header para forÃ§ar o download
 header ("Expires: Mon, 26 Jul 1997 05:00:00 GMT");
 header ("Last-Modified: " . gmdate("D,d M YH:i:s") . " GMT");
 header ("Cache-Control: no-cache, must-revalidate");

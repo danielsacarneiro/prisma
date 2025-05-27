@@ -36,11 +36,11 @@ $cdUsuarioInclusao = $vo->cdUsuarioInclusao;
 $cdUsuarioUltAlteracao = $vo->cdUsuarioUltAlteracao;
 
 $nmFuncao = "DETALHAR ";
-$titulo = "”RG√O GESTOR";
+$titulo = "√ìRG√ÉO GESTOR";
 $complementoTit = "";
 $isExclusao = false;
 if($isHistorico)
-    $complementoTit = " HistÛrico";
+    $complementoTit = " Hist√≥rico";
 
 $funcao = @$_GET["funcao"];
 if($funcao == constantes::$CD_FUNCAO_EXCLUIR){
@@ -99,20 +99,20 @@ function confirmar() {
             <TABLE id="table_filtro" class="filtro" cellpadding="0" cellspacing="0">
             <TBODY>
 			<TR>
-                <TH class="campoformulario" nowrap width=1%>CÛdigo:</TH>
+                <TH class="campoformulario" nowrap width=1%>C√≥digo:</TH>
                 <TD class="campoformulario" colspan=3><INPUT type="text" value="<?php echo(complementarCharAEsquerda($vo->cd, "0", TAMANHO_CODIGOS));?>"  class="camporeadonlyalinhadodireita" size="5" readonly></TD>
             </TR>
 			<TR>
-                <TH class="campoformulario" nowrap width=1%>”rg„o Superior:</TH>
+                <TH class="campoformulario" nowrap width=1%>√ìrg√£o Superior:</TH>
                 <TD class="campoformulario" colspan=3>                
                 <INPUT type="text" id="<?=vogestor::$nmAtrDescricao?>" name="<?=vogestor::$nmAtrDescricao?>"  value="<?php echo($descricaoPai);?>"  class="camporeadonly" size="10" readonly>
                 </TD>                
             </TR>                        
 			<TR>
-                <TH class="campoformulario" nowrap width=1%>DescriÁ„o:</TH>
+                <TH class="campoformulario" nowrap width=1%>Descri√ß√£o:</TH>
                 <TD class="campoformulario" colspan=3>
                 Sigla: <INPUT type="text" id="<?=vogestor::$nmAtrSigla?>" name="<?=vogestor::$nmAtrSigla?>"  value="<?php echo($vo->sigla);?>"  class="camporeadonly" size="00" readonly>
-                DescriÁ„o: <INPUT type="text" id="<?=vogestor::$nmAtrDescricao?>" name="<?=vogestor::$nmAtrDescricao?>"  value="<?php echo($vo->descricao);?>"  class="camporeadonly" size="50" readonly>
+                Descri√ß√£o: <INPUT type="text" id="<?=vogestor::$nmAtrDescricao?>" name="<?=vogestor::$nmAtrDescricao?>"  value="<?php echo($vo->descricao);?>"  class="camporeadonly" size="50" readonly>
                 </TD>
             </TR>
 			<TR>
@@ -120,7 +120,7 @@ function confirmar() {
                 <TD class="campoformulario" colspan=3><INPUT type="text" id="<?=vogestor::$nmAtrTelefone?>" name="<?=vogestor::$nmAtrTelefone?>"  value="<?php echo($vo->telefone);?>"  class="camporeadonly" size="50" readonly></TD>
             </TR>            
    			<TR>
-	            <TH class="campoformulario" nowrap width="1%">CaracterÌsticas:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Caracter√≠sticas:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            <?php 
 				echo dominioCaracteristicasGestor::getHtmlChecksBoxDetalhamento("", $vo->inCaracteristicas, 1, false);

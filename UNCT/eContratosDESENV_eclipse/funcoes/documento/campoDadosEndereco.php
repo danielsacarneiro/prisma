@@ -11,9 +11,9 @@ $nmarquivo = $array[(sizeof($array))-1];
 $vodocumento->link = $nmarquivo;
 
 if(isAtributoValido($nmarquivo)){
-echo "Prévia da pasta:" . getTextoHTMLNegrito($vodocumento->getEnderecoTpDocumento());
+echo "PrÃ©via da pasta:" . getTextoHTMLNegrito($vodocumento->getEnderecoTpDocumento());
 }else{
-	echo "Preencha todos os campos necessários.";
+	echo "Preencha todos os campos necessÃ¡rios.";
 }
 //"|chave:" . $vodocumento->toString();
 ?>

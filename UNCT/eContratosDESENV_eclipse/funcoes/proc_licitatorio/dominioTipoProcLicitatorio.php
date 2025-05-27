@@ -9,9 +9,9 @@ class dominioTipoProcLicitatorio extends dominio {
 	static $CD_TIPO_MAIOR_DESCONTO = "MD";
 	static $CD_TIPO_NAOSE_APLICA = "00";
 	
-	static $DS_TIPO_MENOR_PRECO = "Menor Preço";
-	static $DS_TIPO_MELHOR_TECNICA = "Melhor Técnica";
-	static $DS_TIPO_TECNICA_PRECO = "Técnica e preço";
+	static $DS_TIPO_MENOR_PRECO = "Menor PreÃ§o";
+	static $DS_TIPO_MELHOR_TECNICA = "Melhor TÃ©cnica";
+	static $DS_TIPO_TECNICA_PRECO = "TÃ©cnica e preÃ§o";
 	static $DS_TIPO_MAIOR_LANCE = "Maior lance ou oferta";
 	static $DS_TIPO_MAIOR_DESCONTO = "Maior desconto";
 	

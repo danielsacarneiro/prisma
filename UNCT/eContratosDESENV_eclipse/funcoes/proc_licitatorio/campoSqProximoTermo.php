@@ -12,7 +12,7 @@ try {
 	//echo "teste";
 	$sqProximoRegistro = $db->getProximoSequencialChaveComposta(voProcLicitatorio::$nmAtrCd, $vo);
 	
-	$retorno .= "PrÛximo " . getTextoHTMLDestacado ("PL.", "black" ) . " A REGISTRAR ser· " . getTextoHTMLDestacado ( $sqProximoRegistro ) . ".";
+	$retorno .= "Pr√≥ximo " . getTextoHTMLDestacado ("PL.", "black" ) . " A REGISTRAR ser√° " . getTextoHTMLDestacado ( $sqProximoRegistro ) . ".";
 	/*if ($complemento != null) {
 		$retorno .= $complemento;
 	}*/

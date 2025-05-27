@@ -39,7 +39,7 @@ class dbContratoEventoItem extends dbprocesso {
 
 	/**
 	 * 
-	 * @param unknown $filtro
+	 * @param string $filtro
 	 * @return string
 	 */
 	function consultarTelaConsultaFiltro($filtro) {
@@ -238,7 +238,7 @@ class dbContratoEventoItem extends dbprocesso {
 		
 		//varDumpAdmin($votermo);
 		//varDumpAdmin($dtReferenciaHTML);
-		//alteracao para trazer apenas os assinados feita em 27/03/2025 para o caso de andriele 19∫Apostilamento-C-SAFI 005/21
+		//alteracao para trazer apenas os assinados feita em 27/03/2025 para o caso de andriele 19¬∫Apostilamento-C-SAFI 005/21
 		/*ANTES a consulta abaixo considerava todos os termos de prorrog, assinados ou n
 		 $arrayUltProrrog = getNumMesesUltimaProrrogContratoEventoArray($votermo,
 		 $dtReferenciaHTML,
@@ -275,17 +275,18 @@ class dbContratoEventoItem extends dbprocesso {
 				
 		$isNaoValidaFator = dominioCaracteristicasContratoEvento::existeItemArrayOuStrCampoSeparador(dominioCaracteristicasContratoEvento::$CD_NAOVALIDA_FATOR, $voevento->inCaracteristicas, true);
 		if(!$isNaoValidaFator){
+		    $fator = intval($vo->fator);
 			if($isEscopo){
-				if($vo->fator != 1){
+			    if($fator != 1){
 					//isto porque a prorrogacao do contrato por escopo nao cria um novo periodo, ela se junta ao periodo anterior, alterando o valor de referencia mensal
-					$message = "Contrato 'por Escopo' exige fator '1'. CONFIRMAR COM A GEST√O!";
+					$message = "Contrato 'por Escopo' exige fator '1' - fator informado √© '$fator'.";
 					throw new excecaoGenerica($message);				
 				}				
 			}else if(!($isMater && !$isContratoAssinado) && compararFloats($fatorVigencia,$vo->fator) != 0){
 				//quando for mater e nao tiver assinado, nao valida
-				$message = "Campo 'fator' informado N√O est· de acordo com o perÌodo de vigÍncia do termo: fator '".$vo->fator."'|Fator.VigÍncia: '$fatorVigencia'";
-				$message .= "<br> ATEN«√O1: verifique tambÈm se o '".$voContratoTemp->getMensagemRetornoTelaSucesso()."' est· cadastrado corretamente, principalmente seu campo 'caracterÌsticas'.";
-				$message .= "<br> ATEN«√O2: verifique se a DATA DO EVENTO selecionado est· correta, ou se È caso de selecionar a opÁ„o '".dominioCaracteristicasContratoEvento::$DS_NAOVALIDA_FATOR ."' na funÁ„o '".voContratoEvento::getTituloJSP()."'.";
+				$message = "Campo 'fator' informado N√ÉO est√° de acordo com o per√≠odo de vig√™ncia do termo: fator '".$vo->fator."'|Fator.Vig√™ncia: '$fatorVigencia'";
+				$message .= "<br> ATEN√á√ÉO1: verifique tamb√©m se o '".$voContratoTemp->getMensagemRetornoTelaSucesso()."' est√° cadastrado corretamente, principalmente seu campo 'caracter√≠sticas'.";
+				$message .= "<br> ATEN√á√ÉO2: verifique se a DATA DO EVENTO selecionado est√° correta, ou se √© caso de selecionar a op√ß√£o '".dominioCaracteristicasContratoEvento::$DS_NAOVALIDA_FATOR ."' na fun√ß√£o '".voContratoEvento::getTituloJSP()."'.";
 				throw new excecaoGenerica($message);	
 			}
 		}
@@ -304,14 +305,14 @@ class dbContratoEventoItem extends dbprocesso {
 			$colecao = $this->consultarTelaConsultaFiltro($filtro);
 			
 			if(isColecaoVazia($colecao)){
-				throw new excecaoConsultaVazia("… necess·rio incluir os itens do contrato MATER previamente.");
+				throw new excecaoConsultaVazia("√â necess√°rio incluir os itens do contrato MATER previamente.");
 			}				
 		}				
 	}
 	
 	/**
 	 * ajusta os valores do evento, baseado no item incluso
-	 * @param unknown $vo
+	 * @param string $vo
 	 */
 	function alterarContratoEventoParaUmItem($vo, $isExclusao=false){
 		$filtro = new filtroManterContratoEvento(false);
@@ -329,7 +330,7 @@ class dbContratoEventoItem extends dbprocesso {
 		
 		$colecaocontratoevento = $dbcontratoevento->consultarTelaConsultaFiltro($filtro);
 		if(!isColecaoVazia($colecaocontratoevento)){
-			throw new excecaoAtributoInvalido("'".voContratoEvento::getTituloJSP()."' j· possui o item informado. Certifique-se se tratar de outro evento.");
+			throw new excecaoAtributoInvalido("'".voContratoEvento::getTituloJSP()."' j√° possui o item informado. Certifique-se se tratar de outro evento.");
 		}
 				
 		$this->alterarContratoEvento($vo, $isExclusao);
@@ -363,7 +364,7 @@ class dbContratoEventoItem extends dbprocesso {
 				$vocontratoevento->acrescentarMsgComplementarRetornoTela($msgcomplementar);
 				$voitem->acrescentarMsgComplementarRetornoTela($msgcomplementar);
 			}else{
-				throw new excecaoAtributoInvalido("Valor global n„o pode ser negativo.");
+				throw new excecaoAtributoInvalido("Valor global n√£o pode ser negativo.");
 			}
 		}
 		
@@ -416,14 +417,14 @@ class dbContratoEventoItem extends dbprocesso {
 
 		//se for mod vigencia, o prazo da prorrog sera o dele proprio
 		if(!isAtributoValido($inCaracTermo)){
-			throw new excecaoAtributoObrigatorio("Para incluir os itens, o atributo 'CaracterÌsticas' do termo È obrigatÛrio.");
+			throw new excecaoAtributoObrigatorio("Para incluir os itens, o atributo 'Caracter√≠sticas' do termo √© obrigat√≥rio.");
 		}
 		
 		$ismodvigencia = existeItemNoArrayOuString(dominioCaracteristicasContrato::$CD_TIPO_ALTERACAO_VIGENCIA, $inCaracTermo);
 		if($ismodvigencia){
 			//$vocontrato = new vocontrato();
 			if(!isAtributoValido($vocontrato->dtVigenciaInicial) || !isAtributoValido($vocontrato->dtVigenciaFinal)){
-				throw new excecaoGenerica("O perÌodo de vigÍncia do termo n„o pode ser nulo: " . $vocontrato->getMensagemRetornoTelaSucesso());
+				throw new excecaoGenerica("O per√≠odo de vig√™ncia do termo n√£o pode ser nulo: " . $vocontrato->getMensagemRetornoTelaSucesso());
 			}
 			
 			$qtMeses = getQtdMesesEntreDatasArray(array($vocontrato->dtVigenciaInicial, $vocontrato->dtVigenciaFinal));
@@ -453,7 +454,7 @@ class dbContratoEventoItem extends dbprocesso {
 		
 		if($vocontratoeventoitem != null && (!isAtributoValido($qtMeses) || $qtMeses == 0)){
 			$qtMeses = $vocontratoeventoitem->fator;
-			$log .= "Qtd. Meses '$qtMeses' determinada pelo fator do evento em quest„o.";
+			$log .= "Qtd. Meses '$qtMeses' determinada pelo fator do evento em quest√£o.";
 		}else{
 			$log .= "Qtd. Meses '$qtMeses' determinada pelo termo consultado " . $vocontratomeses->getMensagemRetornoTelaSucesso();
 		}
@@ -462,7 +463,7 @@ class dbContratoEventoItem extends dbprocesso {
 		if($qtMeses != 0){
 			$vocontratoevento->vlMensal = $vlGlobalFinalTemp/$qtMeses;			
 		}else{
-			$log .= "Erro ao indicar valor Mensal! PerÌodo entre datas inv·lido.";
+			$log .= "Erro ao indicar valor Mensal! Per√≠odo entre datas inv√°lido.";
 		}
 		
 		//echoo("valor global $vlGlobalFinal");
@@ -472,7 +473,7 @@ class dbContratoEventoItem extends dbprocesso {
 			//$dbcontratoevento->alterar($vocontratoevento);
 			$dbcontratoevento->alterar($vocontratoevento, true, false);			 
 		}else{
-			throw new excecaoAtributoObrigatorio("Valor Global do termo/evento inv·lido.");
+			throw new excecaoAtributoObrigatorio("Valor Global do termo/evento inv√°lido.");
 		}
 		
 		return $log;
@@ -480,13 +481,13 @@ class dbContratoEventoItem extends dbprocesso {
 	
 	/**
 	 * para opcao para itens especificos selecionados na tela
-	 * @param unknown $vo
+	 * @param string $vo
 	 * @param string $isExclusao
 	 * @throws excecaoAtributoObrigatorio
 	 * @throws excecaoMetodoNaoImplementado
 	 * @throws excecaoGenerica
 	 * @throws Exception
-	 * @return unknown
+	 * @return string
 	 */
 	function incluirContratoEventoVariosItens($vo, $isExclusao=false){	
 		$chavesItensImportados = getAtributoHTMLGETouPOST(voContratoEventoItem::$ID_REQ_CHAVES_IMPORTAR_ITENS_EVENTO);
@@ -506,7 +507,7 @@ class dbContratoEventoItem extends dbprocesso {
 		
 		try {			
 			if(!isAtributoValido($chavesItensImportados)){
-				throw new excecaoAtributoObrigatorio("Itens n„o importados corretamente.");
+				throw new excecaoAtributoObrigatorio("Itens n√£o importados corretamente.");
 			}
 						
 			$arrayTemp = getColecaoItensContratoDeUmaString($vocontratoevento, $chavesItensImportados);
@@ -520,10 +521,10 @@ class dbContratoEventoItem extends dbprocesso {
 				
 			foreach ($arrayVOsItens as $voitem){
 				//$voitem = new voContratoEventoItem();
-				//throw new excecaoGenerica("CONFIRME SE O EVENTO … O DESEJADO: " . $vocontratoevento->toString());
+				//throw new excecaoGenerica("CONFIRME SE O EVENTO √â O DESEJADO: " . $vocontratoevento->toString());
 				
 				if($isReajusteComIndiceIndicado){					
-					throw new excecaoGenerica("CONFIRME SE O ÕNDICE … O DESEJADO: " . $vlIndice);
+					throw new excecaoGenerica("CONFIRME SE O √çNDICE √â O DESEJADO: " . $vlIndice);
 					$voitem->setVlItemAtualizado(null,null, $vlIndice);
 					throw new excecaoMetodoNaoImplementado();
 				}						
@@ -531,7 +532,7 @@ class dbContratoEventoItem extends dbprocesso {
 				$voitem->vocontratoevento = $vocontratoevento;
 				$voitem->normalizarValoresHTML();
 				$this->validarInclusao ( $voitem );
-				//throw new excecaoGenerica("CONFIRME SE O ITEM … O DESEJADO: " . $voitem->toString());
+				//throw new excecaoGenerica("CONFIRME SE O ITEM √â O DESEJADO: " . $voitem->toString());
 				parent::incluir($voitem);				
 			}
 			
@@ -580,7 +581,7 @@ class dbContratoEventoItem extends dbprocesso {
 		//$voEntidade = new voContratoModificacao();
 		$nmTabela = $voEntidade->getNmTabelaEntidade ( $isHistorico );	
 		if(!isAtributoValido($chaves)){
-			throw new excecaoAtributoInvalido("ColeÁ„o de registros inv·lida." . $this->getNomeVOEntidade());
+			throw new excecaoAtributoInvalido("Cole√ß√£o de registros inv√°lida." . $this->getNomeVOEntidade());
 		}
 		//echo $chaves;
 		$array = explode ( constantes::$CD_CAMPO_SEPARADOR_CHAVES, $chaves );
@@ -647,11 +648,11 @@ class dbContratoEventoItem extends dbprocesso {
 	
 	/**
 	 * Novos parametros acrescentados para o caso de numeracao de contrato evento nao numerado
-	 * @param unknown $vo
+	 * @param string $vo
 	 * @param string $pComControleTransacao
 	 * @param string $alterarContratoEvento
 	 * @throws Exception
-	 * @return unknown
+	 * @return string
 	 */
 	function incluirUmItem($vo, $pComControleTransacao = true, $alterarContratoEvento=true, $dbConexaoOpcional=null) { 
 		//throw new excecaoAtributoInvalido(" eh eventoitem sim ou nao? resultado:" . $isItemConsumo);		
@@ -853,10 +854,10 @@ class dbContratoEventoItem extends dbprocesso {
 	 * esse metodo ja faz o join total com a tabela solicitada, nao havendo necessidade de incluir o JOIN e 'ON'
 	 * o atributo '$mantendoFiltroGeral' eh importante para, se desejado, manter o filtro geral dentro da consulta do contrato maximo
 	 * ACASO NAO SE DESEJE QQ FILTRO, setar ele pra false
-	 * @param unknown $nmTabelaPrincipal
-	 * @param unknown $nmTabContratoATUAL
+	 * @param string $nmTabelaPrincipal
+	 * @param string $nmTabContratoATUAL
 	 * @param string $joinTabs
-	 * @param unknown $queryAdicionalWhereInterno
+	 * @param string $queryAdicionalWhereInterno
 	 * @param string $mantendoFiltroGeral
 	 * @param string $comVigenciaValida
 	 * @return string
@@ -867,7 +868,7 @@ class dbContratoEventoItem extends dbprocesso {
 	
 	/**
 	 * valida as alteracoes nos itens
-	 * @param unknown $vocontratoeventoitem
+	 * @param string $vocontratoeventoitem
 	 * @throws excecaoGenerica
 	 */
 	function validarAlteracaoQtdValorItem($vocontratoeventoitem){
@@ -897,18 +898,18 @@ class dbContratoEventoItem extends dbprocesso {
 			$dstpEvento = dominioTipoContratoEvento::getDescricao($tipoEvento);
 			if($isAlteracaoQtd){
 				if($qtdChecar == $qtd){
-					throw new excecaoGenerica("O evento '$dstpEvento' exige alteraÁ„o de quantitativo.");
+					throw new excecaoGenerica("O evento '$dstpEvento' exige altera√ß√£o de quantitativo.");
 				}
 				if($valorChecar <> $valor){
-					throw new excecaoGenerica("O evento '$dstpEvento' n„o permite alteraÁ„o de valor unit·rio em relaÁ„o ao evento atual.");
+					throw new excecaoGenerica("O evento '$dstpEvento' n√£o permite altera√ß√£o de valor unit√°rio em rela√ß√£o ao evento atual.");
 				}				
 			}else{
 				//entao eh alteracao de valor unitario
 				if($qtdChecar <> $qtd){
-					throw new excecaoGenerica("O evento '$dstpEvento' n„o permite alteraÁ„o de quantitativo em relaÁ„o ao evento atual.");
+					throw new excecaoGenerica("O evento '$dstpEvento' n√£o permite altera√ß√£o de quantitativo em rela√ß√£o ao evento atual.");
 				}
 				if($valorChecar == $valor){
-					throw new excecaoGenerica("O evento '$dstpEvento' exige alteraÁ„o de valor unit·rio.");					
+					throw new excecaoGenerica("O evento '$dstpEvento' exige altera√ß√£o de valor unit√°rio.");					
 				}				
 			}
 		}		 

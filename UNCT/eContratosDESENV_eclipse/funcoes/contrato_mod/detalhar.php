@@ -30,7 +30,7 @@ $titulo = $vo->getTituloJSP();
 $complementoTit = "";
 $isExclusao = false;
 if($isHistorico)
-	$complementoTit = " HistÛrico";
+	$complementoTit = " Hist√≥rico";
 
 $funcao = @$_GET["funcao"];
 if($funcao == constantes::$CD_FUNCAO_EXCLUIR){
@@ -142,7 +142,7 @@ function confirmar() {
 	            onkeyup="formatarCampoMoedaComSeparadorMilhar(this, 2, event);" class="<?=constantes::$CD_CLASS_CAMPO_READONLY_DIREITA?>" size="15" readonly></TD>	            
 	        </TR>	        
 			<TR>
-	            <TH class="campoformulario" nowrap>Valor Global Referencial<br>(em caso de prorrogaÁ„o):</TH>
+	            <TH class="campoformulario" nowrap>Valor Global Referencial<br>(em caso de prorroga√ß√£o):</TH>
 	            <TD class="campoformulario"><INPUT type="text" id="<?=voContratoModificacao::$nmAtrVlModificacaoAoContrato?>" name="<?=voContratoModificacao::$nmAtrVlModificacaoAoContrato?>"  value="<?php echo(getMoeda($vo->vlModificacaoAoContrato));?>"
 	            onkeyup="formatarCampoMoedaComSeparadorMilhar(this, 2, event);" class="<?=constantes::$CD_CLASS_CAMPO_READONLY_DIREITA?>" size="15" readonly></TD>
 	            <TH class="campoformulario">Valor Global Atualizado:</TH>
@@ -173,7 +173,7 @@ function confirmar() {
 	            <INPUT type="text" id="<?=voContratoModificacao::$nmAtrNumPercentual?>" name="<?=voContratoModificacao::$nmAtrNumPercentual?>"  value="<?php echo(getMoeda($vo->numPercentual,4));?>"
 	            onkeyup="formatarCampoMoedaComSeparadorMilhar(this, 4, event);" class="<?=constantes::$CD_CLASS_CAMPO_READONLY_DIREITA?>" size="10" readonly>%
 				</TD>
-	            <TH class="campoformulario" nowrap>Percentual matem·tico:</TH>
+	            <TH class="campoformulario" nowrap>Percentual matem√°tico:</TH>
 	            <TD class="campoformulario">
 	            <?php 
 	            $vlPercentMatematico = 0;
@@ -204,14 +204,14 @@ function confirmar() {
 	        }
 	        ?>
 			<TR>
-	            <TH class="campoformulario">Valor LICON (depender· do prazo inicial do contrato MATER):</TH>
+	            <TH class="campoformulario">Valor LICON (depender√° do prazo inicial do contrato MATER):</TH>
 	            <TD class="campoformulario" colspan="3"> 
 	            <INPUT type="text" id="" name=""  value="<?php echo(getMoeda($vlAIncluirSistemaLicon,2));?>"
 	            onkeyup="" class="<?=constantes::$CD_CLASS_CAMPO_READONLY_DIREITA?>" size="10" readonly> <?=$descricaoVlLicon?>
 			</TD>
 	        </TR>
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">ObservaÁ„o:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Observa√ß√£o:</TH>
 	            <TD class="campoformulario" colspan="3"><textarea rows="5" cols="80" id="<?=voContratoModificacao::$nmAtrObs?>" name="<?=voContratoModificacao::$nmAtrObs?>" class="camporeadonly" readonly><?=$vo->obs?></textarea>
 				</TD>
 	        </TR>

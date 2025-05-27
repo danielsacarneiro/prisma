@@ -1,66 +1,66 @@
 <TR>
 <TD class="tabeladadosalinhadoesquerda" colspan=<?=$numcolunasAexibir?>>
-							[3] N⁄MERO DE ORDEM. EX. 1, 2, 3, ETC. QUANDO HOUVER REPETI«√O DE LINHAS COM O MESMO CONTRATO, O N⁄MERO DE ORDEM DEVER¡ TAMB…M SE REPETIR, POIS ESTE N⁄MERO DEVE RETRATAR O QUANTITATIVO DE CONTRATOS FIRMADOS.</TD>
+							[3] N√öMERO DE ORDEM. EX. 1, 2, 3, ETC. QUANDO HOUVER REPETI√á√ÉO DE LINHAS COM O MESMO CONTRATO, O N√öMERO DE ORDEM DEVER√Å TAMB√âM SE REPETIR, POIS ESTE N√öMERO DEVE RETRATAR O QUANTITATIVO DE CONTRATOS FIRMADOS.</TD>
 							</TR> 											
 							<TR>
 							<TD class="tabeladadosalinhadoesquerda" colspan=<?=$numcolunasAexibir?>>
-							[4] NOME COMPLETO DA EMPRESA CONTRATADA. EX. UNIKA TERCEIRIZA«√O E SERVI«OS LTDA.</TD>
+							[4] NOME COMPLETO DA EMPRESA CONTRATADA. EX. UNIKA TERCEIRIZA√á√ÉO E SERVI√áOS LTDA.</TD>
 							</TR>											
 							<TR>
 							<TD class="tabeladadosalinhadoesquerda" colspan=<?=$numcolunasAexibir?>>
-							[5] CNPJ DA EMPRESA CONTRATADA. INSERIR N⁄MERO SEM PONTO, TRA«O OU QUALQUER OUTRO CARACTERE. EX. 11788943000147.</TD>
+							[5] CNPJ DA EMPRESA CONTRATADA. INSERIR N√öMERO SEM PONTO, TRA√áO OU QUALQUER OUTRO CARACTERE. EX. 11788943000147.</TD>
 							</TR>
 							<TR>
 							<TD class="tabeladadosalinhadoesquerda" colspan=<?=$numcolunasAexibir?>>							
-							[6] DESCRI«√O DO SERVI«O OU MATERIAL ADQUIRIDO. EX. PRESTA«√O DOS SERVI«OS DE COPA DE FORMA CONTÕNUA.</TD>
+							[6] DESCRI√á√ÉO DO SERVI√áO OU MATERIAL ADQUIRIDO. EX. PRESTA√á√ÉO DOS SERVI√áOS DE COPA DE FORMA CONT√çNUA.</TD>
 							</TR>
 							<TR>
 							<TD class="tabeladadosalinhadoesquerda" colspan=<?=$numcolunasAexibir?>>
-							[7] N⁄MERO DO PROCESSO LICITAT”RIO. INSERIR N⁄MERO SEM PONTO, TRA«O OU QUALQUER OUTRO CARACTERE. EX. 00152019CPLPE0002SCGE.</TD>
+							[7] N√öMERO DO PROCESSO LICITAT√ìRIO. INSERIR N√öMERO SEM PONTO, TRA√áO OU QUALQUER OUTRO CARACTERE. EX. 00152019CPLPE0002SCGE.</TD>
 							</TR>
 							<TR>
 							<TD class="tabeladadosalinhadoesquerda" colspan=<?=$numcolunasAexibir?>>
-							[8] N⁄MERO DO EMPENHO DA CONTRATA«√O. EX. 2021NE000040. INSERIR UMA LINHA PARA CADA EMPENHO.</TD>
+							[8] N√öMERO DO EMPENHO DA CONTRATA√á√ÉO. EX. 2021NE000040. INSERIR UMA LINHA PARA CADA EMPENHO.</TD>
 							</TR>
 							<TR>
 							<TD class="tabeladadosalinhadoesquerda" colspan=<?=$numcolunasAexibir?>>
-							[9] MODALIDADES DE LICITA«√O: CONCORR NCIA, TOMADA DE PRE«O, CONVITE, PREG√O ELETR‘NICO, PREG√O PRESENCIAL, ETC. PROCEDIMENTO DE COMPRA DIRETA: DISPENSA OU INEXIGIBILIDADE.</TD>
+							[9] MODALIDADES DE LICITA√á√ÉO: CONCORR√äNCIA, TOMADA DE PRE√áO, CONVITE, PREG√ÉO ELETR√îNICO, PREG√ÉO PRESENCIAL, ETC. PROCEDIMENTO DE COMPRA DIRETA: DISPENSA OU INEXIGIBILIDADE.</TD>
 							</TR>
 							<TR>
 							<TD class="tabeladadosalinhadoesquerda" colspan=<?=$numcolunasAexibir?>>
-							[10] N⁄MERO DO CONTRATO. EX. 008, 043, 162, ETC.</TD>
+							[10] N√öMERO DO CONTRATO. EX. 008, 043, 162, ETC.</TD>
 							</TR>
 							<TR>
 							<TD class="tabeladadosalinhadoesquerda" colspan=<?=$numcolunasAexibir?>>
-							[11] ANO DE CELEBRA«√O DO CONTRATO. EX. 2019, 2020, 2021, ETC.</TD>
+							[11] ANO DE CELEBRA√á√ÉO DO CONTRATO. EX. 2019, 2020, 2021, ETC.</TD>
 							</TR>
 							<TR>
 							<TD class="tabeladadosalinhadoesquerda" colspan=<?=$numcolunasAexibir?>>							
-							[12] DATA DO INÕCIO DA VIG NCIA DO CONTRATO. FORMATO: DD/MM/AAAA.</TD>
+							[12] DATA DO IN√çCIO DA VIG√äNCIA DO CONTRATO. FORMATO: DD/MM/AAAA.</TD>
 							</TR>
 							<TR>
 							<TD class="tabeladadosalinhadoesquerda" colspan=<?=$numcolunasAexibir?>>							
-							[13] N⁄MERO DE ORDEM DO TERMO ADITIVO DE PRAZO. EX. 1∫, 2∫, ETC.</TD>
+							[13] N√öMERO DE ORDEM DO TERMO ADITIVO DE PRAZO. EX. 1¬∫, 2¬∫, ETC.</TD>
 							</TR>
 							<TR>
 							<TD class="tabeladadosalinhadoesquerda" colspan=<?=$numcolunasAexibir?>>							
-							[14] FIM DO PERÕODO DE VIG NCIA DO CONTRATO  (SEMPRE QUE HOUVER UM ADITIVO DE PRAZO, ESSA DATA DEVER¡ SER ALTERADA). FORMATO: DD/MM/AAAA.</TD>
+							[14] FIM DO PER√çODO DE VIG√äNCIA DO CONTRATO  (SEMPRE QUE HOUVER UM ADITIVO DE PRAZO, ESSA DATA DEVER√Å SER ALTERADA). FORMATO: DD/MM/AAAA.</TD>
 							</TR>
 							<TR>
 							<TD class="tabeladadosalinhadoesquerda" colspan=<?=$numcolunasAexibir?>>							
-							[15] N⁄MERO DE ORDEM DO APOSTILAMENTO. EX. 1∫, 2∫, 3∫, ETC.</TD>
+							[15] N√öMERO DE ORDEM DO APOSTILAMENTO. EX. 1¬∫, 2¬∫, 3¬∫, ETC.</TD>
 							</TR>
 							<TR>
 							<TD class="tabeladadosalinhadoesquerda" colspan=<?=$numcolunasAexibir?>>							
-							[16] N⁄MERO DE ORDEM DO TERMO ADITIVO DE VALOR. EX. 1∫, 2∫, 3∫, ETC.</TD>
+							[16] N√öMERO DE ORDEM DO TERMO ADITIVO DE VALOR. EX. 1¬∫, 2¬∫, 3¬∫, ETC.</TD>
 							</TR>
 							<TR>
 							<TD class="tabeladadosalinhadoesquerda" colspan=<?=$numcolunasAexibir?>>							
-							[17] VALOR DAS PARCELAS MENSAIS DO CONTRATO, EM REAIS (R$). SEMPRE QUE HOUVER UM ADITIVO DE VALOR OU RESTABELECIMENTO DO EQUILÕBRIO ECON‘MICO-FINANCEIRO VIA APOSTILAMENTO, O AJUSTE DEVER¡ SER REALIZADO.</TD>
+							[17] VALOR DAS PARCELAS MENSAIS DO CONTRATO, EM REAIS (R$). SEMPRE QUE HOUVER UM ADITIVO DE VALOR OU RESTABELECIMENTO DO EQUIL√çBRIO ECON√îMICO-FINANCEIRO VIA APOSTILAMENTO, O AJUSTE DEVER√Å SER REALIZADO.</TD>
 							</TR>
 							<TR>
 							<TD class="tabeladadosalinhadoesquerda" colspan=<?=$numcolunasAexibir?>>							
-							[18] VALOR GLOBAL DO CONTRATO, EM REAIS (R$). SEMPRE QUE HOUVER UM ADITIVO DE VALOR OU RESTABELECIMENTO DO EQUILÕBRIO ECON‘MICO-FINANCEIRO VIA APOSTILAMENTO, O AJUSTE DEVER¡ SER REALIZADO.</TD>
+							[18] VALOR GLOBAL DO CONTRATO, EM REAIS (R$). SEMPRE QUE HOUVER UM ADITIVO DE VALOR OU RESTABELECIMENTO DO EQUIL√çBRIO ECON√îMICO-FINANCEIRO VIA APOSTILAMENTO, O AJUSTE DEVER√Å SER REALIZADO.</TD>
 							</TR>
 							<TR>
 							<TD class="tabeladadosalinhadoesquerda" colspan=<?=$numcolunasAexibir?>>							
@@ -68,5 +68,5 @@
 							</TR>
 							<TR>
 							<TD class="tabeladadosalinhadoesquerda" colspan=<?=$numcolunasAexibir?>>							
-							[20] LISTA SUSPENSA. SITUA«√O DO INSTRUMENTO: EM EXECU«√O; ENCERRADO</TD>
+							[20] LISTA SUSPENSA. SITUA√á√ÉO DO INSTRUMENTO: EM EXECU√á√ÉO; ENCERRADO</TD>
 							</TR>

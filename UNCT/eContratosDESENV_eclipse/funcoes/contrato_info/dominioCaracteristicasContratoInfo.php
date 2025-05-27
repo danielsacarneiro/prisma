@@ -28,7 +28,7 @@ class dominioCaracteristicasContratoInfo extends dominio {
 	static $DS_PROFISCO_EX_POST = "<i>Ex.post</i>";
 	
 	static $CD_CONTRATO_NAO_CONTINUO = "07";
-	static $DS_CONTRATO_NAO_CONTINUO = "DescontÌnuo";
+	static $DS_CONTRATO_NAO_CONTINUO = "Descont√≠nuo";
 			
 	static $CD_CONTRATO_DESCENTRALIZADO_SAD = "10";
 	static $DS_CONTRATO_DESCENTRALIZADO_SAD = "Descentralizado";
@@ -39,7 +39,7 @@ class dominioCaracteristicasContratoInfo extends dominio {
 
 	static $DS_IN_ESCOPO = "Escopo";
 	static $DS_IN_CREDENCIAMENTO = "Credenciamento";
-	static $DS_IN_SERA_PRORROG = "Ser·.Prorrog";
+	static $DS_IN_SERA_PRORROG = "Ser√°.Prorrog";
 	
 	static function getColecao() {
 		$array2 = static::getColecaoMomentoValidacaoPROFISCO();

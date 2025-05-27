@@ -57,7 +57,7 @@ include_once(caminho_lib. "dbprocesso.obj.php");
   				
   				try{
   					$prazoMensageria = getQtdDiasEntreDatas(getData($vomensageria->dtInicio), getData($vomensageria->dtFim));
-  					$log .= "<br>ATENCAO: PerÌodo da mensageria: $prazoMensageria dias (buscando fazer disparos com perÌodos mais justos para o gestor.)"; 
+  					$log .= "<br>ATENCAO: Per√≠odo da mensageria: $prazoMensageria dias (buscando fazer disparos com per√≠odos mais justos para o gestor.)"; 
   				}catch (Exception $exprazo){
   					$log .= "<br>" . $exprazo->getMessage ();
   				}
@@ -91,8 +91,8 @@ include_once(caminho_lib. "dbprocesso.obj.php");
   		$vocontratoinfo = $vomensageria->vocontratoinfo;
   		$sqMensageria = $vomensageria->sq;
   		 
-  		//$assunto = "COMUNICA«√O:";
-  		$assunto = "SOLICITA«√O($sqMensageria):";
+  		//$assunto = "COMUNICA√á√ÉO:";
+  		$assunto = "SOLICITA√á√ÉO($sqMensageria):";
   		$emailFiscal = $registro[filtroManterMensageria::$NmColEmailFiscal];
   		$emailGestor = $registro[vopessoa::$nmAtrEmail];
   		$emailGestorAlternativo = $registro[voContratoInfo::$nmAtrEmailsAlternativosGestao];
@@ -108,7 +108,7 @@ include_once(caminho_lib. "dbprocesso.obj.php");
   		$isEmailGestorValido = isAtributoValido($emailGestor) && !isColecaoVazia($arrayEmailGestor);
   		
   		/*if(!$isEmailGestorValido){  			
-  			throw new excecaoGenerica("Gestor n„o possui email cadastrado.");
+  			throw new excecaoGenerica("Gestor n√£o possui email cadastrado.");
   		}*/
   		
   		if($isEmailGestorValidoAlter){
@@ -119,7 +119,7 @@ include_once(caminho_lib. "dbprocesso.obj.php");
   		$listaEmailTemp = email_sefaz::getListaEmailAvisoGestorContrato();
   	
   		if(isColecaoVazia($listaEmailTemp)){
-  			throw new excecaoGenerica("N„o h· respons·veis na UNCT cadastrados para o mensageria.");
+  			throw new excecaoGenerica("N√£o h√° respons√°veis na UNCT cadastrados para o mensageria.");
   		}
   	
   		$codigo = getCodigoContratoMensageria($registro);
@@ -133,10 +133,10 @@ include_once(caminho_lib. "dbprocesso.obj.php");
   			$msg .= voMensageriaRegistro::getMensagemGestorContratoImprorrogavel($registro);
   		}
   	
-  		//$msg .= "<br>O contrato vencer· em dias.";
+  		//$msg .= "<br>O contrato vencer√° em dias.";
   		if(!$isEmailGestorValido){
   			//se o alerta nao for valido, envia apenas para os responsaveis
-  			$msg = "<br><br><u><b>Contrato SEM E-MAIL V¡LIDO para o Gestor. Mensageria:</b></u> $vomensageria->toString().";
+  			$msg = "<br><br><u><b>Contrato SEM E-MAIL V√ÅLIDO para o Gestor. Mensageria:</b></u> $vomensageria->toString().";
   		}else{
   			//se o alerta for valido, acrescenta o e-mail do gestor
   			if(voMensageria::$ENVIAR_EMAIL_GESTOR_CONTRATO){
@@ -214,15 +214,15 @@ include_once(caminho_lib. "dbprocesso.obj.php");
 	  			//$msgAssuntoComplementar .= "<br>DIAS $qtddias";
   			
 	  			if($isContratoAVencerUrgente){
-	  				$msgAssuntoComplementar .= "ATENCAO: CONTRATO VENCER¡ EM $qtddias dia(s).";
-	  				$msgAssuntoComplementarTela .= "<br>ATENCAO: Informar ‡ gest„o sobre o prazo a vencer do contrato!";	  				
+	  				$msgAssuntoComplementar .= "ATENCAO: CONTRATO VENCER√Å EM $qtddias dia(s).";
+	  				$msgAssuntoComplementarTela .= "<br>ATENCAO: Informar √† gest√£o sobre o prazo a vencer do contrato!";	  				
 	  			}
   			}
   		}  
   		/**** TRECHO DOS DADOS DO CONTRATO --- ****/
   		$registroTemp = $voDemandaTramTemp->getRegistroDemandaPaiChave();
   		if($registroTemp == null){
-  			throw new excecaoChaveRegistroInexistente("Demanda tramitaÁ„o n„o possui demanda pai. Regularize-a.");
+  			throw new excecaoChaveRegistroInexistente("Demanda tramita√ß√£o n√£o possui demanda pai. Regularize-a.");
   		}
   		$voDemandaPai = new voDemanda();
   		$voDemandaPai->getDadosBanco($registroTemp);
@@ -233,9 +233,9 @@ include_once(caminho_lib. "dbprocesso.obj.php");
   		$isApost = $vocontrato->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO;
   		$inCaracteristicaContrato = $vocontrato->inCaracteristicas;
   		if(isContratoValido($vocontrato) && !isAtributoValido($inCaracteristicaContrato)){
-  			$msgAssuntoComplementarTela .= $conectorTemp . "Informe as caracterÌsticas do termo para um melhor monitoramento da demanda.";
+  			$msgAssuntoComplementarTela .= $conectorTemp . "Informe as caracter√≠sticas do termo para um melhor monitoramento da demanda.";
   			$conectorTemp = "<br>";
-  			//throw new excecaoAtributoObrigatorio("Ausente caracterÌsticas do contrato. Informe ao " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR);
+  			//throw new excecaoAtributoObrigatorio("Ausente caracter√≠sticas do contrato. Informe ao " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR);
   		}
   		$isReajuste = existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraValorContrato()), $inCaracteristicaContrato);
   		$isApostEmpenho = $isApost && !$isReajuste; 
@@ -246,7 +246,7 @@ include_once(caminho_lib. "dbprocesso.obj.php");
   		$datahtml = getData($vocontrato->dtAssinaturaSQL);
   		//$msgAssuntoComplementar .= "%%";
   		if($iscontratoAssinado){
-  			$msgAssuntoComplementarTela .= $conectorTemp. "Contrato assinado em '$datahtml'. N„o enviar e-mail | " .$vocontrato->getMensagemRetornoTelaSucesso();
+  			$msgAssuntoComplementarTela .= $conectorTemp. "Contrato assinado em '$datahtml'. N√£o enviar e-mail | " .$vocontrato->getMensagemRetornoTelaSucesso();
   			$conectorTemp = "<br>";  				
   		}
   		//$enviarEmailSAFI = $isProvavelSetorSAFI && $isContratoAVencerUrgente;
@@ -264,7 +264,7 @@ include_once(caminho_lib. "dbprocesso.obj.php");
   			
   			$NAOenviaremailresp = !isAtributoValido($incaracteristicasusuresp) || !isAtributoValido($vousu->cdSetorVinculo) || $vousu->cdSetorVinculo == constantes::$CD_OPCAO_NENHUM;
   			
-  			$msgComplementarEmail .= getTextoHTMLNegrito("*Respons·vel: " . $vousu->name);
+  			$msgComplementarEmail .= getTextoHTMLNegrito("*Respons√°vel: " . $vousu->name);
   			
   			if($cdSetorDestinatario == dominioSetor::$CD_SETOR_UNCT){	  			
 	  			if(isAtributoValido($vousu->email)){	  					
@@ -273,14 +273,14 @@ include_once(caminho_lib. "dbprocesso.obj.php");
 	  					//como ja tem responsavel, nao precisa consultar outra lista
 	  					$consultarSetorListaEmail = false;	  					
 	  				}else{
-	  					$msgComplementarEmail .= "<br>*Respons·vel desativado/inexistente. Enviando e-mail para lista autom·tica.";
+	  					$msgComplementarEmail .= "<br>*Respons√°vel desativado/inexistente. Enviando e-mail para lista autom√°tica.";
 	  					$msgAssuntoComplementarTela .= $conectorTemp. $msgComplementarEmail;
 	  					$conectorTemp = "<br>";
 	  				}
 	  			}
   			}
   		}else{
-  			$msgComplementarEmail .= "*Respons·vel n„o informado.";
+  			$msgComplementarEmail .= "*Respons√°vel n√£o informado.";
   		}  		
    		
   		//se nao achou o email do responsavel
@@ -320,11 +320,11 @@ include_once(caminho_lib. "dbprocesso.obj.php");
   		if($naoHaListaEmail || (!$isUsuAuxAdministrativo && (!$isEnviarEmail || $isMesmoSetor))){
   			
   			if($isMesmoSetor){
-  				$msgAssuntoComplementarTela .= $conectorTemp. "TramitaÁ„o no mesmo setor.";
+  				$msgAssuntoComplementarTela .= $conectorTemp. "Tramita√ß√£o no mesmo setor.";
   				$conectorTemp = "<br>";
   			}
   			if($naoHaListaEmail){
-  				$msgAssuntoComplementarTela .= $conectorTemp. " N√O H¡ LISTA DE EMAILS A ENVIAR";
+  				$msgAssuntoComplementarTela .= $conectorTemp. " N√ÉO H√Å LISTA DE EMAILS A ENVIAR";
   				$conectorTemp = "<br>";
   			}
   			
@@ -332,9 +332,9 @@ include_once(caminho_lib. "dbprocesso.obj.php");
   		}
   		
   		//$voDemandaTramTemp = new voDemandaTramitacao();
-  		//$assunto = "COMUNICA«√O:";  
+  		//$assunto = "COMUNICA√á√ÉO:";  
   		if($isDemandaPrioridadeAlta){
-  			$msgcomplem = "PRIORIT¡RIA";	
+  			$msgcomplem = "PRIORIT√ÅRIA";	
   		}
   		
   		$assunto = $msgAssuntoComplementar . "DEMANDA $msgcomplem ENCAMINHADA:";
@@ -362,7 +362,7 @@ include_once(caminho_lib. "dbprocesso.obj.php");
   		//$voDemandaPai = new voDemanda();
   		$demanda = "<br>".getTextoHTMLNegrito("<br>SEI: ") . getTextoHTMLDestacado($seids, "blue", false);
   		$demanda .= "<br>".getTextoHTMLNegrito($voDemandaPai->getMensagemComplementarTelaSucesso());
-  		$demanda .= getTextoHTMLNegrito("<br>TÕTULO: ") . $voDemandaPai->texto;  		
+  		$demanda .= getTextoHTMLNegrito("<br>T√çTULO: ") . $voDemandaPai->texto;  		
   		$demanda .= getTextoHTMLNegrito("<br>DESPACHO: ") . "[$descricaoSetores]: '$despachods';";
   		$texto = " $demanda<br><br>,";
   		$msg .= voMensageriaRegistro::getMensagemDemandaEncaminhada($texto, $voDemandaPai);

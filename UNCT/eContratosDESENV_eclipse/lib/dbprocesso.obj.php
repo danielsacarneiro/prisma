@@ -60,7 +60,7 @@ class dbprocesso {
 	
 	/**
 	 * data usada como referencia eh a de ultima alteracao
-	 * @param unknown $voEntidade
+	 * @param STRING $voEntidade
 	 * @throws Exception
 	 * @return string
 	 */
@@ -131,9 +131,9 @@ class dbprocesso {
 
 	/**
 	 * retorna os joins necessarios para recuperar os dados do usuario
-	 * @param unknown $vo
-	 * @param unknown $nmTabelaACompararCdUsuario
-	 * @param unknown $isHistorico
+	 * @param STRING $vo
+	 * @param STRING $nmTabelaACompararCdUsuario
+	 * @param STRING $isHistorico
 	 * @return string
 	 */
 	function getQueryJoinUsuarioTabelaAComparar($vo, $nmTabelaACompararCdUsuario, $isHistorico) {
@@ -175,10 +175,10 @@ class dbprocesso {
 
 	/**
 	 * monta o select from para o metodo generico
-	 * @param unknown $vo
-	 * @param unknown $nmTabelaACompararCdUsuario
-	 * @param unknown $queryJoin
-	 * @param unknown $isHistorico
+	 * @param STRING $vo
+	 * @param STRING $nmTabelaACompararCdUsuario
+	 * @param STRING $queryJoin
+	 * @param STRING $isHistorico
 	 * @return string
 	 */
 	function getQueryFrom_NmUsuarioTabelaAComparar($vo, $nmTabelaACompararCdUsuario, $queryJoin, $isHistorico) {
@@ -192,7 +192,7 @@ class dbprocesso {
 	}
 	function consultarPorChaveVO($vo, $isHistorico=false, $levantarExcecao = true) {
 		if($vo == null){
-			$ex = new excecaoAtributoInvalido("Operação inválida: não é possível clonar objeto nulo |" . get_class($this));
+			$ex = new excecaoAtributoInvalido("OperaÃ§Ã£o invÃ¡lida: nÃ£o Ã© possÃ­vel clonar objeto nulo |" . get_class($this));
 			if($levantarExcecao){
 				throw $ex;
 			}else{
@@ -213,7 +213,7 @@ class dbprocesso {
 				throw $ex;
 			}					
 			/*
-		new excecaoChaveRegistroInexistente ($this->getNomeVOEntidade() . "|DbProcesso. Consulta Chave Primária");
+		new excecaoChaveRegistroInexistente ($this->getNomeVOEntidade() . "|DbProcesso. Consulta Chave PrimÃ¡ria");
 		throw new excecaoMaisDeUmRegistroRetornado ();
 		throw new excecaoConsultaVazia ($query);*/
 		}
@@ -348,7 +348,7 @@ class dbprocesso {
 					$chave = $vo->getValorChaveLogica();
 					$chave = " (CHAVE: $chave)";
 				}
-				$ex = new excecaoChaveRegistroInexistente ($this->getNomeVOEntidade() . "|DbProcesso. Consulta Chave Primária$chave");
+				$ex = new excecaoChaveRegistroInexistente ($this->getNomeVOEntidade() . "|DbProcesso. Consulta Chave PrimÃ¡ria$chave");
 				if($this->isPrintarSQL()){
 					$ex->msgAdicional = $query;
 				}
@@ -407,9 +407,9 @@ class dbprocesso {
 	/**
 	 * marretada por conta da nova versao php que impede a nao definicao de parametros em metodos herdados na classe filha que pedem parametros na classe pai
 	 * Enter description here ...
-	 * @param unknown_type $filtro
-	 * @param unknown_type $querySelect
-	 * @param unknown_type $queryFrom
+	 * @param STRING $filtro
+	 * @param STRING $querySelect
+	 * @param STRING $queryFrom
 	 */
 	function consultarTelaConsulta($filtro, $querySelect, $queryFrom) {
 		return $this->consultarFiltro ( $filtro, $querySelect, $queryFrom, true );
@@ -418,7 +418,7 @@ class dbprocesso {
 	/**
 	 * serve para executar qualquer operacao antes de chamar a consulta na tela
 	 * inclusive permite passagem com facilidade de novos parametros
-	 * @param unknown $arrayParam
+	 * @param STRING $arrayParam
 	 * @return string
 	 */
 	function consultarTelaConsultaParam($arrayParam) {
@@ -456,7 +456,7 @@ class dbprocesso {
 	
 	/**
 	 * ver como implementar essa funcao considerando os filtros da funcao listar em contrato evento item, por ex
-	 * @param unknown $id
+	 * @param STRING $id
 	 * @return string
 	 */
 	static function getIDFiltroSessao($id){
@@ -483,10 +483,10 @@ class dbprocesso {
 
 	/**
 	 * permite usar o substituir uma chave para incluir o filtro em qualquer lugar da query
-	 * @param unknown $filtro
-	 * @param unknown $querySelect
-	 * @param unknown $queryFrom
-	 * @param unknown $validaConsulta
+	 * @param STRING $filtro
+	 * @param STRING $querySelect
+	 * @param STRING $queryFrom
+	 * @param STRING $validaConsulta
 	 * @return string
 	 */
 	function consultarFiltroPorSubstituicao(&$filtro, $query) {
@@ -516,7 +516,7 @@ class dbprocesso {
 
 				// echo $qtdRegistrosPorPag;
 				if ($qtdRegistrosPorPag != null && $qtdRegistrosPorPag != constantes::$CD_OPCAO_TODOS) {
-					// calcula o número de páginas arredondando o resultado para cima
+					// calcula o nÃºmero de pÃ¡ginas arredondando o resultado para cima
 					$numPaginas = ceil ( $numTotalRegistros / $qtdRegistrosPorPag );
 					$filtro->paginacao->setNumTotalPaginas ( $numPaginas );
 
@@ -568,7 +568,7 @@ class dbprocesso {
 
 	static function exibeFlagValidacaoConsulta($validaConsulta){
 		if(!$validaConsulta){
-			$msg = getTextoHTMLDestacado("ATENÇÃO: Flag validação da consulta desativado.");
+			$msg = getTextoHTMLDestacado("ATENÃ‡ÃƒO: Flag validaÃ§Ã£o da consulta desativado.");
 			//echo $msg;
 			throw new excecaoConsultaVazia($msg);
 		}
@@ -592,8 +592,8 @@ class dbprocesso {
 
 			// flag que diz se pode consultar ou nao
 			if($filtro == null){
-				throw new excecaoAtributoInvalido("Filtro para consulta inválido. <br>Favor realizar novamente a operação, atualizando os dados e atentando para os passos corretos. 
-						Evite o uso do botão 'voltar', posto que algumas informações podem ser perdidas.");
+				throw new excecaoAtributoInvalido("Filtro para consulta invÃ¡lido. <br>Favor realizar novamente a operaÃ§Ã£o, atualizando os dados e atentando para os passos corretos. 
+						Evite o uso do botÃ£o 'voltar', posto que algumas informaÃ§Ãµes podem ser perdidas.");
 			}
 			//varDumpAdmin($filtro);
 			$isConsultar = $filtro->isConsultarHTML();					
@@ -636,7 +636,7 @@ class dbprocesso {
 
 					// echo $qtdRegistrosPorPag;
 					if ($qtdRegistrosPorPag != null && $qtdRegistrosPorPag != constantes::$CD_OPCAO_TODOS) {
-						// calcula o número de páginas arredondando o resultado para cima
+						// calcula o nÃºmero de pÃ¡ginas arredondando o resultado para cima
 						$numPaginas = ceil ( $numTotalRegistros / $qtdRegistrosPorPag );
 						$filtro->paginacao->setNumTotalPaginas ( $numPaginas );
 							
@@ -656,7 +656,7 @@ class dbprocesso {
 					$vohistorico = $filtro->voConsultarComHistorico;
 					$colecaoAtributos = $filtro->colecaoAtributosRetornoComHistorico;
 					if($vohistorico == null || isColecaoVazia($colecaoAtributos)){
-						throw new excecaoGenerica("Para consulta com historico, obrigatório informar a tabela principal e os atributos a retornar.");
+						throw new excecaoGenerica("Para consulta com historico, obrigatÃ³rio informar a tabela principal e os atributos a retornar.");
 					}
 					
 					$strAtributos = getSQLStringFormatadaColecaoIN($colecaoAtributos);					
@@ -891,7 +891,7 @@ class dbprocesso {
 		$isOperacaoHistoricoARealizar = $voEntidade->isHistorico ();
 
 		if ($isOperacaoHistoricoSelecionadaPeloUsuario && ! $isOperacaoHistoricoARealizar) {
-			throw new excecaoGenerica ( "Operação com registro de histórico não pode ser realizada por ausência do SQ Histórico." . $this->getNomeVOEntidade());
+			throw new excecaoGenerica ( "OperaÃ§Ã£o com registro de histÃ³rico nÃ£o pode ser realizada por ausÃªncia do SQ HistÃ³rico." . $this->getNomeVOEntidade());
 		}
 	}
 	function excluir($voEntidade) {
@@ -930,7 +930,7 @@ class dbprocesso {
 		$nmTabela = $voEntidade->getNmTabelaEntidade ( $isHistorico );
 
 		if(!isAtributoValido($chaves)){
-			throw new excecaoAtributoInvalido("Coleção de registros inválida." . $this->getNomeVOEntidade());
+			throw new excecaoAtributoInvalido("ColeÃ§Ã£o de registros invÃ¡lida." . $this->getNomeVOEntidade());
 		}
 		//echo $chaves;
 		$array = explode ( constantes::$CD_CAMPO_SEPARADOR_CHAVES, $chaves );
@@ -990,7 +990,7 @@ class dbprocesso {
 	
 	function excluirHistoricoEDesativado($voEntidade) {
 		if (! temPermissaoParamHistorico ( true )) {
-			throw new Exception ( "Usuário não tem permissão para exclusão de histórico." . $voEntidade->toString());
+			throw new Exception ( "UsuÃ¡rio nÃ£o tem permissÃ£o para exclusÃ£o de histÃ³rico." . $voEntidade->toString());
 		}
 
 		// sempre exclui o historico em questao
@@ -1057,10 +1057,10 @@ class dbprocesso {
 
 		$retorno = $this->cDb->consultar( $query );
 		if(isColecaoVazia($retorno)){
-			throw new excecaoChaveRegistroInexistente("Registro inexistente para exclusão." . $this->getNomeVOEntidade());
+			throw new excecaoChaveRegistroInexistente("Registro inexistente para exclusÃ£o." . $this->getNomeVOEntidade());
 		}
 		if(sizeof($retorno) > 1){
-			throw new excecaoMaisDeUmRegistroRetornado("Mais de um registro a ser excluído. Contate o Suporte." . $this->getNomeVOEntidade());
+			throw new excecaoMaisDeUmRegistroRetornado("Mais de um registro a ser excluÃ­do. Contate o Suporte." . $this->getNomeVOEntidade());
 		}
 
 		$query = " DELETE FROM " . $nmTabela . " \n";
@@ -1093,10 +1093,10 @@ class dbprocesso {
 	/**
 	 * $pArrayColunasAlternativas traz as colunas desejadas chaveadas com seus valores no formato array (coluna => valor)
 	 * somente quando desejado um sq que difere da chave primaria
-	 * @param unknown $nmColunaSq
-	 * @param unknown $voEntidade
-	 * @param unknown $isHistorico
-	 * @param unknown $pArrayColunasAlternativas
+	 * @param STRING $nmColunaSq
+	 * @param STRING $voEntidade
+	 * @param STRING $isHistorico
+	 * @param STRING $pArrayColunasAlternativas
 	 * @return string
 	 */
 	function getSQLSequencialPorTabela($nmColunaSq, $voEntidade, $isHistorico, $pArrayColunasAlternativas = null, $sqlTabelaTemporaria=null) {
@@ -1154,9 +1154,9 @@ class dbprocesso {
 
 	/**
 	 * $pArrayColunasAlternativas serve para trazer o prox sq de qualquer combinacao de colunas diferentes da chave primaria
-	 * @param unknown $nmColunaSq
-	 * @param unknown $voEntidade
-	 * @param unknown $pArrayColunasAlternativas
+	 * @param STRING $nmColunaSq
+	 * @param STRING $voEntidade
+	 * @param STRING $pArrayColunasAlternativas
 	 * @return number|string
 	 */
 	function getProximoSequencialChaveComposta($nmColunaSq, $voEntidade, $pArrayColunasAlternativas=null) {
@@ -1190,7 +1190,7 @@ class dbprocesso {
 
 	/**
 	 * retorna o maior SQ dentro de um universo de VOs semelhantes com os dados preenchidos no VO
-	 * @param unknown $arrayConfiguracaoVOs
+	 * @param STRING $arrayConfiguracaoVOs
 	 * @return number|string
 	 * NUNCA TESTADA
 	 */
@@ -1263,7 +1263,7 @@ class dbprocesso {
 			}
 			$countColecao = count ( $colecao );
 		} catch ( excecaoConsultaVazia $ex ) {
-			// throw new excecaoGenerica ( "Erro ao excluir histórico. Inexiste histórico a ser excluído." );
+			// throw new excecaoGenerica ( "Erro ao excluir histÃ³rico. Inexiste histÃ³rico a ser excluÃ­do." );
 			$countColecao = 0;
 		}
 		// se consulta vazia levanta excecao
@@ -1338,7 +1338,7 @@ class dbprocesso {
 	 *
 	 * @deprecated
 	 *
-	 * @param unknown $param
+	 * @param STRING $param
 	 * @return string
 	 */
 	function getDataSQL($param) {
@@ -1349,7 +1349,7 @@ class dbprocesso {
 	 *
 	 * @deprecated
 	 *
-	 * @param unknown $param
+	 * @param STRING $param
 	 * @return string|mixed
 	 */
 	function getDecimalSQL($param) {
@@ -1372,7 +1372,7 @@ class dbprocesso {
 
 	/**
 	 * a entrada deve ter o formato $valor_atributo_entidade => descricao do atributo
-	 * @param unknown $array
+	 * @param STRING $array
 	 * @throws excecaoAtributoObrigatorio
 	 * @throws excecaoGenerica
 	 */
@@ -1382,14 +1382,14 @@ class dbprocesso {
 
 	/**
 	 * funcao que serve para alterar outro VO a depender dos valores inseridos na tela
-	 * @param unknown $vo
-	 * @param unknown $pArrayNmAtributos
-	 * @return void|unknown
+	 * @param STRING $vo
+	 * @param STRING $pArrayNmAtributos
+	 * @return void|STRING
 	 * @deprecated
 	 */
 	function setVOEntidadeAAlterar($vo, $pArrayNmAtributos, $permiteNulo = false){
 		if($vo == null){
-			throw new excecaoGenerica("Entidade nula não permitida para alteração encadeada." . $this->getNomeVOEntidade());
+			throw new excecaoGenerica("Entidade nula nÃ£o permitida para alteraÃ§Ã£o encadeada." . $this->getNomeVOEntidade());
 		}
 		if($pArrayNmAtributos == null){
 			return;
@@ -1492,7 +1492,7 @@ class dbprocesso {
 			//$voTemp = new vocontrato();
 			$retorno = $voTemp->getTituloJSP();
 		}catch(Exception $ex){
-			$retorno = "Entidade 'VO' não encontrada: ". get_class($this);
+			$retorno = "Entidade 'VO' nÃ£o encontrada: ". get_class($this);
 		}
 		return $retorno;
 	}
@@ -1509,7 +1509,7 @@ class dbprocesso {
 		// echo "<br>decimal apos conversao:" . $valor;
 		if (is_numeric( $valor )) {
 			$retorno = getMoedaMascaraImportacao ( $param );
-			// echo "Ã‰ NÃšÂšMERO! <BR>";
+			// echo "ÃƒÂ‰ NÃƒÂšÃ‚ÂšMERO! <BR>";
 		}
 		else{
 			echoo("'$valor' NAO EH NUMERO!");
@@ -1527,19 +1527,19 @@ class dbprocesso {
 		// echo "<br>decimal apos conversao:" . $valor;
 		if (isNumero ( $valor )) {
 			$retorno = getMoedaMascaraImportacao ( $param );
-			// echo "Ã‰ NÃšÂšMERO! <BR>";
+			// echo "ÃƒÂ‰ NÃƒÂšÃ‚ÂšMERO! <BR>";
 		}
 		// else
-		// echo "NÃƒÂƒO Ã‰Â‰ NÃšÂšMERO! <BR>";
+		// echo "NÃƒÂƒÃ‚ÂƒO ÃƒÂ‰Ã‚Â‰ NÃƒÂšÃ‚ÂšMERO! <BR>";
 
 		return $retorno;
 	}
 	
 	/**
 	 * FALTA TERMINAAAAAAAAAAAAAAAARR AINDA NAO USADO
-	 * @param unknown $voentidade
-	 * @param unknown $listaAtributosJoin
-	 * @param unknown $nmTabEntidadeAlternativa
+	 * @param STRING $voentidade
+	 * @param STRING $listaAtributosJoin
+	 * @param STRING $nmTabEntidadeAlternativa
 	 * @return string
 	 */
 	static function getQueryJoinTabelaHistorico($voentidade, $listaAtributosJoin, $nmTabEntidadeAlternativa=null){
@@ -1624,10 +1624,10 @@ class dbprocesso {
 	/**
 	 * funcao que altera atributos selecionados
 	 * sem passar por processo de validacao da alteracao normal da entidade
-	 * @param unknown $voEntidade
+	 * @param STRING $voEntidade
 	 * @param string $pComControleTransacao
-	 * @param unknown $arrayAtributosEspecificosCdValor
-	 * @return unknown|string
+	 * @param STRING $arrayAtributosEspecificosCdValor
+	 * @return STRING|string
 	 * 
 	 * EXEMPLO:	$arrayAtributosEspecificosCdValor[voContratoInfo::$nmAtrInSeraProrrogado] = "inSeraProrrogado";
   				$arrayAtributosEspecificosCdValor[voContratoInfo::$nmAtrSEIContratoSubstituto] = "SEIContratoSubstituto";
@@ -1658,9 +1658,9 @@ class dbprocesso {
 	
 	/**
 	 * $arrayAtributosEspecificosCdValor serve para alterar somente os valores indicados no formal nmatributosql => valorsql
-	 * @param unknown $voEntidade
-	 * @param unknown $arrayAtributosEspecificosCdValor
-	 * @return unknown
+	 * @param STRING $voEntidade
+	 * @param STRING $arrayAtributosEspecificosCdValor
+	 * @return STRING
 	 */
 	function alterarPorCima($voEntidade, &$arrayAtributosEspecificosCdValor=null, $levantarExcecao = true, $retornarVOAtualizado = false) {
 		//so valida a alteracao (para evitar alteracoes simultaneas) se o voentidade permitir alteracao (tiverdhultimaalteracao)
@@ -1693,9 +1693,9 @@ class dbprocesso {
 	
 	/**
 	 * $arrayAtributosEspecificosCdValor ja deve vir preenchido com o valor correto a ser inserido no banco
-	 * @param unknown $voEntidade
+	 * @param STRING $voEntidade
 	 * @param string $pComControleTransacao
-	 * @param unknown $arrayAtributosEspecificosCdValor
+	 * @param STRING $arrayAtributosEspecificosCdValor
 	 * @throws Exception
 	 * @return string
 	 */
@@ -1761,7 +1761,7 @@ class dbprocesso {
 			foreach ($arrayIdNmAtributoBiDimensional as $nmatributo => $array){
 				//isso pq se array for nulo, nao ha o que alterar
 				if(!is_array($array)){
-					throw new excecaoAlteracaoEspecificaInvalida("Colecao de atributos para alteração específica deve conter um ID e um Array(NomeAtributo => TipoDadoSQLAtributo).");
+					throw new excecaoAlteracaoEspecificaInvalida("Colecao de atributos para alteraÃ§Ã£o especÃ­fica deve conter um ID e um Array(NomeAtributo => TipoDadoSQLAtributo).");
 				}
 				
 				$tpdado = $array[1];
@@ -1773,8 +1773,8 @@ class dbprocesso {
 	}
 	
 	/**
-	 * @param unknown $voEntidade
-	 * @param unknown $arrayIdNmAtributoBiDimensional
+	 * @param STRING $voEntidade
+	 * @param STRING $arrayIdNmAtributoBiDimensional
 	 * @throws excecaoGenerica
 	 * @return string
 	 */
@@ -1814,10 +1814,10 @@ class dbprocesso {
 	/**
 	 * funcao que gera sql para alterar somente os atributos indicados no array
 	 * TUDO PARA EVITAR A RE-CONVERSAO DOS DADOS QUE FORAM CONVERTIDOS PARA A TELA como por ex o formato das datas
-	 * @param unknown $vo
+	 * @param STRING $vo
 	 * @throws Exception
 	 * @throws excecaoGenerica
-	 * @return unknown
+	 * @return STRING
 	 * 
 	 * FUNCAO ALTERADA PARA NAO DEPENDER DO NOME DO ATRIBUTO DO VOENTIDADE, considerando que o valor do atributo deve vir no formato ja da base
 	 * ja que ha novo script de update por aqui
@@ -1870,7 +1870,7 @@ class dbprocesso {
 			$existeAtributoAAlterar = false;
 		}*/
 		
-		//echooAdmin("NOVO TESTE:parametro passado com o '&' => ATENCAO: informar o conteúdo dessa tela ao Excelentissimo: ". $retorno);
+		//echooAdmin("NOVO TESTE:parametro passado com o '&' => ATENCAO: informar o conteÃºdo dessa tela ao Excelentissimo: ". $retorno);
 		//varDumpAdmin($arrayIdNmAtributoBiDimensional);
 		
 		if(!$existeAtributoAAlterar){
@@ -1883,21 +1883,21 @@ class dbprocesso {
 	
 	/**
 	 * 
-	 * @param unknown $voentidade
-	 * @param unknown $pArrayNmAtributos
+	 * @param STRING $voentidade
+	 * @param STRING $pArrayNmAtributos
 	 * @param string $pComControleTransacao
 	 * @throws excecaoGenerica
-	 * @return NULL|unknown
+	 * @return NULL|STRING
 	 * 
 	 * EXEMPLO:	$arrayAtributosEspecificosCdValor[voContratoInfo::$nmAtrInSeraProrrogado] = "inSeraProrrogado";
   				$arrayAtributosEspecificosCdValor[voContratoInfo::$nmAtrSEIContratoSubstituto] = "SEIContratoSubstituto";
 	 */
 	function alterarVOAtributosEspecificos($voentidade, $pArrayNmAtributos, $pComControleTransacao=true, $levantarExcecao = true, $retornarVOAtualizado = false){
 		if($voentidade == null){
-			throw new excecaoGenerica("Entidade nula não permitida para alteração encadeada." . $this->getNomeVOEntidade());
+			throw new excecaoGenerica("Entidade nula nÃ£o permitida para alteraÃ§Ã£o encadeada." . $this->getNomeVOEntidade());
 		}
 		if($pArrayNmAtributos == null){
-			throw new excecaoGenerica("Atributos especificos a alterar estão nulos." . $this->getNomeVOEntidade());
+			throw new excecaoGenerica("Atributos especificos a alterar estÃ£o nulos." . $this->getNomeVOEntidade());
 		}
 		//$voentidade = new voContratoInfo();
 		$voentidade->setAlterarEspecifico(true);
@@ -1954,7 +1954,7 @@ class dbprocesso {
 		if ($result) {
 			while ($row = mysqli_fetch_assoc($result)) {
 				$processId = $row['Id'];
-				// encerra todas as conexões exceto a atual
+				// encerra todas as conexÃµes exceto a atual
 				if ($processId != mysqli_thread_id($this)) {
 					mysqli_kill($this, $processId);
 				}
@@ -1976,14 +1976,14 @@ class dbprocesso {
 	
 	/**
 	 * metodo que retorna o SQL da consulta completa ja formatada pelo filtro
-	 * @param unknown $filtro
-	 * @param unknown $nmmetodoconsultar
+	 * @param STRING $filtro
+	 * @param STRING $nmmetodoconsultar
 	 * @throws excecaoGenerica
 	 * @return string
 	 */
 	function getQueryCompletaConsulta($filtro, $nmmetodoconsultar){
 		if(!isAtributoValido($nmmetodoconsultar)){
-			throw new excecaoGenerica("O nome do método cuja consulta se deseja retornar não pode ser nulo.");
+			throw new excecaoGenerica("O nome do mÃ©todo cuja consulta se deseja retornar nÃ£o pode ser nulo.");
 		}
 	
 		$filtro->isRetornarQueryCompleta = true;

@@ -162,7 +162,7 @@ function getBotaoAbrirDocumentoVO($vodoc, $isMenuSistema = true){
 
 function getTextoHTMLAjudaLinkDoc($isAlteracaoContrato=false){
 	$jsUpload = "criarLinkDoc(this);";
-	$retorno = getTextoHTMLTagMouseOver("", "Para corrigir o link, use o seguinte formato: \"Contrato AAAA/CONTRATO_PASTA/nomearquivo\" - onde AAAA È o ano do documento.");
+	$retorno = getTextoHTMLTagMouseOver("", "Para corrigir o link, use o seguinte formato: \"Contrato AAAA/CONTRATO_PASTA/nomearquivo\" - onde AAAA √© o ano do documento.");
 	if($isAlteracaoContrato){
 		$borrachaUpload = getBorracha(array(voDocumento::$ID_REQ_FILE_UPLOAD),$jsUpload);
 		$retorno .= "<br>".getInputFile(voDocumento::$ID_REQ_FILE_UPLOAD, voDocumento::$ID_REQ_FILE_UPLOAD, "onChange='$jsUpload'") . "$borrachaUpload<br>";
@@ -184,7 +184,7 @@ function getHTMLDocumentoContratoPorDemandaDoc($voContrato, $tpDoc, $isVersaoRes
 		$vodemandatram->voDoc = $vodoc;
 	}
 	
-	$msgDocNaoExiste = "Documento n„o inserido na demanda.";	
+	$msgDocNaoExiste = "Documento n√£o inserido na demanda.";	
 	
 	//$voContrato = new vocontrato();
 	//var_dump($voContrato);
@@ -342,7 +342,7 @@ function getDocumentoContratoArray($pArray, $retornarApenasUMDocumento=true, $db
 			if($retornarApenasUMDocumento){
 				$retorno = clone $vodocexpresso;
 			}else{
-				throw new excecaoGenerica("Retorno de um registro a partir de um Object ainda n„o implementaod. Fale com o " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR);
+				throw new excecaoGenerica("Retorno de um registro a partir de um Object ainda n√£o implementaod. Fale com o " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR);
 			}
 		}
 	}

@@ -25,7 +25,7 @@ include_once(caminho_util."dominio.class.php");
 		$this->colecao = self::getColecao();
 	}	
 // ...............................................................
-// Funções ( Propriedades e métodos da classe )
+// FunÃ§Ãµes ( Propriedades e mÃ©todos da classe )
 
 	static function getColecao(){		
 		$array2 = static::getColecaoGEAC();

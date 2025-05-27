@@ -1,6 +1,6 @@
 <?php
 /**
- * Define uma classe de exceção
+ * Define uma classe de exceÃ§Ã£o
  */
 class excecaoGenerica extends Exception
 {	
@@ -35,10 +35,10 @@ class excecaoGenerica extends Exception
 	var $msgAdicional;
 	var $semAcumularLog;
 	
-    // Redefine a exceção de forma que a mensagem não seja opcional
+    // Redefine a exceÃ§Ã£o de forma que a mensagem nÃ£o seja opcional
     public function __construct($message, $code = 0, Exception $previous = null) {
     	if($message == null || $message == ""){
-    		$message = "Exceção Genérica.";
+    		$message = "ExceÃ§Ã£o GenÃ©rica.";
     	}
     	$msgExcecaoAnterior = "";
     	if($previous != null){
@@ -47,10 +47,10 @@ class excecaoGenerica extends Exception
     	$message .= $msgExcecaoAnterior;
     	$this->mensagemSozinha = $message;
     	    
-        // garante que tudo está corretamente inicializado
+        // garante que tudo estÃ¡ corretamente inicializado
         parent::__construct(get_class($this). "->". $message, $code, $previous);
     }
-    // personaliza a apresentação do objeto como string
+    // personaliza a apresentaÃ§Ã£o do objeto como string
     public function __toString() {
     	//$output = parent::__toString() . "||";
         return  __CLASS__ . ": [{$this->code}]: {$this->message}\n";

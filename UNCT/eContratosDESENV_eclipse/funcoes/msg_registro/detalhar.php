@@ -30,7 +30,7 @@ $titulo = $vo->getTituloJSP();
 $complementoTit = "";
 $isExclusao = false;
 if($isHistorico)
-	$complementoTit = " Histórico";
+	$complementoTit = " HistÃ³rico";
 
 $funcao = @$_GET["funcao"];
 if($funcao == constantes::$CD_FUNCAO_EXCLUIR){
@@ -113,7 +113,7 @@ function confirmar() {
 			<TR>
 	            <TH class="campoformulario" nowrap width="1%">Gestor:</TH>
 	            <TD class="campoformulario" colspan="3">
-                    Código:<INPUT type="text" id="<?=voContratoInfo::$nmAtrCdPessoaGestor?>" name="<?=voContratoInfo::$nmAtrCdPessoaGestor?>" value="<?=complementarCharAEsquerda($colecao[voContratoInfo::$nmAtrCdPessoaGestor], "0", TAMANHO_CODIGOS)?>"  class="camporeadonly" size="5" readonly>
+                    CÃ³digo:<INPUT type="text" id="<?=voContratoInfo::$nmAtrCdPessoaGestor?>" name="<?=voContratoInfo::$nmAtrCdPessoaGestor?>" value="<?=complementarCharAEsquerda($colecao[voContratoInfo::$nmAtrCdPessoaGestor], "0", TAMANHO_CODIGOS)?>"  class="camporeadonly" size="5" readonly>
                     Nome: <INPUT type="text" id="<?=voContratoInfo::$IDREQNmPessoaGestor?>" name="<?=voContratoInfo::$IDREQNmPessoaGestor?>" value="<?=$colecao[voContratoInfo::$IDREQNmPessoaGestor]?>"   class="camporeadonly" size="30" readonly>
                     E-mail: <INPUT type="text" id="<?=vopessoa::$nmAtrEmail?>" name="<?=vopessoa::$nmAtrEmail?>" value="<?=$colecao[vopessoa::$nmAtrEmail]?>"   class="camporeadonly" size="30" readonly>
 	            </TD>
@@ -128,7 +128,7 @@ function confirmar() {
 	            ?></TD>
 	        </TR>
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">Frequência:</TH>
+	            <TH class="campoformulario" nowrap width="1%">FrequÃªncia:</TH>
 	            <TD class="campoformulario" colspan="3">
 				<?php				                        
 				echo getDetalhamentoHTML(voMensageria::$nmAtrNumDiasFrequencia, voMensageria::$nmAtrNumDiasFrequencia, $vo->numDiasFrequencia);
@@ -136,7 +136,7 @@ function confirmar() {
 				</TD>
 	        </TR>	        
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">Período:</TH>
+	            <TH class="campoformulario" nowrap width="1%">PerÃ­odo:</TH>
 	            <TD class="campoformulario" colspan="3">
 				<?php
 				$dataInicio = getData($vo->dtInicio);
@@ -146,7 +146,7 @@ function confirmar() {
 				</TD>
 	        </TR>	        
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">Observação:</TH>
+	            <TH class="campoformulario" nowrap width="1%">ObservaÃ§Ã£o:</TH>
 	            <TD class="campoformulario" colspan="3"><textarea rows="5" cols="80" id="<?=voMensageria::$nmAtrObs?>" name="<?=voMensageria::$nmAtrObs?>" class="camporeadonly" readonly><?=$vo->obs?></textarea>
 				</TD>
 	        </TR>				        

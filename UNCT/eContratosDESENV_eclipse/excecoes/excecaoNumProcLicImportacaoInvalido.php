@@ -1,14 +1,14 @@
 <?php
 /**
- * Define uma classe de exceção
+ * Define uma classe de exceÃ§Ã£o
 */
 class excecaoNumProcLicImportacaoInvalido extends excecaoGenerica
 {
-	// Redefine a exceção de forma que a mensagem não seja opcional
-	public function __construct($message = "Chave Proc Licitatório inválido.", Exception $previous = null) {
-		// código
+	// Redefine a exceÃ§Ã£o de forma que a mensagem nÃ£o seja opcional
+	public function __construct($message = "Chave Proc LicitatÃ³rio invÃ¡lido.", Exception $previous = null) {
+		// cÃ³digo
 
-		// garante que tudo está corretamente inicializado
+		// garante que tudo estÃ¡ corretamente inicializado
 		parent::__construct($message, excecaoGenerica::$CD_EXCECAO_NUM_PROC_LIC_INVALIDO, $previous);
 	}
 

@@ -30,7 +30,7 @@ $titulo = voProcLicitatorio::getTituloJSP();
 $complementoTit = "";
 $isExclusao = false;
 if($isHistorico)
-	$complementoTit = " Histórico";
+	$complementoTit = " HistÃ³rico";
 
 	$funcao = @$_GET["funcao"];
 	if($funcao == constantes::$CD_FUNCAO_EXCLUIR){
@@ -133,7 +133,7 @@ function confirmar() {
 				
 	        </TR>
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">Características:</TH>
+	            <TH class="campoformulario" nowrap width="1%">CaracterÃ­sticas:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            <?php 
 				echo dominioCaracteristicasPL::getHtmlChecksBoxDetalhamento("", $vo->inCaracteristicas, 1, false);
@@ -166,7 +166,7 @@ function confirmar() {
 				</TD>
         	</TR>
 			<TR>
-	            <TH class="campoformulario" nowrap>Dt.Publicação.EDITAL:</TH>
+	            <TH class="campoformulario" nowrap>Dt.PublicaÃ§Ã£o.EDITAL:</TH>
 	            <TD class="campoformulario" colspan="3">
 	            	<INPUT type="text" 
 	            	       id="<?=voProcLicitatorio::$nmAtrDtPublicacao?>" 
@@ -189,7 +189,7 @@ function confirmar() {
 	            class="camporeadonly" size="15" readonly></TD>
 	        </TR>	        
 			<TR>
-	            <TH class="campoformulario" nowrap>Observação:</TH>
+	            <TH class="campoformulario" nowrap>ObservaÃ§Ã£o:</TH>
 	            <TD class="campoformulario" colspan="3">
 	            <textarea rows="5" cols="80" id="<?=voProcLicitatorio::$nmAtrObservacao?>" name="<?=voProcLicitatorio::$nmAtrObservacao?>" class="camporeadonly" readonly><?php echo($vo->obs);?></textarea>
 				</TD>

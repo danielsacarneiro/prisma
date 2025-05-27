@@ -463,7 +463,7 @@ include_once (caminho_filtros."filtroManterPA.php");
 		if(!isContratoValido($vocontrato)){
 			//$vo = new voPA();
 			if(!isAtributoValido($vo->numDocImputada)){
-				throw new excecaoAtributoObrigatorio("Documento da imputada é de preenchimento obrigatório.");				
+				throw new excecaoAtributoObrigatorio("Documento da imputada Ã© de preenchimento obrigatÃ³rio.");				
 			}
 			
 			//levanta excecao se nao existe docpessoa
@@ -476,7 +476,7 @@ include_once (caminho_filtros."filtroManterPA.php");
     	if($vo->situacao == dominioSituacaoPA::$CD_SITUACAO_PA_ENCERRADO){
     		$temPenalidade = $this->temPenalidade($vo);
     		if(!$temPenalidade){
-    			throw new excecaoGenerica("Só é permitido encerrar o processo que possua penalidades cadastradas.");
+    			throw new excecaoGenerica("SÃ³ Ã© permitido encerrar o processo que possua penalidades cadastradas.");
     		}
     		    		
     		$registro = $this->consultarPorChaveTela($vo, false);
@@ -484,7 +484,7 @@ include_once (caminho_filtros."filtroManterPA.php");
     		$voBanco = new voPA();
     		$voBanco->getDadosBanco($registro);
     		if($voBanco->dtPublicacao == null){
-    			throw new excecaoGenerica("Só é permitido encerrar o processo que tenha sido publicado.");
+    			throw new excecaoGenerica("SÃ³ Ã© permitido encerrar o processo que tenha sido publicado.");
     		}
     	}     	
     	//return $retorno;

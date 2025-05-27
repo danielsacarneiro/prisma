@@ -100,7 +100,7 @@ function detalharDemandaRendimento(){
          <TABLE id="table_tabeladados" class="tabeladados" cellpadding="0" cellspacing="0">						
              <TBODY>
                 <TR>
-                    <TH class="headertabeladados" width="70%">Descrição</TH>
+                    <TH class="headertabeladados" width="70%">DescriÃ§Ã£o</TH>
                     <TH class="headertabeladados"width="30%" nowrap >Qtde.</TH>   
                 </TR>
                 <?php								

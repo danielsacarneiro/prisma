@@ -745,7 +745,8 @@ class dominio extends multiplosConstrutores {
 		for($i = 0; $i < $tamanho; $i ++) {
 			$chave = $chaves [$i];
 			$especie = $colecao [$chave];	
-			$mystring = utf8_encode ( $especie );
+			//$mystring = utf8_encode ( $especie );
+			$mystring = $especie;
 			
 			$mystringalternativo = str_replace("-", "", $mystring);
 			$mystringalternativo = str_replace(".", "", $mystringalternativo);
@@ -778,7 +779,8 @@ class dominio extends multiplosConstrutores {
 	
 		for($i = 0; $i < $tamanho; $i ++) {
 			$especie = $colecao [$i];
-			$mystring = utf8_encode ( $especie );
+			//$mystring = utf8_encode ( $especie );
+			$mystring = $especie ;
 			// $mystring = $especie;
 			// echo "<br>$mystring X $string";
 	
@@ -873,9 +875,9 @@ class dominio extends multiplosConstrutores {
 	 * }
 	 * $ranking = array(
 	 * 0 => array( 'nome' => 'Davi', 'pontos' => 2 ),
-	 * 1 => array( 'nome' => 'Letícia', 'pontos' => 4 ),
+	 * 1 => array( 'nome' => 'LetÃ­cia', 'pontos' => 4 ),
 	 * 2 => array( 'nome' => 'Francisco', 'pontos' => 1 ),
-	 * 3 => array( 'nome' => 'Cecília', 'pontos' => 3 ),
+	 * 3 => array( 'nome' => 'CecÃ­lia', 'pontos' => 3 ),
 	 * )
 	 * usort( $ranking, 'ordenaPontos' );
 	 */

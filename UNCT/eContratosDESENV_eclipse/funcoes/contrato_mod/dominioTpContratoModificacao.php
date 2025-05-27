@@ -17,11 +17,11 @@ Class dominioTpContratoModificacao extends dominio{
 	static $CD_TIPO_PRORROGACAO = "08";
 	static $CD_TIPO_REEQUILIBRIO = "11";*/
 	
-	static $DS_TIPO_ACRESCIMO = "AcrÈscimo";
-	static $DS_TIPO_SUPRESSAO = "Supress„o";
+	static $DS_TIPO_ACRESCIMO = "Acr√©scimo";
+	static $DS_TIPO_SUPRESSAO = "Supress√£o";
 	static $DS_TIPO_REAJUSTE = "Reajuste";
-	static $DS_TIPO_PRORROGACAO = "ProrrogaÁ„o";
-	static $DS_TIPO_REPACTUACAO = "Revis„o";
+	static $DS_TIPO_PRORROGACAO = "Prorroga√ß√£o";
+	static $DS_TIPO_REPACTUACAO = "Revis√£o";
 	// ...............................................................
 
 	static function getColecao(){

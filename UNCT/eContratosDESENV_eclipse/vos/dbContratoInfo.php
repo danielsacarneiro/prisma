@@ -699,7 +699,7 @@ class dbContratoInfo extends dbprocesso {
 			$temAutorizacaoSelecionada = dominioCaracteristicasContratoInfo::existePeloMenosUmaChaveColecaoNoArrayOuStrSeparador($autorizacaoBID, $inCaracteristicas);
 
 			if(!$temAutorizacaoSelecionada){
-				throw new excecaoGenerica ( "Para contrato '".dominioTipoContrato::$DS_TIPO_PROFISCO."', necess·rio indicar o momento da autorizaÁ„o BID, se '"
+				throw new excecaoGenerica ( "Para contrato '".dominioTipoContrato::$DS_TIPO_PROFISCO."', necess√°rio indicar o momento da autoriza√ß√£o BID, se '"
 						. dominioCaracteristicasContratoInfo::$DS_PROFISCO_EX_ANTE
 						."' ou '"
 						. dominioCaracteristicasContratoInfo::$DS_PROFISCO_EX_POST
@@ -712,7 +712,7 @@ class dbContratoInfo extends dbprocesso {
 		//$vo = new voContratoInfo();
 		$docContratada = $vo->cdDocPessoaContratada;
 		if(!isAtributoValido($docContratada)){
-			throw new excecaoAtributoInvalido("Documento do fornecedor n„o pode ser nulo. Verifique se ele È exibido na tela e, caso contr·rio, atualize o contrato.");
+			throw new excecaoAtributoInvalido("Documento do fornecedor n√£o pode ser nulo. Verifique se ele √© exibido na tela e, caso contr√°rio, atualize o contrato.");
 		}
 		$voarp = clone $vo->voarp;
 		$temARP = $voarp != null && isAtributoValido($voarp->cd) && $voarp->cd != constantes::$CD_OPCAO_NENHUM_INTEIRO;
@@ -734,7 +734,7 @@ class dbContratoInfo extends dbprocesso {
 				$isdocNAOvalido = !in_array($docContratada, $arraydocs);
 			}
 			if($isdocNAOvalido){
-				throw new excecaoGenerica("Fornecedor do contrato '$docContratada' n„o pode ser distinto daquele registrado '$docARP' na ARP|" . $voarp->getMensagemComplementarTelaSucesso());
+				throw new excecaoGenerica("Fornecedor do contrato '$docContratada' n√£o pode ser distinto daquele registrado '$docARP' na ARP|" . $voarp->getMensagemComplementarTelaSucesso());
 			}
 
 			$cdPLARP = intval($voarp->vopl->cd);
@@ -783,7 +783,7 @@ class dbContratoInfo extends dbprocesso {
 		if(!$isMaterAssinado && $exigeDtLimite){
 			$dtLimiteAssinatura = $vo->dtLimiteContrato;
 			if(!isAtributoValido($dtLimiteAssinatura)){
-				throw new excecaoGenerica ( "Para contratos n„o assinados, sob pena de perda do prazo para contrataÁ„o, a data limite da contrataÁ„o deve ser informada." );
+				throw new excecaoGenerica ( "Para contratos n√£o assinados, sob pena de perda do prazo para contrata√ß√£o, a data limite da contrata√ß√£o deve ser informada." );
 			}
 		}
 
@@ -793,7 +793,7 @@ class dbContratoInfo extends dbprocesso {
 			$temContratoSubstitutoDE = isAtributoValido($strSubstitutoDE);
 			if(!$temContratoSubstitutoDE){
 				throw new excecaoGenerica ( "Contrato emergencial '".dominioDispensaLicitacao::getDescricao($cdDispensa)."'.
-						Informe na funÁ„o '".voContratoInfo::getTituloJSP()."', no contrato/registro a ser substituÌdo, a informaÁ„o do PRESENTE contrato como substituto." );
+						Informe na fun√ß√£o '".voContratoInfo::getTituloJSP()."', no contrato/registro a ser substitu√≠do, a informa√ß√£o do PRESENTE contrato como substituto." );
 			}
 		}
 
@@ -805,7 +805,7 @@ class dbContratoInfo extends dbprocesso {
 			$vopessoa->getDadosBanco($registro);
 			//echo "vinculo" . $vopessoa->cdVinculo;
 			if($vopessoa->cdVinculo != dominioVinculoPessoa::$CD_VINCULO_SERVIDOR){
-				throw new excecaoGenerica ( "O gestor selecionado n„o possui vÌnculo de servidor. Atualize o cadastro em '".vopessoa::getTituloJSP()."'." );
+				throw new excecaoGenerica ( "O gestor selecionado n√£o possui v√≠nculo de servidor. Atualize o cadastro em '".vopessoa::getTituloJSP()."'." );
 			}
 		}
 			
@@ -815,7 +815,7 @@ class dbContratoInfo extends dbprocesso {
 			$colecaoUG = dominioTipoContrato::getColecaoUGContratoEfisco();
 			$colecaoUGPorTipo = $colecaoUG[$tipoContrato];
 			if($colecaoUGPorTipo != null && !in_array($cdUG, $colecaoUGPorTipo)){
-				throw new excecaoAtributoInvalido("UG do contrato efisco inv·lida! Esperado: " . getArrayComoStringCampoSeparador($colecaoUGPorTipo) . "| Informado: '$cdUG' .");
+				throw new excecaoAtributoInvalido("UG do contrato efisco inv√°lida! Esperado: " . getArrayComoStringCampoSeparador($colecaoUGPorTipo) . "| Informado: '$cdUG' .");
 			}
 		}
 
@@ -831,7 +831,7 @@ class dbContratoInfo extends dbprocesso {
 				$descricao = dominioAutorizacao::getDescricao($item);
 				$temjustificativa = existeItemNoArrayOuString($descricao, $vo->obs, FALSE);
 				if(!$temjustificativa){
-					$msg = "Informe no campo 'observaÁıes' o motivo da indicaÁ„o das pendÍncias '$descricao', usando a palavra chave referente a cada setor.";
+					$msg = "Informe no campo 'observa√ß√µes' o motivo da indica√ß√£o das pend√™ncias '$descricao', usando a palavra chave referente a cada setor.";
 					throw new excecaoAtributoObrigatorio($msg);
 				}
 			}
@@ -842,9 +842,9 @@ class dbContratoInfo extends dbprocesso {
 
 	function incluir($vo){
 		//$vo = new voContratoInfo();
-		//throw new excecaoGenerica($message)Á
+		//throw new excecaoGenerica($message)√ß
 		if(!isAtributoValido($vo->inSeraProrrogado)){
-			throw new excecaoAtributoObrigatorio("A inclus„o de qualquer contrato exige indicaÁ„o de que ser· prorrogado.");
+			throw new excecaoAtributoObrigatorio("A inclus√£o de qualquer contrato exige indica√ß√£o de que ser√° prorrogado.");
 		}
 		static::validarGenerico($vo, false);
 		return parent::incluir($vo);

@@ -225,7 +225,7 @@ inserirInputsFormConsultar($numTotalRegistros);
 	            		null);
 	             
 	            getContratoEntradaArrayGenerico($pArray);
-	            echo getTextoHTMLDestacado("O termo exibido é aquele cuja configuração contratual é a atual.");
+	            echo getTextoHTMLDestacado("O termo exibido Ã© aquele cuja configuraÃ§Ã£o contratual Ã© a atual.");
 				?>
 				</TD>
 	        </TR>
@@ -238,7 +238,7 @@ inserirInputsFormConsultar($numTotalRegistros);
 				echo " |Sq.: ".getInputText(voContratoEvento::$nmAtrSq, voContratoEvento::$nmAtrSq, complementarCharAEsquerda($filtro->voContratoEvento->sq, "0", 3), "camponaoobrigatorio", 3);
 				
 				$combo = new select(dominioAreaSEFAZ::getColecao());
-				echo " |Área: ". $combo->getHtmlCombo(voContratoConsumoItem::$nmAtrInArea, voContratoConsumoItem::$nmAtrInArea, $filtro->inArea, true, "camponaoobrigatorio"
+				echo " |Ãrea: ". $combo->getHtmlCombo(voContratoConsumoItem::$nmAtrInArea, voContratoConsumoItem::$nmAtrInArea, $filtro->inArea, true, "camponaoobrigatorio"
 						, false, " onChange=\"getElementByIdValido('".voContratoEventoItem::$nmAtrSqLote."').value=this.value;\"");				
 				
 				$combo = new select(dominioTpDocConsumo::getColecao());
@@ -336,7 +336,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                     <TH class="headertabeladados" width="1%" nowrap rowspan=2>Area</TH>
                     <TH class="headertabeladados" width="1%" nowrap rowspan=2><?=$labelAgrupado?></TH>
                     <TH class="headertabeladados" width="1%" nowrap rowspan=2>Item</TH>
-                    <TH class="headertabeladados" width="80%" nowrap rowspan=2>Descrição</TH>                    
+                    <TH class="headertabeladados" width="80%" nowrap rowspan=2>DescriÃ§Ã£o</TH>                    
                     <?=$titulogeral?>
                     <TH class='headertabeladadosalinhadocentro' width='1%' nowrap colspan=2>Consumo</TH>
                   	<?=$tituloSaldo?>                    
@@ -509,10 +509,10 @@ inserirInputsFormConsultar($numTotalRegistros);
 							$arraySaldoContrato[] = $saldoqtd - $arrayOSNaoFaturada[0]; 
 							$arraySaldoContrato[] = $saldovalor - $arrayOSNaoFaturada[1];
 							//($colspan, $arrayTotalizadores, $nmclass = "totalizadortabeladadosalinhadodireita", $titulo="TOTAL"){
-							$html .= $filtro->getHTMLColunasTotalizadoresGeral($colspan, $arrayOSNaoFaturada, "totalizadortabeladadosalinhadodireita", getTextoHTMLDestaqueAmarelo("TOTAL OS´s NÃO FATURADAs"), "getTextoHTMLDestaqueAmarelo");
+							$html .= $filtro->getHTMLColunasTotalizadoresGeral($colspan, $arrayOSNaoFaturada, "totalizadortabeladadosalinhadodireita", getTextoHTMLDestaqueAmarelo("TOTAL OSÂ´s NÃƒO FATURADAs"), "getTextoHTMLDestaqueAmarelo");
 							if($filtro->tpDocConsumo == dominioTpDocConsumo::$CD_DOC_FATURA){
 								$html .= $filtro->getHTMLColunasTotalizadoresGeral($colspan, $arraySaldoContrato, "totalizadortabeladadosalinhadodireita"
-										, getTextoHTMLDestaqueAmarelo("SALDO CONTRATO (reduzido pelas pendências da vigência anterior)"), "getTextoHTMLDestaqueAmarelo");
+										, getTextoHTMLDestaqueAmarelo("SALDO CONTRATO (reduzido pelas pendÃªncias da vigÃªncia anterior)"), "getTextoHTMLDestaqueAmarelo");
 							}
 							//$html .= "<TD class='totalizadortabeladadosalinhadodireita width='1%' nowrap colspan=$colspan> TOTAL CONTRATO: Qtd. ". getMoeda($saldoqtd+$totalQTDconsumo) ." Vl. ". getMoeda($saldovalor+$totalVLconsumo) ."</TD>";
 						}

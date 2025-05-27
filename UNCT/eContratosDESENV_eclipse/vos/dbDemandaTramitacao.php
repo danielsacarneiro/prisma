@@ -568,7 +568,7 @@ class dbDemandaTramitacao extends dbprocesso {
 		$dbUsuarioInfo = new dbUsuarioInfo();
 		$cdSetor = $vo->cdSetor;
 		if (!$dbUsuarioInfo->isUsuarioPertenceAoSetor($cdSetor)) {
-			$msg = "Usuário não autorizado pelo Setor ". dominioSetor::getDescricaoStaticTeste($cdSetor)." para incluir demanda.";
+			$msg = "UsuÃ¡rio nÃ£o autorizado pelo Setor ". dominioSetor::getDescricaoStaticTeste($cdSetor)." para incluir demanda.";
 			throw new Exception ( $msg );
 		}
 		
@@ -609,7 +609,7 @@ class dbDemandaTramitacao extends dbprocesso {
 					$vocontratodemandainfo = $dbcontratoinfo->consultarPorChaveVO($vocontratodemandainfo);
 				}catch (Exception $ex){
 					//$vo = new voDemandaTramitacao();
-					$vo->acrescentarMsgComplementarRetornoTela("É obrigatória a inclusão dos dados GERAIS do contrato para tramitação em setor diferente!");
+					$vo->acrescentarMsgComplementarRetornoTela("Ã‰ obrigatÃ³ria a inclusÃ£o dos dados GERAIS do contrato para tramitaÃ§Ã£o em setor diferente!");
 					throw $ex;
 				}			
 			}			
@@ -622,7 +622,7 @@ class dbDemandaTramitacao extends dbprocesso {
 				$vocontratodoc = vocontrato::getVOContratoChaveCodigoGenerico($vodoc->link, true);			
 				$vocontratodocinfo = voContratoInfo::getVOContratoInfoDeUmVoContrato($vocontratodoc);
 				if(!$vocontratodocinfo->isChavePrimariaIgual($vocontratodemandainfo)){
-					$msg = "Documento não pertence ao contrato da demanda. Contrato do documento: " 
+					$msg = "Documento nÃ£o pertence ao contrato da demanda. Contrato do documento: " 
 							. $vocontratodocinfo->getMensagemComplementarTelaSucesso() 
 							. "| Contrato da demanda: " . $vocontratodemandainfo->getMensagemComplementarTelaSucesso();
 					throw new excecaoGenerica($msg );
@@ -630,14 +630,14 @@ class dbDemandaTramitacao extends dbprocesso {
 			}
 			
 			if(!isAnexoDemandaContratoPermitido($vo, $this)){
-				$msg = "Demanda já possui um documento do tipo 'Contrato' registrado. Apenas um é permitido. Sobrescreva-o, se for o caso.";
+				$msg = "Demanda jÃ¡ possui um documento do tipo 'Contrato' registrado. Apenas um Ã© permitido. Sobrescreva-o, se for o caso.";
 				//$msg .= "<br>".$vo->getMensagemComplementarTelaSucesso();
 				throw new excecaoGenerica($msg );				
 			}
 		}
 		//o usuario NAO pode retirar a demanda do setor ao qual nao pertence, mas pode tramitar deixando no mesmo setor
 		if (!$dbUsuarioInfo->isUsuarioPertenceAoSetor($cdSetor) && $cdSetor != $cdSetorDestino) {
-			$msg = "Usuário não autorizado pelo Setor ". dominioSetor::getDescricaoStaticTeste($cdSetor)." para encaminhamento. ";
+			$msg = "UsuÃ¡rio nÃ£o autorizado pelo Setor ". dominioSetor::getDescricaoStaticTeste($cdSetor)." para encaminhamento. ";
 			$msg .= "Demanda: " . $vo->getMensagemComplementarTelaSucesso();
 								
 			throw new excecaoGenerica($msg );
@@ -795,9 +795,9 @@ class dbDemandaTramitacao extends dbprocesso {
 				$nmResponsavelAnt = $vousu->name;
 				
 				if(isAtributoValido($nmResponsavelAnt)){
-					$nmResponsavelAnt = "Redistribuindo demanda. Responsável anterior: $nmResponsavelAnt .";					 
+					$nmResponsavelAnt = "Redistribuindo demanda. ResponsÃ¡vel anterior: $nmResponsavelAnt .";					 
 				}else{
-					$nmResponsavelAnt = "Responsável alterado.";
+					$nmResponsavelAnt = "ResponsÃ¡vel alterado.";
 				}
 				
 				$vo->textoTram .= "\n[" . constantes::$NM_USUARIO_BATCH . "]:$nmResponsavelAnt";
@@ -862,7 +862,7 @@ class dbDemandaTramitacao extends dbprocesso {
 		$istpddemandacontrato = $tpdemanda == dominioTipoDemanda::$CD_TIPO_DEMANDA_CONTRATO; 
 		$vocontrato = $voPrincipal->getContrato();
 		if($istpddemandacontrato && !isContratoValido($vocontrato)){
-			throw new excecaoGenerica("Contrato inválido para determinar SEI de registro.");
+			throw new excecaoGenerica("Contrato invÃ¡lido para determinar SEI de registro.");
 		}
 		//$vodoc = new voDocumento();
 		$nmarquivo = $vodoc->getNmArquivoUploadSEI($vocontrato);
@@ -890,7 +890,7 @@ class dbDemandaTramitacao extends dbprocesso {
 		$isDocPrecisaAssinar = isDocNaoAssinado($flag);
 		if($isDocPrecisaAssinar){
 			$numDocSEIUpload = getLinkTextoSEI($numDocSEIUpload, $linkSEI);
-			$msgcompl = getTextoHTMLDestacado("<br><br>ATENÇÃO: É IMPRESCINDÍVEL a assinatura do $numDocSEIUpload para que se permita a visualização pública!", "red", false, "yellow");
+			$msgcompl = getTextoHTMLDestacado("<br><br>ATENÃ‡ÃƒO: Ã‰ IMPRESCINDÃVEL a assinatura do $numDocSEIUpload para que se permita a visualizaÃ§Ã£o pÃºblica!", "red", false, "yellow");
 		}
 		
 		$voPrincipal->acrescentarMsgComplementarRetornoTela($msgcompl);		
@@ -948,7 +948,7 @@ class dbDemandaTramitacao extends dbprocesso {
 		$linkSEI = $retorno[2];
 		
 		if(!isAtributoValido($numDocSEIUpload)){
-			throw new excecaoGenerica("Documento SEI não incluído/copiado!");
+			throw new excecaoGenerica("Documento SEI nÃ£o incluÃ­do/copiado!");
 		}
 		
 		//o doc agora passa a ser o mais recente
@@ -958,7 +958,7 @@ class dbDemandaTramitacao extends dbprocesso {
 		
 		$isDocPrecisaAssinar = isDocNaoAssinado($flag);
 		if($isDocPrecisaAssinar){						
-			$msgcompl = getTextoHTMLDestacado("<br><br>ATENÇÃO: É IMPRESCINDÍVEL a assinatura do $numDocSEIUpload para que se permita a visualização pública!", "red", false, "yellow");
+			$msgcompl = getTextoHTMLDestacado("<br><br>ATENÃ‡ÃƒO: Ã‰ IMPRESCINDÃVEL a assinatura do $numDocSEIUpload para que se permita a visualizaÃ§Ã£o pÃºblica!", "red", false, "yellow");
 		}		
 
 		$vo->acrescentarMsgComplementarRetornoTela("Upload ". $numDocSEIUpload ."ao SEI '$seiupload' realizado com sucesso!$msgcompl");
@@ -973,15 +973,15 @@ class dbDemandaTramitacao extends dbprocesso {
 		$issetorGEAC = $cdSetorAtual == dominioSetor::$CD_SETOR_GEAC;
 		$encerrarSEI = !$issetorGEAC || $concluirSEIAOFinal;
 		
-		$msgaux = "SEI permite conclusão automática no setor.";
+		$msgaux = "SEI permite conclusÃ£o automÃ¡tica no setor.";
 		if($issetorGEAC){
 			$msgaux = "Demanda encontra-se no setor " . dominioSetor::$DS_SETOR_GEAC ;
 		}
 		$vo->acrescentarMsgComplementarRetornoTela($msgaux);		
 		
-		$msgConclusaoSinal = "Sinalizada conclusão automática do SEI '$SEI' ao final da operação.";
+		$msgConclusaoSinal = "Sinalizada conclusÃ£o automÃ¡tica do SEI '$SEI' ao final da operaÃ§Ã£o.";
 		if(!$concluirSEIAOFinal){
-			$msgConclusaoSinal = "NÂO $msgConclusaoSinal";
+			$msgConclusaoSinal = "NÃ‚O $msgConclusaoSinal";
 		}		
 		$vo->acrescentarMsgComplementarRetornoTela($msgConclusaoSinal);
 		
@@ -1001,7 +1001,7 @@ class dbDemandaTramitacao extends dbprocesso {
 			try{
 				$ret = concluirProcessoSEI($objWS, $SEI);
 				if($ret){
-					$vo->acrescentarMsgComplementarRetornoTela("SEI concluído com sucesso na unidade.");
+					$vo->acrescentarMsgComplementarRetornoTela("SEI concluÃ­do com sucesso na unidade.");
 				}
 			}catch(Exception $ex){
 				$vo->acrescentarMsgComplementarRetornoTela("Erro ao concluir processo SEI: " . $ex->getMessage());
@@ -1039,7 +1039,7 @@ class dbDemandaTramitacao extends dbprocesso {
 
 					$vocontrato = $vo->getContrato();
 					if($isenvioSEIRegistro && !isContratoValido($vocontrato)){
-						throw new excecaoGenerica("Contrato inválido para determinar SEI de registro.");
+						throw new excecaoGenerica("Contrato invÃ¡lido para determinar SEI de registro.");
 					}						
 					//$dscontrato = $vocontrato->getCodigoContratoFormatado(true, true);
 					$enderecofile = $vodoc->getEnderecoFisico();
@@ -1047,7 +1047,7 @@ class dbDemandaTramitacao extends dbprocesso {
 					$isDocFisico = !$vodoc->isDocSEI();
 					
 					/*if(!isUsuarioAdmin()){
-						throw new excecaoGenerica("CALMA BEBÊ - valide a descricao do arquivo na arvore SEI primeiro: $nmarquivo e<br> Endereco do arquivo: $enderecofile <br> SEI: " .  $vo->prt);
+						throw new excecaoGenerica("CALMA BEBÃŠ - valide a descricao do arquivo na arvore SEI primeiro: $nmarquivo e<br> Endereco do arquivo: $enderecofile <br> SEI: " .  $vo->prt);
 					}	*/				
 					//$vodoc = new voDocumento();					
 					//chama a conexao com o SEI
@@ -1072,23 +1072,23 @@ class dbDemandaTramitacao extends dbprocesso {
 							//nao conclui o SEI de registro ao final porque o doc ainda tera que ser assinado
 							$concluirSEI = $isDocFisico;
 							//$vodoc = new voDocumento();
-							//apenas para o arquivo de publicacao em pdf, há o upload do pdf para o SEI de registro, sem usar a referencia
+							//apenas para o arquivo de publicacao em pdf, hÃ¡ o upload do pdf para o SEI de registro, sem usar a referencia
 							$isFazerReferenciaDocSEI = dominioTpDocumento::$CD_TP_DOC_PUBLICACAO != $vodoc->tp;
 							$criarSEISENaoExistir = true;
 							if($isFazerReferenciaDocSEI && isAtributoValido($numDocSEIUpload)){
 								//quer dizer q foi feito upload e o novo doc so vai fazer referencia a esse novo upload
 								$arraytemp = $this->enviarDocSEI($objWS, $vo, $nmarquivoupload, $seiregistro, $numDocSEIUpload,$enderecofile, $serieDocSEI, $vodoc->sq,$concluirSEI, $criarSEISENaoExistir);
 								//$vo = new voDemandaTramitacao();
-								$vo->acrescentarMsgComplementarRetornoTela("Upload de documento via referência ao documento original.");
+								$vo->acrescentarMsgComplementarRetornoTela("Upload de documento via referÃªncia ao documento original.");
 							}else{						
 								$arraytemp = $this->enviarDocSEIVODoc($objWS, $vo, $vodoc, $seiregistro, null,$concluirSEI,$criarSEISENaoExistir); 
 							}
 							$numDocSEI = $arraytemp[0];	
 						}catch(Exception $ex){
-							$msgSEIRegistro = "ERRO SEI.REGISTRO: verifique se é necessário refazer a operação.";
+							$msgSEIRegistro = "ERRO SEI.REGISTRO: verifique se Ã© necessÃ¡rio refazer a operaÃ§Ã£o.";
 							if($envioSEIDemandaOK){
 								//isso quer dizer que houve envio com sucesso dE DOCUMENTO anterior
-								//e que qq erro posterior nao deve ser capaz de retroceder com os dados já persistidos 
+								//e que qq erro posterior nao deve ser capaz de retroceder com os dados jÃ¡ persistidos 
 								$vo->acrescentarMsgComplementarRetornoTela("$msgSEIRegistro<br> => " . $ex->getMessage());
 							}else{
 								//SE NAO HOUVE UPLOAD ANTERIOR, PODE TRAVAR A PERSISTENCIA DOS DADOS
@@ -1097,8 +1097,8 @@ class dbDemandaTramitacao extends dbprocesso {
 						}
 					}				
 				}else{
-					$msg = "Erro no upload automático ao SEI.";
-					throw new excecaoGenerica("Documento inválido.<br>ORIENTAÇÃO:$msg");
+					$msg = "Erro no upload automÃ¡tico ao SEI.";
+					throw new excecaoGenerica("Documento invÃ¡lido.<br>ORIENTAÃ‡ÃƒO:$msg");
 				}
 			}	
 		}
@@ -1199,7 +1199,7 @@ class dbDemandaTramitacao extends dbprocesso {
 					
 				//$vo = new voDemanda();				
 				if(getAtributoComoBooleano($vo->inEnvioEmailApoio)){
-					$assunto = "Solicitação APOIO/ANALISTA";
+					$assunto = "SolicitaÃ§Ã£o APOIO/ANALISTA";
 					$this->enviarEmailPadraoApoio($vo, $assunto);  
 				}
 								
@@ -1259,11 +1259,11 @@ class dbDemandaTramitacao extends dbprocesso {
 						}
 					}					
 				}catch(Exception $ex){			
-					$mensagem .= $log = getTextoHTMLDestacado("<br>ATENÇÃO: Email dos responsáveis consultados inválidos|" . $ex->getMessage());
+					$mensagem .= $log = getTextoHTMLDestacado("<br>ATENÃ‡ÃƒO: Email dos responsÃ¡veis consultados invÃ¡lidos|" . $ex->getMessage());
 				}
 			
 		if(isColecaoVazia($listaEmailTemp)){
-			$log .= getTextoHTMLDestacado("<br>ATENÇÃO: lista de email vazia.");					
+			$log .= getTextoHTMLDestacado("<br>ATENÃ‡ÃƒO: lista de email vazia.");					
 		}else{
 			//$listaEmailTemp[] = email_sefaz::$REMETENTE_CHEFE_UNCT;
 			//$listaEmailTemp[] = email_sefaz::$REMETENTE_GERENTE_GEAC;
@@ -1274,7 +1274,7 @@ class dbDemandaTramitacao extends dbprocesso {
 			if(!$enviado){
 				$log .= $arraytemp[1];
 			}else{
-				$log .= getTextoHTMLDestacado("<br>Email enviado com sucesso aos responsáveis pela demanda.");
+				$log .= getTextoHTMLDestacado("<br>Email enviado com sucesso aos responsÃ¡veis pela demanda.");
 			}
 		}								
 				
@@ -1302,10 +1302,10 @@ class dbDemandaTramitacao extends dbprocesso {
 					}
 						
 				}catch(Exception $ex){
-					$mensagem .= getTextoHTMLDestacado("<br>ATENÇÃO: Email apoio inválido|" . $ex->getMessage());
+					$mensagem .= getTextoHTMLDestacado("<br>ATENÃ‡ÃƒO: Email apoio invÃ¡lido|" . $ex->getMessage());
 				}
 			}else{
-				$mensagem .= getTextoHTMLDestacado("<br>ATENÇÃO: apoio não selecionado.");
+				$mensagem .= getTextoHTMLDestacado("<br>ATENÃ‡ÃƒO: apoio nÃ£o selecionado.");
 			}
 		}else{
 			$listaEmailTemp[] = $mailapoio;
@@ -1341,7 +1341,7 @@ class dbDemandaTramitacao extends dbprocesso {
 			$log = "Email despacho enviado sucesso: '$dsemail'";
 			$enviado = true;
 		}catch(Exception $ex){
-			$log = "Email despacho NÃO enviado:" . $ex->getMessage();
+			$log = "Email despacho NÃƒO enviado:" . $ex->getMessage();
 			$enviado = false;
 		}
 		
@@ -1364,13 +1364,13 @@ class dbDemandaTramitacao extends dbprocesso {
 				if($enviado){
 					$dslistaEmails = getStringDoArrayComSeparador($listaEmails, ",");
 					$dslistaEmails = "'$dslistaEmails'";
-					$log = "Email tramitação enviado com sucesso para $dslistaEmails.";
+					$log = "Email tramitaÃ§Ã£o enviado com sucesso para $dslistaEmails.";
 				}				
 			}else{
-				$log = "Opção 'envio email tramitação' desativada.";
+				$log = "OpÃ§Ã£o 'envio email tramitaÃ§Ã£o' desativada.";
 			}
 		}catch(excecaoGenerica $ex){
-			$log = "Email tramitação NÃO enviado." . $ex->getMessage();
+			$log = "Email tramitaÃ§Ã£o NÃƒO enviado." . $ex->getMessage();
 		}
 		
 		if(isAtributoValido($msgComplementar)){
@@ -1492,11 +1492,11 @@ class dbDemandaTramitacao extends dbprocesso {
 	
 		$cdSetorOrigem = $registro[voDemandaTramitacao::$nmAtrCdSetorAtual];
 		if(!isAtributoValido($cdSetorOrigem)){
-			throw new excecaoGenerica("Setor origem inválido para atualização de encaminhamento demanda.");			
+			throw new excecaoGenerica("Setor origem invÃ¡lido para atualizaÃ§Ã£o de encaminhamento demanda.");			
 		}
 		
 		if(!isAtributoValido($cdSetorDestino)){
-			throw new excecaoGenerica("Setor destino inválido para atualização de encaminhamento demanda.");
+			throw new excecaoGenerica("Setor destino invÃ¡lido para atualizaÃ§Ã£o de encaminhamento demanda.");
 		}
 		
 		$vodemandatemp->cdSetorDestino = $cdSetorDestino;
@@ -1510,7 +1510,7 @@ class dbDemandaTramitacao extends dbprocesso {
 		$this->encaminharDemanda($vodemandatemp, $comControleTransacao, null, true, $forcarNAOalterarVOPAI);
 
 		//$vodemandaaux = new voDemandaTramitacao();
-		$vodemandaaux->acrescentarMsgComplementarRetornoTela("Encaminhamento automãtico:" . $vodemandatemp->getMensagemRetornoTelaSucesso());
+		$vodemandaaux->acrescentarMsgComplementarRetornoTela("Encaminhamento automÃ£tico:" . $vodemandatemp->getMensagemRetornoTelaSucesso());
 	}
 	
 	function atualizarDemandaExportacaoRoboApostilamento($registro, $comControleTransacao=true){
@@ -1537,16 +1537,16 @@ class dbDemandaTramitacao extends dbprocesso {
 			}else{
 				//nao tramita para outro setor
 				$cdSetorDEstino = $vodemandatemp->cdSetorAtual;
-				$msgauxiliar = "\nDemanda monitorada. Setor não alterado.";
+				$msgauxiliar = "\nDemanda monitorada. Setor nÃ£o alterado.";
 			}		
 			$despacho = voMensageria::getMsgTramitacaoIdUserRobo() . "Segue para assinatura.$msgauxiliar";
 		}else{
 			if(!isAtributoValido($despachoalternativo)){
-				throw new excecaoAtributoObrigatorio("Despacho da demanda para execuçâo do robô é obrigatório.");
+				throw new excecaoAtributoObrigatorio("Despacho da demanda para execuÃ§Ã¢o do robÃ´ Ã© obrigatÃ³rio.");
 			}
 			$cdSetorDEstino = $vodemandatemp->cdSetorAtual;
 			/*$vodemandaaux->situacao = dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_EM_ANDAMENTO;
-			$despacho = voMensageria::getMsgTramitacaoIdUserRobo() . "Alterando situação => $despachoalternativo";*/
+			$despacho = voMensageria::getMsgTramitacaoIdUserRobo() . "Alterando situaÃ§Ã£o => $despachoalternativo";*/
 			$despacho = voMensageria::getMsgTramitacaoIdUserRobo() . $despachoalternativo;
 			
 			;			
@@ -1604,7 +1604,7 @@ class dbDemandaTramitacao extends dbprocesso {
 			$vodemandatemp->dbprocesso = $this->cDb;
 			
 			if(!$isDemandaContrato){
-				throw new excecaoGenerica("Demandas que não são de CONTRATO requerem atualização manual.");
+				throw new excecaoGenerica("Demandas que nÃ£o sÃ£o de CONTRATO requerem atualizaÃ§Ã£o manual.");
 			}
 				
 			//POR SER ALTERACAO ESPECIFICA, JA TEM QUE VIR COM O VALOR QUE VAI AO BANCO
@@ -1736,7 +1736,7 @@ class dbDemandaTramitacao extends dbprocesso {
 					//para reconhecer como uma nova tramitacao			
 					$retorno->voDoc = $vodoc;					
 					$retorno->textoTram = $despachotext;
-					//$vodemtramparam->acrescentarMsgComplementarRetornoTela("Nova tramitação: $despachotext");
+					//$vodemtramparam->acrescentarMsgComplementarRetornoTela("Nova tramitaÃ§Ã£o: $despachotext");
 				}else{
 					$retorno = $vodemtramparam;
 				}
@@ -1796,7 +1796,7 @@ class dbDemandaTramitacao extends dbprocesso {
 	
 	function setarResponsavelDemandaPaiAAlteracao($vousuinfo, $vodemandatram, $vodemandapai, $nmAtributoColunaEntidade, $nmatributovalorresp){
 		if($vousuinfo == null){
-			throw new excecaoAtributoObrigatorio("Usuário logado é obrigatório para a atualização do responsável da demanda.");
+			throw new excecaoAtributoObrigatorio("UsuÃ¡rio logado Ã© obrigatÃ³rio para a atualizaÃ§Ã£o do responsÃ¡vel da demanda.");
 		}
 		$retorno = $vodemandapai->setAtributoTelaSeAlteradoArray($vodemandatram, $nmatributovalorresp);
 		$isCdPessoaRespAlterado = $retorno[0];		
@@ -1807,13 +1807,12 @@ class dbDemandaTramitacao extends dbprocesso {
 			$vofila = $this->distribuirUsuRespFila($array);
 			if($vofila != null){
 				//$vodemandatram = new voDemandaTramitacao();
-				$vodemandatram->acrescentarMsgComplementarRetornoTela("Registro inserido na fila distribuição '$nmAtributoColunaEntidade'.");
+				$vodemandatram->acrescentarMsgComplementarRetornoTela("Registro inserido na fila distribuiÃ§Ã£o '$nmAtributoColunaEntidade'.");
 				$retorno[$array[1]] = $vofila;
 			}			
 		}
 	
 		return $retorno;
-	}
-	
+	}	
 }
 ?>

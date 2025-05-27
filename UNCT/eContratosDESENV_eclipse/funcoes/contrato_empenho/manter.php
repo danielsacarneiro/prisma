@@ -151,7 +151,7 @@ function validaImportacao(pCampo){
 	if(campoFile.value != ""){
 		var extensao = getExtensaoDocumentoUpload(campoFile.value);
 		if(!(extensao == ".xlsx" || extensao == ".xls")){
-			exibirMensagem("Tipo de arquivo n„o permitido!");
+			exibirMensagem("Tipo de arquivo n√£o permitido!");
 			campoFile.value = "";
 			return;
 		}else{
@@ -202,7 +202,7 @@ function iniciar(){
 	</TD>
 </TR>
 		<TR>	
-			<TH class="campoformulario" nowrap width="1%"><?=getTextoHTMLTagMouseOver("N˙mero", "Use o formato do efisco: AAAANEXXXXXX. Ex.: 2023NE000644.")?>:</TH>
+			<TH class="campoformulario" nowrap width="1%"><?=getTextoHTMLTagMouseOver("N√∫mero", "Use o formato do efisco: AAAANEXXXXXX. Ex.: 2023NE000644.")?>:</TH>
             <TD class="campoformulario" colspan="3"><INPUT type="text" id="<?=voContratoEmpenho::$nmAtrCd?>" name="<?=voContratoEmpenho::$nmAtrCd?>"  value="<?=$vo->getNumEmpenhoFormatado()?>"             
             class="campoobrigatorio" size="13" MAXLENGTH=12  required>
             </TD>

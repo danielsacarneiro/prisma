@@ -4,7 +4,7 @@ include_once("voDocumento.php");
 
   Class voDemandaTramDoc extends voentidade{
   	
-  	static $TX_DESPACHO_DEMANDA_INCLUSAOAUT_DOC = "CriaÁ„o autom·tica de tramitaÁ„o/documento.";
+  	static $TX_DESPACHO_DEMANDA_INCLUSAOAUT_DOC = "Cria√ß√£o autom√°tica de tramita√ß√£o/documento.";
   	static $TX_DESPACHO_ID_INCLUSAOAUT_DOC = "[INCLUSAO.DOC.TRAM]:";
   	static $CD_SEPARADOR_INCLUSAOAUT_DOC = ",";
   	
@@ -29,7 +29,7 @@ include_once("voDocumento.php");
   	var $dbprocesso = "";
   	 
 // ...............................................................
-// Funcoes ( Propriedades e m√©todos da classe )
+// Funcoes ( Propriedades e m√É¬©todos da classe )
 
    function __construct() {
        parent::__construct();
@@ -52,7 +52,7 @@ include_once("voDocumento.php");
    }
    
    public static function getTituloJSP(){
-		return  "DEMANDA TRAMITA«√O DOCUMENTO";
+		return  "DEMANDA TRAMITA√á√ÉO DOCUMENTO";
    }
     
     public static function getNmTabela(){

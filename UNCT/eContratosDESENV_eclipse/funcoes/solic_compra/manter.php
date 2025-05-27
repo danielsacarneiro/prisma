@@ -79,7 +79,7 @@ function isFormularioValido() {
 			var ug = campoUG.value;
 			//alert(ugCodigo +"!=" + ug);
 			if(ugCodigo != ug){
-				exibirMensagem("Para o tipo '<?=dominioTipoSolicCompra::$DS_TIPO_AQUISICAO?>', a UG selecionada '"+ug+"' deve estar de acordo com o código informado '"+codigo+"'.");
+				exibirMensagem("Para o tipo '<?=dominioTipoSolicCompra::$DS_TIPO_AQUISICAO?>', a UG selecionada '"+ug+"' deve estar de acordo com o cÃ³digo informado '"+codigo+"'.");
 				return false;
 			}
 				
@@ -174,12 +174,12 @@ function confirmar() {
 		        $comboUG = new select(dominioUGSolicCompra::getColecaoConsulta());
 		        echo "UG: ".$comboUG->getHtmlSelect(voSolicCompra::$nmAtrUG , voSolicCompra::$nmAtrUG, $filtro->ug, true, "campoobrigatorio", "");
 		        ?>			            
-			    <!-- Número: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voSolicCompra::$nmAtrCd?>" name="<?=voSolicCompra::$nmAtrCd?>"  value="<?php echo(complementarCharAEsquerda($vo->cd, "0", 3));?>"  class="camponaoobrigatorioalinhadodireita" size="6" maxlength="5" required>			    
+			    <!-- NÃºmero: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voSolicCompra::$nmAtrCd?>" name="<?=voSolicCompra::$nmAtrCd?>"  value="<?php echo(complementarCharAEsquerda($vo->cd, "0", 3));?>"  class="camponaoobrigatorioalinhadodireita" size="6" maxlength="5" required>			    
 						    
 				<SCRIPT language="JavaScript" type="text/javascript">
 	            	colecaoIDCdNaoObrigatorio = ["<?=voSolicCompra::$nmAtrCd?>"];
 	            </SCRIPT>
-	            <INPUT type="checkbox" id="checkCdNaoObrigatorio" name="checkCdNaoObrigatorio" value="" onClick="validaFormRequiredCheckBox(this, colecaoIDCdNaoObrigatorio, true);"> *Incluir código automaticamente.
+	            <INPUT type="checkbox" id="checkCdNaoObrigatorio" name="checkCdNaoObrigatorio" value="" onClick="validaFormRequiredCheckBox(this, colecaoIDCdNaoObrigatorio, true);"> *Incluir cÃ³digo automaticamente.
 	            -->			                                           
 	        </TR>	        			            
 	        <?php 
@@ -198,12 +198,12 @@ function confirmar() {
 				</TD>
 	        </TR>
 			<TR>
-	            <TH class="campoformulario" nowrap>Códigos:</TH>
+	            <TH class="campoformulario" nowrap>CÃ³digos:</TH>
 	            <TD class="campoformulario" colspan="3">
 	            <TABLE id="table_conteiner" class="conteiner" cellpadding="0" cellspacing="0">
 				    <TBODY>
 						<TR>
-						<TD class="campoformulario" width="1%"><?=getTextoHTMLDestacado("Solicitação", "blue", false)?>:</TD>
+						<TD class="campoformulario" width="1%"><?=getTextoHTMLDestacado("SolicitaÃ§Ã£o", "blue", false)?>:</TD>
 						<TD class="campoformulario">
 						<?php
 			            $nmCdAquisicaoEfisco = voSolicCompra::$nmAtrCdAquisicaoEfisco;
@@ -215,12 +215,12 @@ function confirmar() {
 						</TD>
 						</TR>
 						<TR>
-						<TD class="campoformulario" width="1%"><?=getTextoHTMLDestacado("Cotação", "blue", false)?>:</TD>
+						<TD class="campoformulario" width="1%"><?=getTextoHTMLDestacado("CotaÃ§Ã£o", "blue", false)?>:</TD>
 						<TD class="campoformulario">
 						<?php
-			            $nmCdPEIntegradoCotação = voSolicCompra::$nmAtrCdPEIntegradoCotacao;	            
+			            $nmCdPEIntegradoCotaÃ§Ã£o = voSolicCompra::$nmAtrCdPEIntegradoCotacao;	            
 			            $cdPEIntegradoCotacao = $vo->getCdPEIntegradoComMascara();
-			            echo getTextoHTMLNegrito(" PE INTEGRADO") . ": ". getInputText($nmCdPEIntegradoCotação, $nmCdPEIntegradoCotação, $cdPEIntegradoCotacao, null, 21, 21, " onKeyUp='formataCdPEIntegrado(this);'");
+			            echo getTextoHTMLNegrito(" PE INTEGRADO") . ": ". getInputText($nmCdPEIntegradoCotaÃ§Ã£o, $nmCdPEIntegradoCotaÃ§Ã£o, $cdPEIntegradoCotacao, null, 21, 21, " onKeyUp='formataCdPEIntegrado(this);'");
 	            		?>						
 						</TD>
 						</TR>						
@@ -234,12 +234,12 @@ function confirmar() {
 				</TD>
 	        </TR>
 			<TR>
-	            <TH class="campoformulario" nowrap>Observação:</TH>
+	            <TH class="campoformulario" nowrap>ObservaÃ§Ã£o:</TH>
 	            <TD class="campoformulario" colspan="3"><textarea rows="5" cols="80" id="<?=voSolicCompra::$nmAtrObservacao?>" name="<?=voSolicCompra::$nmAtrObservacao?>" class="camponaoobrigatorio" ><?php echo($vo->obs);?></textarea>
 	            <SCRIPT language="JavaScript" type="text/javascript">
 	            	colecaoIDCamposRequired = [];
 	            </SCRIPT>
-	            <br><INPUT type="checkbox" id="checkResponsabilidade" name="checkResponsabilidade" value="" onClick="validaFormRequiredCheckBox(this, colecaoIDCamposRequired);"> *Assumo a responsabilidade de não incluir os valores obrigatórios.	            				            
+	            <br><INPUT type="checkbox" id="checkResponsabilidade" name="checkResponsabilidade" value="" onClick="validaFormRequiredCheckBox(this, colecaoIDCamposRequired);"> *Assumo a responsabilidade de nÃ£o incluir os valores obrigatÃ³rios.	            				            
 				</TD>
 	        </TR>	        
 <TR>

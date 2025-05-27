@@ -105,7 +105,7 @@ include_once (caminho_util."bibliotecaFuncoesPrincipal.php");
 
     static function levantarSuspensao(){
     	if(!isUsuarioAdmin()){
-    		throw new excecaoGenerica("Gest„o sobre os Ûrg„os est· suspensa. Contate o " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR);
+    		throw new excecaoGenerica("Gest√£o sobre os √≥rg√£os est√° suspensa. Contate o " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR);
     	}
     }
     
@@ -123,14 +123,14 @@ include_once (caminho_util."bibliotecaFuncoesPrincipal.php");
     
     function validar($vo){
     	$levantarExcecao=true;
-    	$msgcompl = ", ou solicite a inclus„o ‡ chefia";
+    	$msgcompl = ", ou solicite a inclus√£o √† chefia";
     	if(existePeloMenosUmaCaracteristicaUsuario(dominioUsuarioCaracteristicas::getColecaoPermiteCriarOrgaoDemandante())){
     		$levantarExcecao=false;
     		$msgcompl = "";
     	}
     	
     	if(intval($vo->cdPai) == intval($vo->cd)){
-    		throw new excecaoAtributoInvalido("”rg„o superior inv·lido.");
+    		throw new excecaoAtributoInvalido("√ìrg√£o superior inv√°lido.");
     	}
     	    	
     	$ds = $vo->descricao;
@@ -141,20 +141,20 @@ include_once (caminho_util."bibliotecaFuncoesPrincipal.php");
     	//o formato vai ficar SECRETARIA/SUPERINTENDENCIA/DIRETORIA/GERENCIA/UNIDADE/descricao...
     	$tamMinimo = 3;//secretaria/super/diretoria e descricao (opcional)...
     	if($tam < $tamMinimo && $levantarExcecao){
-    		throw new excecaoAtributoInvalido("Formato inv·lido. Indique, no mÌnimo, e no formato a seguir, a secretaria-superintendencia-diretoria$msgcompl.");
+    		throw new excecaoAtributoInvalido("Formato inv√°lido. Indique, no m√≠nimo, e no formato a seguir, a secretaria-superintendencia-diretoria$msgcompl.");
     	}
     	foreach ($arraySetores as $setor){
     		$setor = trim($setor);
     		if(strlen($setor)>7 && $ultimoRegistro != $i){
     			//se NAO for ultimo registro, deve ser uma sigla, nao tendo mais que 7 caracteres
-    			throw new excecaoAtributoInvalido("Formato inv·lido. Informe primeiro a sigla, para depois, se desejar, descrever o setor.");
+    			throw new excecaoAtributoInvalido("Formato inv√°lido. Informe primeiro a sigla, para depois, se desejar, descrever o setor.");
     		}
     		
     		$arrayExisteSetor = $this->existeSetor($setor);
     		$existeSetor = $arrayExisteSetor[0];
     		//if($existeSetor && strtoupper($arrayExisteSetor[1]) == strtoupper($ds)){
     		if($existeSetor && $levantarExcecao){    			
-    			throw new excecaoAtributoInvalido("Setor '$setor' existente. Verifique o motivo de n„o utiliz·-lo: '$ds'. Na d˙vida, consulta a gest„o.");
+    			throw new excecaoAtributoInvalido("Setor '$setor' existente. Verifique o motivo de n√£o utiliz√°-lo: '$ds'. Na d√∫vida, consulta a gest√£o.");
     		}
     		
     		$i++;
@@ -171,7 +171,7 @@ include_once (caminho_util."bibliotecaFuncoesPrincipal.php");
     	$islicitante = isOrgaoLicitante($cdOrgao, false);
     	$isAlteracaoParaLicitante = !$islicitanteBase && $islicitante;*/ 
     	if($isAlteracaoCarac && !isUsuarioChefia()){
-    		throw new excecaoGenerica("Usu·rio n„o tem permiss„o para determinar Ûrg„o licitante. Verifique com a gest„o.");
+    		throw new excecaoGenerica("Usu√°rio n√£o tem permiss√£o para determinar √≥rg√£o licitante. Verifique com a gest√£o.");
     	}
     	    	
     	//static::levantarSuspensao();
@@ -180,7 +180,7 @@ include_once (caminho_util."bibliotecaFuncoesPrincipal.php");
     function excluir($vo){
     	$islicitante = isOrgaoLicitante($vo->cd, false, $vo);
     	if(!isUsuarioAdmin() && $islicitante){
-    		throw new excecaoGenerica("Exclus„o de ”rg„o Licitante n„o permitida!");
+    		throw new excecaoGenerica("Exclus√£o de √ìrg√£o Licitante n√£o permitida!");
     	}
     	parent::excluir($vo);
     	return $vo;
@@ -189,7 +189,7 @@ include_once (caminho_util."bibliotecaFuncoesPrincipal.php");
     function incluir($vo){
     	
     	if($vo->descricao == dominioSetor::$DS_SETOR_SEFAZ){
-    		throw new excecaoGenerica("Inclus„o de ”rg„o SEFAZ n„o permitida!");
+    		throw new excecaoGenerica("Inclus√£o de √ìrg√£o SEFAZ n√£o permitida!");
     	}
     	 
     	//$vo = new vogestor();    	 

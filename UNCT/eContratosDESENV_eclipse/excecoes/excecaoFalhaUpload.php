@@ -1,11 +1,11 @@
 <?php
 /**
- * Define uma classe de exceÁ„o
+ * Define uma classe de exce√ß√£o
  */
 class excecaoFalhaUpload extends excecaoGenerica
 {	
 	
-    // Redefine a exceÁ„o de forma que a mensagem n„o seja opcional
+    // Redefine a exce√ß√£o de forma que a mensagem n√£o seja opcional
     public function __construct($message = "", Exception $previous = null, $vo=null) {
  
     	$code = excecaoGenerica::$CD_EXCECAO_FALHA_UPLOAD;
@@ -20,7 +20,7 @@ class excecaoFalhaUpload extends excecaoGenerica
     	
     	$str = $this->getFile() . " $str";
     
-        // garante que tudo est· corretamente inicializado
+        // garante que tudo est√° corretamente inicializado
         parent::__construct($str, $code , $previous);
     }
     

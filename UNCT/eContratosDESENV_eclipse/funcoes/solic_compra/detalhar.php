@@ -24,7 +24,7 @@ $titulo = voSolicCompra::getTituloJSP();
 $complementoTit = "";
 $isExclusao = false;
 if($isHistorico)
-	$complementoTit = " Histórico";
+	$complementoTit = " HistÃ³rico";
 
 	$funcao = @$_GET["funcao"];
 	if($funcao == constantes::$CD_FUNCAO_EXCLUIR){
@@ -103,12 +103,12 @@ function confirmar() {
 				 </TD>
 	        </TR>                         
 			<TR>
-	            <TH class="campoformulario" nowrap>Códigos:</TH>
+	            <TH class="campoformulario" nowrap>CÃ³digos:</TH>
 	            <TD class="campoformulario" colspan="3">	            
 	      		<TABLE id="table_conteiner" class="conteiner" cellpadding="0" cellspacing="0">
 				    <TBODY>
 						<TR>
-						<TD class="campoformulario" width="1%"><?=getTextoHTMLDestacado("Solicitação", "blue", false)?>:</TD>
+						<TD class="campoformulario" width="1%"><?=getTextoHTMLDestacado("SolicitaÃ§Ã£o", "blue", false)?>:</TD>
 						<TD class="campoformulario">
 						<?php
 			            $nmCdAquisicaoEfisco = voSolicCompra::$nmAtrCdAquisicaoEfisco;
@@ -120,12 +120,12 @@ function confirmar() {
 						</TD>
 						</TR>
 						<TR>
-						<TD class="campoformulario" width="1%"><?=getTextoHTMLDestacado("Cotação", "blue", false)?>:</TD>
+						<TD class="campoformulario" width="1%"><?=getTextoHTMLDestacado("CotaÃ§Ã£o", "blue", false)?>:</TD>
 						<TD class="campoformulario">
 						<?php
-			            $nmCdPEIntegradoCotação = voSolicCompra::$nmAtrCdPEIntegradoCotacao;	            
+			            $nmCdPEIntegradoCotaÃ§Ã£o = voSolicCompra::$nmAtrCdPEIntegradoCotacao;	            
 			            $cdPEIntegradoCotacao = $vo->getCdPEIntegradoComMascara();
-			            echo getTextoHTMLNegrito(" PE INTEGRADO") . ": ". getDetalhamentoHTML($nmCdPEIntegradoCotação, $nmCdPEIntegradoCotação, $cdPEIntegradoCotacao);
+			            echo getTextoHTMLNegrito(" PE INTEGRADO") . ": ". getDetalhamentoHTML($nmCdPEIntegradoCotaÃ§Ã£o, $nmCdPEIntegradoCotaÃ§Ã£o, $cdPEIntegradoCotacao);
 	            		?>						
 						</TD>
 						</TR>						
@@ -141,7 +141,7 @@ function confirmar() {
 				</TD>
 	        </TR>
 			<TR>
-	            <TH class="campoformulario" nowrap>Observação:</TH>
+	            <TH class="campoformulario" nowrap>ObservaÃ§Ã£o:</TH>
 	            <TD class="campoformulario" colspan="3">
 	            <textarea rows="5" cols="80" id="<?=voSolicCompra::$nmAtrObservacao?>" name="<?=voSolicCompra::$nmAtrObservacao?>" class="camporeadonly" readonly><?php echo($vo->obs);?></textarea>
 				</TD>

@@ -1191,7 +1191,7 @@ class filtroManterDemanda extends filtroManter{
 		
 		if($this->inContratoComDtPropostaVencida != null){
 			/*if($this->vocontrato->dtProposta == null){
-				throw new excecaoGenerica("Consulta data proposta futura: campo obrigatório: vocontrato->dtproposta.");
+				throw new excecaoGenerica("Consulta data proposta futura: campo obrigatÃ³rio: vocontrato->dtproposta.");
 			}*/
 
 			//a data da comparacao eh a data de hoje
@@ -1204,7 +1204,7 @@ class filtroManterDemanda extends filtroManter{
 			//$nmAtributoDataProposta = $nmTabelaContratoInfo . "." .voContratoInfo::$nmAtrDtProposta;
 			$dtPropostaPAram = $atributoDataReajuste;
 			//CONSIDERA 1 ANO ANTES DO ATUAL: isto porque quando houver diferenca de um ano, o DATEDIFF usado no metodo getDataSQLDiferencaAnos abaixo, trara
-			//mais que 365 dias...dai tem-se que a operacao datediff/365 será maior que 1!!! e o valor da 'operacao' serah maior que zero, na validacao abaixo
+			//mais que 365 dias...dai tem-se que a operacao datediff/365 serÃ¡ maior que 1!!! e o valor da 'operacao' serah maior que zero, na validacao abaixo
 			$ano = "YEAR($dtReferencia)-1";
 			$mes = "MONTH($dtPropostaPAram)";
 			//considera o dia 15 do mes como dia limite para obtencao do indice de reajuste exigido por lei
@@ -1571,7 +1571,7 @@ class filtroManterDemanda extends filtroManter{
 		}
 		
 		$varAtributos = array(
-				filtroManterDemanda::$NmColDhUltimaMovimentacao => "Data.Movimentação",
+				filtroManterDemanda::$NmColDhUltimaMovimentacao => "Data.MovimentaÃ§Ã£o",
 				static::getColDtInicialVigenciaTermoDemanda() => "Ini.Vigencia.CT",
 				voDemanda::$nmAtrAno => "Ano.Demanda",
 				voDemanda::$nmAtrCd => "Num.Demanda",
@@ -1580,7 +1580,8 @@ class filtroManterDemanda extends filtroManter{
 				voDemanda::$nmAtrDtReferencia => "Data.Abertura",				
 				voDemanda::$nmAtrPrioridade => "Prioridade",
 				voDemanda::$nmAtrTipo => "Tp.Demanda",
-				filtroManterDemanda::$NM_COL_NOME_RESP_UNCT => "Responsável",
+				filtroManterDemanda::$NM_COL_NOME_RESP_UNCT => "ResponsÃ¡vel",
+		        voDemanda::$nmAtrCdPessoaRespApoio => "Apoio",
 				filtroConsultarDemandaGestao::$NmColNuTempoUltimaTram => "Prazo Atual",
 		);
 		

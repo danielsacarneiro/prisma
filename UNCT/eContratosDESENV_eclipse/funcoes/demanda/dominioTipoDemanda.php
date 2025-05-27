@@ -31,14 +31,14 @@ Class dominioTipoDemanda extends dominio{
 	
 	static $CD_TIPO_DEMANDA_A_CLASSIFICAR = 99;
 	
-	static $DS_TIPO_DEMANDA_CONTRATO = "Contrato/Convênio";
+	static $DS_TIPO_DEMANDA_CONTRATO = "Contrato/ConvÃªnio";
 	static $DS_TIPO_DEMANDA_PROCADM = "PAAP";
-	static $DS_TIPO_DEMANDA_EDITAL = "Proc.Licitatório";
+	static $DS_TIPO_DEMANDA_EDITAL = "Proc.LicitatÃ³rio";
 	static $DS_TIPO_DEMANDA_JUDICIAL = "Demanda.PGE";
 	static $DS_TIPO_DEMANDA_CONTRATO_REAJUSTE = "Contrato Reajuste";
 	static $DS_TIPO_DEMANDA_CONTRATO_MATER = "Contrato Mater";
 	static $DS_TIPO_DEMANDA_CONTRATO_MODIFICACAO = "Contrato Modificacao";
-	static $DS_TIPO_DEMANDA_CONTRATO_PRORROGACAO = "Contrato Prorrogação";
+	static $DS_TIPO_DEMANDA_CONTRATO_PRORROGACAO = "Contrato ProrrogaÃ§Ã£o";
 	static $DS_TIPO_DEMANDA_CONTRATO_APOSTILAMENTO= "Contrato Apostilamento";
 	static $DS_TIPO_DEMANDA_PARECER = "Parecer";
 	static $DS_TIPO_DEMANDA_CONTROLE_AQUISICAO= "ATA";
@@ -46,11 +46,11 @@ Class dominioTipoDemanda extends dominio{
 	static $DS_TIPO_DEMANDA_A_CLASSIFICAR = "A classificar";
 	
 	static $DS_TIPO_DEMANDA_LICON = "LICON";
-	static $DS_TIPO_DEMANDA_PORTALTRANSPARENCIA = "Portal Transparência";
+	static $DS_TIPO_DEMANDA_PORTALTRANSPARENCIA = "Portal TransparÃªncia";
 	static $DS_TIPO_DEMANDA_GESTAO_PESSOAS = "Gestao Pessoas";
 	static $DS_TIPO_DEMANDA_TAC = "TAC.Sem.Contrato";
 	static $DS_TIPO_DEMANDA_SOLIC_COMPRA = 'Compra';
-	static $DS_TIPO_DEMANDA_SUBSIDIOS = "Subsídios|Info.";
+	static $DS_TIPO_DEMANDA_SUBSIDIOS = "SubsÃ­dios|Info.";
 	static $DS_TIPO_DEMANDA_MINUTA = "Minuta";
 	
 	// ...............................................................

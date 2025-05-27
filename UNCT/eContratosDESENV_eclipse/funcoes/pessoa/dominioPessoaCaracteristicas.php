@@ -10,7 +10,7 @@ include_once(caminho_util."dominio.class.php");
   	static $DS_FORNECEDOR_INTERNO = "Usuario.SEI.Interno";
   	 
   	static $CD_RESTRICAO_CONTRATO= "R";  	
-  	static $DS_RESTRICAO_CONTRATO= "Restri��o.Contratual";
+  	static $DS_RESTRICAO_CONTRATO= "Restrição.Contratual";
   	
   	static $CD_DISPENSA_PGE = "P";
   	static $DS_DISPENSA_PGE = "Dispensa.PGE";
@@ -21,7 +21,7 @@ include_once(caminho_util."dominio.class.php");
 		$this->colecao = self::getColecao();
 	}	
 // ...............................................................
-// Funções ( Propriedades e métodos da classe )
+// FunÃ§Ãµes ( Propriedades e mÃ©todos da classe )
 
 	static function getColecao(){
 		return array(

@@ -31,7 +31,7 @@ $titulo = $vo->getTituloJSP();
 $complementoTit = "";
 $isExclusao = false;
 if($isHistorico)
-	$complementoTit = " Histórico";
+	$complementoTit = " HistÃ³rico";
 
 $funcao = @$_GET["funcao"];
 if($funcao == constantes::$CD_FUNCAO_EXCLUIR){
@@ -146,7 +146,7 @@ function iniciar(){
  	        $arrayParametroContrato[8] = true;
  	        getContratoDetalhamentoParam($arrayParametroContrato); 
  	         	        
- 	        $descricaointerveniente = getTextoHTMLTagMouseOver("Órgão.Interveniente", "Quando o contratante é outro órgão que não a SEFAZ, mas usa recurso SEFAZ."); 	        
+ 	        $descricaointerveniente = getTextoHTMLTagMouseOver("Ã“rgÃ£o.Interveniente", "Quando o contratante Ã© outro Ã³rgÃ£o que nÃ£o a SEFAZ, mas usa recurso SEFAZ."); 	        
  	        $arraygestor = array($idOrgao, $dsOrgao, $vo->cdOrgaoInterveniente, 15, true);
  	        $interveniente = "$descricaointerveniente:" . getComponenteHTMLOrgao($arraygestor);
  	        echo $interveniente; 	         	         	        
@@ -157,7 +157,7 @@ function iniciar(){
 	            </TD>
 	        </TR>
 	        <TR>
-	            <TH class="campoformulario" nowrap width="1%">Estudo Técnico:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Estudo TÃ©cnico:</TH>
 	            <TD class="campoformulario" width="1%" colspan=3>
 	            <?php 
 	            
@@ -183,7 +183,7 @@ function iniciar(){
 	            	. dominioSimNao::getHtmlDetalhamentoRadio(voContratoInfo::$nmAtrInTemGarantia, voContratoInfo::$nmAtrInTemGarantia, $vo->inTemGarantia);
 	            ?>
 	            </TD>					            	        	            		            
-	            <TH class="campoformulario" nowrap width="1%">Pendências:</TH>
+	            <TH class="campoformulario" nowrap width="1%">PendÃªncias:</TH>
 	            <TD class="campoformulario" colspan=1>
 	            <?php 
 	            echo dominioAutorizacao::getHtmlChecksBoxDetalhamento("", $vo->inPendencias, 1);	             
@@ -196,11 +196,11 @@ function iniciar(){
 				require_once (caminho_funcoes . vocontrato::getNmTabela() . "/dominioClassificacaoContrato.php");
 				$comboClassificacao = new select(dominioClassificacaoContrato::getColecao());				
 				?>
-				<TH class="campoformulario" nowrap width="1%">Prorrogação:</TH>
+				<TH class="campoformulario" nowrap width="1%">ProrrogaÃ§Ã£o:</TH>
 	            <TD class="campoformulario" width="1%">
 	            <?php echo dominioProrrogacaoContrato::getHtmlDetalhamento(voContratoInfo::$nmAtrInPrazoProrrogacao,voContratoInfo::$nmAtrInPrazoProrrogacao, $vo->inPrazoProrrogacao);?>
 	            </TD>				
-	            <TH class="campoformulario" width="1%" nowrap>Classificação:</TH>
+	            <TH class="campoformulario" width="1%" nowrap>ClassificaÃ§Ã£o:</TH>
 	            <TD class="campoformulario">
 	            <?php 
 	            echo dominioClassificacaoContrato::getHtmlDetalhamento(voContratoInfo::$nmAtrCdClassificacao, voContratoInfo::$nmAtrCdClassificacao, $vo->cdClassificacao);
@@ -213,7 +213,7 @@ function iniciar(){
 	            ?>
 	        </TR>			
 	        <TR>	       
-	            <TH class="campoformulario" nowrap width="1%">Dt.Proposta de preços:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Dt.Proposta de preÃ§os:</TH>
 	            <TD class="campoformulario" width="1%" nowrap>
 	            	<INPUT type="text" 
 	            	       id="<?=voContratoInfo::$nmAtrDtProposta?>" 
@@ -238,19 +238,19 @@ function iniciar(){
 	            			maxlength="10"
 	            			readonly>
 	            	<?php 
-	            	echo "| Índice.Reajuste: " . dominioIndiceReajuste::getHtmlDetalhamento(voContratoInfo::$nmAtrIndiceReajuste,voContratoInfo::$nmAtrIndiceReajuste, $vo->indiceReajuste);
+	            	echo "| Ãndice.Reajuste: " . dominioIndiceReajuste::getHtmlDetalhamento(voContratoInfo::$nmAtrIndiceReajuste,voContratoInfo::$nmAtrIndiceReajuste, $vo->indiceReajuste);
 	            	?>
 				</TD>
 	        </TR>	        
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">Características:</TH>
+	            <TH class="campoformulario" nowrap width="1%">CaracterÃ­sticas:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            <?php 
 	            echo getTextoHTMLTagMouseOver("Escopo?:", "Sem valor referencial mensal?");
 	            echo dominioSimNao::getHtmlDetalhamentoRadio(voContratoInfo::$nmAtrInEscopo, voContratoInfo::$nmAtrInEscopo, $vo->inEscopo);
 	            echo " | Credenciamento?:" 
 					. dominioSimNao::getHtmlDetalhamentoRadio(voContratoInfo::$nmAtrInCredenciamento, voContratoInfo::$nmAtrInCredenciamento, $vo->inCredenciamento);
-	            echo " | Será.prorrogado?:" 
+	            echo " | SerÃ¡.prorrogado?:" 
 					. dominioSimNao::getHtmlDetalhamentoRadio(voContratoInfo::$nmAtrInSeraProrrogado, voContratoInfo::$nmAtrInSeraProrrogado, $vo->inSeraProrrogado);
 				echo dominioCaracteristicasContratoInfo::getHtmlChecksBoxDetalhamento("", $vo->inCaracteristicas, 1, false);
 				
@@ -270,7 +270,7 @@ function iniciar(){
 					}					
 					if($temContratoSubstituidoPOR){
 						$stringSUBs = $arraycontratosubs[1];
-						echo $conector . getTextoHTMLDestacado("Substituído POR:<BR> $stringSUBs", "red", false);
+						echo $conector . getTextoHTMLDestacado("SubstituÃ­do POR:<BR> $stringSUBs", "red", false);
 					}						
 				}								 								
 	            ?>
@@ -290,7 +290,7 @@ function iniciar(){
 			<TR>
 	            <TH class="campoformulario" nowrap width="1%">Gestor/Fiscal:</TH>
 	            <TD class="campoformulario" colspan="3">
-                    Código:<INPUT type="text" id="<?=voContratoInfo::$nmAtrCdPessoaGestor?>" name="<?=voContratoInfo::$nmAtrCdPessoaGestor?>" value="<?=complementarCharAEsquerda($vopessoagestor->cd, "0", TAMANHO_CODIGOS)?>"  class="camporeadonly" size="5" readonly>
+                    CÃ³digo:<INPUT type="text" id="<?=voContratoInfo::$nmAtrCdPessoaGestor?>" name="<?=voContratoInfo::$nmAtrCdPessoaGestor?>" value="<?=complementarCharAEsquerda($vopessoagestor->cd, "0", TAMANHO_CODIGOS)?>"  class="camporeadonly" size="5" readonly>
                     Nome: <INPUT type="text" id="<?=voContratoInfo::$IDREQNmPessoaGestor?>" name="<?=voContratoInfo::$IDREQNmPessoaGestor?>" value="<?=$colecao[voContratoInfo::$IDREQNmPessoaGestor]?>"   class="camporeadonly" size="30" readonly> 
                     <?php
                     echo "Doc: " . getDetalhamentoHTML("", "", documentoPessoa::getNumeroDocFormatado($colecao[filtroManterContratoInfo::$NmColDocGestor]));
@@ -298,7 +298,7 @@ function iniciar(){
                     echo getLinkPesquisaVO($vopessoagestor, null, "pessoa.png");
                     ?>
                     <BR>
-                    Código:<INPUT type="text" id="<?=voContratoInfo::$nmAtrCdPessoaFiscal?>" name="<?=voContratoInfo::$nmAtrCdPessoaFiscal?>" value="<?=complementarCharAEsquerda($colecao[voContratoInfo::$nmAtrCdPessoaFiscal], "0", TAMANHO_CODIGOS)?>"  class="camporeadonly" size="5" readonly>
+                    CÃ³digo:<INPUT type="text" id="<?=voContratoInfo::$nmAtrCdPessoaFiscal?>" name="<?=voContratoInfo::$nmAtrCdPessoaFiscal?>" value="<?=complementarCharAEsquerda($colecao[voContratoInfo::$nmAtrCdPessoaFiscal], "0", TAMANHO_CODIGOS)?>"  class="camporeadonly" size="5" readonly>
                     Nome: <INPUT type="text" id="<?=voContratoInfo::$IDREQNmPessoaFiscal?>" name="<?=voContratoInfo::$IDREQNmPessoaFiscal?>" value="<?=$colecao[voContratoInfo::$IDREQNmPessoaFiscal]?>"   class="camporeadonly" size="30" readonly>
                     <?php
                     echo "Doc: " . getDetalhamentoHTML("", "", documentoPessoa::getNumeroDocFormatado($colecao[filtroManterContratoInfo::$NmColDocFiscal]));
@@ -324,7 +324,7 @@ function iniciar(){
 	            </TD>
 	        </TR>
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">Observação:</TH>
+	            <TH class="campoformulario" nowrap width="1%">ObservaÃ§Ã£o:</TH>
 	            <TD class="campoformulario" colspan=3><?=$vo->obs?></TD>			
 	        </TR>
 				<?php 

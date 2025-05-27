@@ -97,14 +97,14 @@ function isFormularioValido() {
 	}*/
 	var isARPSelecionada = isAtributoValido(pcampocdARP.value) && isAtributoValido(pcampoAnoARP.value) && isAtributoValido(pcampocdorgaoARP.value);	
 	if(!isARPSelecionada && !pcampochecknenhumARP.checked){
-		exibirMensagem("InformaÁ„o da ARP obrigatÛria!");
+		exibirMensagem("Informa√ß√£o da ARP obrigat√≥ria!");
 		return false;
 	}
 
 	//alert(pcampocdorgaoARP.value);
 
 	if(!pcampocheckresp.checked && !isAtributoValido(pcampocdorgao.value) && !pcampochecknenhumorgao.checked){
-		exibirMensagem("InformaÁ„o do Ûrg„o interveniente obrigatÛria!");
+		exibirMensagem("Informa√ß√£o do √≥rg√£o interveniente obrigat√≥ria!");
 		return false;
 	}
 
@@ -116,12 +116,12 @@ function isFormularioValido() {
 	var isProrrogGeral = inProrrog == "<?=dominioProrrogacaoContrato::$CD_NAO_SEAPLICA?>" || inProrrog == "<?=dominioProrrogacaoContrato::$CD_NOVA_LEI_LICITACOES?>";
 	if(isProrrogGeral){
 		campoProrrogacao.focus();
-		exibirMensagem("INFORMA«√O: Utilize o tipo de prorrogaÁ„o '"+<?=$nmVarJSInProrrogacao?>[inProrrog]+"' apenas de forma SUBSIDI¡RIA ‡s outras opÁıes.");
+		exibirMensagem("INFORMA√á√ÉO: Utilize o tipo de prorroga√ß√£o '"+<?=$nmVarJSInProrrogacao?>[inProrrog]+"' apenas de forma SUBSIDI√ÅRIA √†s outras op√ß√µes.");
 	}	
 	 
 	if(classificacao == "<?=dominioClassificacaoContrato::$CD_LOCACAO_IMOVEL?>"
 		&& !(isProrrogGeral)){
-		exibirMensagem("<?=voContratoInfo::getTextoAlertaContratoLocaÁ„o()?>");
+		exibirMensagem("<?=voContratoInfo::getTextoAlertaContratoLoca√ß√£o()?>");
 		campoProrrogacao.focus();
 		//campoProrrogacao.value = "<?=dominioProrrogacaoContrato::$CD_NAO_SEAPLICA?>";
 		campoProrrogacao.value = "";
@@ -145,13 +145,13 @@ function isFormularioValido() {
 
 	if(inEstudoTecnicoSAD != "" && inEstudoTecnicoSAD != "<?=dominioEstudoTecnicoSAD::$CD_NAO_SEAPLICA?>"
 		&& "<?=getArrayComoStringCampoSeparador(dominioAutorizacao::getColecaoAutorizacaoSAD())?>".indexOf(campoAutorizacao.value) == -1){
-		exibirMensagem("Estudo TÈcnico: " + "<?=voContratoInfo::getTextoAlertaManifestacaoSAD()?>");
+		exibirMensagem("Estudo T√©cnico: " + "<?=voContratoInfo::getTextoAlertaManifestacaoSAD()?>");
 		return false;
 		//campoAutorizacao.value = "<?=dominioAutorizacao::$CD_AUTORIZ_SAD?>";			
 	}*/
 
 	if(!isCheckBoxSelecionado(nmCampoCaracteristicas, true)){
-		exibirMensagem("Selecione pelo menos um item no 'checkbox' 'CaracterÌsticas'.");		
+		exibirMensagem("Selecione pelo menos um item no 'checkbox' 'Caracter√≠sticas'.");		
 		return false;		
 	}
 		
@@ -201,7 +201,7 @@ function formataFormEscopo() {
 		//alert(isEscopo);
 		if(isEscopo){
 			if(campoProrrogacao.required && colecaoChavesEscopo.indexOf(cdProrrog) == -1){
-				exibirMensagem("A prorrogaÁ„o do contrato por escopo fundamenta-se no "+dsProrrog+".");
+				exibirMensagem("A prorroga√ß√£o do contrato por escopo fundamenta-se no "+dsProrrog+".");
 				campoProrrogacao.focus();
 				campoProrrogacao.value = "";
 				return false;
@@ -209,7 +209,7 @@ function formataFormEscopo() {
 		}else{
 			//if(campoProrrogacao.value == "<?=dominioProrrogacaoContrato::$CD_ART57_PAR_1?>"){
 			if(cdProrrog != null && colecaoChavesEscopo.indexOf(cdProrrog) != -1){
-				exibirMensagem("Verifique se tratar de contrato por Escopo, tendo em vista a fundamentaÁ„o da prorrogaÁ„o no "+dsProrrog+".");
+				exibirMensagem("Verifique se tratar de contrato por Escopo, tendo em vista a fundamenta√ß√£o da prorroga√ß√£o no "+dsProrrog+".");
 			}			
 		}
 	}
@@ -240,12 +240,12 @@ function formataFormClassificacao(pCampoChamada) {
 
 	/*campoProrrogacao = document.frm_principal.<?=voContratoInfo::$nmAtrInPrazoProrrogacao?>;	
 	if(classificacao == "<?=dominioClassificacaoContrato::$CD_LOCACAO_IMOVEL?>"){
-		exibirMensagem("<?=voContratoInfo::getTextoAlertaContratoLocaÁ„o()?>");
+		exibirMensagem("<?=voContratoInfo::getTextoAlertaContratoLoca√ß√£o()?>");
 		campoProrrogacao.value = "<?=dominioProrrogacaoContrato::$CD_NAO_SEAPLICA?>";			
 	}
 
 	if(tipoContrato == "<?=dominioTipoContrato::$CD_TIPO_CONVENIO?>"){
-		//exibirMensagem("<?=voContratoInfo::getTextoAlertaContratoLocaÁ„o()?>");
+		//exibirMensagem("<?=voContratoInfo::getTextoAlertaContratoLoca√ß√£o()?>");
 		campoProrrogacao.value = "<?=dominioProrrogacaoContrato::$CD_NAO_SEAPLICA?>";			
 	}*/
 
@@ -288,7 +288,7 @@ function transferirDadosARP(ano, cd, cdorgao, dsorgao, dtfimvigencia, anodemanda
 	if(isAtributoValido(dtfimvigencia)){
 		pcampoDtLimiteContrato.value = dtfimvigencia;
 	}else{
-		exibirMensagem("Fim de vigÍncia da ARP n„o informado.");
+		exibirMensagem("Fim de vig√™ncia da ARP n√£o informado.");
 	}
 
 	if(pcampoarpchecknenhum != null){
@@ -392,7 +392,7 @@ function iniciar(){
 	            class="campoobrigatorio" size="50" required>	            
 	        <?php	                
             $comboDispensa = new select(dominioDispensaLicitacao::getColecao());
-            echo getTextoHTMLTagMouseOver("Dispensa", "InformaÁ„o pode ser encontrada no parecer de dispensa.").":"
+            echo getTextoHTMLTagMouseOver("Dispensa", "Informa√ß√£o pode ser encontrada no parecer de dispensa.").":"
 				.$comboDispensa->getHtmlCombo(voProcLicitatorio::$nmAtrCdDispensaArtigo,voProcLicitatorio::$nmAtrCdDispensaArtigo
             		, $vo->vopl->cdDispensaArtigo, true, "camponaoobrigatorio", false,"");
             
@@ -416,7 +416,7 @@ function iniciar(){
 	        
 	        //$arrayCdORgaoInt[11]=true;
 	        //$arrayCdORgaoInt[12]=$filtro->inExcetoSetorOrgaoDemandantePL;	        
-	        $descricaointerveniente = getTextoHTMLTagMouseOver("”rg„o.Interveniente", "Quando o contratante È outro Ûrg„o que n„o a SEFAZ, mas usa recurso SEFAZ.");
+	        $descricaointerveniente = getTextoHTMLTagMouseOver("√ìrg√£o.Interveniente", "Quando o contratante √© outro √≥rg√£o que n√£o a SEFAZ, mas usa recurso SEFAZ.");
 	        
 	        $idOrgao = voContratoInfo::$nmAtrCdOrgaoInterveniente;
 	        $dsOrgao = $colecao[filtroManterContratoInfo::$NmColDsOrgaoInterveniente];
@@ -446,7 +446,7 @@ function iniciar(){
 	            </TD>
 	        </TR>	        
 	        <TR>
-	            <TH class="campoformulario" nowrap width="1%">ClassificaÁ„o:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Classifica√ß√£o:</TH>
 	            <TD class="campoformulario" nowrap width="1%" colspan=3>
 	            <?php
 	            include_once(caminho_util. "dominioSimNao.php");
@@ -457,11 +457,11 @@ function iniciar(){
 				
 	            echo $comboClassificacao->getHtmlCombo(voContratoInfo::$nmAtrCdClassificacao,voContratoInfo::$nmAtrCdClassificacao, $vo->cdClassificacao, true, "camponaoobrigatorio", false, " onChange='formataFormClassificacao();' required ");
 	            
-	            echo getTextoHTMLTagMouseOver("Planilha de custos?", "Planilha de custos/formaÁ„o de preÁo?") . ":";
+	            echo getTextoHTMLTagMouseOver("Planilha de custos?", "Planilha de custos/forma√ß√£o de pre√ßo?") . ":";
 	            echo $comboSimNao->getHtmlCombo(voContratoInfo::$nmAtrInMaoDeObra,voContratoInfo::$nmAtrInMaoDeObra, $vo->inMaoDeObra, true, "camponaoobrigatorio", false,
 	            		" onChange='formataFormClassificacao(this);' required ");
 	            
-	            echo "Estudo TÈcnico: " . $comboEstudoTecnico->getHtmlCombo(voContratoInfo::$nmAtrInEstudoTecnicoSAD,voContratoInfo::$nmAtrInEstudoTecnicoSAD, $vo->inEstudoTecnicoSAD, true, "camponaoobrigatorio", false, " onChange='' required ");
+	            echo "Estudo T√©cnico: " . $comboEstudoTecnico->getHtmlCombo(voContratoInfo::$nmAtrInEstudoTecnicoSAD,voContratoInfo::$nmAtrInEstudoTecnicoSAD, $vo->inEstudoTecnicoSAD, true, "camponaoobrigatorio", false, " onChange='' required ");
 	            ?>				
 				</TD>
 	        </TR>
@@ -469,10 +469,10 @@ function iniciar(){
 	        $comboProrrogacao = new select(dominioProrrogacaoContrato::getColecao());
 	        ?>
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">ProrrogaÁ„o:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Prorroga√ß√£o:</TH>
 	            <TD class="campoformulario" width="1%"><?php echo $comboProrrogacao->getHtmlCombo(voContratoInfo::$nmAtrInPrazoProrrogacao,voContratoInfo::$nmAtrInPrazoProrrogacao, $vo->inPrazoProrrogacao, true, "campoobrigatorio", false," onChange='formataFormCampoProrrogacao();' ");?>
 	            <TH class="campoformulario" nowrap width="1%">
-	            <?=getTextoHTMLTagMouseOver("SEI.Contrato.Substituto", "SEI da demanda do contrato MATER substituto da presente contrataÁ„o.")?>:
+	            <?=getTextoHTMLTagMouseOver("SEI.Contrato.Substituto", "SEI da demanda do contrato MATER substituto da presente contrata√ß√£o.")?>:
 	            </TH>
 	            <TD class="campoformulario">
 			            <INPUT type="text" onkeyup="formatarCampoPRT(this, event);" id="<?=voContratoInfo::$nmAtrSEIContratoSubstituto?>" 
@@ -489,15 +489,15 @@ function iniciar(){
 				</TD>
 	        </TR>	        
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">CaracterÌsticas:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Caracter√≠sticas:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            <?php
-	            //echo "V·rios.Itens?:". $comboSimNao->getHtmlCombo(voContratoInfo::$nmAtrInVariosItens,voContratoInfo::$nmAtrInVariosItens, $vo->inVariosItens, true, "camponaoobrigatorio", false, " required ");
-	            echo getTextoHTMLTagMouseOver("… por escopo?", "Sem valor referencial mensal?") . ":";
+	            //echo "V√°rios.Itens?:". $comboSimNao->getHtmlCombo(voContratoInfo::$nmAtrInVariosItens,voContratoInfo::$nmAtrInVariosItens, $vo->inVariosItens, true, "camponaoobrigatorio", false, " required ");
+	            echo getTextoHTMLTagMouseOver("√â por escopo?", "Sem valor referencial mensal?") . ":";
 	            echo $comboSimNao->getHtmlCombo(voContratoInfo::$nmAtrInEscopo,voContratoInfo::$nmAtrInEscopo, $vo->inEscopo, true, "camponaoobrigatorio", false, " onChange='formataFormEscopo();' required ");?>
-	            | … credenciamento?:
+	            | √â credenciamento?:
 	            <?php echo $comboSimNao->getHtmlCombo(voContratoInfo::$nmAtrInCredenciamento,voContratoInfo::$nmAtrInCredenciamento, $vo->inCredenciamento, true, "camponaoobrigatorio", false, " required onChange='formataFormClassificacao(this);' ");?>
-	            | Ser· prorrogado?:
+	            | Ser√° prorrogado?:
 	            <?php 
 	            $seraProrrogTemp = $vo->inSeraProrrogado;
 	            if($seraProrrogTemp == null){
@@ -522,7 +522,7 @@ function iniciar(){
 	            echo $comboSimNao->getHtmlCombo(voContratoInfo::$nmAtrInTemGarantia,voContratoInfo::$nmAtrInTemGarantia, $vo->inTemGarantia, true, "camponaoobrigatorio", false,
 	            		" onChange=\"". $jsGarantia. "\" required ");?>
 	            </TD>
-	            <TH class="campoformulario" nowrap width="1%">PendÍncias:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Pend√™ncias:</TH>
 	            <TD class="campoformulario" colspan=1>
 	            <?php 
 	            $nmCampoPendenciasHtml = voContratoInfo::$nmAtrInPendencias ."[]";
@@ -537,7 +537,7 @@ function iniciar(){
 	            <TH class="campoformulario" nowrap width="1%">Proposta:</TH>
 	            <TD class="campoformulario" width="1%" colspan=3>
 					<?php
-					echo getTextoHTMLTagMouseOver("Dt.PRE«O", "Data da proposta de preÁos que fundamenta o valor contratado.") . ":";
+					echo getTextoHTMLTagMouseOver("Dt.PRE√áO", "Data da proposta de pre√ßos que fundamenta o valor contratado.") . ":";
 					$nmatribuDataProposta = voContratoInfo::$nmAtrDtProposta; 
 					$nmatrPrazoDias = "NM_ATRIB_PRAZO_DIAS_LIMITEPROPOSTA";
 					$nmAtrDtLimiteContrato = voContratoInfo::$nmAtrDtLimiteContratacao;						
@@ -566,11 +566,11 @@ function iniciar(){
 	            			>	            	
 	            	<?php 
 	            	$comboIndiceReajuste = new select(dominioIndiceReajuste::getColecao());
-	            	echo "| Õndice.Reajuste: " . $comboIndiceReajuste->getHtmlCombo(voContratoInfo::$nmAtrIndiceReajuste,voContratoInfo::$nmAtrIndiceReajuste, $vo->indiceReajuste, true, "camponaoobrigatorio", false, " onChange='' required ");
+	            	echo "| √çndice.Reajuste: " . $comboIndiceReajuste->getHtmlCombo(voContratoInfo::$nmAtrIndiceReajuste,voContratoInfo::$nmAtrIndiceReajuste, $vo->indiceReajuste, true, "camponaoobrigatorio", false, " onChange='' required ");
 	            	?>
 	            	<BR>
 	            	<?php
-	            	echo getTextoHTMLTagMouseOver("Dt.LIMITE.ContrataÁ„o", "Data limite para contrataÁ„o. Soma do prazo limite do edital com a data da proposta de preÁos OU data fim de vigÍncia da ARP OU outra data informada.") . ":";
+	            	echo getTextoHTMLTagMouseOver("Dt.LIMITE.Contrata√ß√£o", "Data limite para contrata√ß√£o. Soma do prazo limite do edital com a data da proposta de pre√ßos OU data fim de vig√™ncia da ARP OU outra data informada.") . ":";
 	            	?>
 	            	<INPUT type="text" 
 	            	       id="<?=$nmAtrDtLimiteContrato?>" 
@@ -582,7 +582,7 @@ function iniciar(){
 	            			maxlength="10"
 	            			required>	 
 	            			
-	            	<?=getTextoHTMLTagMouseOver("Prazo", "Utilize o prazo para somar na data da proposta de preÁos e obter a data LIMITE da contrataÁ„o.") . ":"?>
+	            	<?=getTextoHTMLTagMouseOver("Prazo", "Utilize o prazo para somar na data da proposta de pre√ßos e obter a data LIMITE da contrata√ß√£o.") . ":"?>
 	            	<INPUT type="text" 
             	       id="<?=$nmatrPrazoDias?>" 
             	       name="<?=$nmatrPrazoDias?>" 
@@ -601,7 +601,7 @@ function iniciar(){
 	            	$cdPessoaGestor = voContratoInfo::$nmAtrCdPessoaGestor;
 	            	$cdPessoaFiscal = voContratoInfo::$nmAtrCdPessoaFiscal;
 	            	?>
-                    CÛdigo:<INPUT type="text" id="<?=$cdPessoaGestor?>" name="<?=$cdPessoaGestor?>" value="<?=complementarCharAEsquerda($colecao[voContratoInfo::$nmAtrCdPessoaGestor], "0", TAMANHO_CODIGOS)?>"  class="camporeadonly" size="5" readonly>
+                    C√≥digo:<INPUT type="text" id="<?=$cdPessoaGestor?>" name="<?=$cdPessoaGestor?>" value="<?=complementarCharAEsquerda($colecao[voContratoInfo::$nmAtrCdPessoaGestor], "0", TAMANHO_CODIGOS)?>"  class="camporeadonly" size="5" readonly>
                     Nome: <INPUT type="text" id="<?=voContratoInfo::$IDREQNmPessoaGestor?>" name="<?=voContratoInfo::$IDREQNmPessoaGestor?>" value="<?=$colecao[voContratoInfo::$IDREQNmPessoaGestor]?>"   class="camporeadonly" size="30" readonly>
                     <?php                     
                     $linkpessoa = "../" . vopessoa::getNmTabela()."/index.php?" . constantes::$ID_REQ_PERMITE_BOTAO_GERAL_LUPA . "=S&funcao=" . constantes::$CD_FUNCAO_LISTAR;                    
@@ -612,7 +612,7 @@ function iniciar(){
                     );
                     echo getBorracha($nmCamposDocApagar, ""). getTextoHTMLNegrito("GESTOR"); 
                     ?>
-                    <BR>CÛdigo:<INPUT type="text" id="<?=voContratoInfo::$nmAtrCdPessoaFiscal?>" name="<?=voContratoInfo::$nmAtrCdPessoaFiscal?>" value="<?=complementarCharAEsquerda($colecao[voContratoInfo::$nmAtrCdPessoaFiscal], "0", TAMANHO_CODIGOS)?>"  class="camporeadonly" size="5" readonly>
+                    <BR>C√≥digo:<INPUT type="text" id="<?=voContratoInfo::$nmAtrCdPessoaFiscal?>" name="<?=voContratoInfo::$nmAtrCdPessoaFiscal?>" value="<?=complementarCharAEsquerda($colecao[voContratoInfo::$nmAtrCdPessoaFiscal], "0", TAMANHO_CODIGOS)?>"  class="camporeadonly" size="5" readonly>
                     Nome: <INPUT type="text" id="<?=voContratoInfo::$IDREQNmPessoaFiscal?>" name="<?=voContratoInfo::$IDREQNmPessoaFiscal?>" value="<?=$colecao[voContratoInfo::$IDREQNmPessoaFiscal]?>"   class="camporeadonly" size="30" readonly>
                     <?php 
                     echo getLinkPesquisaJS($linkpessoa, "setDadosPessoaAConsultar('$cdPessoaFiscal');");
@@ -645,7 +645,7 @@ function iniciar(){
 	            </TR>
 	        </TR>	        
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">ObservaÁ„o:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Observa√ß√£o:</TH>
 	            <TD class="campoformulario" colspan="3"><textarea rows="5" cols="80" id="<?=voContratoInfo::$nmAtrObs?>" name="<?=voContratoInfo::$nmAtrObs?>" class="camponaoobrigatorio"><?=$vo->obs?></textarea>
 	            <SCRIPT language="JavaScript" type="text/javascript">
 	            	colecaoIDCamposRequired = [

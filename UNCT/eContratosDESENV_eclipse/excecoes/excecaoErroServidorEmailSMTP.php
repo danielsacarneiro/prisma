@@ -1,13 +1,13 @@
 <?php
 /**
- * Define uma classe de exceÁ„o
+ * Define uma classe de exce√ß√£o
 */
 class excecaoErroServidorEmailSMTP extends excecaoGenerica
 {
-	// Redefine a exceÁ„o de forma que a mensagem n„o seja opcional
+	// Redefine a exce√ß√£o de forma que a mensagem n√£o seja opcional
 	public function __construct($message = "<br>Urgente: verificar o servidor de envio SMTP de email.", Exception $previous = null) {
-		// cÛdigo
-		// garante que tudo est· corretamente inicializado
+		// c√≥digo
+		// garante que tudo est√° corretamente inicializado
 		parent::__construct($message, excecaoGenerica::$CD_EXCECAO_ERRO_SERVIDOR_EMAIL_SMTP, $previous);
 	}
 

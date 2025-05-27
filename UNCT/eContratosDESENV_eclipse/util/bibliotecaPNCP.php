@@ -4,7 +4,8 @@ include_once (caminho_util . "dominioTabelas.php");
 
 class acessoPNCP {
     static $ID_SISTEMA = 2276;
-    static $FLAG_PRINT_LOG = true;
+    static $ID_SISTEMA_PROFISCO = 2569;
+    static $FLAG_PRINT_LOG = false;
     
 	//static $CD_BLOCO_ASSINATURA_APOST = 1164280;
     static $FLAG_EXECUTAR = true;
@@ -14,12 +15,16 @@ class acessoPNCP {
     static $CD_UNIDADE_DILC = "2202";
     
 	static $LOGIN = "c100a62f-bde6-49e5-ba67-6a3bbf99f8c6";
-	static $NOME = "SECRETARIA DA FAZENDA DO ESTADO DE PERNAMBUCO";
-	static $EMAIL = "daniel.ribeiro@sefaz.pe.gov.br";
+	static $LOGIN_PROFISCO = "83430885-46b1-443b-8fba-76284d7d5034";
 	static $SENHA = "owS1CEKhv8uSSY8o";
+	static $SENHA_PROFISCO = "EoDrURtgRHKEEf8A";
+	
+	static $NOME = "SECRETARIA DA FAZENDA DO ESTADO DE PERNAMBUCO";
+	static $EMAIL = "daniel.ribeiro@sefaz.pe.gov.br";	
 	
 	static $BASE_URL_TREINA = "https://treina.pncp.gov.br";	
-	static $BASE_URL_TREINA_API = "https://treina.pncp.gov.br/api/pncp";
+	
+	static $BASE_URL_PRODUCAO = "https://pncp.gov.br";
 	static $CAMINHO_URL_API = "/api/pncp";
 	
 	static function getArrayUserESenha(){
@@ -31,6 +36,14 @@ class acessoPNCP {
 	    return  $array[$fonte];
 	}
 	
+	private static function getColecaoDadosAcessoCNPJ() {
+	    //array = id_usu , login , senha
+	    return array (
+	        static::$CNPJ_SEFAZ_PROFISCO => array(STATIC::$ID_SISTEMA_PROFISCO, STATIC::$LOGIN_PROFISCO, STATIC::$SENHA_PROFISCO),
+	        static::$CNPJ_SEFAZ_TESOURO => array(STATIC::$ID_SISTEMA, STATIC::$LOGIN, STATIC::$SENHA),
+	    );
+	}
+	
 	private static function getColecaoCNPJPorTipoContrato() {
 	    return array (
 	        dominioTipoFonteRecurso::$CD_PROFISCO => static::$CNPJ_SEFAZ_PROFISCO,
@@ -38,18 +51,31 @@ class acessoPNCP {
 	    );
 	}
 	
+	static function getLinkServidorPNCP(){
+	    $baseurl = acessoPNCP::$BASE_URL_TREINA;
+	    $isPRODUCAO = !dominioTabelas::$IS_SERVIDOR_PNCP_TREIN;
+	    if($isPRODUCAO){
+	        $baseurl = acessoPNCP::$BASE_URL_PRODUCAO;
+	    }    
+	    return $baseurl;
+	}
 	static function getServidorAPI($arrayparam){
 	    $islogin = $arrayparam[0];	    
 	    $cnpj = $arrayparam[1];
 	    //$cnpj = acessoPNCP::$CNPJ_SEFAZ_TESOURO;
 	    
-	    //static $BASE_URL_TREINA = "https://treina.pncp.gov.br/api/pncp";	    
-	    $SERVER = acessoPNCP::$BASE_URL_TREINA . acessoPNCP::$CAMINHO_URL_API;
+	    //static $BASE_URL_TREINA = "https://treina.pncp.gov.br/api/pncp";
+	    $baseurl = acessoPNCP::$BASE_URL_TREINA;
+	    $isPRODUCAO = !dominioTabelas::$IS_SERVIDOR_PNCP_TREIN;
+	    if($isPRODUCAO){
+	        $baseurl = acessoPNCP::$BASE_URL_PRODUCAO;
+	    }
+	    $SERVER = $baseurl . acessoPNCP::$CAMINHO_URL_API;
 		$url = $SERVER . "/v1/orgaos/$cnpj/contratos";
 		if($islogin){
 			$url = $SERVER . "/v1/usuarios/login";
 		}				
-		if(!dominioTabelas::$IS_SERVIDOR_PNCP_TREIN){
+		if($isPRODUCAO){
 			if(!dominioTabelas::$IS_VALIDACAO_CERTIFICADO_PNCP_ATIVO){
 				throw new excecaoGenerica("ATIVE O CONTROLE DE CERTIFICADO PARA PODER LOGAR EM PRODUCAO!");
 			}
@@ -58,66 +84,80 @@ class acessoPNCP {
 		//varDumpAdmin($url);
 		return $url;
 	}	
+	
+	static function normalizaDadosAlternativos($vocontratoinfo, $arrayDadosAlternativosTeste){
+	    //$vocontratoinfo = new voContratoInfo();
+	    if($arrayDadosAlternativosTeste != null){
+	        $vocontratoinfo->anoPlContratacaoPNCP = $arrayDadosAlternativosTeste[1];
+	        $vocontratoinfo->cdPlContratacaoPNCP = $arrayDadosAlternativosTeste[2];
+	    }	    
+	}
 
-	static function montarArrayJsonContrato($registro, $cnpj){
+	static function montarArrayJsonContrato($registro, $cnpj, $arrayDadosAlternativosTeste = null){
 		$vocontrato = new vocontrato();
 		$vocontrato->getDadosBanco($registro);		
 		
 		$vocontratoinfo = new voContratoInfo();
 		$vocontratoinfo->getDadosBanco($registro);	
+		
+		acessoPNCP::normalizaDadosAlternativos($vocontratoinfo, $arrayDadosAlternativosTeste);
 				
-		$retorno["cnpj"]= codificarString($cnpj);
+		$retorno["cnpj"]= $cnpj;
 		
 		$contratacaoPLPNCP = $vocontratoinfo->plContratacaoPNCP;
-		$arraydados = getArrayDadosPorNumeroPNCP($contratacaoPLPNCP);
+		$arraydados = getArrayDadosPorNumeroPNCP($contratacaoPLPNCP, false);
 		$cnpjcompra = $arraydados[0];
+		$anocompra = intval($vocontratoinfo->anoPlContratacaoPNCP);
+		$sqcompra = intval($vocontratoinfo->cdPlContratacaoPNCP);
+
+		//para o caso de haver cnpj alternativo informado
+		if($arrayDadosAlternativosTeste != null){
+		    $cnpjcompra = $arrayDadosAlternativosTeste[0];
+		}		
 		
-		$retorno["cnpjCompra"]= codificarString($cnpjcompra);		
-		$retorno["anoCompra"]= $vocontratoinfo->anoPlContratacaoPNCP;
-		$retorno["sequencialCompra"]= $vocontratoinfo->cdPlContratacaoPNCP;
+		$retorno["cnpjCompra"]= $cnpjcompra;		
+		$retorno["anoCompra"]= $anocompra;
+		$retorno["sequencialCompra"]= $sqcompra;
 		
-		$retorno["tipoContratoId"]= dominioPNCPTpContrato::$CD_CONTRATO;
+		$retorno["tipoContratoId"]= intval(dominioPNCPTpContrato::$CD_CONTRATO);
 		$retorno["numeroContratoEmpenho"]= getCodigoContratoPNCP($vocontrato);
-		$retorno["anoContrato"]= $vocontrato->anoContrato;
-		
+		$retorno["anoContrato"]= intval($vocontrato->anoContrato);		
 		$retorno["processo"]= $vocontratoinfo->procLicitatorio;		
-		
-		$retorno["categoriaProcessoId"]= $vocontratoinfo->cdClassificacao;
+		$retorno["categoriaProcessoId"]= intval($vocontratoinfo->cdClassificacao);
 		$retorno["receita"]= false;
 		$retorno["codigoUnidade"]= acessoPNCP::$CD_UNIDADE_DILC;
 		
 		$doc = $registro[vopessoa::$nmAtrDoc];
-		$nomepessoa = codificarString($registro[vopessoa::$nmAtrNome]);
+		$nomepessoa = $registro[vopessoa::$nmAtrNome];
 		$tpdoc = documentoPessoa::getTpDocSemMascara($doc);
 		$tppessoa = dominioTpDOCPessoa::getTpPessoa($tpdoc);
 		
 		$retorno["niFornecedor"]= $doc;
 		$retorno["tipoPessoaFornecedor"]= $tppessoa;//"PJ";
 		$retorno["nomeRazaoSocialFornecedor"]= $nomepessoa;		
-		$retorno["niFornecedorSubContratado"]= "";
+		/*$retorno["niFornecedorSubContratado"]= "";
 		$retorno["tipoPessoaFornecedorSubContratado"]= "";		
-		$retorno["nomeRazaoSocialFornecedorSubContratado"]= "";
+		$retorno["nomeRazaoSocialFornecedorSubContratado"]= "";*/
 		
 		$objeto = $vocontrato->objeto;
 		//varDumpAdmin($objeto);
-		$objeto = codificarStringMaior($objeto);
+		//$objeto = codificarStringMaior($objeto);
 		
 		$retorno["objetoContrato"]= $objeto;//"Contrato para exemplificar uso da API PNCP.";*/
-		
-		$retorno["informacaoComplementar"]= "Upload realizado pelo Econti - " . getDataHoraAtual();		
-		//$retorno["informacaoComplementar"]= mb_convert_encoding("IntegraÁ„o realizada pelo Econti", 'UTF-8', 'ISO-8859-1');
-		
+		$msgcomplem = "Upload realizado pelo Econti: " . str_replace("/", "-", getDataHoraAtual());
+		$msgcomplem = str_replace("\\", "-", $msgcomplem);
+		$retorno["informacaoComplementar"]= $msgcomplem;
 		$retorno["valorInicial"]= $vocontrato->vlGlobalSQL;
 		$retorno["numeroParcelas"]= getNumParcelasContrato($vocontrato);//2;
 		$retorno["valorParcela"]= $vocontrato->vlMensalSQL;//5000.0000;
 		$retorno["valorGlobal"]= $vocontrato->vlGlobalSQL;//10000.0000;
 		$retorno["dataAssinatura"]= $vocontrato->dtAssinaturaSQL;//"2024-07-28";
 		$retorno["dataVigenciaInicio"]= $vocontrato->dtVigenciaInicialSQL;//"2024-07-28";
-		$retorno["dataVigenciaFim"]= $vocontrato->dtVigenciaFinalSQL;//"2024-07-29";
-		//$retorno["dataVigenciaFim"]= "2025-08-19";
-		
-		//$retorno["identificadorCipi"]= $vocontrato->getCodigoContratoFormatado();
-		//$retorno["urlCipi"]= "https://www.sefaz.pe.gov.br/";		
+		$retorno["datavigenciaFim"]= $vocontrato->dtVigenciaFinalSQL;//"2024-07-29";
+		$retorno["dataVigenciaFim"]= $retorno["datavigenciaFim"];
+		 //getStringComoDataDMYParaYMD($vocontrato->dtVigenciaFinal);//"2024-07-29";
+		//$retorno["identificadorCipi"]= "";
+		//$retorno["urlCipi"]= "";		
 		//$retorno["urlCipi"]= "";
 		
 		return $retorno;
@@ -141,12 +181,14 @@ function getNumParcelasContrato($vocontrato){
     return $retorno;
 }
 
-function validarRegistroContratoPNCP($registro){
+function validarRegistroContratoPNCP($registro, $arrayDadosAlternativosTeste=null){
     $vocontratoinfo = new voContratoInfo();
     $vocontratoinfo->getDadosBanco($registro);
     
     $vocontrato = new vocontrato();
     $vocontrato->getDadosBanco($registro);
+    
+    acessoPNCP::normalizaDadosAlternativos($vocontratoinfo, $arrayDadosAlternativosTeste);
     
     if($vocontrato == null){
         $vocontrato = new vocontrato();
@@ -155,16 +197,18 @@ function validarRegistroContratoPNCP($registro){
     
     //varDumpAdmin($vocontrato);
     if(!isContratoValido($vocontrato)){
-        throw new excecaoErroPublicacaoPNCP("Contrato invÔøΩlido!");
+        throw new excecaoErroPublicacaoPNCP("Contrato inv√°lido!");
     }
     
-    if(!isAtributoValido($vocontratoinfo->anoPlContratacaoPNCP) || !isAtributoValido($vocontratoinfo->cdPlContratacaoPNCP)){
-        throw new excecaoErroPublicacaoPNCP("Dados contrataÁ„o PL inv·lidos!");
+    $anocompra = $vocontratoinfo->anoPlContratacaoPNCP;
+    $sqcompra = $vocontratoinfo->cdPlContratacaoPNCP;
+    if(!isAtributoValido($anocompra) || !isAtributoValido($sqcompra)){
+        throw new excecaoErroPublicacaoPNCP("Dados contrata√ß√£o PL inv√°lidos! (Ano: '$anocompra' X Sq: '$sqcompra')");
     }    
     $tpcontrato = $vocontrato->tipo;
     $fonte = dominioTipoFonteRecurso::getTpFontePorTpContrato($tpcontrato);
     if(!isAtributoValido($fonte)){
-        throw new excecaoAtributoInvalido("Tipo da fonte n„o pode ser nulo");
+        throw new excecaoAtributoInvalido("Tipo da fonte n√£o pode ser nulo");
     }    
 }
 
@@ -174,31 +218,34 @@ function validarRegistroContratoPNCP($registro){
  * @return string
  */
 function incluirContratoPNCP($array, $levantarExcecao=true){
-    $token = $array[0];
-    $registro = $array[1];
-    $vocontrato = $array[2];
+    try{
+        $token = $array[0];
+        $registro = $array[1];
+        $vocontrato = $array[2];
+        
+        $arrayDadosAlternativosTeste = $array[3];
+        
+        if($vocontrato == null){
+            $vocontrato = new vocontrato();
+            $vocontrato->getDadosBanco($registro);
+        }
+        $idcontrato = $vocontrato->getMensagemRetornoTelaSucesso();
+        
+        validarRegistroContratoPNCP($registro, $arrayDadosAlternativosTeste);
+        
+        $tpcontrato = $vocontrato->tipo;    
+        $fonte = dominioTipoFonteRecurso::getTpFontePorTpContrato($tpcontrato);
     
-    if($vocontrato == null){
-        $vocontrato = new vocontrato();
-        $vocontrato->getDadosBanco($registro);
-    }
-    
-    validarRegistroContratoPNCP($registro);
-    
-    $tpcontrato = $vocontrato->tipo;    
-    $fonte = dominioTipoFonteRecurso::getTpFontePorTpContrato($tpcontrato);
+        $cnpj = acessoPNCP::getCNPJPorFonte($fonte);    
+        $arrayjson = acessoPNCP::montarArrayJsonContrato($registro, $cnpj, $arrayDadosAlternativosTeste); 
+        
+        //sdfsdfs s sdf 
+        $retorno = envioRequisicaoPNPC(array($token, $cnpj, $arrayjson), $levantarExcecao);        
 
-    $cnpj = acessoPNCP::getCNPJPorFonte($fonte);    
-    $arrayjson = acessoPNCP::montarArrayJsonContrato($registro, $cnpj);
-    
-    //sdfsdfs s sdf 
-    $retorno = envioRequisicaoPNPC(array($token, $cnpj, $arrayjson), $levantarExcecao);
-    $idcontrato = $vocontrato->getMensagemRetornoTelaSucesso();
-    if(is_array($retorno)){
-        $log = $retorno[1];
+    }catch (excecaoErroPublicacaoPNCP $ex){
+        $ex->acrescentarMsgExcecao($idcontrato);
+        throw $ex;
     }
-    $log .= "<br>$idcontrato";
-    echo $log;
         
     return $retorno;
 }
@@ -217,12 +264,11 @@ function envioRequisicaoPNPC($arrayparam, $levantarExcecao=true){
     $arrayjson = $array[1];*/
     $retorno = enviarRequisicaoComToken($arrayjson, $token, $url);   
     
-    // Processa o response
+    // Processa o response    
     $parsedData = parseHttpResponse($retorno);
-    $arraylog = tratarExcecaoPNCP($parsedData, $levantarExcecao);
+    $arraylog = tratarExcecaoPNCP($parsedData, $levantarExcecao); 
     $booleano = $arraylog[0];
-    $log = $arraylog[1];
-   
+    $log = $arraylog[1];   
     //varDumpAdmin($retorno);
     // location: https://treina.pncp.gov.br/pncp-api/v1/orgaos/10572014000133/contratos/2024/2
     //$location = $retorno[location];   
@@ -232,24 +278,25 @@ function envioRequisicaoPNPC($arrayparam, $levantarExcecao=true){
     return $arraylog;
 }
 
-function codificarString($data){
-	return utf8_encode($data);
-}
-
+/**
+ * @deprecated
+ * @param string $string
+ * @return string|array
+ */
 function removerAcentosAlternativo($string){
     $map = array(
-        '·' => 'a', '‡' => 'a', '‚' => 'a', '„' => 'a', '‰' => 'a', 'Â' => 'a',
-        'È' => 'e', 'Ë' => 'e', 'Í' => 'e', 'Î' => 'e',
-        'Ì' => 'i', 'Ï' => 'i', 'Ó' => 'i', 'Ô' => 'i',
-        'Û' => 'o', 'Ú' => 'o', 'Ù' => 'o', 'ı' => 'o', 'ˆ' => 'o',
-        '˙' => 'u', '˘' => 'u', '˚' => 'u', '¸' => 'u',
-        'Á' => 'c', 'Ò' => 'n',
-        '¡' => 'A', '¿' => 'A', '¬' => 'A', '√' => 'A', 'ƒ' => 'A', '≈' => 'A',
-        '…' => 'E', '»' => 'E', ' ' => 'E', 'À' => 'E',
-        'Õ' => 'I', 'Ã' => 'I', 'Œ' => 'I', 'œ' => 'I',
-        '”' => 'O', '“' => 'O', '‘' => 'O', '’' => 'O', '÷' => 'O',
-        '⁄' => 'U', 'Ÿ' => 'U', '€' => 'U', '‹' => 'U',
-        '«' => 'C', '—' => 'N'
+        '√°' => 'a', '√†' => 'a', '√¢' => 'a', '√£' => 'a', '√§' => 'a', '√•' => 'a',
+        '√©' => 'e', '√®' => 'e', '√™' => 'e', '√´' => 'e',
+        '√≠' => 'i', '√¨' => 'i', '√Æ' => 'i', '√Ø' => 'i',
+        '√≥' => 'o', '√≤' => 'o', '√¥' => 'o', '√µ' => 'o', '√∂' => 'o',
+        '√∫' => 'u', '√π' => 'u', '√ª' => 'u', '√º' => 'u',
+        '√ß' => 'c', '√±' => 'n',
+        '√Å' => 'A', '√Ä' => 'A', '√Ç' => 'A', '√É' => 'A', '√Ñ' => 'A', '√Ö' => 'A',
+        '√â' => 'E', '√à' => 'E', '√ä' => 'E', '√ã' => 'E',
+        '√ç' => 'I', '√å' => 'I', '√é' => 'I', '√è' => 'I',
+        '√ì' => 'O', '√í' => 'O', '√î' => 'O', '√ï' => 'O', '√ñ' => 'O',
+        '√ö' => 'U', '√ô' => 'U', '√õ' => 'U', '√ú' => 'U',
+        '√á' => 'C', '√ë' => 'N'
     );
     
     $string = str_replace(array_keys($map), array_values($map), $string);
@@ -260,15 +307,10 @@ function removerAcentos($string){
     //$string = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $string);
     $string = iconv('ISO-8859-1', 'ASCII//TRANSLIT//IGNORE', $string);    
     
-    // Remove qualquer caractere que n„o seja letra, n˙mero ou espaÁo
+    // Remove qualquer caractere que n√£o seja letra, n√∫mero ou espa√ßo
     //$string = preg_replace('/[^a-zA-Z0-9\s]/', '', $string);
     
     return $string;
-}
-
-function codificarStringMaior($data){
-    $data = removerAcentosAlternativo($data);    
-    return $data;
 }
 
 function getStringAposConector($palavra, $conector, $indiceRetorno){
@@ -278,28 +320,17 @@ function getStringAposConector($palavra, $conector, $indiceRetorno){
 
 function getTokenAcesso() {
 	$url = acessoPNCP::getServidorAPI(array(true));
-	$retorno = enviarRequisicaoComToken(acessoPNCP::getArrayUserESenha(), "access_token", $url, false, true);
+	$retorno = enviarRequisicaoComToken(acessoPNCP::getArrayUserESenha(), "access_token", $url, true, true);	
+			
 	//varDumpAdmin("RETORNO SOLIC.TOKEN $retorno");
-	//$token = $retorno;
 	$token = getStringAposConector($retorno, "Bearer ", 1);
 	$token = getStringAposConector($token, "expires", 0);
-	//varDumpAdmin("TOKEN $token");
-	
-	/*$array = explode("Bearer ", $retorno);
-	//varDumpAdmin($array);
-	$array = explode("expires", $array[1]);
-	//varDumpAdmin($array);
-	$token = $array[0];*/
-	//varDumpAdmin($token );
-	
-	/*$header_size = curl_getinfo($ch, CURLINFO_HEADER_SIZE);
-	 $header = substr($response, 0, $header_size);
-	 $body = substr($response,$header_size);*/
+	$token = trim($token);
 		
 	return $token; 
 }
 
-function enviarRequisicaoComToken($arrayjson, $token, $url, $trazerComoString=false, $forcaoconexao=false) {								
+function enviarRequisicaoComToken($arrayjson, $token, $url, $trazerComoString=true, $forcaoconexao=false) {								
 		$payload = json_encode($arrayjson, JSON_UNESCAPED_UNICODE);
 		//$payload = json_encode($arrayjson);
 		
@@ -318,18 +349,18 @@ function enviarRequisicaoComToken($arrayjson, $token, $url, $trazerComoString=fa
 		// Inicializa cURL
 		$ch = curl_init($url);
 		
-		// Configura as opÔøΩÔøΩes da requisiÔøΩÔøΩo
+		// Configura as op√Ø¬ø¬Ω√Ø¬ø¬Ωes da requisi√Ø¬ø¬Ω√Ø¬ø¬Ωo
 		curl_setopt($ch, CURLOPT_HTTP_VERSION, CURL_HTTP_VERSION_1_1);
-		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true); // Retornar a resposta como string
-		curl_setopt($ch, CURLOPT_POST, true); // Definir o mÔøΩtodo como POST
-		//curl_setopt($ch, CURLOPT_PUT, true); // Definir o mÔøΩtodo como PUT
+		curl_setopt($ch, CURLOPT_RETURNTRANSFER, $trazerComoString); // Retornar a resposta como string
+		curl_setopt($ch, CURLOPT_POST, true); // Definir o m√Ø¬ø¬Ωtodo como POST
+		 
 		curl_setopt($ch, CURLOPT_POSTFIELDS, $payload); // Adicionar o payload
-		curl_setopt($ch, CURLOPT_HEADER, !$trazerComoString);
-		curl_setopt($ch, CURLOPT_HTTPHEADER, [
-				'Content-Type: application/json;', // Definir o tipo de conteÔøΩdo
+		curl_setopt($ch, CURLOPT_HEADER, true);
+		curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+				'Content-Type: application/json', // Definir o tipo de conte√Ø¬ø¬Ωdo
 				'Content-Length: ' . strlen($payload), // Definir o comprimento do payload
 				'Authorization: Bearer ' . $token // Adicionar o Bearer Token
-		]);		
+		));		
 	
 		if(!dominioTabelas::$IS_VALIDACAO_CERTIFICADO_PNCP_ATIVO){
 			//DESABILITAR CERTIFICADO
@@ -338,22 +369,22 @@ function enviarRequisicaoComToken($arrayjson, $token, $url, $trazerComoString=fa
 		}
 	
 		if($forcaoconexao || acessoPNCP::$FLAG_EXECUTAR){
-		    // Executa a requisiÔøΩÔøΩo e armazena a resposta
+		    // Executa a requisi√Ø¬ø¬Ω√Ø¬ø¬Ωo e armazena a resposta
     		$response = curl_exec($ch);
     
     		if ($response === false) {
     			$error = curl_error($ch);
     			$errno = curl_errno($ch);
-    			$log .= "Erro cURL: " . $error . " (CÛdigo: " . $errno . ")\n";
+    			$log .= "Erro cURL: " . $error . " (C√≥digo: " . $errno . ")\n";
     		}else{
-    		    $log .= "Conex„o realizada!\n";
+    		    $log .= "Conex√£o realizada!\n";
     		}
     		
     		if(acessoPNCP::$FLAG_PRINT_LOG){
     		    varDumpAdmin($log);
     		}
     	
-    		// Fecha a sessÔøΩo cURL
+    		// Fecha a sess√Ø¬ø¬Ωo cURL
     		curl_close($ch);
 		}
 	
@@ -414,10 +445,10 @@ function getCNPJPorNumeroContratoPNCP($contratoPNCP){
  * 2 - numero
  * 3 - ano
  */
-function getArrayDadosPorNumeroPNCP($numeroPNCP){
+function getArrayDadosPorNumeroPNCP($numeroPNCP, $levantarExcecao=true){
     //Id contrato PNCP: 10572014000133-2-000001/2024
     $retorno = null;
-    if(!isAtributoValido($numeroPNCP)){
+    if(!isAtributoValido($numeroPNCP) && $levantarExcecao){
         throw new excecaoAtributoObrigatorio("Numero PNCP nao pode ser nulo.");
     }
     $array = explode("-", $numeroPNCP);
@@ -455,23 +486,23 @@ function parseHttpResponse(string $rawResponse): array
     $isBody = false;
     
     foreach ($lines as $line) {
-        $line = trim($line); // Remove espaÁos em branco extras e quebras de linha
+        $line = trim($line); // Remove espa√ßos em branco extras e quebras de linha
         
-        if ($line === '') { // Linha vazia indica o fim dos cabeÁalhos e inÌcio do corpo
+        if ($line === '') { // Linha vazia indica o fim dos cabe√ßalhos e in√≠cio do corpo
             $isBody = true;
             continue;
         }
         
         if (!$isBody) {
-            if (strpos($line, 'HTTP/') === 0) { // Primeira linha È a status line
+            if (strpos($line, 'HTTP/') === 0) { // Primeira linha √© a status line
                 $parsedResponse['status_line'] = $line;
             } else {
-                // Tenta parsear os cabeÁalhos (Chave: Valor)
+                // Tenta parsear os cabe√ßalhos (Chave: Valor)
                 $parts = explode(':', $line, 2);
                 if (count($parts) === 2) {
-                    $headerName = strtolower(trim($parts[0])); // Converte para min˙sculas para consistÍncia
+                    $headerName = strtolower(trim($parts[0])); // Converte para min√∫sculas para consist√™ncia
                     $headerValue = trim($parts[1]);
-                    // Se o cabeÁalho j· existe (ex: m˙ltiplos Set-Cookie), armazena como array
+                    // Se o cabe√ßalho j√° existe (ex: m√∫ltiplos Set-Cookie), armazena como array
                     if (isset($parsedResponse['headers'][$headerName])) {
                         if (!is_array($parsedResponse['headers'][$headerName])) {
                             $parsedResponse['headers'][$headerName] = [$parsedResponse['headers'][$headerName]];
@@ -481,7 +512,7 @@ function parseHttpResponse(string $rawResponse): array
                         $parsedResponse['headers'][$headerName] = $headerValue;
                     }
                 } else {
-                    // Linhas de cabeÁalho mal formatadas ou de continuaÁ„o podem cair aqui
+                    // Linhas de cabe√ßalho mal formatadas ou de continua√ß√£o podem cair aqui
                     $headerLines[] = $line;
                 }
             }
@@ -509,37 +540,129 @@ function parseHttpResponse(string $rawResponse): array
     return $parsedResponse;
 }
 
+
+function getArrayRetornoHTTPResponse($parsedResponse){
+    $retorno = false;
+    $log = "";
+    $conector = "";
+    // 1. Extrair o c√≥digo de status da linha de status    
+    $statusCode = 0;
+    if($parsedResponse != null){
+        if (!empty($parsedResponse['status_line']) && preg_match('/HTTP\/\d\.\d\s+(\d+)/', $parsedResponse['status_line'], $matches)) {
+            $statusCode = (int)$matches[1];
+        }
+        
+        // 2. Verificar o sucesso HTTP e a decodifica√ß√£o JSON
+        if ($statusCode >= 200 && $statusCode < 300) { // C√≥digos 2xx indicam sucesso
+            $log .= $conector . "<h2>Requisi√ß√£o HTTP bem-sucedida! (Status: {$statusCode})</h2>";
+            $conector = "<br>";
+            
+            if ($parsedResponse['error'] === null) {
+                $log .= $conector . "Corpo JSON decodificado com sucesso!<br>";
+                $log .= $conector . "Linha de Status: " . $parsedResponse['status_line'] . "<br>";
+                //print_r($parsedResponse['json_decoded_body']);
+                $retorno = true;
+            } else {
+                $log .= $conector ."AVISO: Requisi√ß√£o HTTP bem-sucedida, mas houve um erro na decodifica√ß√£o JSON:<br>";
+            }
+        } else {
+            $log .= $conector ."<h2>Erro na Requisi√ß√£o HTTP! (Status: {$statusCode})</h2>";        
+        }
+    }
+    
+    if(!acessoPNCP::$FLAG_PRINT_LOG){
+        $log = "";
+    }    
+    return array($retorno,$statusCode,$log);
+}
+
 function tratarExcecaoPNCP($parsedData, $levantarExcecao=true){
     $log = "";
     $conector="";
     $executouSucesso = false;
-    if($parsedData != null){        
+    $array = array();
+    if($parsedData != null){
+        //array($retorno,$statusCode,$log);
+        $array = getArrayRetornoHTTPResponse($parsedData);
+        $executouSucesso = $array[0];
+        $status = $array[1];
+        $log = $array[2];
+        
+        /*varDumpAdmin("executou $executouSucesso");
+        varDumpAdmin("status $status");
+        varDumpAdmin("LOG $log");*/
+        
         $array = $parsedData['json_decoded_body'];
-        $status = $array['status'];
-        if(intval($status) == 200){
-            $logsucesso = $conector . "OperaÁ„o realizada com sucesso!";
-            $executouSucesso = true;
+        
+        if(!isAtributoValido($status)){
+            $status = $array['status'];
+        }
+        
+        $erro = $array['error'];
+
+        $erros = $array['erros'];
+        if(isAtributoValido($erros)){
+            $conectorErro = "<br>";
+            if(is_array($erros)){
+                foreach ($erros as $array){
+                    //varDumpAdmin($array);
+                    $nmatributo = $array["nomeCampo"];
+                    $messagetemp = $array["mensagem"];
+                    $erro .= $conectorErro . "[$nmatributo] => $messagetemp";
+                }                
+            }else{
+                $erro .= $conectorErro . $erros;
+            }            
+        }
+        
+        $INT_status = intval($status);         
+        $executouSucesso = !isAtributoValido($erro) && !excecaoErroPublicacaoPNCP::isErro($INT_status);
+                
+        if($executouSucesso){
+            $logsucesso = $conector . "<h2>Opera√ß√£o realizada com sucesso!</h2>";
+            $location = $array['location'];            
             $conector="<br>";
+            
+            $logsucesso .= $conector . "LOCATION CONTRATO INSERIDO '$location'";
         }else{            
             // Exemplo de como acessar os dados:        
-            $log.= $conector . "<h2>Dados do Corpo JSON:</h2>";
+            $log.= $conector . "<h2>ERRO => dados do Corpo JSON:</h2>";
           $log .= "Status: $status<br>";
-          $log .= "Erro: " . $array['error'] . "<br>";
-          $log .= "Mensagem: " . $array['message'];
+          $log .= "Erro: " . $erro . "<br>";
+          $log .= "Mensagem: " . $array['message']. "<br>";;
           $conector="<br>";          
         }        
-        /*$log .="<h2>Status da RequisiÁ„o:</h2>";
+        /*$log .="<h2>Status da Requisi√ß√£o:</h2>";
         $log .=$parsedData['status_line'] . "<br>";*/
     }else {
-        $log .= $conector . "Nenhum corpo JSON v·lido.";
+        $log .= $conector . "Nenhum corpo JSON v√°lido.";
     }
     
-    if(isAtributoValido($log) && $levantarExcecao){
-        throw new excecaoErroPublicacaoPNCP($log);
+    if(!$executouSucesso && $levantarExcecao){        
+        $ex = new excecaoErroPublicacaoPNCP($log);
+        $ex->messagePNCP = $array['message'];
+        $ex->statusPCNP = $status;
+        $ex->erroPNCP = $array['error'];
+        $ex->retornoBooleanPNCP = $executouSucesso;        
+        throw $ex;
     }    
     
     return array($executouSucesso, $log . $logsucesso);
 }
 
+function getLinkHTTPResponseContratoPNCP($cnpj, $anoContrato, $sqContrato){
+    //EXEMPLO location: https://treina.pncp.gov.br/api/pncp/v1/orgaos/10000000000003/contratos/2021/1
+    $urlbase = acessoPNCP::getServidorAPI(array(false, $cnpj));
+    $retorno = $urlbase . "/$anoContrato/" . intval($sqContrato);
+    return $retorno;
+}
+
+function getLinkContratoPNCP($cnpj, $anoContrato, $sqContrato){
+    //EXEMPLO location: https://treina.pncp.gov.br/api/pncp/v1/orgaos/10000000000003/contratos/2021/1
+    $urlbase = acessoPNCP::getLinkServidorPNCP();    
+    //https://treina.pncp.gov.br/app/contratos/10572014000133/2024/14    
+    $retorno = $urlbase . "/app/contratos/$cnpj/$anoContrato/" . intval($sqContrato);
+    return $retorno;
+}
 
 

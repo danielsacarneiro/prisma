@@ -175,7 +175,7 @@ inserirInputsFormConsultar($numTotalRegistros);
 	            <?php
 
 	            echo "Ano: " . $selectExercicio->getHtmlCombo(voDemanda::$nmAtrAno,voDemanda::$nmAtrAno, $filtro->anoDemanda, true, "camponaoobrigatorio", false, "");?>
-			  Número: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voDemanda::$nmAtrCd?>" name="<?=voDemanda::$nmAtrCd?>"  value="<?php echo(complementarCharAEsquerda($filtro->cdDemanda, "0", TAMANHO_CODIGOS));?>"  class="camponaoobrigatorio" size="6" maxlength="5">
+			  NÃºmero: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voDemanda::$nmAtrCd?>" name="<?=voDemanda::$nmAtrCd?>"  value="<?php echo(complementarCharAEsquerda($filtro->cdDemanda, "0", TAMANHO_CODIGOS));?>"  class="camponaoobrigatorio" size="6" maxlength="5">
 			  </TD>			  
 			</TR>			            
 	        <TR>
@@ -183,7 +183,7 @@ inserirInputsFormConsultar($numTotalRegistros);
 	            <TD class="campoformulario" nowrap colspan="3">
 	            <?php
 	            echo "Ano: " . $selectExercicio->getHtmlCombo(voSolicCompra::$nmAtrAno,voSolicCompra::$nmAtrAno, $filtro->ano, true, "camponaoobrigatorio", false, "");?>
-			  Número: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voSolicCompra::$nmAtrCd?>" name="<?=voSolicCompra::$nmAtrCd?>"  value="<?php echo(complementarCharAEsquerda($filtro->cd, "0", TAMANHO_CODIGOS_SAFI));?>"  class="camponaoobrigatorio" size="6" maxlength="5">			  
+			  NÃºmero: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voSolicCompra::$nmAtrCd?>" name="<?=voSolicCompra::$nmAtrCd?>"  value="<?php echo(complementarCharAEsquerda($filtro->cd, "0", TAMANHO_CODIGOS_SAFI));?>"  class="camponaoobrigatorio" size="6" maxlength="5">			  
 				<?php
 				$comboUG = new select(dominioUGSolicCompra::getColecaoConsulta());
 				echo "UG: ".$comboUG->getHtmlSelect(voSolicCompra::$nmAtrUG , voSolicCompra::$nmAtrUG, $filtro->ug, true, "camponaoobrigatorio", "");
@@ -216,7 +216,7 @@ inserirInputsFormConsultar($numTotalRegistros);
 				?>
 			</TR>
 			<TR>
-	            <TH class="campoformulario" nowrap>Códigos:</TH>
+	            <TH class="campoformulario" nowrap>CÃ³digos:</TH>
 	            <TD class="campoformulario" colspan="3">
 	            <?php
 	            $nmCdAquisicaoEfisco = voSolicCompra::$nmAtrCdAquisicaoEfisco;
@@ -331,7 +331,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                     <TD class="tabeladadosalinhadocentro" colspan=<?=$colspan?>><?=$paginacao->criarLinkPaginacaoGET()?></TD>
                 </TR>				
                 <TR>
-                    <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s) na página: <?=$i?></TD>
+                    <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s) na pÃ¡gina: <?=$i?></TD>
                 </TR>
                 <TR>
                     <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s): <?=$numTotalRegistros?></TD>

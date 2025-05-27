@@ -362,7 +362,7 @@ class dbContratoEvento extends dbprocesso {
 		if(!$isEventoValido){
 			$tipo = dominioTipoContratoEvento::getDescricao($tipo);			
 			$dsCaractTermo = dominioCaracteristicasContrato::getDescricaoColecaoChave($inCaracteristicasTermo, false, null, true);
-			throw new excecaoGenerica("Tipo do evento '$tipo' n„o condiz com as caracterÌsticas do termo na funcao '".vocontrato::getTituloJSP()."': '$dsCaractTermo'.");
+			throw new excecaoGenerica("Tipo do evento '$tipo' n√£o condiz com as caracter√≠sticas do termo na funcao '".vocontrato::getTituloJSP()."': '$dsCaractTermo'.");
 		}
 		
 		$dtReferencia = $vo->dtReferencia;
@@ -376,13 +376,13 @@ class dbContratoEvento extends dbprocesso {
 			$dtiniciovigenciahtml = getData($dtiniciovigencia);
 			
 			if(isAtributoValido($dtReferencia) && $dtReferenciahtml != $dtiniciovigenciahtml){
-				throw new excecaoAtributoInvalido("A data de referÍncia '$dtReferenciahtml' deve coincidir com a data de inÌcio de vigÍncia '$dtiniciovigenciahtml'.");
+				throw new excecaoAtributoInvalido("A data de refer√™ncia '$dtReferenciahtml' deve coincidir com a data de in√≠cio de vig√™ncia '$dtiniciovigenciahtml'.");
 			}			
 		}	
 		
 		//$vo = new voContratoEvento();
 		if($isReajuste && !getAtributoComoBooleano($vo->inCCT, true) && !isAtributoValido($vo->vlIndice)){
-			throw new excecaoAtributoInvalido("Para reajustamentos que n„o forem CCT, o Ìndice aplicado deve ser informado!");
+			throw new excecaoAtributoInvalido("Para reajustamentos que n√£o forem CCT, o √≠ndice aplicado deve ser informado!");
 		}
 		
 		validarEventoContratoEscopo($inCaracteristicasTermo, $vocontratoinfo);
@@ -414,7 +414,7 @@ class dbContratoEvento extends dbprocesso {
 				throw new Exception ( $e->getMessage () );
 			}
 		}else{
-			throw new excecaoGenerica("Inclusao n„o permitida.");
+			throw new excecaoGenerica("Inclusao n√£o permitida.");
 		}
 	
 		return $vo;
@@ -451,7 +451,7 @@ class dbContratoEvento extends dbprocesso {
 			$dbitem->cDb = $this->cDb;
 			$colecao = $dbitem->consultarTelaConsultaFiltro($filtro);
 			if(isColecaoVazia($colecao)){
-				throw new excecaoConsultaVazia("N„o existem itens para o evento selecionado: " . $vocontratoeventoconsultar->getMensagemRetornoTelaSucesso());
+				throw new excecaoConsultaVazia("N√£o existem itens para o evento selecionado: " . $vocontratoeventoconsultar->getMensagemRetornoTelaSucesso());
 			}
 			
 			/*varDumpAdmin($colecao);
@@ -490,7 +490,7 @@ class dbContratoEvento extends dbprocesso {
 		//em caso de alteracao, o vo da sessao eh obrigatorio
 		if($isAlteracaoTelaEvento){
 			if(!existeObjetoSessao(voContratoEvento::$ID_REQ_VOCONTRATOEVENTO_BASE)){
-				throw new excecaoAtributoObrigatorio("O termo BASE indicado È obrigatÛrio.");
+				throw new excecaoAtributoObrigatorio("O termo BASE indicado √© obrigat√≥rio.");
 			}
 				
 			$vosessao = getObjetoSessao(voContratoEvento::$ID_REQ_VOCONTRATOEVENTO_BASE);
@@ -503,7 +503,7 @@ class dbContratoEvento extends dbprocesso {
 			if($isChaveTermoAlterada){
 				$istermonaonumerado = isContratoEventoTermoNaoNumerado($vosessao);
 				if(!$istermonaonumerado){
-					throw new excecaoAtributoInvalido("AlteraÁ„o da chave prim·ria do evento apenas permitida para " . vocontrato::$DS_TERMO_NAO_NUMERADO . ".");
+					throw new excecaoAtributoInvalido("Altera√ß√£o da chave prim√°ria do evento apenas permitida para " . vocontrato::$DS_TERMO_NAO_NUMERADO . ".");
 				}
 				
 				$msg .= "TERMO NUMERADO<br>";
@@ -525,7 +525,7 @@ class dbContratoEvento extends dbprocesso {
 				$vo->acrescentarMsgComplementarRetornoTela($msg);
 			}
 		}else{
-			throw new excecaoGenerica("AlteraÁ„o n„o permitida.");
+			throw new excecaoGenerica("Altera√ß√£o n√£o permitida.");
 		}
 	
 		return $vo;
@@ -558,7 +558,7 @@ class dbContratoEvento extends dbprocesso {
 				throw $e;
 			}
 		}else{
-			throw new excecaoGenerica("Exclusao n„o permitida.");
+			throw new excecaoGenerica("Exclusao n√£o permitida.");
 		}
 	
 		return $vo;

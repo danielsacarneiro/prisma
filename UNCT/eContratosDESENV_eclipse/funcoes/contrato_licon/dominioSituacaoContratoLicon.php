@@ -14,9 +14,9 @@ Class dominioSituacaoContratoLicon extends dominio{
 	static $CD_SITUACAO_DISPENSADO_VALOR = 6;
 		
 	static $DS_SITUACAO_INCLUIDO = 'Formalizado OK';
-	static $DS_SITUACAO_EXISTENTE = 'Já Existia';
+	static $DS_SITUACAO_EXISTENTE = 'JÃ¡ Existia';
 	static $DS_SITUACAO_ERRO = "ERRO";
-	static $DS_SITUACAO_FORMALIZACAO_PENDENTE = "Formalização Pendente";
+	static $DS_SITUACAO_FORMALIZACAO_PENDENTE = "FormalizaÃ§Ã£o Pendente";
 	static $DS_SITUACAO_INCLUIDO_COM_OBS = "Formalizado com Obs.";
 	static $DS_SITUACAO_DISPENSADO_VALOR = "Dispensa:Art.14-Res.TC-231/2024";
 	
@@ -40,7 +40,7 @@ Class dominioSituacaoContratoLicon extends dominio{
 	static function getColecaoFiltroManterContrato(){
 		return array(
 				constantes::$CD_SIM => "Formalizado",
-				//self::$CD_SITUACAO_PENDENTE => "Pendência",
+				//self::$CD_SITUACAO_PENDENTE => "PendÃªncia",
 				constantes::$CD_NAO => "Sem registro",
 				self::$CD_SITUACAO_ERRO => self::$DS_SITUACAO_ERRO,
 				self::$CD_SITUACAO_DISPENSADO_VALOR => "Dispensado",

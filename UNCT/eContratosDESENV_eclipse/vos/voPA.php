@@ -57,7 +57,7 @@ class voPA extends voentidade {
 		$this->setaAtributosRemocaoEInclusaoDBDefault(null, $arrayAtribInclusaoDBDefault);
 	}
 	public static function getTituloJSP() {
-		return "PROCESSO ADMINISTRATIVO DE APLICAÇÃO DE PENALIDADE (PAAP)";
+		return "PROCESSO ADMINISTRATIVO DE APLICAÃ‡ÃƒO DE PENALIDADE (PAAP)";
 	}
 	public static function getNmTabela() {
 		return "pa";
@@ -163,7 +163,7 @@ class voPA extends voentidade {
 	static function getTextoModeloPublicacaoPenalidade($voContrato=null){
 		//$voContrato = new vocontrato();
 		$codigoContrato = "XXX";
-		$nomeEmpresa = "XXX, " .documentoPessoa::$DS_REFERENCIA. " n° XXX";
+		$nomeEmpresa = "XXX, " .documentoPessoa::$DS_REFERENCIA. " nÂ° XXX";
 		
 		if($voContrato != null){
 			$codigoContrato = $voContrato->getCodigoContratoFormatado();
@@ -172,15 +172,15 @@ class voPA extends voentidade {
 			$voPessoa = new vopessoa();
 			$voPessoa->getDadosBanco($colecao[0]);
 			
-			$nomeEmpresa = "$voPessoa->nome, CNPJ/CNPF n° ". documentoPessoa::getNumeroDocFormatado($voPessoa->doc); 				
+			$nomeEmpresa = "$voPessoa->nome, CNPJ/CNPF nÂ° ". documentoPessoa::getNumeroDocFormatado($voPessoa->doc); 				
 		}
 		
 		$diaExtenso = strftime ( '%d de %B de %Y', strtotime ( 'today' ) );
 	
 		$retorno = constantes::$CD_MODELO_TEXTO . " Contrato: $codigoContrato. Empresa: $nomeEmpresa. Penalidade: XXX. Fundamento: XXX. ";
-		$retorno .= "Recurso: desta decisão cabe recurso no prazo 05 dias úteis, contados da intimação do ato, conforme art. 33, do Decreto n° 42.191/2015. ";
-		$retorno .= "O Processo encontra-se com vista franqueada na ATJA/SEFAZ, localizada na Avenida Cruz Cabugá, n° 1419, Sala 108, Bairro Santo Amaro, ";
-		$retorno .= "Recife/PE, no horário das 09h às 16h. Recife, $diaExtenso. Marcelo José Mendonça de Sá - Superintendente Administrativo e Financeiro da SEFAZ-PE.";
+		$retorno .= "Recurso: desta decisÃ£o cabe recurso no prazo 05 dias Ãºteis, contados da intimaÃ§Ã£o do ato, conforme art. 33, do Decreto nÂ° 42.191/2015. ";
+		$retorno .= "O Processo encontra-se com vista franqueada na ATJA/SEFAZ, localizada na Avenida Cruz CabugÃ¡, nÂ° 1419, Sala 108, Bairro Santo Amaro, ";
+		$retorno .= "Recife/PE, no horÃ¡rio das 09h Ã s 16h. Recife, $diaExtenso. Marcelo JosÃ© MendonÃ§a de SÃ¡ - Superintendente Administrativo e Financeiro da SEFAZ-PE.";
 		
 		return $retorno;
 	}
@@ -205,14 +205,14 @@ class voPA extends voentidade {
 	function getMensagemComplementarTelaSucesso() {
 		$retorno = "PAAP: " . formatarCodigoAno($this->cdPA, $this->anoPA);
 		if ($this->sqHist != null) {
-			$retorno .= "<br>Núm. Histórico: " . complementarCharAEsquerda ( $this->sqHist, "0", TAMANHO_CODIGOS );
+			$retorno .= "<br>NÃºm. HistÃ³rico: " . complementarCharAEsquerda ( $this->sqHist, "0", TAMANHO_CODIGOS );
 		}		
 		return $retorno;
 	}
 	
 	static function getMensagemCadastroImputada(){
 		//getTextoLink($texto, $href, $javascript=null, $isJanelaAuxiliar=false, $isAbrirOutraJanela=false) {
-		return getTextoHTMLNegrito("&nbsp;*lembrar de cadastrar (ou confirmar existência) a imputada na função " . getTextoLink("Cadastro Pessoa", "../pessoa",null, false, true) .".");
+		return getTextoHTMLNegrito("&nbsp;*lembrar de cadastrar (ou confirmar existÃªncia) a imputada na funÃ§Ã£o " . getTextoLink("Cadastro Pessoa", "../pessoa",null, false, true) .".");
 	}
 }
 ?>

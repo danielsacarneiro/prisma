@@ -372,7 +372,7 @@ class dbpessoa extends dbprocesso {
 				//validar por email
 				$retorno = consultarPessoaDocumentoEmail(null, $vopessoa->email, null, false);
 				if(!$isAlteracao && !isColecaoVazia($retorno)){
-					throw new excecaoGenerica("Já existe(m) registro(s) com o mesmo email '".$vopessoa->email."' cadastrado. Regularize-os.");
+					throw new excecaoGenerica("JÃ¡ existe(m) registro(s) com o mesmo email '".$vopessoa->email."' cadastrado. Regularize-os.");
 				}
 			}
 		}else{
@@ -393,7 +393,7 @@ class dbpessoa extends dbprocesso {
 				 
 				if($levantarExcecao){
 					$numdocformatado = documentoPessoa::getNumeroDocFormatado($vopessoa->doc);
-					throw new excecaoGenerica("Já existe registro com o documento $numdocformatado cadastrado.");
+					throw new excecaoGenerica("JÃ¡ existe registro com o documento $numdocformatado cadastrado.");
 				}
 			}
 		}
@@ -421,7 +421,7 @@ class dbpessoa extends dbprocesso {
 			$existeSEIinformado = existeStr1NaStr2(strtoupper("SEI"), $obs);
 			
 			if(!$existeSEIinformado){				
-				$msgcomplementar = "Informe o número do SEI que indicou a restrição no campo 'observações'.";				
+				$msgcomplementar = "Informe o nÃºmero do SEI que indicou a restriÃ§Ã£o no campo 'observaÃ§Ãµes'.";				
 				throw new excecaoGenerica($msgcomplementar."|" . $vopessoa->toString() . ".");
 			}			
 		}		

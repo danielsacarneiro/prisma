@@ -22,7 +22,7 @@ $required = "";
 
 $nmFuncao = "";
     
-$nmFuncao = "PRÓXIMO TERMO ";	
+$nmFuncao = "PRÃ“XIMO TERMO ";	
 $required = "required";
 	
 $titulo = $vo::getTituloJSP();

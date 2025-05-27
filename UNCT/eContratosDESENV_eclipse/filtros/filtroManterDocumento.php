@@ -214,7 +214,7 @@ class filtroManterDocumento extends filtroManter{
 	
 	function getAtributosOrdenacao(){
 		$varAtributos = array(
-				voDocumento::$nmAtrSq => "Número",
+				voDocumento::$nmAtrSq => "NÃºmero",
 				voDocumento::$nmAtrDhUltAlteracao => "Data",
 				voDocumento::$nmAtrCdSetor=> "Setor",
 				voDocumento::$nmAtrAno => "Ano",

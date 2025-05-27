@@ -45,8 +45,8 @@ function getCorpoMensagemDemandaPorColecao($assunto, $filtro, $colunasAAcrescent
 	$colecao = $dbprocesso->consultarTelaConsulta ( $voDemanda, $filtro );
 	
 	$colunas = incluirColunaColecao($colunas, 'ANO DEMANDA', voDemanda::$nmAtrAno);
-	$colunas = incluirColunaColecao($colunas, 'N⁄MERO', voDemanda::$nmAtrCd, constantes::$TAMANHO_CODIGOS);
-	$colunas = incluirColunaColecao($colunas, 'TÕTULO', voDemanda::$nmAtrTexto);
+	$colunas = incluirColunaColecao($colunas, 'N√öMERO', voDemanda::$nmAtrCd, constantes::$TAMANHO_CODIGOS);
+	$colunas = incluirColunaColecao($colunas, 'T√çTULO', voDemanda::$nmAtrTexto);
 	
 	if($colunasAAcrescentar !=null){
 		$colunas = array_merge($colunas, $colunasAAcrescentar);
@@ -87,7 +87,7 @@ function getCorpoMensagemDemandaContratoArray($pArray) {
 	$colunas = incluirColunaColecaoArray($colunas, $array);
 	
 	$colunas = incluirColunaColecao($colunas, 'ANO DEMANDA', voDemanda::$nmAtrAno);
-	$colunas = incluirColunaColecao($colunas, 'N⁄MERO', voDemanda::$nmAtrCd, constantes::$TAMANHO_CODIGOS);
+	$colunas = incluirColunaColecao($colunas, 'N√öMERO', voDemanda::$nmAtrCd, constantes::$TAMANHO_CODIGOS);
 	
 	$array =array(
 			constantes::$CD_COLUNA_CHAVE => 'TIPO',
@@ -98,7 +98,7 @@ function getCorpoMensagemDemandaContratoArray($pArray) {
 	$colunas = incluirColunaColecaoArray($colunas, $array);
 	
 	if(!$semTitulo){
-		$colunas = incluirColunaColecao($colunas, 'TÕTULO', voDemanda::$nmAtrTexto);
+		$colunas = incluirColunaColecao($colunas, 'T√çTULO', voDemanda::$nmAtrTexto);
 	}
 	$colunas = incluirColunaColecao($colunas, constantes::$CD_COLUNA_CONTRATO, null);
 
@@ -144,7 +144,7 @@ function getCorpoMensagemPorColecaoArray($pArray) {
 	$mensagem = "Nada a exibir";
 	try {
 
-		$mensagem = "PARAB…NS! N„o h· pendÍncias.<br>";
+		$mensagem = "PARAB√âNS! N√£o h√° pend√™ncias.<br>";
 		$nmClassCelulaTitulo = 'tabeladadosdestacadonegrito';
 		$classColunaGeral = 'tabeladados';
 
@@ -161,7 +161,7 @@ function getCorpoMensagemPorColecaoArray($pArray) {
 				$classColunaGeral = "tabeladadosdestacadovermelho";
 			}
 				
-			$mensagem = "H¡ PEND NCIAS.<BR>";				
+			$mensagem = "H√Å PEND√äNCIAS.<BR>";				
 			$colspan = count($colunasAExibir)+1;				
 			// enviar o email com os registros a serem analisados
 			$mensagem .= "\n<TABLE width='100%' id='table_tabeladados' class='tabeladados' cellpadding='2' cellspacing='2' BORDER=1>\n
@@ -263,7 +263,7 @@ function getCorpoMensagemPorColecaoArray($pArray) {
 						$contrato = "";
 						$empresa = $registro [vopessoa::$nmAtrNome];
 						if ($qtContratos > 1) {
-							$contrato = "V¡RIOS";
+							$contrato = "V√ÅRIOS";
 						} else if($voDemandaContrato->voContrato->cdContrato != null || $empresa != null){
 							
 							$conectorContrato = "";
@@ -419,7 +419,7 @@ function enviarEmail($assuntoParam, $mensagemParam, $enviarEmail=true, $listaEma
 	$isIncluirIncludeConfig = !$levantarExcecao;
 	//varDumpAdmin($listaEmail);
 	if(!isAtributoValido($listaEmail) || isColecaoVazia($listaEmail)){		
-		throw new excecaoGenerica("Destinat·rio email inv·lido.");
+		throw new excecaoGenerica("Destinat√°rio email inv√°lido.");
 		//$listaEmail = email_sefaz::getListaEmailJuridico ();
 	}
 	
@@ -443,12 +443,12 @@ function enviarEmail($assuntoParam, $mensagemParam, $enviarEmail=true, $listaEma
 				}
 				$log .= getLogComFlagImpressao("<br>Email enviado com sucesso" . $emailDestino);
 			} else {
-				/*echo "N„o foi possÌvel enviar o e-mail.<br /><br />";
-				echo "<b>InformaÁıes do erro:</b> <br>" . $mail->mail->ErrorInfo;*/
+				/*echo "N√£o foi poss√≠vel enviar o e-mail.<br /><br />";
+				echo "<b>Informa√ß√µes do erro:</b> <br>" . $mail->mail->ErrorInfo;*/
 				$dsEmail = "SERVIDOR:" . $mail->getHost() . " e PORTA:" . $mail->getPort();
 				$erroEmail = $mail->mail->ErrorInfo .  "<br>|$dsEmail";
-				$log .= getLogComFlagImpressao("<br>N„o foi possÌvel enviar o e-mail.<br>");
-				$log .= getLogComFlagImpressao("<b>InformaÁıes do erro:</b> <br />" . $erroEmail);
+				$log .= getLogComFlagImpressao("<br>N√£o foi poss√≠vel enviar o e-mail.<br>");
+				$log .= getLogComFlagImpressao("<b>Informa√ß√µes do erro:</b> <br />" . $erroEmail);
 				
 				$strErroServidorSMTP = "SMTP connect() failed";
 				//erro grave, deve levantar excecao 
@@ -463,7 +463,7 @@ function enviarEmail($assuntoParam, $mensagemParam, $enviarEmail=true, $listaEma
 				}
 			}
 		} else {
-			$log .= getLogComFlagImpressao("<br>FLAG CONFIGURADA: N√O enviar email.<BR>$assuntoParam<BR>*******<BR>");
+			$log .= getLogComFlagImpressao("<br>FLAG CONFIGURADA: N√ÉO enviar email.<BR>$assuntoParam<BR>*******<BR>");
 		}
 	} catch ( excecaoErroServidorEmailSMTP $exSMTP ) {
 			throw $exSMTP;
@@ -508,7 +508,7 @@ TD.conteinerconteudodados {
 	vertical-align: top;
 }
 		
-/*  Representa o header de uma tabela de visualizaÁ„o de dados */
+/*  Representa o header de uma tabela de visualiza√ß√£o de dados */
 TD.tabeladados,TD.tabeladadosalinhadodireita,TD.tabeladadosalinhadocentro,TD.tabeladadosdestacado,TD.tabeladadosdestacadoamarelo, TD.tabeladadosdestacadoverde,TD.tabeladadosdestacadovermelho,TD.tabeladadosdestacadoazulclaro,TD.tabeladadosdestacadonegrito
 	{
 	color: #222;
@@ -566,7 +566,7 @@ TD.conteinerheadertabeladados {
 	vertical-align: top;
 }
 
-/*  Representa o header de uma tabela de visualizaÁ„o de dados
+/*  Representa o header de uma tabela de visualiza√ß√£o de dados
  */
 TH.headertabeladados,TH.headertabeladadosalinhadodireita,TH.headertabeladadosalinhadocentro
 	{
@@ -591,19 +591,19 @@ TH.headertabeladados,TH.headertabeladadosalinhadodireita,TH.headertabeladadosali
 	border-collapse: collapse;
 }
 
-/*  Representa o header de uma tabela de visualizaÁ„o de dados
+/*  Representa o header de uma tabela de visualiza√ß√£o de dados
  */
 TH.headertabeladados {
 	text-align: left;
 }
 
-/*  Representa o header de uma tabela de visualizaÁ„o de dados
+/*  Representa o header de uma tabela de visualiza√ß√£o de dados
  */
 TH.headertabeladadosalinhadodireita {
 	text-align: right;
 }
 
-/*  Representa o header de uma tabela de visualizaÁ„o de dados
+/*  Representa o header de uma tabela de visualiza√ß√£o de dados
  */
 TH.headertabeladadosalinhadocentro {
 	text-align: center;
@@ -718,7 +718,7 @@ function getBotaoDetalharAlertas($vo=null){
 }
 
 function imprimeTituloalerta($enviarEmail, $setor=null){
-	$titulo = "<br>RELAT”RIO DI¡RIO $setor<BR>";
+	$titulo = "<br>RELAT√ìRIO DI√ÅRIO $setor<BR>";
 	echo getTextoHTMLDestacado($titulo, "blue", true);
 	if (!($enviarEmail && email_sefaz::$FLAG_ENVIAR_EMAIL)) {
 		echoo("<font color='red'><b><u>SEM email</u>.</b></font></br>");
@@ -744,7 +744,7 @@ function enviarEmailATJA($enviarEmail, $count = 0){
 	
 	echo $mensagem . getBotaoDetalharAlertas();
 
-	$assunto = "RelatÛrio di·rio";
+	$assunto = "Relat√≥rio di√°rio";
 	enviarEmail($assunto, $mensagem, $enviarEmail);
 }
 
@@ -789,7 +789,7 @@ function enviarEmailUNCT($enviarEmail, $count = 0){
 	
 	echo $mensagem . getBotaoDetalharAlertas();
 	
-	$assunto = "$setor - RelatÛrio di·rio";
+	$assunto = "$setor - Relat√≥rio di√°rio";
 	$listaEMAILGEAC = getListaEmailGEAC();
 	
 	$log = enviarEmail($assunto, $mensagem, $enviarEmail, $listaEMAILGEAC);	
@@ -860,7 +860,7 @@ function enviarEmailDiretoria($enviarEmail, $count = 0, $msgAproveitavel = null)
 			|| $exibirContratosAVencerSEISubstituto);
 	$enviarEmailEmCasoDeRegistroVazio = $enviarEmail && !$enviarEmailMensagemComRegistroRetornado;
 
-	$assunto = "$setor - RelatÛrio di·rio DILC";
+	$assunto = "$setor - Relat√≥rio di√°rio DILC";
 	$mensagem = $mensagem . $msgAproveitavel;
 	if($enviarEmailEmCasoDeRegistroVazio){
 		$assunto .= " - SEM REGISTRO A INFORMAR.";
@@ -884,18 +884,18 @@ function setarPrioridadeAlta($colecao, &$log){
 	$idusu = getIdUsuarioLogado();
 	$isusubatch = $idusu == constantes::$CD_USU_VISITANTE;
 	if($isusubatch){
-		$log .= "<br>Executando JOB-USU¡RIO BATCH";
+		$log .= "<br>Executando JOB-USU√ÅRIO BATCH";
 		$vousuinfo = getVOUsuarioBatch();
 		//isto porque o setor de vinculo eh necessario para buscar os usuarios que participarao de demandas eventualmente criadas
 		if(!isAtributoValido($vousuinfo->cdSetorVinculo)){
-			throw new excecaoAtributoObrigatorio("O usu·rio logado deve estar vinculado a um setor!");
+			throw new excecaoAtributoObrigatorio("O usu√°rio logado deve estar vinculado a um setor!");
 		}
 	}else{
 		$vousuinfo = getVOUsuarioInfoLogado();
 	}
 	$idusu = $vousuinfo->id;
 	$idusustr = complementarZerosAEsquerda($idusu);
-	$log .= "<br>Executando C”DIGO USU¡RIO '$idusustr'";
+	$log .= "<br>Executando C√ìDIGO USU√ÅRIO '$idusustr'";
 	
 	//varDumpAdmin($colecao);
 	if(!isColecaoVazia($colecao)){
@@ -903,13 +903,13 @@ function setarPrioridadeAlta($colecao, &$log){
 			$vocontrato = vocontrato::getVODeRegistroBanco($registro);
 			try{
 				try{
-					$log .= "<br><br>Buscando prorrogaÁ„o..." . $vocontrato->getMensagemComplementarTelaSucesso();
+					$log .= "<br><br>Buscando prorroga√ß√£o..." . $vocontrato->getMensagemComplementarTelaSucesso();
 					$vodemanda = getVODemandaProrrogPorContrato($vocontrato, true);
-					$log .= "<br>Demanda de prorrogaÁ„o encontrada: ".$vodemanda->getMensagemComplementarTelaSucesso();
+					$log .= "<br>Demanda de prorroga√ß√£o encontrada: ".$vodemanda->getMensagemComplementarTelaSucesso();
 				}catch(excecaoChaveRegistroInexistente $exinex){					
 					//se nao existir demanda de prorrog, tenta demanda de contrato emergencial
 					try{
-						$log .= "<br>N„o encontrada, buscando contrato substituto...";
+						$log .= "<br>N√£o encontrada, buscando contrato substituto...";
 						$vocontratoinfo = voContratoInfo::getVODeRegistroBanco($registro);
 						$vodemanda = getVODemandaContratoSubstituto($vocontratoinfo, true);
 						$log .= "<br>Encontrada demanda contrato substituto:".$vodemanda->getMensagemComplementarTelaSucesso();
@@ -920,7 +920,7 @@ function setarPrioridadeAlta($colecao, &$log){
 						//$vocontratoinfo = new voContratoInfo();
 						$seraprorrogado = getAtributoComoBooleano($vocontratoinfo->inSeraProrrogado);
 						if($vocontratoinfo->inSeraProrrogado == null){
-							$log .= "<br>ATEN«√O: ERRO INCLUS√O DEMANDA AUTOM¡TICA: ausente indicador de 'ser· prorrogado' do contrato. Favor regularizar."
+							$log .= "<br>ATEN√á√ÉO: ERRO INCLUS√ÉO DEMANDA AUTOM√ÅTICA: ausente indicador de 'ser√° prorrogado' do contrato. Favor regularizar."
 									.$vocontrato->getMensagemComplementarTelaSucesso();
 						}else{
 							if($seraprorrogado){
@@ -929,9 +929,9 @@ function setarPrioridadeAlta($colecao, &$log){
 									$vocontratotemp = clone $vocontrato;
 									$vocontratotemp->voUsuarioInfo = $vousuinfo;
 									$vocontratotemp->dbprocesso->copiarConexao($dbdemanda);									
-									$log .= getTextoHTMLDestacado("<br>INCLUS√O AUTOM¡TICA DEMANDA PRORROGA«√O ".$vocontratotemp->getMensagemComplementarTelaSucesso());
+									$log .= getTextoHTMLDestacado("<br>INCLUS√ÉO AUTOM√ÅTICA DEMANDA PRORROGA√á√ÉO ".$vocontratotemp->getMensagemComplementarTelaSucesso());
 									$vodemanda = incluirDemandaContratoProrrogMonitoramento($vocontratotemp, $registro); 
-									$log .= "<br>INCLUS√O SUCESSO " . $vodemanda->getMensagemRetornoTelaSucesso();						
+									$log .= "<br>INCLUS√ÉO SUCESSO " . $vodemanda->getMensagemRetornoTelaSucesso();						
 									//throw $exinex;
 									$jaincluiu = true;
 								}catch (Exception $ex){
@@ -940,7 +940,7 @@ function setarPrioridadeAlta($colecao, &$log){
 									echoo($log);
 								}
 							}else{
-								$log .= "<br>Contrato n„o ser· prorrogado. N„o h· necessidade de inclus„o de demanda. ".$vocontrato->getMensagemComplementarTelaSucesso();
+								$log .= "<br>Contrato n√£o ser√° prorrogado. N√£o h√° necessidade de inclus√£o de demanda. ".$vocontrato->getMensagemComplementarTelaSucesso();
 							}
 						}
 						$temmsg = true;						
@@ -964,7 +964,7 @@ function setarPrioridadeAlta($colecao, &$log){
 						$registrovodemanda = $dbdemanda->consultarPorChaveTelaJoinContrato($vodemanda, false, true);
 						$log .= "<br>Encontrada.";
 						$vodemanda = voDemanda::getVODeRegistroBanco($registrovodemanda);
-						$log .= "<br>Data entidade base para verificar se houve alteraÁ„o intercorrente: " . getDataHora($vodemanda->dhUltAlteracao);											
+						$log .= "<br>Data entidade base para verificar se houve altera√ß√£o intercorrente: " . getDataHora($vodemanda->dhUltAlteracao);											
 						
 						$vodemanda->prioridade = dominioPrioridadeDemanda::$CD_PRIORI_ALTA;						
 						//$vodemanda = new voDemandaTramitacao();
@@ -1002,7 +1002,7 @@ function setarPrioridadeAlta($colecao, &$log){
 				$msg = $ex->getMessage();		
 				$log .= $msg;				
 				try{
-					enviarEmail("ERRO EXECUCAO JOB", "Informamos a existÍncia de erro na execucao do job conforme abaixo:<br> $log", true, array(email_sefaz::$REMETENTE_CHEFE_UNCT));
+					enviarEmail("ERRO EXECUCAO JOB", "Informamos a exist√™ncia de erro na execucao do job conforme abaixo:<br> $log", true, array(email_sefaz::$REMETENTE_CHEFE_UNCT));
 				}catch(Exception $ex){
 					$log .= "<br>ERRO AO ENVIAR EMAIL : " . $ex->getMessage();
 				}
@@ -1099,7 +1099,7 @@ function criarAlertasEmailGestor(){
  */
 function criarAlertasEmailGestorColecaoContratosImprorrog(){
 	$filtro = getFiltroContratosAVencerImprorrog(constantes::$CD_NAO);
-	$log = "<br>CONTRATOS IMPRORROG¡VEIS.";
+	$log = "<br>CONTRATOS IMPRORROG√ÅVEIS.";
 	return criarAlertasEmailGestorColecaoContratos($filtro, $log, dominioTipoMensageria::$CD_CONTRATO_IMPRORROGAVEL);
 }
 
@@ -1110,7 +1110,7 @@ function criarAlertasEmailGestorColecaoContratos($filtro=null, $log=null, $tipoM
 	if($filtro == null){
 		$filtro = getFiltroContratosAVencer(constantes::$CD_NAO);
 	}
-	$log .= $msgtemp = "<br>InÌcio de verificaÁ„o dos contratos a vencer que gerar„o alertas - (". $filtro->qtdDiasParaVencimento . ") dias para o vencimento.";
+	$log .= $msgtemp = "<br>In√≠cio de verifica√ß√£o dos contratos a vencer que gerar√£o alertas - (". $filtro->qtdDiasParaVencimento . ") dias para o vencimento.";
 
 	$dbprocesso = new dbContratoInfo();
 	$nmTabelaContratoInfo = voContratoInfo::getNmTabela();
@@ -1127,7 +1127,7 @@ function criarAlertasEmailGestorColecaoContratos($filtro=null, $log=null, $tipoM
 	if(!isColecaoVazia($colecao)){
 		//$colecao = array($colecao[0]);
 		$tam = sizeof($colecao);
-		$log .= $msgtemp = "<br>Proceder ‡ inclus„o de <b>$tam alertas</b>.";
+		$log .= $msgtemp = "<br>Proceder √† inclus√£o de <b>$tam alertas</b>.";
 		echoo($msgtemp);
 		$countAlertasIncluidos = 0;
 		$countAlertasExistentes = 0;
@@ -1146,11 +1146,11 @@ function criarAlertasEmailGestorColecaoContratos($filtro=null, $log=null, $tipoM
 				if(!existeAlertaVigenteGestorContrato($vocontratoinfo)){
 					//so inclui se nao houver alerta vigente
 					$db->incluir($voAlerta);
-					$log .= "<br>Alerta incluÌdo com sucesso: $msgIdContrato";
+					$log .= "<br>Alerta inclu√≠do com sucesso: $msgIdContrato";
 					$countAlertasIncluidos++;
 				}else{
 					//havendo alerta vigente, deve seguir a indicacao do alerta ja existente
-					//$log .= "<br>J· existe alerta vigente ao contrato:";
+					//$log .= "<br>J√° existe alerta vigente ao contrato:";
 					$countAlertasExistentes++;
 				}			
 				
@@ -1166,7 +1166,7 @@ function criarAlertasEmailGestorColecaoContratos($filtro=null, $log=null, $tipoM
 			
 		}
 		
-		$log .= getLogComFlagImpressao("<br>Alertas IncluÌdos: <b>$countAlertasIncluidos</b>.");
+		$log .= getLogComFlagImpressao("<br>Alertas Inclu√≠dos: <b>$countAlertasIncluidos</b>.");
 		$log .= getLogComFlagImpressao("<br>Alertas Existentes: <b>$countAlertasExistentes</b>.");
 		$msgAlertaErro = "Alertas Erro: <b>$countAlertasErro</b>.";
 		if($countAlertasErro > 0){
@@ -1175,7 +1175,7 @@ function criarAlertasEmailGestorColecaoContratos($filtro=null, $log=null, $tipoM
 		$log .= getLogComFlagImpressao("<br>$msgAlertaErro");
 		
 	}else{
-		$log .= "<br>N„o h· alertas a serem criados.";
+		$log .= "<br>N√£o h√° alertas a serem criados.";
 	}	
 	echoo("FIM");
 	
@@ -1234,7 +1234,7 @@ function getFiltroMensageriaAEnviarEmail($verificarFrequencia=true){
 	}
 	$filtro->setCdHistorico('N', new voMensageria());
 	$filtro->tipo = dominioTipoMensageria::getColecaoTipoAlertaGestor();
-	//echoo("Verificador de FrequÍncia do email: '$filtro->inVerificarFrequencia'.");	
+	//echoo("Verificador de Frequ√™ncia do email: '$filtro->inVerificarFrequencia'.");	
 	$filtro->setaFiltroConsultaSemLimiteRegistro ();
 	
 	return $filtro;	
@@ -1243,7 +1243,7 @@ function getFiltroMensageriaAEnviarEmail($verificarFrequencia=true){
 function criarVOMEnsageriaAlerta($registrobanco,$tipoMensageria=null){
 	$voAlerta = new voMensageria();
 	if($registrobanco == null){
-		throw new excecaoGenerica("Registro n„o pode ser nulo para geraÁ„o de alerta.");
+		throw new excecaoGenerica("Registro n√£o pode ser nulo para gera√ß√£o de alerta.");
 	}
 	
 	$vocontrato = new vocontrato();		 
@@ -1273,7 +1273,7 @@ function criarVOMEnsageriaAlerta($registrobanco,$tipoMensageria=null){
 	}else{
 		$voAlerta->numDiasFrequencia = voMensageria::$NUM_DIAS_FREQUENCIA_MAIL_PADRAO_CONVENIO;
 	}
-	$voAlerta->obs = "Alerta incluÌdo automaticamente.";
+	$voAlerta->obs = "Alerta inclu√≠do automaticamente.";
 	$voAlerta->cdUsuarioInclusao = $voAlerta->cdUsuarioUltAlteracao = constantes::$CD_USUARIO_BATCH;
 	
 	return $voAlerta;	
@@ -1285,7 +1285,7 @@ function getConteudoContratoGestor($array){
 	}
 
 	$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, constantes::$CD_COLUNA_CONTRATO, null);
-	$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Fim.VigÍncia', filtroConsultarContratoConsolidacao::$NmColDtFimVigencia, constantes::$CD_TP_DADO_DATA);
+	$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Fim.Vig√™ncia', filtroConsultarContratoConsolidacao::$NmColDtFimVigencia, constantes::$CD_TP_DADO_DATA);
 
 	$retorno = getCorpoMensagemPorColecao("", $array, $colunasAAcrescentar);
 
@@ -1310,15 +1310,15 @@ function getConteudoContratos($array){
 
 function enviarEmailContratoEmAtraso($arrayRegistroAlertas, $enviarEmail=true) {
 	$remetente = email_sefaz::$REMETENTE_PRINCIPAL;
-	$assunto = "COMUNICA«√O(CONTRATOS SEM RESPOSTA)";
+	$assunto = "COMUNICA√á√ÉO(CONTRATOS SEM RESPOSTA)";
 	$listaEmailTemp = email_sefaz::getListaEmailSAFI();
 	try{
 		if (isColecaoVazia ( $listaEmailTemp )) {
-			throw new excecaoGenerica ( "Destinat·rio inv·lido" );
+			throw new excecaoGenerica ( "Destinat√°rio inv√°lido" );
 		}
 		
 		if (! voMensageria::$ENVIAR_EMAIL_ALTA_GESTAO) {
-			throw new excecaoGenerica ( "Envio de email alta gest„o desativado." );
+			throw new excecaoGenerica ( "Envio de email alta gest√£o desativado." );
 		}
 		
 		$conteudo = getConteudoContratos ( $arrayRegistroAlertas );
@@ -1334,7 +1334,7 @@ function enviarEmailContratoEmAtraso($arrayRegistroAlertas, $enviarEmail=true) {
 
 function enviarEmailAltaGestao($enviarEmail, $count = 0, $msgAproveitavel = null){
 	if($enviarEmail){
-		$ds = "'Alta Gest„o'";
+		$ds = "'Alta Gest√£o'";
 		$log .= "<br><br>Consultando contratos $ds para gerenciar e-mail.";
 		
 		//consulta no periodo maximo, pra depois filtra por competencia/setor
@@ -1348,7 +1348,7 @@ function enviarEmailAltaGestao($enviarEmail, $count = 0, $msgAproveitavel = null
 		
 		$log .= "<br>Emails $ds enviados.<br>";
 		
-		//$log .= enviarEmail("Log execuÁ„o envio email $ds", $log, true, email_sefaz::getListaEmailLogAlertasGestor());
+		//$log .= enviarEmail("Log execu√ß√£o envio email $ds", $log, true, email_sefaz::getListaEmailLogAlertasGestor());
 	}
 	
 	return $log;
@@ -1381,7 +1381,7 @@ function enviarEmailGestorPendenciasAltaGestao($pArrayColecao){
 				
 				if(!$isconvenio){
 					if(isColecaoVazia($listaEmailTemp) || isAtributoArrayVazio($listaEmailTemp)){
-						throw new excecaoAtributoObrigatorio("N„o h· indicaÁ„o de email de gestor e fiscal do contrato. $dsContrato");
+						throw new excecaoAtributoObrigatorio("N√£o h√° indica√ß√£o de email de gestor e fiscal do contrato. $dsContrato");
 					}
 					//acrescenta email unct que fara gestao
 					$listaEmailTemp[] = email_sefaz::$REMETENTE_CONTRATOS;
@@ -1394,7 +1394,7 @@ function enviarEmailGestorPendenciasAltaGestao($pArrayColecao){
 					$log .= enviarEmail ( $assunto, $msg, true, $listaEmailTemp);
 					$indice++;
 				}else{
-					$log .= "<br>N„o enviar email dessa modalidade para ConvÍnios | $dsContrato";
+					$log .= "<br>N√£o enviar email dessa modalidade para Conv√™nios | $dsContrato";
 				}
 				
 			}catch (Exception $ex){
@@ -1402,7 +1402,7 @@ function enviarEmailGestorPendenciasAltaGestao($pArrayColecao){
 			}
 		}
 		
-		$log .= "<br>N˙mero de envios $indice .";
+		$log .= "<br>N√∫mero de envios $indice .";
 	}
 	//echo $log;
 	return $log;
@@ -1418,7 +1418,7 @@ function enviarEmailPorSetor($setor, $pArrayColecao, $msgAproveitavel = null){
 			$prazo = voMensageria::$NUM_DIAS_SEM_RESPOSTA_INFORMAR_SCI;
 			$listaEmail = email_sefaz::getListaEmailSCI();
 		}else{
-			throw new excecaoGenerica("Setor para envio de email com relatÛrio n„o informado.");
+			throw new excecaoGenerica("Setor para envio de email com relat√≥rio n√£o informado.");
 		}
 				
 		//edita a colecao para pegar apenas os registros com o prazo especifico
@@ -1446,7 +1446,7 @@ function enviarEmailPorSetor($setor, $pArrayColecao, $msgAproveitavel = null){
 	$pArrayColecao = getMensagemContratosAVencerSemRespostaSAFI($prazo, $count, $colecaoAltaGestao);	
 	
 	$setor = dominioSetor::getDescricao($setor);	
-	$assunto = "$setor - RelatÛrio ";
+	$assunto = "$setor - Relat√≥rio ";
 	
 	$mensagem = $msgAproveitavel . $pArrayColecao[0];
 	//$mensagem .= getBotaoDetalharAlertas(new voContratoInfo());

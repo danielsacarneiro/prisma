@@ -7,7 +7,7 @@ try{
 	//inicia os parametros
 	inicio();
 
-	$titulo = "PUBLICA«√O";
+	$titulo = "PUBLICA√á√ÉO";
 	setCabecalho($titulo);	
 	
 	$idCampoCaracteristicasDemTramHtml = voDemandaTramitacao::$nmAtrInCaracteristicas;
@@ -71,7 +71,7 @@ function contarTermosPublicacao(texto){
 			conector = "\n";  
 		} 
 	}
-	//exibirMensagem(total + " termos encontrados na publicaÁ„o" + msgcompl);		
+	//exibirMensagem(total + " termos encontrados na publica√ß√£o" + msgcompl);		
 }
 
 function transferirDadosDocumento(sq, cdSetor, ano, tpDoc){
@@ -86,7 +86,7 @@ function transferirDadosDocumento(sq, cdSetor, ano, tpDoc){
 	var retorno = true;
 	var campoUpload = getElementByIdValido("<?=voDocumento::$ID_REQ_FILE_UPLOAD?>");
 	if(campoUpload != null && isAtributoValido(campoUpload.value)){
-		retorno = confirm("Deseja descartar o arquivo fÌsico selecionado?");
+		retorno = confirm("Deseja descartar o arquivo f√≠sico selecionado?");
 		if(retorno){
 			campoUpload.value = "";				
 		}
@@ -105,7 +105,7 @@ function confirmar() {
 		var campoUpload = getElementByIdValido("<?=voDocumento::$ID_REQ_FILE_UPLOAD?>");
 		var campoDocBase = getElementByIdValido("<?=voDocumento::getNmTabela()?>");
 		if(campoDocBase != null && isAtributoValido(campoDocBase.value)){
-			temarquivo = retorno = confirm("Confirma envio do documento e-Conti selecionado " + campoDocBase.value + " (outros arquivos ser„o descartados acaso selecionados)?");
+			temarquivo = retorno = confirm("Confirma envio do documento e-Conti selecionado " + campoDocBase.value + " (outros arquivos ser√£o descartados acaso selecionados)?");
 			if(!retorno){
 				return false;
 			}
@@ -114,7 +114,7 @@ function confirmar() {
 		if(!temarquivo){
 			if(campoUpload != null){
 				if(!isAtributoValido(campoUpload.value)){
-					retorno = confirm("Arquivo para upload n„o selecionado. Deseja continuar sem o upload e copiar manualmente o arquivo?");
+					retorno = confirm("Arquivo para upload n√£o selecionado. Deseja continuar sem o upload e copiar manualmente o arquivo?");
 				}else{
 					temarquivo = true;
 				}
@@ -123,7 +123,7 @@ function confirmar() {
 
 		var isCheckEnvioSEIMarcado = isCheckBoxConsultaSelecionado('<?=$nmCampoCaracteristicasDemTramHtml?>', true);
 		if(temarquivo && !isCheckEnvioSEIMarcado){
-			retorno = confirm("Confirma atualizaÁ„o das demandas SEM envio do documento ao SEI?");
+			retorno = confirm("Confirma atualiza√ß√£o das demandas SEM envio do documento ao SEI?");
 		}
 	
 		if(retorno){
@@ -160,7 +160,7 @@ function confirmar() {
 			            		<TD class="campoformulario" colspan="3">
 								<textarea rows=14 cols="90" id="<?=vocontrato::$nmAtrObservacaoContrato?>" name="<?=vocontrato::$nmAtrObservacaoContrato?>"
 										onBlur="javascript:this.value=normalizar(this.value);contarTermosPublicacao(this.value);" 
-										class="camponaoobrigatorio" required <?=getMsgPlaceHolder("Insira o texto da publicaÁ„o.")?>></textarea>  
+										class="camponaoobrigatorio" required <?=getMsgPlaceHolder("Insira o texto da publica√ß√£o.")?>></textarea>  
 								</TD>
 			        			</TR>	                    
 			                    <TR>
@@ -182,7 +182,7 @@ function confirmar() {
 		                			echo " <b>OU Selecione existente</b>: $dadosdoc";
 		                			
 		                			$arraytemp = array($nmCampoCaracteristicasDemTramHtml, null, null, 1, false, "", false, "");
-		                			$descricao = getTextoHTMLTagMouseOver("Upload.SEI", "Upload autom·tico do documento ao SEI.");
+		                			$descricao = getTextoHTMLTagMouseOver("Upload.SEI", "Upload autom√°tico do documento ao SEI.");
 		                			$arraytemp[19] = "$descricao ";
 		                			//$arraytemp[20] = "Informe se deseja enviar automaticamente o documento para o SEI.";
 		                			$dadoslinha2 =  dominioCaracteristicasDemandaTram::getHtmlChecksBoxArray($arraytemp);
@@ -192,7 +192,7 @@ function confirmar() {
 				                ?>  
 								</TD>
 			        			</TR>			                    
-			            		<TH class="campoformulario" nowrap>Dt.PublicaÁ„o:</TH>
+			            		<TH class="campoformulario" nowrap>Dt.Publica√ß√£o:</TH>
 			            		<TD class="campoformulario" colspan="3">
 								<?=getInputTextData(vocontrato::$nmAtrDtPublicacaoContrato, vocontrato::$nmAtrDtPublicacaoContrato, "", constantes::$CD_CLASS_CAMPO_OBRIGATORIO)?>  
 								</TD>

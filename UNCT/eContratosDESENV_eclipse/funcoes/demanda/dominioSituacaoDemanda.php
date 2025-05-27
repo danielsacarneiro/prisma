@@ -26,9 +26,9 @@ Class dominioSituacaoDemanda extends dominio{
 	static $DS_SITUACAO_DEMANDA_EM_ANDAMENTO = "Andamento";
 	static $DS_SITUACAO_DEMANDA_SUSPENSA = "Suspensa";	
 	static $DS_SITUACAO_DEMANDA_ARQUIVADA = "Arquivada";
-	static $DS_SITUACAO_DEMANDA_A_REVISAR = "Revis„o";
+	static $DS_SITUACAO_DEMANDA_A_REVISAR = "Revis√£o";
 	static $DS_SITUACAO_DEMANDA_ASSINATURA = "Assinatura";
-	static $DS_SITUACAO_EM_PUBLICACAO = "PublicaÁ„o";
+	static $DS_SITUACAO_EM_PUBLICACAO = "Publica√ß√£o";
 	static $DS_SITUACAO_AGUARDANDO_EMPENHO = "Sem NE/DDO";
 	static $DS_SITUACAO_AGUARDANDO_LICON = "Sistemas Externos";
 	static $DS_SITUACAO_PARA_FECHAMENTO = "A Fechar";

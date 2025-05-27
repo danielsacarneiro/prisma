@@ -194,7 +194,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 			<TR>
                 <TH class="campoformulario" nowrap width="1%">Tp.Documento:</TH>
                 <TD class="campoformulario"><?php echo $comboTp->getHtmlCombo(voDocumento::$nmAtrTp,voDocumento::$nmAtrTp, $filtro->tp, true, "camponaoobrigatorio", true, "");?></TD>			
-                <TH class="campoformulario" nowrap>Número:</TH>
+                <TH class="campoformulario" nowrap>NÃºmero:</TH>
                 <TD class="campoformulario">
                 <INPUT type="text" id="<?=voDocumento::$nmAtrSq?>" name="<?=voDocumento::$nmAtrSq?>"  value="<?php if($filtro->sq != null) echo complementarCharAEsquerda($filtro->sq, "0", TAMANHO_CODIGOS);?>"  class="camponaoobrigatorio" size="7" >
                 | Num.Doc.SEI: 
@@ -233,7 +233,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                     <TH class="headertabeladados" width="1%">Ano</TH>
                     <TH class="headertabeladados" width="1%" nowrap >Setor</TH>
                     <TH class="headertabeladados" width="1%" nowrap >Tp.Documento</TH>
-                    <TH class="headertabeladados" width="1%" nowrap >Número</TH>
+                    <TH class="headertabeladados" width="1%" nowrap >NÃºmero</TH>
                     <TH class="headertabeladados" width="1%" nowrap >Doc.SEI</TH>
                     <TH class="headertabeladados" width="90%" nowrap >Link</TH>
                     <TH class="headertabeladados" width="1%" nowrap >Fisico</TH>
@@ -310,7 +310,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                     <TD class="tabeladadosalinhadocentro" colspan=<?=$colspan?>><?=$paginacao->criarLinkPaginacaoGET()?></TD>
                 </TR>				
                 <TR>
-                    <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s) na página: <?=$i?></TD>
+                    <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s) na pÃ¡gina: <?=$i?></TD>
                 </TR>
                 <TR>
                     <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s): <?=$numTotalRegistros?></TD>

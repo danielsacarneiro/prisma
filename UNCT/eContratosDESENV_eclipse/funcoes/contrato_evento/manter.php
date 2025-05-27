@@ -74,7 +74,7 @@ function isFormularioValido() {
 
 	var nmCampoCaracteristicas = "<?=$nmCampoCaracteristicasHtml?>";
 	if(!isCheckBoxSelecionado(nmCampoCaracteristicas, true)){
-		exibirMensagem("Selecione pelo menos um item 'CaracterÌsticas'.");		
+		exibirMensagem("Selecione pelo menos um item 'Caracter√≠sticas'.");		
 		return false;		
 	}
 
@@ -195,23 +195,23 @@ $alertaTermoNaoNumerado = $array[2];
 				
 				include_once(caminho_util. "dominioSimNao.php");
 				$comboSimNao = new select(dominioSimNao::getColecao());
-				echo "| ". getTextoHTMLTagMouseOver("Reajuste.CCT", "Indicar se se trata de reajuste por convenÁ„o coletiva de trabalho (CCT).") . ":" . $comboSimNao->getHtmlCombo(voContratoEvento::$nmAtrInCCT,voContratoEvento::$nmAtrInCCT, $vo->inCCT, true, "campoobrigatorio", false,
+				echo "| ". getTextoHTMLTagMouseOver("Reajuste.CCT", "Indicar se se trata de reajuste por conven√ß√£o coletiva de trabalho (CCT).") . ":" . $comboSimNao->getHtmlCombo(voContratoEvento::$nmAtrInCCT,voContratoEvento::$nmAtrInCCT, $vo->inCCT, true, "campoobrigatorio", false,
 	            		" required ");
 				?>	
-			| Õndice: 
+			| √çndice: 
             <INPUT type="text" id="<?=voContratoEvento::$nmAtrVlIndice?>" name="<?=voContratoEvento::$nmAtrVlIndice?>"  value="<?=getMoeda($vo->vlIndice,6);?>" 
             class="camponaoobrigatorioalinhadodireita" size="15" >
 							
 				</TD>
 	        </TR>	        	        	        		
 		<TR>	
-			<TH class="campoformulario" nowrap><?=getTextoHTMLTagMouseOver("Dt.Efeitos", "Efeitos se iniciam com a vigÍncia do contrato.")?>:&nbsp;&nbsp;</TH>
+			<TH class="campoformulario" nowrap><?=getTextoHTMLTagMouseOver("Dt.Efeitos", "Efeitos se iniciam com a vig√™ncia do contrato.")?>:&nbsp;&nbsp;</TH>
             <TD class="campoformulario" colspan="3">
 				<?=getInputTextData(voContratoEvento::$nmAtrDtReferencia, voContratoEvento::$nmAtrDtReferencia, getData($vo->dtReferencia), constantes::$CD_CLASS_CAMPO_OBRIGATORIO);?>
             </TD>
         </TR>
 		<TR>	
-			<TH class="campoformulario" nowrap>CaracterÌsticas:&nbsp;&nbsp;</TH>
+			<TH class="campoformulario" nowrap>Caracter√≠sticas:&nbsp;&nbsp;</TH>
             <TD class="campoformulario" colspan="3">            
             <?php
             $varCamposPermiteAlteracao = "varJSCamposCaracteristicasPermitidos";
@@ -223,7 +223,7 @@ $alertaTermoNaoNumerado = $array[2];
 	        $jsOnClickNaoValidaData = "isCheckBoxPermiteAlteracao(this, $pPropriedadeValorCondicao, $varCamposPermiteAlteracao);";
 	            
 	        $arrayParamCarac = array($nmCampoCaracteristicasHtml, $vo->inCaracteristicas, dominioCaracteristicasContratoEvento::getColecao(), 1, false, $jsOnClickNaoValidaData, false, " ");
-	        $legenda[dominioCaracteristicasContratoEvento::$CD_NAOVALIDA_FATOR] = "Sugere-se utilizar quando o valor unit·rio N√O for mensal!";
+	        $legenda[dominioCaracteristicasContratoEvento::$CD_NAOVALIDA_FATOR] = "Sugere-se utilizar quando o valor unit√°rio N√ÉO for mensal!";
 	        $arrayParamCarac[12] = true;
 	        $arrayParamCarac[20] = $legenda;
 	        echo dominioAutorizacao::getHtmlChecksBoxArray($arrayParamCarac);

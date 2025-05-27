@@ -128,8 +128,8 @@ class filtroManterGestor extends filtroManter{
 	function getAtributosOrdenacao() {
 		$nmTabela = vogestor::getNmTabela();
 		$varAtributos = array (
-				"$nmTabela.".vogestor::$nmAtrCd => "CÛdigo",
-				vogestor::$nmAtrDescricao => "DescriÁ„o",
+				"$nmTabela.".vogestor::$nmAtrCd => "C√≥digo",
+				vogestor::$nmAtrDescricao => "Descri√ß√£o",
 		);
 		return $varAtributos;
 	}

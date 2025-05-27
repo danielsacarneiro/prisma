@@ -11,11 +11,11 @@ class dominioModalidadeProcLicitatorio extends dominio {
 	static $CD_MODALIDADE_INEXIGIBILIDADE = "IN";
 	
 
-	static $DS_MODALIDADE_PREGAO_ELETRONICO = "Pregão Eletrônico";
-	static $DS_MODALIDADE_PREGAO_PRESENCIAL = "Pregão Presencial";
-	static $DS_MODALIDADE_CONCORRENCIA = "Concorrência";
+	static $DS_MODALIDADE_PREGAO_ELETRONICO = "PregÃ£o EletrÃ´nico";
+	static $DS_MODALIDADE_PREGAO_PRESENCIAL = "PregÃ£o Presencial";
+	static $DS_MODALIDADE_CONCORRENCIA = "ConcorrÃªncia";
 	static $DS_MODALIDADE_CONVITE = "Convite";
-	static $DS_MODALIDADE_TOMADA_PRECOS = "Tomada de Preços";
+	static $DS_MODALIDADE_TOMADA_PRECOS = "Tomada de PreÃ§os";
 	static $DS_MODALIDADE_DISPENSA = "Dispensa";
 	static $DS_MODALIDADE_INEXIGIBILIDADE = "Inexigibilidade";
 	
@@ -34,17 +34,17 @@ class dominioModalidadeProcLicitatorio extends dominio {
 	static $CD_MODALIDADE_CI = "CI";
 	static $CD_MODALIDADE_SD = "SD";
 		
-	static $DS_MODALIDADE_SBOF = "Seleção.B.Orçamento Fixo";
-	static $DS_MODALIDADE_LPI = "Licitação Pública Internacional";
-	static $DS_MODALIDADE_LPN = "Licitação Pública Nacional";
-	static $DS_MODALIDADE_CONTRATACAO_DIRETA = "Contratação Direta";
-	static $DS_MODALIDADE_COMPARACAO_PRECOS = "Comparação Preço";
-	static $DS_MODALIDADE_SB_MENOR_CUSTO = "Seleção.B.Menor Custo";
-	static $DS_MODALIDADE_SB_QUALIDADE_CUSTO = "Seleção.B.Qualidade Custo";
-	static $DS_MODALIDADE_SB_QUALIDADE = "Seleção.B.Qualidade";
-	static $DS_MODALIDADE_SQC = "Seleção.Qualificação.Consultor";
+	static $DS_MODALIDADE_SBOF = "SeleÃ§Ã£o.B.OrÃ§amento Fixo";
+	static $DS_MODALIDADE_LPI = "LicitaÃ§Ã£o PÃºblica Internacional";
+	static $DS_MODALIDADE_LPN = "LicitaÃ§Ã£o PÃºblica Nacional";
+	static $DS_MODALIDADE_CONTRATACAO_DIRETA = "ContrataÃ§Ã£o Direta";
+	static $DS_MODALIDADE_COMPARACAO_PRECOS = "ComparaÃ§Ã£o PreÃ§o";
+	static $DS_MODALIDADE_SB_MENOR_CUSTO = "SeleÃ§Ã£o.B.Menor Custo";
+	static $DS_MODALIDADE_SB_QUALIDADE_CUSTO = "SeleÃ§Ã£o.B.Qualidade Custo";
+	static $DS_MODALIDADE_SB_QUALIDADE = "SeleÃ§Ã£o.B.Qualidade";
+	static $DS_MODALIDADE_SQC = "SeleÃ§Ã£o.QualificaÃ§Ã£o.Consultor";
 	static $DS_MODALIDADE_CONSULTOR_INDIV = "Consultor.Individual";
-	static $DS_MODALIDADE_SD = "Seleção.Direta Consultores";
+	static $DS_MODALIDADE_SD = "SeleÃ§Ã£o.Direta Consultores";
 	
 	static $DS_PROFISCO = "PROFISCO";
 	
@@ -107,11 +107,11 @@ class dominioModalidadeProcLicitatorio extends dominio {
 		
 	static function getColecaoImportacaoPlanilha(){
 		return array(
-				self::$CD_MODALIDADE_PREGAO_ELETRONICO => "eletrônico*eletronico",
+				self::$CD_MODALIDADE_PREGAO_ELETRONICO => "eletrÃ´nico*eletronico",
 				self::$CD_MODALIDADE_PREGAO_PRESENCIAL => "presencial",
-				self::$CD_MODALIDADE_CONCORRENCIA => "concorrenc*concorrência",
+				self::$CD_MODALIDADE_CONCORRENCIA => "concorrenc*concorrÃªncia",
 				self::$CD_MODALIDADE_CONVITE => "carta*convite",
-				self::$CD_MODALIDADE_TOMADA_PRECOS => "tomada*preco*preço",
+				self::$CD_MODALIDADE_TOMADA_PRECOS => "tomada*preco*preÃ§o",
 				self::$CD_MODALIDADE_DISPENSA => "dispensa",
 				self::$CD_MODALIDADE_INEXIGIBILIDADE => "inexig",
 		);

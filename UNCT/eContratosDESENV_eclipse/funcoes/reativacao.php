@@ -43,7 +43,7 @@ $votemp->inDesativado = "N";
 $arrayAtributosEspecificosCdValor = dbprocesso::incluirAtributoEspecificoArray(vocontrato::$nmAtrInDesativado, "inDesativado",  dominioTpDadosSQL::$CD_TP_DADO_STRING, $arrayAtributosEspecificosCdValor);
 $db->alterarEspecifico($votemp, $arrayAtributosEspecificosCdValor);
 
-echo getTagHtmlJavaScript("alert('Reativação realizada com sucesso!');window.close();");
+echo getTagHtmlJavaScript("alert('ReativaÃ§Ã£o realizada com sucesso!');window.close();");
 
 //redirecionarPagina($linkSEI);
 }catch (Exception $ex){

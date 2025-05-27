@@ -105,7 +105,7 @@ function detalharDemandaRendimento(){
                 <TH class="campoformulario" nowrap width="1%">
                        <?php                        
                         	/*$comboMeses = new select(dominioMeses::getColecao());
-                        	echo "MÍs " . $comboMeses->getHtmlCombo(filtroConsultarDemandaUsuario::$ID_REQ_MES
+                        	echo "M√™s " . $comboMeses->getHtmlCombo(filtroConsultarDemandaUsuario::$ID_REQ_MES
                         			,filtroConsultarDemandaUsuario::$ID_REQ_MES
                         			,$filtro->mesFiltro
                         			, true
@@ -141,7 +141,7 @@ function detalharDemandaRendimento(){
                     <TH class="headertabeladados" width="30%" <?=$rowspan?>>Contratada</TH>
                     <TH class="headertabeladados" width="70%" <?=$rowspan?>>Objeto</TH>
                     <TH class="headertabeladados" width="15%" <?=$rowspan?>>Gestor</TH>
-                    <TH class="headertabeladados" width="1%" <?=$rowspan?>>InÌcio</TH>
+                    <TH class="headertabeladados" width="1%" <?=$rowspan?>>In√≠cio</TH>
                     <TH class="headertabeladados" width="1%" <?=$rowspan?>>Fim</TH>
                     <TH class="headertabeladados" width="1%" <?=$rowspan?>>Anos</TH>
                     <TH class="headertabeladados" width="1%" <?=$rowspan?>>Mensal</TH>
@@ -238,7 +238,7 @@ function detalharDemandaRendimento(){
 						$colecaoChaveItens = getColecaoVOEntidadeDeUMAColecaoRegistro($colecaoItensMater, new voContratoEventoItem(), voContratoEventoItem::getColecaoNomeAtributosChaveItemIsolado());
 						//var_dump($colecaoReajustes);
 						if(isColecaoVazia($colecaoReajustes)){
-							$dadosSimulacao .= "<TD class='tabeladadosdestacado' nowrap> ERRO AO CONSULTAR: N√O EXISTE CONTRATO EVENTO </TD>\n";
+							$dadosSimulacao .= "<TD class='tabeladadosdestacado' nowrap> ERRO AO CONSULTAR: N√ÉO EXISTE CONTRATO EVENTO </TD>\n";
 							$tituloSimulacaoConteudo .= $dadosSimulacao;
 						}
 						$tamReajuste = sizeof($colecaoReajustes);

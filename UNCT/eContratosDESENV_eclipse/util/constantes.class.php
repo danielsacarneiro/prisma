@@ -4,7 +4,8 @@ include_once 'normativos.php';
   Class constantes {
   	static $IN_USAR_MENU_NOVO = TRUE;
   	
-  	static $CD_CODIFICACAO_PADRAO_ECONTI = 'ISO-8859-1';
+  	//static $CD_CODIFICACAO_PADRAO_ECONTI = 'ISO-8859-1';
+  	static $CD_CODIFICACAO_PADRAO_ECONTI = 'utf-8';
   	static $URL_PAGINA_INICIAL_SISTEMA = "/wordpress/UNCT/eContratosDESENV_eclipse/index.php";
   	static $NM_IMAGEM_LOGO_SISTEMA= "logo_bola.png";
   	static $NM_IMAGEM_LOGO_SISTEMA_LARANJA= "logo_bola.laranja.png";
@@ -15,14 +16,16 @@ include_once 'normativos.php';
   	static $ID_SERVICO_SEI = 'publicacao';
   	static $ID_SISTEMA_SEI_ECONTI = 'e-Conti';
   	static $SERVIDOR_ACESSO_SEI = 'sei.pe.gov.br'; 
+  	//static $SERVIDOR_ACESSO_SEI = '200.238.74.179';
+  	
   	static $SERVIDOR_ACESSO_SEI_TREINAMENTO = 'sei4treina.pe.gov.br';
   	
   	static $CD_USU_VISITANTE = 0;
   	
-  	static $DS_MULTIPLOS_REGISTROS = "M˙ltiplos Registros";
+  	static $DS_MULTIPLOS_REGISTROS = "M√∫ltiplos Registros";
   	
   	static $NM_AUTORIDADE_PUBLICACAO = "Carlos Eduardo Araujo Pereira-Gerente Geral Administrativo";
-  	//static $NM_AUTORIDADE_PUBLICACAO = "F·bio Henrique Soares de Oliveira-Secret·rio Executivo de CoordenaÁ„o Institucional";  	
+  	//static $NM_AUTORIDADE_PUBLICACAO = "F√°bio Henrique Soares de Oliveira-Secret√°rio Executivo de Coordena√ß√£o Institucional";  	
   	 
   	static $FLAG_IMPRESSAO_LOG_ATIVADO = true;
   	static $FLAG_LOG_JOB_ATIVADO = false;
@@ -65,15 +68,15 @@ include_once 'normativos.php';
     static $ID_REQ_CD_FUNCAO = "funcao";
     
     static $DS_SIM  = "Sim";
-    static $DS_NAO  = "N„o";
+    static $DS_NAO  = "N√£o";
     static $DS_OPCAO_TODOS = "Todos";
     static $DS_OPCAO_NENHUM = "Nenhum";
     static $DS_OPCAO_TEM = "Tem?";
     static $DS_OPCAO_EXCETO = "Exceto";
-    static $DS_OPCAO_NAO_INFORMADO = "*N„o informado*";
+    static $DS_OPCAO_NAO_INFORMADO = "*N√£o informado*";
     static $DS_NAOINFORMADO = "NAO.INFORMADO";
     
-    static $DS_OPCAO_NAO_SEAPLICA = "*N„o se aplica*";
+    static $DS_OPCAO_NAO_SEAPLICA = "*N√£o se aplica*";
     static $DS_OPCAO_SELECIONE = "--Selec.--";
      
     static $CD_SIM  = "S";
@@ -114,7 +117,7 @@ include_once 'normativos.php';
     static $CD_CAMPO_SUBSTITUICAO = "[[*]]";
     static $CD_CAMPO_SEPARADOR_CHAVES = "[[**]]";
     static $CD_CAMPO_SEPARADOR_ROBO_RPA = "[**]";
-    static $DS_CAMPO_NAO_ENCONTRADO= "N√O.ENCONTRADO";
+    static $DS_CAMPO_NAO_ENCONTRADO= "N√ÉO.ENCONTRADO";
     static $CD_CAMPO_NULO = "null";
     static $CD_CAMPO_NAO_NULO = "not null";
     static $ID_REQ_SESSAO_VO = "vo";
@@ -152,8 +155,8 @@ include_once 'normativos.php';
     
     //os dados do usuario batch estao no banco wordpress
     static $CD_USUARIO_BATCH = 26;
-    static $NM_USUARIO_BATCH = "USU¡RIO BATCH";
-    static $NM_USUARIO_ROBO = "USU¡RIO ROB‘";
+    static $NM_USUARIO_BATCH = "USU√ÅRIO BATCH";
+    static $NM_USUARIO_ROBO = "USU√ÅRIO ROB√î";
     
     static $VL_GLOBAL_ENVIO_PGE = 2000000;
     static $VL_GLOBAL_ENVIO_PGE_DISPENSA_INEX = 300000;    
@@ -179,7 +182,7 @@ include_once 'normativos.php';
     static $NUM_DIAS_PRAZO_PGE_CONVALIDACAO = 30;
     static $ID_INPUT_AREA_TRANSFERENCIA = "ID_INPUT_AREA_TRANSFERENCIA";
     static $ID_DIV_AREA_TRANSFERENCIA = "ID_DIV_AREA_TRANSFERENCIA";
-    static $TEXTO_DESPACHO_PADRAO = "Por competÍncia.";
+    static $TEXTO_DESPACHO_PADRAO = "Por compet√™ncia.";
     static $TAM_NUM_INCIDENTE_PADRAO = 8;
     static $MSG_REFRESH_BIBLIO = "Atualize as bibliotecas do sistema teclando CTRL + F5 ";
     

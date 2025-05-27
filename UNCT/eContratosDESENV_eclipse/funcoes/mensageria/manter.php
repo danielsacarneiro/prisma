@@ -66,7 +66,7 @@ try{
 		
 	$isUsuExterno = dominioPermissaoUsuario::isFuncaoAcessoListaBrancaVO($vo);
 	if($isUsuExterno && !$isusugestorOUFiscal){
-		throw new excecaoGenerica("Apenas Gestor ou Fiscal do contrato tem autorização para a função desejada!");
+		throw new excecaoGenerica("Apenas Gestor ou Fiscal do contrato tem autorizaÃ§Ã£o para a funÃ§Ã£o desejada!");
 	}
 	//varDumpAdmin($isUsuExterno);
 
@@ -91,12 +91,12 @@ function isFormularioValidoUsuExterno() {
 	var inprorrog = campoInProrrog.value;
 
 	if(!isAtributoValido(inprorrog)){
-		exibirMensagem("Indique se o contrato será prorrogado ou não!");
+		exibirMensagem("Indique se o contrato serÃ¡ prorrogado ou nÃ£o!");
 		return false;
 	}
 
 	if(inprorrog == "N" && !isAtributoValido(campoSEISubstituto.value)){
-		var flag = confirm("Deseja continuar sem indicação do SEI substituto ao presente contrato não prorrogado?");
+		var flag = confirm("Deseja continuar sem indicaÃ§Ã£o do SEI substituto ao presente contrato nÃ£o prorrogado?");
 		if(!flag){
 			return false;
 		}
@@ -105,7 +105,7 @@ function isFormularioValidoUsuExterno() {
 	var campoOBS = getElementByIdValido("<?=voMensageria::$nmAtrObs?>");
 	//alert(campoOBS.value);
 	if(campoOBS.value == "<?=voMensageria::$MSG_ALERTA_INCLUSAO_AUTOMATICA?>."){
-		exibirMensagem("Se desejar, acrescente informações relevantes ao campo 'Observação'.");
+		exibirMensagem("Se desejar, acrescente informaÃ§Ãµes relevantes ao campo 'ObservaÃ§Ã£o'.");
 	}	
 	
 	return true;
@@ -145,7 +145,7 @@ function confirmar() {
 
 	var campoHabilitado = getElementByIdValido("<?=voMensageria::$nmAtrInHabilitado?>");
 	if(campoHabilitado.value == "S"){
-		var isContinuarHabil = confirm("Os alertas/e-mails permanecerão HABILITADOS. Desabilite-os no campo informado se assim entender. Deseja prosseguir?");
+		var isContinuarHabil = confirm("Os alertas/e-mails permanecerÃ£o HABILITADOS. Desabilite-os no campo informado se assim entender. Deseja prosseguir?");
 		if(!isContinuarHabil){
 			campoHabilitado.focus();
 			return false;
@@ -238,20 +238,20 @@ function iniciar(){
 	            <TD class="campoformulario" colspan=3>
 	            <?php	            
 	            if(!$isInclusao){
-	            	echo getTextoHTMLNegrito("Contrato.será.prorrogado?:")
+	            	echo getTextoHTMLNegrito("Contrato.serÃ¡.prorrogado?:")
 	            	. $comboSimNao->getHtmlCombo(voContratoInfo::$nmAtrInSeraProrrogado,voContratoInfo::$nmAtrInSeraProrrogado, $voContratoInfo->inSeraProrrogado, true, "camponaoobrigatorio", false, "onChange='formatarForm();'");
 	            	$conectorHTML = "|";
 	            }	             
 	            //getInputText($idText, $nmText, $value, $class = null, $size = null, $maxlength = null, $complementoHTML = null) {
 	            	
 	            $tamcampoSEI = 25;
-	            echo getTextoHTMLNegrito("$conectorHTML SEI.Prorrogação: ")
+	            echo getTextoHTMLNegrito("$conectorHTML SEI.ProrrogaÃ§Ã£o: ")
 	            	. getInputText(
 	            		voMensageria::$nmAtrSEIProrrogacao
 	            		, voMensageria::$nmAtrSEIProrrogacao, 
 	            			voDemandaTramitacao::getNumeroPRTComMascara($vo->SEIProrrogacao, false), null, $tamcampoSEI);
 	             
-	             echo "| " . getTextoHTMLTagMouseOver("<b>SEI.Contrato.Substituto</b>", "Indique o SEI da contratação que eventualmente substituirá o presente contrato (se novo processo licitatório, por ex.).")
+	             echo "| " . getTextoHTMLTagMouseOver("<b>SEI.Contrato.Substituto</b>", "Indique o SEI da contrataÃ§Ã£o que eventualmente substituirÃ¡ o presente contrato (se novo processo licitatÃ³rio, por ex.).")
 	             		. ":" . getInputText(voContratoInfo::$nmAtrSEIContratoSubstituto
 	            		, voContratoInfo::$nmAtrSEIContratoSubstituto, voDemandaTramitacao::getNumeroPRTComMascara($voContratoInfo->SEIContratoSubstituto, false), null, $tamcampoSEI);	             		
 	             
@@ -259,13 +259,13 @@ function iniciar(){
 	            
 	             //echo $voContratoInfo->inPrazoProrrogacao;
 	            if(in_array($voContratoInfo->inPrazoProrrogacao, array_keys(dominioProrrogacaoContrato::getColecaoPermiteProrrogacaoSQL()))){
-	            	echo " *" . getTextoHTMLDestacado("Confirmar se o SEI é de contrato substituto ou apenas prorrogação.");
+	            	echo " *" . getTextoHTMLDestacado("Confirmar se o SEI Ã© de contrato substituto ou apenas prorrogaÃ§Ã£o.");
 	            }
 	            
 	            ?></TD>	            
 	        </TR>	        	       
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">Frequência:</TH>
+	            <TH class="campoformulario" nowrap width="1%">FrequÃªncia:</TH>
 	            <TD class="campoformulario" colspan="3">
 				<?php				                        
 				echo getInputText(voMensageria::$nmAtrNumDiasFrequencia, voMensageria::$nmAtrNumDiasFrequencia, $vo->numDiasFrequencia, constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 3, 3, " onkeyup='validarCampoNumerico(this, event, false);'");
@@ -273,7 +273,7 @@ function iniciar(){
 				</TD>
 	        </TR>	        
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">Período:</TH>
+	            <TH class="campoformulario" nowrap width="1%">PerÃ­odo:</TH>
 	            <TD class="campoformulario" colspan="3">
 				<?php
 				$dataInicio = getData($vo->dtInicio);
@@ -286,7 +286,7 @@ function iniciar(){
 				</TD>
 	        </TR>	        
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">Observação:</TH>
+	            <TH class="campoformulario" nowrap width="1%">ObservaÃ§Ã£o:</TH>
 	            <TD class="campoformulario" colspan="3"><textarea rows="5" cols="80" id="<?=voMensageria::$nmAtrObs?>" name="<?=voMensageria::$nmAtrObs?>" class="camponaoobrigatorio"><?=$vo->obs?></textarea>
 				</TD>
 	        </TR>	        

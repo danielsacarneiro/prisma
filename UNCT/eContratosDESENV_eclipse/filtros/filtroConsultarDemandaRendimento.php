@@ -205,7 +205,7 @@ class filtroConsultarDemandaRendimento extends filtroConsultarDemandaGestao {
 	
 	function getAtributosOrdenacao(){
 		$varAtributos = array(
-				filtroConsultarDemandaRendimento::$NmColNuSaidas => "Saídas",
+				filtroConsultarDemandaRendimento::$NmColNuSaidas => "SaÃ­das",
 				filtroConsultarDemandaRendimento::$NmColNuEntradas => "Entradas",				
 		);
 		

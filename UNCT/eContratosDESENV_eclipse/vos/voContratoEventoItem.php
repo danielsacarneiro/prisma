@@ -62,7 +62,7 @@ class voContratoEventoItem extends voentidade {
 	var $vocontratoevento;
 	
 	// ...............................................................
-	// Funcoes ( Propriedades e métodos da classe )
+	// Funcoes ( Propriedades e mÃ©todos da classe )
 	function __construct($arrayChave = null) {
 		parent::__construct1 ($arrayChave);
 		//apenas tera historico quando reajuste retroativo for incluido
@@ -289,7 +289,7 @@ class voContratoEventoItem extends voentidade {
 		$vlitem = $this->vlItem;
 		$vlunititem = $this->vlUnitario;
 		
-		//considerando que o qtd nao � um valor exato, nem suficientemente aproximado, vamos encontra-lo
+		//considerando que o qtd nao é um valor exato, nem suficientemente aproximado, vamos encontra-lo
 		/*$qtd = $vlitem/$vlunititem/$fator;
 		$retorno = $qtd*$vlunitarioATUAL*$fator;*/
 		

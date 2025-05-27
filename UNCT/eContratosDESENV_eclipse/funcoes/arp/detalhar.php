@@ -25,7 +25,7 @@ $titulo = $vo::getTituloJSP();
 $complementoTit = "";
 $isExclusao = false;
 if($isHistorico)
-	$complementoTit = " Histórico";
+	$complementoTit = " HistÃ³rico";
 
 $funcao = @$_GET["funcao"];
 if($funcao == constantes::$CD_FUNCAO_EXCLUIR){
@@ -96,7 +96,7 @@ function confirmar() {
             			size="10" 
             			maxlength="10" readonly><?=$msgAssinatura?>
 			</TD>
-			<TH class="campoformulario" nowrap width="1%"><?=voDemanda::getNomeObjetoJSP().getTextoHTMLTagMouseOver("", "Numeração exclusiva do " . constantes::$nomeSistema)?>:</TH>
+			<TH class="campoformulario" nowrap width="1%"><?=voDemanda::getNomeObjetoJSP().getTextoHTMLTagMouseOver("", "NumeraÃ§Ã£o exclusiva do " . constantes::$nomeSistema)?>:</TH>
 	        <TD class="campoformulario">
 	            <?php 
 	            $arrayParametroXNmAtributo = array ("cd" => voDemanda::$nmAtrCd,
@@ -108,7 +108,7 @@ function confirmar() {
            </TR>
 		<TR>
             </TD>
-	            <TH class="campoformulario" nowrap width="1%">Características:</TH>
+	            <TH class="campoformulario" nowrap width="1%">CaracterÃ­sticas:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            <?php 
 	            $itemNenhum = constantes::$CD_OPCAO_NENHUM;
@@ -210,7 +210,7 @@ function confirmar() {
                     			size="10" 
                     			maxlength="10" readonly>
                     			
-                    	Publicação: <INPUT type="text" 
+                    	PublicaÃ§Ã£o: <INPUT type="text" 
                     	       id="<?=voARP::$nmAtrDtPublicacao?>" 
                     	       name="<?=voARP::$nmAtrDtPublicacao?>" 
                     			value="<?=getData($vo->dtPublicacao)?>" 

@@ -18,28 +18,28 @@ Class dominioProrrogacaoContrato extends dominio{
 	
 	static $CD_NAO_SEAPLICA = 99;
 	
-	static $DS_ART57_II = "Art.57,II-serv.contínuos em geral";
+	static $DS_ART57_II = "Art.57,II-serv.contÃ­nuos em geral";
 
 	// https://www.zenite.blog.br/nos-contratos-de-locacao-de-equipamentos-com-fornecimento-de-insumos-o-prazo-e-a-possibilidade-de-prorrogacao-devem-ser-fundamentados-no-art-57-inc-ii-ou-no-inc-iv/
 	static $DS_ART57_IV = "Art.57,IV-Aluguel.equipamentos|util.softwares";
-	static $DS_ART57_V = "Art.57,V-Emergências/segurança nacional";
-	static $DS_ART57_PAR_1 = "Art.57,§1-Justificadas";
+	static $DS_ART57_V = "Art.57,V-EmergÃªncias/seguranÃ§a nacional";
+	static $DS_ART57_PAR_1 = "Art.57,Â§1-Justificadas";
 	static $DS_NAO_SEAPLICA = "Outros...";
 	
 	static $DS_COVID = "LC.425/2020-Covid.PrazoIndeterminado(Lei.8666/93)";
 	static $DS_ART57_I_PPA = "Art.57,I - PPA";
-	static $DS_NOVA_LEI_LICITACOES = "Nova Lei licitações (art. 105)-Geral";
-	static $DS_NOVA_LEI_LICITACOES_SERV_CONTINUOS = "Nova Lei licitações (art. 106)-Serv.Contínuos (5anos)";
-	static $DS_NOVA_LEI_LICITACOES_SERV_CONTINUOS_ART107 = "Nova Lei licitações (art. 107)-Serv.Contínuos(10anos)";
-	static $DS_IMPRORROGAVEL = "Lei.8666/93(Não.Prorrog.)";
-	static $DS_IMPRORROGAVEL_NLC = "Nova Lei licitações(Não.Prorrog.)";
-	static $DS_NOVA_LEI_LICITACOES_ESCOPO_ART111 = "Nova Lei licitações (art. 111)-Escopo";
+	static $DS_NOVA_LEI_LICITACOES = "Nova Lei licitaÃ§Ãµes (art. 105)-Geral";
+	static $DS_NOVA_LEI_LICITACOES_SERV_CONTINUOS = "Nova Lei licitaÃ§Ãµes (art. 106)-Serv.ContÃ­nuos (5anos)";
+	static $DS_NOVA_LEI_LICITACOES_SERV_CONTINUOS_ART107 = "Nova Lei licitaÃ§Ãµes (art. 107)-Serv.ContÃ­nuos(10anos)";
+	static $DS_IMPRORROGAVEL = "Lei.8666/93(NÃ£o.Prorrog.)";
+	static $DS_IMPRORROGAVEL_NLC = "Nova Lei licitaÃ§Ãµes(NÃ£o.Prorrog.)";
+	static $DS_NOVA_LEI_LICITACOES_ESCOPO_ART111 = "Nova Lei licitaÃ§Ãµes (art. 111)-Escopo";
 	
 	
 	// ...............................................................
 	// Construtor
 	// ...............................................................
-	// FunÃ§Ãµes ( Propriedades e mÃ©todos da classe )
+	// FunÃƒÂ§ÃƒÂµes ( Propriedades e mÃƒÂ©todos da classe )
 
 	static function getColecao(){
 		return array(				

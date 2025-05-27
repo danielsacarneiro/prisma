@@ -27,7 +27,7 @@ $titulo = $vo::getTituloJSP();
 $complementoTit = "";
 $isExclusao = false;
 if($isHistorico)
-	$complementoTit = " Histórico";
+	$complementoTit = " HistÃ³rico";
 
 $funcao = @$_GET["funcao"];
 if($funcao == constantes::$CD_FUNCAO_EXCLUIR){
@@ -101,7 +101,7 @@ function confirmar() {
 	</TD>
 </TR>
 		<TR>	
-			<TH class="campoformulario" nowrap width="1%">Número:</TH>
+			<TH class="campoformulario" nowrap width="1%">NÃºmero:</TH>
             <TD class="campoformulario" colspan="3"><INPUT type="text" id="<?=voContratoEmpenho::$nmAtrCd?>" name="<?=voContratoEmpenho::$nmAtrCd?>"  value="<?=$vo->getNumEmpenhoFormatado()?>"             
             class="camporeadonly" size="13" readonly>
             </TD>
@@ -115,7 +115,7 @@ function confirmar() {
 		<TR>	
 			<TH class="campoformulario" nowrap width="1%">Data:</TH>
             <TD class="campoformulario" colspan="3">
-            <?=getInputTextData(voContratoEmpenho::$nmAtrData, voContratoEmpenho::$nmAtrData, getData($vo->data), constantes::$CD_CLASS_CAMPO_READONLY, readonly)?>
+            <?=getInputTextData(voContratoEmpenho::$nmAtrData, voContratoEmpenho::$nmAtrData, getData($vo->data), constantes::$CD_CLASS_CAMPO_READONLY, "readonly")?>
             </TD>
         </TR>
 		<TR>	

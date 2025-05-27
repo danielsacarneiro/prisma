@@ -65,7 +65,7 @@ class voProcLicitatorio extends voentidade {
 	var $dsOrgaoResponsavel = "";
 	
 	// ...............................................................
-	// Funcoes ( Propriedades e mÃ©todos da classe )
+	// Funcoes ( Propriedades e mÃƒÂ©todos da classe )
 	function __construct() {
 		parent::__construct ();
 		$this->temTabHistorico = true;		
@@ -78,7 +78,7 @@ class voProcLicitatorio extends voentidade {
 		$this->removeAtributos ( $arrayAtribRemover );
 	}
 	public static function getTituloJSP() {
-		return "PROCESSO LICITATÓRIO";
+		return "PROCESSO LICITATÃ“RIO";
 	}
 	public static function getNmTabela() {
 		return "proc_licitatorio";
@@ -220,11 +220,11 @@ class voProcLicitatorio extends voentidade {
 		$this->cdOrgaoResponsavel = $array [5];
 	}
 	function getMensagemComplementarTelaSucesso() {
-		$retorno = static::getTituloJSP() . " (Número - Ano): " . formatarCodigoAnoComplementoArgs ( $this->cd, $this->ano, TAMANHO_CODIGOS, null );
+		$retorno = static::getTituloJSP() . " (NÃºmero - Ano): " . formatarCodigoAnoComplementoArgs ( $this->cd, $this->ano, TAMANHO_CODIGOS, null );
 		$retorno .= " - ".dominioModalidadeProcLicitatorio::getDescricaoStatic($this->cdModalidade);
 		$retorno .= ".".dominioComissaoProcLicitatorio::getDescricaoStatic($this->cdCPL);
 		if ($this->sqHist != null) {
-			$retorno .= "<br>Núm. Histórico: " . complementarCharAEsquerda ( $this->sqHist, "0", TAMANHO_CODIGOS );
+			$retorno .= "<br>NÃºm. HistÃ³rico: " . complementarCharAEsquerda ( $this->sqHist, "0", TAMANHO_CODIGOS );
 		}
 		return $retorno;
 	}

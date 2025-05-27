@@ -17,18 +17,18 @@ $doc .= $comando;
 if(file_exists($doc)){
 	leArquivo($doc);
 }else{ 
-	echo $msg = "<br>Arquivo n„o encontrado: '$doc'";
+	echo $msg = "<br>Arquivo n√£o encontrado: '$doc'";
 	$doc1 = "../Documentos/Contrato/".$comando;
 	if(file_exists($doc1)){
 		leArquivo($doc1);
 	}else{
-		echo $msg = "<br>Arquivo n„o encontrado: '$doc1'";
-		$doc1 = vocontrato::getEnredeÁoDocumento($comando, true);
+		echo $msg = "<br>Arquivo n√£o encontrado: '$doc1'";
+		$doc1 = vocontrato::getEnrede√ßoDocumento($comando, true);
 		if(file_exists($doc1)){
 			leArquivo($doc1);
 		}else{
 			echo "<!DOCTYPE html>";
-			echo $msg = "<br>Arquivo n„o encontrado: '$doc1'";
+			echo $msg = "<br>Arquivo n√£o encontrado: '$doc1'";
 			$exibirMsgErro = true;
 		}
 	}

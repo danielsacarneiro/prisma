@@ -15,7 +15,7 @@ function carregaNovoCampoContrato(pNmCampoDiv, pIndice, nmFuncaoJSGenericaSemPar
 	_globalQtdContrato++;
 	
 	if(_globalQtdContrato > 9){
-		exibirMensagem("ATEN«√O: Muitos contratos podem provocar erro no sistema.");
+		exibirMensagem("ATEN√á√ÉO: Muitos contratos podem provocar erro no sistema.");
 	}
 	//campoQtdContrato = document.getElementById(pNMCampoQtdContratos);
 	//campoQtdContrato.value = _globalQtdContrato;		    
@@ -181,7 +181,7 @@ function calcularModificacaoNovo(pArrayCampos) {
 		//alert("numMesesAoFinal " + numMesesAoFinal + " numPrazoUltimaProrrogacao " + numPrazoUltimaProrrogacao);
 		//nao sendo prorrogacao, nao pode aumentar o ult. prazo 
 		if(!isProrrogacao && numMesesAoFinal > numPrazoUltimaProrrogacao && numPrazoUltimaProrrogacao > 0){
-			exibirMensagem("Prazo restante ("+numMesesAoFinal+" meses) acima do prazo referencial do contrato ("+numPrazoUltimaProrrogacao+" meses). Verifique se as datas est„o corretas.");
+			exibirMensagem("Prazo restante ("+numMesesAoFinal+" meses) acima do prazo referencial do contrato ("+numPrazoUltimaProrrogacao+" meses). Verifique se as datas est√£o corretas.");
 			campoDtModificacaoFim.value = "";
 			
 			//exibirMensagem("Prazo restante ("+numMesesAoFinal+" meses) acima do prazo referencial do contrato ("+numPrazoUltimaProrrogacao+" meses). Alterando o prazo restante.");
@@ -248,15 +248,15 @@ function calcularModificacaoNovo(pArrayCampos) {
 					if(isContratoPorEscopo){
 						//alert(isProrrogacaoValida);
 						var numMesesPorEscopo = eval(numprazoContratoAconsiderar) + eval(numMesesAoFinal);
-						exibirMensagem("Contrato por escopo: alterando o prazo do contrato, que passa a ser de "+numMesesPorEscopo+" mÍs(es), em relaÁ„o ao anterior, que era de "+numprazoContratoAconsiderar+"mÍs(es), aproximadamente.");
+						exibirMensagem("Contrato por escopo: alterando o prazo do contrato, que passa a ser de "+numMesesPorEscopo+" m√™s(es), em rela√ß√£o ao anterior, que era de "+numprazoContratoAconsiderar+"m√™s(es), aproximadamente.");
 						vlMensalAtualizadoNovo = vlGlobalAtualizadoNovo/numMesesPorEscopo;
 					}else{			
-						exibirMensagem("Alterando o prazo do contrato, que passa a ser de "+numMesesAoFinal+" mÍs(es), em relaÁ„o ao anterior, que era de "+numprazoContratoAconsiderar+"mÍs(es), aproximadamente." +
-								"\nATEN«√O: Avalie com a gest„o a possibilidade de novo contrato mater, tendo em vista a alteraÁ„o do escopo/prazo global do objeto anterior.");
+						exibirMensagem("Alterando o prazo do contrato, que passa a ser de "+numMesesAoFinal+" m√™s(es), em rela√ß√£o ao anterior, que era de "+numprazoContratoAconsiderar+"m√™s(es), aproximadamente." +
+								"\nATEN√á√ÉO: Avalie com a gest√£o a possibilidade de novo contrato mater, tendo em vista a altera√ß√£o do escopo/prazo global do objeto anterior.");
 						vlGlobalAtualizadoNovo = vlMensalAtualizadoNovo*numMesesAoFinal;
 					}
 				/*}else{
-					exibirMensagem("ProrrogaÁ„o n„o altera a vigÍncia contratual. Prazo do contrato permanece de "+numprazoContratoAconsiderar+"mÍs(es), aproximadamente.");
+					exibirMensagem("Prorroga√ß√£o n√£o altera a vig√™ncia contratual. Prazo do contrato permanece de "+numprazoContratoAconsiderar+"m√™s(es), aproximadamente.");
 				}*/
 			}
 		 
@@ -304,7 +304,7 @@ function calcularModificacaoNovo(pArrayCampos) {
 				vlMensalAtualizadoNovo = eval(vlGlobalAtualizadoNovo/numMesesConsolidacao);
 				//aqui o contrato por escopo nao leva em consideracao a prorrogacao e sim o que falta para terminar
 				vlReferencialNovo = eval(vlMensalAtualizadoNovo-vlMensalBase);//eval(vlModAoContratoNovo/numMesesConsolidacao);
-				exibirMensagem("Contrato por escopo: considerando o perÌodo total de "+numMesesConsolidacao+" mÍs(es), para o c·lculo do valor mensal.");
+				exibirMensagem("Contrato por escopo: considerando o per√≠odo total de "+numMesesConsolidacao+" m√™s(es), para o c√°lculo do valor mensal.");
 			}else{
 				vlGlobalAtualizadoNovo = vlMensalAtualizadoNovo*numPrazoUltimaProrrogacao;
 			}
@@ -349,7 +349,7 @@ function calcularModificacaoNovo(pArrayCampos) {
 			campoVlBasePercentualGestor.value = campoVlMensalBase.value;
 		}catch(ex){
 			//se levantar o erro aqui, eh porque o campo valor mensal, e qualquer outro do contrato, nao foi carregado
-			exibirMensagem("Termo n„o localizado. Inclua-o no sistema para continuar.");
+			exibirMensagem("Termo n√£o localizado. Inclua-o no sistema para continuar.");
 			return;
 		}		
 
@@ -441,7 +441,7 @@ function getValorGlobalDoMensal(pCampoValorMensal, pCampoValorGlobal, pQtCasasDe
 	
 	if(pNumMesesContrato == null){		
 		pNumMesesContrato = 12;
-		exibirMensagem("Prazo do contrato n„o encontrado: utilizando prazo contrato padr„o de "+pNumMesesContrato+" meses.");
+		exibirMensagem("Prazo do contrato n√£o encontrado: utilizando prazo contrato padr√£o de "+pNumMesesContrato+" meses.");
 	}
 	
 	var vlMensal = getValorCampoMoedaComoNumeroValido(pCampoValorMensal);
@@ -469,8 +469,8 @@ function setaValorCampoPorFator(pArray){
 		}		
 	}
 	
-	var isCorrigirValor = confirm("Corrigir valor relacionado?\nATEN«√O: somente v·lido para prorrogaÁıes. " +
-			"Para termos que alterem o valor contratual, tais como acrÈscimos, supressıes e reajustes, o valor mensal e global devem ser detalhadamente conferidos!");
+	var isCorrigirValor = confirm("Corrigir valor relacionado?\nATEN√á√ÉO: somente v√°lido para prorroga√ß√µes. " +
+			"Para termos que alterem o valor contratual, tais como acr√©scimos, supress√µes e reajustes, o valor mensal e global devem ser detalhadamente conferidos!");
 	if(!isCorrigirValor){
 		return false;	
 	}
@@ -483,7 +483,7 @@ function setaValorCampoPorFator(pArray){
 		//alert(pFator);
 		setValorCampoMoedaComSeparadorMilhar(pCampoACorrigir, vlACorrigir, pQtCasasDecimais);
 		pCampoChamada.focus();
-		exibirMensagem("Confirme se o valor corrigido est· correto.");		
+		exibirMensagem("Confirme se o valor corrigido est√° correto.");		
 	}
 	
 	return true;
@@ -532,7 +532,7 @@ function getValorCampoPorFator(pArray, pSemMensagem){
 	
 	var isEscopo = inEscopo == 'S';
 	//o campoprazo define o prazo da ultima prorrogacao, para os termos que alteram o valor do contrato
-	//nao far· diferenca se o termo for uma prorrogacao, pois esta determina um novo periodo de duracao do contrato,
+	//nao far√° diferenca se o termo for uma prorrogacao, pois esta determina um novo periodo de duracao do contrato,
 	//determinado, exatamente, pela diferenca entre as datas
 	//alert("ultima prorrg." + pCampoPrazoUltProrrog.value);
 	var numMesesPeriodoAtual = getNumMesesNoPeriodo(pIdCampoDataInicial, pIdCampoDataFinal, true, pSemMensagem);	
@@ -548,7 +548,7 @@ function getValorCampoPorFator(pArray, pSemMensagem){
 	if(numMesesUltProrrog != null && numMesesPeriodoAtual == null){
 		numMesesPeriodoAtual = numMesesUltProrrog;
 		if(!isSemAlerta){
-			exibirMensagem("Prazo vigÍncia n„o informado: aplicaÁ„o de "+numMesesUltProrrog+" mÍs(es) para c·lculo do valor (˙ltm.prorrog. na funÁ„o 'execuÁ„o').");
+			exibirMensagem("Prazo vig√™ncia n√£o informado: aplica√ß√£o de "+numMesesUltProrrog+" m√™s(es) para c√°lculo do valor (√∫ltm.prorrog. na fun√ß√£o 'execu√ß√£o').");
 		}		
 		//alert(numMesesUltProrrog);
 	}
@@ -567,15 +567,15 @@ function getValorCampoPorFator(pArray, pSemMensagem){
 				var numMesesAConsiderar = parseInt(numMesesUltProrrog) + numMesesASomar;
 				pFator = numMesesAConsiderar;
 				//alert(pFator + " " + numMesesUltProrrog + " " + numMesesPeriodoAtual);
-				/*exibirMensagem("Contrato por escopo. Calculo do valor È feito manualmente.");
+				/*exibirMensagem("Contrato por escopo. Calculo do valor √© feito manualmente.");
 				return false;*/
 				if(!isSemAlerta){
-					exibirMensagem("Contrato por Escopo: aplicaÁ„o de "+pFator+" mÍs(es) para c·lculo do valor.");
+					exibirMensagem("Contrato por Escopo: aplica√ß√£o de "+pFator+" m√™s(es) para c√°lculo do valor.");
 				}
 			}
 		}else{
 			//biblio.datahora.js
-			//exibirMensagem("Novo prazo de vigÍncia determinado.");
+			//exibirMensagem("Novo prazo de vig√™ncia determinado.");
 			pFator = numMesesPeriodoAtual;
 		}
 		
@@ -583,12 +583,12 @@ function getValorCampoPorFator(pArray, pSemMensagem){
 		if(isOrdemParalisacao){
 			pFator = parseInt(numMesesUltProrrog);
 			if(!isSemAlerta){
-				exibirMensagem("Ordem de ParalisaÁ„o N√O altera o valor referencial contratual. Apenas 'suspende' a execuÁ„o, servindo como uma prorrogaÁ„o sui generis.");
+				exibirMensagem("Ordem de Paralisa√ß√£o N√ÉO altera o valor referencial contratual. Apenas 'suspende' a execu√ß√£o, servindo como uma prorroga√ß√£o sui generis.");
 			}
 		}
 	}else{
 		if(!isSemAlerta){
-			exibirMensagem("N√O È prorrogaÁ„o: prazo da relaÁ„o nao È alterado.");
+			exibirMensagem("N√ÉO √© prorroga√ß√£o: prazo da rela√ß√£o nao √© alterado.");
 		}
 
 		pFator = numMesesUltProrrog;
@@ -625,13 +625,13 @@ function getValorCampoPorFator(pArray, pSemMensagem){
 					}								
 			}			
 		}		
-		//exibirMensagem("Prazo considerado da ˙ltima prorrogaÁ„o, na funÁ„o 'execuÁ„o', de "+pFator+" mÍs(es), para c·lculo do valor.");			
+		//exibirMensagem("Prazo considerado da √∫ltima prorroga√ß√£o, na fun√ß√£o 'execu√ß√£o', de "+pFator+" m√™s(es), para c√°lculo do valor.");			
 	}	
 	
 	//alert(pFator);
 	if(!isAtributoValido(pFator) || pFator <= 0 || isNaN(pFator)){		
 		if(!isSemAlerta){
-			exibirMensagem("Para c·lculo do valor, inclua o perÌodo de vigÍncia ou indique o prazo do contrato.");
+			exibirMensagem("Para c√°lculo do valor, inclua o per√≠odo de vig√™ncia ou indique o prazo do contrato.");
 			pCampoChamada.value = "";
 			if(campoVlPrazo != null){
 				campoVlPrazo.focus();
@@ -641,7 +641,7 @@ function getValorCampoPorFator(pArray, pSemMensagem){
 		
 		/*pFator = 12;
 		if(!isSemAlerta){
-			exibirMensagem("Prazo n„o informado: considerado o padr„o de "+pFator+" meses");
+			exibirMensagem("Prazo n√£o informado: considerado o padr√£o de "+pFator+" meses");
 		}*/
 	}
 
@@ -660,7 +660,7 @@ function getValorCampoPorFator(pArray, pSemMensagem){
 	}
 	
 	if(!isSemAlerta){
-		exibirMensagem("Prazo considerado: "+prazoTempConsiderado+" mÍs(es) para c·lculo do valor.");
+		exibirMensagem("Prazo considerado: "+prazoTempConsiderado+" m√™s(es) para c√°lculo do valor.");
 	}
 	var vlACorrigir = eval(pFator*vlChamada);
 	vlACorrigir = arredondarValorMoeda(vlACorrigir, pQtCasasDecimais);
@@ -719,7 +719,7 @@ function setFiltroContratosPortalTransparencia(pArrayIdCampos,pArrayEspeciesCont
 		//bibli*.contrato.js
 		selecionaSelectMultiple(campoTipoContrato, arrayItensTipoContrato);
 		exibirMensagem("Selecione outros tipos de contrato se deseja refinar a consulta (Ex. CV-SAFI...).");*/		
-		exibirMensagem("Selecione o tipo de contrato (Ex. C-SAFI, CV-SAFI...) e repita a operaÁ„o.");
+		exibirMensagem("Selecione o tipo de contrato (Ex. C-SAFI, CV-SAFI...) e repita a opera√ß√£o.");
 		limparFormularioGeral();
 		return;
 	}
@@ -747,7 +747,7 @@ function setFiltroContratosPortalTransparencia(pArrayIdCampos,pArrayEspeciesCont
 	}
 	campoInFiltroLAI.value = "S";
 	
-	exibirMensagem("Realize a consulta, e, apÛs o retorno dos registros, clique em 'exportarPlanilha'."); 
+	exibirMensagem("Realize a consulta, e, ap√≥s o retorno dos registros, clique em 'exportarPlanilha'."); 
 }
 
 function setFiltroContratosLAI(pArrayIdCampos){
@@ -768,13 +768,13 @@ function setFiltroContratosLAI(pArrayIdCampos){
 	var isConvenio = cdTipoContrato == "V";
 	
 	if(isConvenio){
-		exibirMensagem("Tipo 'convÍnio' selecionado. Realizando a consulta por convÍnios e afins.");
+		exibirMensagem("Tipo 'conv√™nio' selecionado. Realizando a consulta por conv√™nios e afins.");
 	} else {
 		/*var arrayItensTipoContrato = new Array('C', 'P');
 		//bibli*.contrato.js
 		selecionaSelectMultiple(campoTipoContrato, arrayItensTipoContrato);
 		exibirMensagem("Selecione outros tipos de contrato se deseja refinar a consulta (Ex. CV-SAFI...).");*/		
-		exibirMensagem("Tipo 'convÍnio' N√O selecionado. Realizando a consulta de contratos e afins (Ex. C-SAFI, C-SUAD...).");
+		exibirMensagem("Tipo 'conv√™nio' N√ÉO selecionado. Realizando a consulta de contratos e afins (Ex. C-SAFI, C-SUAD...).");
 		//limparFormularioGeral();
 		//return;
 	}
@@ -796,7 +796,7 @@ function setFiltroContratosLAI(pArrayIdCampos){
 	
 	campoInFiltroLAI.value = "S";
 	
-	exibirMensagem("Realize a consulta, e, apÛs o retorno dos registros, clique em 'exportarPlanilha'.");
+	exibirMensagem("Realize a consulta, e, ap√≥s o retorno dos registros, clique em 'exportarPlanilha'.");
 }
 
 function setFiltroContratosLicon(pArrayIdCampos, pArrayEspeciesContrato){
@@ -842,9 +842,9 @@ function setFiltroContratosLicon(pArrayIdCampos, pArrayEspeciesContrato){
 	//campoSqMaxEspecie.value = 'S';
 	
 	exibirMensagem("Para refinar a busca, selecionar o ano e o tipo de contrato (Ex. C-SAFI, C-PROFISCO...)."
-			+ "\n=> Trata-se somente de uma consulta prÈ-definida."		
-			+ "\n=> LEMBRE-SE de indicar o mÍs do remessa, se for o caso."
-			+ "\n=> Contratos anteriores a 2013 N√O S√O REGISTRADOS.");
+			+ "\n=> Trata-se somente de uma consulta pr√©-definida."		
+			+ "\n=> LEMBRE-SE de indicar o m√™s do remessa, se for o caso."
+			+ "\n=> Contratos anteriores a 2013 N√ÉO S√ÉO REGISTRADOS.");
 }
 
 //Formata o proclic para o padrao SEFAZ
@@ -907,7 +907,7 @@ function isCampoProcLicitatorioSEFAZValido(pCampo, pInObrigatorio, pSemMensagem)
   vlCampo = vlCampo.replaceAll(" ","");
   vlCampo = vlCampo.replaceAll("/",".");
   vlCampo = vlCampo.replaceAll("\\",".");
-  vlCampo = vlCampo.replaceAll("∫","");
+  vlCampo = vlCampo.replaceAll("¬∫","");
   vlCampo = vlCampo.replaceAll("_",".");
   
   var tam = vlCampo.length;
@@ -963,7 +963,7 @@ function isCampoProcLicitatorioSEFAZValido(pCampo, pInObrigatorio, pSemMensagem)
 	
 }
 
-// Formata o campo CNPF "pCampo" passado como par‚metro
+// Formata o campo CNPF "pCampo" passado como par√¢metro
 function formatarCampoCNPF(pCampo, pEvento) {
 	var vlCampo = pCampo.value;
 	var tam = vlCampo.length;
@@ -972,7 +972,7 @@ function formatarCampoCNPF(pCampo, pEvento) {
 		return;
 	}
 
-	// Ignorando a tentativa de colocar m·scara durante a digitaÁ„o em dispositivos mÛveis
+	// Ignorando a tentativa de colocar m√°scara durante a digita√ß√£o em dispositivos m√≥veis
 	if (pEvento && isAcessoMovel() && pEvento.type == "keyup") {
 		return;
 	}
@@ -1046,7 +1046,7 @@ function formatarCampoContratoEfisco(pCampo, pEvento) {
 		return;
 	}
 
-	// Ignorando a tentativa de colocar m√°scara durante a digita√ß√£o em dispositivos m√≥veis
+	// Ignorando a tentativa de colocar m√É¬°scara durante a digita√É¬ß√É¬£o em dispositivos m√É¬≥veis
 	if (pEvento && isAcessoMovel() && pEvento.type == "keyup") {
 		return;
 	}
@@ -1126,7 +1126,7 @@ function getValorContratoEventoItem(pArray, pCampo=null, pColecaoAcrescimoSupres
 	
 	var tpEvento = parseInt(campoTpEvento.value);	
 	if(isAcresSupre == undefined && pColecaoAcrescimoSupressao == null){
-		exibirMensagem("OperaÁ„o inv·lida: par‚metros incorretos.");
+		exibirMensagem("Opera√ß√£o inv√°lida: par√¢metros incorretos.");
 		return;
 	}else if(pColecaoAcrescimoSupressao != null){		
 		isAcresSupre = pColecaoAcrescimoSupressao.indexOf(tpEvento) != -1;
@@ -1149,7 +1149,7 @@ function getValorContratoEventoItem(pArray, pCampo=null, pColecaoAcrescimoSupres
 	if(pCampo != null){
 		if(pCampo.name == campoQtd.name){
 			if(isReajuste && isExibirOrientacao){
-				exibirMensagem("OperaÁ„o inv·lida: Reajuste n„o permite alteraÁ„o da quantidade.");
+				exibirMensagem("Opera√ß√£o inv√°lida: Reajuste n√£o permite altera√ß√£o da quantidade.");
 				return;
 			}
 			//acrescimo
@@ -1167,7 +1167,7 @@ function getValorContratoEventoItem(pArray, pCampo=null, pColecaoAcrescimoSupres
 				campoAalterar = campoVlUnitario;
 			}
 		}else{
-			exibirMensagem("OperaÁ„o inv·lida: campo n„o reconhecido.");
+			exibirMensagem("Opera√ß√£o inv√°lida: campo n√£o reconhecido.");
 			return;			
 		}
 	}
@@ -1194,7 +1194,7 @@ function getValorContratoEventoItem(pArray, pCampo=null, pColecaoAcrescimoSupres
 		if(qtd != 0 && fator != 0){
 			vlFim = eval(vlItem/(qtd*fator));
 		}
-		$msgret = "Vl.Unit·rio";
+		$msgret = "Vl.Unit√°rio";
 		perguntar = true;
 	}else if(campoAalterar.name == campoFator.name){
 		//qtd
@@ -1248,7 +1248,7 @@ function getValorContratoEventoItemAcrescimoSimulacao(pArray, pCampoChamada, pCo
 	var campoQtdItemAcrescidoOpcional = getElementByIdValido(pArray[6]);
 	
 	if(pCampoChamada == null){
-		exibirMensagem("Campo chamada n„o pode ser vazio.");
+		exibirMensagem("Campo chamada n√£o pode ser vazio.");
 		return 0;
 	}
 	
@@ -1281,7 +1281,7 @@ function getValorContratoEventoItemAcrescimoSimulacao(pArray, pCampoChamada, pCo
 	var campoAalterar = campoVlItem;	
 	//se foi alterado o vlitem, muda o campo a alterar
 	if(isValorItemAlterado){
-		isQTDAlterado = confirm("Selecione 'OK' em se tratando de ACRESC./SUPRESS√O e 'Cancelar' para REAJUSTE ou similares.");
+		isQTDAlterado = confirm("Selecione 'OK' em se tratando de ACRESC./SUPRESS√ÉO e 'Cancelar' para REAJUSTE ou similares.");
 		isValorUnitarioAlterado = !isQTDAlterado;		
 		if(isQTDAlterado){
 			campoAalterar = campoQtd;
@@ -1440,7 +1440,7 @@ function setValorPercentual(pCampoChamada, pArrayIdRequisicao, pArrayCampoIndica
 	//ANTES PERMITIA RESTABELECIMENTO APENAS PARA O CASO DE VOLTAR AO QTD DO MATER QUANDO HOUVESSE SUPRESSAO ANTERIOR
 	//var permiteRestabelecimento = vlRestabMaximo < 0;
 	//var isRestabelecimento = permiteRestabelecimento && isAumentoValor && isAlteracaoQTD;
-	//AGORA O RESTABELECIMENTO … A REGRA, EM HAVENDO ACRESCIMO OU SUPRESSAO ANTERIOR
+	//AGORA O RESTABELECIMENTO √â A REGRA, EM HAVENDO ACRESCIMO OU SUPRESSAO ANTERIOR
 	var permiteRestabelecimento = false;
 	var isRestabelecimento = permiteRestabelecimento && isAlteracaoQTD;  
 	var isAcrescimo = isAumentoValor;	
@@ -1509,18 +1509,18 @@ function setValorPercentual(pCampoChamada, pArrayIdRequisicao, pArrayCampoIndica
 		//alert("restab." + isRestabelecimento);
 		if(isRestabelecimento){
 			var rest = "";
-			msgcomplqtd = "ATEN«√O: Quanto ao percentual legal de "+dsAcrescimoSomente+", n„o incidir· o restabelecimento de " + getValorMoedaHTML(vlRestabelecido,numCasasDecValor,true)
-			+ " (equivalente a "+getValorMoedaHTML(qtdRestabelecido)+" un. ou "+percRestabelecimento+"%), que ser· compensado com o percentual j· suprimido";		
+			msgcomplqtd = "ATEN√á√ÉO: Quanto ao percentual legal de "+dsAcrescimoSomente+", n√£o incidir√° o restabelecimento de " + getValorMoedaHTML(vlRestabelecido,numCasasDecValor,true)
+			+ " (equivalente a "+getValorMoedaHTML(qtdRestabelecido)+" un. ou "+percRestabelecimento+"%), que ser√° compensado com o percentual j√° suprimido";		
 			if(isAcrescimo){
 				rest = " + " + dsAcrescimoSomente;
 				msgcomplqtd += ", sendo acrescido apenas o valor de "+vlAlteracaoHTML+".";
-				msgcomplqtd += " (equivalente a "+qtdAlteracaoHTML+" un. ou "+percOperacao+"% LEGAL ou "+percMatematico+"% MATEM¡TICO).";
+				msgcomplqtd += " (equivalente a "+qtdAlteracaoHTML+" un. ou "+percOperacao+"% LEGAL ou "+percMatematico+"% MATEM√ÅTICO).";
 			}		
 			
 			exibirMensagem(dsRestabelecimento + rest);
 			msgcomplqtd += ".";
 		}else {		
-			msgcomplqtd = "Valor a incidir percentual aprox.: " + vlAlteracaoHTML + " (equivalente a "+qtdAlteracaoHTML+" un. ou "+percOperacao+"% LEGAL ou "+percMatematico+"% MATEM¡TICO).";		
+			msgcomplqtd = "Valor a incidir percentual aprox.: " + vlAlteracaoHTML + " (equivalente a "+qtdAlteracaoHTML+" un. ou "+percOperacao+"% LEGAL ou "+percMatematico+"% MATEM√ÅTICO).";		
 			msgcomplqtd += "\n\nValor a incidir percentual legal aprox. AO CONTRATO: " + percOperacaoContratoHTML + "%.";
 			if(isSupressao){
 				exibirMensagem(dsSupressao);
@@ -1530,7 +1530,7 @@ function setValorPercentual(pCampoChamada, pArrayIdRequisicao, pArrayCampoIndica
 			}			
 		}
 	}else{
-		msgcomplqtd = "AlteraÁ„o valor unit·rio.";
+		msgcomplqtd = "Altera√ß√£o valor unit√°rio.";
 		isAlteracaoVlUnitario = true;
 	}
 
@@ -1582,11 +1582,11 @@ function setValorPercentual(pCampoChamada, pArrayIdRequisicao, pArrayCampoIndica
 			}
 			
 			if(isAcrescimo && percOperacao > vlPercentualLimiteLegal){
-				exibirMensagem("ATEN«√O: limite de acrÈscimo legal('"+vlPercentualLimiteLegal+"%') POR ITEM extrapolado. Verifique se o acrÈscimo se dar· 'POR LOTE'.");
+				exibirMensagem("ATEN√á√ÉO: limite de acr√©scimo legal('"+vlPercentualLimiteLegal+"%') POR ITEM extrapolado. Verifique se o acr√©scimo se dar√° 'POR LOTE'.");
 			}
 			
 			if(isAcrescimo && percOperacaoContrato > vlPercentualLimiteLegal){
-				exibirMensagem("ATEN«√O: limite de acrÈscimo legal('"+vlPercentualLimiteLegal+"%') DO CONTRATO extrapolado.");
+				exibirMensagem("ATEN√á√ÉO: limite de acr√©scimo legal('"+vlPercentualLimiteLegal+"%') DO CONTRATO extrapolado.");
 			}
 		}		
 		//aqui exibe o valor alterado ao contrato
@@ -1596,7 +1596,7 @@ function setValorPercentual(pCampoChamada, pArrayIdRequisicao, pArrayCampoIndica
 
 /**
  * sera restabelecimento , de acordo com o entendimento PGE, quando houver supressao com acrescimo anterior ou acrescimo com supressao anterior
- * desta feita, conclui-se que um desses valores, percentual de acrescimo ou supressao, SEMPRE ser· zero!
+ * desta feita, conclui-se que um desses valores, percentual de acrescimo ou supressao, SEMPRE ser√° zero!
  * @param parray
  * @returns
  */
@@ -1620,11 +1620,11 @@ function setVlPercentualRestabelecimento(parray){
 	
 	var retorno = 0;
 	if(percRestabelecimento>0){
-		//operacao final È acrescimo no valor percRestabelecimento
+		//operacao final √© acrescimo no valor percRestabelecimento
 		setValorCampoMoedaComSeparadorMilhar(campoAc, percRestabelecimento, numCasasDec);
 		setValorCampoMoedaComSeparadorMilhar(campoSu, 0, numCasasDec);
 	}else if(percRestabelecimento<0){
-		//operacao final È supressao no valor percRestabelecimento
+		//operacao final √© supressao no valor percRestabelecimento
 		setValorCampoMoedaComSeparadorMilhar(campoSu, percRestabelecimento, numCasasDec);
 		setValorCampoMoedaComSeparadorMilhar(campoAc, 0, numCasasDec);
 	}else{
@@ -1706,9 +1706,9 @@ function criarNovoComponenteContratada(nmdiv, arrayInfoCampoOriginal) {
 	    /*const script = document.createElement('script');
 	    script.textContent = "
 	      function lupadinamica(parametro1, parametro2) {
-	        // Seu cÛdigo aqui, usando parametro1 e parametro2
-	        console.log("Par‚metro 1:", parametro1);
-	        console.log("Par‚metro 2:", parametro2);
+	        // Seu c√≥digo aqui, usando parametro1 e parametro2
+	        console.log("Par√¢metro 1:", parametro1);
+	        console.log("Par√¢metro 2:", parametro2);
 	      }
 	    ";
 	    document.getElementById('meuElemento').appendChild(script);*/

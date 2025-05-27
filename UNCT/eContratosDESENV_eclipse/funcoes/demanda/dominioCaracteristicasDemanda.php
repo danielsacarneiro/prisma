@@ -4,7 +4,7 @@ include_once (caminho_util . "constantes.class.php");
 
 class dominioCaracteristicasDemanda extends dominio {
 	static $CD_NAO_VALIDA_DOCS = "01";
-	static $DS_NAO_VALIDA_DOCS = "Não.valida.docs.";
+	static $DS_NAO_VALIDA_DOCS = "NÃ£o.valida.docs.";
 
 	static function getColecaoConsulta() {
 		$array1 = static::getColecao();

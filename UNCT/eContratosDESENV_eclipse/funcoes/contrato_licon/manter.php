@@ -71,7 +71,7 @@ function isFormularioValido() {
 	if(situacao == <?=dominioSituacaoContratoLicon::$CD_SITUACAO_INCLUIDO?>){		
 		var obs = campoObs.value.toUpperCase();
 		if(obs.indexOf("DIGO") == -1 && obs.indexOf("RECEBIMENTO") == -1 ){
-			exibirMensagem("É necessário informar o código de recebimento no formato: 'Código de Recebimento: XXXX...'");
+			exibirMensagem("Ã‰ necessÃ¡rio informar o cÃ³digo de recebimento no formato: 'CÃ³digo de Recebimento: XXXX...'");
 			return false;
 		}
 	} 
@@ -108,7 +108,7 @@ function insereCodigoRecebimento(){
 				|| campoSituacao.value == <?=dominioSituacaoContratoLicon::$CD_SITUACAO_INCLUIDO_COM_OBS?>;
 	var obs = campoObs.value;
 	if(isSituacaoOK && (obs == null || obs == "")){
-		campoObs.value = "Código do Recebimento: " + campoObs.value;
+		campoObs.value = "CÃ³digo do Recebimento: " + campoObs.value;
 	}	
 }
 
@@ -192,8 +192,8 @@ function carregaDadosContrato(){
 	        <TR>	       
 	            <TH class="campoformulario" nowrap width="1%">Datas</TH>
 	            <TD class="campoformulario" width="1%"  colspan=3>
-	            |Vigência: <?php echo getDetalhamentoHTML("", "", $voContrato->dtVigenciaInicial) . " a " . getDetalhamentoHTML("", "", $voContrato->dtVigenciaFinal)?>
-	            |Dt.Publicação: <?php echo getDetalhamentoHTML("", "", $voContrato->dtPublicacao)?>
+	            |VigÃªncia: <?php echo getDetalhamentoHTML("", "", $voContrato->dtVigenciaInicial) . " a " . getDetalhamentoHTML("", "", $voContrato->dtVigenciaFinal)?>
+	            |Dt.PublicaÃ§Ã£o: <?php echo getDetalhamentoHTML("", "", $voContrato->dtPublicacao)?>
 	            |Dt.Assinatura: <?php echo getDetalhamentoHTML("", "", $voContrato->dtAssinatura)?>
 				</TD>				
 	        </TR>
@@ -216,7 +216,7 @@ function carregaDadosContrato(){
 	            <TH class="campoformulario" nowrap width="1%">Demanda:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            <?php echo "Ano: " . $selectExercicio->getHtmlCombo(voContratoLicon::$nmAtrAnoDemanda,voContratoLicon::$nmAtrAnoDemanda, $vo->anoDemanda, true, "campoobrigatorio", false, " required ");?>
-			  Número: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voContratoLicon::$nmAtrCdDemanda?>" name="<?=voContratoLicon::$nmAtrCdDemanda?>"  value="<?php echo(complementarCharAEsquerda($vo->cdDemanda, "0", 5));?>"  class="<?=$classChaves?>" size="6" maxlength="5" <?=$readonlyChaves?> required>
+			  NÃºmero: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voContratoLicon::$nmAtrCdDemanda?>" name="<?=voContratoLicon::$nmAtrCdDemanda?>"  value="<?php echo(complementarCharAEsquerda($vo->cdDemanda, "0", 5));?>"  class="<?=$classChaves?>" size="6" maxlength="5" <?=$readonlyChaves?> required>
 	        </TR>-->	        
 	        <TR>
 	            <TH class="campoformulario" nowrap width="1%">Contrato:</TH>
@@ -243,7 +243,7 @@ function carregaDadosContrato(){
 	       }	       
 	       ?>
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">Situação:</TH>
+	            <TH class="campoformulario" nowrap width="1%">SituaÃ§Ã£o:</TH>
 	            <TD class="campoformulario" colspan="3">
 				<?php                        
 				$comboSituacaoLicon = new select(dominioSituacaoContratoLicon::getColecaoManter());                        
@@ -253,7 +253,7 @@ function carregaDadosContrato(){
 				</TD>				
 	        </TR>	        
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">Observação:</TH>
+	            <TH class="campoformulario" nowrap width="1%">ObservaÃ§Ã£o:</TH>
 	            <TD class="campoformulario" colspan="3"><textarea rows="5" cols="80" id="<?=voContratoLicon::$nmAtrObs?>" name="<?=voContratoLicon::$nmAtrObs?>" class="camponaoobrigatorio"><?=$vo->obs?></textarea>
 				</TD>
 	        </TR>

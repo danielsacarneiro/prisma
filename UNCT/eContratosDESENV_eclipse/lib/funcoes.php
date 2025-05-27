@@ -39,7 +39,7 @@ class funcoes {
 	function mesReferenteExtenso($referente){
 		$meses[0] = "01-Janeiro";
 		$meses[1] = "02-Fevereiro";
-		$meses[2] = "03-Março";
+		$meses[2] = "03-MarÃ§o";
 		$meses[3] = "04-Abril";
 		$meses[4] = "05-Maio";
 		$meses[5] = "06-Junho";
@@ -64,7 +64,7 @@ class funcoes {
 	function mesExtenso($referente){
 		$meses[0] = "01-Janeiro";
 		$meses[1] = "02-Fevereiro";
-		$meses[2] = "03-Março";
+		$meses[2] = "03-MarÃ§o";
 		$meses[3] = "04-Abril";
 		$meses[4] = "05-Maio";
 		$meses[5] = "06-Junho";
@@ -96,13 +96,13 @@ class funcoes {
         return $code;
     }	
 
-	// Retorna o nome do mês de acordo com o respectivo número
+	// Retorna o nome do mÃªs de acordo com o respectivo nÃºmero
 	function NomeMes($numero) {
 		$mes = "";
 		switch ($numero) {
 		    case 1: $mes = "Janeiro"; break;
 		    case 2: $mes = "Fevereiro"; break;
-		    case 3: $mes = "Março"; break;
+		    case 3: $mes = "MarÃ§o"; break;
 		    case 4: $mes = "Abril"; break;
 		    case 5: $mes = "Maio"; break;
 		    case 6: $mes = "Junho"; break;

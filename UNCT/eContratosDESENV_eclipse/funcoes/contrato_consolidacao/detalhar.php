@@ -24,7 +24,7 @@ $titulo = $vo->getTituloJSP();
 $complementoTit = "";
 $isExclusao = false;
 if($isHistorico)
-	$complementoTit = " Histórico";
+	$complementoTit = " HistÃ³rico";
 
 $funcao = @$_GET["funcao"];
 if($funcao == constantes::$CD_FUNCAO_EXCLUIR){
@@ -105,11 +105,11 @@ function confirmar() {
 				require_once (caminho_funcoes . vocontrato::getNmTabela() . "/dominioClassificacaoContrato.php");
 				$comboClassificacao = new select(dominioClassificacaoContrato::getColecao());				
 				?>
-	            <TH class="campoformulario" width="1%" nowrap>Classificação:</TH>
+	            <TH class="campoformulario" width="1%" nowrap>ClassificaÃ§Ã£o:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            <?php echo $comboClassificacao->getHtmlCombo(voContratoInfo::$nmAtrCdClassificacao,voContratoInfo::$nmAtrCdClassificacao, $vo->cdClassificacao, true, "camporeadonly", true, " disabled ");
 	            $radioMaodeObra = new radiobutton ( dominioSimNao::getColecao());
-	            echo "&nbsp;&nbsp;Mão de obra incluída?: " . $radioMaodeObra->getHtmlRadioButton ( voContratoInfo::$nmAtrInMaoDeObra, voContratoInfo::$nmAtrInMaoDeObra, $vo->inMaoDeObra, false, " disabled " );	             
+	            echo "&nbsp;&nbsp;MÃ£o de obra incluÃ­da?: " . $radioMaodeObra->getHtmlRadioButton ( voContratoInfo::$nmAtrInMaoDeObra, voContratoInfo::$nmAtrInMaoDeObra, $vo->inMaoDeObra, false, " disabled " );	             
 	            ?>
 	        </TR>			
 			<TR>
@@ -121,12 +121,12 @@ function confirmar() {
 				//MELHORAR
 				$cdAutorizacaoPlanilha =  $dadosContratoCompilado[vocontrato::$nmAtrCdAutorizacaoContrato];
 				?>
-	            <TH class="campoformulario" width="1%" nowrap>Autorização:</TH>
+	            <TH class="campoformulario" width="1%" nowrap>AutorizaÃ§Ã£o:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            Planinha: <?php echo $combo->getHtmlCombo("","", $cdAutorizacaoPlanilha, true, "camporeadonly", true, " disabled ");?>	            
 	            Atual: <?php echo $combo->getHtmlCombo(voContratoInfo::$nmAtrCdAutorizacaoContrato,voContratoInfo::$nmAtrCdAutorizacaoContrato, $vo->cdAutorizacao, true, "camporeadonly", true, " disabled ");?>	        </TR>
 	        <TR>	       
-	            <TH class="campoformulario" nowrap width="1%">Data.Proposta de preços:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Data.Proposta de preÃ§os:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            	<INPUT type="text" 
 	            	       id="<?=voContratoInfo::$nmAtrDtProposta?>" 
@@ -159,7 +159,7 @@ function confirmar() {
 	            </TD>
 	        </TR>	        
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">Observação:</TH>
+	            <TH class="campoformulario" nowrap width="1%">ObservaÃ§Ã£o:</TH>
 	            <TD class="campoformulario" colspan="3"><textarea rows="5" cols="80" id="<?=voContratoInfo::$nmAtrObs?>" name="<?=voContratoInfo::$nmAtrObs?>" class="camporeadonly" readonly><?=$vo->obs?></textarea>
 				</TD>
 	        </TR>

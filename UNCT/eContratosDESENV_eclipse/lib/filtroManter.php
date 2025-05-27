@@ -151,7 +151,7 @@ class filtroManter extends multiplosConstrutores {
 	}
 	
 	/**
-	 * funcao que d· um identificador para que o filtro nao seja sobrescrito na sessao
+	 * funcao que d√° um identificador para que o filtro nao seja sobrescrito na sessao
 	 */
 	function setNomeFiltroControleSessao(){		
 		$count = null;

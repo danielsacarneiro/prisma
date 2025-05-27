@@ -11,7 +11,7 @@ class voMensageriaRegistro extends voentidade {
 	var $sqMensageria;
 	
 	// ...............................................................
-	// Funcoes ( Propriedades e m√©todos da classe )
+	// Funcoes ( Propriedades e m√É¬©todos da classe )
 	function __construct($arrayChave = null) {
 		parent::__construct1 ($arrayChave);
 		$this->temTabHistorico = false;
@@ -116,11 +116,11 @@ class voMensageriaRegistro extends voentidade {
 		}
 				
 		$retorno .= "<br>Prezados,
-		<br><br>Informamos a tramitaÁ„o do processo$prioridade".$monitorada.": $textoParam para as devidas providÍncias</b>.";
+		<br><br>Informamos a tramita√ß√£o do processo$prioridade".$monitorada.": $textoParam para as devidas provid√™ncias</b>.";
 		
 		$vousu = $voDemanda->voUsuarioInfo;
 		if($vousu != null){
-			$retorno .= getTextoHTMLNegrito("<br>*Respons·vel: " . $vousu->name);
+			$retorno .= getTextoHTMLNegrito("<br>*Respons√°vel: " . $vousu->name);
 		} 
 		
 		$retorno .= static::getMensagemAtenciosamente($voDemanda); 
@@ -133,7 +133,7 @@ class voMensageriaRegistro extends voentidade {
 			$cdSetor = dominioSetor::$DS_SETOR_GEAC;
 		}
 		if($voentidade != null){
-			$retorno .= "<br>Mais informaÁıes podem ser obtidas no link a seguir: " . getLinkTextoVO("Clique.Aqui", $voentidade);
+			$retorno .= "<br>Mais informa√ß√µes podem ser obtidas no link a seguir: " . getLinkTextoVO("Clique.Aqui", $voentidade);
 		}
 		
 		if(isAtributoValido($msgOrientacao)){
@@ -142,7 +142,7 @@ class voMensageriaRegistro extends voentidade {
 				
 		$retorno .= "<br><br>Atenciosamente, <br>SEFAZ-$cdSetor";
 		
-		$retorno .= "<br><br>**ATEN«√O: estas informaÁıes s„o confidenciais. Acaso tenha recebido esta mensagem por engano, favor informar.";
+		$retorno .= "<br><br>**ATEN√á√ÉO: estas informa√ß√µes s√£o confidenciais. Acaso tenha recebido esta mensagem por engano, favor informar.";
 		return $retorno;
 	}
 		
@@ -151,13 +151,13 @@ class voMensageriaRegistro extends voentidade {
 		$conteudoContratos = getConteudoContratoGestor( array($registro) );
 		$vocontrato = getVODeRegistroBanco($registro, new voContratoInfo());
 		
-		$strdestaque = getTextoHTMLDestacado("prorrogaÁ„o, substituiÁ„o ou interrupÁ„o");
+		$strdestaque = getTextoHTMLDestacado("prorroga√ß√£o, substitui√ß√£o ou interrup√ß√£o");
 		$retorno = "Prezado Gestor,";
-		$retorno .= "<br><br>Informamos que est· pendente de recebimento, nesta superintendÍncia
+		$retorno .= "<br><br>Informamos que est√° pendente de recebimento, nesta superintend√™ncia
 				, o processo que trata da continuidade do contrato abaixo, seja ela $strdestaque:";
 		$retorno .= "<br><br>$conteudoContratos";
 		
-		$retorno .= "<br><br>Portanto, <b>faz-se necess·ria a tramitaÁ„o do respectivo SEI ‡ Diretoria de Contratos (SEFAZ - DILC)</b>, sob pena de interrupÁ„o do objeto contratual.";
+		$retorno .= "<br><br>Portanto, <b>faz-se necess√°ria a tramita√ß√£o do respectivo SEI √† Diretoria de Contratos (SEFAZ - DILC)</b>, sob pena de interrup√ß√£o do objeto contratual.";
 		
 		$retorno .= static::getMensagemAtenciosamente($vocontrato);
 	
@@ -167,7 +167,7 @@ class voMensageriaRegistro extends voentidade {
 	static function getMensagemAltaGestao($conteudoContratos=null){
 		
 		$retorno = "Prezados,";
-		$retorno .= "<br><br>Informamos que, para os contratos abaixo, n„o constam informaÁıes sobre a respectiva continuidade:";
+		$retorno .= "<br><br>Informamos que, para os contratos abaixo, n√£o constam informa√ß√µes sobre a respectiva continuidade:";
 		$retorno .= "<br><br>$conteudoContratos";
 		$retorno .= static::getMensagemAtenciosamente();
 	
@@ -203,15 +203,15 @@ class voMensageriaRegistro extends voentidade {
 		$emailCopia = email_sefaz::$REMETENTE_CONTRATOS;
 	
 		$retorno = static::getMensagemPreambulo($registro);
-		$cotacoes = ", incluindo as cotaÁıes de preÁos e a anuÍncia da Contratada";
+		$cotacoes = ", incluindo as cota√ß√µes de pre√ßos e a anu√™ncia da Contratada";
 		//$vocontratoinfo = new voContratoInfo();
 		if($vocontratoinfo != null && $vocontratoinfo->tipo == dominioTipoContrato::$CD_TIPO_CONVENIO){
 			$cotacoes = "";
 		}
 		
-		$retorno .= "<br><br>Havendo interesse pela continuidade, requere-se provocaÁ„o tempestiva, via SEI, ‡ SEFAZ-".dominioSetor::$DS_SETOR_SUAD.", devidamente instruÌdo com a documentaÁ„o pertinente$cotacoes.	
-		<br><br><b>N„o sendo possÌvel nova prorrogaÁ„o, e persistindo a necessidade da contrataÁ„o, o gestor dever· solicitar novo processo licitatÛrio
-		em tempo h·bil, sob pena de encerramento da prestaÁ„o do serviÁo</b>.";
+		$retorno .= "<br><br>Havendo interesse pela continuidade, requere-se provoca√ß√£o tempestiva, via SEI, √† SEFAZ-".dominioSetor::$DS_SETOR_SUAD.", devidamente instru√≠do com a documenta√ß√£o pertinente$cotacoes.	
+		<br><br><b>N√£o sendo poss√≠vel nova prorroga√ß√£o, e persistindo a necessidade da contrata√ß√£o, o gestor dever√° solicitar novo processo licitat√≥rio
+		em tempo h√°bil, sob pena de encerramento da presta√ß√£o do servi√ßo</b>.";
 		
 		$retorno .= static::getMensagemCorpoGeral($vomensageria);
 		
@@ -227,9 +227,9 @@ class voMensageriaRegistro extends voentidade {
 		 
 		$retorno = static::getMensagemPreambulo($registro);
 		
-		$retorno .= "<br><br>Tendo em vista sua <b>improrrogabilidade</b>, havendo interesse por sua manutenÁ„o, requere-se provocaÁ„o tempestiva, via SEI, ‡ SEFAZ-".dominioSetor::$DS_SETOR_SUAD.",
-		pleiteando a abertura de novo processo licitatÛrio.	
-		<br><br><b>Excepcionalmente, permite-se a an·lise extraordin·ria da manutenÁ„o dos serviÁos, desde que atendidos os requisitos legais.</b>";
+		$retorno .= "<br><br>Tendo em vista sua <b>improrrogabilidade</b>, havendo interesse por sua manuten√ß√£o, requere-se provoca√ß√£o tempestiva, via SEI, √† SEFAZ-".dominioSetor::$DS_SETOR_SUAD.",
+		pleiteando a abertura de novo processo licitat√≥rio.	
+		<br><br><b>Excepcionalmente, permite-se a an√°lise extraordin√°ria da manuten√ß√£o dos servi√ßos, desde que atendidos os requisitos legais.</b>";
 		 
 		$retorno .= static::getMensagemCorpoGeral($vomensageria);
 		 
@@ -253,9 +253,9 @@ class voMensageriaRegistro extends voentidade {
 		$retorno .= "Prezado gestor,";		
 		$retorno .= "<BR><BR>";
 		
-		$retorno .= "Solicitamos informaÁıes referentes ‡ continuidade do $dsContrato $codigoContrato, cuja vigÍncia se encerrar· em $data.";
+		$retorno .= "Solicitamos informa√ß√µes referentes √† continuidade do $dsContrato $codigoContrato, cuja vig√™ncia se encerrar√° em $data.";
 		$retorno .= "<BR><br>";		
-		$retorno .= "Havendo interesse por sua continuidade, requer-se provocaÁ„o tempestiva, via SEI, ‡ <b>SEFAZ-".dominioSetor::$DS_SETOR_SUAD."</b>, devidamente instruÌda com a documentaÁ„o pertinente.";
+		$retorno .= "Havendo interesse por sua continuidade, requer-se provoca√ß√£o tempestiva, via SEI, √† <b>SEFAZ-".dominioSetor::$DS_SETOR_SUAD."</b>, devidamente instru√≠da com a documenta√ß√£o pertinente.";
 		
 		return $retorno;
 	}
@@ -272,13 +272,13 @@ class voMensageriaRegistro extends voentidade {
 			$dsContrato = dominioTipoContrato::getColecaoInstrumentos()[$vocontratoinfo->tipo];
 		}
 		
-		/*$strMsgData = "que em breve se encerrar·";
+		/*$strMsgData = "que em breve se encerrar√°";
 		$dtFimVigencia = $vomensageria->dtFim;
 		if(isAtributoValido($dtFimVigencia)){
-			$strMsgData = "cujo monitoramento se encerrar· em " . getData($dtFimVigencia);
+			$strMsgData = "cujo monitoramento se encerrar√° em " . getData($dtFimVigencia);
 		}*/
 		
-		$strMsgData = "cujo monitoramento se encerrar· em " . voMensageria::getNumDiasAlertaGestorContratosAVencer() . " dias";
+		$strMsgData = "cujo monitoramento se encerrar√° em " . voMensageria::getNumDiasAlertaGestorContratosAVencer() . " dias";
 		
 		$indicacaoGestorFiscal = static::getMensagemIndicacaoGestorFiscal($registro);
 		if(isAtributoValido($indicacaoGestorFiscal)){
@@ -286,7 +286,7 @@ class voMensageriaRegistro extends voentidade {
 		}			
 
 		$retorno .= "<br>Prezado gestor/fiscal,
-				<br><br><br>Solicitamos informaÁıes referentes ‡ <b>continuidade</b> do $dsContrato <b>$codigoContrato</b>, $strMsgData.";
+				<br><br><br>Solicitamos informa√ß√µes referentes √† <b>continuidade</b> do $dsContrato <b>$codigoContrato</b>, $strMsgData.";
 				
 		return $retorno;
 	}
@@ -294,29 +294,29 @@ class voMensageriaRegistro extends voentidade {
 	static function getMensagemCorpoGeral($vomensageria){
 		//$vomensageria = new voMensageria();
 		$numFrequencia = $vomensageria->numDiasFrequencia;
-		//<br><br>A resposta deve ser enviada para o seguinte correio eletrÙnico: <b><u>$emailPrincipal</u></b>, com cÛpia para <u>$emailCopia</u> .
-		$msgALERTA = getTextoHTMLDestaqueAmarelo("… DE EXTREMA IMPORT¬NCIA indicar, no email em resposta:")
-					 . "<br>&nbsp;&nbsp;". getTextoHTMLDestaqueAmarelo("a) se N√O haver· continuidade, OU;")
-				     . "<br>&nbsp;&nbsp;". getTextoHTMLDestaqueAmarelo("b) se a continuidade da contrataÁ„o se refere a NOVO PROCESSO LICITAT”RIO ou PRORROGA«√O CONTRATUAL, quando cabÌvel, E;")
-				     . "<br>&nbsp;&nbsp;". getTextoHTMLDestaqueAmarelo("c) o n˙mero do SEI que trata da referida solicitaÁ„o");		
-		$msgALERTA = getTextoHTMLDestacado("ATEN«√O") . ":" . $msgALERTA;
+		//<br><br>A resposta deve ser enviada para o seguinte correio eletr√¥nico: <b><u>$emailPrincipal</u></b>, com c√≥pia para <u>$emailCopia</u> .
+		$msgALERTA = getTextoHTMLDestaqueAmarelo("√â DE EXTREMA IMPORT√ÇNCIA indicar, no email em resposta:")
+					 . "<br>&nbsp;&nbsp;". getTextoHTMLDestaqueAmarelo("a) se N√ÉO haver√° continuidade, OU;")
+				     . "<br>&nbsp;&nbsp;". getTextoHTMLDestaqueAmarelo("b) se a continuidade da contrata√ß√£o se refere a NOVO PROCESSO LICITAT√ìRIO ou PRORROGA√á√ÉO CONTRATUAL, quando cab√≠vel, E;")
+				     . "<br>&nbsp;&nbsp;". getTextoHTMLDestaqueAmarelo("c) o n√∫mero do SEI que trata da referida solicita√ß√£o");		
+		$msgALERTA = getTextoHTMLDestacado("ATEN√á√ÉO") . ":" . $msgALERTA;
 		
 		$linkmensageria = getLinkMensageriaJanela($vomensageria->sq);
 		
 		$retorno = "<br><br>A resposta deve ser enviada para <b><u>TODOS OS CONTATOS</u></b> deste email.
-		<br><br><b>Sem prejuÌzo quanto ‡ responsabilidade referente ‡ gest„o contratual prÛpria do setor demandante,
-		È imprescindÌvel a resposta deste email, ainda que inexista interesse na prorrogaÁ„o da prestaÁ„o dos serviÁos, para fins de controle e registro desta unidade</b>.
+		<br><br><b>Sem preju√≠zo quanto √† responsabilidade referente √† gest√£o contratual pr√≥pria do setor demandante,
+		√© imprescind√≠vel a resposta deste email, ainda que inexista interesse na prorroga√ß√£o da presta√ß√£o dos servi√ßos, para fins de controle e registro desta unidade</b>.
 			
 		<br><br>$msgALERTA.
 		
-		<br><br>Caso esta solicitaÁ„o j· tenha sido respondida, <b>favor informar o n˙mero do SEI que trata da presente quest„o</b>.
-		<br><br>Na ausÍncia de manifestaÁ„o, este e-mail ser· reenviado a cada <b>$numFrequencia dia(s)</b>.";
+		<br><br>Caso esta solicita√ß√£o j√° tenha sido respondida, <b>favor informar o n√∫mero do SEI que trata da presente quest√£o</b>.
+		<br><br>Na aus√™ncia de manifesta√ß√£o, este e-mail ser√° reenviado a cada <b>$numFrequencia dia(s)</b>.";
 		
 
-		$msgOrient = "<br>Se os respons·veis pelo termo possuirem 'conta' na rede SEFAZ e desejarem informar diretamente ao sistema, basta realizar os passos a seguir:";
-		$msgOrient .= "<br>  1. Ao clicar no link acima, selecione o bot„o '".constantes::$NM_BOTAO_MANUTENCAO."'. Caso n„o o encontre, responda este email solicitando acesso.";
-		$msgOrient .= "<br>  2. Ao ser direcionado ‡ tela de manutenÁ„o do registro, clique em 'Alterar'.";
-		$msgOrient .= "<br>  3. Altere as informaÁıes pertinentes, confirmando ao final.";		
+		$msgOrient = "<br>Se os respons√°veis pelo termo possuirem 'conta' na rede SEFAZ e desejarem informar diretamente ao sistema, basta realizar os passos a seguir:";
+		$msgOrient .= "<br>  1. Ao clicar no link acima, selecione o bot√£o '".constantes::$NM_BOTAO_MANUTENCAO."'. Caso n√£o o encontre, responda este email solicitando acesso.";
+		$msgOrient .= "<br>  2. Ao ser direcionado √† tela de manuten√ß√£o do registro, clique em 'Alterar'.";
+		$msgOrient .= "<br>  3. Altere as informa√ß√µes pertinentes, confirmando ao final.";		
 				
 		$retorno .= static::getMensagemAtenciosamente($vomensageria, $msgOrient);		 
 				
@@ -347,18 +347,18 @@ class voMensageriaRegistro extends voentidade {
 		if($vousuinfo == null){
 			$vousuinfo = getVOUsuarioInfoLogado();
 		}		
-		$msgConteudo = "<br>Prezado,<br><br>Informamos a alteraÁ„o, por meio do usu·rio EXTERNO, da entidade ". $vomensageria->getMensagemRetornoTelaSucesso() . ".";
+		$msgConteudo = "<br>Prezado,<br><br>Informamos a altera√ß√£o, por meio do usu√°rio EXTERNO, da entidade ". $vomensageria->getMensagemRetornoTelaSucesso() . ".";
 	
 		$msgConteudo .= "<br>" . getLinkTextoVO("Link.opcional", $vomensageria);
 	
-		$msgAux = "<br>".enviarEmail(constantes::$nomeSistema . "-AVISO DE ALTERA«√O POR USU¡RIO EXTERNO.", $msgConteudo, true, array(email_sefaz::$REMETENTE_GERENTE_GEAC), null, true, true);
+		$msgAux = "<br>".enviarEmail(constantes::$nomeSistema . "-AVISO DE ALTERA√á√ÉO POR USU√ÅRIO EXTERNO.", $msgConteudo, true, array(email_sefaz::$REMETENTE_GERENTE_GEAC), null, true, true);
 				
 		return $msgAux;
 	}
 	
 	static function getMensagemPadraoAtribuicaoResponsavel($vodemanda, $cdUsuarioAtual, $dsTipoResponsabilidade){		
 		$vousuinfo = getUsuarioInfoVO($cdUsuarioAtual);
-		$msgConteudo = "<br>Prezado,<br><br>Informamos a atribuiÁ„o de seu/sua <b>$dsTipoResponsabilidade</b> ‡ ". $vodemanda->getMensagemRetornoTelaSucesso() . ".";
+		$msgConteudo = "<br>Prezado,<br><br>Informamos a atribui√ß√£o de seu/sua <b>$dsTipoResponsabilidade</b> √† ". $vodemanda->getMensagemRetornoTelaSucesso() . ".";
 		
 		$msgConteudo .= "<br>" . getLinkTextoVO("Link.opcional", $vodemanda);
 		

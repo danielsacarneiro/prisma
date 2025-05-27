@@ -8,10 +8,10 @@ Class dominioTpGarantiaContrato extends dominio{
 	static $CD_TIPO_GARANTIA_SEGURO_GARANTIA = 2;
 	static $CD_TIPO_GARANTIA_FIANCA_BANCARIA = 3;
 	 	 
-	static $DS_TIPO_GARANTIA_NAO_PRESTADA = "N„o prestada";
-	static $DS_TIPO_GARANTIA_CAUCAO_DINHEIRO = "CauÁ„o em dinheiro";
+	static $DS_TIPO_GARANTIA_NAO_PRESTADA = "N√£o prestada";
+	static $DS_TIPO_GARANTIA_CAUCAO_DINHEIRO = "Cau√ß√£o em dinheiro";
 	static $DS_TIPO_GARANTIA_SEGURO_GARANTIA = "Seguro Garantia";
-	static $DS_TIPO_GARANTIA_FIANCA_BANCARIA = "FianÁa Banc·ria";
+	static $DS_TIPO_GARANTIA_FIANCA_BANCARIA = "Fian√ßa Banc√°ria";
 	// ...............................................................
 	// Construtor
 	function __construct () {

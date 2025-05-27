@@ -38,7 +38,7 @@ if($isInclusao){
     $nmFuncao = "ALTERAR ";
 }
 
-$titulo = "”RG√O GESTOR";
+$titulo = "√ìRG√ÉO GESTOR";
 $titulo = $nmFuncao . $titulo;
 setCabecalho($titulo);
 
@@ -91,7 +91,7 @@ function validarCampoTextoHierarquia(pCampo, pEvento) {
 	/*var filtro = /^([a-zA-Z0-9 -])*$/;
 	if (!filtro.test(str)) {
 		pCampo.value = str.substr(0, tam - 1)
-		exibirMensagem("Inclua no formato XXX-YYY-ZZZ para separar setores com hierarquia. N„o utilize acentos.");
+		exibirMensagem("Inclua no formato XXX-YYY-ZZZ para separar setores com hierarquia. N√£o utilize acentos.");
 		focarCampo(pCampo);
 	}*/
 }
@@ -123,7 +123,7 @@ function confirmar() {
             <TBODY>
 	        <?php if(!$isInclusao){?>
 				<TR>
-	                <TH class="campoformulario" nowrap width=1%>CÛdigo:</TH>
+	                <TH class="campoformulario" nowrap width=1%>C√≥digo:</TH>
 	                <TD class="campoformulario" colspan=3><INPUT type="text" value="<?php echo(complementarCharAEsquerda($vo->cd, "0", TAMANHO_CODIGOS));?>"  class="camporeadonlyalinhadodireita" size="5" readonly></TD>
 	            </TR>                            
 	        <?php }
@@ -135,21 +135,21 @@ function confirmar() {
 	        $arrayCdORgaoPAI[8]=true;
 	        ?> 
 			<TR>
-                <TH class="campoformulario" nowrap width=1%>”rg„o Superior:</TH>
+                <TH class="campoformulario" nowrap width=1%>√ìrg√£o Superior:</TH>
                 <TD class="campoformulario" colspan=3><?=getComponenteHTMLOrgao($arrayCdORgaoPAI)?></TD>
             </TR>	                   
 			<TR>
-                <TH class="campoformulario" nowrap width=1%>DescriÁ„o:</TH>
+                <TH class="campoformulario" nowrap width=1%>Descri√ß√£o:</TH>
                 <TD class="campoformulario" colspan=3>
                 Sigla: <INPUT type="text" id="<?=vogestor::$nmAtrSigla?>" name="<?=vogestor::$nmAtrSigla?>"  value="<?php echo(str_replace("/", "-", $vo->sigla));?>" class="camponaoobrigatorio" size="9" required>
-                DescriÁ„o: <INPUT type="text" id="<?=vogestor::$nmAtrDescricao?>" name="<?=vogestor::$nmAtrDescricao?>"  value="<?php echo(str_replace("/", "-", $nome));?>" onKeyUp='validarCampoTextoHierarquia(this);' class="camponaoobrigatorio" size="50" required></TD>
+                Descri√ß√£o: <INPUT type="text" id="<?=vogestor::$nmAtrDescricao?>" name="<?=vogestor::$nmAtrDescricao?>"  value="<?php echo(str_replace("/", "-", $nome));?>" onKeyUp='validarCampoTextoHierarquia(this);' class="camponaoobrigatorio" size="50" required></TD>
             </TR>
 			<TR>
                 <TH class="campoformulario" nowrap width=1%>Telefone:</TH>
                 <TD class="campoformulario" colspan=3><INPUT type="text" id="<?=vogestor::$nmAtrTelefone?>" name="<?=vogestor::$nmAtrTelefone?>"  value="<?=$vo->telefone;?>" onKeyUp='validarCampoTexto(this);' class="camponaoobrigatorio" size="50" required></TD>
             </TR>
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">CaracterÌsticas:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Caracter√≠sticas:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            <?php
 	            $arrayParamCarac = array($nmCampoCaracteristicasHtml, $vo->inCaracteristicas, dominioCaracteristicasGestor::getColecao(), 1, false, $javaScript, false, " ");

@@ -9,7 +9,7 @@ include_once(caminho_filtros . "filtroManterGestor.php");
 //inicia os parametros
 inicio();
 
-$titulo = "CONSULTAR ”RG√OS GESTORES";
+$titulo = "CONSULTAR √ìRG√ÉOS GESTORES";
 setCabecalho($titulo);
 	
 $filtro  = new filtroManterGestor();
@@ -158,7 +158,7 @@ function alterar() {
     <TABLE id="table_filtro" class="filtro" cellpadding="0" cellspacing="0">
         <TBODY>
 			<TR>
-                <TH class="campoformulario" width="1%" nowrap>Cd.DescriÁ„o:</TH>
+                <TH class="campoformulario" width="1%" nowrap>Cd.Descri√ß√£o:</TH>
                 <TD class="campoformulario"  colspan=3>
                 <INPUT type="text" id="<?=vogestor::$nmAtrCd?>" name="<?=vogestor::$nmAtrCd?>" value="<?php echo(complementarCharAEsquerda($filtro->cd, "0", TAMANHO_CODIGOS));?>"  class="camponaoobrigatorio" size="5">
                 <INPUT type="text" id="<?=vogestor::$nmAtrDescricao?>" name="<?=vogestor::$nmAtrDescricao?>"  value="<?php echo($nome);?>"  class="camponaoobrigatorio" size="50" >
@@ -175,14 +175,14 @@ function alterar() {
             $arrayCdORgaoPAI[10]=false;
             ?>
             <TR>
-                <TH class="campoformulario" width="1%" nowrap>”rg„o Superior:</TH>
+                <TH class="campoformulario" width="1%" nowrap>√ìrg√£o Superior:</TH>
                 <TD class="campoformulario"  colspan=3>                
                 <?=getComponenteHTMLOrgao($arrayCdORgaoPAI)?>
                 </TD>
             </TR>
             
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">CaracterÌsticas:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Caracter√≠sticas:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            <?php
 	            $nmCampoCaracteristicasHtml = vogestor::$nmAtrInCaracteristicas . "[]";
@@ -216,8 +216,8 @@ function alterar() {
              <TBODY>
                 <TR>
                   <TH class="headertabeladados" width="1%">&nbsp;&nbsp;X</TH>
-                    <TH class="headertabeladados" width="1%">CÛdigo</TH>
-                    <TH class="headertabeladados" width="98%">DescriÁ„o</TH>
+                    <TH class="headertabeladados" width="1%">C√≥digo</TH>
+                    <TH class="headertabeladados" width="98%">Descri√ß√£o</TH>
                     <TH class="headertabeladados" width="5%" nowrap>Superior</TH>
                     <TH class="headertabeladados" width="1%" nowrap>telefone</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Carac.</TH>
@@ -281,7 +281,7 @@ function alterar() {
                     <TD class="tabeladadosalinhadocentro" colspan=12><?=$paginacao->criarLinkPaginacaoGET()?></TD>
                 </TR>				
                 <TR>
-                    <TD class="totalizadortabeladadosalinhadodireita" colspan=12>Total de registro(s) na p·gina: <?=$i?></TD>
+                    <TD class="totalizadortabeladadosalinhadodireita" colspan=12>Total de registro(s) na p√°gina: <?=$i?></TD>
                 </TR>
                 <TR>
                     <TD class="totalizadortabeladadosalinhadodireita" colspan=12>Total de registro(s): <?=$numTotalRegistros?></TD>

@@ -25,7 +25,7 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 	static $DS_CREDENCIAMENTO = "Credenciamento";
 	static $DS_ESCOPO= "Escopo";
 	static $DS_DEMANDA = "Tem Demanda Prorrog.";
-	static $DS_PRORROGADO = "Ser· Prorrog.";
+	static $DS_PRORROGADO = "Ser√° Prorrog.";
 	static $ID_REQ_FaseDemanda = "ID_REQ_FaseDemanda";
 	static $ID_REQ_CaracteristicasGeraisSAD = "ID_REQ_CaracteristicasGeraisSAD";
 	static $ID_REQ_InTemReajuste = "ID_REQ_InTemReajuste";
@@ -777,16 +777,12 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 			    $arrayCondicaoSubstPorAtributo=null, 
 			    $arrayValorAverificarPorAtributo=null) {*/
 			
-			$cdSelecaoPNCP = dominio::getValorChaveCheckSimNaoDeColecao(dominioFaseDemanda::$CD_PNCP, $faseDemanda);
-			$temSelecaoPLPNCP = isAtributoValido($cdSelecaoPNCP);
-			if($temSelecaoPLPNCP){
-			    $nmaatributoPNCP = voContratoInfo::$nmAtrPlContratacaoPNCP;			    
-    			$arraytempPNCP[constantes::$CD_SIM] = " $nmaatributoPNCP IS NOT NULL AND $nmaatributoPNCP <> " . getVarComoString(constantes::$CD_OPCAO_NENHUM);
-    			$arraytempPNCP[constantes::$CD_NAO] = " $nmaatributoPNCP IS NULL OR  $nmaatributoPNCP = " . getVarComoString(constantes::$CD_OPCAO_NENHUM);
-    			$arrayCondicaoAdicional = array(dominioFaseDemanda::$CD_PNCP => $arraytempPNCP);
-		    }
-			
-			$strFiltroFase = getSQLBuscarAtributoSimOuNaoOuSeNulo (
+			 
+			$arrayCondicaoAdicional = static::getSQLFiltroConsultaCheckSimNaoComOpcaoNenhum(dominioFaseDemanda::$CD_PNCP, voContratoInfo::$nmAtrPlContratacaoPNCP, $faseDemanda);
+			$arrayCondicaoAdicional = static::getSQLFiltroConsultaCheckSimNaoComOpcaoNenhum(dominioFaseDemanda::$CD_PNCP_Contrato, voContratoInfo::$nmAtrContratoPNCP, $faseDemanda, $arrayCondicaoAdicional);			
+					    
+			//varDumpAdmin($arrayCondicaoAdicional);
+		    $strFiltroFase = getSQLBuscarAtributoSimOuNaoOuSeNulo (
 					$faseDemanda,
 					$arrayDominioFaseGeral,
 					constantes::$CD_OPCAO_AND,
@@ -1033,7 +1029,7 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 			$filtro = $filtro . $conector . $sqlFiltroTemp;
 				
 			//vai sem o nome da tabela porque o filtro abaixo vai ser utilizado na tabela interna do maior SQ no join
-			//[ATENCAO: COMENTOU O TRECHO ABAIXO APOS A MUDANCA COM DATA FIM VIGENCIA CONSIDERANDO ORDEM DE PARALISACAO]: checar se isso trat· algum impacto
+			//[ATENCAO: COMENTOU O TRECHO ABAIXO APOS A MUDANCA COM DATA FIM VIGENCIA CONSIDERANDO ORDEM DE PARALISACAO]: checar se isso trat√° algum impacto
 			//$sqlSubstituicaoJoinContratoATUAL .= " AND " . getSQLConsultaIntervaloData(vocontrato::$nmAtrDtVigenciaFinalContrato, $this->dtFimVigenciaInicial, ">=");
 
 			$conector = "\n AND ";
@@ -1090,7 +1086,7 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 		$this->setSQLFiltrosASubstituir($sqlSubstituicaoJoinContratoATUAL);
 		//varDumpAdmin($sqlSubstituicaoJoinContratoATUAL);
 
-		//como a consulta nao vÍ historico, os contratos so servem se ativados
+		//como a consulta nao v√™ historico, os contratos so servem se ativados
 		$filtro = $filtro . $conector . "$nmTabelaContrato." .vocontrato::$nmAtrInDesativado . "='N' ";				
 
 		$this->formataCampoOrdenacao ( new voContratoInfo());
@@ -1146,6 +1142,7 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 				dominioFaseDemanda::$CD_PUBLICADO => "$nmTab." . vocontrato::$nmAtrDtPublicacaoContrato,
 				dominioFaseDemanda::$CD_PEINTEGRADO => voContratoInfo::$nmAtrContratoPEIntegrado,
 		      dominioFaseDemanda::$CD_PNCP => voContratoInfo::$nmAtrPlContratacaoPNCP,
+		      dominioFaseDemanda::$CD_PNCP_Contrato => voContratoInfo::$nmAtrContratoPNCP,
 		);
 	
 		return $retorno;
@@ -1162,7 +1159,7 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 			$nmColunaDtFimComparacao = "$nmTabContrato." . vocontrato::$nmAtrDtVigenciaFinalContrato;
 			
 		}else{
-			//para o caso da consulta se referir ao filtro da tela de chamada, sempre dever· ser o campo abaixo
+			//para o caso da consulta se referir ao filtro da tela de chamada, sempre dever√° ser o campo abaixo
 			$nmColunaDtInicioComparacao = static::getAtributoDtFimVigenciaConsolidacao(vocontrato::$nmAtrDtVigenciaInicialContrato);
 			$nmColunaDtFimComparacao = static::getAtributoDtFimVigenciaConsolidacao();
 		}
@@ -1402,7 +1399,7 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 		
 		$varAtributos = array (
 				"$nmTabela.".vocontrato::$nmAtrAnoContrato => "Ano",
-				"$nmTabela.".vocontrato::$nmAtrCdContrato => "N˙mero",
+				"$nmTabela.".vocontrato::$nmAtrCdContrato => "N√∫mero",
 				"$nmTabela.".vocontrato::$nmAtrTipoContrato => "Tipo",
 				
 				$nmatribAssinaturaAtual => "Assinatura",
@@ -1459,25 +1456,25 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 
 	function getArrayColunasExportarPlanilha(){
 		$isExportacaoLAI= getAtributoComoBooleano($this->inFiltroLAI); 
-		/*N∫ DE ORDEM [3]
+		/*N¬∫ DE ORDEM [3]
 		 CONTRATADA [4]
 		 CNPJ DA CONTRATADA [5]
 		 OBJETO [6]
-		 N∫ PROCESSO LICITAT”RIO [7]
-		 N∫ NOTA DE EMPENHO [8]
-		 MODALIDADE DE LICITA«√O / PROCEDIMENTO DE COMPRA DIRETA [9]
-		 N∫ DO CONTRATO [10]
+		 N¬∫ PROCESSO LICITAT√ìRIO [7]
+		 N¬∫ NOTA DE EMPENHO [8]
+		 MODALIDADE DE LICITA√á√ÉO / PROCEDIMENTO DE COMPRA DIRETA [9]
+		 N¬∫ DO CONTRATO [10]
 		 ANO DO CONTRATO [11]
-		 INÕCIO DA VIG NCIA [12]
+		 IN√çCIO DA VIG√äNCIA [12]
 		 ADITIVO DE PRAZO [13]
-		 FIM DA VIG NCIA [14]
-		 N∫ DO APOSTILAMENTO [15]
+		 FIM DA VIG√äNCIA [14]
+		 N¬∫ DO APOSTILAMENTO [15]
 		 ADITIVO DE VALOR [16]
 		 VALOR MENSAL [17]
 		 VALOR TOTAL DO CONTRATO
 		 [18]
 		 VALOR EXECUTADO [19]
-		 SITUA«√O [20]*/
+		 SITUA√á√ÉO [20]*/
 
 		$colecaoAtributos[] = new colunaPlanilha("Contratada", vopessoa::$nmAtrNome);
 		
@@ -1487,7 +1484,7 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 		
 		$colecaoAtributos[] = new colunaPlanilha("Objeto", vocontrato::$nmAtrObjetoContrato);
 		if($isExportacaoLAI){						
-			$colunaPlanilhaTemp = new colunaPlanilha("N∫ PROCESSO LICITAT”RIO [7]", vocontrato::$nmAtrProcessoLicContrato);
+			$colunaPlanilhaTemp = new colunaPlanilha("N¬∫ PROCESSO LICITAT√ìRIO [7]", vocontrato::$nmAtrProcessoLicContrato);
 			$colunaPlanilhaTemp->funcaoAExecutar = "removerNaoNumericosPermitindoLetras";				
 			$colecaoAtributos[] = $colunaPlanilhaTemp;
 		}else{			
@@ -1495,7 +1492,7 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 		}
 		$colecaoAtributos[] = new colunaPlanilha("Empenho", vocontrato::$nmAtrNumEmpenhoContrato);
 		
-		$colunaPlanilhaTemp = new colunaPlanilha("MODALIDADE DE LICITA«√O / PROCEDIMENTO DE COMPRA DIRETA [9]", vocontrato::$nmAtrCdModalidadeProcessoLicContrato);
+		$colunaPlanilhaTemp = new colunaPlanilha("MODALIDADE DE LICITA√á√ÉO / PROCEDIMENTO DE COMPRA DIRETA [9]", vocontrato::$nmAtrCdModalidadeProcessoLicContrato);
 		$colunaPlanilhaTemp->funcaoAExecutar = "getDescricaoModalidadePL";
 		$colecaoAtributos[] = $colunaPlanilhaTemp;
 		
@@ -1511,7 +1508,7 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 		$colecaoAtributos[] = new colunaPlanilha("TERMO", array(filtroConsultarContratoConsolidacao::$NmColSqEspecieContratoAtual, $colunaPlanilhaTemp));
 		
 		$colecaoAtributos[] = new colunaPlanilha("Fim", filtroConsultarContratoConsolidacao::$NmColDtFimVigencia);
-		$colecaoAtributos[] = new colunaPlanilha("N∫ DO APOSTILAMENTO [15]", constantes::$DS_OPCAO_NENHUM);
+		$colecaoAtributos[] = new colunaPlanilha("N¬∫ DO APOSTILAMENTO [15]", constantes::$DS_OPCAO_NENHUM);
 		$colecaoAtributos[] = new colunaPlanilha("ADITIVO DE VALOR [16]", constantes::$DS_OPCAO_NENHUM);
 		$colecaoAtributos[] = new colunaPlanilha("Vl.Mensal", vocontrato::$nmAtrVlMensalContrato, colunaPlanilha::$TP_DADO_MOEDA);
 		$colecaoAtributos[] = new colunaPlanilha("Vl.Global", vocontrato::$nmAtrVlGlobalContrato, colunaPlanilha::$TP_DADO_MOEDA);
@@ -1591,13 +1588,13 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 			$colecaoAtributos[] = new colunaPlanilha("DT.FIM.VIGENCIA", filtroConsultarContratoConsolidacao::$NmColDtFimVigencia);
 			$colecaoAtributos[] = new colunaPlanilha("DT.FINAL.EXECUCAO", vocontrato::$nmAtrDtExecucaoFinalContrato);
 			
-			$colecaoAtributos[] = new colunaPlanilha("GEST√O", vogestor::$nmAtrDescricao); 
+			$colecaoAtributos[] = new colunaPlanilha("GEST√ÉO", vogestor::$nmAtrDescricao); 
 			$colecaoAtributos[] = new colunaPlanilha("GESTOR", vocontrato::$nmAtrGestorContrato);			
 			$colecaoAtributos[] = new colunaPlanilha("TELEFONE", filtroConsultarContratoConsolidacao::$NmColTelefoneGestor);		
 			
 			$colecaoAtributos[] = new colunaPlanilha("FISCAL", vocontrato::$nmAtrFiscalContrato);
 				 
-			$colunaPlanilhaTemp = new colunaPlanilha("SER¡.PRORROG", static::$NmColInSeraProrrogadoConsolidado);
+			$colunaPlanilhaTemp = new colunaPlanilha("SER√Å.PRORROG", static::$NmColInSeraProrrogadoConsolidado);
 			$colunaPlanilhaTemp->funcaoAExecutar = "getDescricaoSimNao";
 			$colecaoAtributos[] = $colunaPlanilhaTemp;
 			$colunaPlanilhaTemp = new colunaPlanilha("SEI.SUBSTITUTO", voContratoInfo::$nmAtrSEIContratoSubstituto);
@@ -1973,5 +1970,25 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 		$arrayAtribTermoAtual[$nmTabOpcional.vocontrato::$nmAtrInCaracteristicas] =filtroConsultarContratoConsolidacao::$NmColInCaracteristicasConsolidado;
 		
 		return $arrayAtribTermoAtual;		
+	}
+	
+	/**
+	 * metodo usado para criar filtro mais elaborado para cheeck sim ou nao
+	 * @param string $codigoconsulta
+	 * @param string $nmaatributoPNCP
+	 * @param string $arrayoustringinformado
+	 * @return array|string[]
+	 */
+	static function getSQLFiltroConsultaCheckSimNaoComOpcaoNenhum($codigoconsulta, $nmaatributoPNCP, $arrayoustringinformado, $retorno=array()){
+	    $arrayCondicaoAdicional = array();
+	    $cdSelecaoPNCP = dominio::getValorChaveCheckSimNaoDeColecao($codigoconsulta, $arrayoustringinformado);
+	    $temSelecaoPLPNCP = isAtributoValido($cdSelecaoPNCP);
+	    if($temSelecaoPLPNCP){
+	        $arraytempPNCP[constantes::$CD_SIM] = " $nmaatributoPNCP IS NOT NULL AND $nmaatributoPNCP <> " . getVarComoString(constantes::$CD_OPCAO_NENHUM);
+	        $arraytempPNCP[constantes::$CD_NAO] = " $nmaatributoPNCP IS NULL OR  $nmaatributoPNCP = " . getVarComoString(constantes::$CD_OPCAO_NENHUM);
+	        $arrayCondicaoAdicional = array($codigoconsulta => $arraytempPNCP);
+	    }
+	    $retorno = array_merge($retorno, $arrayCondicaoAdicional);
+	    return $retorno;
 	}
 }

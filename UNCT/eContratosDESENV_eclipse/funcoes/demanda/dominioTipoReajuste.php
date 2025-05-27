@@ -9,9 +9,9 @@ class dominioTipoReajuste extends dominio {
 	
 	static $DS_REAJUSTE_MONTANTE_A= 'Mont.A/CCT';
 	static $DS_REAJUSTE_MONTANTE_B= 'Mont.B/CCT';
-	static $DS_REAJUSTE_MONTANTE_B_INDICE= 'Mont.B/Õndice';
+	static $DS_REAJUSTE_MONTANTE_B_INDICE= 'Mont.B/√çndice';
 	static $DS_REAJUSTE_AMBOS = 'Ambos/CCT';
-	static $DS_REAJUSTE_OUTROS = 'Outros Ìndices';
+	static $DS_REAJUSTE_OUTROS = 'Outros √≠ndices';
 	
 	// ...............................................................
 	// Construtor

@@ -198,7 +198,7 @@ class dbUsuarioInfo extends dbprocesso {
 	}
 
 	/**
-	 * verifica se o usuario está associado ao setor
+	 * verifica se o usuario estÃ¡ associado ao setor
 	 * @param unknown $cdSetor
 	 * @return boolean
 	 */
@@ -234,7 +234,7 @@ class dbUsuarioInfo extends dbprocesso {
 	}
 
 	/**
-	 * metodo alterar funciona distinto dos outros VO´s
+	 * metodo alterar funciona distinto dos outros VOÂ´s
 	 * porque os usuarios sao mantidos pelo wordpress
 	 * o econti apenas inclui novas informacoes ao usuario ja incluido, no caso apenas os setores
 	 * permite incluir novas informacoes no futuro, mas NAO EXCLUI USUARIO, apenas mantem as novas informacoes do econti
@@ -247,7 +247,7 @@ class dbUsuarioInfo extends dbprocesso {
 		try {
 			try {
 				//primeiro tenta incluir o usuario na tabela de usuario_info
-				//nem sempre existira, so existirá se algum dia alguem associou algum setor a ele
+				//nem sempre existira, so existirÃ¡ se algum dia alguem associou algum setor a ele
 				//echoo("tentando incluir");
 				$this->incluir($vo);
 			} catch ( Exception $e ) {
@@ -265,7 +265,7 @@ class dbUsuarioInfo extends dbprocesso {
 	}
 
 	function getSQLValuesInsert($vo){
-		//throw new excecaoGenerica ( "método não implementado" );
+		//throw new excecaoGenerica ( "mÃ©todo nÃ£o implementado" );
 
 		$colecaoAtributos = array(
 				$this-> getVarComoString($vo->id),

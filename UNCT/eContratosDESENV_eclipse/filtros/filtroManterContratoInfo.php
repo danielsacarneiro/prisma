@@ -476,9 +476,9 @@ class filtroManterContratoInfo extends filtroManter {
 		
 		$varAtributos = array (
 				voContratoInfo::$nmAtrAnoContrato => "Ano",
-				voContratoInfo::$nmAtrCdContrato => "N˙mero",
+				voContratoInfo::$nmAtrCdContrato => "N√∫mero",
 				voContratoInfo::$nmAtrTipoContrato => "Tipo",
-				"$nmTabela." . voContratoInfo::$nmAtrDhUltAlteracao => "Data AlteraÁ„o"
+				"$nmTabela." . voContratoInfo::$nmAtrDhUltAlteracao => "Data Altera√ß√£o"
 		);
 		return $varAtributos;
 	}

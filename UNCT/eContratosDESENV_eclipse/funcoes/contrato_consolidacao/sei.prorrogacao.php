@@ -32,7 +32,7 @@ $isEmailSEIAtualizado = getAtributoComoBooleano(@$_GET["inEmailSEIAtualizado"]);
 
 $inConsultaHTML = getInConsultarHTMLString();
 
-$titulo = "SEI PRORROGAÇÃO";
+$titulo = "SEI PRORROGAÃ‡ÃƒO";
 setCabecalho($titulo);
 	
 ?>

@@ -1,4 +1,6 @@
 <?php
+use function ZipStream\Test\close;
+
 include_once("../config_lib.php");
 include_once(caminho_util."bibliotecaHTML.php");
 //define a classe do vo que chamou
@@ -12,7 +14,7 @@ try{
 	
 	session_start();
 	if(!isset($_SESSION["vo"])){
-		throw new Exception("Sess„o expirada. Realize nova consulta.");
+		throw new Exception("Sess√£o expirada. Realize nova consulta.");
 	}
 	
 	//$vo = $_SESSION["vo"];
@@ -31,6 +33,8 @@ try{
     setCabecalhoPorNivel($titulo,1);
     
     $funcao = @$_POST["funcao"];
+    $forcarBotaoFechar = getAtributoHTMLGETouPOST("forcarFechar");
+    
     if(!isAtributoValido($funcao)){
     	$funcao = @$_GET["funcao"];
     }
@@ -40,7 +44,7 @@ try{
     $isExclusaoVarios = $funcao == constantes::$CD_FUNCAO_EXCLUIR_VARIOS;
     $isAlteracao = $funcao == constantes::$CD_FUNCAO_ALTERAR;
     if(!isAtributoValido($funcao)){
-    	throw new excecaoAtributoInvalido("FUN«√O N√O DETERMINADA. Contate o ExcelentÌssimo Senhor Doutor Administrador.");
+    	throw new excecaoAtributoInvalido("FUN√á√ÉO N√ÉO DETERMINADA!");
     }    
     
     $dbprocesso = new $class();
@@ -59,7 +63,7 @@ try{
         $resultado = $dbprocesso->excluir($vo);
         
     }else if($isExclusaoVarios){
-        	$nmFuncao = "EXCLUIR-V¡RIOS";
+        	$nmFuncao = "EXCLUIR-V√ÅRIOS";
         	$chaves = @$_GET ["chaves"];
         	//$resultado = $dbprocesso->excluir($vo);        	
         	//throw new excecaoMetodoNaoImplementado($chaves);
@@ -75,6 +79,14 @@ try{
     	//caso nao seja nenhuma das funcoes basicas acima    	
     	if (method_exists($dbprocesso,$funcao)) {
     		$argumentos = array($vo);
+    		
+    		if(existeObjetoSessao($vo::$ID_ARRAY_PARAMETROS_COMPLEMENTARES)){
+    		    $arrayParamComplementar = getObjetoSessao($vo::$ID_ARRAY_PARAMETROS_COMPLEMENTARES);
+    		    if(!isColecaoVazia($arrayParamComplementar)){
+    		        $argumentos = array_merge($argumentos, $arrayParamComplementar);
+    		    }
+    		}
+    		
     		$retorno_temp = call_user_func_array(array($dbprocesso,$funcao),$argumentos);
     		if($retorno_temp){
     			$vo = $retorno_temp;
@@ -90,7 +102,7 @@ try{
     	$nmFuncaoDesc = " '" . getTextoHTMLSublinhado($nmFuncao) . "'";
     }
     
-    $msg = "OPERAC√O$nmFuncaoDesc REALIZADA COM SUCESSO";
+    $msg = "OPERAC√ÉO$nmFuncaoDesc REALIZADA COM SUCESSO";
     
     if(!$isExclusaoVarios){
 	    if(isAtributoValido($vo->getMensagemRetornoTelaSucesso())){	    	
@@ -105,7 +117,7 @@ try{
     $msgErro = "Codigo.Erro:".$e->getCode();
     $msgErro .= "<br>Messagem:".$e->getMessage();
     $classMensagem = "campomensagemvermelho";
-    $msg = "OPERAC√O$nmFuncaoDesc FALHOU.<br>$msgErro";
+    $msg = "OPERAC√ÉO$nmFuncaoDesc FALHOU.<br>$msgErro";
     
     if($vo != null && $vo->getMensagemRetornoTelaSucesso() != ""){
     	$msgComplementar = $vo->getMensagemRetornoTelaSucesso();
@@ -200,15 +212,16 @@ inserirInputsFormManter();
 						<TD>
                     		<TABLE class="barraacoesaux" cellpadding="0" cellspacing="0">
 	                    	<TR>
-								<TD class="botaofuncao"><button id="cancelar" onClick="validarTela();" class="botaofuncaop" type="submit" accesskey="o">OK</button></TD>
-								<?php
-								if(isLupa()){
-								?>
-								<TD class="botaofuncao"><button id="voltar" onClick="voltartela();" class="botaofuncaop" type="button" accesskey="v">Repetir</button></TD>
-								<?php
-								}
-								?>
-								
+	                    	<?php
+	                    	if(isAtributoValido($forcarBotaoFechar) && getAtributoComoBooleano($forcarBotaoFechar)){
+	                    	    echo "<TD class='botaofuncao'><button id='fechar' onClick='window.close();' class='botaofuncaop' type='button' accesskey='f'>Fechar</button></TD>";
+	                    	}else{
+	                    	    echo "<TD class='botaofuncao'><button id='cancelar' onClick='validarTela();' class='botaofuncaop' type='submit' accesskey='o'>OK</button></TD>";
+	                    	    if(isLupa()){
+	                    	      echo "<TD class='botaofuncao'><button id='voltar' onClick='voltartela();' class='botaofuncaop' type='button' accesskey='v'>Repetir</button></TD>";
+	                    	    }
+	                    	}
+	                    	?>								
 						    </TR>
 		                    </TABLE>
 	                    </TD>

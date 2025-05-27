@@ -1,14 +1,14 @@
 <?php
 /**
- * Define uma classe de exceção
+ * Define uma classe de exceÃ§Ã£o
 */
 class excecaoSEINaoReconhecida extends excecaoGenerica
 {	
-	// Redefine a exceção de forma que a mensagem não seja opcional
+	// Redefine a exceÃ§Ã£o de forma que a mensagem nÃ£o seja opcional
 	public function __construct($message = null, Exception $previous = null) {		
-		// código
-		// garante que tudo está corretamente inicializado
-		$messagetemp = 'Erro SEI não reconhecido. Contate o ' . voMensageria::$EXCELENTISSIMO_SR_DOUTOR;
+		// cÃ³digo
+		// garante que tudo estÃ¡ corretamente inicializado
+		$messagetemp = 'Erro SEI nÃ£o reconhecido. Contate o ' . voMensageria::$EXCELENTISSIMO_SR_DOUTOR;
 		if(isAtributoValido($message)){
 			$conector = "<br>";
 		}

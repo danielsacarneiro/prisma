@@ -49,10 +49,10 @@ if($tipoContrato != "V"){
 	//$inputFileName = caminho.'planilha/CONTRATOS-PROFISCO.xls';
 	$inputFileName = dbcontrato::getCaminhoArquivoPlanilha(dominioTipoContrato::$CD_TIPO_PROFISCO);
 	$isBuscarPlanilhaPorNome = false;
-	echoo("IMPORTA«√O DE CONTRATOS PROFISCO INICIADA.");
+	echoo("IMPORTA√á√ÉO DE CONTRATOS PROFISCO INICIADA.");
 	$isImportacaoPROFISCO = true;
 }else{
-	echoo("IMPORTA«√O DE CONV NIOS INICIADA.");
+	echoo("IMPORTA√á√ÉO DE CONV√äNIOS INICIADA.");
 }
 
 $objPHPExcel = PHPExcel_IOFactory::load($inputFileName);
@@ -68,7 +68,7 @@ echo '<hr />';
 $totalResultado = count($sheetData);
 //$totalResultado = 10;
 if($totalResultado <= 0){
-	echoo("Planilha vazia ou n„o encontrada.");
+	echoo("Planilha vazia ou n√£o encontrada.");
 }else{
 	echo "A planilha tem " . $totalResultado . " linhas <br>";		
 	echo "iMPORTANDO tipo $tipoContrato ... <br><br>";

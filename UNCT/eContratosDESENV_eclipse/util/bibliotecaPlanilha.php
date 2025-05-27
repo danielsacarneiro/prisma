@@ -8,11 +8,11 @@ include_once caminho_wordpress . 'Office/Classes/PHPWord/IOFactory.php';
 include_once caminho_wordpress . 'Office/Classes/PHPWord/Template.php';
 include_once caminho_wordpress . 'Office/Classes/PHPWord/Section.php';
 
-include_once caminho_funcoes . '../vendor/autoload.php'; // Se vocÍ instalou via Composer
+include_once caminho_funcoes . '../vendor/autoload.php'; // Se voc√™ instalou via Composer
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Settings;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Writer\Xls; // Importe o writer especÌfico se desejar
+use PhpOffice\PhpSpreadsheet\Writer\Xls; // Importe o writer espec√≠fico se desejar
 
 //use PhpOffice\PhpWord\PhpWord; //usando a classe PhpWord
 //use caminho_wordpress . "PhpOffice\PhpWord\IOFactory; //usando a classe IOFactory*/
@@ -26,7 +26,7 @@ function getArquivoSelecionado($idArquivo, $levantaExcecaoArquivoNaoSelecionado=
 	}else{
 		//echo "arquivo nao selecionado:$nmPastaFinal";
 		if($levantaExcecaoArquivoNaoSelecionado){
-			throw new excecaoFalhaUpload("Aquivo importacao n„o selecionado.Verifique, inclusive, se o modo de transferÍncia de dados do formul·rio permite UPLOAD de arquivos.");
+			throw new excecaoFalhaUpload("Aquivo importacao n√£o selecionado.Verifique, inclusive, se o modo de transfer√™ncia de dados do formul√°rio permite UPLOAD de arquivos.");
 		}
 	}
 
@@ -89,7 +89,7 @@ function importarItensContrato($vocontratoevento, $dbContratoEventoItem, &$log) 
 		//$objPHPExcel->setActiveSheetIndexByName ( dbcontrato::getNomePlanilhaAtiva ( dominioTipoContrato::$CD_TIPO_CONTRATO ) );
 		$sheetData = $objPHPExcel->getActiveSheet ()->toArray ( null, true, true, true );
 		
-		//$log .=  "IMPORTA«√O INICIADA.<br>";
+		//$log .=  "IMPORTA√á√ÉO INICIADA.<br>";
 		//$log .= "Lendo planilha " . pathinfo ( $inputFileName, PATHINFO_BASENAME ) . '<br>';
 		
 		$totalResultado = count ( $sheetData );
@@ -101,11 +101,11 @@ function importarItensContrato($vocontratoevento, $dbContratoEventoItem, &$log) 
 			$log .= "A planilha tem " . $totalResultado . " linhas <br>";
 			//$log .= "iMPORTANDO... <br><br>";
 
-			//pega a primeira linha e verifica se se trata de tÌtulo
+			//pega a primeira linha e verifica se se trata de t√≠tulo
 			$linha = $sheetData [1];
 			$titulo = $linha ["A"];
 			if(strtoupper($titulo) != "LOTE"){
-				throw new excecaoGenerica("Formato planilha inv·lido. Verifique se os itens foram incluÌdos com os respectivos TÕTULOS nas colunas.");
+				throw new excecaoGenerica("Formato planilha inv√°lido. Verifique se os itens foram inclu√≠dos com os respectivos T√çTULOS nas colunas.");
 			}
 							
 			$vlGlobalFinal = 0;
@@ -149,7 +149,7 @@ function importarItensContrato($vocontratoevento, $dbContratoEventoItem, &$log) 
 
 function importarItensContratoConsumo($vocontratoevento, $dbContratoConsumoItem, &$log) {
 	if(!isUsuarioAdmin()){
-		throw new excecaoGenerica("USU¡RIO SEM PERMISS√O.");
+		throw new excecaoGenerica("USU√ÅRIO SEM PERMISS√ÉO.");
 	}
 	
 	$idArquivo = constantes::$ID_REQ_FILE_IMPORTACAO_ITEM;
@@ -169,11 +169,11 @@ function importarItensContratoConsumo($vocontratoevento, $dbContratoConsumoItem,
 		$log .= "A planilha tem " . $totalResultado . " linhas <br>";
 		//$log .= "iMPORTANDO... <br><br>";
 
-		//pega a primeira linha e verifica se se trata de tÌtulo
+		//pega a primeira linha e verifica se se trata de t√≠tulo
 		$linha = $sheetData [1];
 		$titulo = $linha ["A"];
 		if(strtoupper($titulo) != "LOTE"){
-			throw new excecaoGenerica("Formato planilha inv·lido. Verifique se os itens foram incluÌdos com os respectivos TÕTULOS nas colunas.");
+			throw new excecaoGenerica("Formato planilha inv√°lido. Verifique se os itens foram inclu√≠dos com os respectivos T√çTULOS nas colunas.");
 		}
 			
 		$vlGlobalFinal = 0;
@@ -224,7 +224,7 @@ function atualizarContratoEfisco() {
 		$objPHPExcel->setActiveSheetIndexByName ("Planilha1");
 		$sheetData = $objPHPExcel->getActiveSheet ()->toArray ( null, true, true, true );
 
-		echoo ( "IMPORTA«√O INICIADA." );
+		echoo ( "IMPORTA√á√ÉO INICIADA." );
 		echo 'Lendo planilha ', pathinfo ( $inputFileName, PATHINFO_BASENAME ), '<br />';
 		echo '<hr />';
 
@@ -360,15 +360,15 @@ function exportarDadosContratoSCI() {
 			}
 			
 			/*
-			Data da CelebraÁ„o	
-			TÈrmino da VigÍncia da ⁄ltima ProrrogaÁ„o	
+			Data da Celebra√ß√£o	
+			T√©rmino da Vig√™ncia da √öltima Prorroga√ß√£o	
 			Valor Contratual Anual Inicial	
 			Valor Contratual Anual Atualizado	
-			Õndice(s) de Reajuste Utilizado(s)
-			Ter· reajuste contratual em 2023?*/
+			√çndice(s) de Reajuste Utilizado(s)
+			Ter√° reajuste contratual em 2023?*/
 			
 			/**
-			 * se o contrato acabar antes de completar o perÌodo de reajuste.  aÌ n„o vai ter. se for depois aÌ tem. o m·ximo que a gente pode prever
+			 * se o contrato acabar antes de completar o per√≠odo de reajuste.  a√≠ n√£o vai ter. se for depois a√≠ tem. o m√°ximo que a gente pode prever
 			 */
 			
 			try {
@@ -405,7 +405,7 @@ function exportarDadosContratoSCI() {
 						$dtAssinaturaReferenciaReajuste = "$dia/$mes/2022"; 
 						$dtLimiteReajuste = "$dia/$mes/2023";
 						
-						$serareajustado = "N„o";
+						$serareajustado = "N√£o";
 						$ismaiorigual = isDataFimMaiorDataInicio($dtLimiteReajuste, $dtfim, true);
 						//contratos assinados em 2023 presumem-se nao reajustados em 2023, SALVO convencao coletiva
 						if($ismaiorigual && getAnoData($dtAssinatura) < 2023){
@@ -515,7 +515,7 @@ function getObjetoManipuladorPlanilha($nmarquivoentrada, $extensaoentrada = ".xl
 
 	// Carrega o arquivo da planilha
     $spreadsheet = IOFactory::load($inputFileName);
-    // ObtÈm a planilha ativa (a primeira por padr„o)
+    // Obt√©m a planilha ativa (a primeira por padr√£o)
     $sheetDataOriginal = $spreadsheet->getActiveSheet();
 	$sheetData = $sheetDataOriginal->toArray ( null, true, true, true );
 	
@@ -561,7 +561,7 @@ function gerarPlanilhaContratosLAI($filtro, $colecaoPlanilha) {
 
 	$nmOrgao = "SEFAZ";
 	//atualiza O ORGAO E a data da exportacao
-	$sheetDataOriginal->setCellValue('B2', converterFormatoString("NOME DA ENTIDADE/”RG√O - $nmOrgao [1]"));
+	$sheetDataOriginal->setCellValue('B2', converterFormatoString("NOME DA ENTIDADE/√ìRG√ÉO - $nmOrgao [1]"));
 	$sheetDataOriginal->setCellValue('A4', "ATUALIZADO EM ".getDataHoje()." [2]");
 
 	$consulta = $colecaoPlanilha;
@@ -595,7 +595,7 @@ function gerarPlanilhaContratosLAI($filtro, $colecaoPlanilha) {
 		$indiceatual = $indiceinicio;
 		$jaTemNovaLinha = false;
 
-		echoo("inicio da gravacao È na linha $indiceatual");
+		echoo("inicio da gravacao √© na linha $indiceatual");
 			
 		//incluir os dados
 		$numOrdemContrato = 1;
@@ -677,7 +677,7 @@ function gerarPlanilhaContratosGestorFiscal($filtro, $colecaoPlanilha) {
 	
 		$nmOrgao = "SEFAZ";
 		//atualiza O ORGAO E a data da exportacao
-		$sheetDataOriginal->setCellValue('B2', converterFormatoString("NOME DA ENTIDADE/”RG√O - $nmOrgao"));
+		$sheetDataOriginal->setCellValue('B2', converterFormatoString("NOME DA ENTIDADE/√ìRG√ÉO - $nmOrgao"));
 		$sheetDataOriginal->setCellValue('A4', "ATUALIZADO EM ".getDataHoje());
 	
 		$consulta = $colecaoPlanilha;
@@ -695,7 +695,7 @@ function gerarPlanilhaContratosGestorFiscal($filtro, $colecaoPlanilha) {
 			echo "GERANDO... <br><br>";	
 			
 			$indiceatual = $indiceinicio;	
-			echoo("inicio da gravacao È na linha $indiceatual");				
+			echoo("inicio da gravacao √© na linha $indiceatual");				
 			//incluir os dados
 			$numOrdemContrato = 1;
 			foreach ($consulta as $registro){
@@ -753,7 +753,7 @@ function gerarPlanilhaContratosGestorFiscal($filtro, $colecaoPlanilha) {
 	$sheetDataOriginal = $objPHPExcel->getActiveSheet();
 	$sheetData = $objPHPExcel->getActiveSheet ()->toArray ( null, true, true, true );
 	
-	echoo ( "EXPORTACAO DADOS APOSTILAMENTO ROB‘ INICIADA." );
+	echoo ( "EXPORTACAO DADOS APOSTILAMENTO ROB√î INICIADA." );
 	echo 'Lendo planilha ', pathinfo ( $inputFileName, PATHINFO_BASENAME ), '<br />';
 	echo '<hr />';
 
@@ -781,7 +781,7 @@ function gerarPlanilhaContratosGestorFiscal($filtro, $colecaoPlanilha) {
 		$indiceatual = $indiceinicio;
 		$jaTemNovaLinha = false;
 		
-		echoo("inicio da gravacao È na linha $indiceatual");		 
+		echoo("inicio da gravacao √© na linha $indiceatual");		 
 		 
 		 //incluir os dados
 		 $numOrdemContrato = 1;
@@ -830,7 +830,7 @@ function gerarPlanilhaContratosGestorFiscal($filtro, $colecaoPlanilha) {
 	$sheetDataOriginal = $arraymanipulador[1];
 	$sheetData = $arraymanipulador[2];
 	
-	echoo ( "EXPORTACAO DADOS APOSTILAMENTO ROB‘ INICIADA." );
+	echoo ( "EXPORTACAO DADOS APOSTILAMENTO ROB√î INICIADA." );
 	echo 'Lendo planilha ', pathinfo ( $inputFileName, PATHINFO_BASENAME ), '<br />';
 	echo '<hr />';
 
@@ -856,7 +856,7 @@ function gerarPlanilhaContratosGestorFiscal($filtro, $colecaoPlanilha) {
 		$indiceatual = $indiceinicio;
 		$jaTemNovaLinha = false;
 		
-		echoo("inicio da gravacao È na linha $indiceatual");		 
+		echoo("inicio da gravacao √© na linha $indiceatual");		 
 		 
 		 //incluir os dados
 		 $numOrdemContrato = 1;
@@ -895,12 +895,11 @@ function getStringFormatoPlanilha($str){
 
 function converterFormatoString($str){
 	//retira antes
-	$str = str_replace("\xC2\xAD", "", $str); // "\xC2\xAD" È o traco naoseparavel do word a representaÁ„o UTF-8 do caractere
+	/*$str = str_replace("\xC2\xAD", "", $str); // "\xC2\xAD" √© o traco naoseparavel do word a representa√ß√£o UTF-8 do caractere
 	$str = utf8_encode($str);
 	//retira depois pra garantir
-	$str = str_replace("\xC2\xAD", "", $str); // "\xC2\xAD" È o traco naoseparavel do word a representaÁ„o UTF-8 do caractere
+	$str = str_replace("\xC2\xAD", "", $str); // "\xC2\xAD" √© o traco naoseparavel do word a representa√ß√£o UTF-8 do caractere*/
 	return  $str;
-	//return  $str;
 }
 
 function formatarEmpenhosPlanilha($empenhos){
@@ -928,25 +927,25 @@ function setaValorPlanilha(&$planilha, $numcoluna, $numlinha, $conteudo){
 
 function setConteudoCelulaRegistroLAI($planilha, $registro, $numlinha, $sq,$iscontrato=true){
 
-	/*N∫ DE ORDEM [3]
+	/*N¬∫ DE ORDEM [3]
 	 CONTRATADA [4]
 	 CNPJ DA CONTRATADA [5]
 	 OBJETO [6]
-	 N∫ PROCESSO LICITAT”RIO [7]
-	 N∫ NOTA DE EMPENHO [8]
-	 MODALIDADE DE LICITA«√O / PROCEDIMENTO DE COMPRA DIRETA [9]
-	 N∫ DO CONTRATO [10]
+	 N¬∫ PROCESSO LICITAT√ìRIO [7]
+	 N¬∫ NOTA DE EMPENHO [8]
+	 MODALIDADE DE LICITA√á√ÉO / PROCEDIMENTO DE COMPRA DIRETA [9]
+	 N¬∫ DO CONTRATO [10]
 	 ANO DO CONTRATO [11]
-	 INÕCIO DA VIG NCIA [12]
+	 IN√çCIO DA VIG√äNCIA [12]
 	 ADITIVO DE PRAZO [13]
-	 FIM DA VIG NCIA [14]
-	 N∫ DO APOSTILAMENTO [15]
+	 FIM DA VIG√äNCIA [14]
+	 N¬∫ DO APOSTILAMENTO [15]
 	 ADITIVO DE VALOR [16]
 	 VALOR MENSAL [17]
 	 VALOR TOTAL DO CONTRATO
 	 [18]
 	 VALOR EXECUTADO [19]
-	 SITUA«√O [20]*/
+	 SITUA√á√ÉO [20]*/
 
 	$dtInicioVigencia = $registro[filtroManterContrato::$NmColDtVigenciaInicialMATER];
 	$dtFimVigencia = $registro[vocontrato::$nmAtrDtVigenciaFinalContrato];
@@ -995,18 +994,18 @@ function setConteudoCelulaRegistroLAI($planilha, $registro, $numlinha, $sq,$isco
 		$planilha->setCellValueByColumnAndRow(18, $numlinha, converterFormatoString($dsExecucao));
 	}else{
 		/**
-		 N∫ DO ACORDO [3]
+		 N¬∫ DO ACORDO [3]
 		 ANO DO ACORDO [4]
 		 TERMO ADITIVO [5]
 		 TIPO DO TERMO ADITIVO [6]
-		 PARTÕCIPE ESTADUAL [7]
-		 "CNPJ DOPARTÕCIPE ESTADUAL [8]"
-		 OUTROS PARTÕCIPES [9]
-		 CNPJ DOS OUTROS PARTÕCIPES [10]
-		 INÕCIO DA VIG NCIA [11]
-		 FIM DA VIG NCIA [12]
+		 PART√çCIPE ESTADUAL [7]
+		 "CNPJ DOPART√çCIPE ESTADUAL [8]"
+		 OUTROS PART√çCIPES [9]
+		 CNPJ DOS OUTROS PART√çCIPES [10]
+		 IN√çCIO DA VIG√äNCIA [11]
+		 FIM DA VIG√äNCIA [12]
 		 OBJETO [13]
-		 SITUA«√O DO CONV NIO [14]
+		 SITUA√á√ÉO DO CONV√äNIO [14]
 		 */
 
 		//$planilha->setCellValueByColumnAndRow(0, $numlinha, dominioTipoContrato::getDescricao($registro[vocontrato::$nmAtrTipoContrato])
@@ -1037,12 +1036,12 @@ function setConteudoCelulaRegistroLAI($planilha, $registro, $numlinha, $sq,$isco
 }
 
 function setConteudoCelulaRegistroLAIGestorFiscal($planilha, $registro, $numlinha, $sq){	
-	/*N∫ DE ORDEM [3]
+	/*N¬∫ DE ORDEM [3]
 	 CONTRATADA [4]
 	 CNPJ DA CONTRATADA [5]
 	 OBJETO [6]
-	 N∫ PROCESSO LICITAT”RIO [7]
-	 N∫ DO CONTRATO [10]
+	 N¬∫ PROCESSO LICITAT√ìRIO [7]
+	 N¬∫ DO CONTRATO [10]
 	 ANO DO CONTRATO [11]
 	 VALOR TOTAL DO CONTRATO
 	 GESTOR
@@ -1096,7 +1095,7 @@ function getConteudoEmpenhoTermo($votermo, $colecaoConsultaJaFeita=null){
 		$numDocSEI = $voempenho->numDocSEI;
 		$dsNotaEmpenho = "Nota de Empenho";
 		if($voempenho->tipo == dominioTipoContratoEmpenho::$CD_TIPO_NA){
-			$dsNotaEmpenho = "AnulaÁ„o de Empenho";
+			$dsNotaEmpenho = "Anula√ß√£o de Empenho";
 		}
 		$conteudo .= "$dsNotaEmpenho $numNE (doc. SEI $numDocSEI), datado de $data, no valor de R$ $valor ;";
 		$conteudo .= $separador;
@@ -1119,20 +1118,20 @@ function formatarDadosContratoGestao($registrocontratoinfo, $nmcolNOMERESPONSAVE
 			$listaatrib[] = "E-mail";
 		}
 		if(!isAtributoValido($orgao)){
-			$listaatrib[] = "Org„o";
+			$listaatrib[] = "Org√£o";
 		}
 		
 		if(!isColecaoVazia($listaatrib)){
 			$strlistaatrib = getArrayComoStringCampoSeparador($listaatrib, ",");
-			throw new excecaoAtributoObrigatorio("Os seguintes dados Gestor/Fiscal s„o obrigatÛrios: $strlistaatrib.");
+			throw new excecaoAtributoObrigatorio("Os seguintes dados Gestor/Fiscal s√£o obrigat√≥rios: $strlistaatrib.");
 		}
 	}
 	
-	$retorno = strtoupper($nome) . ", e-mail: " . strtolower($email) . ", em exercÌcio no(a) $orgao.";   
+	$retorno = strtoupper($nome) . ", e-mail: " . strtolower($email) . ", em exerc√≠cio no(a) $orgao.";   
 	return $retorno;
 	
-	//"GESTOR:†FRED, matrÌcula 111.628-1, fulanoa@sefaz.pe.gov.br e telefone (81) 3183-9999, 
-	//ocupante do cargo Gerente de FiscalizaÁ„o de Contratos, ServiÁos e OrÁamento de TI, em exercÌcio na unidade SuperintendÍncia de Tecnologia da InformaÁ„o, localizada em Recife/PE.
+	//"GESTOR:¬†FRED, matr√≠cula 111.628-1, fulanoa@sefaz.pe.gov.br e telefone (81) 3183-9999, 
+	//ocupante do cargo Gerente de Fiscaliza√ß√£o de Contratos, Servi√ßos e Or√ßamento de TI, em exerc√≠cio na unidade Superintend√™ncia de Tecnologia da Informa√ß√£o, localizada em Recife/PE.
 	
 }
 
@@ -1157,7 +1156,7 @@ function getConteudoGestorFiscal($votermo){
 		
 	$colecaodocTermoCiencia = getDocumentoContratoArray(array($votermo, dominioTpDocumento::$CD_TP_DOC_CIENCIAGESTOR_FISCAL), false);
 	if(isColecaoVazia($colecaodocTermoCiencia)){
-		throw new excecaoGenerica("Necess·rio anexar ‡ demanda o doc. '".dominioTpDocumento::$DS_TP_DOC_CIENCIAGESTOR_FISCAL."' que fundamenta o termo contratual. "
+		throw new excecaoGenerica("Necess√°rio anexar √† demanda o doc. '".dominioTpDocumento::$DS_TP_DOC_CIENCIAGESTOR_FISCAL."' que fundamenta o termo contratual. "
 				. $votermo->getCodigoContratoFormatado(true));		
 	}else{
 		foreach ($colecaodocTermoCiencia as $registrobanco){
@@ -1171,7 +1170,7 @@ function getConteudoGestorFiscal($votermo){
 		
 		if(isAtributoValido($strDocCiencia)){
 			$strDocCiencia = removerUltimaString("e", $strDocCiencia);
-			$strDocCiencia = "TERMO(S) ciÍncia: $strDocCiencia ;" ;
+			$strDocCiencia = "TERMO(S) ci√™ncia: $strDocCiencia ;" ;
 			$conteudo .= $separador . $strDocCiencia;
 		}
 		
@@ -1200,7 +1199,7 @@ function setConteudoCelulaApostilamentoRobo($planilha, $registro, $numlinha){
 		
 		$sei = $vodemanda->prt;
 		if(!isAtributoValido($sei)){
-			throw new excecaoAtributoObrigatorio("O campo 'SEI' da demanda È obrigatÛrio.");
+			throw new excecaoAtributoObrigatorio("O campo 'SEI' da demanda √© obrigat√≥rio.");
 		}
 		
 		$isgestorfiscal = existeItemNoArrayOuString(dominioCaracteristicasContrato::$CD_TIPO_GESTOR_FISCAL, $vocontrato->inCaracteristicas);		
@@ -1215,7 +1214,7 @@ function setConteudoCelulaApostilamentoRobo($planilha, $registro, $numlinha){
 		if($encaminhar){
 			$opcaoencaminhar = converterFormatoString("SIM");			
 		}else{			
-			$opcaoencaminhar = converterFormatoString("N√O");
+			$opcaoencaminhar = converterFormatoString("N√ÉO");
 		}		
 		
 		$incluiuplanilha = true;
@@ -1270,14 +1269,14 @@ function setConteudoCelulaApostilamentoRobo($planilha, $registro, $numlinha){
 		if($isgestorfiscalempenho){
 			$forcarinclusaoplanilha = true;
 			//o doc nao sera encaminhado pra dilc, mas sera incluido na planilha e o erro abaixo sera incluido como tramitacao para analise do resp
-			throw new excecaoGenerica("Termo exige modelo de EMPENHO e GESTOR/FISCAL. Tratar de forma manual. Rascunho do documento j· incluÌdo!");
+			throw new excecaoGenerica("Termo exige modelo de EMPENHO e GESTOR/FISCAL. Tratar de forma manual. Rascunho do documento j√° inclu√≠do!");
 		}		
 		
 	}catch(Exception $ex){
 		$log = $ex->getMessage();
 		/*$tipo = "ERRO";		
 		$dados_apost = $log;
-		$opcaoencaminhar = converterFormatoString("N√O");*/
+		$opcaoencaminhar = converterFormatoString("N√ÉO");*/
 		
 		$arrayerro[] = $registro;
 		$arrayerro[] = "ERRO: $log";
@@ -1341,7 +1340,7 @@ function getPlanilhaImportacao($nmplanilha, $caminhoarquivo=null) {
 	$objPHPExcel = PHPExcel_IOFactory::load ( $inputFileName );
 	$sheetData = $objPHPExcel->getActiveSheet ()->toArray ( null, true, true, true );
 	
-	echoo ( "IMPORTA«√O INICIADA." );
+	echoo ( "IMPORTA√á√ÉO INICIADA." );
 	echo 'Lendo planilha ', pathinfo ( $inputFileName, PATHINFO_BASENAME ), '<br />';
 	echo '<hr />';
 	
@@ -1375,7 +1374,7 @@ function atualizarGestorFiscalContrato() {
 	}
 	
 	if(!isAtributoValido($idusu)){
-		throw new excecaoGenerica("Necess·rio logar no sistema");
+		throw new excecaoGenerica("Necess√°rio logar no sistema");
 	}
 	
 	$totalResultado = count ( $sheetData );
@@ -1412,7 +1411,7 @@ function atualizarGestorFiscalContrato() {
 				$cdFiscal = trim($linha ["C"]);						
 				
 				if(!isAtributoValido($cdGestor) && !isAtributoValido($cdFiscal)){
-					throw new excecaoAtributoInvalido("N„o h· alteraÁ„o a realizar.<br>LINHA: $linha" );
+					throw new excecaoAtributoInvalido("N√£o h√° altera√ß√£o a realizar.<br>LINHA: $linha" );
 				}
 				
 				//CONSULTA A BASE PARA VER A OBS
@@ -1424,7 +1423,7 @@ function atualizarGestorFiscalContrato() {
 				//so altera se for diferente de nulo
 				if(isAtributoValido($cdGestor)){
 					if(!is_numeric($cdGestor) && $cdGestor != constantes::$CD_CAMPO_NULO){
-						throw new excecaoAtributoInvalido("CÛdigo Gestor inv·lido - Cd.Pessoa esperado.<BR>LINHA ($k): $linha" );
+						throw new excecaoAtributoInvalido("C√≥digo Gestor inv√°lido - Cd.Pessoa esperado.<BR>LINHA ($k): $linha" );
 					}
 					$obs .= $CONECTOR ."Gestor";
 					$STRsql .= $CONECTOR . voContratoInfo::$nmAtrCdPessoaGestor . " = $cdGestor";
@@ -1440,7 +1439,7 @@ function atualizarGestorFiscalContrato() {
 				
 				if(isAtributoValido($cdFiscal)){
 					if(!is_numeric($cdFiscal) && $cdFiscal != constantes::$CD_CAMPO_NULO){
-						throw new excecaoAtributoInvalido("CÛdigo Fiscal inv·lido - Cd.Pessoa esperado.<BR>LINHA ($k): $linha" );
+						throw new excecaoAtributoInvalido("C√≥digo Fiscal inv√°lido - Cd.Pessoa esperado.<BR>LINHA ($k): $linha" );
 					}
 					
 					if(intval($cdFiscal) == intval($vocontratoinfo->cdPessoaFiscal)){
@@ -1461,11 +1460,11 @@ function atualizarGestorFiscalContrato() {
 				//nao podem ser iguais
 				if(isAtributoValido($vocontratoinfo->cdPessoaFiscal) && intval($vocontratoinfo->cdPessoaFiscal) == intval($vocontratoinfo->cdPessoaGestor)){
 					$vocontratoinfo->cdPessoaFiscal = null;
-					echoo("Removendo FISCAL por n„o serem permitidos servidores iguais na gest„o e fiscalizaÁ„o.");					
+					echoo("Removendo FISCAL por n√£o serem permitidos servidores iguais na gest√£o e fiscaliza√ß√£o.");					
 					$pArrayNmAtributos = dbprocesso::incluirAtributoEspecificoArray(voContratoInfo::$nmAtrCdPessoaFiscal , "cdPessoaFiscal", dominioTpDadosSQL::$CD_TP_DADO_NUMERO, $pArrayNmAtributos);						
 				}				
 								
-				$ObsCompl = "AlteraÁ„o $obs importaÁ„o planilha " . getDataHoraAtual();
+				$ObsCompl = "Altera√ß√£o $obs importa√ß√£o planilha " . getDataHoraAtual();
 				$obsBase = $vocontratoinfo->obs;				
 				
 				if(isAtributoValido($obsBase)){

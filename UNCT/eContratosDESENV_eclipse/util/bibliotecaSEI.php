@@ -19,20 +19,21 @@ function getObjetoComunicacaoSEI(){
 			
 			//$strWSDL = "http://sei.pe.gov.br/sei/controlador_ws.php?servico=sei";
 			if(!file_get_contents($strWSDL)) {
-			    //throw new excecaoServicoSEIIndisponivel("Arquivo WSDL '$strWSDL' n„o encontrado.<br>Tente novamente mais tarde.");
-				throw new excecaoServicoSEIIndisponivel("O arquivo manipulador WSDL '$strWSDL' n„o encontrado.<br>Tente novamente mais tarde.");
+			    //throw new excecaoServicoSEIIndisponivel("Arquivo WSDL '$strWSDL' n√£o encontrado.<br>Tente novamente mais tarde.");
+				throw new excecaoServicoSEIIndisponivel("O arquivo manipulador WSDL '$strWSDL' n√£o encontrado.<br>Tente novamente mais tarde.
+                    <br>Em permanecendo o erro, abrir incidente fazendo referencia ao incidente anterior 25 011885, de natureza semelhante.");
 			}
 			//varDumpAdmin("CONECTADO");
 			$objWS = new SoapClient($strWSDL, array('encoding'=>constantes::$CD_CODIFICACAO_PADRAO_ECONTI));
-			//para uso com MTOM utilizar um componente que dÍ suporte a esta caracterÌstica (ex.: BeSimpleSoap)
+			//para uso com MTOM utilizar um componente que d√™ suporte a esta caracter√≠stica (ex.: BeSimpleSoap)
 			//$objWS = new BeSimple\SoapClient\SoapClient($strWSDL, array ('encoding'=>'ISO-8859-1',
 			// 'attachment_type'=>BeSimple\SoapCommon\Helper::ATTACHMENTS_TYPE_MTOM,
 			// 'soap_version' => SOAP_1_1));
 		}catch(Exception $e){
-			throw new excecaoServicoSEIIndisponivel('Erro acessando serviÁo.', $e);
+			throw new excecaoServicoSEIIndisponivel('Erro acessando servi√ßo.', $e);
 		}
 	}else{
-		throw new excecaoServicoSEIIndisponivel("SinalizaÁ„o e-Conti desativada.");
+		throw new excecaoServicoSEIIndisponivel("Sinaliza√ß√£o e-Conti desativada.");
 	}
 	
 	return $objWS;
@@ -46,7 +47,7 @@ function executarComandoManual($objWS, $comando){
 			//, dominioTabelas::getColecaoUnidades()[dominioTabelas::$CD_UNID_GEAC]
 			);
 	}catch(Exception $ex){		
-		throw new excecaoServicoSEIIndisponivel('Erro acessando serviÁo.' . "<br>AMBIENTE: " . dominioTabelas::getDsAmbienteSEI(), $ex);
+		throw new excecaoServicoSEIIndisponivel('Erro acessando servi√ßo.' . "<br>AMBIENTE: " . dominioTabelas::getDsAmbienteSEI(), $ex);
 	}
 	
 	return $retorno;
@@ -96,7 +97,7 @@ function getIdUnidadeSEIUsuarioPorUnidadeEConti($unid, $msgOpcional=null){
 		$colecao = dominioTabelas::getColecaoUnidades();
 		$retorno = $colecao[$unid];
 	}catch(Exception $ex){
-		throw new excecaoGenerica("Erro ao buscar unidade do usu·rio logado.$msgOpcional", 0, $ex);
+		throw new excecaoGenerica("Erro ao buscar unidade do usu√°rio logado.$msgOpcional", 0, $ex);
 	}
 	return $retorno;
 }
@@ -126,7 +127,7 @@ function getColecaoIdUnidadeSEIUsuarioPorUnidadeEConti($unid, $msgOpcional=null)
 		}
 		
 	}catch(Exception $ex){		
-		throw new excecaoGenerica("Erro ao buscar unidade do usu·rio logado.$msgOpcional", 0, $ex);
+		throw new excecaoGenerica("Erro ao buscar unidade do usu√°rio logado.$msgOpcional", 0, $ex);
 	}	
 	return $retorno;	
 }
@@ -180,7 +181,7 @@ function tratarExcecaoSEI($ex){
 	$msg = $ex->getMessage();
 	$conector = "<br>"; 
 
-	$msg .= $conector . "Se È caso de acesso, sugere-se o envio do processo ‡ unidade requisitada.";
+	$msg .= $conector . "Se √© caso de acesso, sugere-se o envio do processo √† unidade requisitada.";
 	//$exnova = new excecaoServicoSEIIndisponivel($msg, $ex);
 	$exnova = new excecaoServicoSEIIndisponivel($msg);
 	if(!($ex instanceof excecaoUnidadeSemAcessoSEI) 
@@ -348,10 +349,10 @@ function consultarDocumentoSEI($objWS, $numDoc, $idUnidadeUSU=null){
 /**
  *
  NivelAcesso
- 0 - p˙blico
+ 0 - p√∫blico
  1 - restrito
  2 - sigiloso
- Null - o documento assumir· o nÌvel de acesso e hipÛtese legal sugeridos para o tipo do processo, conforme cadastro no SEI.
+ Null - o documento assumir√° o n√≠vel de acesso e hip√≥tese legal sugeridos para o tipo do processo, conforme cadastro no SEI.
  * @param $objWS
  * @param string $SEI
  * @param number $nivelAcesso
@@ -424,20 +425,20 @@ function concluirProcessoSEI($objWS, $SEI, $unidade=null){
 function copiarDocumento($objWS, $numdoc, $seidestino, $nomedocdestino, $numDocumentoOpcional = null, $gerarComoPDF=false){
 	$ret = consultarDocumentoSEI($objWS, $numdoc); 
 	
-	/*NivelAcessoLocal 0 - p˙blico
+	/*NivelAcessoLocal 0 - p√∫blico
 	1 - restrito
 	2 - sigiloso
-	Indica o nÌvel de acesso registrado no cadastro do documento.
-	NivelAcessoGlobal 0 - p˙blico
+	Indica o n√≠vel de acesso registrado no cadastro do documento.
+	NivelAcessoGlobal 0 - p√∫blico
 	1 - restrito
 	2 - sigiloso
-	Indica o nÌvel de acesso geral aplicado ao processo.*/	
+	Indica o n√≠vel de acesso geral aplicado ao processo.*/	
 	
 	$isDocNaoPublico = $ret->NivelAcessoLocal != 0;
 	$isProcessoNaoPublico = $ret->NivelAcessoGlobal != 0;
 	
 	if($isDocNaoPublico || $isProcessoNaoPublico){
-		throw new excecaoSEIDocumentoSemAcesso("Documento '$numdoc' possui acesso restrito para compartilhamento de link. RefaÁa a operaÁ„o utilizando o PDF gerado.");
+		throw new excecaoSEIDocumentoSemAcesso("Documento '$numdoc' possui acesso restrito para compartilhamento de link. Refa√ßa a opera√ß√£o utilizando o PDF gerado.");
 	}
 	
 	$colecaoIdUsu = getColecaoIdUnidadeSEIUsuario();
@@ -496,7 +497,7 @@ function criarDocumentoSEIComoFisico($SEI, $retoorno, $cdSerie = null, $numDocum
 	$DocumentoGerado ['ProtocoloProcedimento'] = $SEI;		
 	$DocumentoGerado ['IdSerie'] = $cdSerie;
 	
-	throw new excecaoGenerica("nao eh possÌvel gerar documento pdf de um doc SEI por nao haver acesso ao conteudo do documento no webservice do SEI.");
+	throw new excecaoGenerica("nao eh poss√≠vel gerar documento pdf de um doc SEI por nao haver acesso ao conteudo do documento no webservice do SEI.");
 		
 	return $DocumentoGerado;
 }
@@ -542,7 +543,7 @@ function gerarDocumento($SEI, $nomearvore, $enderecoarquivofisico = null, $docum
 		} else {
 			// documento gerado
 			if ($documentomodelo == null) {
-				throw new excecaoAtributoInvalido ( "Documento modelo SEI È obrigatÛrio." );
+				throw new excecaoAtributoInvalido ( "Documento modelo SEI √© obrigat√≥rio." );
 			}
 			
 				$DocumentoGerado['Tipo'] = 'G';
@@ -553,7 +554,7 @@ function gerarDocumento($SEI, $nomearvore, $enderecoarquivofisico = null, $docum
 				$DocumentoGerado['NomeArquivo'] = null;
 				$linkAcessoDocModelo = $documentomodelo->LinkAcesso;
 				
-				$arrayespecial = array("∫");
+				$arrayespecial = array("¬∫");
 				$arrayconversao = array("");
 				$nomearvorelink = str_replace($arrayespecial, $arrayconversao, $nomearvore);			
 				$linkAcessoDocModelo = getLinkTexto($nomearvorelink, $linkAcessoDocModelo, null, false, true);
@@ -566,7 +567,7 @@ function gerarDocumento($SEI, $nomearvore, $enderecoarquivofisico = null, $docum
 				$DocumentoGerado ['NomeArvore'] = null;
 				
 				/*if($gerarComoPDF && isUsuarioAdmin()){
-					throw new excecaoGenerica("nao eh possÌvel gerar documento pdf de um doc SEI por nao haver acesso ao conteudo do documento no webservice do SEI.");
+					throw new excecaoGenerica("nao eh poss√≠vel gerar documento pdf de um doc SEI por nao haver acesso ao conteudo do documento no webservice do SEI.");
 					criarDocumentoSEIComoFisico($objWS, $SEI, $documentomodelo);
 				}*/
 			
@@ -760,7 +761,7 @@ function exemplo(){
 	$arrInteressados[] = array('Sigla'=>'kiv', 'Nome' => 'Pedro');
 	$DocumentoGerado['Interessados'] = $arrInteressados;
 	$arrDestinatarios = array();
-	$arrDestinatarios[] = array('Sigla'=>'udv', 'Nome' => 'Jo„o');
+	$arrDestinatarios[] = array('Sigla'=>'udv', 'Nome' => 'Jo√£o');
 	$arrDestinatarios[] = array('Sigla'=>'prm', 'Nome' => 'Paulo');
 	$DocumentoGerado['Destinatarios'] = $arrDestinatarios;
 	$DocumentoGerado['Observacao'] = 'observacao teste documento';
@@ -774,7 +775,7 @@ function exemplo(){
 	//se incluindo em um processo existente informar o id neste campo
 	//se incluindo o documento no momento da geracao do processo passar null
 	$DocumentoRecebido['IdProcedimento'] = null;
-	$DocumentoRecebido['IdSerie'] = '301'; //OfÌcio
+	$DocumentoRecebido['IdSerie'] = '301'; //Of√≠cio
 	$DocumentoRecebido['Numero'] = '1000';
 	$DocumentoRecebido['Data'] = '10/09/2011';
 	$DocumentoRecebido['Descricao'] = 'descricao teste documento';
@@ -817,8 +818,8 @@ function isDocNaoAssinado($flag){
 
 function isSEINaoEncontrado($ex){
 	//$ex = new Exception();
-	$strPadraoErro = "Processo [C-PROFISCO 008-24] n„o encontrado.";
-	$strbusca = "Processo*n„o encontrado";
+	$strPadraoErro = "Processo [C-PROFISCO 008-24] n√£o encontrado.";
+	$strbusca = "Processo*n√£o encontrado";
 	$str2 = $ex->getMessage();
 	return existeStr1NaStr2Mais($strbusca, $str2, false, false,"*");
 	//existeStr1NaStr2Mais($str1, $str2, $casesensitive = false, $procurarTODASOcorrenciasST1ComSeparador=false, $camposeparador=null) {

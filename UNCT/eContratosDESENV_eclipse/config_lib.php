@@ -6,9 +6,9 @@ setlocale(LC_ALL, 'portuguese');
 //setlocale(LC_ALL, 'pt_BR', 'pt_BR.utf-8', 'pt_BR.utf-8', 'portuguese');
 set_exception_handler("pegaExcecaoSemTratamento");
 
-//funÁ„o definida pelo usu·rio para pegar exceÁıes n„o tratadas
+//fun√ß√£o definida pelo usu√°rio para pegar exce√ß√µes n√£o tratadas
 function pegaExcecaoSemTratamento($e){
-	//echo 'ExceÁ„o pega sem tratamento:</br>', $e->getMessage(), '</br></br></br>';
+	//echo 'Exce√ß√£o pega sem tratamento:</br>', $e->getMessage(), '</br></br></br>';
 	//var_dump("teste");
 	//$e = new Exception($message, $code);
 	throw $e;

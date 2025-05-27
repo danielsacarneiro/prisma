@@ -86,7 +86,7 @@ function isFormularioValido() {
 		var strbusca = "https://";
 		var isLinkErrado = !existeString1EmString2(strbusca,linkSEI,false,true);
 		if(isLinkErrado){
-			exibirMensagem("O linkSEI deve conter o endereçodo documento obtido ao clicar no 'LINK PARA ACESSO DIRETO' no doc SEI selecionado!");
+			exibirMensagem("O linkSEI deve conter o endereÃ§odo documento obtido ao clicar no 'LINK PARA ACESSO DIRETO' no doc SEI selecionado!");
 			campoLinkSEI.value = "";
 			campoLinkSEI.focus();		
 			return false;
@@ -110,7 +110,7 @@ function confirmar() {
 
 	var campoUpload = document.frm_principal.<?=voDocumento::$ID_REQ_FILE_UPLOAD?>;
 	if(campoUpload != null && campoUpload.value == ""){
-		retorno = confirm("Arquivo para upload não selecionado. Deseja continuar sem o upload e copiar manualmente o arquivo?"); 			
+		retorno = confirm("Arquivo para upload nÃ£o selecionado. Deseja continuar sem o upload e copiar manualmente o arquivo?"); 			
 	}
 
 	var campoSqAtual = null;
@@ -123,7 +123,7 @@ function confirmar() {
 	
 	var isNumeroErrado = campoSqAtual != null && campoSq.value != null && eval(campoSqAtual.value) != eval(campoSq.value); 
 	if(isNumeroErrado){
-		retorno = confirm("O Número escolhido '"+campoSq.value+"'é diferente do informado pelo sistema. Deseja continuar?");
+		retorno = confirm("O NÃºmero escolhido '"+campoSq.value+"'Ã© diferente do informado pelo sistema. Deseja continuar?");
 		if(!retorno){
 			return false; 
 		}			 
@@ -144,7 +144,7 @@ function isNomeDocumentoValido(){
 	if(nomeDoc.indexOf(naoencontrado) == -1){
 		return true;
 	}else{
-		exibirMensagem("Verifique o trecho '" + naoencontrado + "' para o nome do contratado. Tente incluir o termo desejado na função 'contratos'.");
+		exibirMensagem("Verifique o trecho '" + naoencontrado + "' para o nome do contratado. Tente incluir o termo desejado na funÃ§Ã£o 'contratos'.");
 		criarNomeDocumento();
 		campoDoc.focus();
 		return false;
@@ -451,7 +451,7 @@ inserirInputsFormManter();
                 	$idTextCdDocSEI = voDocumento::$nmAtrCdDocSEI;
                 	$idTextLinkSEI = voDocumento::$nmAtrLinkSEI;
                 	$borrachaUpload = getBorracha(array($idTextLinkSEI));                	
-                	echo getInputText($idTextLinkSEI, $idTextLinkSEI, $vo->linkSEI, null, 50,300, "onBlur=\"javascript:if(this.value.length > 300){exibirMensagem('Tamanho do link SEI inválido.');this.value = '';}\" required");
+                	echo getInputText($idTextLinkSEI, $idTextLinkSEI, $vo->linkSEI, null, 50,300, "onBlur=\"javascript:if(this.value.length > 300){exibirMensagem('Tamanho do link SEI invÃ¡lido.');this.value = '';}\" required");
                 	echo "| Num.Doc.SEI:" . getInputText($idTextCdDocSEI, $idTextCdDocSEI, $vo->cdDocSEI, null, 10,null, "required") . "$borrachaUpload";
                 	$idRadioCheck = "checkteste";
                 	$nmVariavelNmCamposCheck = "nmVariavelNmCamposCheck";
@@ -545,7 +545,7 @@ inserirInputsFormManter();
 	            
 	        </TR>
 	        <TR>
-	            <TH class="campoformulario" nowrap width="1%">Proc.Licitatório:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Proc.LicitatÃ³rio:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            <?php 
 	            $arrayCssClass = array($nmClass,$nmClass);
@@ -556,7 +556,7 @@ inserirInputsFormManter();
 	            </TD>
 	        </TR>
 	        <TR>
-	            <TH class="campoformulario" nowrap width="1%">ARP (aquisição):</TH>
+	            <TH class="campoformulario" nowrap width="1%">ARP (aquisiÃ§Ã£o):</TH>
 	            <TD class="campoformulario" colspan=3><?php getEntradaDadosCdAno("", "", voDocumento::$nmAtrCdARP, voDocumento::$nmAtrAnoARP, $arrayCssClass, $arrayComplementoHTML);
 	            ?></TD>	            
 	        </TR>
@@ -585,7 +585,7 @@ inserirInputsFormManter();
                 	?>
                 	</TD>
 				</div>			
-                <TH class="campoformulario" nowrap>Número:</TH>
+                <TH class="campoformulario" nowrap>NÃºmero:</TH>
                 <TD class="campoformulario">
                 <INPUT type="text" id="<?=voDocumento::$nmAtrSq?>" onkeyup="validarCampoNumericoPositivo(this);" name="<?=voDocumento::$nmAtrSq?>" onBlur='criarNomeDocumento();' value="<?php echo complementarCharAEsquerda($vo->sq, "0", TAMANHO_CODIGOS);?>"  class="camponaoobrigatorio" size="7" required>
                 <div id="<?=voDocumento::$ID_REQ_DIV_SQATUAL?>">				  
@@ -602,7 +602,7 @@ inserirInputsFormManter();
 	        }else{	  
 	        ?>
 			<TR>
-                <TH class="campoformulario" nowrap width="1%">Exercício:</TH>
+                <TH class="campoformulario" nowrap width="1%">ExercÃ­cio:</TH>
                 <TD class="campoformulario" nowrap width="1%"><INPUT type="text" id="<?=voDocumento::$nmAtrAno?>" name="<?=voDocumento::$nmAtrAno?>"  value="<?php echo $vo->ano;?>"  class="camporeadonly" size="5" readonly></TD>
                 <TH class="campoformulario" nowrap width="1%">Setor:</TH>
                 <TD class="campoformulario" nowrap >
@@ -616,7 +616,7 @@ inserirInputsFormManter();
                 		<INPUT type="text" value="<?php echo $domTp->getDescricao($vo->tp);?>"  class="camporeadonly" size="20" readonly>
                 		<INPUT type="hidden" id="<?=voDocumento::$nmAtrTp?>" name="<?=voDocumento::$nmAtrTp?>"  value="<?php echo $vo->tp;?>">			
                 </TD>
-                <TH class="campoformulario" nowrap width="1%">Número:</TH>
+                <TH class="campoformulario" nowrap width="1%">NÃºmero:</TH>
                 <TD class="campoformulario"><INPUT type="text" id="<?=voDocumento::$nmAtrSq?>" name="<?=voDocumento::$nmAtrSq?>"  value="<?php echo complementarCharAEsquerda($vo->sq, "0", TAMANHO_CODIGOS);?>" class="<?=$classChaves?>" size="7" <?=$readonlyChaves?>></TD>
             </TR>
 	        <?php 

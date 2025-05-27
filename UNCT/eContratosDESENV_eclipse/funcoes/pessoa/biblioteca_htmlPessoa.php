@@ -30,7 +30,7 @@ function getHTMLConsultaPorDemanda($chave, $isFuncaoInserirDados=false){
 		$vo->getDadosBanco($colecao[0]);
 		$colecaoContrato = converteRecordSetEmColecaoVOsContrato ( $colecao );
 		
-		$retorno = "<TR><TD>Título: <INPUT type='text' value='" . $vo->texto . "'  class='camporeadonly' size='70' readonly></TD></TR>";
+		$retorno = "<TR><TD>TÃ­tulo: <INPUT type='text' value='" . $vo->texto . "'  class='camporeadonly' size='70' readonly></TD></TR>";
 		// vai na bibliotacontrato
 		//var_dump($colecaoContrato);
 		if(!isColecaoVazia($colecaoContrato)){
@@ -490,8 +490,8 @@ function getComboGestorResponsavel($cdGestor){
 			$retorno .= "<TABLE class='tabeladados' cellpadding='0' cellspacing='0'>\n";
 			$retorno .= "<TR>\n";
 			$retorno .= "<TH class='headertabeladados' width='1%'>X</TH>\n";
-			$retorno .= "<TH class='headertabeladados' width='1%'>Código</TH>\n";
-			$retorno .= "<TH class='headertabeladados' width='90%'>Descrição</TH>\n";
+			$retorno .= "<TH class='headertabeladados' width='1%'>CÃ³digo</TH>\n";
+			$retorno .= "<TH class='headertabeladados' width='90%'>DescriÃ§Ã£o</TH>\n";
 			$retorno .= "</TR>\n";
 			
 			for($i=0;$i<$tam;$i++){
@@ -531,7 +531,7 @@ function getContratadaContratoRegistro($vocontrato, $cdFuncao = null){
 				throw new excecaoGenerica("Mais de uma contratada encontrada. Regularize o contrato e tente novamente.");
 			}				
 		}else{		
-			throw new excecaoGenerica("Contratada não encontrada.");
+			throw new excecaoGenerica("Contratada nÃ£o encontrada.");
 		}
 	}
 		
@@ -594,7 +594,7 @@ function consultarPessoaDocumentoEmail($numDoc=null, $email=null, $pDataVigencia
 	}else if(isAtributoValido($email)){
 		$filtro->email = $email;
 	}else if($levantarExcecao){
-		throw new excecaoAtributoInvalido("Documento/Email nulo inválido.");
+		throw new excecaoAtributoInvalido("Documento/Email nulo invÃ¡lido.");
 	}		
 	
 	$filtro->dtVigencia = $pDataVigencia;
@@ -607,7 +607,7 @@ function consultarPessoaDocumentoEmail($numDoc=null, $email=null, $pDataVigencia
 	$db = new dbpessoa();
 	$colecao = $db->consultarTelaConsulta($filtro);
 
-	$msgpessoa = "Não existe pessoa em '".vopessoa::getTituloJSP()."' com o documento CPF/CNPJ em questão.";
+	$msgpessoa = "NÃ£o existe pessoa em '".vopessoa::getTituloJSP()."' com o documento CPF/CNPJ em questÃ£o.";
 	if($levantarExcecao){
 		if(isColecaoVazia($colecao)){
 			throw new excecaoConsultaVazia($msgpessoa);
@@ -628,7 +628,7 @@ function consultarPessoaDocumentoEmail($numDoc=null, $email=null, $pDataVigencia
 
 function consultarPessoaDocumento($numDoc, $pDataVigencia = null, $levantarExcecao=true){
 	if($levantarExcecao && !isAtributoValido($numDoc)){
-		throw new excecaoAtributoInvalido("Documento nulo inválido.");		
+		throw new excecaoAtributoInvalido("Documento nulo invÃ¡lido.");		
 	}
 	
 	$filtro = new filtroManterPessoa(false);
@@ -645,7 +645,7 @@ function consultarPessoaDocumento($numDoc, $pDataVigencia = null, $levantarExcec
 	$colecao = $db->consultarPessoaManter($filtro, false);
 	
 	//ECHO "AQUI";
-	$msgpessoa = "Não existe pessoa em '".vopessoa::getTituloJSP()."' com o documento CPF/CNPJ em questão.";
+	$msgpessoa = "NÃ£o existe pessoa em '".vopessoa::getTituloJSP()."' com o documento CPF/CNPJ em questÃ£o.";
 	if($levantarExcecao){
 		if(isColecaoVazia($colecao)){
 			throw new excecaoConsultaVazia($msgpessoa);
@@ -691,7 +691,7 @@ function getCampoHTMLDoc($pDocContratada){
 
 function getCampoContratada($pNmContratada, $pDocContratada, $pChaveContrato, $complemento=null, $vopessoa=null){
 
-	$retorno = "Contratado: <INPUT type='text' class='camporeadonly' size=50 readonly value='NÃO ENCONTRADO - VERIFIQUE O CONTRATO'>\n";
+	$retorno = "Contratado: <INPUT type='text' class='camporeadonly' size=50 readonly value='NÃƒO ENCONTRADO - VERIFIQUE O CONTRATO'>\n";
 	if($pNmContratada != ""){
 		
 		$javaScript = "onLoad=''";
@@ -725,7 +725,7 @@ function temPAAPAbertoPorPessoa($docContratada, $pLevantaExcecao = true) {
 
 	if($docContratada == null){
 		if($pLevantaExcecao){
-			throw new excecaoGenerica("Para consulta de PAAP´s, o documento do fornecedor deve ser informado.");
+			throw new excecaoGenerica("Para consulta de PAAPÂ´s, o documento do fornecedor deve ser informado.");
 		}
 	}else{
 		$filtro = new filtroManterPA(false);

@@ -8,7 +8,7 @@ include_once(caminho_util."bibliotecaDataHora.php");
 //inicia os parametros
 inicio();
 
-// Configurações header para forçar o download
+// ConfiguraÃ§Ãµes header para forÃ§ar o download
 /*header ("Expires: Mon, 26 Jul 1997 05:00:00 GMT");
 header ("Last-Modified: " . gmdate("D,d M YH:i:s") . " GMT");
 header ("Cache-Control: no-cache, must-revalidate");
@@ -113,7 +113,7 @@ function getNumTelefoneArquivoPhone($nmarquivo){
 						
 							$diretorio->close();
 						}else{
-							echo 'A pasta não existe.';
+							echo 'A pasta nÃ£o existe.';
 						}
 						?>		                						
 					</TABLE>

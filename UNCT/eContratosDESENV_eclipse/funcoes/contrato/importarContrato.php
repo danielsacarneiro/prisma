@@ -43,7 +43,7 @@ if(!$isLimparContrato){
 	$objPHPExcel->setActiveSheetIndexByName(dbcontrato::getNomePlanilhaAtiva(dominioTipoContrato::$CD_TIPO_CONTRATO));
 	$sheetData = $objPHPExcel->getActiveSheet()->toArray(null,true,true,true);
 	
-	echoo("IMPORTA«√O DE CONTRATOS INICIADA.");
+	echoo("IMPORTA√á√ÉO DE CONTRATOS INICIADA.");
 	echo 'Lendo planilha ',pathinfo($inputFileName,PATHINFO_BASENAME),'<br />';
 	echo '<hr />';
 	
@@ -51,7 +51,7 @@ if(!$isLimparContrato){
 	//$totalResultado = 15;
 	
 	if($totalResultado <= 0){
-		echoo("Planilha vazia ou n„o encontrada.");
+		echoo("Planilha vazia ou n√£o encontrada.");
 	}else{	
 		echo "A planilha tem " . $totalResultado . " linhas <br>";		
 		echo "iMPORTANDO... <br><br>";

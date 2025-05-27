@@ -313,12 +313,12 @@ class filtroManterPA extends filtroManter{
 		/*$varAtributos = array(
 				"$nmTabelaPA.".voPA::$nmAtrCdPA=> "PA",
 				vocontrato::getNmTabelaStatic($this->isHistorico).".".vocontrato::$nmAtrCdContrato => "Contrato",
-				$nmTabelaPA . "." . voPA::$nmAtrDhUltAlteracao=> "Dt.AlteraÁ„o",
+				$nmTabelaPA . "." . voPA::$nmAtrDhUltAlteracao=> "Dt.Altera√ß√£o",
 		);*/
 		$varAtributos = array(
 				voPA::$nmAtrCdPA=> "PA",
 				vocontrato::getNmTabela().".".vocontrato::$nmAtrCdContrato => "Contrato",
-				voPA::$nmAtrDhUltAlteracao=> "Dt.AlteraÁ„o",
+				voPA::$nmAtrDhUltAlteracao=> "Dt.Altera√ß√£o",
 		);
 		
 		return $varAtributos;

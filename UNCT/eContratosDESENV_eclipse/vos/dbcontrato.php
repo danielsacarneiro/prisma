@@ -25,7 +25,7 @@ class dbcontrato extends dbprocesso {
 	static $NM_ARQUIVO_PLANILHA_CONTRATOS= "CONTRATOS C-SAFI  2017- UNCT - ATUAL.xlsx";
 	static $NM_ARQUIVO_PLANILHA_CONTRATOS_PROFISCO = "CONTRATOS-PROFISCO.xls";
 	static $NM_PLANILHA_CONTRATOS= "Contratos Vigentes";
-	static $NM_PLANILHA_CONVENIOS= "ConvÃªnios";
+	static $NM_PLANILHA_CONVENIOS= "ConvÃƒÂªnios";
 
 	function consultarFiltroManterContrato($filtro) {
 		//$filtro = new filtroManterContrato();
@@ -254,7 +254,7 @@ class dbcontrato extends dbprocesso {
 		$queryJoin .= $nmTabela . "." . vocontrato::$nmAtrCdModalidadeProcessoLicContrato . "=" . $nmTabelaProcLic . "." . voProcLicitatorio::$nmAtrCdModalidade;
 		/*$queryJoin .= "\n AND ";
 		$queryJoin .= $nmTabela . "." . vocontrato::$nmAtrCdcpl . "=" . $nmTabelaProcLic . "." . voProcLicitatorio::$nmAtrCdCPL;*/
-		//isto porque nas adesoes a ATA, os PlÂ´s sao de outros orgaos
+		//isto porque nas adesoes a ATA, os PlÃ‚Â´s sao de outros orgaos
 		$queryJoin .= "\n AND ";
 		$queryJoin .= $nmTabela . "." . vocontrato::$nmAtrProcessoLicContrato . " LIKE '%SEFAZ%' ";		
 		
@@ -683,12 +683,12 @@ class dbcontrato extends dbprocesso {
 		$strInicio = $array[0];
 		$strValidar = "constitui*constitue";
 		if(existeStr1NaStr2ComSeparador($strInicio, $strValidar, false)){
-			throw new excecaoAtributoInvalido("Verifique o início do campo 'objeto' do termo. Exclua palavras tais como '$strValidar'");
+			throw new excecaoAtributoInvalido("Verifique o inÃ­cio do campo 'objeto' do termo. Exclua palavras tais como '$strValidar'");
 		}
 		
 		$arraystrValidar = array("reajus", "reequi", "revi");
 		if($isReajuste && !existePeloMenosUmItemNoArrayOuString($arraystrValidar, $objeto, false)){
-			throw new excecaoAtributoInvalido("Verifique a descrição correta para o objeto do termo, considerando tratar-se de alteração de valor. Inclua palavras tais como '".implode(",", $arraystrValidar)."'");
+			throw new excecaoAtributoInvalido("Verifique a descriÃ§Ã£o correta para o objeto do termo, considerando tratar-se de alteraÃ§Ã£o de valor. Inclua palavras tais como '".implode(",", $arraystrValidar)."'");
 		}
 		
 	}
@@ -731,7 +731,7 @@ class dbcontrato extends dbprocesso {
 		}*/
 		
 		if($isReequilibrio && $vo->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO){
-			throw new excecaoAtributoInvalido("A espécie '".dominioTipoDemandaContrato::$DS_TIPO_REEQUILIBRIO . "' não é formalizada por '".dominioEspeciesContrato::$DS_ESPECIE_CONTRATO_APOSTILAMENTO ."'");
+			throw new excecaoAtributoInvalido("A espÃ©cie '".dominioTipoDemandaContrato::$DS_TIPO_REEQUILIBRIO . "' nÃ£o Ã© formalizada por '".dominioEspeciesContrato::$DS_ESPECIE_CONTRATO_APOSTILAMENTO ."'");
 		}
 		
 		if($isConvalidacao){
@@ -754,13 +754,13 @@ class dbcontrato extends dbprocesso {
 		}*/
 		$tratarComoApost = $isApost && !$isApostComoTA; 
 		if($tratarComoApost && !isAtributoValido($dtfimvigencia)){ 
-			throw new excecaoAtributoObrigatorio("Indique a data de fim de vigência para o apostilamento.");
+			throw new excecaoAtributoObrigatorio("Indique a data de fim de vigÃªncia para o apostilamento.");
 		}
 		
 		if(!$isMater && !$naovalidadata){ 
 			//quando for inclusao, procura o ultimo termo mesmo que em data futura pra validar
-			//CONFIRMAR SE O USO DO $isAlteracao ESTÁ CORRETO
-			//COMENTÁRIO INSERIDO EM 19/11/2024 quando andrielle tentava fechar a demanda do 6 TA ao CSAFI 39/19
+			//CONFIRMAR SE O USO DO $isAlteracao ESTÃ CORRETO
+			//COMENTÃRIO INSERIDO EM 19/11/2024 quando andrielle tentava fechar a demanda do 6 TA ao CSAFI 39/19
 			
 			try{
 				$registrotemp =  getColecaoUltimoContratoDaExecucaoAssinado($vo, $vo->dtAssinatura, true, true, !$isAlteracao);
@@ -786,19 +786,19 @@ class dbcontrato extends dbprocesso {
 					$dsContratoUltimaProrrog = $vocontratotemp->getCodigoContratoFormatado(true);
 					//$msgFuncao = getTextoHTMLDestacado(voContratoModificacao::getTituloJSP(), "black", null, "yellow");
 					$msgFuncao = getTextoHTMLDestacado(vocontrato::getTituloJSP(), "black", null, "yellow");
-					$msg = "A data inicial do termo deve ter como referência o fim de vigência do último período válido do contrato, dado pelo ('$dsContratoUltimaProrrog'), 
-					registrada na função '$msgFuncao'. Data: '$dtiniciocorreta'.";					
-					$msg .= "<br>" . getTextoHTMLSublinhado("Verifique se os termos do contrato foram corretamente incluídos.") . "<br>";					
+					$msg = "A data inicial do termo deve ter como referÃªncia o fim de vigÃªncia do Ãºltimo perÃ­odo vÃ¡lido do contrato, dado pelo ('$dsContratoUltimaProrrog'), 
+					registrada na funÃ§Ã£o '$msgFuncao'. Data: '$dtiniciocorreta'.";					
+					$msg .= "<br>" . getTextoHTMLSublinhado("Verifique se os termos do contrato foram corretamente incluÃ­dos.") . "<br>";					
 					throw new excecaoGenerica($msg);
 				}
 			}
 		}else if($isOrdemParalisacao){
-				throw new excecaoGenerica("Ordem de Paralisação inválida: selecione o item 'prorrogação' em 'características'.");				
+				throw new excecaoGenerica("Ordem de ParalisaÃ§Ã£o invÃ¡lida: selecione o item 'prorrogaÃ§Ã£o' em 'caracterÃ­sticas'.");				
 		}else{			
 			$permitemudarData = $isProrrog || $isModVigencia || $isMater || $isTermoQuitacao || $isRerra;			
 			if(!$naovalidadata && !$permitemudarData && $dtfimvigenciaAtualValida != $dtfimvigencia){
-				throw new excecaoGenerica("Data de fim de vigência '$dtfimvigencia' diverge de '$dtfimvigenciaAtualValida'$dsTermoUltProrrog. 
-						Para mudança da data de fim de vigência, verifique se o termo não se trata de uma 'PRORROGAÇÃO' ou 'MOD.VIGÊNCIA'.");
+				throw new excecaoGenerica("Data de fim de vigÃªncia '$dtfimvigencia' diverge de '$dtfimvigenciaAtualValida'$dsTermoUltProrrog. 
+						Para mudanÃ§a da data de fim de vigÃªncia, verifique se o termo nÃ£o se trata de uma 'PRORROGAÃ‡ÃƒO' ou 'MOD.VIGÃŠNCIA'.");
 			}
 		}
 		
@@ -814,10 +814,10 @@ class dbcontrato extends dbprocesso {
 					try{
 						$colecao = getContratoVigentePorArray($arraycontratoVigente);						
 					}catch (excecaoGenerica $ex){
-						$msg = getTextoHTMLSublinhado("Erro ao buscar,na data de assinatura informada, contrato vigente e ASSINADO na função '".vocontrato::getTituloJSP() ."'. Regularize-a.");
-						$msg .= getTextoHTMLSublinhado("<br>Verifique, inclusive, se os dados do termo supostamente vigente estão completos, como datas de assinatura e publicação.");
-						$msg .= getTextoHTMLSublinhado("<br>Ex.: se o termo vigente, na data de assinatura informada, é o 1 TA, verifique se as datas de assinatura e publicação do 1 TA foram preenchidas corretamente.");
-						$msg .= getTextoHTMLSublinhado("<br><br>ATENÇÃO: em se tratando de RERRa com vigência anterior ao próprio mater, contate o ".voMensageria::$EXCELENTISSIMO_SR_DOUTOR.".");
+						$msg = getTextoHTMLSublinhado("Erro ao buscar,na data de assinatura informada, contrato vigente e ASSINADO na funÃ§Ã£o '".vocontrato::getTituloJSP() ."'. Regularize-a.");
+						$msg .= getTextoHTMLSublinhado("<br>Verifique, inclusive, se os dados do termo supostamente vigente estÃ£o completos, como datas de assinatura e publicaÃ§Ã£o.");
+						$msg .= getTextoHTMLSublinhado("<br>Ex.: se o termo vigente, na data de assinatura informada, Ã© o 1 TA, verifique se as datas de assinatura e publicaÃ§Ã£o do 1 TA foram preenchidas corretamente.");
+						$msg .= getTextoHTMLSublinhado("<br><br>ATENÃ‡ÃƒO: em se tratando de RERRa com vigÃªncia anterior ao prÃ³prio mater, contate o ".voMensageria::$EXCELENTISSIMO_SR_DOUTOR.".");
 						throw new excecaoGenerica("$msg<br><br>" . $ex->getMsgEconti());
 					}
 				}
@@ -833,7 +833,7 @@ class dbcontrato extends dbprocesso {
 				
 				/*if($temDemanda){					
 					if(!$temInformacaoFaseAssinatura && $isDemandaAberta){
-						throw new excecaoAtributoObrigatorio("Considerando que há uma data de assinatura, preencha a informação de como o termo foi assinado na demanda relacionada em '".vodemanda::getTituloJSP()
+						throw new excecaoAtributoObrigatorio("Considerando que hÃ¡ uma data de assinatura, preencha a informaÃ§Ã£o de como o termo foi assinado na demanda relacionada em '".vodemanda::getTituloJSP()
 								. "'|" . $voDemanda->getMensagemRetornoTelaSucesso());
 					}
 				}*/
@@ -841,8 +841,8 @@ class dbcontrato extends dbprocesso {
 				$isDemandaImpressa = isAtributoValido($inFaseDemanda) && existeItemNoArrayOuString(dominioFaseDemanda::$CD_ASSINADO_FISICO, $inFaseDemanda);  
 				$isNAOpermiteAssinaturaDiaNaoUtil = $isMater || $isDemandaImpressa; 
 				if(!isDiaUtil($dtAssinatura) && $isNAOpermiteAssinaturaDiaNaoUtil){
-					$msg = "Data de assinatura inválida: verifique se o dia '$dtAssinatura' é útil.";
-					$msg .= "<br><u>ATENÇÃO</u>: se o documento já foi assinado, marque, em 'Características', a opção '".dominioTipoDemandaContrato::$DS_NAO_VALIDA_DATA."'";
+					$msg = "Data de assinatura invÃ¡lida: verifique se o dia '$dtAssinatura' Ã© Ãºtil.";
+					$msg .= "<br><u>ATENÃ‡ÃƒO</u>: se o documento jÃ¡ foi assinado, marque, em 'CaracterÃ­sticas', a opÃ§Ã£o '".dominioTipoDemandaContrato::$DS_NAO_VALIDA_DATA."'";
 					throw new excecaoAtributoInvalido($msg);
 				}
 								
@@ -852,7 +852,7 @@ class dbcontrato extends dbprocesso {
 					//para o caso do RERRA alterar vigencia do mater, deve alterar no proprio mater tambem
 					if($vocontratotemprerra->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER							
 							&& ($vocontratotemprerra->dtVigenciaFinal != $vo->dtVigenciaFinal || $vocontratotemprerra->dtVigenciaInicial != $vo->dtVigenciaInicial)){
-						throw new excecaoGenerica("Considerando que se trata de RERRA de contrato MATER, o período de vigência de ambos devem ser iguais. Analise a situacao com o " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR);
+						throw new excecaoGenerica("Considerando que se trata de RERRA de contrato MATER, o perÃ­odo de vigÃªncia de ambos devem ser iguais. Analise a situacao com o " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR);
 					}
 				}
 				
@@ -861,8 +861,8 @@ class dbcontrato extends dbprocesso {
 			if($tratarComoApost){ 
 				if(isAtributoValido($dtiniciovigencia)){ 
 					if(compararDatas($dtAssinatura, $dtiniciovigencia) != 0){
-						$msg = "O início de vigência deve ser igual à data de assinatura do '" .dominioEspeciesContrato::$DS_ESPECIE_CONTRATO_APOSTILAMENTO . "'.";
-						//$msg .= "<br><u>ATENÇÃO</u>: em caso de alteração de valor retroativo, seus efeitos devem ser registrados na funcao '".voContratoModificacao::getTituloJSP()."'.";
+						$msg = "O inÃ­cio de vigÃªncia deve ser igual Ã  data de assinatura do '" .dominioEspeciesContrato::$DS_ESPECIE_CONTRATO_APOSTILAMENTO . "'.";
+						//$msg .= "<br><u>ATENÃ‡ÃƒO</u>: em caso de alteraÃ§Ã£o de valor retroativo, seus efeitos devem ser registrados na funcao '".voContratoModificacao::getTituloJSP()."'.";
 						throw new excecaoAtributoInvalido($msg);
 					}
 			
@@ -876,7 +876,7 @@ class dbcontrato extends dbprocesso {
 						//permite apost fora da vigencia se for somente de empenho
 						if($isReajuste){
 							if(!$existeContratoVigenteNaData){
-								$msg = "Não existe termo vigente na data final '$dtfimvigencia'.";
+								$msg = "NÃ£o existe termo vigente na data final '$dtfimvigencia'.";
 								$msg .= "Verifique se tratar de um '".dominioEspeciesContrato::$DS_ESPECIE_CONTRATO_TERMOQUITACAO."' nos termos do Boletim PGE10-2022.";
 								throw new excecaoAtributoInvalido($msg);
 							}
@@ -884,7 +884,7 @@ class dbcontrato extends dbprocesso {
 							$dtFimRegistroVigente = getData($registroContratoVigente[vocontrato::$nmAtrDtVigenciaFinalContrato]);
 							$isDataIgual = compararDatas($dtfimvigencia, $dtFimRegistroVigente) == 0;
 							if(!$isDataIgual){
-								$msg = "A data de fim de vigência '$dtfimvigencia' difere daquela do último termo vigente '$dtFimRegistroVigente'.";
+								$msg = "A data de fim de vigÃªncia '$dtfimvigencia' difere daquela do Ãºltimo termo vigente '$dtFimRegistroVigente'.";
 								throw new excecaoAtributoInvalido($msg);
 							}
 						}
@@ -915,11 +915,11 @@ class dbcontrato extends dbprocesso {
 					$isprazomodvigenciaMENOR = $numprazoultprorrog > $prazomesesmodificado;					
 					$isprazomodvigenciaMAIOR = $numprazoultprorrog < $prazomesesmodificado;
 					
-					$msgorientacao = "REDUÇÃO";
+					$msgorientacao = "REDUÃ‡ÃƒO";
 					if($isprazomodvigenciaMAIOR)
 						$msgorientacao = "AUMENTO";					
 										
-					$vo->acrescentarMsgComplementarRetornoTela("Prazo vigência SOFREU $msgorientacao 
+					$vo->acrescentarMsgComplementarRetornoTela("Prazo vigÃªncia SOFREU $msgorientacao 
 							. <br>Prazo ANTERIOR '$numprazoultprorrog' meses - ".$vocontratotemp->getMensagemRetornoTelaSucesso()
 							."<br>Prazo ATUAL '$prazomesesmodificado' meses - " . $vo->getMensagemRetornoTelaSucesso());					
 				} 
@@ -930,7 +930,7 @@ class dbcontrato extends dbprocesso {
 				$isAlteracaoIndefinida = $isAlteraAMenor && $isAlteraAMaior;
 				
 				if($isAlteracaoIndefinida){
-					$msgcomplementar = "Considerando se tratar, SIMULTANEAMENTE, de AUMENTO e REDUÇÃO de valores, NÃO HAVERÁ VALIDAÇÃO que obste a operação. Esteja certo do valor informado.";
+					$msgcomplementar = "Considerando se tratar, SIMULTANEAMENTE, de AUMENTO e REDUÃ‡ÃƒO de valores, NÃƒO HAVERÃ VALIDAÃ‡ÃƒO que obste a operaÃ§Ã£o. Esteja certo do valor informado.";
 					$vo->acrescentarMsgComplementarRetornoTela($msgcomplementar);
 				}else{				
 				//EH PRECISO CHECAR O $isprazomodvigenciaMAIOR ou $isprazomodvigenciaMENOR posto que eles podem contradizer o aumento ou a reducao de despesa
@@ -939,16 +939,16 @@ class dbcontrato extends dbprocesso {
 					if($isAlteraAMenor){
 						//DIMINUI VALOR DO CONTRATO
 						if($isprazomodvigenciaMAIOR){
-							$vo->acrescentarMsgComplementarRetornoTela("Considerando que houve aumento da vigência, CONFIRME se realmente houve redução do valor do contrato.");
+							$vo->acrescentarMsgComplementarRetornoTela("Considerando que houve aumento da vigÃªncia, CONFIRME se realmente houve reduÃ§Ã£o do valor do contrato.");
 						}else if($vlComparar >= $vlreferencia){						
-							throw new excecaoGenerica("Verifique o valor $msgValor do termo, posto se tratar de redução de despesa.
+							throw new excecaoGenerica("Verifique o valor $msgValor do termo, posto se tratar de reduÃ§Ã£o de despesa.
 								<br>Vl.Termo = '" . getMoeda($vlComparar)
 									. ";<br>Vl.Anterior = '" . getMoeda($vlreferencia) . "'");
 						}
 					}else{					
 						//AUMENTA VALOR DO CONTRATO
 						if($isprazomodvigenciaMENOR){
-							$vo->acrescentarMsgComplementarRetornoTela("Considerando que houve redução da vigência, CONFIRME se de fato houve aumento do valor do contrato.");
+							$vo->acrescentarMsgComplementarRetornoTela("Considerando que houve reduÃ§Ã£o da vigÃªncia, CONFIRME se de fato houve aumento do valor do contrato.");
 						}else if($vlComparar <= $vlreferencia){
 							throw new excecaoGenerica("Verifique o valor $msgValor do termo, posto se tratar de aumento de despesa.
 								<br>Vl.Termo = '" . getMoeda($vlComparar)
@@ -966,7 +966,7 @@ class dbcontrato extends dbprocesso {
 		if($isMater && !isColecaoVazia($colecaoSubstituidos) && !$naovalidadata){
 			//validar tambem se o contrato substituido exige continuidade
 			if(sizeof($colecaoSubstituidos) > 1 ){
-				throw new excecaoAtributoInvalido("Mais de um contrato substituído para identificar a data de início de vigência do termo em questão.");
+				throw new excecaoAtributoInvalido("Mais de um contrato substituÃ­do para identificar a data de inÃ­cio de vigÃªncia do termo em questÃ£o.");
 			}
 			
 			$registro = $colecaoSubstituidos[0];
@@ -998,16 +998,16 @@ class dbcontrato extends dbprocesso {
 				$dtInicioVigenciaTermoSQL = getDataSQL($dtInicioVigenciaTermoHTML);
 				
 				if($dtFimVigenciaSubstituidoSQL != $dtInicioVigenciaTermoSQL){
-				    $msgexce = "Data de início de vigência do contrato '$dtInicioVigenciaTermoHTML' não condiz com a data de fim de vigência + 1 de seu substituído '$dtFimVigenciaSubstituidoHTML'
-							|Substituído: " . $vocontratosubstituido->getMensagemRetornoTelaSucesso();
-				    $msgexce . "<br>Segure-se, inclusive, confirmar se não se trata de contrato descontinuo, devendo tal informação ser registrada na função '".voContratoInfo::getTituloJSP()."'.";
+				    $msgexce = "Data de inÃ­cio de vigÃªncia do contrato '$dtInicioVigenciaTermoHTML' nÃ£o condiz com a data de fim de vigÃªncia + 1 de seu substituÃ­do '$dtFimVigenciaSubstituidoHTML'
+							|SubstituÃ­do: " . $vocontratosubstituido->getMensagemRetornoTelaSucesso();
+				    $msgexce . "<br>Segure-se, inclusive, confirmar se nÃ£o se trata de contrato descontinuo, devendo tal informaÃ§Ã£o ser registrada na funÃ§Ã£o '".voContratoInfo::getTituloJSP()."'.";
 				    throw new excecaoAtributoInvalido($msgexce);
 				}
 			}else{
-				$strCompl = " NÃO";
+				$strCompl = " NÃƒO";
 			}
 			
-			$msg = "Contrato SUBSTITUTO válido:$strCompl EXIGE continuidade.";
+			$msg = "Contrato SUBSTITUTO vÃ¡lido:$strCompl EXIGE continuidade.";
 			//$vo = new vocontrato();
 			$vo->setMsgComplementarRetornoTela($msg, false);
 			
@@ -1055,7 +1055,7 @@ class dbcontrato extends dbprocesso {
 				$sqmax = $registro[$nmColunaSQContrato];
 				$sqtermo = $vocontrato->sq;
 				if($sqmax != $sqtermo){
-					$msg = "Controle Sequencial inválido. Verifique se a relação entre a data de assinatura do termo e o momento de sua inclusão estão de acordo com seu sequencial.";
+					$msg = "Controle Sequencial invÃ¡lido. Verifique se a relaÃ§Ã£o entre a data de assinatura do termo e o momento de sua inclusÃ£o estÃ£o de acordo com seu sequencial.";
 					$msg .= "<br>Sequencial informado '$sqtermo'| Sequencial esperado '$sqmax'.";
 					$msg .= "<br>$query";					
 					
@@ -1073,7 +1073,7 @@ class dbcontrato extends dbprocesso {
 		$inCaracteristicas = $vopessoa->inCaracteristicas;
 		$isRestricaoContrato = isAtributoValido($inCaracteristicas) && existeItemNoArrayOuString(dominioPessoaCaracteristicas::$CD_RESTRICAO_CONTRATO, $inCaracteristicas);		
 		if($isRestricaoContrato){
-			throw new excecaoGenerica("Fornecedor informado possui restrição contratual. Confirme junto à gestão, confirmando tal informação na funcao '".vopessoa::getTituloJSP()."'|"
+			throw new excecaoGenerica("Fornecedor informado possui restriÃ§Ã£o contratual. Confirme junto Ã  gestÃ£o, confirmando tal informaÃ§Ã£o na funcao '".vopessoa::getTituloJSP()."'|"
 					. $vopessoa->toString() . ".");
 		}
 	}
@@ -1398,10 +1398,10 @@ class dbcontrato extends dbprocesso {
 			$retorno = $this->cDb->atualizarImportacao ( $query );
 			
 			if(dbcontrato::$FLAG_PRINTAR_LOG_IMPORTACAO){
-				echoo("Contrato incluÃ­do com sucesso: " . $voContrato->getCodigoContratoFormatado());
+				echoo("Contrato incluÃƒÂ­do com sucesso: " . $voContrato->getCodigoContratoFormatado());
 			}
 		} catch ( excecaoFimImportacaoContrato $exFim ) {
-			echo "<BR> FIM DA IMPORTAÃ‡ÃƒO. <BR>";
+			echo "<BR> FIM DA IMPORTAÃƒÂ‡ÃƒÂƒO. <BR>";
 			throw $exFim;
 		} catch ( Exception $e ) {
 			
@@ -1410,7 +1410,7 @@ class dbcontrato extends dbprocesso {
 				$msgErro = "CONTRATO:: "
 						. $voContrato->getCodigoContratoFormatado()
 						. "|" .$voContrato->sqEspecie
-						. "Âº " . dominioEspeciesContrato::getDescricaoStatic($voContrato->cdEspecie);
+						. "Ã‚Âº " . dominioEspeciesContrato::getDescricaoStatic($voContrato->cdEspecie);
 	
 						$msgErro .= "<BR>" . $e->getMessage ();
 				echo "<BR>" . $msgErro . "<BR>";
@@ -1485,7 +1485,7 @@ class dbcontrato extends dbprocesso {
 			$chave = $chaves [$i];
 			$especie = $colecao [$chave];
 				
-			$mystring = utf8_encode ( $especie );
+			$mystring = $especie;
 			// $mystring = $especie;
 			// echo "<br>$mystring X $paramEspecie";
 				
@@ -1572,7 +1572,7 @@ class dbcontrato extends dbprocesso {
 		$query .= "\n GROUP BY " . vopessoa::$nmAtrDoc;
 		$colecaoDocs = $this->consultarEntidade ( $query, false );
 		$tam = count ( $colecaoDocs );
-		echoo("NÃºmero de documentos registrados:" . $tam);
+		echoo("NÃƒÂºmero de documentos registrados:" . $tam);
 
 		$arrayDocs = array ();
 		for($i = 0; $i < $tam; $i ++) {
@@ -2024,10 +2024,10 @@ class dbcontrato extends dbprocesso {
 		$sql =
 		//"quotestr(
 		"UPDATE contrato SET
-			ct_contratada = replace(replace(replace(replace(ct_contratada,'â€œ','\"'),'â€','\"'),'â€“','-'), '?','-'),
-			ct_objeto = replace(replace(replace(replace(ct_objeto,'â€œ','\"'),'â€','\"'),'â€“','-'), '?','-'),
-			ct_gestor = replace(replace(replace(replace(ct_gestor,'â€œ','\"'),'â€','\"'),'â€“','-'), '?','-'),
-			ct_processo_lic = replace(replace(replace(replace(ct_processo_lic,'â€œ','\"'),'â€','\"'),'â€“','-'), '?','-')
+			ct_contratada = replace(replace(replace(replace(ct_contratada,'Ã¢Â€Âœ','\"'),'Ã¢Â€Â','\"'),'Ã¢Â€Â“','-'), '?','-'),
+			ct_objeto = replace(replace(replace(replace(ct_objeto,'Ã¢Â€Âœ','\"'),'Ã¢Â€Â','\"'),'Ã¢Â€Â“','-'), '?','-'),
+			ct_gestor = replace(replace(replace(replace(ct_gestor,'Ã¢Â€Âœ','\"'),'Ã¢Â€Â','\"'),'Ã¢Â€Â“','-'), '?','-'),
+			ct_processo_lic = replace(replace(replace(replace(ct_processo_lic,'Ã¢Â€Âœ','\"'),'Ã¢Â€Â','\"'),'Ã¢Â€Â“','-'), '?','-')
 			"
 				;
 

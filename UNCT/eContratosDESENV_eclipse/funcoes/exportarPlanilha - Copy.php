@@ -11,7 +11,7 @@ include_once(caminho_lib. "filtroManter.php");
 try{
 	inicio();
 
-// Configurações header para forçar o download
+// ConfiguraÃ§Ãµes header para forÃ§ar o download
 header ("Expires: Mon, 26 Jul 1997 05:00:00 GMT");
 header ("Last-Modified: " . gmdate("D,d M YH:i:s") . " GMT");
 header ("Cache-Control: no-cache, must-revalidate");
@@ -111,7 +111,7 @@ TD.tabeladados,TD.tabeladadosalinhadodireita,TD.tabeladadosalinhadocentro,TD.tab
 				if(existeItemNoArrayOuString(dominioTipoContrato::$CD_TIPO_CONVENIO, $filtro->tipo)){
 				?>
 				<TR>
-				<TH class="campoformulario" colspan=<?=$numColunas?>>ANEXO VI - MAPA DE ACORDOS DE COOPERAÇÃO TÉCNICA (ITEM 9.3 DO ANEXO I, DA PORTARIA SCGE No 27/2022)</TH>
+				<TH class="campoformulario" colspan=<?=$numColunas?>>ANEXO VI - MAPA DE ACORDOS DE COOPERAÃ‡ÃƒO TÃ‰CNICA (ITEM 9.3 DO ANEXO I, DA PORTARIA SCGE No 27/2022)</TH>
 				</TR>				
 				<?php
 				}else{

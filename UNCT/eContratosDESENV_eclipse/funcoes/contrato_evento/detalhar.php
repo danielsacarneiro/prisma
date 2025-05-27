@@ -35,7 +35,7 @@ $titulo = $vo::getTituloJSP();
 $complementoTit = "";
 $isExclusao = false;
 if($isHistorico)
-	$complementoTit = " HistÛrico";
+	$complementoTit = " Hist√≥rico";
 
 $funcao = @$_GET["funcao"];
 if($funcao == constantes::$CD_FUNCAO_EXCLUIR){
@@ -181,10 +181,10 @@ function confirmar() {
 	echo $strContratoEventoSituacao;
 	echo "&nbsp;" . getTextoHTMLDestacado("EVENTO ANTERIOR: " . $voeventoanterior->toString());
 	}else{
-		echo "&nbsp;" . getTextoHTMLDestacado("N√O H¡ EVENTO ANTERIOR");
+		echo "&nbsp;" . getTextoHTMLDestacado("N√ÉO H√Å EVENTO ANTERIOR");
 	}
 	
-	echo "<br>&nbsp;Item(ns) - $tamanho registros (com valores unit·rios ATUALIZADOS):";	
+	echo "<br>&nbsp;Item(ns) - $tamanho registros (com valores unit√°rios ATUALIZADOS):";	
 	?>	
 	</DIV>
 	</TD>
@@ -198,13 +198,13 @@ function confirmar() {
                     <TH class="headertabeladados" width="90%" nowrap>Cd.Efisco</TH>
                     <?php
                     $tituloComum = "<TH class='headertabeladados' width='1%' >Qtd</TH>\n";
-                    $tituloComum .= "<TH class='headertabeladados' width='1%' nowrap>Vl.Unit·rio</TH>\n";
+                    $tituloComum .= "<TH class='headertabeladados' width='1%' nowrap>Vl.Unit√°rio</TH>\n";
                     $tituloComum .= "<TH class='headertabeladados' width='1%' nowrap>Fator</TH>\n";
                     $tituloComum .= "<TH class='headertabeladados' width='1%' nowrap>Valor</TH>\n";
                     $tituloComum .= "<TH class='headertabeladados' width='1%' nowrap>Vl.Anterior</TH>\n";
-                    $tituloComum .= "<TH class='headertabeladados' width='1%' nowrap>Perc.<br>OperaÁ„o</TH>\n";
-                    $tituloComum .= "<TH class='headertabeladados' width='1%' nowrap>Perc.<br>AcrÈscimo</TH>\n";
-                    $tituloComum .= "<TH class='headertabeladados' width='1%' nowrap>Perc.<br>Supress„o</TH>\n";
+                    $tituloComum .= "<TH class='headertabeladados' width='1%' nowrap>Perc.<br>Opera√ß√£o</TH>\n";
+                    $tituloComum .= "<TH class='headertabeladados' width='1%' nowrap>Perc.<br>Acr√©scimo</TH>\n";
+                    $tituloComum .= "<TH class='headertabeladados' width='1%' nowrap>Perc.<br>Supress√£o</TH>\n";
                     
                     $somacoluna = 1;                    
                     echo $tituloComum;

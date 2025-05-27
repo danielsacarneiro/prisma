@@ -9,7 +9,7 @@ class dominioCaracteristicasGestor extends dominio {
 	static $DS_ORGAO_LICITANTE = "Licitante";
 
 	static $CD_ORGAO_EXTERNO_PE = 2;
-	static $DS_ORGAO_EXTERNO_PE = "”rg„o.Externo.PE";
+	static $DS_ORGAO_EXTERNO_PE = "√ìrg√£o.Externo.PE";
 	
 	static function getColecao() {
 		$retorno = array (

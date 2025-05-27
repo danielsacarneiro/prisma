@@ -174,9 +174,9 @@ class filtroManterSolicCompra extends filtroManter{
 		//$nmTabela = voSolicCompra::getNmTabelaStatic($this->isHistorico());		
 		$varAtributos = array(
 				voSolicCompra::$nmAtrAno=> "Ano",
-				voSolicCompra::$nmAtrCd => "CÛdigo",
+				voSolicCompra::$nmAtrCd => "C√≥digo",
 				voSolicCompra::$nmAtrUG => "UG",
-				voSolicCompra::$nmAtrDhUltAlteracao=> "Dt.AlteraÁ„o",
+				voSolicCompra::$nmAtrDhUltAlteracao=> "Dt.Altera√ß√£o",
 		);
 		
 		return $varAtributos;

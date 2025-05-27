@@ -65,7 +65,7 @@ function isFormularioValido() {
 	var cdEspecieContrato = campoEspecieContrato.value;
 
 	if(cdEspecieContrato == "<?=dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER?>"){
-		exibirMensagem("OperaÁ„o n„o permitida para contrato MATER.");
+		exibirMensagem("Opera√ß√£o n√£o permitida para contrato MATER.");
 		return false;
 	}
 
@@ -88,7 +88,7 @@ function cancelar() {
 function confirmar() {
 	var campoTpModificacao = document.frm_principal.<?=voContratoModificacao::$nmAtrTpModificacao?>;	
 	var tpModificacao = campoTpModificacao.value;
-	var isProrrogaÁ„o = tpModificacao == <?=dominioTpContratoModificacao::$CD_TIPO_PRORROGACAO?>;
+	var isProrroga√ß√£o = tpModificacao == <?=dominioTpContratoModificacao::$CD_TIPO_PRORROGACAO?>;
 	
 	if(!isFormularioValido())
 		return false;
@@ -97,10 +97,10 @@ function confirmar() {
 	
 	if(!isChekedAlerta){
 		alertarValorAtualizadoComValordoTermo();		
-		exibirInformacao("Verifique se o campo 'Valor Mensal ExecuÁ„o' est· corretamente informado.");
-		if(isProrrogaÁ„o){
-			var msgcomplemento = "Considerando tratar-se de PRORROGA«√O, altere, se necess·rio, o valor MENSAL da EXECU«√O,"; 
-			msgcomplemento += " adequando-o ao valor EXATO da relaÁ„o 'quantitativo X preÁo' dos itens/postos atuais, corrigindo a distorÁ„o calculada pelo sistema." 
+		exibirInformacao("Verifique se o campo 'Valor Mensal Execu√ß√£o' est√° corretamente informado.");
+		if(isProrroga√ß√£o){
+			var msgcomplemento = "Considerando tratar-se de PRORROGA√á√ÉO, altere, se necess√°rio, o valor MENSAL da EXECU√á√ÉO,"; 
+			msgcomplemento += " adequando-o ao valor EXATO da rela√ß√£o 'quantitativo X pre√ßo' dos itens/postos atuais, corrigindo a distor√ß√£o calculada pelo sistema." 
 			exibirInformacao(msgcomplemento);
 		}
 	}
@@ -160,15 +160,15 @@ function formataForm(pLimparCampos) {
 	var campoTpModificacao = document.frm_principal.<?=voContratoModificacao::$nmAtrTpModificacao?>;	
 	var tpModificacao = campoTpModificacao.value;	
 	var isReajuste = tpModificacao == <?=dominioTpContratoModificacao::$CD_TIPO_REAJUSTE?> || tpModificacao == <?=dominioTpContratoModificacao::$CD_TIPO_REPACTUACAO?>;
-	var isProrrogaÁ„o = tpModificacao == <?=dominioTpContratoModificacao::$CD_TIPO_PRORROGACAO?>;
+	var isProrroga√ß√£o = tpModificacao == <?=dominioTpContratoModificacao::$CD_TIPO_PRORROGACAO?>;
 
-	var tornarReadOnlyReferenciais = isReajuste || isProrrogaÁ„o; 
-	var tornarReadOnlyVlMensal = isProrrogaÁ„o;
-	var tornarReadOnlyVlGlobal = !isReajuste || isProrrogaÁ„o;
+	var tornarReadOnlyReferenciais = isReajuste || isProrroga√ß√£o; 
+	var tornarReadOnlyVlMensal = isProrroga√ß√£o;
+	var tornarReadOnlyVlGlobal = !isReajuste || isProrroga√ß√£o;
 
 	if(isReajuste){
-		var msgTemp = "REAJUSTE: se o contrato prevÍ POSTOS/ITENS com valores distintos, CONFIRME o quantitativo x valores do termo referencial usado como base para o c·lculo de percentual de reajuste,";
-		msgTemp  = msgTemp  + "ajustando, se necess·rio, o valor atual da execuÁ„o, para corresponder ao valor correto.";
+		var msgTemp = "REAJUSTE: se o contrato prev√™ POSTOS/ITENS com valores distintos, CONFIRME o quantitativo x valores do termo referencial usado como base para o c√°lculo de percentual de reajuste,";
+		msgTemp  = msgTemp  + "ajustando, se necess√°rio, o valor atual da execu√ß√£o, para corresponder ao valor correto.";
 		exibirMensagem(msgTemp);
 	}
 
@@ -306,7 +306,7 @@ function iniciar(){
 	            getContratoEntradaArray($pArray);
 	            
 	            //$comboSimNao = new select(dominioSimNao::getColecao());
-	            //echo "… reajuste retroativo? ". $comboSimNao->getHtmlCombo(voContratoModificacao::$ID_REQ_InRetroativo, voContratoModificacao::$ID_REQ_InRetroativo, constantes::$CD_NAO, true, "campoobrigatorio", false, " onChange='carregaDadosContrato();limpaFormTpModificacao();' required");
+	            //echo "√â reajuste retroativo? ". $comboSimNao->getHtmlCombo(voContratoModificacao::$ID_REQ_InRetroativo, voContratoModificacao::$ID_REQ_InRetroativo, constantes::$CD_NAO, true, "campoobrigatorio", false, " onChange='carregaDadosContrato();limpaFormTpModificacao();' required");
 	            ?>	            
 				<div id="<?=voContratoModificacao::$ID_REQ_DIV_DADOS_CONTRATO_MODIFICACAO?>">
 				</div>	            
@@ -323,7 +323,7 @@ function iniciar(){
 				</TD>
 	        </TR>	        	        	        
 			<TR>
-	            <TH class="campoformulario" nowrap>VigÍncia:</TH>
+	            <TH class="campoformulario" nowrap>Vig√™ncia:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            	<INPUT type="text" 
 	            	       id="<?=voContratoModificacao::$nmAtrDtModificacao?>" 
@@ -388,10 +388,10 @@ function iniciar(){
 	            </TD>	            
 	        </TR>	        
 			<TR>
-	            <TH class="campoformulario">Valor Real alterado no perÌodo (LICON):</TH>
+	            <TH class="campoformulario">Valor Real alterado no per√≠odo (LICON):</TH>
 	            <TD class="campoformulario" ><INPUT type="text" id="<?=voContratoModificacao::$nmAtrVlModificacaoReal?>" name="<?=voContratoModificacao::$nmAtrVlModificacaoReal?>"  value="<?php echo(getMoeda($vo->vlModificacaoReal));?>"
 	            onkeyup="formatarCampoMoedaComSeparadorMilhar(this, 2, event);" class="<?=constantes::$CD_CLASS_CAMPO_READONLY_DIREITA?>" size="15" readonly></TD>
-	            <TH class="campoformulario" nowrap width="1%">Valor Real do Contrato no perÌodo:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Valor Real do Contrato no per√≠odo:</TH>
 	            <TD class="campoformulario"><INPUT type="text" id="<?=voContratoModificacao::$nmAtrVlGlobalReal?>" name="<?=voContratoModificacao::$nmAtrVlGlobalReal?>"  value="<?php echo(getMoeda($vo->vlGlobalReal));?>"
 	            onkeyup="formatarCampoMoedaComSeparadorMilhar(this, 2, event);" class="<?=constantes::$CD_CLASS_CAMPO_READONLY_DIREITA?>" size="15" readonly>
 	            <SCRIPT language="JavaScript" type="text/javascript">
@@ -401,7 +401,7 @@ function iniciar(){
 	            		"<?=voContratoModificacao::$nmAtrVlGlobalReal?>"
 	            		];
 	            </SCRIPT>
-	            <INPUT type="checkbox" id="edicao" name="edicao" value="" onClick="validaFormReadOnlyCheckBox(this, colecaoIDCamposRequired, false, true, true);"> *Habilitar ediÁ„o.	            
+	            <INPUT type="checkbox" id="edicao" name="edicao" value="" onClick="validaFormReadOnlyCheckBox(this, colecaoIDCamposRequired, false, true, true);"> *Habilitar edi√ß√£o.	            
 	            </TD>
 	        </TR>	        
 			<TR>
@@ -422,7 +422,7 @@ function iniciar(){
 	            </TD>
 	        </TR>
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">ObservaÁ„o:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Observa√ß√£o:</TH>
 	            <TD class="campoformulario" colspan="3"><textarea rows="5" cols="80" id="<?=voContratoModificacao::$nmAtrObs?>" name="<?=voContratoModificacao::$nmAtrObs?>" class="camponaoobrigatorio"><?=$vo->obs?></textarea>
 				<INPUT type="checkbox" id="checkAlerta" name="checkAlerta" value=""> *Desabilitar alertas.	            
 				</TD>

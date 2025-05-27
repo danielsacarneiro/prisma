@@ -171,7 +171,7 @@ inserirInputsFormConsultar($numTotalRegistros);
 				//$filtro = new filtroManterARP();
 				echo "Cd.: " . getInputText($nminputcd, $nminputcd, complementarCharAEsquerda($filtro->voARP->cd, "0", 3), "camponaoobrigatorio", 3);
 				echo "Ano: " . $selectExercicio->getHtmlCombo($nminputano,$nminputano, $filtro->voARP->ano, true, "camponaoobrigatorio", false, "");
-				echo " ”rg„o: Cd." . getInputText(voARP::$nmAtrCdOrgaoGestor, voARP::$nmAtrCdOrgaoGestor, complementarZerosAEsquerda($filtro->voARP->cdOrgaoGestor), "camponaoobrigatorio", 3);
+				echo " √ìrg√£o: Cd." . getInputText(voARP::$nmAtrCdOrgaoGestor, voARP::$nmAtrCdOrgaoGestor, complementarZerosAEsquerda($filtro->voARP->cdOrgaoGestor), "camponaoobrigatorio", 3);
 				echo " Ds.: " . getInputText(vogestor::$nmAtrDescricao, vogestor::$nmAtrDescricao, $filtro->voARP->voorgaogestor->descricao, "camponaoobrigatorio", 20);
 				
 				//$filtro = new filtroManterARP();
@@ -180,7 +180,7 @@ inserirInputsFormConsultar($numTotalRegistros);
 				?>
 	        </TR>
 	        <TR>
-	            <TH class="campoformulario" nowrap width="1%">Proc.LicitatÛrio:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Proc.Licitat√≥rio:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            <?php
 	            require_once (caminho_funcoes . voProcLicitatorio::getNmTabela() . "/biblioteca_htmlProcLicitatorio.php");
@@ -228,10 +228,10 @@ inserirInputsFormConsultar($numTotalRegistros);
 					<TH class="headertabeladados" width="1%" nowrap >PL</TH>
                     <TH class="headertabeladados" width="90%" nowrap>Empresa</TH>
                     <TH class="headertabeladados" width="1%">Carac.</TH>
-                    <TH class="headertabeladados" width="1%" nowrap>InÌcio</TH>
+                    <TH class="headertabeladados" width="1%" nowrap>In√≠cio</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Fim</TH>
 					<TH class="headertabeladados" width="1%" nowrap>Assinatura</TH>
-					<TH class="headertabeladados" width="1%" nowrap>PublicaÁ„o</TH>
+					<TH class="headertabeladados" width="1%" nowrap>Publica√ß√£o</TH>
                     <TH class="headertabeladados" width="1%" nowrap >Valor</TH>
                 </TR>
                 <?php								
@@ -314,7 +314,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                     <TD class="tabeladadosalinhadocentro" colspan=<?=$colspan?>><?=$paginacao->criarLinkPaginacaoGET()?></TD>
                 </TR>				
                 <TR>
-                    <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s) na p·gina: <?=$i?></TD>
+                    <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s) na p√°gina: <?=$i?></TD>
                 </TR>
                 <TR>
                     <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s): <?=$numTotalRegistros?></TD>

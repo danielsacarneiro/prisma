@@ -24,7 +24,7 @@ $titulo = $vo->getTituloJSP();
 $complementoTit = "";
 $isExclusao = false;
 if($isHistorico)
-	$complementoTit = " Histórico";
+	$complementoTit = " HistÃ³rico";
 
 $funcao = @$_GET["funcao"];
 if($funcao == constantes::$CD_FUNCAO_EXCLUIR){
@@ -85,7 +85,7 @@ function isFormularioValido() {
 	campoTipoDemanda = document.frm_principal.<?=voDemandaTramitacao::$nmAtrTipo?>;
 	campoPessoaContrato = document.getElementsByName("<?=vopessoa::getID_REQ_ColecaoContrato()?>")[0];
 	if(campoTipoDemanda.value == "<?=dominioTipoDemanda::$CD_TIPO_DEMANDA_EDITAL?>" && campoPessoaContrato != null){
-		exibirMensagem("Tipo da Demanda não permite inclusão de contrato");	
+		exibirMensagem("Tipo da Demanda nÃ£o permite inclusÃ£o de contrato");	
 		return false;		
 	}
 	
@@ -93,7 +93,7 @@ function isFormularioValido() {
 	var temContratoSelecionado = !isCheckBoxConsultaSelecionado('<?=vodemanda::$ID_REQ_InTemContrato?>', true);
 	if(temContratoSelecionado && campoTipoDemanda.value == "<?=dominioTipoDemanda::$CD_TIPO_DEMANDA_CONTRATO?>"){
 		if(!isCheckBoxConsultaSelecionado('<?=$nmCampoTpDemandaContrato?>', true)){
-			exibirMensagem('Demanda de Contrato exige preenchimento das informações complementares.');			
+			exibirMensagem('Demanda de Contrato exige preenchimento das informaÃ§Ãµes complementares.');			
 			return false;		
 		}
 	}
@@ -176,7 +176,7 @@ function setIndicadorNumeracaoTermo(){
 	var campoInNumeracaoTermo = getElementByIdValido("<?=voDemanda::$ID_REQ_InNumeracaoTermo?>");
 	if(isDemandaReajuste && isEspecieBaseMater && isEspecieAlteradaApost && campoInNumeracaoTermo != null){
 		campoInNumeracaoTermo.value = "S";
-		//exibirMensagem("Numeração de apostilamento.");
+		//exibirMensagem("NumeraÃ§Ã£o de apostilamento.");
 	}else{
 		campoInNumeracaoTermo.value = "N";
 	}
@@ -236,7 +236,7 @@ echo getInputHidden(voDemanda::$ID_REQ_InNumeracaoTermo, voDemanda::$ID_REQ_InNu
 	            echo getTpDemandaContrato($nmCampoTpDemandaContrato, $nmCampoTpDemandaReajuste, $nmDivInformacoesComplementares, $vo->tpDemandaContrato, $vo->inTpDemandaReajusteComMontanteA);	            
 	            ?>
 	            </TD>
-	            <TH class="campoformulario" nowrap width="1%">Características:</TH>
+	            <TH class="campoformulario" nowrap width="1%">CaracterÃ­sticas:</TH>
 	            <TD class="campoformulario" nowrap>
 	            <?php
 	            echo dominioCaracteristicasDemanda::getHtmlChecksBox($nmCampoCaracteristicasHtml , $vo->inCaracteristicas, null, 1, false, "");
@@ -248,7 +248,7 @@ echo getInputHidden(voDemanda::$ID_REQ_InNumeracaoTermo, voDemanda::$ID_REQ_InNu
 		    </TD>
 	        </TR>	        
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">Setor Responsável:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Setor ResponsÃ¡vel:</TH>
 	            <TD class="campoformulario" width="1%">
 	            <?php echo $comboSetor->getHtmlCombo("","", $vo->cdSetor, true, "camporeadonly", false, " disabled ");?>
 				</TD>
@@ -261,7 +261,7 @@ echo getInputHidden(voDemanda::$ID_REQ_InNumeracaoTermo, voDemanda::$ID_REQ_InNu
 	            $comboSimNao = new select(dominioSimNao::getColecao());
 	            echo " | " . getTextoHTMLTagMouseOver(getTextoHTMLDestacado("Monitorar?"), voDemanda::$MSG_IN_MONITORAR) . ": ";
 	            echo $comboSimNao->getHtmlCombo(voDemanda::$nmAtrInMonitorar,voDemanda::$nmAtrInMonitorar, $vo->inMonitorar, true, "camponaoobrigatorio", false, "");
-	            echo "|" . getTextoHTMLTagMouseOver("Dt.Monitoramento", "Data de início do monitoramento: apenas para demandas não urgentes!");
+	            echo "|" . getTextoHTMLTagMouseOver("Dt.Monitoramento", "Data de inÃ­cio do monitoramento: apenas para demandas nÃ£o urgentes!");
 	            ?>
 	            : 
 	            	 <INPUT type="text" 
@@ -275,7 +275,7 @@ echo getInputHidden(voDemanda::$ID_REQ_InNumeracaoTermo, voDemanda::$ID_REQ_InNu
 				</TD>				
 	        </TR>
 	        <TR>
-	            <TH class="campoformulario" nowrap width="1%">Título:</TH>
+	            <TH class="campoformulario" nowrap width="1%">TÃ­tulo:</TH>
 	            <TD class="campoformulario" colspan=3>				
 	            <INPUT type="text" id="<?=voDemanda::$nmAtrTexto?>" name="<?=voDemanda::$nmAtrTexto?>" value="<?=getVarComoStringHTML($vo->texto)?>"  class="campoobrigatorio" size="80" required>
 	        </TR>
@@ -287,7 +287,7 @@ echo getInputHidden(voDemanda::$ID_REQ_InNumeracaoTermo, voDemanda::$ID_REQ_InNu
 	            <TH class="campoformulario" nowrap width="1%">
 	            <?php 
 	            echo voSolicCompra::getNomeObjetoJSP();
-	            echo getTextoHTMLTagMouseOver("", "Numeração exclusiva do " . constantes::$nomeSistema);	             
+	            echo getTextoHTMLTagMouseOver("", "NumeraÃ§Ã£o exclusiva do " . constantes::$nomeSistema);	             
 	            ?>:
 	            </TH>
 	            <TD class="campoformulario" colspan=3>
@@ -301,7 +301,7 @@ echo getInputHidden(voDemanda::$ID_REQ_InNumeracaoTermo, voDemanda::$ID_REQ_InNu
 	        
 	        ?>
 	        <TR>
-	            <TH class="campoformulario" nowrap width="1%">Proc.Licitatório:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Proc.LicitatÃ³rio:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            <?php 
 	            //getCampoDadosProcLicitatorio($vo->voProcLicitatorio);	            
@@ -333,11 +333,11 @@ echo getInputHidden(voDemanda::$ID_REQ_InNumeracaoTermo, voDemanda::$ID_REQ_InNu
 		            	"<?=vocontrato::$nmAtrSqEspecieContrato?>",
 		            	];
 	            </SCRIPT>
-	            <INPUT type="checkbox" id="<?=vodemanda::$ID_REQ_InTemContrato?>" name="<?=vodemanda::$ID_REQ_InTemContrato?>" onClick="validaFormRequiredCheckBox(this, colecaoIDCamposRequired);"> *Não tem contrato.	            
+	            <INPUT type="checkbox" id="<?=vodemanda::$ID_REQ_InTemContrato?>" name="<?=vodemanda::$ID_REQ_InTemContrato?>" onClick="validaFormRequiredCheckBox(this, colecaoIDCamposRequired);"> *NÃ£o tem contrato.	            
 				</TD>
 			</TR>
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">Situação:</TH>
+	            <TH class="campoformulario" nowrap width="1%">SituaÃ§Ã£o:</TH>
 	            <TD class="campoformulario" width="1%">
 	            <?php 
 	            echo $comboSituacao->getHtmlCombo(voDemanda::$nmAtrSituacao,voDemanda::$nmAtrSituacao, $vo->situacao, true, "campoobrigatorio", false, " required ");
@@ -421,15 +421,15 @@ echo getInputHidden(voDemanda::$ID_REQ_InNumeracaoTermo, voDemanda::$ID_REQ_InNu
 								$arrayParamUsuario[11] = dominioUsuarioCaracteristicas::$CD_ADMINISTRATIVO;
 								$htmlapoio = getComponenteHTMLUsuarioPorSetor($arrayParamUsuario, $arraySetor);								
 				            				            
-										$dsTituloResp = getTextoHTMLTagMouseOver(getTextoHTMLNegrito("Resp.") .":", "Colaborador responsável por acompanhar a demanda.");
-										$dsTituloApoio = getTextoHTMLTagMouseOver(getTextoHTMLNegrito("Apoio") .":", "Colaborador responsável pela triagem e instrução.");
+										$dsTituloResp = getTextoHTMLTagMouseOver(getTextoHTMLNegrito("Resp.") .":", "Colaborador responsÃ¡vel por acompanhar a demanda.");
+										$dsTituloApoio = getTextoHTMLTagMouseOver(getTextoHTMLNegrito("Apoio") .":", "Colaborador responsÃ¡vel pela triagem e instruÃ§Ã£o.");
 										$arrayBidimensionalLinhaXCelula[] = array($dsTituloResp,
 												$htmlresp,
 												$dsTituloApoio,
 												$htmlapoio);
 										//$arrayBidimensionalLinhaXCelula[] = array("Apoio (EM BREVE)", $htmlatja);
-										$dsTituloRevisor = getTextoHTMLTagMouseOver(getTextoHTMLNegrito("Revisor") .":", "Colaborador responsável pela revisão.");
-										$dsTituloATJ = getTextoHTMLTagMouseOver(getTextoHTMLNegrito(dominioSetor::$DS_SETOR_ATJA) .".: ", "Responsável jurídico por acompanhar a demanda.");
+										$dsTituloRevisor = getTextoHTMLTagMouseOver(getTextoHTMLNegrito("Revisor") .":", "Colaborador responsÃ¡vel pela revisÃ£o.");
+										$dsTituloATJ = getTextoHTMLTagMouseOver(getTextoHTMLNegrito(dominioSetor::$DS_SETOR_ATJA) .".: ", "ResponsÃ¡vel jurÃ­dico por acompanhar a demanda.");
 										$arrayBidimensionalLinhaXCelula[] = array($dsTituloRevisor,
 												$htmlrevisor,
 												$dsTituloATJ,

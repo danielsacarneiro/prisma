@@ -16,8 +16,8 @@ class dominioSituacaoPA extends dominio {
 	static $DS_SITUACAO_PA_ENCERRADO = "Encerrado";
 	static $DS_SITUACAO_PA_AGUARDANDO_ACAO = "Aguardando ATJA";
 	static $DS_SITUACAO_PA_AGUARDANDO_NOTIFICACAO_ENVIADA = "Aguardando prazo";
-	static $DS_SITUACAO_PA_AGUARDANDO_PUBLICACAO = "Aguardando publicação";
-	static $DS_SITUACAO_PA_EM_COBRANCA = "Em cobrança";
+	static $DS_SITUACAO_PA_AGUARDANDO_PUBLICACAO = "Aguardando publicaÃ§Ã£o";
+	static $DS_SITUACAO_PA_EM_COBRANCA = "Em cobranÃ§a";
 	// ...............................................................
 	// Construtor
 	function __construct() {
@@ -43,7 +43,7 @@ class dominioSituacaoPA extends dominio {
 		
 		$acrescentar= array(
 				self::$CD_SITUACAO_PA_EM_ANDAMENTO => dominioSituacaoDemanda::$DS_SITUACAO_DEMANDA_EM_ANDAMENTO,
-				self::$CD_SITUACAO_PA_INSTAURADO => "Ainda não movimentado",
+				self::$CD_SITUACAO_PA_INSTAURADO => "Ainda nÃ£o movimentado",
 				self::$CD_SITUACAO_PA_AGUARDANDO_ACAO => self::$DS_SITUACAO_PA_AGUARDANDO_ACAO,
 				self::$CD_SITUACAO_PA_AGUARDANDO_NOTIFICACAO_ENVIADA => self::$DS_SITUACAO_PA_AGUARDANDO_NOTIFICACAO_ENVIADA,
 				self::$CD_SITUACAO_PA_AGUARDANDO_PUBLICACAO => self::$DS_SITUACAO_PA_AGUARDANDO_PUBLICACAO,

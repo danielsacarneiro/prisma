@@ -1,13 +1,13 @@
 <?php
 /**
- * Define uma classe de exceção
+ * Define uma classe de exceÃ§Ã£o
 */
 class excecaoMetodoNaoImplementado extends excecaoGenerica
 {
-	// Redefine a exceção de forma que a mensagem não seja opcional
+	// Redefine a exceÃ§Ã£o de forma que a mensagem nÃ£o seja opcional
 	public function __construct($nmMetodo = null, $voentidade = null,Exception $previous = null) {
-		// código
-		$message = "Método não implementado";
+		// cÃ³digo
+		$message = "MÃ©todo nÃ£o implementado";
 		if($voentidade != null){
 			$message .= "|Funcao '".$voentidade::getTituloJSP(). "'";
 		}
@@ -18,7 +18,7 @@ class excecaoMetodoNaoImplementado extends excecaoGenerica
 		
 		$message .= ".";
 
-		// garante que tudo está corretamente inicializado
+		// garante que tudo estÃ¡ corretamente inicializado
 		parent::__construct($message, excecaoGenerica::$CD_EXCECAO_METODO_NAO_IMPLEMENTADO, $previous);
 	}
 

@@ -14,7 +14,7 @@ $funcao = @$_GET["funcao"];
 $readonly = "";
 $isInclusao = $funcao == constantes::$CD_FUNCAO_INCLUIR;
 
-$nmFuncao = "PUBLICA«√O";
+$nmFuncao = "PUBLICA√á√ÉO";
 
 if($vo->dtReferencia == null|| $vo->dtReferencia == "")
 	$vo->dtReferencia = dtHoje;
@@ -133,7 +133,7 @@ function getChavePublicacao(pIdCampoAnoContrato, pIdCampoTipoContrato, pIdCampoC
 	if(sqEspecieContrato != null){
 		if(cdEspecieContrato == cdEspecieContratoMater && sqEspecieContrato != 1){
 			if(sqEspecieContrato != ""){
-				exibirMensagem("AlteraÁ„o n„o permitida para Contrato Mater.");
+				exibirMensagem("Altera√ß√£o n√£o permitida para Contrato Mater.");
 			}
 			sqEspecieContrato = 1;
 			campoSqEspecieContrato.value = sqEspecieContrato; 
@@ -177,7 +177,7 @@ function carregaPublicacaoContratoGenerico(pNmCampoAnoContrato, pNmCampoTipoCont
 		if(sqEspecieContrato != null){
 			if(cdEspecieContrato == cdEspecieContratoMater && sqEspecieContrato != 1){
 				if(sqEspecieContrato != ""){
-					exibirMensagem("AlteraÁ„o n„o permitida para Contrato Mater.");
+					exibirMensagem("Altera√ß√£o n√£o permitida para Contrato Mater.");
 				}
 				sqEspecieContrato = 1;
 				campoSqEspecieContrato.value = sqEspecieContrato; 

@@ -27,7 +27,7 @@ $titulo = $vo::getTituloJSP();
 $complementoTit = "";
 $isExclusao = false;
 if($isHistorico)
-	$complementoTit = " Histórico";
+	$complementoTit = " HistÃ³rico";
 
 $funcao = @$_GET["funcao"];
 if($funcao == constantes::$CD_FUNCAO_EXCLUIR){
@@ -114,14 +114,14 @@ function confirmar() {
                 		<INPUT type="text" value="<?php echo $domTp->getDescricao($vo->tp);?>"  class="camporeadonly" size="20" readonly>
                 		<INPUT type="hidden" id="<?=voDocumento::$nmAtrTp?>" name="<?=voDocumento::$nmAtrTp?>"  value="<?php echo $vo->tp;?>">			
                 </TD>
-                <TH class="campoformulario" nowrap width="1%">Número:</TH>
+                <TH class="campoformulario" nowrap width="1%">NÃºmero:</TH>
                 <TD class="campoformulario">
                 <INPUT type="text" id="<?=voDocumento::$nmAtrSq?>" name="<?=voDocumento::$nmAtrSq?>"  value="<?php echo complementarCharAEsquerda($vo->sq, "0", TAMANHO_CODIGOS);?>"  class="camporeadonly" size="7" <?=$readonlyChaves?>>
                 |Doc.SEI: <INPUT type="text" id="<?=voDocumento::$nmAtrCdDocSEI?>" name="<?=voDocumento::$nmAtrCdDocSEI?>" value="<?=$vo->cdDocSEI;?>"  class="camporeadonly" size="10" readonly>
                 </TD>
             </TR>
 			<TR>
-                <TH class="campoformulario" nowrap width="1%">Endereço:</TH>
+                <TH class="campoformulario" nowrap width="1%">EndereÃ§o:</TH>
                 <?php
                 	$endereco = $vo->getEnderecoTpDocumento();
                 	echo getInputHidden(voDocumento::$nmAtrLink, voDocumento::$nmAtrLink, $vo->link);

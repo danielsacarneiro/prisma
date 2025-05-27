@@ -124,7 +124,7 @@ function encaminhar() {
 	var situacao = "'" + arrayChave[3] + "'";
 	var strSituacaoFechada = "<?=dominioSituacaoDemanda::getColecaoChavesComoStringSeparador(dominioSituacaoDemanda::getColecaoFechada())?>";
 	if(strSituacaoFechada.indexOf(situacao) != -1){
-		exibirMensagem('Encaminhamento não permitido. Verifique a situação da demanda.');
+		exibirMensagem('Encaminhamento nÃ£o permitido. Verifique a situaÃ§Ã£o da demanda.');
 		return;
 	}
 	//alert(situacao);
@@ -163,6 +163,32 @@ function convocarAssinatura(){
 	pArray[3] = msgConfirmacaoSIMNAO;
 	pArray[4] = cdSituacaoDemandaAssinatura;
 	convocarAssinaturaArray(pArray);
+}
+
+async function publicar(){
+	var funcao = "<?=constantes::$CD_FUNCAO_DETALHAR?>";
+    if (!isRadioButtonConsultaSelecionado("document.frm_principal.rdb_consulta")){
+        return;
+	}	
+	var idCampoRB = "rdb_consulta";
+	var chave = document.frm_principal.rdb_consulta.value;
+
+	//realizarOperacao em bibli*principal
+	/*var situacao =realizarOperacao(() => getSituacaoDemanda(chave));
+	var isSituacaoValida = situacao == <?=dominioSituacaoDemanda::$CD_SITUACAO_EM_PUBLICACAO?>;
+	if(!isSituacaoValida){
+		exibirMensagem("OperaÃ§Ã£o permitida apenas para situaÃ§Ã£o '<?=dominioSituacaoDemanda::$DS_SITUACAO_EM_PUBLICACAO?>'!");
+		//return false;
+	} */
+
+	var resultconfirm = await meuConfirmPersonalizado("A confirmaÃ§Ã£o efetivarÃ¡ a publicaÃ§Ã£o do termo no PNCP. Deseja continuar?");
+	if(!resultconfirm){
+		return false;	 
+	} 
+
+	//return false;
+    var url = "publicarPNCP.php?funcao=" + funcao + "&chave=" + chave + "&lupa=S";	
+    abrirJanelaAuxiliar(url, true, false, false);	 
 }
 
 function setFormTermoPrioritario(){
@@ -216,9 +242,9 @@ function exportarPlanilha(){
 	var campoFiltroRobo = getElementByIdValido('<?=filtroManterDemanda::$ID_REQ_InFiltroExportarPlanilhaRoboApost?>');
 	var isplanilharobo = campoFiltroRobo.value == "S";
 
-	var msg = "Exportação de planilha comum!";
+	var msg = "ExportaÃ§Ã£o de planilha comum!";
 	if(isplanilharobo){
-		msg = "A exportação da planilha de apostilamento implica em alteração das demandas consultadas!";
+		msg = "A exportaÃ§Ã£o da planilha de apostilamento implica em alteraÃ§Ã£o das demandas consultadas!";
 	}
 
 	var confirmaPlanilha = confirm(msg + " Deseja continuar?");
@@ -323,8 +349,8 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	            <TH class="campoformulario" nowrap width="1%">Demanda:</TH>
 	            <TD class="campoformulario" nowrap width="1%">
 	            <?php echo "Ano: " . $selectExercicio->getHtmlCombo(voDemanda::$nmAtrAno,voDemanda::$nmAtrAno, $filtro->vodemanda->ano, true, "camponaoobrigatorio", false, "");?>
-			  Número:<INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voDemanda::$nmAtrCd?>" name="<?=voDemanda::$nmAtrCd?>"  value="<?php echo(complementarCharAEsquerda($filtro->vodemanda->cd, "0", TAMANHO_CODIGOS));?>"  class="camponaoobrigatorio" size="6" maxlength="5">
-			  Título:<INPUT type="text" id="<?=voDemanda::$nmAtrTexto?>" name="<?=voDemanda::$nmAtrTexto?>" value="<?=$filtro->vodemanda->texto?>"  class="camponaoobrigatorio" size="15">
+			  NÃºmero:<INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voDemanda::$nmAtrCd?>" name="<?=voDemanda::$nmAtrCd?>"  value="<?php echo(complementarCharAEsquerda($filtro->vodemanda->cd, "0", TAMANHO_CODIGOS));?>"  class="camponaoobrigatorio" size="6" maxlength="5">
+			  TÃ­tulo:<INPUT type="text" id="<?=voDemanda::$nmAtrTexto?>" name="<?=voDemanda::$nmAtrTexto?>" value="<?=$filtro->vodemanda->texto?>"  class="camponaoobrigatorio" size="15">
 			  </TD>			  
 	            <!-- <TH class="campoformulario" nowrap width="1%">Intervalo.Demanda:</TH>
 	            <TD class="campoformulario" >
@@ -349,11 +375,11 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                 <TD class="campoformulario" width="1%" colspan=3>
                 Resp.: <?php echo $comboSetor->getHtmlCombo(voDemanda::$nmAtrCdSetor,voDemanda::$nmAtrCdSetor, $filtro->vodemanda->cdSetor, true, "camponaoobrigatorio", false, "");?>                
 				<font color=red><b>Setor.Atual</b>:</font> <?php echo $comboSetor->getHtmlCombo(voDemandaTramitacao::$nmAtrCdSetorDestino,voDemandaTramitacao::$nmAtrCdSetorDestino, $filtro->vodemanda->cdSetorDestino, true, "camponaoobrigatorio", false, "");?>
-				A partir da implementação em: <?php echo $comboSetorImplantacaoEconti->getHtmlCombo(filtroManterDemanda::$NmAtrCdSetorImplementacaoEConti,filtroManterDemanda::$NmAtrCdSetorImplementacaoEConti, $filtro->cdSetorImplementacaoEconti, true, "camponaoobrigatorio", false, "");?>
+				A partir da implementaÃ§Ã£o em: <?php echo $comboSetorImplantacaoEconti->getHtmlCombo(filtroManterDemanda::$NmAtrCdSetorImplementacaoEConti,filtroManterDemanda::$NmAtrCdSetorImplementacaoEConti, $filtro->cdSetorImplementacaoEconti, true, "camponaoobrigatorio", false, "");?>
 				</TD>				
             </TR>           
             <TR>
-                <TH class="campoformulario" nowrap width="1%">Situação:</TH>
+                <TH class="campoformulario" nowrap width="1%">SituaÃ§Ã£o:</TH>
                 <TD class="campoformularioalinhadomeio" width="1%">
 	                <TABLE class="filtro" cellpadding="0" cellspacing="0">
 	                <TR>
@@ -434,7 +460,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	            getContratoEntradaArrayGenerico($pArray);
 	            
 	            $comboVigencia = new select(dominioTpVigencia::getColecaoSimples());
-				echo "<br>Vigência:" . $comboVigencia->getHtmlOpcao(filtroManterDemanda::$nmAtrTpVigencia,filtroManterDemanda::$nmAtrTpVigencia, $filtro->tpVigencia, false) . "| Vencimento:";				 
+				echo "<br>VigÃªncia:" . $comboVigencia->getHtmlOpcao(filtroManterDemanda::$nmAtrTpVigencia,filtroManterDemanda::$nmAtrTpVigencia, $filtro->tpVigencia, false) . "| Vencimento:";				 
 				?>
 				<INPUT type="text" id="<?=filtroConsultarContratoConsolidacao::$nmAtrQtdDiasParaVencimento?>" name="<?=filtroConsultarContratoConsolidacao::$nmAtrQtdDiasParaVencimento?>"
 				value="<?php echo($filtro->qtdDiasParaVencimento);?>"  class="camponaoobrigatorio" size="3">
@@ -575,7 +601,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 				</TD>												
 			</TR>
             <TR>
-	            <TH class="campoformulario" nowrap width="1%" ROWSPAN=2>Proc.Licitatório:</TH>
+	            <TH class="campoformulario" nowrap width="1%" ROWSPAN=2>Proc.LicitatÃ³rio:</TH>
 	            <TD class="campoformulario" ROWSPAN=2>
 	            <?php 
 	            	//getCampoDadosProcLicitatorioComCPL($filtro->voproclic);
@@ -607,7 +633,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 				require_once (caminho_util . "/selectOR_AND.php");
 				$comboOuE = new selectOR_AND();
 				?>
-	            <TH class="campoformulario" nowrap>Autorização:</TH>
+	            <TH class="campoformulario" nowrap>AutorizaÃ§Ã£o:</TH>
 	            <TD class="campoformulario">
 	            <INPUT type="checkbox" id="<?=vocontrato::$nmAtrCdAutorizacaoContrato.dominioAutorizacao::$CD_AUTORIZ_SAD?>" name="<?=$nmCheckAutorizacaoArray?>" value="<?=dominioAutorizacao::$CD_AUTORIZ_SAD?>>" <?=dominioAutorizacao::checkedTemAutorizacao(dominioAutorizacao::$CD_AUTORIZ_SAD, $colecaoAutorizacao)?> >SAD
 	            <INPUT type="checkbox" id="<?=vocontrato::$nmAtrCdAutorizacaoContrato.dominioAutorizacao::$CD_AUTORIZ_PGE?>" name="<?=$nmCheckAutorizacaoArray?>" value="<?=dominioAutorizacao::$CD_AUTORIZ_PGE?>>" <?=dominioAutorizacao::checkedTemAutorizacao(dominioAutorizacao::$CD_AUTORIZ_PGE, $colecaoAutorizacao)?>>PGE
@@ -623,7 +649,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	            <TH class="campoformulario" width="1%" nowrap>Geral:</TH>
 	            <TD class="campoformulario" width="1%" nowrap>
 	            <?php 
-	            echo "Classificação: " . $comboClassificacao->getHtmlCombo(voContratoInfo::$nmAtrCdClassificacao,voContratoInfo::$nmAtrCdClassificacao, $filtro->cdClassificacaoContrato, true, "camponaoobrigatorio", false, "");
+	            echo "ClassificaÃ§Ã£o: " . $comboClassificacao->getHtmlCombo(voContratoInfo::$nmAtrCdClassificacao,voContratoInfo::$nmAtrCdClassificacao, $filtro->cdClassificacaoContrato, true, "camponaoobrigatorio", false, "");
 	            echo "&nbsp;&nbsp;Planilha.Custos?: ";
 	            echo $comboSimNao->getHtmlCombo(voContratoInfo::$nmAtrInMaoDeObra,voContratoInfo::$nmAtrInMaoDeObra, $filtro->inMaoDeObra, true, "camponaoobrigatorio", false,"");
 	            
@@ -746,7 +772,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	            ?>
 	            </TD>	        
 			  	<TH class="campoformulario" nowrap width="1%">Datas:</TH>
-                <TD class="campoformulario" >Referência:
+                <TD class="campoformulario" >ReferÃªncia:
                 	            	<INPUT type="text" 
 	            	       id="<?=filtroManterDemanda::$NmAtrDtReferenciaInicial?>" 
 	            	       name="<?=filtroManterDemanda::$NmAtrDtReferenciaInicial?>" 
@@ -763,7 +789,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	            			class="camponaoobrigatorio" 
 	            			size="10" 
 	            			maxlength="10">
-                | Últ.Mov.:
+                | Ãšlt.Mov.:
 	            	<INPUT type="text" 
 	            	       id="<?=filtroManterDemanda::$NmAtrDtUltimaMovimentacaoInicial?>" 
 	            	       name="<?=filtroManterDemanda::$NmAtrDtUltimaMovimentacaoInicial?>" 
@@ -795,9 +821,9 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 				echo $comboSetor->getHtmlCombo(voDocumento::$nmAtrCdSetor,voDocumento::$nmAtrCdSetor, $filtro->cdSetorDocumento, true, "camponaoobrigatorio", false, "");				
 				echo "Tipo: ". $comboTpDoc->getHtmlSelect(voDocumento::$nmAtrTp,voDocumento::$nmAtrTp, $filtro->tpDocumento, true, "camponaoobrigatorio", true);
 				?>
-				Número: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voDocumento::$nmAtrSq?>" name="<?=voDocumento::$nmAtrSq?>"  value="<?php echo(complementarCharAEsquerda($filtro->sqDocumento, "0", TAMANHO_CODIGOS));?>"  class="camponaoobrigatorio" size="6" maxlength="5">
+				NÃºmero: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voDocumento::$nmAtrSq?>" name="<?=voDocumento::$nmAtrSq?>"  value="<?php echo(complementarCharAEsquerda($filtro->sqDocumento, "0", TAMANHO_CODIGOS));?>"  class="camponaoobrigatorio" size="6" maxlength="5">
 				
-				| Período:
+				| PerÃ­odo:
                 	     <INPUT type="text" 
 	            	       id="<?=filtroManterDemanda::$ID_REQ_DtDocInicial?>" 
 	            	       name="<?=filtroManterDemanda::$ID_REQ_DtDocInicial?>" 
@@ -825,9 +851,9 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 				?>
 			</TR>	            
             <TR>            
-	            <TH class="campoformulario" nowrap width="1%">Tempo.Vida.Mínimo:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Tempo.Vida.MÃ­nimo:</TH>
 				<TD class="campoformulario" colspan=3>
-				Última Tramitação: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=filtroManterDemanda::$ID_REQ_NuTempoVidaMinimoUltimaTram?>" name="<?=filtroManterDemanda::$ID_REQ_NuTempoVidaMinimoUltimaTram?>"  value="<?php echo(complementarCharAEsquerda($filtro->nuTempoVidaMinimoUltimaTram, "0", TAMANHO_CODIGOS_SAFI));?>"  class="camponaoobrigatorio" size="3" maxlength="3"> 
+				Ãšltima TramitaÃ§Ã£o: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=filtroManterDemanda::$ID_REQ_NuTempoVidaMinimoUltimaTram?>" name="<?=filtroManterDemanda::$ID_REQ_NuTempoVidaMinimoUltimaTram?>"  value="<?php echo(complementarCharAEsquerda($filtro->nuTempoVidaMinimoUltimaTram, "0", TAMANHO_CODIGOS_SAFI));?>"  class="camponaoobrigatorio" size="3" maxlength="3"> 
 				(dias)				
 				| Total: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=filtroManterDemanda::$ID_REQ_NuTempoVidaMinimo?>" name="<?=filtroManterDemanda::$ID_REQ_NuTempoVidaMinimo?>"  value="<?php echo(complementarCharAEsquerda($filtro->nuTempoVidaMinimo, "0", TAMANHO_CODIGOS_SAFI));?>"  class="camponaoobrigatorio" size="3" maxlength="3"> 
 				(dias)
@@ -838,7 +864,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 				);
 				echo getBorracha($nmCamposDoc, "");
 				
-				echo " |<b>Legado</b>: é SEI?: " . $comboSimNao->getHtmlCombo(filtroManterDemanda::$NmAtrInSEI,
+				echo " |<b>Legado</b>: Ã© SEI?: " . $comboSimNao->getHtmlCombo(filtroManterDemanda::$NmAtrInSEI,
 				    filtroManterDemanda::$NmAtrInSEI,
 				    $filtro->inSEI, true, "camponaoobrigatorio", false,"");				
 				?>
@@ -891,7 +917,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 		//varDumpAdmin($valorStringBoolean);
 		//echo " pode? $valorStringBoolean | filtro " . $filtro->inFiltroPlanilhaRoboApostilamento;		
 		
-		$textolinkfiltroapost = "|<mark>FiltroApost.Robô</mark>";
+		$textolinkfiltroapost = "|<mark>FiltroApost.RobÃ´</mark>";
 	    $linkMontaFiltroUsuUNCT = "&nbsp;"
             . getTextoLink($textolinkfiltroapost, "#",
                 "onClick=\"setFiltroDemandaRoboApost(pArrayIdCamposFiltroExportarPlanilhaRoboApost, arrayCamposCheckBoxApostEmpenho, hashCamposNameIdCheckBoxApost, $valorStringBoolean)\"");    
@@ -902,7 +928,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 				. getTextoLink("|<mark>FiltroDemandaPorUsuario</mark>", "#", "onClick='$jsSetFiltroDemandaUsuario;'");
 		
 		$linkSetFormTermoPrioritario = "&nbsp;"
-				. getTextoLink("|<mark>Termo.Prioritário</mark>", "#", "onClick='setFormTermoPrioritario();'");				
+				. getTextoLink("|<mark>Termo.PrioritÃ¡rio</mark>", "#", "onClick='setFormTermoPrioritario();'");				
 				
 				
 				$filtro->jsAlternativoExportarPlanilha = "onClick='exportarPlanilha();'";
@@ -939,22 +965,22 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                   }
                   ?>
                     <TH class="headertabeladados" width="1%" nowrap rowspan=2>Ano</TH>
-                    <TH class="headertabeladados" width="1%" rowspan=2>Núm.</TH>
+                    <TH class="headertabeladados" width="1%" rowspan=2>NÃºm.</TH>
                     <TH class="headertabeladados" width="1%" rowspan=2>Orig</TH>
                     <TH class="headertabeladados" width="1%" rowspan=2>Atual</TH>
                     <TH class="headertabeladados" width="1%" rowspan=2>Tipo</TH>
                     <TH class="headertabeladados" width="40%" rowspan=2>Complemento</TH>
-                    <TH class="headertabeladados"width="50%"  rowspan=2>Título</TH>                    
+                    <TH class="headertabeladados"width="50%"  rowspan=2>TÃ­tulo</TH>                    
                     <TH class="headertabeladados" width="1%" rowspan=2>PRT/SEI</TH>
-					<TH class="headertabeladados"width="1%" nowrap rowspan=2>Vigência</TH>
+					<TH class="headertabeladados"width="1%" nowrap rowspan=2>VigÃªncia</TH>
                     <TH class="headertabeladados"width="1%" nowrap rowspan=2>Abertura</TH>
-                    <TH class="headertabeladados"width="1%" nowrap rowspan=2>Últ.Movim</TH>
+                    <TH class="headertabeladados"width="1%" nowrap rowspan=2>Ãšlt.Movim</TH>
                     <TH class="headertabeladadosalinhadocentro"width="1%" nowrap colspan="2">Prazo</TH>
                     <TH class="headertabeladados" width="10%" rowspan=2>Resp.</TH>
-                    <TH class="headertabeladados" width="1%" rowspan=2>Situação</TH>                    
+                    <TH class="headertabeladados" width="1%" rowspan=2>SituaÃ§Ã£o</TH>                    
                 </TR>
                 <TR>
-                    <TH class="headertabeladados"width="1%">Últ.</TH>
+                    <TH class="headertabeladados"width="1%">Ãšlt.</TH>
                     <TH class="headertabeladados" width="1%">Total</TH>                    
                 </TR>
                 <?php								
@@ -1027,7 +1053,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                         if($voDemandaContrato->voContrato->cdContrato != null){
                         	
                         	if($qtContratos > 1){
-                        		$contrato = "VÁRIOS";
+                        		$contrato = "VÃRIOS";
                         	}else{
                         		$contratocodigo = $voDemandaContrato->voContrato->getCodigoContratoFormatado(true,true, false, false, $voAtual);                        			
                         		$chavecontrato = $voContratoDadosDemandaAtual->getValorChaveHTML();
@@ -1155,7 +1181,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                     <TD class="tabeladadosalinhadocentro" colspan=<?=$colspan?>><?=$paginacao->criarLinkPaginacaoGET()?></TD>
                 </TR>				
                 <TR>
-                    <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s) na página: <?=$i?></TD>
+                    <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s) na pÃ¡gina: <?=$i?></TD>
                 </TR>
                 <TR>
                     <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s): <?=$numTotalRegistros?></TD>
@@ -1199,9 +1225,10 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 									?>                                                        
 									</TD>	                   	
 									<TD class='botaofuncao'>
-									<?php 
-									echo getBotaoValidacaoAcesso("bttDetalharDemandaGestao", "Gestao.Prazo", "botaofuncaop", false, false,true,false,"onClick='javascript:detalharDemandaGestao();' accesskey='g'");
-									?>                                                        
+									<?=getBotaoValidacaoAcesso("bttPublicar", "Publicar.PNCP", "botaofuncaop", false, false,true,false,"onClick='javascript:publicar();' accesskey='p'");?>                                                        
+									</TD>
+									<TD class='botaofuncao'>
+									<?=getBotaoValidacaoAcesso("bttDetalharDemandaGestao", "Gestao.Prazo", "botaofuncaop", false, false,true,false,"onClick='javascript:detalharDemandaGestao();' accesskey='g'");?>                                                        
 									</TD>
 								</TR>
 								</TABLE>

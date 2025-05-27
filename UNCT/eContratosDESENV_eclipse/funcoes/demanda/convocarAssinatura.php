@@ -26,7 +26,7 @@ $isEmailSEIAtualizado = getAtributoComoBooleano(@$_GET["inEmailSEIAtualizado"]);
 
 $inConsultaHTML = getInConsultarHTMLString();
 
-$titulo = "Email convocação Assinatura";
+$titulo = "Email convocaÃ§Ã£o Assinatura";
 setCabecalho($titulo);
 	
 ?>

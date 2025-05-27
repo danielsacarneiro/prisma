@@ -3,16 +3,16 @@ include_once (caminho_util . "dominio.class.php");
 /*
  *
  * Lei 8666
- * Art. 87. Pela inexecução total ou parcial do contrato a Administração poderá, garantida a prévia defesa, aplicar ao
- * contratado as seguintes sanções:
- * I - advertência;
- * II - multa, na forma prevista no instrumento convocatório ou no contrato;
- * III - suspensão temporária de participação em licitação e impedimento de contratar com a Administração,
- * por prazo não superior a 2 (dois) anos;
- * IV - declaração de inidoneidade para licitar ou contratar com a Administração Pública enquanto perdurarem
- * os motivos determinantes da punição ou até que seja promovida a reabilitação perante a própria autoridade
- * que aplicou a penalidade, que será concedida sempre que o contratado ressarcir
- * a Administração pelos prejuízos resultantes e após decorrido o prazo da sanção aplicada com base no inciso anterior.
+ * Art. 87. Pela inexecuÃ§Ã£o total ou parcial do contrato a AdministraÃ§Ã£o poderÃ¡, garantida a prÃ©via defesa, aplicar ao
+ * contratado as seguintes sanÃ§Ãµes:
+ * I - advertÃªncia;
+ * II - multa, na forma prevista no instrumento convocatÃ³rio ou no contrato;
+ * III - suspensÃ£o temporÃ¡ria de participaÃ§Ã£o em licitaÃ§Ã£o e impedimento de contratar com a AdministraÃ§Ã£o,
+ * por prazo nÃ£o superior a 2 (dois) anos;
+ * IV - declaraÃ§Ã£o de inidoneidade para licitar ou contratar com a AdministraÃ§Ã£o PÃºblica enquanto perdurarem
+ * os motivos determinantes da puniÃ§Ã£o ou atÃ© que seja promovida a reabilitaÃ§Ã£o perante a prÃ³pria autoridade
+ * que aplicou a penalidade, que serÃ¡ concedida sempre que o contratado ressarcir
+ * a AdministraÃ§Ã£o pelos prejuÃ­zos resultantes e apÃ³s decorrido o prazo da sanÃ§Ã£o aplicada com base no inciso anterior.
  */
 class dominioTipoPenalidade extends dominio {
 	static $CD_TP_PENALIDADE_ADVERTENCIA = 1;
@@ -21,10 +21,10 @@ class dominioTipoPenalidade extends dominio {
 	static $CD_TP_PENALIDADE_DECLARACAO_INIDONEIDADE = 4;
 	static $CD_TP_PENALIDADE_IMPEDIM_LICITAR = 5;
 	
-	static $DS_TP_PENALIDADE_ADVERTENCIA = "Advertência";
+	static $DS_TP_PENALIDADE_ADVERTENCIA = "AdvertÃªncia";
 	static $DS_TP_PENALIDADE_MULTA = "Multa";
-	static $DS_TP_PENALIDADE_SUSPENSAO = "Suspensão Temporária";
-	static $DS_TP_PENALIDADE_DECLARACAO_INIDONEIDADE = "Declaração de inidoneidade";
+	static $DS_TP_PENALIDADE_SUSPENSAO = "SuspensÃ£o TemporÃ¡ria";
+	static $DS_TP_PENALIDADE_DECLARACAO_INIDONEIDADE = "DeclaraÃ§Ã£o de inidoneidade";
 	static $DS_TP_PENALIDADE_IMPEDIM_LICITAR = "Impedimento de licitar";
 	
 	// ...............................................................

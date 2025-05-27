@@ -32,10 +32,10 @@ function getUsuarioInfoVO($id){
 		}
 		
 		if(isColecaoVazia($recordset)){
-			throw new excecaoConsultaVazia("Usu·rio informado inexistente: id = '$strtemp'.");		
+			throw new excecaoConsultaVazia("Usu√°rio informado inexistente: id = '$strtemp'.");		
 		}elseif (count($recordset)>1){
 			if(!is_array($id)){
-				throw new excecaoGenerica("ImpossÌvel recuperar email. Mais de um usu·rio retornado: id = '$strtemp'.");
+				throw new excecaoGenerica("Imposs√≠vel recuperar email. Mais de um usu√°rio retornado: id = '$strtemp'.");
 			}
 		}
 		
@@ -153,7 +153,7 @@ function existePeloMenosUmaCaracteristicaUsuario($arrayOuStringCaracUsu, $pcampo
 
 /**
  * consulta os dados do usuario logado
- * verifica se est· na sessao para nao ter que consultar novamente
+ * verifica se est√° na sessao para nao ter que consultar novamente
  * @return NULL|unknown|mixed
  */
 function getVOUsuarioInfoLogado($levantarexcecao = false) {
@@ -180,7 +180,7 @@ function getVOUsuarioInfoLogado($levantarexcecao = false) {
 	}
 
 	if($levantarexcecao && (!isAtributoValido($idusuario) || $vousuarioinfo == null)){
-		throw new excecaoAtributoObrigatorio("N„o h· usu·rio logado!");
+		throw new excecaoAtributoObrigatorio("N√£o h√° usu√°rio logado!");
 	}
 
 	return $vousuarioinfo;
@@ -368,7 +368,7 @@ function getArrayPessoaResponsavelDemanda($vodemanda, $idTiporesp, $vousuinfo=nu
 			$cdsetortemp = dominioSetor::$CD_SETOR_GEAC;
 			break;			
 		default:
-			throw new excecaoGenerica("N„o existe respons·vel v·lido|" . $vodemanda->getMensagemRetornoTelaSucesso());
+			throw new excecaoGenerica("N√£o existe respons√°vel v√°lido|" . $vodemanda->getMensagemRetornoTelaSucesso());
 	}
 	
 	if(!isAtributoValido($cdSetor)){ 
@@ -402,7 +402,7 @@ function getVOFilaDistribuicaoUsuResp($vodemanda, $idTiporesp, $vousuinfo=null) 
 		$vofila->cdSetor =  $cdSetor;
 		$vofila->obs =  $texto;
 	}else{
-		$vodemanda->acrescentarMsgComplementarRetornoTela("Usu·rio de distribuiÁ„o '$idTiporesp' n„o informado.");
+		$vodemanda->acrescentarMsgComplementarRetornoTela("Usu√°rio de distribui√ß√£o '$idTiporesp' n√£o informado.");
 	}
 	return $vofila;
 }

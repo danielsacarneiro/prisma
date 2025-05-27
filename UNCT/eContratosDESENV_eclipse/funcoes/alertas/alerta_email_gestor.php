@@ -15,7 +15,7 @@ if(!$ativado){
 	echoo ("Mensageria Desativado.");
 }else{
 	if(!$isEnvioEmail){
-		echoo ("Mensageria: SeleÁ„o N√O ENVIAR email para os contratos cadastrados.");
+		echoo ("Mensageria: Sele√ß√£o N√ÉO ENVIAR email para os contratos cadastrados.");
 	}
 }
 
@@ -23,16 +23,16 @@ $enviarEmailAlerta = $ativado && $isEnvioEmail;
 if ($enviarEmailAlerta){
 	/**
 	 *  
-	6 MESES	PARA INFORMAR SE VAI SER PRORROGADO OU NOVA LICITA«√O
-	5 MESES	SEM RESPOSTA DO GESTOR, ENCAMINHAR EMAIL AO SAFI INFORMANDO A SITUA«√O
-	3 MESES: 	SISTEMA VOLTA A AVISAR O GESTOR SOBRE A PRORROGA«√O, COBRANDO A CHEGADA DO SEI ¿ DILC
-	2 MESES: N√O CHEGAR O SEI DA PRORROGA«√O, ENVIAR E-MAIL AO SAFI INFORMANDO DA SITUA«√O
-	1 M S: AVISAR AO SCI, SAFI E DILC
+	6 MESES	PARA INFORMAR SE VAI SER PRORROGADO OU NOVA LICITA√á√ÉO
+	5 MESES	SEM RESPOSTA DO GESTOR, ENCAMINHAR EMAIL AO SAFI INFORMANDO A SITUA√á√ÉO
+	3 MESES: 	SISTEMA VOLTA A AVISAR O GESTOR SOBRE A PRORROGA√á√ÉO, COBRANDO A CHEGADA DO SEI √Ä DILC
+	2 MESES: N√ÉO CHEGAR O SEI DA PRORROGA√á√ÉO, ENVIAR E-MAIL AO SAFI INFORMANDO DA SITUA√á√ÉO
+	1 M√äS: AVISAR AO SCI, SAFI E DILC
 	 */
 
 	$arrayAlertasASinalizar = array();
 	try{
-		$log .= getLogComFlagImpressao("<br> NOVOS PAR¬METROS DE GEST√O___________________________");
+		$log .= getLogComFlagImpressao("<br> NOVOS PAR√ÇMETROS DE GEST√ÉO___________________________");
 		$arrayRetornoAlertas = criarAlertasEmailGestor(); 	
 		$log .= $arrayRetornoAlertas[0];
 		$alertasVerificados = $arrayRetornoAlertas[1];
@@ -62,7 +62,7 @@ if ($enviarEmailAlerta){
 		//busca os alertas a enviar
 		$filtro = getFiltroMensageriaAEnviarEmail();
 	
-		$log .= getLogComFlagImpressao("<br>Verificador de FrequÍncia do email: '$filtro->inVerificarFrequencia'.");
+		$log .= getLogComFlagImpressao("<br>Verificador de Frequ√™ncia do email: '$filtro->inVerificarFrequencia'.");
 		
 		$dbMensageria = new dbMensageria ();
 		$colecao = $dbMensageria->consultarTelaConsulta ( new voMensageria (), $filtro );
@@ -92,7 +92,7 @@ if ($enviarEmailAlerta){
 			$log .= getLogComFlagImpressao("<br>$qtdEmailsErros emails com erro.");
 			
 		}else{
-			$msg = getTextoHTMLDestacado("<br>Mensageria: n„o existem alertas para o dia de hoje.", "blue", false);
+			$msg = getTextoHTMLDestacado("<br>Mensageria: n√£o existem alertas para o dia de hoje.", "blue", false);
 			$log .= getLogComFlagImpressao($msg);
 		}
 		
@@ -100,14 +100,14 @@ if ($enviarEmailAlerta){
 		if(!is_null($arrayAlertasASinalizar)){
 			$numAlertasASinalizar = sizeof($arrayAlertasASinalizar);
 		}
-		$log .= getLogComFlagImpressao("<br>H· $numAlertasASinalizar alerta(s) n„o respondidos h· 1 mÍs.");	
+		$log .= getLogComFlagImpressao("<br>H√° $numAlertasASinalizar alerta(s) n√£o respondidos h√° 1 m√™s.");	
 		
 		$log .= getLogComFlagImpressao("<br>FIM Mensageria.");
 	}catch(Exception $exfim){
 		$log .= getLogComFlagImpressao("<br>" . $exfim->getTrace());
 	}
 	//envia email com o log
-	$log .= enviarEmail("Log execuÁ„o criaÁ„o de alertas autom·tico", $log, true, email_sefaz::getListaEmailLogAlertasGestor());
+	$log .= enviarEmail("Log execu√ß√£o cria√ß√£o de alertas autom√°tico", $log, true, email_sefaz::getListaEmailLogAlertasGestor());
 	
 	echoo($log);	
 }

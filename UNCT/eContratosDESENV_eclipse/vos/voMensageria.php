@@ -7,26 +7,26 @@ include_once(caminho_funcoes."mensageria/dominioTipoMensageria.php");
 class voMensageria extends voentidade {
 	
 	static $IN_EXIBIR_ERROS = true;
-	static $ATIVADO_LETREIRO = true;
-	static $MSG_TEMPORARIA_LETREIRO = "Integração com o SEI indisponivel. ATI já está verificando o erro!";
+	static $ATIVADO_LETREIRO = false;
+	static $MSG_TEMPORARIA_LETREIRO = "IntegraÃ§Ã£o com o SEI restabelecida!";
 	
-	static $MSG_ALERTA_INCLUSAO_AUTOMATICA = "Alerta incluído automaticamente";
+	static $MSG_ALERTA_INCLUSAO_AUTOMATICA = "Alerta incluÃ­do automaticamente";
 		 
-	static $EXCELENTISSIMO_SR_DOUTOR = "Excelentíssimo Senhor Doutor Administrador";
-	static $MSG_INFORMAR_SUPORTE = "Informe ao Excelentíssimo Senhor Doutor Administrador (teclar 'ctrl+f5' pode ajudar...).";
+	static $EXCELENTISSIMO_SR_DOUTOR = "ExcelentÃ­ssimo Senhor Doutor Administrador";
+	static $MSG_INFORMAR_SUPORTE = "Informe ao ExcelentÃ­ssimo Senhor Doutor Administrador (teclar 'ctrl+f5' pode ajudar...).";
 	static $MSG_CONFIRMACAO_SIM_NAO = "Clique em 'OK' para 'SIM', e em 'Cancelar' para 'NAO'";
-	static $MSG_CONFIRMACAO_EXCLUSAO_VARIOS = "Deseja de fato excluir múltiplos registros?";
-	static $MSG_INCLUSAO_VARIOS_EMAILS = "Para economizar espaço, insira o domínio de email apenas no primeiro registro, se todos forem iguais.";
-	static $DS_RESPONSABILIDADE_CAMPO_OBR = "<b>*Assumo a responsabilidade de não incluir os campos obrigatórios.</b>";	
-	static $MSG_IN_VERIFICAR_SERA_PRORROGADO = "Verifique a fundamentação legal da prorrogação do contrato, e se o contrato admite prorrogação.";
+	static $MSG_CONFIRMACAO_EXCLUSAO_VARIOS = "Deseja de fato excluir mÃºltiplos registros?";
+	static $MSG_INCLUSAO_VARIOS_EMAILS = "Para economizar espaÃ§o, insira o domÃ­nio de email apenas no primeiro registro, se todos forem iguais.";
+	static $DS_RESPONSABILIDADE_CAMPO_OBR = "<b>*Assumo a responsabilidade de nÃ£o incluir os campos obrigatÃ³rios.</b>";	
+	static $MSG_IN_VERIFICAR_SERA_PRORROGADO = "Verifique a fundamentaÃ§Ã£o legal da prorrogaÃ§Ã£o do contrato, e se o contrato admite prorrogaÃ§Ã£o.";
 	static $MSG_SEM_DEMANDA_ECONTI = "SEM 'SEI' SUBSTITUTO e SEM DEMANDA ECONTI";
-	static $MSG_SEM_DEMANDA_ECONTI_SEI_SUBST = "COM CONTRATO SUBSTITUTO NÃO ASSINADO";
-	static $MSG_GESTAO_URGENTE =	"*** REQUER GESTÃO URGENTE.";
-	static $MSG_SOLICITACAO_CADASTRO_NO_SISTEMA =	"Solicite o cadastro para o Excelentíssimo Senhor Doutor Administrador.";
-	static $MSG_SEI_VARIOS_CONTRATOS = "Há mais de um MATER associado ao SEI informado. Confirme se a demanda está relacionada ao contrato correto!";
+	static $MSG_SEM_DEMANDA_ECONTI_SEI_SUBST = "COM CONTRATO SUBSTITUTO NÃƒO ASSINADO";
+	static $MSG_GESTAO_URGENTE =	"*** REQUER GESTÃƒO URGENTE.";
+	static $MSG_SOLICITACAO_CADASTRO_NO_SISTEMA =	"Solicite o cadastro para o ExcelentÃ­ssimo Senhor Doutor Administrador.";
+	static $MSG_SEI_VARIOS_CONTRATOS = "HÃ¡ mais de um MATER associado ao SEI informado. Confirme se a demanda estÃ¡ relacionada ao contrato correto!";
 	
 	static $MSG_FORMATACAO_PL = "Para os PLs da SEFAZ, o formato deve seguir o exemplo 0013.2018.CPLI.PE.0009.SEFAZ-PE";
-	static $MSG_PAAP_RESCISAO_UNILATERAL = "Para rescisão unilateral, necessário PAAP prévio, nos termos do Boletim PGE 08.2019!";
+	static $MSG_PAAP_RESCISAO_UNILATERAL = "Para rescisÃ£o unilateral, necessÃ¡rio PAAP prÃ©vio, nos termos do Boletim PGE 08.2019!";
 	
 	//ativa o envio da mensageria para a UNCT
 	static $ATIVADO = true;
@@ -81,7 +81,7 @@ class voMensageria extends voentidade {
 	var $obs;	
 	
 	// ...............................................................
-	// Funcoes ( Propriedades e mÃ©todos da classe )
+	// Funcoes ( Propriedades e mÃƒÂ©todos da classe )
 	function __construct($arrayChave = null) {
 		parent::__construct1 ($arrayChave);
 		$this->temTabHistorico = true;
@@ -217,7 +217,7 @@ class voMensageria extends voentidade {
 	}
 	
 	static function getMsgHTMLVariosContratosMATER(){
-		return getTextoHTMLDestacado("ATENÇÃO: " . voMensageria::$MSG_SEI_VARIOS_CONTRATOS, "red", false, "yellow");
+		return getTextoHTMLDestacado("ATENÃ‡ÃƒO: " . voMensageria::$MSG_SEI_VARIOS_CONTRATOS, "red", false, "yellow");
 	}
 	
 	static function getMsgTramitacaoIdUserRobo(){

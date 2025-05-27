@@ -8,8 +8,8 @@ class dominioTipoMensageria extends dominio {
 	static $CD_CONTRATO_LEMBRETE = "L";
 	static $CD_CONTRATO_ACLASSIFICAR = "A";
 		
-	static $DS_CONTRATO_IMPRORROGAVEL = "Improrrog·vel";
-	static $DS_CONTRATO_PRORROGAVEL = "Prorrog·vel";
+	static $DS_CONTRATO_IMPRORROGAVEL = "Improrrog√°vel";
+	static $DS_CONTRATO_PRORROGAVEL = "Prorrog√°vel";
 	static $DS_CONTRATO_LEMBRETE = "Lembrete";
 	static $DS_CONTRATO_ACLASSIFICAR = "A.classificar";
 		

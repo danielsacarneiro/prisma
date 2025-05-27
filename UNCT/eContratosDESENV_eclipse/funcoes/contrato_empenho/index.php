@@ -109,7 +109,7 @@ function alterar() {
 }
 
 function selecionar() {
-	exibirMensagem("OperaÁ„o n„o permitida. N„o h· necessidade de selecionar registros nessa funÁ„o!");
+	exibirMensagem("Opera√ß√£o n√£o permitida. N√£o h√° necessidade de selecionar registros nessa fun√ß√£o!");
 	/*if(!isCheckBoxConsultaSelecionado("rdb_consulta"))
 		return;
 		
@@ -287,7 +287,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                     <TD class="tabeladadosalinhadocentro" colspan=<?=$colspan?>><?=$paginacao->criarLinkPaginacaoGET()?></TD>
                 </TR>				
                 <TR>
-                    <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s) na p·gina: <?=$i?></TD>
+                    <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s) na p√°gina: <?=$i?></TD>
                 </TR>
                 <TR>
                     <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s): <?=$numTotalRegistros?></TD>

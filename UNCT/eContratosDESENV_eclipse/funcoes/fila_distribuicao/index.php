@@ -144,7 +144,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                 $comboSetor = new select(dominioSetor::getColecao());
                 $idSetorVinculo = voUsuarioInfo::$nmAtrCdSetorVinculo;
                 $arraySetor = array($idSetorVinculo,$idSetorVinculo, $filtro->cdSetorVinculo, true, true, "camponaoobrigatorio", false, "", null, false, constantes::$CD_NAO);
-                echo " |Setor.VÌnculo:" . $comboSetor->getHtmlComboArray($arraySetor);
+                echo " |Setor.V√≠nculo:" . $comboSetor->getHtmlComboArray($arraySetor);
                 ?>
                 </TD>
             </TR>
@@ -185,7 +185,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                     ?>
             </TR>-->
 		<TR>
-	            <TH class="campoformulario" nowrap width="1%">CaracterÌsticas:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Caracter√≠sticas:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            <?php 
 	            $arrayParamCarac = array($nmCampoCarac, $filtro->inCaracteristicas, null, 1, false, "$jsOnClickAdicional", false, " ");
@@ -201,7 +201,7 @@ inserirInputsFormConsultar($numTotalRegistros);
             	include_once(caminho_util. "dominioSimNao.php");
             	$comboSimNao = new select(dominioSimNao::getColecao());
             	//varDumpAdmin($vo);
-            	echo " Consulta.PrÛximo?: " . $comboSimNao->getHtmlCombo(filtroManterFilaDistribuicao::$ID_REQ_INProximo,filtroManterFilaDistribuicao::$ID_REQ_INProximo, $filtro->inConsultaProximoFila, true, "camponaoobrigatorio", false,
+            	echo " Consulta.Pr√≥ximo?: " . $comboSimNao->getHtmlCombo(filtroManterFilaDistribuicao::$ID_REQ_INProximo,filtroManterFilaDistribuicao::$ID_REQ_INProximo, $filtro->inConsultaProximoFila, true, "camponaoobrigatorio", false,
             			"");
             	 echo " |Desativado?: " . $comboSimNao->getHtmlCombo(voUsuarioInfo::$nmAtrInDesativado,voUsuarioInfo::$nmAtrInDesativado, $filtro->inDesativado, true, "camponaoobrigatorio", false,
 	            			"");
@@ -235,7 +235,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                     <TH class="headertabeladados" width="1%">Setor</TH>
                     <TH class="headertabeladados" width="1%">ID.Usu</TH>
                     <TH class="headertabeladados">Nome</TH>
-                    <TH class="headertabeladados">VÌnculo</TH>
+                    <TH class="headertabeladados">V√≠nculo</TH>
                     <TH class="headertabeladados">Carac.</TH>
                     <TH class="headertabeladados">Obs.</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Ult.Distrib</TH>
@@ -282,7 +282,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                     <TD class="tabeladadosalinhadocentro" colspan=12><?=$paginacao->criarLinkPaginacaoGET()?></TD>
                 </TR>				
                 <TR>
-                    <TD class="totalizadortabeladadosalinhadodireita" colspan=12>Total de registro(s) na p·gina: <?=$i?></TD>
+                    <TD class="totalizadortabeladadosalinhadodireita" colspan=12>Total de registro(s) na p√°gina: <?=$i?></TD>
                 </TR>
                 <TR>
                     <TD class="totalizadortabeladadosalinhadodireita" colspan=12>Total de registro(s): <?=$numTotalRegistros?></TD>

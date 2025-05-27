@@ -38,7 +38,7 @@ class fs
 		$res = array();
 		foreach($lst as $item) {
 			if($item == '.' || $item == '..' || $item === null) { continue; }
-			$tmp = preg_match('([^ a-zа-я-_0-9.]+)ui', $item);
+			$tmp = preg_match('([^ a-zÐ°-Ñ-_0-9.]+)ui', $item);
 			if($tmp === false || $tmp === 1) { continue; }
 			if(is_dir($dir . DIRECTORY_SEPARATOR . $item)) {
 				$res[] = array('text' => $item, 'children' => true,  'id' => $this->id($dir . DIRECTORY_SEPARATOR . $item), 'icon' => 'folder');
@@ -102,7 +102,7 @@ class fs
 	}
 	public function create($id, $name, $mkdir = false) {
 		$dir = $this->path($id);
-		if(preg_match('([^ a-zа-я-_0-9.]+)ui', $name) || !strlen($name)) {
+		if(preg_match('([^ a-zÐ°-Ñ-_0-9.]+)ui', $name) || !strlen($name)) {
 			throw new Exception('Invalid name: ' . $name);
 		}
 		if($mkdir) {
@@ -118,7 +118,7 @@ class fs
 		if($dir === $this->base) {
 			throw new Exception('Cannot rename root');
 		}
-		if(preg_match('([^ a-zа-я-_0-9.]+)ui', $name) || !strlen($name)) {
+		if(preg_match('([^ a-zÐ°-Ñ-_0-9.]+)ui', $name) || !strlen($name)) {
 			throw new Exception('Invalid name: ' . $name);
 		}
 		$new = explode(DIRECTORY_SEPARATOR, $dir);

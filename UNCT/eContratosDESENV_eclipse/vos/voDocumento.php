@@ -43,7 +43,7 @@ class voDocumento extends voentidade {
 	var $dbprocesso = "";
 	
 	// ...............................................................
-	// Funcoes ( Propriedades e m√©todos da classe )
+	// Funcoes ( Propriedades e m√É¬©todos da classe )
 	function __construct($arrayChave = null) {
 		parent::__construct ($arrayChave);
 		$this->temTabHistorico = false;
@@ -209,7 +209,7 @@ class voDocumento extends voentidade {
 					$retorno .= "\\$enderecoTemp" . " $anoDocContrato\\" . "$pastacontrato\\";
 					
 					if($levantarExcecao && !isAtributoValido($anoTemp)){
-						throw new excecaoGenerica("Pasta destino inv·lida: $retorno.");
+						throw new excecaoGenerica("Pasta destino inv√°lida: $retorno.");
 					}					
 				}
 				
@@ -310,7 +310,7 @@ class voDocumento extends voentidade {
 	
 	function getNmArquivoFisico($vocontrato=null, $nmEmpresa=null){
 				if($vocontrato == null){
-					throw new excecaoGenerica("InformaÁ„o de contrato obrigatÛria para nome do documento.");
+					throw new excecaoGenerica("Informa√ß√£o de contrato obrigat√≥ria para nome do documento.");
 				}
 					
 				$separador = "_";
@@ -335,8 +335,8 @@ class voDocumento extends voentidade {
 				. $separadorPonto . complementarZerosAEsquerda($this->sq)
 				. $separadorTraco . ($this->ano-2000);
 				;
-				//C-SUAD 006-24_FUNDA«√O INSTITUTO D_GEAC.CT.136-24.pdf
-				//C-SUAD 018-23_1TA_RENOVATION SERVI«OS _GEAC.CT.475-23
+				//C-SUAD 006-24_FUNDA√á√ÉO INSTITUTO D_GEAC.CT.136-24.pdf
+				//C-SUAD 018-23_1TA_RENOVATION SERVI√áOS _GEAC.CT.475-23
 				
 				return $ds;		
 	}
@@ -402,7 +402,7 @@ class voDocumento extends voentidade {
 					throw $ex;
 			}
 		}else{
-			$this->acrescentarMsgComplementarRetornoTela("N„o h· arquivo para upload.");
+			$this->acrescentarMsgComplementarRetornoTela("N√£o h√° arquivo para upload.");
 		}
 	}
 	

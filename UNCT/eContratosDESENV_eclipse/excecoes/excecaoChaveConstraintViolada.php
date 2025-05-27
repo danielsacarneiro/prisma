@@ -1,14 +1,14 @@
 <?php
 /**
- * Define uma classe de exceÁ„o
+ * Define uma classe de exce√ß√£o
  */
 class excecaoChaveConstraintViolada extends excecaoGenerica 
 {	
-    // Redefine a exceÁ„o de forma que a mensagem n„o seja opcional
+    // Redefine a exce√ß√£o de forma que a mensagem n√£o seja opcional
     public function __construct($message = "", Exception $previous = null, $vo=null) {
  
     	$code = excecaoGenerica::$CD_EXCECAO_CHAVE_CONSTRAINT_VIOLADA;
-    	$str = "Chave RestriÁ„o Violada.";
+    	$str = "Chave Restri√ß√£o Violada.";
     	$str = strtoupper(getTextoHTMLDestacado("<BR><BR>$str", white));
     	if($vo != null){
     		$str = get_class($vo). "|$str.";
@@ -19,7 +19,7 @@ class excecaoChaveConstraintViolada extends excecaoGenerica
     	
     	$str = $this->getFile() . " $str";
     
-        // garante que tudo est· corretamente inicializado
+        // garante que tudo est√° corretamente inicializado
         parent::__construct($str, $code , $previous);
     }
 

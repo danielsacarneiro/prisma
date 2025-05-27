@@ -33,7 +33,7 @@ $titulo = voPA::getTituloJSP();
 $complementoTit = "";
 $isExclusao = false;
 if($isHistorico)
-	$complementoTit = " Histórico";
+	$complementoTit = " HistÃ³rico";
 
 $funcao = @$_GET["funcao"];
 if($funcao == constantes::$CD_FUNCAO_EXCLUIR){
@@ -113,7 +113,7 @@ function confirmar() {
 	        $situacao = $domSiPA->getDescricao($situacao);
 	        ?>
             <TR>
-				<TH class="campoformulario" nowrap>Servidor Responsável:</TH>
+				<TH class="campoformulario" nowrap>Servidor ResponsÃ¡vel:</TH>
                 <TD class="campoformulario" colspan="3">
                      <?php
                     include_once(caminho_funcoes."pessoa/biblioteca_htmlPessoa.php");                    
@@ -135,12 +135,12 @@ function confirmar() {
        		}
    			?>
 			<TR>
-	            <TH class="campoformulario" nowrap>Situação:</TH>
+	            <TH class="campoformulario" nowrap>SituaÃ§Ã£o:</TH>
 	            <TD class="campoformulario" colspan=3><INPUT type="text" value="<?php echo(strtoupper($situacao));?>"  class="camporeadonly" size="20" readonly></TD>
 				</TD>
 	        </TR>	        
 			<TR>
-	            <TH class="campoformulario" nowrap>Observação:</TH>
+	            <TH class="campoformulario" nowrap>ObservaÃ§Ã£o:</TH>
 	            <TD class="campoformulario" colspan="3"><textarea rows="5" cols="80" class="camporeadonly" readonly><?php echo($vo->obs);?></textarea>
 				</TD>
 	        </TR>
@@ -157,7 +157,7 @@ function confirmar() {
 				</TD>
         	</TR>
 			<!-- <TR>
-	            <TH class="campoformulario" nowrap>Dt.Notificação Nota Imputação:</TH>
+	            <TH class="campoformulario" nowrap>Dt.NotificaÃ§Ã£o Nota ImputaÃ§Ã£o:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            	<INPUT type="text" 
 	            	       id="<?=voPA::$nmAtrDtNotificacao?>" 
@@ -169,7 +169,7 @@ function confirmar() {
 				</TD>
         	</TR>-->
 			<TR>
-	            <TH class="campoformulario">Dt.Notificação.Últ.Manifestação:</TH>
+	            <TH class="campoformulario">Dt.NotificaÃ§Ã£o.Ãšlt.ManifestaÃ§Ã£o:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            	<INPUT type="text" 
 	            	       id="<?=voPA::$nmAtrDtUltNotificacaoParaManifestacao?>" 
@@ -196,7 +196,7 @@ function confirmar() {
         	$dtPublicacao = $vo->dtPublicacao;
         	?>
 			<TR>
-	            <TH class="campoformulario" nowrap>Dt.Publicação:</TH>
+	            <TH class="campoformulario" nowrap>Dt.PublicaÃ§Ã£o:</TH>
 	            <TD class="campoformulario" colspan="3">
 	            	<INPUT type="text" 
 	            			value="<?php echo(getData($dtPublicacao));?>"	            			 
@@ -206,7 +206,7 @@ function confirmar() {
 				</TD>
         	</TR>
 			<TR>
-	            <TH class="campoformulario" nowrap>Publicação:</TH>
+	            <TH class="campoformulario" nowrap>PublicaÃ§Ã£o:</TH>
 	            <TD class="campoformulario" colspan="3"><textarea rows="3" cols="80" class="camporeadonly" readonly><?php echo($vo->publicacao);?></textarea>
 				</TD>
 	        </TR>

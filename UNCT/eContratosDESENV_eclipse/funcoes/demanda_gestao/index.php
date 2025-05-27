@@ -133,7 +133,7 @@ function detalhar() {
                 <TR>
                   <TH class="headertabeladados" width="1%">&nbsp;&nbsp;X</TH>
                     <TH class="headertabeladados" width="90%">Tipo</TH>
-                    <TH class="headertabeladados"width="1%" nowrap >Tempo.Médio(dias)</TH>
+                    <TH class="headertabeladados"width="1%" nowrap >Tempo.MÃ©dio(dias)</TH>
                     <TH class="headertabeladados"width="1%" nowrap >Num.Demandas</TH>                    
                 </TR>
                 <?php								

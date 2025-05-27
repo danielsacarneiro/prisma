@@ -389,8 +389,8 @@ class filtroManterPessoa extends filtroManter{
 		$varAtributos = array(
 				vopessoa::$nmAtrNome => "Nome",
 				vopessoavinculo::$nmAtrCd=> "Vinculo",				
-				vopessoa::$nmAtrDhUltAlteracao=> "Data.Alteração",
-				vopessoa::$nmAtrCd => "Código"
+				vopessoa::$nmAtrDhUltAlteracao=> "Data.AlteraÃ§Ã£o",
+				vopessoa::$nmAtrCd => "CÃ³digo"
 		);
 		return $varAtributos;
 	}

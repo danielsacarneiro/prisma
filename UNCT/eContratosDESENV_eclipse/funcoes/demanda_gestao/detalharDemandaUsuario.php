@@ -129,7 +129,7 @@ function detalharDemandaRendimento(){
          <TABLE id="table_tabeladados" class="tabeladados" cellpadding="0" cellspacing="0">						
              <TBODY>
                 <TR>
-                    <TH class="headertabeladados" width="90%">Usu·rio</TH>
+                    <TH class="headertabeladados" width="90%">Usu√°rio</TH>
                     <TH class="headertabeladados"width="1%" nowrap >Num.Demandas</TH>                                       
                 </TR>
                 <?php								

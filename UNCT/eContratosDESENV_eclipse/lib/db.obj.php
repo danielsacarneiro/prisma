@@ -15,7 +15,7 @@ class db {
 	}
 	
 	// ...............................................................
-	// Funções ( Propriedades e métodos da classe )
+	// FunÃ§Ãµes ( Propriedades e mÃ©todos da classe )
 	
 	/**
 	 * *********************************************************************
@@ -81,8 +81,7 @@ class db {
 						
 						// MARRETA
 						$item = $row [$w];
-						$item = utf8_decode ( $item );
-						// $item = utf8_encode($item);
+						//$item = utf8_decode ( $item );
 						
 						$this->resultado[$x][$finfo->name] = $item;
 						//var_dump("MARRETA");						
@@ -159,8 +158,8 @@ class db {
 		$this->limpaResultado ();
 		// MARRETA
 		// utf8_encode usado para incluir com acentos no banco
-		if ($iscodificar)
-			$query = utf8_encode ( $query );
+		/*if ($iscodificar)
+			$query = utf8_encode ( $query );*/
 		
 		try{
 			$dados = mysqli_query ( $this->id_conexao, $query );
@@ -169,10 +168,10 @@ class db {
 		}
 		
 		// MARRETA: volta ao padrao normal
-		if ($iscodificar)
-			$query = utf8_decode ( $query );
+		/*if ($iscodificar)
+			$query = utf8_decode ( $query );*/
 			
-			// Verifica se ocorreu algum erro durante a execução da query.
+			// Verifica se ocorreu algum erro durante a execuÃ§Ã£o da query.
 		if (strlen ( trim ( mysqli_error ( $this->id_conexao ) ) ) == 0)
 			$resultado = 1; // operacao efetuada com sucesso
 		else {
@@ -194,7 +193,7 @@ class db {
 	/**
 	 * *********************************************************************
 	 */
-	// Função usada para retornar os campos da tabela pessoa
+	// FunÃ§Ã£o usada para retornar os campos da tabela pessoa
 	// param:$query
 	// return: $resultado, a consulta realizada
 	// executa a query passada como parametro no banco, serve para as transacoes de consulta apenas

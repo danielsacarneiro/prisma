@@ -10,11 +10,11 @@ class dominioTipoSolicCompra extends dominio {
 	static $CD_TIPO_REALIZAR_CP = 5;
 	static $CD_TIPO_CADASTRO_EFISCO = 6;
 	
-	static $DS_TIPO_TERMO_REFERENCIA = "Termo.Referência";
-	static $DS_TIPO_AQUISICAO = "Solicitação";
-	static $DS_TIPO_COTACAO_PRECO = "Cotação.Preços";
+	static $DS_TIPO_TERMO_REFERENCIA = "Termo.ReferÃªncia";
+	static $DS_TIPO_AQUISICAO = "SolicitaÃ§Ã£o";
+	static $DS_TIPO_COTACAO_PRECO = "CotaÃ§Ã£o.PreÃ§os";
 	
-	static $DS_TIPO_ANALISE_MAPA_PRECO = "Análise.Mapa.Preços";
+	static $DS_TIPO_ANALISE_MAPA_PRECO = "AnÃ¡lise.Mapa.PreÃ§os";
 	static $DS_TIPO_REALIZAR_CP = "Realizar.Compra";
 	static $DS_TIPO_CADASTRO_EFISCO = "Cadastro.Efisco";
 	

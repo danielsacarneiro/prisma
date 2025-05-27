@@ -19,9 +19,9 @@ class dominioFaseDemanda extends dominio {
 	static $DS_VISTO_JURIDICO = "Visado";
 	static $DS_VISTO_JURIDICO_CONDICIONADO = "Visado.Condicionado";
 	static $DS_REVISAO_UNCT = "Revisado";
-	static $DS_ASSINADO_FISICO = "Físico";
+	static $DS_ASSINADO_FISICO = "FÃ­sico";
 	static $DS_GARANTIA_PRESTADA = "Sim";
-	static $DS_GARANTIA_NAO_PRESTADA = "Não";
+	static $DS_GARANTIA_NAO_PRESTADA = "NÃ£o";
 	static $DS_VISTO_SAD = "SAD";
 	static $DS_VISTO_PGE = "PGE";
 	static $DS_ASSINADO_DIGITAL = "Cert.Digital";
@@ -38,7 +38,8 @@ class dominioFaseDemanda extends dominio {
 	static $DS_TEM_EMPENHO = "Tem.Empenho";
 	static $CD_PEINTEGRADO = "PEINTEGRADO";
 	static $DS_PEINTEGRADO = "PEIntegrado";
-	static $CD_PNCP = "PNCP";
+	static $CD_PNCP = "Pl.PNCP";
+	static $CD_PNCP_Contrato = "Contrato.PNCP";
 	
 	static function getColecaoConsulta($tpDemanda = null) {
 		$array1 = self::getColecao($tpDemanda);
@@ -89,6 +90,7 @@ class dominioFaseDemanda extends dominio {
 				static::$CD_PUBLICADO => self::$DS_PUBLICADO,
 				static::$CD_PEINTEGRADO => self::$DS_PEINTEGRADO,
 		    static::$CD_PNCP => static::$CD_PNCP,
+		    static::$CD_PNCP_Contrato => static::$CD_PNCP_Contrato,
 		);	
 		return $retorno;
 	}

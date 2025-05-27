@@ -25,7 +25,7 @@ class voARPItem extends voentidade {
 	var $voarp;
 	
 	// ...............................................................
-	// Funcoes ( Propriedades e métodos da classe )
+	// Funcoes ( Propriedades e mÃ©todos da classe )
 	function __construct($arrayChave = null) {
 		parent::__construct1 ($arrayChave);
 		//apenas tera historico quando reajuste retroativo for incluido

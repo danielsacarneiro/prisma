@@ -148,11 +148,11 @@ inserirInputsFormConsultar($numTotalRegistros);
                     $comboSetor = new select(dominioSetor::getColecao());
                     $idSetorVinculo = voUsuarioInfo::$nmAtrCdSetorVinculo;
                     $arraySetor = array($idSetorVinculo,$idSetorVinculo, $filtro->cdSetorVinculo, true, true, "camponaoobrigatorio", false, "", null, false, constantes::$CD_NAO);
-                    echo "vÌnculo:" . $comboSetor->getHtmlComboArray($arraySetor);                    
+                    echo "v√≠nculo:" . $comboSetor->getHtmlComboArray($arraySetor);                    
                     ?>
             </TR>
 		<TR>
-	            <TH class="campoformulario" nowrap width="1%">CaracterÌsticas:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Caracter√≠sticas:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            <?php 
 	            $arrayParamCarac = array($nmCampoCarac, $filtro->inCaracteristicas, null, 1, false, "$jsOnClickAdicional", false, " ");
@@ -192,7 +192,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                   <TH class="headertabeladados" width="1%">&nbsp;&nbsp;X</TH>
                     <TH class="headertabeladados" width="1%">ID</TH>
                     <TH class="headertabeladados">Nome</TH>
-                    <TH class="headertabeladados">VÌnculo</TH>
+                    <TH class="headertabeladados">V√≠nculo</TH>
                     <TH class="headertabeladados">Carac.</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Login</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Email</TH>
@@ -233,7 +233,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                     <TD class="tabeladadosalinhadocentro" colspan=12><?=$paginacao->criarLinkPaginacaoGET()?></TD>
                 </TR>				
                 <TR>
-                    <TD class="totalizadortabeladadosalinhadodireita" colspan=12>Total de registro(s) na p·gina: <?=$i?></TD>
+                    <TD class="totalizadortabeladadosalinhadodireita" colspan=12>Total de registro(s) na p√°gina: <?=$i?></TD>
                 </TR>
                 <TR>
                     <TD class="totalizadortabeladadosalinhadodireita" colspan=12>Total de registro(s): <?=$numTotalRegistros?></TD>

@@ -44,7 +44,7 @@ function getProcLicitatorioDetalhamento($voProcLicitatorio,$temLupa=true, $vocon
 	<INPUT type="hidden" id="<?=voProcLicitatorio::$nmAtrCdOrgaoResponsavel?>"
 		name="<?=voProcLicitatorio::$nmAtrCdOrgaoResponsavel?>"
 		value="<?=$voProcLicitatorio->cdOrgaoResponsavel?>">		
-	<TH class="campoformulario" nowrap width=1%>Proc.LicitatÛrio:</TH>
+	<TH class="campoformulario" nowrap width=1%>Proc.Licitat√≥rio:</TH>
 	<TD class="campoformulario" colspan=3>
 	<?php
 	$arrayParametroXNmAtributo = array ("cd" => voProcLicitatorio::$nmAtrCd,
@@ -63,7 +63,7 @@ function getProcLicitatorioDetalhamento($voProcLicitatorio,$temLupa=true, $vocon
 	//echo getTextoHTMLNegrito(dominioModalidadeProcLicitatorio::getDescricaoStatic($voProcLicitatorio->cdModalidade));
 	$cdMod = $voProcLicitatorio->cdModalidade;
 	if(!array_key_exists($cdMod, dominioModalidadeProcLicitatorio::getColecao())){
-		$detModalidade = "Verifique se o PL inserido no termo foi corretamente informado. Corrija-o se necess·rio.";
+		$detModalidade = "Verifique se o PL inserido no termo foi corretamente informado. Corrija-o se necess√°rio.";
 		$detModalidade = getTextoHTMLDestacado($detModalidade);
 	}else{
 		$detModalidade = dominioModalidadeProcLicitatorio::getDescricaoStatic($voProcLicitatorio->cdModalidade);
@@ -144,7 +144,7 @@ function getCampoDadosProcLicitatorioArray($array) {
 		$arrayCdORgaoResp[12]=$voProcLicitatorio->cdOrgaoResponsavel;
 		//$selectCdOrgaoResp = new select(dominioSetor::getColecaoSetorOrgaoLicitacao());
 		$selectCdOrgaoResp = getComboOrgaoLicitante($arrayCdORgaoResp);
-		echo " ”rg„o: $selectCdOrgaoResp";		
+		echo " √ìrg√£o: $selectCdOrgaoResp";		
 	}
 	
 	if($comCampoDispensaArtigo){
@@ -202,7 +202,7 @@ function getCamposNormalizarPL($procLic){
 		$procLic = str_replace("SEFAZ-PE", "SEFAZ-PE", $procLic);
 		
 		if(!isProcLicSEFAZ($procLic)){
-			$retorno = getTextoHTMLDestacado("N√O … PL SEFAZ");
+			$retorno = getTextoHTMLDestacado("N√ÉO √â PL SEFAZ");
 			return $retorno;			
 		}
 		
@@ -227,7 +227,7 @@ function getCamposNormalizarPL($procLic){
 function getDadosCampoPL($chave) {
 	$db = new dbContratoEventoItem();
 	//echo $chave;
-	$retorno = "<INPUT type='text' class='camporeadonly' size=50 readonly value='N√O ENCONTRADO - VERIFIQUE O ".voProcLicitatorio::getTituloJSP()."'>";
+	$retorno = "<INPUT type='text' class='camporeadonly' size=50 readonly value='N√ÉO ENCONTRADO - VERIFIQUE O ".voProcLicitatorio::getTituloJSP()."'>";
 	$voPL = new voProcLicitatorio();
 	try{
 		if (isAtributoValido($chave)) {			

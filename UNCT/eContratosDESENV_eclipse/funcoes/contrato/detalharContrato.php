@@ -70,7 +70,7 @@ $readonly = "readonly";
 $complementoTit = "";
 $isExclusao = false;
 if($isHistorico)
-    $complementoTit = " Histórico";
+    $complementoTit = " HistÃ³rico";
 
 $funcao = @$_GET["funcao"];
 if($funcao == constantes::$CD_FUNCAO_EXCLUIR){
@@ -186,7 +186,7 @@ function confirmar() {
             			size="10" 
             			maxlength="10" <?=$readonly?>>
 			</TD>
-            <TH class="campoformulario" nowrap width="1%">Características:</TH>
+            <TH class="campoformulario" nowrap width="1%">CaracterÃ­sticas:</TH>
             <TD class="campoformulario">
             <?php 
             echo dominioTipoDemandaContrato::getHtmlChecksBoxDetalhamento("", $voContrato->inCaracteristicas, 1, false, dominioTipoDemandaContrato::getColecaoCaracteristicasContrato());
@@ -211,7 +211,7 @@ function confirmar() {
 			</TD>
         </TR>
 		<TR>
-            <TH class="campoformulario" nowrap>Vigência:<br>Execução:</TH>
+            <TH class="campoformulario" nowrap>VigÃªncia:<br>ExecuÃ§Ã£o:</TH>
             <TD class="campoformulario" colspan="1" nowrap>
             	<INPUT type="text" 
             	       id="<?=vocontrato::$nmAtrDtVigenciaInicialContrato?>" 
@@ -274,7 +274,7 @@ function confirmar() {
             			size="4" 
             			readonly> (dias aprox.)
 			</TD>
-            <TH class="campoformulario" nowrap>Data.Publicação:</TH>
+            <TH class="campoformulario" nowrap>Data.PublicaÃ§Ã£o:</TH>
             <TD class="campoformulario" colspan="1">
             	<INPUT type="text" 
             	       id="<?=vocontrato::$nmAtrDtPublicacaoContrato?>" 
@@ -398,7 +398,7 @@ function confirmar() {
                     		<TABLE class="barraacoesaux" cellpadding="0" cellspacing="0">
 	                    	<TR>
 							<?=getBotoesRodape($vo);?>
-							<TD class="botaofuncao"><?=getBotao("bttMovimentacao", "Movimentações", null, false, "onClick=\"javascript:movimentacoes('".$voContrato->getValorChaveHTML()."');\" accesskey='m'")?>
+							<TD class="botaofuncao"><?=getBotao("bttMovimentacao", "MovimentaÃ§Ãµes", null, false, "onClick=\"javascript:movimentacoes('".$voContrato->getValorChaveHTML()."');\" accesskey='m'")?>
 							</TD>
 							<TD class='totalizadortabeladadosalinhadocentro'>
 	                    	<?php

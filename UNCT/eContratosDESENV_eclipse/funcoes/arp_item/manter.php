@@ -214,7 +214,7 @@ function copiaDadosARPItem(){
 		setValorCampoMoedaComSeparadorMilhar(campoFator, arrayValores[2], 4);
 		setValorCampoMoedaComSeparadorMilhar(campoVlItem, arrayValores[3], 4); 
 	}else{
-		exibirMensagem("Item n„o carregado!");
+		exibirMensagem("Item n√£o carregado!");
 	}
 }
 
@@ -295,7 +295,7 @@ function validaImportacao(pCampo){
 	if(campoFile.value != ""){
 		var extensao = getExtensaoDocumentoUpload(campoFile.value);
 		if(!(extensao == ".xlsx" || extensao == ".xls")){
-			exibirMensagem("Tipo de arquivo n„o permitido!");
+			exibirMensagem("Tipo de arquivo n√£o permitido!");
 			campoFile.value = "";
 			return;
 		}else{
@@ -380,7 +380,7 @@ function iniciar(){
             onkeyup="validarCampoNumericoPositivo(this);"
             onChange="carregaDadosARPItem();"
             >
-            <?=getTextoHTMLTagMouseOver("Lote", "Se assim desejar, indique o n˙mero do lote.")?>: 
+            <?=getTextoHTMLTagMouseOver("Lote", "Se assim desejar, indique o n√∫mero do lote.")?>: 
             <INPUT type="text" id="<?=voARPItem::$nmAtrSqLote?>" name="<?=voARPItem::$nmAtrSqLote?>"  
             value="<?php echo($vo->sqLote);?>" 
             class="<?=constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO_DIREITA?>" size="3"
@@ -401,7 +401,7 @@ function iniciar(){
             </TD>
         </TR>
 		<TR>	
-			<TH class="campoformulario" nowrap width="1%">Vl.Unit·rio:</TH>
+			<TH class="campoformulario" nowrap width="1%">Vl.Unit√°rio:</TH>
             <TD class="campoformulario" colspan="3"><INPUT type="text" id="<?=voARPItem::$nmAtrVlUnitario?>" name="<?=voARPItem::$nmAtrVlUnitario?>"  value="<?=getMoeda($vo->vlUnitario,4);?>"
             onkeyup="formatarCampoMoedaComSeparadorMilhar(this, 4, event);"
             onBlur="getValorItem(this);" 
@@ -409,7 +409,7 @@ function iniciar(){
             </TD>
         </TR>
         <TR>	
-			<TH class="campoformulario" nowrap width="1%"><?=getTextoHTMLTagMouseOver("Fator", "… a qts de vezes que o valor unitario deve ser multiplicado para ter o valor final do item. Se o valor unitario È mensal, o fator passa a ser a qtd de meses.")?>:</TH>
+			<TH class="campoformulario" nowrap width="1%"><?=getTextoHTMLTagMouseOver("Fator", "√â a qts de vezes que o valor unitario deve ser multiplicado para ter o valor final do item. Se o valor unitario √© mensal, o fator passa a ser a qtd de meses.")?>:</TH>
             <TD class="campoformulario" colspan="3"><INPUT type="text" id="<?=voARPItem::$nmAtrFator?>" name="<?=voARPItem::$nmAtrFator?>"  value="<?=getMoeda($vo->fator);?>"
             onkeyup="formatarCampoMoedaComSeparadorMilhar(this, 4, event);" 
             onBlur="getValorItem();"
@@ -442,7 +442,7 @@ function iniciar(){
 	</TD>
 </TR>
 			<TR>
-                <TH class="campoformulario" nowrap width="1%"><?=getTextoHTMLTagMouseOver("Arquivo.ImportaÁ„o", "Usar SOMENTE para incluir v·rios itens em planilha.")?>:</TH>
+                <TH class="campoformulario" nowrap width="1%"><?=getTextoHTMLTagMouseOver("Arquivo.Importa√ß√£o", "Usar SOMENTE para incluir v√°rios itens em planilha.")?>:</TH>
                 <TD class="campoformulario" colspan=3>
                 <?php 
                 	$jsUpload = "validaImportacao(this);";

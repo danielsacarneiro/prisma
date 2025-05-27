@@ -31,7 +31,7 @@ $titulo = voDemanda::getTituloDemandaGestaoPorSetor();
 $complementoTit = "";
 $isExclusao = false;
 if($isHistorico)
-	$complementoTit = " Histórico";
+	$complementoTit = " HistÃ³rico";
 
 $funcao = @$_GET["funcao"];
 if($funcao == constantes::$CD_FUNCAO_EXCLUIR){
@@ -131,7 +131,7 @@ function confirmar() {
                     <TH class="headertabeladados" width="90%">Setor</TH>
                     <TH class="headertabeladados"width="1%" nowrap >Total.Dias</TH>
                     <TH class="headertabeladados"width="1%" nowrap >Num.Demandas(Passou)</TH>
-					<TH class="headertabeladados"width="1%" nowrap >Tempo.Médio(dias)</TH>
+					<TH class="headertabeladados"width="1%" nowrap >Tempo.MÃ©dio(dias)</TH>
                     <TH class="headertabeladados"width="1%" nowrap >Num.Demandas(No.Setor)</TH>                    
                 </TR>
                 <?php								

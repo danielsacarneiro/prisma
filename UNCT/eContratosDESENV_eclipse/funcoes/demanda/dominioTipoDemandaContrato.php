@@ -32,15 +32,15 @@ class dominioTipoDemandaContrato extends dominio {
 	static $CD_NAO_VALIDA_DATA = "98";
 	static $CD_TIPO_OUTROS = "99";
 	
-	static $DS_TIPO_ACRESCIMO = "Acréscimo";
-	static $DS_TIPO_SUPRESSAO = "Supressão";
+	static $DS_TIPO_ACRESCIMO = "AcrÃ©scimo";
+	static $DS_TIPO_SUPRESSAO = "SupressÃ£o";
 	static $DS_TIPO_REAJUSTE = "Reajuste";
 	static $DS_TIPO_MATER = "Mater";
-	static $DS_TIPO_PRORROGACAO = "Prorrogação";
+	static $DS_TIPO_PRORROGACAO = "ProrrogaÃ§Ã£o";
 	static $DS_TIPO_APOSTILAMENTO = "Apostilamento";
-	static $DS_TIPO_REEQUILIBRIO = "Reequilíbrio";
-	static $DS_TIPO_REVISAO = "Revisão";
-	static $DS_TIPO_ALTERACAO_VIGENCIA = "Mod.Vigência";
+	static $DS_TIPO_REEQUILIBRIO = "ReequilÃ­brio";
+	static $DS_TIPO_REVISAO = "RevisÃ£o";
+	static $DS_TIPO_ALTERACAO_VIGENCIA = "Mod.VigÃªncia";
 	static $DS_TIPO_MODIFICACAO_LOTE = "Mod.Lotes";
 	static $DS_TIPO_GESTOR_FISCAL = "Gestor/Fiscal";
 
@@ -133,6 +133,10 @@ class dominioTipoDemandaContrato extends dominio {
 		return $retorno;
 	}
 	
+	static function getColecaoDemandaContratoInclusaoPNCP($isEscopo=false) {
+	    return array_keys(static::getColecaoDemandaContratoExecucaoObrigatorio(false, $isEscopo, false)); 
+	}
+	
 	static function getColecaoDemandaContratoExecucaoObrigatorioSemProrrog($isEscopo=false) {
 		return static::getColecaoDemandaContratoExecucaoObrigatorio(true, $isEscopo);
 	}	
@@ -199,7 +203,7 @@ class dominioTipoDemandaContrato extends dominio {
 	
 	/**
 	 * colecao de tipos de demandas que permitem o mesmo termo ainda que pra varias demandas abertas
-	 * @return unknown[]
+	 * @return string[]
 	 */
 	static function getColecaoPermiteVariasDemandasMesmoTermo() {
 		$retorno = static::getColecaoAlteraVLUnitario();
@@ -249,7 +253,7 @@ class dominioTipoDemandaContrato extends dominio {
 	/**
 	 * metodo que indica as caracteristicas do usuario que possuem permissao para alterar as opcoes indicadas do dominio
 	 * geralmente utilizada para a funcao java script isCheckBoxPermiteAlteracao que esta em encaminhar.novo.php
-	 * @return unknown[]|string[]
+	 * @return string[]|string[]
 	 */
 	static function getColecaoPermissaoCaracteristicasUsuario() {
 		//$colecaoNaoValidaData = array(dominioUsuarioCaracteristicas::$CD_CHEFE,dominioUsuarioCaracteristicas::$CD_AUTORIZACAO_NIVEL1, dominioUsuarioCaracteristicas::$CD_ASSESSOR_GEAC);

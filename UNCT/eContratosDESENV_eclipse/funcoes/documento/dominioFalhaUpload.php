@@ -2,23 +2,23 @@
 include_once (caminho_util . "dominio.class.php");
 class dominioFalhaUpload extends dominio {
 	static $CD_UPLOAD_ERR_OK = 0;
-	static $DS_UPLOAD_ERR_OK = "n„o houve erro, o upload foi bem sucedido";
+	static $DS_UPLOAD_ERR_OK = "n√£o houve erro, o upload foi bem sucedido";
 	static $CD_UPLOAD_ERR_INI_SIZE = 1;
 	static $DS_UPLOAD_ERR_INI_SIZE = "O arquivo enviado excede o limite definido na diretiva upload_max_filesize do php.ini";
 	
 	static $CD_UPLOAD_ERR_FORM_SIZE = 2;
-	static $DS_UPLOAD_ERR_FORM_SIZE = "O arquivo excede o limite definido em MAX_FILE_SIZE no formul·rio HTML";
+	static $DS_UPLOAD_ERR_FORM_SIZE = "O arquivo excede o limite definido em MAX_FILE_SIZE no formul√°rio HTML";
 	static $CD_UPLOAD_ERR_PARTIAL = 3;
 	static $DS_UPLOAD_ERR_PARTIAL = "O upload do arquivo foi feito parcialmente";
 	static $CD_UPLOAD_ERR_NO_FILE = 4;
 	static $DS_UPLOAD_ERR_NO_FILE = "Nenhum arquivo foi enviado";
 	
 	static $CD_UPLOAD_ERR_NO_TMP_DIR = 6;
-	static $DS_UPLOAD_ERR_NO_TMP_DIR = "Pasta tempor·ria ausente";
+	static $DS_UPLOAD_ERR_NO_TMP_DIR = "Pasta tempor√°ria ausente";
 	static $CD_UPLOAD_ERR_CANT_WRITE = 7;
 	static $DS_UPLOAD_ERR_CANT_WRITE = "Falha ao escrever o arquivo no disco";
 	static $CD_UPLOAD_ERR_EXTENSION = 8;
-	static $DS_UPLOAD_ERR_EXTENSION = "Uma extens„o do PHP interrompeu o upload do arquivo";
+	static $DS_UPLOAD_ERR_EXTENSION = "Uma extens√£o do PHP interrompeu o upload do arquivo";
 	
 	
 	// ...............................................................

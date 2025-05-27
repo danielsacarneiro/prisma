@@ -154,10 +154,10 @@ function getHTMLComponenteARP($pArray, $isObrigatorio=false, $isDetalhamento=fal
 		$required = "required";
 	}
 	
-	$html .= "Órgão: <INPUT type='text' id='$NmCampoCdOrgao' name='$NmCampoCdOrgao' 
+	$html .= "Ã“rgÃ£o: <INPUT type='text' id='$NmCampoCdOrgao' name='$NmCampoCdOrgao' 
 		        	value='". complementarCharAEsquerda($vo->cdOrgaoGestor, '0', TAMANHO_CODIGOS). "'  class='camporeadonly' size='5' readonly>";
 	             
-	$html .= "Descrição: " . getDetalhamentoHTML($NmCampoDSOrgao, $NmCampoDSOrgao, $pValorDsOrgao);	            
+	$html .= "DescriÃ§Ã£o: " . getDetalhamentoHTML($NmCampoDSOrgao, $NmCampoDSOrgao, $pValorDsOrgao);	            
 	if(!$isDetalhamento){
 		$html .= getLinkPesquisa('../gestor');
 	    $nmCampos = array($NmCampoCdOrgao,
@@ -165,7 +165,7 @@ function getHTMLComponenteARP($pArray, $isObrigatorio=false, $isDetalhamento=fal
 	            );
 	    $html .= getBorracha($nmCampos,'carregaCdProximoARP()');	            	
 	            
-	    $html .= "Número: <INPUT type='text' onkeyup='validarCampoNumericoPositivo(this)' id='$NmCampoCdARP' name='$NmCampoCdARP'  value='" .complementarZerosAEsquerda($vo->cd) . "'  
+	    $html .= "NÃºmero: <INPUT type='text' onkeyup='validarCampoNumericoPositivo(this)' id='$NmCampoCdARP' name='$NmCampoCdARP'  value='" .complementarZerosAEsquerda($vo->cd) . "'  
 				    class='camponaoobrigatorioalinhadodireita' size='6' maxlength='5' $required onBlur='carregaCdProximoARP();'>";
 			     
 		$html .= "Ano: " . $selectExercicio->getHtmlCombo($NmCampoAnoARP,$NmCampoAnoARP, $vo->ano, true, 'camponaoobrigatorio', false, " onChange='carregaCdProximoARP();' $required ");

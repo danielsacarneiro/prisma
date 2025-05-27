@@ -91,15 +91,15 @@ class dominioFuncao extends dominio {
 	
 	// DESCRICOES
 	static $DS_DOCUMENTO = "Documentos";
-	static $DS_ORGAO = "Órgâos";
+	static $DS_ORGAO = "Ã“rgÃ¢os";
 	static $DS_PESSOA = "Pessoas";
 	static $DS_REGISTRO = "Registros";
 	static $DS_MENSAGERIA = "Mensageria";
-	static $DS_USUARIOS = "Usuãrios";
+	static $DS_USUARIOS = "UsuÃ£rios";
 	
 	static $DS_CONTRATO = "Contratos";
 	static $DS_CONTRATO_GERAL = "Geral";
-	static $DS_CONTRATO_CONSOLIDADO = "Consolidação";
+	static $DS_CONTRATO_CONSOLIDADO = "ConsolidaÃ§Ã£o";
 	static $DS_CONTRATO_EVENTO = "Eventos";
 	static $DS_CONTRATO_EVENTO_ITENS = "Itens";
 	static $DS_CONTRATO_SISTEMA_EXTERNO = "S.Externos";
@@ -108,7 +108,7 @@ class dominioFuncao extends dominio {
 	static $DS_DEMANDA = "Demandas";
 	static $DS_PAAP = "PAAP";
 	static $DS_PENALIDADE = "Penalidades";
-	static $DS_PL = "Proc.Licitatório";
+	static $DS_PL = "Proc.LicitatÃ³rio";
 	static $DS_ARP = "ARP";
 	static $DS_ARP_ITENS = "ARP.Itens";
 	
@@ -144,7 +144,7 @@ class dominioFuncao extends dominio {
 		voUsuarioInfo::getNomeClasse()=> static::$DS_USUARIOS ,
 		voFilaDistribuicao::getNomeClasse()=> "Fila",
 		voContratoEmpenho::getNomeClasse()=> "Empenhos",
-		voDemandaTramitacao::getNomeClasse()=> "Tramitações",
+		voDemandaTramitacao::getNomeClasse()=> "TramitaÃ§Ãµes",
 		static::$CD_PAINEL=> static::$DS_PAINEL ,
 		static::$CD_EMAIL=> static::$DS_EMAIL ,	
 		);
@@ -182,7 +182,7 @@ class dominioFuncao extends dominio {
 		}
 		
 		$link = "agendamento.php?".constantes::$ID_REQ_IN_ENVIAR_EMAIL ."=N";				
-		//$link =  "javascript:var confirmatela=confirm( \"Confirma Operação?\" );if(confirmatela){abrirJanelaAuxiliar( \"$link\",true,false,false);}";		
+		//$link =  "javascript:var confirmatela=confirm( \"Confirma OperaÃ§Ã£o?\" );if(confirmatela){abrirJanelaAuxiliar( \"$link\",true,false,false);}";		
 		$link = getLinkJanelaAuxiliar($link, true, static::getDescricao(static::$CD_PAINEL));
 		$colecaoGeral[static::$CD_PAINEL] = array(dominioIcones::$ID_ICONE => dominioIcones::$calendario, dominioMenu::$LINK => $link) ;		 
 		
@@ -217,7 +217,7 @@ class dominioMenu extends dominio {
 	static $DS_SESSAO_DEMANDAS = "Demandas";
 
 	static $CD_SESSAO_GERAL = 5;
-	static $DS_SESSAO_GERAL = "Administração";
+	static $DS_SESSAO_GERAL = "AdministraÃ§Ã£o";
 
 	static function getColecao() {
 		return array(
@@ -247,7 +247,7 @@ class dominioMenu extends dominio {
 	
 }
 
-	$titulo = "MENU de Funções";
+	$titulo = "MENU de FunÃ§Ãµes";
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -284,7 +284,7 @@ $pastaCSS = subirNivelPasta ( $pastaCSS, $qtdNiveisAcimaEmSeEncontraPagina );
       font-size: 0.9rem;
     }
 
-    /* Barra de botÃµes principais */
+    /* Barra de botÃƒÂµes principais */
     .main-menu {
       background-color: #f8f9fa;
       padding: 0.5rem 1rem;
@@ -297,7 +297,7 @@ $pastaCSS = subirNivelPasta ( $pastaCSS, $qtdNiveisAcimaEmSeEncontraPagina );
       font-weight: 600;
     }
 
-    /* Ãrea principal */
+    /* ÃƒÂrea principal */
     .content-area {
       padding: 1rem;
     }
@@ -308,7 +308,7 @@ $pastaCSS = subirNivelPasta ( $pastaCSS, $qtdNiveisAcimaEmSeEncontraPagina );
       color: #333;
     }
 
-    /* BotÃµes grandes com Ã­cones destacados */
+    /* BotÃƒÂµes grandes com ÃƒÂ­cones destacados */
     .big-button,.med-button {
       display: flex;
       flex-direction: column;
@@ -330,7 +330,7 @@ $pastaCSS = subirNivelPasta ( $pastaCSS, $qtdNiveisAcimaEmSeEncontraPagina );
       transform: scale(1.02);
     }
     .big-button i {
-      font-size: 3rem; /* Ã­cone grande */
+      font-size: 3rem; /* ÃƒÂ­cone grande */
       margin-bottom: 0.5rem;
       color: #003366;
     }
@@ -368,7 +368,7 @@ $pastaCSS = subirNivelPasta ( $pastaCSS, $qtdNiveisAcimaEmSeEncontraPagina );
       background-color: #e2e6ea;
     }
     
-    /* RodapÃ© */
+    /* RodapÃƒÂ© */
     .footer {
       background-color: #003366;
       color: #fff;
@@ -634,7 +634,7 @@ function getSecao($array){
     ?>    
   </div>
 
-  <!-- Ãrea principal -->
+  <!-- ÃƒÂrea principal -->
   <div class="container-fluid content-area">
     <div class="row">
     <?php
@@ -645,7 +645,7 @@ function getSecao($array){
         }
     	$linktemp = "abrirJanelaAuxiliar(\"$link\",true,false,false);";
     	if($comopcaoconfirmar){
-    	    $retorno =  "javascript:var confirmatela=confirm( \"Confirma Operação".$textoComplemento."?\" );if(confirmatela){$linktemp}";
+    	    $retorno =  "javascript:var confirmatela=confirm( \"Confirma OperaÃ§Ã£o".$textoComplemento."?\" );if(confirmatela){$linktemp}";
     	}else{
     		$retorno = "javascript:$linktemp";
     	}
@@ -653,10 +653,10 @@ function getSecao($array){
     }    
     
     if(isUsuarioChefia()){
-    	$colecaoMenuLateral["CRIAR Publicação"] = array(dominioIcones::$ID_ICONE => dominioIcones::$balao
+    	$colecaoMenuLateral["CRIAR PublicaÃ§Ã£o"] = array(dominioIcones::$ID_ICONE => dominioIcones::$balao
     	, dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"".caminho_funcoesHTML . "contrato/apublicar.php\",true,false,false);");
 	}	    
-    $colecaoMenuLateral["Atualizar Publicação"] = array(dominioIcones::$ID_ICONE => dominioIcones::$engrenagem
+    $colecaoMenuLateral["Atualizar PublicaÃ§Ã£o"] = array(dominioIcones::$ID_ICONE => dominioIcones::$engrenagem
     		, dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"".caminho_funcoesHTML . "contrato/atualizarPublicacao.php\",true,false,false);");
     
     $colecaoMenuLateral[voContratoEmpenho::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$assinatura);    
@@ -665,29 +665,29 @@ function getSecao($array){
     if(isUsuarioAdmin()){
     	$colecaoMenuLateralDemanda[voDemandaTramitacao::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$engrenagem);
     }
-    $colecaoMenuLateralDemanda["Demanda por Usuário"] = array(dominioIcones::$ID_ICONE => dominioIcones::$usuarios);
+    $colecaoMenuLateralDemanda["Demanda por UsuÃ¡rio"] = array(dominioIcones::$ID_ICONE => dominioIcones::$usuarios);
     $colecaoMenuLateralDemanda["Metas"] = array(dominioIcones::$ID_ICONE => dominioIcones::$maos);
     $colecaoMenuLateralDemanda['Penalidades e-Fisco'] = array(dominioIcones::$ID_ICONE => dominioIcones::$olho
     		, dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"http://efisco.sefaz.pe.gov.br/sfi_fin_gbp/PREmitirFornecedorPenalidade\",true,false,false);");
     $colecaoMenuLateralDemanda['Decreto Penalidade'] = array(dominioIcones::$ID_ICONE => dominioIcones::$martelo
     		, dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"http://legis.alepe.pe.gov.br/texto.aspx?id=15904&tipo=\",true,false,false);");
     /*$colecaoMenuLateralDemanda['Penalidades e-Fisco (CNPJ)'] = array(dominioIcones::$ID_ICONE => dominioIcones::$olho);
-    $colecaoMenuLateralDemanda['Penalidades Portal da Transparência'] = array(dominioIcones::$ID_ICONE => dominioIcones::$olho);*/
+    $colecaoMenuLateralDemanda['Penalidades Portal da TransparÃªncia'] = array(dominioIcones::$ID_ICONE => dominioIcones::$olho);*/
 
     /*$colecaoMenuLateralDemanda['EXTERNO: Penalidades e-Fisco', 'http://efisco.sefaz.pe.gov.br/sfi_fin_gbp/PREmitirFornecedorPenalidade', '')));
     $colecaoMenuLateralDemanda['EXTERNO: Penalidades e-Fisco (Por empresa)', 'https://efisco.sefaz.pe.gov.br/sfi_fin_gbp/PRManterFornecedorOcorrencia', '')));
-    $colecaoMenuLateralDemanda['EXTERNO: Penalidades Portal da Transparência', 'http://www.portaltransparencia.gov.br/sancoes/ceis?ordenarPor=nome&direcao=asc', '')));*/
+    $colecaoMenuLateralDemanda['EXTERNO: Penalidades Portal da TransparÃªncia', 'http://www.portaltransparencia.gov.br/sancoes/ceis?ordenarPor=nome&direcao=asc', '')));*/
 
     $colecaoMenuAdm[voFilaDistribuicao::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$caixas);        
     
     if(isUsuarioExcelentissimo()){
 			$link = "teste.php?";			
 			$link = getLinkJanelaAuxiliar($link, true, "TESTE");			
-			$colecaoMenuAdm["Página TESTE"] = array(dominioIcones::$ID_ICONE => dominioIcones::$administrador, dominioMenu::$LINK => $link) ;			
+			$colecaoMenuAdm["PÃ¡gina TESTE"] = array(dominioIcones::$ID_ICONE => dominioIcones::$administrador, dominioMenu::$LINK => $link) ;			
 	}    
         
     $colecaoMenuAdm[constantes::$CD_CAMPO_SEPARADOR] = array(dominioIcones::$ID_ICONE => "");
-    $colecaoMenuAdm['Orientações GEAC'] = array(dominioIcones::$ID_ICONE => dominioIcones::$check
+    $colecaoMenuAdm['OrientaÃ§Ãµes GEAC'] = array(dominioIcones::$ID_ICONE => dominioIcones::$check
     	, dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"https://drive.google.com/file/d/17jRd3Yf82ye4CKPdbxjxQZQviMojV2Rq/view?usp=sharing\",true,false,false);");
     $colecaoMenuAdm['Manual Econti'] = array(dominioIcones::$ID_ICONE => dominioIcones::$check
     		, dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"https://drive.google.com/file/d/17huw7UuA4A3U5V6EIYUelDWGKXJA1BE-/view?usp=sharing\",true,false,false);");
@@ -715,7 +715,7 @@ function getSecao($array){
   </div>
   <!-- Rodape -->
   <div class="footer">
-    <small><?=getImagem("logo_bola.png", 30) . " ". constantes::$nomeSistema . " ® 2017"?></small>
+    <small><?=getImagem("logo_bola.png", 30) . " ". constantes::$nomeSistema . " Â® 2017"?></small>
   </div>
 
 <SCRIPT language="javascript">

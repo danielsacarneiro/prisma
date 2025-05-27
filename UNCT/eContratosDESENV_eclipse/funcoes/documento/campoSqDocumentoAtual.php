@@ -10,8 +10,8 @@ $setor = $array[1];
 $tipo = $array[2];*/
 
 //NAO SE PERMITE DECLARACAO DE QUALQUER FUNCAO NESTA PAGINA
-// echo "Próximo número será " . getSqDocumentoAtual($array);
+// echo "PrÃ³ximo nÃºmero serÃ¡ " . getSqDocumentoAtual($array);
 $num = getSqDocumentoAtual($array);
-echo "Próximo número será " . getSqDocumentoAtual($array) . getInputHidden(voDocumento::$ID_REQ_SQ_ATUAL, voDocumento::$ID_REQ_SQ_ATUAL, $num);
+echo "PrÃ³ximo nÃºmero serÃ¡ " . getSqDocumentoAtual($array) . getInputHidden(voDocumento::$ID_REQ_SQ_ATUAL, voDocumento::$ID_REQ_SQ_ATUAL, $num);
 
 ?>

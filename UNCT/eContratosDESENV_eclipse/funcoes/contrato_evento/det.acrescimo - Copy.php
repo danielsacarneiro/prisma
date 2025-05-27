@@ -57,7 +57,7 @@ if($isConsultarSituacao){
 	$voconsulta = clone $vo;
 	$voconsulta->dtReferencia = null;
 }else{
-	throw new excecaoGenerica("Operacao inv·lida!");
+	throw new excecaoGenerica("Operacao inv√°lida!");
 }
 
 //var_dump($vo->varAtributos);
@@ -69,11 +69,11 @@ $readonly = "readonly";
 
 $nmFuncao = "DETALHAR ";
 
-$titulo = "VALORES-EXECU«√O";
+$titulo = "VALORES-EXECU√á√ÉO";
 $complementoTit = "";
 $isExclusao = false;
 if($isHistorico)
-	$complementoTit = " HistÛrico";
+	$complementoTit = " Hist√≥rico";
 
 $funcao = @$_GET["funcao"];
 if($funcao == constantes::$CD_FUNCAO_EXCLUIR){
@@ -256,13 +256,13 @@ function setValorPercentual(pCampoChamada, pVlOriginal, pNmCampoVlAlterado, pNmC
 	if(isRestabelecimento){
 		var rest = ""; 
 		if(isAcrescimo){
-			rest = " + AcrÈscimo";
+			rest = " + Acr√©scimo";
 		}		
 		alert("Restabelecimento" + rest);	
 	}else if(isSupressao){
-		alert("Supress„o");	
+		alert("Supress√£o");	
 	}else if(isAcrescimo){
-		alert("AcrÈscimo");
+		alert("Acr√©scimo");
 	}	
 
 	var msgQtdRestabequiv = " (equivalente a "+getValorMoedaHTML(qtdRestabelecidoEquiv)+" un.)";
@@ -273,7 +273,7 @@ function setValorPercentual(pCampoChamada, pVlOriginal, pNmCampoVlAlterado, pNmC
 		msgcompl = msgQtdRestabequiv + msgcompl;
 		
 		if(permiteRestabelecimento){
-			exibirMensagem("ATEN«√O: Quanto aos percentuais legais, n„o incidir· o restabelecimento de " + getValorMoedaHTML(vlRestabelecido,2,true) 
+			exibirMensagem("ATEN√á√ÉO: Quanto aos percentuais legais, n√£o incidir√° o restabelecimento de " + getValorMoedaHTML(vlRestabelecido,2,true) 
 					+ msgcompl + msgQtdIncidePercentualEquiv + ".");
 		}else{
 			//alert(vlRestabMaximo);			
@@ -309,7 +309,7 @@ function setValorPercentual(pCampoChamada, pVlOriginal, pNmCampoVlAlterado, pNmC
 		setValorCampoMoedaComSeparadorMilhar(campoPercentual, vlPerc, 2);
 
 		if(isAlteracaoQtd){
-			//so incidir· o valor no % acrescimo se nao se tratar de restabelecimento 
+			//so incidir√° o valor no % acrescimo se nao se tratar de restabelecimento 
 			if(isRestabelecimento){
 				//so aumenta % de acrescimo para o remanescente
 				vlPercAnterior = vlPercAnterior + vlPercIncidenciaRestabelecimento;
@@ -341,7 +341,7 @@ function setValorPercentual(pCampoChamada, pVlOriginal, pNmCampoVlAlterado, pNmC
 			setValorCampoMoedaComSeparadorMilhar(campoIdPercTotalAnteriorSimuSupres, vlPercTotalAnteriorSupres, 2);							
 			//alert(5);		
 			if(vlPerc > vlPercentualLimiteLegal){
-				exibirMensagem("ATEN«√O: limite de acrÈscimo legal('<?=getMoeda($vlPercenAcrescimoLegal)?>%') POR ITEM extrapolado.");
+				exibirMensagem("ATEN√á√ÉO: limite de acr√©scimo legal('<?=getMoeda($vlPercenAcrescimoLegal)?>%') POR ITEM extrapolado.");
 			}
 		}
 	}else{
@@ -362,7 +362,7 @@ function setValorPercentual(pCampoChamada, pVlOriginal, pNmCampoVlAlterado, pNmC
 		setValorCampoMoedaComSeparadorMilhar(campoIdPercTotalSimu, vlTotalPerc, 2);
 
 		if(vlTotalPerc > vlPercentualLimiteLegal){
-			exibirMensagem("ATEN«√O: limite de acrÈscimo legal('<?=getMoeda($vlPercenAcrescimoLegal)?>%') DO CONTRATO extrapolado. Verifique se o acrÈscimo se dar· 'POR LOTE'.");
+			exibirMensagem("ATEN√á√ÉO: limite de acr√©scimo legal('<?=getMoeda($vlPercenAcrescimoLegal)?>%') DO CONTRATO extrapolado. Verifique se o acr√©scimo se dar√° 'POR LOTE'.");
 		}		
 }
 
@@ -407,7 +407,7 @@ function confirmar() {
 	          </TR>
 <TR>
 	<TD halign="left" colspan="4">
-	<DIV class="textoseparadorgrupocampos">&nbsp;Item(ns) - <?=$tamanho?> registros (com valores unit·rios ATUALIZADOS, <?=getTextoHTMLDestacado("cujos termos foram assinados", "red", false)?>):</DIV>
+	<DIV class="textoseparadorgrupocampos">&nbsp;Item(ns) - <?=$tamanho?> registros (com valores unit√°rios ATUALIZADOS, <?=getTextoHTMLDestacado("cujos termos foram assinados", "red", false)?>):</DIV>
 	</TD>
 </TR>        	        	        		
 		<TR>
@@ -429,11 +429,11 @@ function confirmar() {
         	</TR>
 			<TR>
                     <TH class="headertabeladados" width="1%" nowrap>Qtd.</TH>
-                    <TH class="headertabeladados" width="1%" nowrap>Vl.Unit·rio</TH>
+                    <TH class="headertabeladados" width="1%" nowrap>Vl.Unit√°rio</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Fator</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Global</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Qtd.</TH>
-                    <TH class="headertabeladados" width="1%" nowrap>Vl.Unit·rio</TH>
+                    <TH class="headertabeladados" width="1%" nowrap>Vl.Unit√°rio</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Fator</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Global</TH>                    
         	</TR>        	
@@ -615,7 +615,7 @@ function confirmar() {
 			$tituloSimulacaoConteudo .=
 			"<TH class='headertabeladados' width='90%' nowrap>Cd.Efisco</TH>"
 					. "<TH class='headertabeladados' width='1%' nowrap>Qtd.</TH>"
-					. "<TH class='headertabeladados' width='1%' nowrap>Vl.Unit·rio</TH>"
+					. "<TH class='headertabeladados' width='1%' nowrap>Vl.Unit√°rio</TH>"
 							. "<TH class='headertabeladados' width='1%' nowrap>Fator</TH>"
 									. "<TH class='headertabeladados' width='1%' nowrap>Valor</TH>"
 											. "<TH class='headertabeladados' width='1%' >(%)Simulado</TH>"
@@ -751,7 +751,7 @@ function confirmar() {
 															$tituloSimulacaoConteudo .= "<TR>";
 															$tituloSimulacaoConteudo .= "<TD class='headertabeladadosalinhadodireita' colspan=5></TD>\n";
 															$tituloSimulacaoConteudo .= "<TD class='headertabeladadosalinhadodireita'>" . getBorracha ( $arrayNmCamposBorracha, "document.frm_simulacao.reset();" );
-															$tituloSimulacaoConteudo .= getTextoHTMLTagMouseOver ( "", "Limpe os campos para uma nova simulaÁ„o: as operaÁıes sucessivas s„o acumul·veis." );
+															$tituloSimulacaoConteudo .= getTextoHTMLTagMouseOver ( "", "Limpe os campos para uma nova simula√ß√£o: as opera√ß√µes sucessivas s√£o acumul√°veis." );
 															$tituloSimulacaoConteudo .= "</TD>\n";
 															$tituloSimulacaoConteudo .= "</TR>";
 			
@@ -772,7 +772,7 @@ function confirmar() {
 															$comboTpSimulacao = $selectTpSimulacao->getHtmlComboArray ( $array );
 															$tituloSimulacao = "";
 															$tituloSimulacao .= "<TR>";
-															$tituloSimulacao .= "<TD class='conteinerfiltro' colspan=4> <b>SimulaÁ„o (a partir da situaÁ„o ATUAL do CONTRATO): $comboTpSimulacao </b>";
+															$tituloSimulacao .= "<TD class='conteinerfiltro' colspan=4> <b>Simula√ß√£o (a partir da situa√ß√£o ATUAL do CONTRATO): $comboTpSimulacao </b>";
 															$tituloSimulacao .= getDivHtmlExpansivel ( "simulacao", $tituloSimulacaoConteudo, true );
 															$tituloSimulacao .= "</TD>";
 															$tituloSimulacao .= "</TR>";

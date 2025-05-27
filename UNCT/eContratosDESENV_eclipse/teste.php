@@ -9,7 +9,7 @@ try{
 	//inicia os parametros
 	inicio();
 
-	$titulo = "MENU de Fun��es";
+	$titulo = "MENU de Funï¿½ï¿½es";
 	setCabecalho($titulo);
 	
 	include_once(caminho_util. "dominioTabelas.php");
@@ -68,23 +68,23 @@ try{
 		
 	/*Entrada
 	SiglaSistema Valor informado no cadastro do sistema realizado no SEI
-	IdentificacaoServico Valor informado no cadastro do servi�o realizado no SEI
-	IdUnidade Valor informado no cadastro do servi�o realizado no SEI
-	IdUsuario Opcional. Filtra determinado usu�rio.*/	
+	IdentificacaoServico Valor informado no cadastro do serviï¿½o realizado no SEI
+	IdUnidade Valor informado no cadastro do serviï¿½o realizado no SEI
+	IdUsuario Opcional. Filtra determinado usuï¿½rio.*/	
 	
 
 	$vocontrato = new vocontrato();
 	$vocontrato->anoContrato = 2024;
-	$vocontrato->cdContrato = 16;
+	$vocontrato->cdContrato = 17;
 	$vocontrato->tipo = 'U';
 	$vocontrato->cdEspecie = "CM";
 	$vocontrato->sqEspecie = 1;
 	
 	$db = new dbcontrato();
 	$filtro = new filtroManterContrato(false);
-	$filtro->anoContrato = 2025;
-	$filtro->cdContrato = 6;
-	$filtro->tipo = 'P';
+	$filtro->anoContrato = $vocontrato->anoContrato;
+	$filtro->cdContrato = $vocontrato->cdContrato;
+	$filtro->tipo = $vocontrato->tipo;
 	$filtro->cdEspecie = "CM";
 	$filtro->sqEspecie = 1;
 	$filtro->inDesativado = "N";
@@ -92,17 +92,11 @@ try{
 	$colecao = $db->consultarTelaConsulta(array($filtro));
 	$registro = $colecao[0];	
 	
-	$token = getTokenAcesso();	
-	$array = incluirContratoPNCP(array($token, $registro), false);
-	//echo $array[1];
-	
-	
-	echo getSEIExibicaoPadraoEconti("1500000349.000001/2025-84", true);
-	
-	
-	//varDumpAdmin(getTokenAcesso());
-	
-	//$vodemanda = getVODemandaProrrogPorContrato($vocontrato, true);
+	/*$token = getTokenAcesso();		
+	$arrayDadosAlternativosTeste = array('10572014000133', 2024, 2);
+   $array = incluirContratoPNCP(array($token, $registro, null, $arrayDadosAlternativosTeste));*/
+   
+   echo getLinkTexto("teste", getLinkContratoPNCP('10572014000133', 2024, 14));
 	
 		
 	?>
@@ -127,12 +121,12 @@ try{
   .destaque-circulo {
     display: inline-block;
     border: 2px solid green;
-    border-radius: 50%; /* Cria um c�rculo se largura e altura forem iguais */
-    padding: 0.2em 0.4em; /* Ajuste o padding para o tamanho do c�rculo */
+    border-radius: 50%; /* Cria um cï¿½rculo se largura e altura forem iguais */
+    padding: 0.2em 0.4em; /* Ajuste o padding para o tamanho do cï¿½rculo */
   }
 </style>
 
-<p>Esta palavra est� em um <span class="destaque-circulo">c�rculo</span>.</p>
+<p>Esta palavra estï¿½ em um <span class="destaque-circulo">cï¿½rculo</span>.</p>
 
 3.
 <style>
@@ -151,7 +145,7 @@ try{
   }
 </style>
 
-<p>Esta palavra est� em uma <span class="destaque-caixa">caixa de destaque</span>.</p>
+<p>Esta palavra estï¿½ em uma <span class="destaque-caixa">caixa de destaque</span>.</p>
 <p>Esta palavra tem uma <span class="destaque-borda-arredondada">borda arredondada</span>.</p>
 <HEAD>
 
@@ -223,7 +217,7 @@ function getDiasBissextoAMAisIntervaloDatas(){
             			 <DIV id="div_conteudodados" class="conteudodados">
 							<TABLE id="table_conteudodados" class="conteudodados" cellpadding="0" cellspacing="0">
 	            <?php	
-	            echo getHTMLTextoSpanCaixa("FiltroApost.Rob�");
+	            echo getHTMLTextoSpanCaixa("FiltroApost.Robï¿½");
 	            
 	            echo getInputText("asd", "asd", "daniel", null, 20, null, "onBlur=copiarTextoParaAreaTransferencia('asdasassdsasddsa','teste');");
 	            $conteudo = getInputText("teste", "teste", "daniel");

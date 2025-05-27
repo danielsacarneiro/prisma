@@ -150,7 +150,7 @@ function verificaOrgaoLicitante($cdOrgao, $levantarExcecao=true, $vogestorpk = n
 	}
 	$isorgaolici = existeItemNoArrayOuString(dominioCaracteristicasGestor::$CD_ORGAO_LICITANTE, $carac);
 	if(!$isorgaolici){
-		$message = "O Órgão selecionado '".$vogestor->descricao."' não é licitante. Regularize o cadastro em '".vogestor::getTituloJSP()."'";
+		$message = "O Ã“rgÃ£o selecionado '".$vogestor->descricao."' nÃ£o Ã© licitante. Regularize o cadastro em '".vogestor::getTituloJSP()."'";
 		if($levantarExcecao){
 			throw new excecaoGenerica($message);
 		}
@@ -181,7 +181,7 @@ function getColecaoOrgaoLicitante($levantarExcecao=true){
  * @return unknown
  */
 function getCdOrgaoLicitante($orgaods){
-	//MARRETA PRA PLS´S PROFISCO
+	//MARRETA PRA PLSÂ´S PROFISCO
 	if(existeStr1NaStr2ComSeparador($orgaods, "PROFISC*PROFIS", FALSE)){
 		$retorno = voorgao::$CD_ORGAO_SEFAZ;		
 	}else{

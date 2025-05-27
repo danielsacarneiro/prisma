@@ -152,7 +152,7 @@ class filtroConsultarDemandaGestao extends filtroManterDemanda{
 	static function getSQLDtDemandaTramitacaoSaida($nmTabelaTramitacao, $nmTabelaDemanda){
 		
 		$nmTabelaDemandaSaida = static::$NmTabelaDemandaTramSaida;
-		//a data de saida sera igual a data de referencia da tramitacao seguinte à atual
+		//a data de saida sera igual a data de referencia da tramitacao seguinte Ã  atual
 		//para tanto usa-se o subselect abaixo com a opcao do LIMIT 1 (pega o proximo registro maior que o atual)
 		$subSelectTramSaida = "(SELECT ".voDemandaTramitacao::$nmAtrDtReferencia." FROM $nmTabelaTramitacao $nmTabelaDemandaSaida ";
 		$subSelectTramSaida .= " WHERE ";
@@ -179,7 +179,7 @@ class filtroConsultarDemandaGestao extends filtroManterDemanda{
 	static function getSQLDtDemandaTramitacaoEntrada($nmTabelaTramitacao, $nmTabelaDemanda){
 	
 		$nmTabelaDemandaSaida = static::$NmTabelaDemandaTramEntrada;
-		//a data de saida sera igual a data de referencia da tramitacao seguinte à atual
+		//a data de saida sera igual a data de referencia da tramitacao seguinte Ã  atual
 		//para tanto usa-se o subselect abaixo com a opcao do LIMIT 1 (pega o proximo registro maior que o atual)
 		$colunaData =  voDemandaTramitacao::$nmAtrDtReferencia;
 		$subSelectTramSaida = "(SELECT $colunaData FROM $nmTabelaTramitacao $nmTabelaDemandaSaida ";
@@ -717,7 +717,7 @@ class filtroConsultarDemandaGestao extends filtroManterDemanda{
 		
 		if($this->inContratoComDtPropostaVencida != null){
 			/*if($this->vocontrato->dtProposta == null){
-				throw new excecaoGenerica("Consulta data proposta futura: campo obrigatório: vocontrato->dtproposta.");
+				throw new excecaoGenerica("Consulta data proposta futura: campo obrigatÃ³rio: vocontrato->dtproposta.");
 			}*/
 
 			//a data da comparacao eh a data de hoje

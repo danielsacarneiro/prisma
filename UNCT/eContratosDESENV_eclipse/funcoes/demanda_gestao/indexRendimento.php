@@ -165,7 +165,7 @@ function detalharDemandaRendimento(){
                     <TH class="headertabeladados" width="90%">Setor</TH>
                     <TH class="headertabeladados"width="1%" nowrap >Demandas</TH>
                     <TH class="headertabeladados"width="1%" nowrap >Entradas</TH>
-                    <TH class="headertabeladados"width="1%" nowrap >Saídas</TH>                    
+                    <TH class="headertabeladados"width="1%" nowrap >SaÃ­das</TH>                    
                 </TR>
                 <?php								
                 if (is_array($colecao))

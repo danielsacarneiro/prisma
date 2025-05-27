@@ -123,7 +123,7 @@ function mostrarGridPenalidade($voPA) {
 		$html .= "<TH class='headertabeladados' width='1%'>Num</TH>   \n";
 		$html .= "<TH class='headertabeladados' width='10%' nowrap>Tipo</TH> \n";
 		$html .= "<TH class='headertabeladados' width='80%'>Fundamento</TH> \n";
-		$html .= "<TH class='headertabeladados' width='1%'>Data.Aplicação</TH> \n";
+		$html .= "<TH class='headertabeladados' width='1%'>Data.AplicaÃ§Ã£o</TH> \n";
 		$html .= "</TR> \n";
 
 		for($i = 0; $i < $tamanho; $i ++) {

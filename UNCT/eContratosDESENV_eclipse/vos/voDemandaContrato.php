@@ -18,7 +18,7 @@ Class voDemandaContrato extends voentidade{
 	var $dbprocesso = "";
 
 	// ...............................................................
-	// Funcoes ( Propriedades e métodos da classe )
+	// Funcoes ( Propriedades e mÃ©todos da classe )
 
 	function __construct() {
 		parent::__construct();

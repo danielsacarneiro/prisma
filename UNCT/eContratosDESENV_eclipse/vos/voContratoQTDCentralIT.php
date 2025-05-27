@@ -23,7 +23,7 @@ class voContratoQTDCentralIT extends voentidade {
 	var $vocontrato;
 	
 	// ...............................................................
-	// Funcoes ( Propriedades e m√©todos da classe )
+	// Funcoes ( Propriedades e m√É¬©todos da classe )
 	function __construct($arrayChave = null) {
 		parent::__construct1 ($arrayChave);
 		//apenas tera historico quando reajuste retroativo for incluido
@@ -270,10 +270,10 @@ class voContratoQTDCentralIT extends voentidade {
 	private static function getColecaoSaldoRecurso(){
 		$vlFontetesouro = static::getVlFonteTesouroUnificado(); 
 		//$retorno[dominioCaracteristicasContratoConsumo::$CD_SALDO_PROFISCO] = array(dominioAreaSEFAZ::$IN_AREA_FIM => 457031.15, dominioAreaSEFAZ::$IN_AREA_MEIO => 685641.81);
-		//o valor acima indicado retirava do saldo PROFISCO DISPONIVEL as OS¥s que ainda seriam faturadas....isso nao pode ser feito porque elas tambem seriam contabilizadas quando faturassem
+		//o valor acima indicado retirava do saldo PROFISCO DISPONIVEL as OS¬¥s que ainda seriam faturadas....isso nao pode ser feito porque elas tambem seriam contabilizadas quando faturassem
 		// sinalizado pelo financeiro, segue nova configuracao do saldo em 03/04/2025, quando o valor dado na tabela SCI quando da prorrogacao foi corrigido para DFA		
 		$retorno[dominioCaracteristicasContratoConsumo::$CD_SALDO_PROFISCO] = array(dominioAreaSEFAZ::$IN_AREA_FIM => 716520.60, dominioAreaSEFAZ::$IN_AREA_MEIO => 883335);
-		//MUDANCA DE ENTENDIMENTO: AMBAS AS AREAS COMPARTILHAR√O O VALOR DO TESOURO...o saldo a utilizar vai depender do que ja foi consumido
+		//MUDANCA DE ENTENDIMENTO: AMBAS AS AREAS COMPARTILHAR√ÉO O VALOR DO TESOURO...o saldo a utilizar vai depender do que ja foi consumido
 		$retorno[dominioCaracteristicasContratoConsumo::$CD_SALDO_TESOURO] = array(dominioAreaSEFAZ::$IN_AREA_FIM => $vlFontetesouro, dominioAreaSEFAZ::$IN_AREA_MEIO => $vlFontetesouro);
 		return $retorno;		
 	}
@@ -293,7 +293,7 @@ class voContratoQTDCentralIT extends voentidade {
 		$ambosnulos = $fonteNula && $areaNula;  
 		
 		if($dadosObrigatorios && ($fonteNula || $areaNula)){
-			throw new excecaoAtributoObrigatorio("Ambos atributos Fonte e Area s„o obrigatÛrios para determinaÁ„o do saldo.");
+			throw new excecaoAtributoObrigatorio("Ambos atributos Fonte e Area s√£o obrigat√≥rios para determina√ß√£o do saldo.");
 		}		
 	
 		//isso ocorre porque a solucao escolhida permite o saldo TESOURO compartilhado entre as duas areas

@@ -26,7 +26,7 @@ setCabecalho($titulo);
 <?php
 echo "<b>EXECUCAO DE AGENDADOR DE TAREFAS WINDOWS</b>.<br><br>";
 if(isDiaUtil(getDataHoje())){
-	//RelatÛrio di·rio
+	//Relat√≥rio di√°rio
 	echo getTagHTMLAbreFormulario();
 	require_once (caminho_funcoes. "alertas/alerta_email_unico.php");
 	echo getTagHTMLFechaFormulario();

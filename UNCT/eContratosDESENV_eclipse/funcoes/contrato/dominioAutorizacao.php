@@ -8,6 +8,9 @@ class dominioAutorizacao extends dominio {
 	static $CD_AUTORIZ_SAD_PGE_GOV = 5;
 	static $CD_AUTORIZ_GOV = 6;
 	
+	static $CD_PENDENCIA_PEINTEGRADO = 7;
+	static $DS_PENDENCIA_PEINTEGRADO = "PEIntegrado";
+	
 	static $DS_AUTORIZ_PGE = "PGE";
 	static $DS_AUTORIZ_SAD = "SAD";
 	static $DS_AUTORIZ_SAD_PGE = "PGE e SAD";
@@ -122,6 +125,7 @@ class dominioAutorizacao extends dominio {
 		return array (
 				self::$CD_AUTORIZ_SAD => self::$DS_AUTORIZ_SAD,
 				self::$CD_AUTORIZ_PGE => self::$DS_AUTORIZ_PGE,
+		        self::$CD_PENDENCIA_PEINTEGRADO => self::$DS_PENDENCIA_PEINTEGRADO,
 		);
 	}
 	
@@ -137,7 +141,7 @@ class dominioAutorizacao extends dominio {
 	}
 	
 	static function getMSGPendenciasPorSetor($cdsetor) {
-		return "ATENÇÃO: Há pendências registradas na função '".voContratoInfo::getTituloJSP()."' para a " . dominioSetor::getDescricao($cdsetor) . ". CONFIRMAR O ENVIO ANTES DE PROSSEGUIR.";
+		return "ATENÃ‡ÃƒO: HÃ¡ pendÃªncias registradas na funÃ§Ã£o '".voContratoInfo::getTituloJSP()."' para a " . dominioSetor::getDescricao($cdsetor) . ". CONFIRMAR O ENVIO ANTES DE PROSSEGUIR.";
 	}
 	
 }

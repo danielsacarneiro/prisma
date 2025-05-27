@@ -146,7 +146,7 @@ inserirInputsFormConsultar($numTotalRegistros);
     <TABLE id="table_filtro" class="filtro" cellpadding="0" cellspacing="0">
         <TBODY>
 			<TR>
-                <TH class="campoformulario" nowrap>Código:</TH>
+                <TH class="campoformulario" nowrap>CÃ³digo:</TH>
                 <TD class="campoformulario" width="1%"><INPUT type="text" id="<?=vopessoa::$nmAtrCd?>" name="<?=vopessoa::$nmAtrCd?>"  value="<?php if($filtro->cd != null) echo complementarCharAEsquerda($filtro->cd, "0", TAMANHO_CODIGOS);?>"  class="camponaoobrigatorio" size="7" ></TD>
                 <TH class="campoformulario" nowrap width="1%">Nome:</TH>
                 <TD class="campoformulario" ><INPUT type="text" id="<?=vopessoa::$nmAtrNome?>" name="<?=vopessoa::$nmAtrNome?>"  value="<?php echo($nome);?>"  class="camponaoobrigatorio" size="50" ></TD>
@@ -154,7 +154,7 @@ inserirInputsFormConsultar($numTotalRegistros);
             <TR>
                 <TH class="campoformulario" width="1%" nowrap>CNPJ/CPF:</TH>
                 <TD class="campoformulario" ><INPUT type="text" id="<?=vopessoa::$nmAtrDoc?>" name="<?=vopessoa::$nmAtrDoc?>" onkeyup="formatarCampoCNPFouCNPJ(this, event);" value="<?php echo($doc);?>" class="camponaoobrigatorio" size="20" maxlength="18"></TD>
-                <TH class="campoformulario" nowrap>Vínculo:</TH>
+                <TH class="campoformulario" nowrap>VÃ­nculo:</TH>
                 <TD class="campoformulario" colspan="1">
                      <?php
                     include_once("biblioteca_htmlPessoa.php");
@@ -163,7 +163,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                     
                     include_once(caminho_util. "dominioSimNao.php");
                     $comboSimNao = new select(dominioSimNao::getColecao());
-                    echo "&nbsp;&nbsp;Atribuição de PAAP?: ";
+                    echo "&nbsp;&nbsp;AtribuiÃ§Ã£o de PAAP?: ";
                     echo $comboSimNao->getHtmlCombo(vopessoavinculo::$nmAtrInAtribuicaoPAAP,vopessoavinculo::$nmAtrInAtribuicaoPAAP, $filtro->inAtribuicaoPAAP, true, "camponaoobrigatorio", false,"");
                     
                     $nmCampoCaracter = filtroManterPessoa::$ID_REQ_InCaracteristicas ."[]";
@@ -193,11 +193,11 @@ inserirInputsFormConsultar($numTotalRegistros);
                 <TD class="campoformulario" ><INPUT type="text" id="<?=vopessoa::$nmAtrEmailSEI?>" name="<?=vopessoa::$nmAtrEmailSEI?>"  value="<?php echo($filtro->emailSEI);?>"  class="camponaoobrigatorio" size="40" ></TD>
             </TR>                                   
             <TR>
-                <TH class="campoformulario" nowrap>Órgão.Gestor:</TH>
+                <TH class="campoformulario" nowrap>Ã“rgÃ£o.Gestor:</TH>
                 <TD class="campoformulario" colspan="3">
-                    Código: <INPUT type="text" id="<?=vogestor::$nmAtrCd?>" name="<?=vogestor::$nmAtrCd?>"  value="<?php if($filtro->cdGestor != null) 
+                    CÃ³digo: <INPUT type="text" id="<?=vogestor::$nmAtrCd?>" name="<?=vogestor::$nmAtrCd?>"  value="<?php if($filtro->cdGestor != null) 
                     	echo complementarCharAEsquerda($filtro->cdGestor, "0", TAMANHO_CODIGOS);?>"  onKeyUp='validarCampoNumericoPositivo(this);' class="camponaoobrigatorio" size="7" >
-                    Descrição: <INPUT type="text" id="<?=vogestor::$nmAtrDescricao?>" name="<?=vogestor::$nmAtrDescricao?>"  value="<?php echo($filtro->dsGestor);?>"  class="camponaoobrigatorio" size="40" >
+                    DescriÃ§Ã£o: <INPUT type="text" id="<?=vogestor::$nmAtrDescricao?>" name="<?=vogestor::$nmAtrDescricao?>"  value="<?php echo($filtro->dsGestor);?>"  class="camponaoobrigatorio" size="40" >
             </TR>
        <?php
        echo getComponenteConsultaFiltro($vo->temTabHistorico, $filtro);
@@ -221,13 +221,13 @@ inserirInputsFormConsultar($numTotalRegistros);
                   <?php 
                   }
                   ?>                  
-                    <TH class="headertabeladados" width="1%">Código</TH>
+                    <TH class="headertabeladados" width="1%">CÃ³digo</TH>
                     <TH class="headertabeladados" width="20%">Nome</TH>
                     <TH class="headertabeladados">Doc.</TH>
-                    <TH class="headertabeladados">Vínculo</TH>
+                    <TH class="headertabeladados">VÃ­nculo</TH>
                     <TH class="headertabeladados">Gestor</TH>
                     <TH class="headertabeladados">Fiscal</TH>
-                    <TH class="headertabeladados" width="30%">Endereço</TH>
+                    <TH class="headertabeladados" width="30%">EndereÃ§o</TH>
                     <TH class="headertabeladados" width="35%">Email</TH>
                     <TH class="headertabeladados" width="15%">Telefone</TH>
                 </TR>
@@ -282,7 +282,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                     <TD class="tabeladadosalinhadocentro" colspan=12><?=$paginacao->criarLinkPaginacaoGET()?></TD>
                 </TR>				
                 <TR>
-                    <TD class="totalizadortabeladadosalinhadodireita" colspan=12>Total de registro(s) na página: <?=$i?></TD>
+                    <TD class="totalizadortabeladadosalinhadodireita" colspan=12>Total de registro(s) na pÃ¡gina: <?=$i?></TD>
                 </TR>
                 <TR>
                     <TD class="totalizadortabeladadosalinhadodireita" colspan=12>Total de registro(s): <?=$numTotalRegistros?></TD>

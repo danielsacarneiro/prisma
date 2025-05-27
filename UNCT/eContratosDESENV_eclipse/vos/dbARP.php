@@ -131,7 +131,7 @@ class dbARP extends dbprocesso {
 			//conforme formatos das ATAS usados pela SAD em https://www.sad.pe.gov.br/compras-e-licitacoes/47-compras-e-licitacoes/22693-atas-de-registro-de-precos-corporativas 
 			//escrito em 31/03/2025
 			if($isSAD && !$tamanhoValidoARP){
-				throw new excecaoAtributoInvalido("O número da ARP exige formatação específica para seu órgão gestor.");
+				throw new excecaoAtributoInvalido("O nÃºmero da ARP exige formataÃ§Ã£o especÃ­fica para seu Ã³rgÃ£o gestor.");
 			}
 			
 			/*if(strlen($arp) > 15){

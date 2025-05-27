@@ -25,7 +25,7 @@ $titulo = $vo->getTituloJSP();
 $complementoTit = "";
 $isExclusao = false;
 if($isHistorico)
-	$complementoTit = " Histórico";
+	$complementoTit = " HistÃ³rico";
 
 $funcao = @$_GET["funcao"];
 if($funcao == constantes::$CD_FUNCAO_EXCLUIR){
@@ -105,9 +105,9 @@ function confirmar() {
 	            <TH class="campoformulario" nowrap width="1%">Demanda:</TH>
 	            <TD class="campoformulario" colspan=3>	            
 	            <?php echo "Ano: " . $selectExercicio->getHtmlCombo("","", $vo->ano, true, "camporeadonly", false, " disabled ");?>	            	            
-	            Número: <INPUT type="text" value="<?=complementarCharAEsquerda($vo->cd, "0", TAMANHO_CODIGOS);?>"  class="camporeadonly" size="6" readonly>
+	            NÃºmero: <INPUT type="text" value="<?=complementarCharAEsquerda($vo->cd, "0", TAMANHO_CODIGOS);?>"  class="camporeadonly" size="6" readonly>
 	            <?php echo "Tipo: " . $comboTipo->getHtmlCombo("","", $voDemanda->tipo, true, "camporeadonly", false, " disabled ");?>
-	            Tramitação: <INPUT type="text" value="<?=complementarCharAEsquerda($vo->sq, "0", TAMANHO_CODIGOS);?>"  class="camporeadonly" size="6" readonly>
+	            TramitaÃ§Ã£o: <INPUT type="text" value="<?=complementarCharAEsquerda($vo->sq, "0", TAMANHO_CODIGOS);?>"  class="camporeadonly" size="6" readonly>
 	            
 	            <INPUT type="hidden" id="<?=voDemandaTramitacao::$nmAtrAno?>" name="<?=voDemandaTramitacao::$nmAtrAno?>" value="<?=$vo->ano?>">
 				<INPUT type="hidden" id="<?=voDemandaTramitacao::$nmAtrCd?>" name="<?=voDemandaTramitacao::$nmAtrCd?>" value="<?=$vo->cd?>">	            			  
@@ -126,7 +126,7 @@ function confirmar() {
 				</TD>
 	        </TR>
 	        <TR>
-	            <TH class="campoformulario" nowrap width="1%">Título:</TH>
+	            <TH class="campoformulario" nowrap width="1%">TÃ­tulo:</TH>
 	            <TD class="campoformulario" colspan=3>				
 	            <INPUT type="text" value="<?=$vo->texto?>"  class="camporeadonly" size="80" readonly>	            	                        	                        
 	        </TR>	        	        

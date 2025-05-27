@@ -255,7 +255,7 @@ inserirInputsFormConsultar($numTotalRegistros);
 				$combo = new select(dominioAreaSEFAZ::getColecao());
 				$arrayarea = array(voContratoConsumoItem::$nmAtrInArea, voContratoConsumoItem::$nmAtrInArea, $filtro->inArea, true, "camponaoobrigatorio", false, "");
 				$arrayarea[13] = true;
-				echo " ¡rea: ". $combo->getHtmlComboArray($arrayarea);
+				echo " √Årea: ". $combo->getHtmlComboArray($arrayarea);
 				
 				$combo = new select(dominioTpDocConsumo::getColecao());
 				echo " |Tipo.Doc.: ". $combo->getHtmlCombo(voContratoConsumoItem::$nmAtrTpDoc, voContratoConsumoItem::$nmAtrTpDoc, $filtro->tpDocConsumo, true, "camponaoobrigatorio", false, "");				
@@ -283,7 +283,7 @@ inserirInputsFormConsultar($numTotalRegistros);
 	            class="camponaoobrigatorio" size="3"
 	            onkeyup="validarCampoNumericoPositivo(this);"
 	            >	            
-	            | PerÌodo.Registro: 
+	            | Per√≠odo.Registro: 
 	            <?php 
 	            $idTextDtEfeitos = filtroManterContratoConsumoItem::$ID_REQ_DtRegistroInicial;
 	            echo getInputTextData($idTextDtEfeitos, $idTextDtEfeitos, $filtro->dtRegistroInicial);
@@ -329,7 +329,7 @@ inserirInputsFormConsultar($numTotalRegistros);
             	class="camponaoobrigatorioalinhadodireita" size="15">            	
 	            
 	            <?php	            
-	            echo "| Saldo.Outra.¡rea?: " . $comboSimNao->getHtmlCombo(voContratoConsumoItem::$nmAtrInAutorizacaoSaldoGestao,
+	            echo "| Saldo.Outra.√Årea?: " . $comboSimNao->getHtmlCombo(voContratoConsumoItem::$nmAtrInAutorizacaoSaldoGestao,
 	            		voContratoConsumoItem::$nmAtrInAutorizacaoSaldoGestao,
 	            		$filtro->inAutorizacaoSaldoOutraArea, true, "camponaoobrigatorio", false, " ");
 	            
@@ -369,8 +369,8 @@ inserirInputsFormConsultar($numTotalRegistros);
                     <TH class="headertabeladados" width="1%">Contrato</TH>                    
                     <TH class="headertabeladados" width="1%" nowrap>Cd.Efisco</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Item</TH>
-                    <TH class="headertabeladados" width="80%" nowrap>DescriÁ„o</TH>
-                    <TH class="headertabeladados" width="1%" nowrap>¡rea</TH>
+                    <TH class="headertabeladados" width="80%" nowrap>Descri√ß√£o</TH>
+                    <TH class="headertabeladados" width="1%" nowrap>√Årea</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Carac.</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Projeto</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Tp.Doc</TH>
@@ -505,7 +505,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                     <TD class="tabeladadosalinhadocentro" colspan=<?=$colspan?>><?=$paginacao->criarLinkPaginacaoGET()?></TD>
                 </TR>				
                 <TR>
-                    <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s) na p·gina: <?=$i?></TD>
+                    <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s) na p√°gina: <?=$i?></TD>
                 </TR>
                 <TR>
                     <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s): <?=$numTotalRegistros?></TD>

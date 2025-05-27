@@ -38,7 +38,7 @@ try{
 	}else if($isplanilhaRoboApost){
 		$tamplanilha = sizeof($colecaoPlanilha);
 		if($tamplanilha > 40){
-			throw new excecaoGenerica("Tamanho m·ximo da planilha extrapolado.");
+			throw new excecaoGenerica("Tamanho m√°ximo da planilha extrapolado.");
 		}
 		
 		gerarPlanilhaExportacaoApostilamentoRobo($filtro, $colecaoPlanilha);
@@ -172,12 +172,12 @@ TD.tabeladadosdestacadoamarelo{
 						
 						$tamAtributos = sizeof($arrayAtributos);
 						
-						$dsTitulo = "PLANILHA EXTRA«√O " . constantes::$nomeSistema;
+						$dsTitulo = "PLANILHA EXTRA√á√ÉO " . constantes::$nomeSistema;
 						if($isExtracaoLAI){
 							$dsTitulo = "ANEXO IX - MAPA DE CONTRATOS (ITEM 12.1 DO ANEXO I, DA PORTARIA SCGE No 27/2022)";
 							$iscontrato = true;
 							if(existeItemNoArrayOuString(dominioTipoContrato::$CD_TIPO_CONVENIO, $filtro->tipo)){
-								$dsTitulo = "ANEXO VI - MAPA DE ACORDOS DE COOPERA«√O T…CNICA (ITEM 9.3 DO ANEXO I, DA PORTARIA SCGE No 27/2022)";
+								$dsTitulo = "ANEXO VI - MAPA DE ACORDOS DE COOPERA√á√ÉO T√âCNICA (ITEM 9.3 DO ANEXO I, DA PORTARIA SCGE No 27/2022)";
 								$iscontrato = false;
 							}
 						}
@@ -207,7 +207,7 @@ TD.tabeladadosdestacadoamarelo{
                 
                 if($isExtracaoLAI){
 				?>
-					<TH class="headertabeladados" width="1%">SITUA«√O [20]</TH>
+					<TH class="headertabeladados" width="1%">SITUA√á√ÉO [20]</TH>
                 <?php								
                 }
 				?>
@@ -231,7 +231,7 @@ TD.tabeladadosdestacadoamarelo{
 	                
 	                if($isExtracaoLAI){
 	                ?>
-	                <TD class="tabeladados" width="1%">EM EXECU«√O</TD>
+	                <TD class="tabeladados" width="1%">EM EXECU√á√ÉO</TD>
 	                <?php								
 	                }
 	                ?>	                	                

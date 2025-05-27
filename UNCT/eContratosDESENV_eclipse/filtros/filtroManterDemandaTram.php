@@ -240,11 +240,11 @@ class filtroManterDemandaTram extends filtroManterDemanda{
 	
 	function getAtributosOrdenacao(){
 		$varAtributos = array(
-				voDemandaTramitacao::$nmAtrDtReferencia => "Data.ReferÍncia",
-				filtroManterDemanda::$NmColDhUltimaMovimentacao => "Data.MovimentaÁ„o",
+				voDemandaTramitacao::$nmAtrDtReferencia => "Data.Refer√™ncia",
+				filtroManterDemanda::$NmColDhUltimaMovimentacao => "Data.Movimenta√ß√£o",
 				voDemandaTramitacao::$nmAtrAno => "Ano",
-				voDemandaTramitacao::$nmAtrCd => "N˙mero",
-				voDemandaTramitacao::$nmAtrSq => "TramitaÁ„o"
+				voDemandaTramitacao::$nmAtrCd => "N√∫mero",
+				voDemandaTramitacao::$nmAtrSq => "Tramita√ß√£o"
 		);
 		return $varAtributos;
 	}

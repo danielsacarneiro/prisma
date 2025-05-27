@@ -1,20 +1,20 @@
 <?php
 /**
- * Define uma classe de exceção
+ * Define uma classe de exceÃ§Ã£o
 */
 class excecaoUnidadeSemAcessoSEI extends excecaoGenerica
 {	
-	static $MSG_UNIDADE_SEM_ACESSO_DOC = "não possui acesso ao documento";
-	static $MSG_UNIDADE_SEM_ACESSO_SEI = "não possui acesso ao processo";
-	static $MSG_OPERACAO_NAO_CONFIGURADA = "enhuma operação configurada";
+	static $MSG_UNIDADE_SEM_ACESSO_DOC = "nÃ£o possui acesso ao documento";
+	static $MSG_UNIDADE_SEM_ACESSO_SEI = "nÃ£o possui acesso ao processo";
+	static $MSG_OPERACAO_NAO_CONFIGURADA = "enhuma operaÃ§Ã£o configurada";
 	
 	private $isVerificarComOutraUnidade;
 	public $cdSetorAVerificar;
-	// Redefine a exceção de forma que a mensagem não seja opcional
+	// Redefine a exceÃ§Ã£o de forma que a mensagem nÃ£o seja opcional
 	public function __construct($message = null, Exception $previous = null) {		
-		// código
-		// garante que tudo está corretamente inicializado
-		$messagetemp = 'Acesso ao SEI indisponível';
+		// cÃ³digo
+		// garante que tudo estÃ¡ corretamente inicializado
+		$messagetemp = 'Acesso ao SEI indisponÃ­vel';
 		if(isAtributoValido($message)){
 			$conector = "<br>";
 		}

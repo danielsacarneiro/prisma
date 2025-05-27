@@ -5,7 +5,7 @@ include_once ("vocontrato.php");
 class dbDemanda extends dbprocesso {
 	static $FLAG_PRINTAR_SQL = false;
 	static $FATOR_CORRECAO_ASSESSOR = "1.4";
-	function consultarPorChaveTelaColecaoContrato($vo, $isHistorico) {
+	function consultarPorChaveTelaColecaoContrato($vo, $isHistorico=false) {
 		try {
 			$colecao = $this->consultarPorChaveTelaJoinContrato ( $vo, $isHistorico, true );
 			$vo->getDadosBanco ( $colecao );
@@ -204,7 +204,7 @@ class dbDemanda extends dbprocesso {
 		$queryJoin .= $nmTabelaPA . "." . voPA::$nmAtrAnoDemanda . "=" . $nmTabela . "." . voDemanda::$nmAtrAno;
 		$queryJoin .= "\n AND " . $nmTabelaPA . "." . voPA::$nmAtrCdDemanda . "=" . $nmTabela . "." . voDemanda::$nmAtrCd;
 		
-		// o join com group by é para o caso de haver 2 ou mais empresas para o mesmo doc (O QUE NAO PODE ACONTECER)
+		// o join com group by Ã© para o caso de haver 2 ou mais empresas para o mesmo doc (O QUE NAO PODE ACONTECER)
 		$groupbyPessoaPAAPDOC = vopessoa::$nmAtrDoc;
 		$queryJoin .= "\n LEFT JOIN (select * from $nmTabelaPessoa group by $groupbyPessoaPAAPDOC) $nmTabelaContratadaPAAP ";
 		$queryJoin .= "\n ON ";
@@ -1346,7 +1346,7 @@ class dbDemanda extends dbprocesso {
 			$vousuinfo = getVOUsuarioInfoLogado();
 			$retorno = $vousuinfo->cdSetorVinculo == dominioSetor::$CD_SETOR_GEAC; 
 			if (! $retorno) {
-				throw new excecaoGenerica("Usuário não tem permissão para a operação.");
+				throw new excecaoGenerica("UsuÃ¡rio nÃ£o tem permissÃ£o para a operaÃ§Ã£o.");
 			}
 				
 			/*if (isUsuarioAdmin () || isUsuarioPorCaracteristica ( dominioUsuarioCaracteristicas::$CD_CHEFE )) {
@@ -1360,7 +1360,7 @@ class dbDemanda extends dbprocesso {
 					if ($setorAtual == null || $vo->cdSetor == $setorAtual) {
 						$retorno = true;
 					} else {
-						$msg .= "A demanda deve estar encaminhada ao setor responsável para '$textoFuncao'";
+						$msg .= "A demanda deve estar encaminhada ao setor responsÃ¡vel para '$textoFuncao'";
 						$conector = " ou ";
 					}
 					
@@ -1368,7 +1368,7 @@ class dbDemanda extends dbprocesso {
 						// valida tambem se o usuario logado for o mesmo que incluiu a demanda, permite excluir
 						$retorno = true;
 					} else {
-						$msg .= $conector . "'$textoFuncao' permitido/a para o usuário que incluiu a demanda";
+						$msg .= $conector . "'$textoFuncao' permitido/a para o usuÃ¡rio que incluiu a demanda";
 						$conector = " ou ";
 					}
 					
@@ -1380,7 +1380,7 @@ class dbDemanda extends dbprocesso {
 				}
 			}*/
 		} else {
-			throw new excecaoGenerica ( "Demanda não encontrada. Verifique com o " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR );
+			throw new excecaoGenerica ( "Demanda nÃ£o encontrada. Verifique com o " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR );
 		} // else echo "COLECAO VAZIA";
 		
 		return $retorno;
@@ -1402,7 +1402,7 @@ class dbDemanda extends dbprocesso {
 		$isconvenio = in_array ( $voContrato->tipo, dominioTipoContrato::getColecaoConvenios () );
 		$inCaracteristicas = $voContrato->inCaracteristicas;
 		if(!isAtributoValido($inCaracteristicas)){
-			throw new excecaoAtributoObrigatorio("As características do termo são de informação obrigatória!");
+			throw new excecaoAtributoObrigatorio("As caracterÃ­sticas do termo sÃ£o de informaÃ§Ã£o obrigatÃ³ria!");
 		}
 		
 		$cdEspecie = $voContrato->cdEspecie;
@@ -1410,7 +1410,7 @@ class dbDemanda extends dbprocesso {
 		$isEspecieCadastrarLicon = $cdEspecie != dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOQUITACAO && (in_array ( $cdEspecie, array_keys ( dominioEspeciesContrato::getColecaoLicon () ) ) 
 				|| existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraValorContrato()), $inCaracteristicas));
 		
-		//conforme art 14 RESOLUÇÃO tricunal de contas pe TC Nº 231, DE 27 DE MARÇO DE 2024
+		//conforme art 14 RESOLUÃ‡ÃƒO tricunal de contas pe TC NÂº 231, DE 27 DE MARÃ‡O DE 2024
 		//$vocontratoInfo = new voContratoInfo();
 		if($vocontratoInfo != null){
 			$isDispensaValorCadastroRemessaTCE = $vocontratoInfo->vopl->cdDispensaArtigo == dominioDispensaLicitacao::$CD_ART75_IouII_NLC;
@@ -1440,7 +1440,7 @@ class dbDemanda extends dbprocesso {
 			$dbcontratolicon = new dbContratoLicon ();
 			$colecao = $dbcontratolicon->consultarTelaConsulta ( $volicon, $filtrolicon );
 			if (isColecaoVazia ( $colecao )) {
-				throw new excecaoGenerica ( "Fechamento não permitido: regularize o cadastro na função '" . voContratoLicon::getTituloJSP () . "'." );
+				throw new excecaoGenerica ( "Fechamento nÃ£o permitido: regularize o cadastro na funÃ§Ã£o '" . voContratoLicon::getTituloJSP () . "'." );
 			}
 		}
 		
@@ -1468,10 +1468,10 @@ class dbDemanda extends dbprocesso {
 		
 		if ($isTermoAssinadoSEI && (($isCaracteristicaInvalida && ! $isApostilamento) || ! $isNumIncidenteCadastroInformado)) {
 			if (! $isNumIncidenteCadastroInformado) {
-				$msgcomplementar = "<br>Informe o número do incidente que originou o cadastro do fornecedor externo no SEI no campo 'observações'.";
-				$msgcomplementar .= "Caso não o tenha, siga as orientações na tela de 'ALTERAÇÃO' na função '" . vopessoa::getTituloJSP () . "'.";
+				$msgcomplementar = "<br>Informe o nÃºmero do incidente que originou o cadastro do fornecedor externo no SEI no campo 'observaÃ§Ãµes'.";
+				$msgcomplementar .= "Caso nÃ£o o tenha, siga as orientaÃ§Ãµes na tela de 'ALTERAÃ‡ÃƒO' na funÃ§Ã£o '" . vopessoa::getTituloJSP () . "'.";
 			}
-			throw new excecaoGenerica ( "Fechamento não permitido: preencha os campos da contratada que se referem aos dados de assinatura no SEI, na função '" . vopessoa::getTituloJSP () . "'$msgcomplementar|" . $vopessoa->toString () . "." );
+			throw new excecaoGenerica ( "Fechamento nÃ£o permitido: preencha os campos da contratada que se referem aos dados de assinatura no SEI, na funÃ§Ã£o '" . vopessoa::getTituloJSP () . "'$msgcomplementar|" . $vopessoa->toString () . "." );
 		}
 		
 		if (! $isConvenio && ! $isAdesaoSAD) {
@@ -1494,7 +1494,7 @@ class dbDemanda extends dbprocesso {
 			$existe = $array [0];
 			$vodemanda = $array [1];
 			if ($existe) {
-				$message = "Já existe demanda de PRORROGAÇÃO não assinada para o mesmo termo: " . $vodemanda->getMensagemComplementarTelaSucesso () . ".";
+				$message = "JÃ¡ existe demanda de PRORROGAÃ‡ÃƒO nÃ£o assinada para o mesmo termo: " . $vodemanda->getMensagemComplementarTelaSucesso () . ".";
 				throw new excecaoGenerica ( $message );
 			}
 		}
@@ -1526,10 +1526,10 @@ class dbDemanda extends dbprocesso {
 			$vaiValidarcontrato = $isProrrog || $isSituacaoSistemasExternos;
 			
 			if (! $temcontrato) {
-				throw new excecaoGenerica ( "Demanda de contrato exige informação do contrato." );
+				throw new excecaoGenerica ( "Demanda de contrato exige informaÃ§Ã£o do contrato." );
 			}
 			if ($tpDemandaContrato == null || $tpDemandaContrato == "" || isColecaoVazia ( $tpDemandaContrato )) {
-				throw new excecaoGenerica ( "Os campos informações complementares da demanda/contrato são obrigatórios." );
+				throw new excecaoGenerica ( "Os campos informaÃ§Ãµes complementares da demanda/contrato sÃ£o obrigatÃ³rios." );
 			}
 			
 			if ($vaiValidarcontrato) {
@@ -1565,7 +1565,7 @@ class dbDemanda extends dbprocesso {
 				//se o registro tem q ser validado, exige cadastro no remessaTCE antes
 				$isRegistroValidar = isRegistroSistemasExternosValido($vocontratopk);
 				if(!$isRegistroValidar){
-					throw new excecaoGenerica ( "Para a situação da demanda em questão, informe a data da publicação do termo." );
+					throw new excecaoGenerica ( "Para a situaÃ§Ã£o da demanda em questÃ£o, informe a data da publicaÃ§Ã£o do termo." );
 				}
 			}
 			
@@ -1580,7 +1580,7 @@ class dbDemanda extends dbprocesso {
 					try {
 						$vocontratoinfotemp = $vocontratoinfotemp->dbprocesso->consultarPorChaveVO ( $vocontratoinfotemp );
 					} catch ( excecaoChaveRegistroInexistente $ex ) {
-						throw new excecaoChaveRegistroInexistente ( "Verifique a inclusão das informações adicionais ao contrato relacionado|" . $vocontrato->getCodigoContratoFormatado ( true ), null, $vocontratoinfotemp );
+						throw new excecaoChaveRegistroInexistente ( "Verifique a inclusÃ£o das informaÃ§Ãµes adicionais ao contrato relacionado|" . $vocontrato->getCodigoContratoFormatado ( true ), null, $vocontratoinfotemp );
 					}
 				} else {
 					$vocontratoinfotemp = clone $vocontratoInfo;
@@ -1588,17 +1588,17 @@ class dbDemanda extends dbprocesso {
 				
 				$seraprorrog = getAtributoComoBooleano ( $vocontratoinfotemp->inSeraProrrogado );
 				if (! $seraprorrog && ! $isContratoAssinado && !$isSituacaoArquivar) {
-					throw new excecaoAtributoInvalido ( "Prorrogação inválida: contrato não será prorrogado conforme função '" . voContratoInfo::getTituloJSP () 
-							. "'.<br>Confirme a informação antes de prosseguir |" . $vocontrato->getCodigoContratoFormatado ( true ), null, $vocontratoinfotemp );
+					throw new excecaoAtributoInvalido ( "ProrrogaÃ§Ã£o invÃ¡lida: contrato nÃ£o serÃ¡ prorrogado conforme funÃ§Ã£o '" . voContratoInfo::getTituloJSP () 
+							. "'.<br>Confirme a informaÃ§Ã£o antes de prosseguir |" . $vocontrato->getCodigoContratoFormatado ( true ), null, $vocontratoinfotemp );
 				}
 			}
 		}else if($isDemandaTACSemContrato){
 			//varDumpAdmin($tipo);
 			if($tipo != dominioTipoDemanda::$CD_TIPO_DEMANDA_TAC){
-				throw new excecaoGenerica ("Demanda desta natureza exige numeração específica do tipo '".dominioTipoDemanda::getDescricao(dominioTipoDemanda::$CD_TIPO_DEMANDA_TAC)."'.");
+				throw new excecaoGenerica ("Demanda desta natureza exige numeraÃ§Ã£o especÃ­fica do tipo '".dominioTipoDemanda::getDescricao(dominioTipoDemanda::$CD_TIPO_DEMANDA_TAC)."'.");
 			}
 			if(isAtributoValido($cdEspecie) && $cdEspecie != dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER){
-				throw new excecaoGenerica ("Demanda desta natureza só é permitida para termos '".dominioEspeciesContrato::getDescricao(dominioEspeciesContrato::$DS_ESPECIE_CONTRATO_MATER)."'.");
+				throw new excecaoGenerica ("Demanda desta natureza sÃ³ Ã© permitida para termos '".dominioEspeciesContrato::getDescricao(dominioEspeciesContrato::$DS_ESPECIE_CONTRATO_MATER)."'.");
 			}			
 		}
 		
@@ -1617,15 +1617,15 @@ class dbDemanda extends dbprocesso {
 		
 		/*
 		 * if ($isTipoDemandaTAC xor $isEspecieTAC) {
-		 * $msg = "Para a demanda selecionada, é necessário utilizar o TIPO DEMANDA '".dominioTipoDemanda::$DS_TIPO_DEMANDA_TAC."' e
-		 * a espécie do termo '".dominioEspeciesContrato::$DS_ESPECIE_CONTRATO_TERMOAJUSTE."' simultaneamente.";
+		 * $msg = "Para a demanda selecionada, Ã© necessÃ¡rio utilizar o TIPO DEMANDA '".dominioTipoDemanda::$DS_TIPO_DEMANDA_TAC."' e
+		 * a espÃ©cie do termo '".dominioEspeciesContrato::$DS_ESPECIE_CONTRATO_TERMOAJUSTE."' simultaneamente.";
 		 * throw new excecaoGenerica ( $msg );
 		 * }
 		 */
 		
 		if($temcontrato){
 			if ($isTipoDemandaMinuta || $isTipoDemandaTAC) {
-				$msg = "Demandas do tipo '" . dominioTipoDemanda::getDescricao($tipo) . "' devem ser cadastradas quando NÃO houver contrato relacionado.";
+				$msg = "Demandas do tipo '" . dominioTipoDemanda::getDescricao($tipo) . "' devem ser cadastradas quando NÃƒO houver contrato relacionado.";
 				throw new excecaoGenerica ( $msg );
 			}
 		}else if(dominioTipoDemanda::isContratoObrigatorio ( $tipo )){
@@ -1672,7 +1672,7 @@ class dbDemanda extends dbprocesso {
 				// throw new excecaoSistemaEmManutencao();
 			}
 		}else{
-			$vo->acrescentarMsgComplementarRetornoTela("Dados da publicação não validados.");
+			$vo->acrescentarMsgComplementarRetornoTela("Dados da publicaÃ§Ã£o nÃ£o validados.");
 		}
 	}
 	static function validaPublicacao($vo, $vocontrato) {
@@ -1724,14 +1724,14 @@ class dbDemanda extends dbprocesso {
 		
 		if (! $isAutoridadeTramitacao) {
 			if ($incluiuCondicionante || $retirouCondicionante) {
-				throw new excecaoGenerica ( "Usuário não tem permissão para alteração da condicionante. Verifique com a autoridade superior." );
+				throw new excecaoGenerica ( "UsuÃ¡rio nÃ£o tem permissÃ£o para alteraÃ§Ã£o da condicionante. Verifique com a autoridade superior." );
 			}
 			// if(!$isAutoridadeTramitacao && $temVistoATJACondicionado && !$isSituacaoPermiteTramitacaoCondicionada){
 			if ($temVistoATJACondicionado) {
-				throw new excecaoGenerica ( "Alteração de demanda inválido. Resolva as condicionantes ao visto jurídico, solicitando, posteriormente, liberação à '" . dominioSetor::$DS_SETOR_GEAC . "'." );
+				throw new excecaoGenerica ( "AlteraÃ§Ã£o de demanda invÃ¡lido. Resolva as condicionantes ao visto jurÃ­dico, solicitando, posteriormente, liberaÃ§Ã£o Ã  '" . dominioSetor::$DS_SETOR_GEAC . "'." );
 			}
 		} elseif ($temVistoATJACondicionado) {
-			$vo->setMsgComplementarRetornoTela ( "<br>ATENÇÃO: Há condicionantes a serem atendidas.", false );
+			$vo->setMsgComplementarRetornoTela ( "<br>ATENÃ‡ÃƒO: HÃ¡ condicionantes a serem atendidas.", false );
 		}
 	}
 	function validarAlteracao($vo) {
@@ -1784,7 +1784,7 @@ class dbDemanda extends dbprocesso {
 		$vo->isResponsavelRevisorAlterado = $vo->cdPessoaRespRevisor != $voDemandaBase->cdPessoaRespRevisor;
 		$vo->isResponsavelApoioAlterado = $vo->cdPessoaRespApoio != $voDemandaBase->cdPessoaRespApoio;
 		if ($vo->cdPessoaRespUNCT == $vo->cdPessoaRespRevisor && isAtributoValido ( $vo->cdPessoaRespRevisor )) {
-			throw new excecaoGenerica ( "Usuário de revisão deve ser diferente do usuário responsável pela demanda." );
+			throw new excecaoGenerica ( "UsuÃ¡rio de revisÃ£o deve ser diferente do usuÃ¡rio responsÃ¡vel pela demanda." );
 		}
 		
 		// $voDemandaBase = new voDemanda();
@@ -1797,7 +1797,7 @@ class dbDemanda extends dbprocesso {
 		$permiteRevisao = existePeloMenosUmaCaracteristicaUsuario (dominioFaseDemanda::getColecaoPermissaoCaracteristicasUsuario ()[dominioFaseDemanda::$CD_REVISAO_UNCT]);
 		if ($isDemandaBaseNaoRevisada && $isDemandaNOVARevisada) {
 			if (! $permiteRevisao) {
-				throw new excecaoGenerica ( "Usuário não tem permissão para indicar revisão da demanda." );
+				throw new excecaoGenerica ( "UsuÃ¡rio nÃ£o tem permissÃ£o para indicar revisÃ£o da demanda." );
 			}
 		}
 		
@@ -1819,7 +1819,7 @@ class dbDemanda extends dbprocesso {
 				$inCaracteristicaContrato = $vocontratoDemanda->inCaracteristicas;				
 				// so permite tramitar com a situacao aberta
 				if (! $isSituacaoAberta && ! isAtributoValido ( $inCaracteristicaContrato )) {
-					throw new excecaoAtributoObrigatorio ( "Necessário indicar as características do termo relacionado." );
+					throw new excecaoAtributoObrigatorio ( "NecessÃ¡rio indicar as caracterÃ­sticas do termo relacionado." );
 				}
 				$isApostGestorFiscal = existeItemNoArrayOuString ( dominioCaracteristicasContrato::$CD_TIPO_GESTOR_FISCAL, $inCaracteristicaContrato );
 			}catch (excecaoChaveRegistroInexistente $extemp){
@@ -1846,7 +1846,7 @@ class dbDemanda extends dbprocesso {
 				
 			if($validarVlContrato){
 				//($colecaochave, $isDescricaoMaiuscula=false, $pColecaoDominioOpcional=null, $unicalinha=false, $umporlinha=false, $pColecaoCoresPorItem=null)
-				$msgComplementar = "Se desejar retirar a validação, a situação da demanda não pode ser: " 
+				$msgComplementar = "Se desejar retirar a validaÃ§Ã£o, a situaÃ§Ã£o da demanda nÃ£o pode ser: " 
 						. getVarComoString(dominioSituacaoDemanda::getDescricaoColecaoChave($colecaoSituacaoValidarVlContrato, false, null, true));
 				validaValorItemContrato($vocontratoDemanda, true, $msgComplementar);
 				
@@ -1858,7 +1858,7 @@ class dbDemanda extends dbprocesso {
 				//monitorar erro
 				$issituacaoespecificagrazi = $isAlteracaoTelaDemanda && $isSituacaoAFechar;
 				if(!$temdoccontrato && !$isapostRobo && !$issituacaoespecificagrazi){
-					throw new excecaoGenerica("Para a situação desejada, insira o documento SEI do contrato na demanda (sugere-se o uso do 'doc.expresso').");
+					throw new excecaoGenerica("Para a situaÃ§Ã£o desejada, insira o documento SEI do contrato na demanda (sugere-se o uso do 'doc.expresso').");
 				}
 			}
 		}
@@ -1891,7 +1891,7 @@ class dbDemanda extends dbprocesso {
 					try {
 						$vocontratoInfo = $vocontratoInfo->dbprocesso->consultarPorChaveVO ( $vocontratoInfo );
 					} catch ( excecaoChaveRegistroInexistente $ex ) {
-						throw new excecaoChaveRegistroInexistente ( "Verifique a inclusão das informações adicionais ao contrato relacionado|" . $vocontratoDemanda->getCodigoContratoFormatado ( true ), null, $vocontratoInfo );
+						throw new excecaoChaveRegistroInexistente ( "Verifique a inclusÃ£o das informaÃ§Ãµes adicionais ao contrato relacionado|" . $vocontratoDemanda->getCodigoContratoFormatado ( true ), null, $vocontratoInfo );
 					}
 				}
 				// se a situacao eh arquivar, mas tem um registro nao desativado de contrato na funcao contratos, algo esta errado
@@ -1901,11 +1901,11 @@ class dbDemanda extends dbprocesso {
 				} else {
 					// se a situacao eh arevisar, indica os campos obrigatorios
 					$isTermoQuitacao = $vocontratoDemanda->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOQUITACAO;
-					// valida para os casos possíveis quando a demanda tiver especie do contrato como MATER
+					// valida para os casos possÃ­veis quando a demanda tiver especie do contrato como MATER
 					$isDemandaValida = ! $isEspecieContratoMater || $isTpDemandaEspecieContratoMaterPossivel;
 					if (! $isDemandaValida) {
-						throw new excecaoGenerica ( "Verifique se a demanda não se trata de um ADITIVO ou APOSTILAMENTO.
-								<br>Caso positivo, altere-a, e repita a operação." . getTextoHTMLNegrito ( "<br>Caso NEGATIVO, indique as 'informações complementares' do 'tipo da demanda' como 'MATER'" ) . "." );
+						throw new excecaoGenerica ( "Verifique se a demanda nÃ£o se trata de um ADITIVO ou APOSTILAMENTO.
+								<br>Caso positivo, altere-a, e repita a operaÃ§Ã£o." . getTextoHTMLNegrito ( "<br>Caso NEGATIVO, indique as 'informaÃ§Ãµes complementares' do 'tipo da demanda' como 'MATER'" ) . "." );
 					}					
 					//validaDemandaContratoEvento ( $vocontratoDemanda, $vo );					
 					try {					
@@ -1942,7 +1942,7 @@ class dbDemanda extends dbprocesso {
 			// se a situacao da BASE JA EH em assinatura, nao precisa validar
 			if (! $isSituacaoAssinaturaBase) {
 				if (! isAtributoValido ( $cdSetorDestino )) {
-					throw new excecaoAtributoInvalido ( "Utilize a função 'encaminhar' demanda, alterando para a situação desejada." );
+					throw new excecaoAtributoInvalido ( "Utilize a funÃ§Ã£o 'encaminhar' demanda, alterando para a situaÃ§Ã£o desejada." );
 				}
 				
 				$colecaoSetoresEmAssinatura = dominioSetor::getColecaoSetorEmAssinatura ();
@@ -1951,11 +1951,11 @@ class dbDemanda extends dbprocesso {
 				if (! $isApostilamento) {
 					if (! $isSetorValido) {
 						$strSetores = dominiosetor::getDescricaoColecaoChave ( $colecaoSetoresEmAssinatura );
-						throw new excecaoGenerica ( "Situação não permitida para o setor selecionado '" . dominioSetor::getDescricao ( $cdSetorDestino ) . "'. Setores esperados: $strSetores" );
+						throw new excecaoGenerica ( "SituaÃ§Ã£o nÃ£o permitida para o setor selecionado '" . dominioSetor::getDescricao ( $cdSetorDestino ) . "'. Setores esperados: $strSetores" );
 					}					
 					
 					if (! $temVistoATJA) {
-						throw new excecaoGenerica ( "Para liberar para assinatura, é necessário visto jurídico. Verifique se há pendências ao visto, contatando o jurídico se necessário." );
+						throw new excecaoGenerica ( "Para liberar para assinatura, Ã© necessÃ¡rio visto jurÃ­dico. Verifique se hÃ¡ pendÃªncias ao visto, contatando o jurÃ­dico se necessÃ¡rio." );
 					}
 					
 				} else {
@@ -1970,11 +1970,11 @@ class dbDemanda extends dbprocesso {
 							foreach ( $colecaoEmpenho as $registroempenho ) {
 								$voempenho = voContratoEmpenho::getVODeRegistroBanco ( $registroempenho );
 								if (! isAtributoValido ( $voempenho->numDOCCredor )) {
-									throw new excecaoGenerica ( "Insira o CNPJ/CPF dos empenhos do contrato para alterar a situação da demanda." );
+									throw new excecaoGenerica ( "Insira o CNPJ/CPF dos empenhos do contrato para alterar a situaÃ§Ã£o da demanda." );
 								}
 							}
 						} else if ($temEmpenho) {
-							throw new excecaoGenerica ( "Não há empenhos cadastrados para o termo em questão." );
+							throw new excecaoGenerica ( "NÃ£o hÃ¡ empenhos cadastrados para o termo em questÃ£o." );
 						}
 					} else {
 						// verificar se tem na demanda o termo de ciencia gestor e fiscal
@@ -1983,7 +1983,7 @@ class dbDemanda extends dbprocesso {
 								dominioTpDocumento::$CD_TP_DOC_CIENCIAGESTOR_FISCAL 
 						) );
 						if ($docTermoCiencia == null) {
-							throw new excecaoGenerica ( "Necessário anexar à demanda o doc. '" . dominioTpDocumento::$DS_TP_DOC_CIENCIAGESTOR_FISCAL . "' que fundamenta o termo contratual. " . $vocontratoDemanda->getCodigoContratoFormatado ( true ) );
+							throw new excecaoGenerica ( "NecessÃ¡rio anexar Ã  demanda o doc. '" . dominioTpDocumento::$DS_TP_DOC_CIENCIAGESTOR_FISCAL . "' que fundamenta o termo contratual. " . $vocontratoDemanda->getCodigoContratoFormatado ( true ) );
 						}
 					}
 				}
@@ -1995,7 +1995,7 @@ class dbDemanda extends dbprocesso {
 			$isTAC = $cdEspecieContrato == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOAJUSTE || $tpDemanda == dominioTipoDemanda::$CD_TIPO_DEMANDA_TAC;
 			
 			if ($isSituacaoEmPublicacao && $isTAC) {
-				$msgExcecao = "Considerando que o boletim PGE 10/2022 sumariza o TAC e nada menciona a respeito da obrigatoriedade da publicação, pode seguir para o fechamento da demanda.
+				$msgExcecao = "Considerando que o boletim PGE 10/2022 sumariza o TAC e nada menciona a respeito da obrigatoriedade da publicaÃ§Ã£o, pode seguir para o fechamento da demanda.
 							https://www.pge.pe.gov.br/app_themes/doc_consultiva_boletim_10_2022.pdf";
 				throw new excecaoGenerica ( $msgExcecao );
 			}
@@ -2010,7 +2010,7 @@ class dbDemanda extends dbprocesso {
 			}
 		} else if ($isSituacaoNovaFechada) {
 			// echooAdmin("entrou2");
-			// se a situacao ja foi fechada um dia, quer dizer que ela é antiga e nao precisa passar pela nova validacao, sob pena de inviabilizar as alteracoes
+			// se a situacao ja foi fechada um dia, quer dizer que ela Ã© antiga e nao precisa passar pela nova validacao, sob pena de inviabilizar as alteracoes
 			if (! $naoValidarFechamento) {
 				// echooAdmin("entrou3");
 				// $this->isExclusaoPermitida ( $vo, "fechamento" );
@@ -2019,7 +2019,7 @@ class dbDemanda extends dbprocesso {
 					// echooAdmin("entrou4");
 					// throw new excecaoGenerica("Aguardem....");
 					if (! isDemandaContratoAssinado ( $vo )) {
-						throw new excecaoGenerica ( "Fechamento não permitido: indique a FASE em que o termo foi assinado (se físico, digital ou pelo SEI...). |" . $vocontratoDemanda->getCodigoContratoFormatado ( true ) );
+						throw new excecaoGenerica ( "Fechamento nÃ£o permitido: indique a FASE em que o termo foi assinado (se fÃ­sico, digital ou pelo SEI...). |" . $vocontratoDemanda->getCodigoContratoFormatado ( true ) );
 					}
 					// $vo = new voDemanda();
 					// so permite demanda fechada para o mesmo termo se for mater e for do tipo infocomplementar 'outros'
@@ -2027,7 +2027,7 @@ class dbDemanda extends dbprocesso {
 					$existeContratoDemandaFechada = $arrayExisteContratoDemandaFechada [0];
 					if (! ($isInfoComplementarOutros && $isEspecieContratoMater) && $existeContratoDemandaFechada) {
 						$vodemandatemp = voDemanda::getVODeRegistroBanco ( $arrayExisteContratoDemandaFechada [1] );
-						$msgtemp = "Fechamento não permitido: verifique o termo incluído na demanda. Já existe uma demanda 'FECHADA' para o termo: ";
+						$msgtemp = "Fechamento nÃ£o permitido: verifique o termo incluÃ­do na demanda. JÃ¡ existe uma demanda 'FECHADA' para o termo: ";
 						$msgtemp .= $vocontratoDemanda->getCodigoContratoFormatado ( true );
 						$msgtemp .= "<br><br>=>Demanda EXISTENTE(verificar): " . $vodemandatemp->getMensagemRetornoTelaSucesso ();
 						throw new excecaoGenerica ( $msgtemp );
@@ -2044,7 +2044,7 @@ class dbDemanda extends dbprocesso {
 					
 					if(!$naovalidaDocs){
 						if (!$temDocPDF) {
-							throw new excecaoGenerica ( "Fechamento não permitido: documento 'CONTRATO' (em pdf OU link direto) deve ser anexado à demanda. |" . $vocontratoDemanda->getCodigoContratoFormatado ( true ) );
+							throw new excecaoGenerica ( "Fechamento nÃ£o permitido: documento 'CONTRATO' (em pdf OU link direto) deve ser anexado Ã  demanda. |" . $vocontratoDemanda->getCodigoContratoFormatado ( true ) );
 						}
 						
 						if ($isDemandaContratoAlteracaoVLUnitario) {
@@ -2056,7 +2056,7 @@ class dbDemanda extends dbprocesso {
 								) );
 								
 								if ($docNTreajuste == null) {
-									throw new excecaoGenerica ( "Fechamento não permitido: inclua a nota técnica que fundamenta a alteração do valor do contrato. " . $vocontratoDemanda->getCodigoContratoFormatado ( true ) );
+									throw new excecaoGenerica ( "Fechamento nÃ£o permitido: inclua a nota tÃ©cnica que fundamenta a alteraÃ§Ã£o do valor do contrato. " . $vocontratoDemanda->getCodigoContratoFormatado ( true ) );
 								}
 							}
 						}						
@@ -2071,11 +2071,11 @@ class dbDemanda extends dbprocesso {
 					$validaGarantia = $temGarantia && ($isEspecieContratoMater || $isProrrog || $isAumentoDespesa);
 					if ($validaGarantia) {
 					    if(!$garantiaSinalizada){
-    						 throw new excecaoGenerica ( "Fechamento não permitido: informe a fase de prestação da garantia na demanda/contrato. |" . $vocontratoDemanda->getCodigoContratoFormatado ( true ) );
+    						 throw new excecaoGenerica ( "Fechamento nÃ£o permitido: informe a fase de prestaÃ§Ã£o da garantia na demanda/contrato. |" . $vocontratoDemanda->getCodigoContratoFormatado ( true ) );
 					    }else{
 					        $existeDocTermoGarantia = getDocumentoContrato ( $vocontratoDemanda, dominioTpDocumento::$CD_TP_DOC_GARANTIA) != null;
 					        if (! $existeDocTermoGarantia) {
-					            throw new excecaoGenerica ( "Fechamento não permitido: inclua o documento '".dominioTpDocumento::getDescricao(dominioTpDocumento::$CD_TP_DOC_GARANTIA)
+					            throw new excecaoGenerica ( "Fechamento nÃ£o permitido: inclua o documento '".dominioTpDocumento::getDescricao(dominioTpDocumento::$CD_TP_DOC_GARANTIA)
 					                ."' na demanda. |" . $vocontratoDemanda->getCodigoContratoFormatado ( true ) );
 					        }					        
 					    }
@@ -2102,7 +2102,7 @@ class dbDemanda extends dbprocesso {
 					// $vo = new voDemandaTramitacao();
 					$temRespUNCT = isAtributoValido ( $vo->cdPessoaRespUNCT );
 					if (! $temRespUNCT) {
-						throw new excecaoGenerica ( "Fechamento não permitido: indique o responsável UNCT pela demanda." );
+						throw new excecaoGenerica ( "Fechamento nÃ£o permitido: indique o responsÃ¡vel UNCT pela demanda." );
 					}
 					
 					//varDumpAdmin($vodemandatram);
@@ -2118,8 +2118,8 @@ class dbDemanda extends dbprocesso {
 					$isTipoExcecaoRegistro = $vocontratoDemanda->tipo == dominioTipoContrato::$CD_TIPO_ADESAO_SAD;
 					$isContratoRegistradoSEI = $isTipoExcecaoRegistro || (isAtributoValido ( $vo->fase ) && existeItemNoArrayOuString ( dominioFaseDemanda::$CD_REGISTRADO, $vo->fase ));
 					if (! $isContratoRegistradoSEI) {
-						throw new excecaoGenerica ( "Fechamento não permitido: inclua os documentos no SEI de registro, conforme item 'Como REGISTRAR um termo' no manual ECONTI.
-									<br>Após, indique na demanda que o termo foi '" . dominioFaseDemanda::$DS_REGISTRADO . "', fechando-a em seguida. |" . $vocontratoDemanda->getCodigoContratoFormatado ( true ) );
+						throw new excecaoGenerica ( "Fechamento nÃ£o permitido: inclua os documentos no SEI de registro, conforme item 'Como REGISTRAR um termo' no manual ECONTI.
+									<br>ApÃ³s, indique na demanda que o termo foi '" . dominioFaseDemanda::$DS_REGISTRADO . "', fechando-a em seguida. |" . $vocontratoDemanda->getCodigoContratoFormatado ( true ) );
 					}
 					
 					$isContratoAssinadoSEI = (isAtributoValido ( $vo->fase ) && existeItemNoArrayOuString ( dominioFaseDemanda::$CD_ASSINADO_SEI, $vo->fase ));
@@ -2151,7 +2151,7 @@ class dbDemanda extends dbprocesso {
 					$msgtemp = null;
 					if (! $isApostilamento) {
 						if ($arraySAD [3] || $arrayPGE [3]) {
-							$msgtemp = "<br>É possível que se enquadre em exceção do envio, mas é necessária confirmação do responsável pela demanda, tendo em vista a constante evolução normativa.";
+							$msgtemp = "<br>Ã‰ possÃ­vel que se enquadre em exceÃ§Ã£o do envio, mas Ã© necessÃ¡ria confirmaÃ§Ã£o do responsÃ¡vel pela demanda, tendo em vista a constante evoluÃ§Ã£o normativa.";
 						}
 						if (! $isAnaliseSADOK) {
 							$setorVistoExterno = dominioSetor::$DS_SETOR_SAD;
@@ -2163,8 +2163,8 @@ class dbDemanda extends dbprocesso {
 						
 						$isLevantarExcecao = isAtributoValido ( $setorVistoExterno );
 						if ($isLevantarExcecao) {
-							$msgVistoExternoValor = "Por segurança, verifique se o valor do termo atende os parâmetros de envio '$setorVistoExterno'";
-							throw new excecaoGenerica ( "Fechamento não permitido: ausente análise $setorVistoExterno. $msgVistoExternoValor|" . $vocontratoDemanda->getCodigoContratoFormatado ( true ) . $msgtemp );
+							$msgVistoExternoValor = "Por seguranÃ§a, verifique se o valor do termo atende os parÃ¢metros de envio '$setorVistoExterno'";
+							throw new excecaoGenerica ( "Fechamento nÃ£o permitido: ausente anÃ¡lise $setorVistoExterno. $msgVistoExternoValor|" . $vocontratoDemanda->getCodigoContratoFormatado ( true ) . $msgtemp );
 						}
 					}
 					
@@ -2183,7 +2183,7 @@ class dbDemanda extends dbprocesso {
 						$situacaoPAAP = $voPA->situacao;
 						$isSituacaoPAAPAtivo = dominioSituacaoPA::existeItem ( $situacaoPAAP, dominioSituacaoPA::getColecaoSituacaoAtivos () );
 						if ($isSituacaoPAAPAtivo) {
-							throw new excecaoGenerica ( "Fechamento não permitido para demanda cujo PAAP esteja ativo." );
+							throw new excecaoGenerica ( "Fechamento nÃ£o permitido para demanda cujo PAAP esteja ativo." );
 						}
 					}
 				}
@@ -2241,7 +2241,7 @@ class dbDemanda extends dbprocesso {
 				$vodemandaaux = new voDemandaTramitacao();
 				$vodemandaaux->copiarDadosDemanda($vo);
 				$vodemandaaux->voUsuarioInfo = $vousuinfo;
-				$vodemandaaux->textoTram = getTextoTramitacaoAutomatica("Redistribuicao automática de demanda.");				
+				$vodemandaaux->textoTram = getTextoTramitacaoAutomatica("Redistribuicao automÃ¡tica de demanda.");				
 				
 				$vodemandaaux->setUsuarioAlteracaoRegistro($vo->cdUsuarioUltAlteracao);
 				$vodemandaaux->voDoc = null;
@@ -2250,7 +2250,7 @@ class dbDemanda extends dbprocesso {
 				
 				//$vo = new voDemanda();
 				$vo->setVODemandaTramitacaoAux($vodemandaaux);
-				$vo->acrescentarMsgComplementarRetornoTela(getTextoHTMLDestaqueAmarelo("ATENÇÃO: demanda REDISTRIBUÍDA."));
+				$vo->acrescentarMsgComplementarRetornoTela(getTextoHTMLDestaqueAmarelo("ATENÃ‡ÃƒO: demanda REDISTRIBUÃDA."));
 			}
 		}		 
 	}
@@ -2262,7 +2262,7 @@ class dbDemanda extends dbprocesso {
 
 			$vodemandaaux = $vo->getVODemandaTramitacaoAux();
 			$this->tramitarDemandaAutomatico($vodemandaaux);		
-			$vo->acrescentarMsgComplementarRetornoTela(getTextoHTMLDestaqueAmarelo("Tramitação auxiliar registrada!"));
+			$vo->acrescentarMsgComplementarRetornoTela(getTextoHTMLDestaqueAmarelo("TramitaÃ§Ã£o auxiliar registrada!"));
 		}
 	}
 	
@@ -2359,13 +2359,13 @@ class dbDemanda extends dbprocesso {
 		$comparar = $vodemanda->getContrato ()->isChavePrimariaIgual ( $vocontratoevento->vocontrato );
 		
 		if (! $comparar) {
-			$msg = "Evento não coincide com o termo a alterar a data.";
+			$msg = "Evento nÃ£o coincide com o termo a alterar a data.";
 		} else if (! isAtributoValido ( $dtReferencia )) {
-			$msg = "Data inválida '$dtReferencia' para alteração do evento relacionado.";
+			$msg = "Data invÃ¡lida '$dtReferencia' para alteraÃ§Ã£o do evento relacionado.";
 		} else if (isColecaoVazia ( $colecaoeventos )) {
 			$msg = "Inexiste evento a alterar na data informada '$dtReferencia'.";
 		} else if (sizeof ( $colecaoeventos ) != 1) {
-			$msg = "Evento não alterado: mais de um evento registrado.";
+			$msg = "Evento nÃ£o alterado: mais de um evento registrado.";
 		} else {
 			$registro = $colecaoeventos [0];
 			$voevento = voContratoEvento::getVODeRegistroBanco ( $registro );
@@ -2397,14 +2397,14 @@ class dbDemanda extends dbprocesso {
 				$situacaoPAAP = $voPA->situacao;
 				$isSituacaoPAAPAtivo = dominioSituacaoPA::existeItem ( $situacaoPAAP, dominioSituacaoPA::getColecaoSituacaoAtivos () );
 				if ($isSituacaoPAAPAtivo) {
-					throw new excecaoGenerica ( "$textoFuncao não permitido(a) para demanda cujo PAAP esteja ativo." );
+					throw new excecaoGenerica ( "$textoFuncao nÃ£o permitido(a) para demanda cujo PAAP esteja ativo." );
 				}
 			}
 		}
 		return true;
 	}
 	function validarExclusao($vo) {
-		$textoFuncao = "Exclusão";
+		$textoFuncao = "ExclusÃ£o";
 		return $this->isExclusaoPermitida ( $vo, $textoFuncao ) && $this->isDemandaPAAPInativo ( $vo, $textoFuncao );
 	}
 	
@@ -2436,7 +2436,7 @@ class dbDemanda extends dbprocesso {
 				throw new Exception ( $e->getMessage () );
 			}
 		} else {
-			throw new excecaoGenerica ( "Exclusao não permitida." );
+			throw new excecaoGenerica ( "Exclusao nÃ£o permitida." );
 		}
 		
 		return $vo;
@@ -2495,7 +2495,7 @@ class dbDemanda extends dbprocesso {
 	/**
 	 * verifica se ja existe uma demanda A FAZER de PRORROGACAO para o contrato
 	 * caso ja exista, a mesma numeracao nao pode ser utilizada como nova demanda.
-	 * Se ainda assim for necessário, a mesma demanda deve ser utilizada, nao sendo permitido incluir
+	 * Se ainda assim for necessÃ¡rio, a mesma demanda deve ser utilizada, nao sendo permitido incluir
 	 * uma nova demanda para o mesmo termo aditivo de prorrogacao, que deve ser unificada com o novo evento que se deseja registrar
 	 * RESUMINDO: havendo uma demanda de prorrogacao aberta, para o mesmo contrato, esta deve ser utilizada para qualquer novo evento
 	 *         	
@@ -2551,8 +2551,8 @@ class dbDemanda extends dbprocesso {
 				// $vocontrato = new vocontrato();
 				if ($retorno) {
 					// var_dump($colecao);
-					$msg = "Já existe uma demanda para o " . $vocontrato->getCodigoContratoFormatado ( true ) . ".<br>Verifique se o TERMO indicado está correto.";
-					$msg .= "<br>Se desejar continuar, sinalize o tipo da demanda como '" . dominioTipoDemandaContrato::$DS_TIPO_OUTROS . "', e a espécie do termo como '" . dominioEspeciesContrato::$DS_ESPECIE_CONTRATO_MATER . "'.";
+					$msg = "JÃ¡ existe uma demanda para o " . $vocontrato->getCodigoContratoFormatado ( true ) . ".<br>Verifique se o TERMO indicado estÃ¡ correto.";
+					$msg .= "<br>Se desejar continuar, sinalize o tipo da demanda como '" . dominioTipoDemandaContrato::$DS_TIPO_OUTROS . "', e a espÃ©cie do termo como '" . dominioEspeciesContrato::$DS_ESPECIE_CONTRATO_MATER . "'.";
 					throw new excecaoGenerica ( $msg );
 				}
 			}
@@ -2637,11 +2637,11 @@ class dbDemanda extends dbprocesso {
 		$filtro->voARP->vodemanda = $vodemandatemp;
 		$colecao = $dbarp->consultarTelaConsultaFiltro ( $filtro );
 		if (isColecaoVazia ( $colecao )) {
-			throw new excecaoGenerica ( "Não existem ATAS relacionadas à demanda." );
+			throw new excecaoGenerica ( "NÃ£o existem ATAS relacionadas Ã  demanda." );
 		}
 		/*
 		 * if(sizeof($colecao)>1){
-		 * throw new excecaoGenerica("Dpenas uma demanda relacionada à ATA é permitida.");
+		 * throw new excecaoGenerica("Dpenas uma demanda relacionada Ã  ATA Ã© permitida.");
 		 * }
 		 */
 		foreach ( $colecao as $registro ) {
@@ -2659,12 +2659,12 @@ class dbDemanda extends dbprocesso {
 		$colecaodoc = getDocumentosDemanda(array($voDemanda, $tpdoc));
 		//varDumpAdmin($colecaodoc);
 		if(isColecaoVazia($colecaodoc)){
-			throw new excecaoGenerica ( "Não existe documento '".dominioTpDocumento::getDescricao($tpdoc)."' relacionado à demanda." );
+			throw new excecaoGenerica ( "NÃ£o existe documento '".dominioTpDocumento::getDescricao($tpdoc)."' relacionado Ã  demanda." );
 		}
 
 		$numARP = sizeof($colecaodoc); 
 		if($numARP != sizeof($colecao)){
-			throw new excecaoGenerica ( "Inclua $numARP documento(s) do tipo '".dominioTpDocumento::getDescricao($tpdoc)."' relacionado(s) à demanda." );
+			throw new excecaoGenerica ( "Inclua $numARP documento(s) do tipo '".dominioTpDocumento::getDescricao($tpdoc)."' relacionado(s) Ã  demanda." );
 		}		
 	}
 	
@@ -2780,7 +2780,7 @@ class dbDemanda extends dbprocesso {
 			
 			$validacaracteristicas = ! $isalteravlunitario && ! $isMater;
 			if ($validacaracteristicas) {
-				throw new excecaoGenerica ( "A demanda não condiz com as características do termo. " . "<br>|Características termo: " . dominioCaracteristicasContrato::getDescricaoColecaoChave ( $vocontratoDemanda->inCaracteristicas, false, dominioCaracteristicasContrato::getColecaoConsulta () ) . "<br>|Características esperadas: " . getStringDoArrayComSeparador ( $colecaoesperada ) . "<br>" . $vocontratoDemanda->getCodigoContratoFormatado ( true ) );
+				throw new excecaoGenerica ( "A demanda nÃ£o condiz com as caracterÃ­sticas do termo. " . "<br>|CaracterÃ­sticas termo: " . dominioCaracteristicasContrato::getDescricaoColecaoChave ( $vocontratoDemanda->inCaracteristicas, false, dominioCaracteristicasContrato::getColecaoConsulta () ) . "<br>|CaracterÃ­sticas esperadas: " . getStringDoArrayComSeparador ( $colecaoesperada ) . "<br>" . $vocontratoDemanda->getCodigoContratoFormatado ( true ) );
 			}
 		} catch ( Exception $ex ) {
 			if ($levantarExcecao) {
@@ -2830,7 +2830,7 @@ class dbDemanda extends dbprocesso {
 				$cdSetorDestino = $registrodemanda [voDemandaTramitacao::$nmAtrCdSetorAtual];
 				$vodemandaaux = new voDemandaTramitacao ();
 				$vodemandaaux->dbprocesso = $db; 
-				$vodemandaaux->textoTram = "Alteração de atributos específicos de demanda.$textoComplementar";
+				$vodemandaaux->textoTram = "AlteraÃ§Ã£o de atributos especÃ­ficos de demanda.$textoComplementar";
 				$vodemandaaux->cdSetorDestino = $cdSetorDestino;
 				$vodemandaaux->cdUsuarioInclusao = $vodemandaaux->cdUsuarioUltAlteracao = $vodemanda->cdUsuarioUltAlteracao;
 				$vodemandaaux->voUsuarioInfo = $vodemanda->voUsuarioInfo;
@@ -2839,13 +2839,13 @@ class dbDemanda extends dbprocesso {
 				//AQUI NAO VAI ALTERAR O DEMANDA PAI PORQUE EH SO PRA TRAMITAR A INFO
 				$db->atualizarEncaminhamentoDemanda ( $registrodemanda, $vodemandaaux, false, $forcarNAOalterarVOPAI); 
 
-				$log .= $msgcompl = "<br>Alteração de atributos específicos COM encaminhamento.";
+				$log .= $msgcompl = "<br>AlteraÃ§Ã£o de atributos especÃ­ficos COM encaminhamento.";
 				
 				$log .= $vodemandaaux->getMsgComplementarRetornoTela();
 
 			} else {
 				// $vodemanda = new voDemanda();
-				$log .= $msgcompl = "<br>Alteração de atributos específicos de demanda SEM encaminhamento.";				
+				$log .= $msgcompl = "<br>AlteraÃ§Ã£o de atributos especÃ­ficos de demanda SEM encaminhamento.";				
 			}
 			$vodemanda->setMsgComplementarRetornoTela ($msgcompl, false );
 			
@@ -2869,15 +2869,103 @@ class dbDemanda extends dbprocesso {
 		$cdSetorOrigem = $vodemandaaux->cdSetorOrigem;
 				
 		if(!isAtributoValido($cdSetorOrigem)){
-			throw new excecaoGenerica("Setor origem inválido para atualização de encaminhamento demanda.");
+			throw new excecaoGenerica("Setor origem invÃ¡lido para atualizaÃ§Ã£o de encaminhamento demanda.");
 		}
 		
 		if(!isAtributoValido($cdSetorDestino)){
-			throw new excecaoGenerica("Setor destino inválido para atualização de encaminhamento demanda.");
+			throw new excecaoGenerica("Setor destino invÃ¡lido para atualizaÃ§Ã£o de encaminhamento demanda.");
 		}
 		
 		$db->encaminharDemanda($vodemandaaux, false);		
 		//encaminharDemanda(&$vo, $comControleTransacao=true, $vocontratoatualizado=null, $isTramitacaoPrincipal=true) {				
 	}
+	
+	static function validarPublicacaoPNCP($vo, $levantarExcecao = true) {
+	    $retorno = true;
+	    //varDumpAdmin($vo);
+	    try{
+    	    //$vo = new voDemanda();
+    	    $tpdemandacontrato = $vo->tpDemandaContrato;
+    	    //$vocontrato = $vo->getContrato();    	    
+    	    $situacao = $vo->situacao;
+    	    $cdsituacaopublic = dominioSituacaoDemanda::$CD_SITUACAO_EM_PUBLICACAO;    	      	    
+    	                
+            //varDumpAdmin("tp demanda " . $tpdemandacontrato);
+            if(!existePeloMenosUmItemNoArrayOuString(dominioTipoDemandaContrato::getColecaoDemandaContratoInclusaoPNCP(), $tpdemandacontrato)){                
+                $msgtemp = dominioTipoDemandaContrato::getDescricaoColecaoChave(dominioTipoDemandaContrato::getColecaoDemandaContratoInclusaoPNCP());
+                throw new excecaoGenerica("Apenas tipos de demanda '$msgtemp' sÃ£o publicadas no PNCP.");
+            }
+            
+            if($situacao != $cdsituacaopublic){
+                throw new excecaoGenerica("OperaÃ§Ã£o permitida apenas para situaÃ§Ã£o '".dominioSituacaoDemanda::getDescricao($cdsituacaopublic)."'.");
+            }            
+            
+	    }catch (Exception $ex){
+	        $validar = !dominioTabelas::$IS_SERVIDOR_PNCP_TREIN;
+	        
+	        if(!$validar){
+	            //para ao menos informar o erro ocorrido
+	            echo getTextoHTMLDestaqueAmarelo("SISTEMA TESTE!<BR>");
+	            echo getTextoHTMLDestaqueAmarelo($ex->getMessage());	            
+	        }else if($levantarExcecao){
+	            throw $ex;
+	        }	        
+	        $retorno = false;
+	    }
+	    return $retorno;
+	    // varDumpAdmin($vo);
+	}
+	
+	/**
+	 * 
+	 * @param vodemanda $vo
+	 * @param array $registro
+	 * @return vodemanda
+	 */
+	function publicarPNCP($vo, $registro){
+	    $this->validarPublicacaoPNCP ( $vo );
+	    
+	    if(!isUsuarioAdmin()){
+	       throw new excecaoGenerica("caaaaaaaaaaaaalma");
+	    }
+	    
+	    //varDumpAdmin($registro);
+	    
+	    $token = getTokenAcesso();	    
+	    $arrayDadosAlternativosTeste = array('10572014000133', 2024, 2);	    
+	    $array = incluirContratoPNCP(array($token, $registro, null, $arrayDadosAlternativosTeste));	    
+	    
+	    // Start transaction
+	    /*$this->cDb->retiraAutoCommit ();
+	    try {
+	        $conexao = $this->cDb;
+	        
+	        $voDemanda = new voDemanda ();
+	        $voDemanda = $vo->getVOPai ();
+	        $voDemanda->dbprocesso->cDb = $conexao;
+	        
+	        $voDemanda->alterarsituacaodemanda;
+	        
+	        // a transacao ja eh controlada acima
+	        $this->incluirDemandaTramitacaoSEMControleTransacao ( $vo, null, true );
+	        
+	        //enviarEmailResponsavel($vo, $voDemanda);
+	        
+	        //$vo = new voDemandaTramitacao();
+	        $voDemanda->acrescentarMsgComplementarRetornoTela($vo->getMsgComplementarRetornoTela());
+	        
+	        // End transaction
+	        $this->cDb->commit ();
+	        
+	        //$this->confirmarEnvioEmailTramitacao($vo);
+	    } catch ( Exception $e ) {
+	        $this->cDb->rollback ();
+	        throw $e;
+	    }*/
+	    
+	    return $voDemanda;
+	}
+	
 }
+
 ?>

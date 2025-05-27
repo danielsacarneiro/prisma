@@ -1,10 +1,10 @@
 /*
- DescriÁ„o:
- - ContÈm todas as mensagens e funÁıes de apoio utilizadas pelas 
+ Descri√ß√£o:
+ - Cont√©m todas as mensagens e fun√ß√µes de apoio utilizadas pelas 
    demais bibliotecas
- - Deve ser incluÌda em todas as JSPs
+ - Deve ser inclu√≠da em todas as JSPs
 
- DependÍncias:
+ Depend√™ncias:
  - nenhuma
 */
 
@@ -14,8 +14,8 @@ CD_SITUACAO_DEMANDA_EM_ANDAMENTO = "3";
 CD_SITUACAO_DEMANDA_A_REVISAR = "6";
 TAMANHO_CODIGOS = 5;
 TAMANHO_CODIGOS_DOCUMENTOS = 3;
-CD_CAMPO_SUBSTITUICAO = "[[*]]"; // Deve ser igual ‡ constante br.gov.pe.sefaz.sfi.util.Constantes.CD_CAMPO_SUBSTITUICAO
-CD_CAMPO_SUBSTITUICAO_MSGUSR = "#?#"; // Deve ser igual ‡ constante br.gov.pe.sefaz.sfi.util.Constantes.CD_CAMPO_SUBSTITUICAO_MSGUSR
+CD_CAMPO_SUBSTITUICAO = "[[*]]"; // Deve ser igual √† constante br.gov.pe.sefaz.sfi.util.Constantes.CD_CAMPO_SUBSTITUICAO
+CD_CAMPO_SUBSTITUICAO_MSGUSR = "#?#"; // Deve ser igual √† constante br.gov.pe.sefaz.sfi.util.Constantes.CD_CAMPO_SUBSTITUICAO_MSGUSR
 
 //CD_CAMPO_SEPARADOR = "[[*]]";
 CD_CAMPO_SEPARADOR = "*";
@@ -56,13 +56,13 @@ ID_REQ_NM_CAMPO_FOCO_ATUAL = "nm_campo_foco_atual";
 ID_REQ_DT_HOJE = "dt_hoje_framework";
 ID_REQ_HR_HOJE = "hr_hoje_framework";
 ID_REQ_QT_REGISTROS_PAGINA = "qt_registros_pagina";
-ID_REQ_IN_LIMPAR_UNIDADE_ALOCACAO_SELECIONADA = "in_limpar_unidade_alocacao_selecionada"; // Deve ser igual ‡ constante br.gov.pe.sefaz.sfi.util.web.ProcessadorRequisicao.ID_REQ_IN_LIMPAR_UNIDADE_ALOCACAO_SELECIONADA
+ID_REQ_IN_LIMPAR_UNIDADE_ALOCACAO_SELECIONADA = "in_limpar_unidade_alocacao_selecionada"; // Deve ser igual √† constante br.gov.pe.sefaz.sfi.util.web.ProcessadorRequisicao.ID_REQ_IN_LIMPAR_UNIDADE_ALOCACAO_SELECIONADA
 ID_REQ_NM_DISPOSITIVO_ACESSO = "nm_dispositivo_acesso";
 ID_REQ_TP_DISPOSITIVO_ACESSO = "tp_dispositivo_acesso";
 
 NM_PR_MONTAR_MENU_ACESSO="PRMontarMenuAcesso";
 
-// Vari·veis
+// Vari√°veis
 var isNS4 = (document.layers) ? true : false;
 var isNS6 = (!document.all && document.getElementById) ? true : false;
 var isNS71	= isNS6 && ((typeof document.designMode) != "undefined");
@@ -75,8 +75,8 @@ var isOPR = (navigator.userAgent.indexOf("Opera") != -1) ? true : false;
 window.onunload = tratarUnload;
 window.onerror = tratarErroFatal;
 
-// IntegraÁ„o com a biblioteca jsTrace.js
-// Para utilizar, basta importar jsTrace.js na JSP e invocar a funÁ„o trace em qualquer ponto do cÛdigo.
+// Integra√ß√£o com a biblioteca jsTrace.js
+// Para utilizar, basta importar jsTrace.js na JSP e invocar a fun√ß√£o trace em qualquer ponto do c√≥digo.
 // Exemplo: trace("Chamou evento onclick");
 var trace;
 if (typeof(jsTrace) != 'undefined'){
@@ -93,7 +93,7 @@ function dummy() {
 }
 
 function exibirInformacao(pMensagem, pFuncaoCallBack) {
-	pMensagem = "[INFORMA«√O] " + pMensagem;
+	pMensagem = "[INFORMA√á√ÉO] " + pMensagem;
 	exibirMensagem(pMensagem, pFuncaoCallBack);	
 }
 // Exibe uma mensagem pop-up no browser
@@ -193,7 +193,7 @@ function tornarCampoObrigatorio(campoForm, pIsRequired){
 		campoForm.className = classFinal;
 		campoForm.required = validar;
 	}catch(ex){
-		exibirMensagem ("Verifique o campo que deseja manter obrigatÛrio ou n„o| " + ex.error);
+		exibirMensagem ("Verifique o campo que deseja manter obrigat√≥rio ou n√£o| " + ex.error);
 	}
 	/*if(campoForm.type="checkbox"){
 		alert(campoForm.id + "|" + campoForm.name + "|" + campoForm.required);
@@ -369,7 +369,7 @@ function limparFormularioGeral(pArrayIDCamposExcecao){
 	}
 }
 
-// Confirma a execuÁ„o de uma operaÁ„o. Se pTexto for nulo, ser· exibida uma mensagem padr„o de confirmaÁ„o.
+// Confirma a execu√ß√£o de uma opera√ß√£o. Se pTexto for nulo, ser√° exibida uma mensagem padr√£o de confirma√ß√£o.
 function solicitarConfirmacao(pTexto, pFuncaoCallBack) {
 	var mensagem;
 
@@ -385,7 +385,7 @@ function solicitarConfirmacao(pTexto, pFuncaoCallBack) {
 	} else {
 		var mbxMensagemConfirmacao = {
 				type: "confirm",
-				title: "ConfirmaÁ„o",
+				title: "Confirma√ß√£o",
 				text: mensagem,
 				drag: true,
 				modal: true,
@@ -398,7 +398,7 @@ function solicitarConfirmacao(pTexto, pFuncaoCallBack) {
 	}
 }
 
-// Verifica se um elemento HTML È v·lido
+// Verifica se um elemento HTML √© v√°lido
 function isElementoValido(pNmElemento) {
 	var elemento = eval(pNmElemento);
 
@@ -413,7 +413,7 @@ function isElementoValido(pNmElemento) {
 function getQtElementos(pIdElemento) {
 	r = eval(pIdElemento);
 
-	// n„o existe nenhum elemento com o id informado
+	// n√£o existe nenhum elemento com o id informado
 	if (r == null) {
 		return 0;
 	} else {
@@ -425,7 +425,7 @@ function getQtElementos(pIdElemento) {
 	}
 }
 
-// Verifica se o campo est· vazio
+// Verifica se o campo est√° vazio
 function isCampoVazio(pCampo, pComMensagem) {
 	if (trim(pCampo.value) == "") {
 		if (pComMensagem) {
@@ -619,7 +619,7 @@ function criarHiddenDinamicamente(id, name, value) {
   if (value !== undefined) {
     inputHidden.value = value;
   }
-  // Retornar o elemento criado (o chamador da fun√ß√£o decidir√° onde adicion√°-lo ao DOM)
+  // Retornar o elemento criado (o chamador da fun√É¬ß√É¬£o decidir√É¬° onde adicion√É¬°-lo ao DOM)
   return inputHidden;
 }
 
@@ -681,7 +681,7 @@ function habilitarCampoComMudancaClasse(idCampoTexto, idCheckbox, pvalorOriginal
       }
 
   } else {
-    exibirMensagem("Um ou ambos os elementos com os IDs fornecidos n√£o foram encontrados.");
+    exibirMensagem("Um ou ambos os elementos com os IDs fornecidos n√É¬£o foram encontrados.");
   }
 }
 
@@ -950,14 +950,14 @@ function _abrirJanelaAuxiliarMovel(pUrlJanela, pNmJanela) {
 	
 	janelaAuxiliar.onload = function() {
 		if (_janelaAuxiliarMovelElementos !== null) {
-			// Tratamento para o caso de refresh da p·gina.
+			// Tratamento para o caso de refresh da p√°gina.
 			return;
 		}
 		
 		_janelaAuxiliarMovelElementos = [];
 		
-		// … necess·rio esconder todos os elementos porque o navegador nativo do Android 2.3
-		// n„o suporta definir "overflow" (utilizado no document.documentElement).
+		// √â necess√°rio esconder todos os elementos porque o navegador nativo do Android 2.3
+		// n√£o suporta definir "overflow" (utilizado no document.documentElement).
 		for (var i = 0, j = bodyElems.length; i < j; i++) {
 			var elem = bodyElems[i];
 			if (elem === janelaAuxiliar) continue;
@@ -1056,7 +1056,7 @@ function abrirJanelaAuxiliar(pUrlJanela, pInSubmeterCamposTextFormulario, pInCom
 			urlJanela += queryString;
 		}
 	}catch(ex){
-		alert("Janea auxiliar aberta sem contexto sess„o!");
+		alert("Janea auxiliar aberta sem contexto sess√£o!");
 		;
 	}
 
@@ -1190,7 +1190,7 @@ function ocultarMensagemAguarde() {
 	modalWindowAguarde.close();
 
 	if (_nmBotaoAtivado != "") {
-		// Habilita bot„o que iniciou transaÁ„o
+		// Habilita bot√£o que iniciou transa√ß√£o
 		botaoAtivado = eval("document.frm_principal." + _nmBotaoAtivado);
 		if (botaoAtivado != null) {
 			botaoAtivado.disabled = false;
@@ -1198,7 +1198,7 @@ function ocultarMensagemAguarde() {
 		}
 	}
 
-	// Habilita botıes de aÁ„o da tela de mensagem ao usu·rio
+	// Habilita bot√µes de a√ß√£o da tela de mensagem ao usu√°rio
 	elementos = document.forms.item(0).elements;
 	for (var i = 0; i < elementos.length; i++) {
 		if (elementos.item(i).type == "button" &&
@@ -1239,18 +1239,18 @@ function ocultarMensagemAguardeAjax() {
 	}
 }
 
-// Indica se o formul·rio j· foi submetido. ApÛs um history.back() est· vari·vel È sempre false.
+// Indica se o formul√°rio j√° foi submetido. Ap√≥s um history.back() est√° vari√°vel √© sempre false.
 var _inFormSubmetido = false;
 
-// Nome e tÌtulo do bot„o acionado no formul·rio.
+// Nome e t√≠tulo do bot√£o acionado no formul√°rio.
 var _nmBotaoAtivado;
 var _nmTitleBotaoAtivado;
 
-// Indica se algum bot„o que inicia uma transaÁ„o foi ativado (Confirmar, etc...).
+// Indica se algum bot√£o que inicia uma transa√ß√£o foi ativado (Confirmar, etc...).
 var _inBotaoOperacaoAtivado = false;
 
-// Chamada quando se clica em qualquer bot„o do framework
-// Se for o bot„o Confirmar, invoca setBotaoOperacaoAtivado
+// Chamada quando se clica em qualquer bot√£o do framework
+// Se for o bot√£o Confirmar, invoca setBotaoOperacaoAtivado
 function setBotaoAtivado(pBotao) {
 	if (pBotao == null) {
 		_nmBotaoAtivado = "";
@@ -1266,7 +1266,7 @@ function setBotaoAtivado(pBotao) {
 	}
 }
 
-// Verifica se existe no formul·rio um bot„o Confirmar
+// Verifica se existe no formul√°rio um bot√£o Confirmar
 function existeBotaoOperacaoConfirmar() {
 	var botao = document.getElementById("btt_confirmar");
 	if (botao != null) {
@@ -1276,19 +1276,19 @@ function existeBotaoOperacaoConfirmar() {
 	}
 }
 
-// Deve ser chamada dentro da funÁ„o JavaScript associada ao evento onClick de um bot„o que 
-// dispara uma transaÁ„o (processarXxxxxx), antes de chamar a funÁ„o submeterFormulario
+// Deve ser chamada dentro da fun√ß√£o JavaScript associada ao evento onClick de um bot√£o que 
+// dispara uma transa√ß√£o (processarXxxxxx), antes de chamar a fun√ß√£o submeterFormulario
 function setBotaoOperacaoAtivado(pBotao) {
 	_inBotaoOperacaoAtivado = true;
 }
 
-// Deve ser chamada dentro da funÁ„o JavaScript que submete o formul·rio para atualizar a p·gina, apÛs chamar a funÁ„o submeterFormulario
-// Ex.: funÁ„o chamada pelo evento onchange de um select, funÁ„o chamada pelo evento onblur de um text
+// Deve ser chamada dentro da fun√ß√£o JavaScript que submete o formul√°rio para atualizar a p√°gina, ap√≥s chamar a fun√ß√£o submeterFormulario
+// Ex.: fun√ß√£o chamada pelo evento onchange de um select, fun√ß√£o chamada pelo evento onblur de um text
 function setFormNaoSubmetido() {
 	_inFormSubmetido = false;
 }
 
-// Deve ser chamada dentro da p·gina que È exibida quando um bot„o de operaÁ„o È ativado e a operaÁ„o È concluÌda com sucesso
+// Deve ser chamada dentro da p√°gina que √© exibida quando um bot√£o de opera√ß√£o √© ativado e a opera√ß√£o √© conclu√≠da com sucesso
 function setOperacaoConcluidaComSucesso() {
 	var today = new Date();
 	var expires = new Date();
@@ -1296,7 +1296,7 @@ function setOperacaoConcluidaComSucesso() {
 	setCookie("sfi.in_operacao_sucesso", CD_VERDADEIRO, expires);
 }
 
-// Deve ser chamada dentro da p·gina que È exibida quando um bot„o de operaÁ„o È ativado e a operaÁ„o È concluÌda sem sucesso
+// Deve ser chamada dentro da p√°gina que √© exibida quando um bot√£o de opera√ß√£o √© ativado e a opera√ß√£o √© conclu√≠da sem sucesso
 function setOperacaoConcluidaSemSucesso() {
 	var today = new Date();
 	var expires = new Date();
@@ -1313,14 +1313,14 @@ function submeterFormulario(pAcao, pEvento, pInNaoExibirMensagemAguarde) {
 		exibirMensagemAguarde();
 	}
 
-	// Trata ressubmiss„o de formul·rios
+	// Trata ressubmiss√£o de formul√°rios
 	if (existeBotaoOperacaoConfirmar() || _inBotaoOperacaoAtivado) {
 
 		var campoInFormularioSubmetido = eval("document.frm_principal." + ID_REQ_IN_FORMULARIO_SUBMETIDO);
 		
 		if (_inFormSubmetido) {
 			if (_inBotaoOperacaoAtivado) {
-				// Um bot„o de operaÁ„o foi ativado mas a requisiÁ„o foi interrompida pelo usu·rio.
+				// Um bot√£o de opera√ß√£o foi ativado mas a requisi√ß√£o foi interrompida pelo usu√°rio.
 
 				var inPermitirRessubmissaoFormularioAposInterrupcao = true;
 				try {
@@ -1352,12 +1352,12 @@ function submeterFormulario(pAcao, pEvento, pInNaoExibirMensagemAguarde) {
 				var inFormularioSubmetido = campoInFormularioSubmetido.value;
 		
 				if (inFormularioSubmetido == CD_VERDADEIRO && _inBotaoOperacaoAtivado) {
-					// O formul·rio j· foi submetido anteriormente e um bot„o de operaÁ„o foi ativado na mesma p·gina.
+					// O formul√°rio j√° foi submetido anteriormente e um bot√£o de opera√ß√£o foi ativado na mesma p√°gina.
 					
 					var inOperacaoSucesso = getCookie("sfi.in_operacao_sucesso");
 					
 					if (inOperacaoSucesso == CD_VERDADEIRO) {
-						// A operaÁ„o anterior foi concluÌda com sucesso.
+						// A opera√ß√£o anterior foi conclu√≠da com sucesso.
 
 						var inPermitirRessubmissaoFormulario = true;
 						try {
@@ -1506,23 +1506,23 @@ function limparCampoHistorico() {
 	}
 }
 
-// Encerra Sess„o (utilizada pelo GerenciadorMolduraCabecalho)
+// Encerra Sess√£o (utilizada pelo GerenciadorMolduraCabecalho)
 function encerrarSessao(pAcao) {
 	if (solicitarConfirmacao(mensagemGlobal(11))) {
 		submeterFormulario(pAcao, "");
 	}
 }
 
-// Encerra Sess„o usando certificado digital (utilizada pelo GerenciadorMolduraCabecalho)
+// Encerra Sess√£o usando certificado digital (utilizada pelo GerenciadorMolduraCabecalho)
 function encerrarSessaoComCertificado(pAcao) {
 	if (solicitarConfirmacao(mensagemGlobal(15))) {
 		submeterFormulario(pAcao, "");
-		window.open("", "_parent"); // Exigida para fechar o browser no firefox e netscape, quando este n„o permite fechar o browser em suas configuraÁıes locais.
+		window.open("", "_parent"); // Exigida para fechar o browser no firefox e netscape, quando este n√£o permite fechar o browser em suas configura√ß√µes locais.
 		window.close();
 	}
 }
 
-// Limpa a unidade de alocaÁ„o selecionada e persistida em memÛria, para quem tem mais de uma unidade de alocaÁ„o
+// Limpa a unidade de aloca√ß√£o selecionada e persistida em mem√≥ria, para quem tem mais de uma unidade de aloca√ß√£o
 function limparUnidadeAlocacaoSelecionada(pAcao) {
 	
 	var cdMensagemGlobal;
@@ -1538,7 +1538,7 @@ function limparUnidadeAlocacaoSelecionada(pAcao) {
 		//Cria um input hidden dinamicamente.
 	    var element = document.createElement("input");
 
-	    //AtribuiÁ„o dos atributos e seus valores.
+	    //Atribui√ß√£o dos atributos e seus valores.
 	    element.setAttribute("type", "hidden");
 	    element.setAttribute("name", ID_REQ_IN_LIMPAR_UNIDADE_ALOCACAO_SELECIONADA);
 	    element.setAttribute("value", CD_VERDADEIRO);
@@ -1594,7 +1594,7 @@ function acionarBotaoSeTeclaEnterPressionada(pBotao, pEvento) {
 	}
 }
 
-// Retorna o primeiro campo do formul·rio, caso exista
+// Retorna o primeiro campo do formul√°rio, caso exista
 function getPrimeiroCampoFormulario() {
 	testePrimeiroCampo = eval("document.frm_principal.primeiro_campo");
 	var campo = null;
@@ -1633,7 +1633,7 @@ function reiniciarFormulario() {
 			} else if (elementos.item(i).type == "select-one" && elementos.item(i).name != ID_REQ_QT_REGISTROS_PAGINA) {
 				if (elementos.item(i).length > 0) {
 					if (elementos.item(i).length == 3 && elementos.item(i).options[1].text == "Ativo" && elementos.item(i).options[2].text == "Inativo") {
-						// O SelectIndicadoAtivo deve reiniciar na opÁ„o Ativo
+						// O SelectIndicadoAtivo deve reiniciar na op√ß√£o Ativo
 						elementos.item(i).selectedIndex = 1;
 					} else {
 						elementos.item(i).selectedIndex = 0;
@@ -1642,7 +1642,7 @@ function reiniciarFormulario() {
 			}
 		}
 	} else {
-		// Se n„o, "reseta" o formul·rio
+		// Se n√£o, "reseta" o formul√°rio
 		document.frm_principal.reset();	
 	}
 	
@@ -1710,7 +1710,7 @@ function chavearDisplayFiltro() {
 	}
 }
 
-// FunÁ„o para testar se uma janela pai È uma janela do e-Fisco
+// Fun√ß√£o para testar se uma janela pai √© uma janela do e-Fisco
 function isJanelaAuxiliar(){
 	campoIndicadorJanelaAuxiliar = eval("document.frm_principal." + ID_REQ_IN_JANELA_AUXILIAR);
 	if (campoIndicadorJanelaAuxiliar != null) {
@@ -1724,7 +1724,7 @@ function isJanelaAuxiliar(){
 	}
 }
 
-// FunÁ„o que indica se a aplicaÁ„o est· executando dentro do ambiente de teste do Selenium 
+// Fun√ß√£o que indica se a aplica√ß√£o est√° executando dentro do ambiente de teste do Selenium 
 function isAmbienteTesteSelenium() {
 	inAmbienteTesteSelenium = eval("document.frm_principal." + ID_REQ_IN_AMBIENTE_TESTE_SELENIUM);
 
@@ -1739,27 +1739,27 @@ function isAmbienteTesteSelenium() {
 var _inQtMaxRegistros =false;
 var _msgAlertaQtMaxRegistros = "";
 
-// Configura a pagina de acordo com resoluÁ„o e navegador
+// Configura a pagina de acordo com resolu√ß√£o e navegador
 function configurarPagina() {
 
 	if (isAmbienteDesenvolvimento()) {
 		campoIdContextoSessao = eval("document.frm_principal." + ID_REQ_ID_CONTEXTO_SESSAO);
 		
 		if (campoIdContextoSessao == null) {
-			exibirMensagem("ATEN«√O: O campo oculto \"" + ID_REQ_ID_CONTEXTO_SESSAO + "\" n„o existe nesta jsp!");
+			exibirMensagem("ATEN√á√ÉO: O campo oculto \"" + ID_REQ_ID_CONTEXTO_SESSAO + "\" n√£o existe nesta jsp!");
 		} else {
 			if (campoIdContextoSessao.length > 1) {
-				exibirMensagem("ATEN«√O: Existem " + campoIdContextoSessao.length + " campos ocultos \"" + ID_REQ_ID_CONTEXTO_SESSAO + "\" nesta jsp!");
+				exibirMensagem("ATEN√á√ÉO: Existem " + campoIdContextoSessao.length + " campos ocultos \"" + ID_REQ_ID_CONTEXTO_SESSAO + "\" nesta jsp!");
 			}
 		}
 
 		campoEvento = eval("document.frm_principal." + ID_REQ_EVENTO);
 
 		if (campoEvento == null) {
-			exibirMensagem("ATEN«√O: O campo oculto \"" + ID_REQ_EVENTO + "\" n„o existe nesta jsp!");
+			exibirMensagem("ATEN√á√ÉO: O campo oculto \"" + ID_REQ_EVENTO + "\" n√£o existe nesta jsp!");
 		} else {
 			if (campoEvento.length > 1) {
-				exibirMensagem("ATEN«√O: Existem " + campoEvento.length + " campos ocultos \"" + ID_REQ_EVENTO + "\" nesta jsp!");
+				exibirMensagem("ATEN√á√ÉO: Existem " + campoEvento.length + " campos ocultos \"" + ID_REQ_EVENTO + "\" nesta jsp!");
 			}
 		}
 	}
@@ -1805,7 +1805,7 @@ function configurarPagina() {
 		}
 	}
 
-	// Se for uma tela de consulta e sÛ tiver um registro no grid, seleciona
+	// Se for uma tela de consulta e s√≥ tiver um registro no grid, seleciona
 	filtro = document.getElementById("div_filtro");
 	if (filtro != null) {
 		rdbConsulta = eval("document.frm_principal.rdb_consulta");
@@ -1825,12 +1825,12 @@ function configurarPagina() {
 
 	elementos = document.forms.item(0).elements;
 	for (var i = 0; i < elementos.length; i++) {
-		// Teste para evitar utilizaÁ„o das teclas de atalho do framework
+		// Teste para evitar utiliza√ß√£o das teclas de atalho do framework
 		if (elementos.item(i).type == "button") {
 			if (!isBotaoFramework(elementos.item(i))) {
 				if (isTeclaAtalhoFramework(elementos.item(i).accessKey)) {
 					if (isAmbienteDesenvolvimento()) {
-						exibirMensagem("ATEN«√O: A tecla de atalho (" + elementos.item(i).accessKey + ") do bot„o \"" + elementos.item(i).name + "\" j· est· associada a um bot„o do framework!");
+						exibirMensagem("ATEN√á√ÉO: A tecla de atalho (" + elementos.item(i).accessKey + ") do bot√£o \"" + elementos.item(i).name + "\" j√° est√° associada a um bot√£o do framework!");
 					}
 				}
 			}
@@ -1845,7 +1845,7 @@ function configurarPagina() {
 					body = colBody.item(0);
 					if (body.onload == null) {
 						elementos.item(i).style.background = "red";
-						exibirMensagem("ATEN«√O: O campo \"" + elementos.item(i).name + "\" usa a classe CSS \"camporeadonly\" mas n„o est· definido como \"readOnly\" ou \"disabled\"!");
+						exibirMensagem("ATEN√á√ÉO: O campo \"" + elementos.item(i).name + "\" usa a classe CSS \"camporeadonly\" mas n√£o est√° definido como \"readOnly\" ou \"disabled\"!");
 					}
 				}
 	        }
@@ -1886,7 +1886,7 @@ function configurarPagina() {
 		}
 	}
 
-	// Verifica se existe alguma ‚ncora no formul·rio
+	// Verifica se existe alguma √¢ncora no formul√°rio
 	ancora = eval("document.frm_principal." + ID_REQ_CD_ANCORA);
 	if (ancora != null) {
 		if (ancora.value != "") {
@@ -1894,7 +1894,7 @@ function configurarPagina() {
 		}
 	}
 
-	// Seta o foco para o prÛximo campo
+	// Seta o foco para o pr√≥ximo campo
 	campoNmCampoFocoAtual = eval("document.frm_principal." + ID_REQ_NM_CAMPO_FOCO_ATUAL);
 	if (campoNmCampoFocoAtual != null){
 		if (campoNmCampoFocoAtual.value != "") {
@@ -1902,7 +1902,7 @@ function configurarPagina() {
 			if (campoFocoAtual != null) {
 				campoProximoFoco = getProximoElementoParaFocar(campoFocoAtual);
 				campoProximoFoco.focus();
-				//Seta o campoNmCampoFocoAtual para null para que o foco n„o fique voltando sempre para o mesmo campo
+				//Seta o campoNmCampoFocoAtual para null para que o foco n√£o fique voltando sempre para o mesmo campo
 				campoNmCampoFocoAtual.value = "";
 			}
 		}
@@ -1998,7 +1998,7 @@ function getPosicaoYElementoDOM(pElementoDOM) {
    	return posY;
 }
 
-//Busca o nome do prÛximo campo para receber o foco
+//Busca o nome do pr√≥ximo campo para receber o foco
 function getProximoElementoParaFocar(pCampoFocoAtual) {
 	if (pCampoFocoAtual != null) {
 		elementos = document.forms.item(0).elements;
@@ -2027,7 +2027,7 @@ function getProximoElementoParaFocar(pCampoFocoAtual) {
 	}
 }
 
-// Configurar o cabeÁalho fixo para tabela de dados. Esta funÁ„o sÛ deve ser chamada em p·ginas que contenham uma tabelaDados bem formatada.
+// Configurar o cabe√ßalho fixo para tabela de dados. Esta fun√ß√£o s√≥ deve ser chamada em p√°ginas que contenham uma tabelaDados bem formatada.
 function configurarTabelaDadosCabecalhoFixo() {
 	// Adiciona uma tabela no final do div_tabeladados
 	$("#div_tabeladados").append("<table id='cabecalhoFixo' class='tabeladados' cellpadding='0' cellspacing='0'></table>");
@@ -2038,11 +2038,11 @@ function configurarTabelaDadosCabecalhoFixo() {
 		var topoTabela = $("#table_tabeladados").offset().top;
 	    var topoAtual = $(this).scrollTop();
 
-	    // Se com o scrool, o cabeÁalho deixou de aparecer, mostra o cabeÁalho fixo
+	    // Se com o scrool, o cabe√ßalho deixou de aparecer, mostra o cabe√ßalho fixo
 	    if (topoAtual >= topoTabela && $cabecalhoFixo.is(":hidden")) {
 	        $cabecalhoFixo.show();
 	    } else if (topoAtual < topoTabela) {
-	    	// esconde o cabeÁalho fixo
+	    	// esconde o cabe√ßalho fixo
 	        $cabecalhoFixo.hide();
 	    }
 	});
@@ -2200,7 +2200,7 @@ function ModalWindow() {
 			'height': 'auto',
 			'top': null,
 			'left': 'auto',
-			'title': "InformaÁ„o",
+			'title': "Informa√ß√£o",
 			'text': "",
 			'text_align_center': false,
 			'text_margin_top': '5px',
@@ -2618,7 +2618,7 @@ function isAcessoMovel() {
 
 
 /*
- * FunÁıes utilit·rias para programaÁ„o OO.
+ * Fun√ß√µes utilit√°rias para programa√ß√£o OO.
  */
 function _SuperClasse() {}
 var _SuperClassePT = _SuperClasse.prototype;
@@ -2838,7 +2838,7 @@ function getCampoIdCompostoValido(id, separador="*"){
 			campo = getElementByIdValido(id);
 		}
 	}else{
-		exibirMensagem("Id composto inv·lido!");
+		exibirMensagem("Id composto inv√°lido!");
 	}
 	return campo;
 }
@@ -2853,11 +2853,11 @@ function tratarExcecao(ex){
 
 //FUNCAO CALLBACK UMA FUNCAO DENTRO DA OUTRA
 //Permite executar novas funcoes JS com mais seguranca, considerando que havera o tratamento de excecao padrao
-// FunÁ„o que recebe um callback (neste caso, a funÁ„o anÙnima)
+// Fun√ß√£o que recebe um callback (neste caso, a fun√ß√£o an√¥nima)
 function realizarOperacao(callback) {
 	var retorno = true;
 	try{
-		retorno = callback(); // A funÁ„o anÙnima È executada aqui
+		retorno = callback(); // A fun√ß√£o an√¥nima √© executada aqui
 	}catch(ex){
 		//exibirMensagem (exfim.error);
 		tratarExcecao(ex);
@@ -2927,8 +2927,8 @@ function criarCampoTexto(nmdiv, classcampo) {
     var input = document.createElement("input");    
     // Definir o tipo do campo como texto
     input.type = "text";    
-    // Definir o atributo id ou outros atributos se necess·rio
-    input.id = "campoTexto" + new Date().getTime();  // Gera um ID ˙nico baseado no timestamp
+    // Definir o atributo id ou outros atributos se necess√°rio
+    input.id = "campoTexto" + new Date().getTime();  // Gera um ID √∫nico baseado no timestamp
     input.className = classcampo;
     
     if(classcampo.indexOf("readonly") != -1){
@@ -2946,7 +2946,7 @@ function criarCampoTexto(nmdiv, classcampo) {
     // Opcional: Adicionar um texto explicativo ou outros elementos
     /*var label = document.createElement("label");
     label.setAttribute("for", input.id);
-    label.innerText = "Campo de texto din‚mico:";
+    label.innerText = "Campo de texto din√¢mico:";
     container.appendChild(label);*/
 }
 
@@ -2972,7 +2972,7 @@ function clonarComponenteHTML(nmcampooriginal, nmidnovocampo, comValueVazio=fals
     }
     // Clonar o campo (completo, incluindo atributos)
     var novoCampo = campoOriginal.cloneNode(true);
-    // Alterar o ID para garantir que seja ÔøΩnico
+    // Alterar o ID para garantir que seja √Ø¬ø¬Ωnico
     if(nmidnovocampo == null){
     	nmidnovocampo = campoOriginal.id + "*" + 1;
     }
@@ -3000,7 +3000,7 @@ function removerCampoDinamicoPorId(idCampoDinamico){
 function removerCampoDinamico(campoDinamico){
 	if(campoDinamico){		
 		campoDinamico.remove(); // Remove o campo
-	    campoDinamico = null; // Limpa a referÍncia
+	    campoDinamico = null; // Limpa a refer√™ncia
 	}
 }
 
@@ -3066,7 +3066,7 @@ function meuConfirmPersonalizado(mensagem, textoBotaoConfirmar = 'Sim', textoBot
     // 2. Adicionar o popup ao body do documento
     document.body.appendChild(popupContainer);
 
-    // 3. Adicionar event listeners aos bot√µes
+    // 3. Adicionar event listeners aos bot√É¬µes
     botaoConfirmar.addEventListener('click', () => {
       document.body.removeChild(popupContainer); // Remover o popup
       resolve(true); // Resolver a Promise com true (confirmado)
@@ -3079,7 +3079,7 @@ function meuConfirmPersonalizado(mensagem, textoBotaoConfirmar = 'Sim', textoBot
   });
 }
 
-// Fun√ß√£o de exemplo para demonstrar o comportamento bloqueador
+// Fun√É¬ß√É¬£o de exemplo para demonstrar o comportamento bloqueador
 async function mostrarConfirm(msg) {
   const resultado = await meuConfirmPersonalizado(msg);
   return resultado ;

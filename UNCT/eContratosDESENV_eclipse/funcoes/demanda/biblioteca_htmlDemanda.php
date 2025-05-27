@@ -27,7 +27,7 @@ function getDemandaDetalhamentoComLupa($voDemanda, $temLupaDet, $exibeTipoDemand
 			echo "Tipo: " . getInputText("", "", dominioTipoDemanda::getDescricaoStaticTeste($voDemanda->tipo),constantes::$CD_CLASS_CAMPO_READONLY);
 			//$voDemanda = new voDemanda();
 			if($voDemanda->texto != null){
-				echo "<br>TÌtulo: " . getInputText("", "", getVarComoStringHTML($voDemanda->texto), constantes::$CD_CLASS_CAMPO_READONLY, 70);				
+				echo "<br>T√≠tulo: " . getInputText("", "", getVarComoStringHTML($voDemanda->texto), constantes::$CD_CLASS_CAMPO_READONLY, 70);				
 			}
 				
 			if(dominioTipoDemanda::$CD_TIPO_DEMANDA_CONTRATO == $voDemanda->tipo){
@@ -78,7 +78,7 @@ function getDemandaDetalhamentoComLupa($voDemanda, $temLupaDet, $exibeTipoDemand
 function getTpDemandaContrato($nmCampoTpDemandaContrato, $nmCampoTpDemandaReajuste, $nmDivInformacoesComplementares, $pCdOpcaoSelecionadaTpDemandaContrato=null, $pCdOpcaoSelecionadaReajuste=null){
 	$comboTpReajuste = new select(dominioTipoReajuste::getColecao());
 	
-	$html = "<div id='$nmDivInformacoesComplementares'> <b>InformaÁıes complementares</b>";	
+	$html = "<div id='$nmDivInformacoesComplementares'> <b>Informa√ß√µes complementares</b>";	
 	$html .= dominioTipoDemandaContrato::getHtmlChecksBox($nmCampoTpDemandaContrato, $pCdOpcaoSelecionadaTpDemandaContrato, dominioTipoDemandaContrato::getColecao(), 2, true, "formataFormTpDemandaContrato();");
 	
 	//MARRETA: tipo de reajuste removido da demanda e transferido ao cadastro dos eventos do contrato
@@ -212,7 +212,7 @@ function isSituacaoDemandaFechada($situacao){
 
 function getAlertaOrientacao($msgAlerta, &$countATENCAO, $conectorAlerta = null, $link=null, $cor="red"){		
 	
-	$texto = "ATEN«√O$countATENCAO: $msgAlerta";
+	$texto = "ATEN√á√ÉO$countATENCAO: $msgAlerta";
 	
 	if($link != null){
 		$texto = getTextoLink($texto, $link, null, false, true);
@@ -258,7 +258,7 @@ function getTpDemandaContratoDetalhamento($nmCampoTpDemandaContrato, $nmCampoTpD
 		$html .= getInputHidden($nmCampoTpDemandaReajuste, $nmCampoTpDemandaReajuste, $pCdOpcaoSelecionadaReajuste);
 		
 		if(isSinalizarDemandaReajustePeriodoNaoTranscorrido($voDemanda)){
-			$html .= $conectorAlerta . getTextoHTMLDestacado("ATEN«√O$countATENCAO: o perÌodo contratual necess·rio para o c·lculo do reajuste(Ìndice contratual) ainda n„o transcorreu. Verifique a Data Base de Reajuste do contrato.");
+			$html .= $conectorAlerta . getTextoHTMLDestacado("ATEN√á√ÉO$countATENCAO: o per√≠odo contratual necess√°rio para o c√°lculo do reajuste(√≠ndice contratual) ainda n√£o transcorreu. Verifique a Data Base de Reajuste do contrato.");
 			$countATENCAO++;
 			$conectorAlerta = "<BR>";
 		}
@@ -272,9 +272,9 @@ function getTpDemandaContratoDetalhamento($nmCampoTpDemandaContrato, $nmCampoTpD
 	
 	if($exibirAlertas && $isContratoRetroativo && !$isTermoConvalidado){
 		$isTermoConvalidado = (isAtributoValido($inCaracteristicaContrato) && existeItemNoArrayOuString(dominioTipoDemandaContrato::$CD_TIPO_CONVALIDADO, $inCaracteristicaContrato));
-		$msgTemp = "ATEN«√O AOS DESPACHOS NO SEI";
+		$msgTemp = "ATEN√á√ÉO AOS DESPACHOS NO SEI";
 		if($isTermoConvalidado){
-			$msgTemp = "A gest„o indica CONVALIDA«√O, portanto, permanecer· assinado no SEI";
+			$msgTemp = "A gest√£o indica CONVALIDA√á√ÉO, portanto, permanecer√° assinado no SEI";
 		}
 		
 		$html .= getAlertaOrientacao("Termo RETROATIVO: $msgTemp.", $countATENCAO, $conectorAlerta);
@@ -307,7 +307,7 @@ function getTpDemandaContratoDetalhamento($nmCampoTpDemandaContrato, $nmCampoTpD
 				$htmltemp = getTextoHTMLInformacoesDemandas($colecaoTemp,"black", false, "yellow", $voDemanda); 
 			}			
 			if(isAtributoValido($htmltemp)){
-				$html .= getAlertaOrientacao(getTextoHTMLDestacado("H· REAJUSTES pendentes.", "red", false, "marked"), $countATENCAO, $conectorAlerta) . $htmltemp;
+				$html .= getAlertaOrientacao(getTextoHTMLDestacado("H√° REAJUSTES pendentes.", "red", false, "marked"), $countATENCAO, $conectorAlerta) . $htmltemp;
 				$conectorAlerta = "<BR>";
 			}			
 		}
@@ -326,15 +326,15 @@ function getTpDemandaContratoDetalhamento($nmCampoTpDemandaContrato, $nmCampoTpD
 	try{
 		$temPAAPAberto = temPAAPAberto($voContratoDemanda);
 		if($temPAAPAberto){
-			//$html .= getAlertaOrientacao("h· PAAP(s) cadastrado(s) para este fornecedor.", $countATENCAO);
-			$texto = "ATEN«√O$countATENCAO: h· PAAP(s) cadastrado(s) para este fornecedor.";
+			//$html .= getAlertaOrientacao("h√° PAAP(s) cadastrado(s) para este fornecedor.", $countATENCAO);
+			$texto = "ATEN√á√ÉO$countATENCAO: h√° PAAP(s) cadastrado(s) para este fornecedor.";
 			$html .= $conectorAlerta . getTextoLink($texto, "../pa", null, false, true);
 		
 			$conectorAlerta = "<BR>";
 			$countATENCAO++;			
 		}
 	}catch (excecaoGenerica $exPAAP){
-		/*$texto = "ATEN«√O$countATENCAO: " . $exPAAP->getMessage();		
+		/*$texto = "ATEN√á√ÉO$countATENCAO: " . $exPAAP->getMessage();		
 		$html .= $conectorAlerta . getTextoLink($texto, "../pa", null, false, true);
 		$conectorAlerta = "<BR>";
 		$countATENCAO++;*/	
@@ -356,7 +356,7 @@ function getTpDemandaContratoDetalhamento($nmCampoTpDemandaContrato, $nmCampoTpD
 		//var_dump($voDemanda->getContrato());
 		if($exibirAlertas){
 			if(!($ehServicoContinuo || $ehServicoInformatica)){ 
-				$texto = "ATEN«√O$countATENCAO: verifique se a prorrogaÁ„o est· bem instruÌda, considerando a fundamentaÁ„o da prorrogaÁ„o do contrato.";
+				$texto = "ATEN√á√ÉO$countATENCAO: verifique se a prorroga√ß√£o est√° bem instru√≠da, considerando a fundamenta√ß√£o da prorroga√ß√£o do contrato.";
 				//$html .= $conectorAlerta . getTextoHTMLDestacado($texto);
 				$html .= $conectorAlerta . getTextoLink($texto, "../contrato_consolidacao", null, false, true);
 				
@@ -365,7 +365,7 @@ function getTpDemandaContratoDetalhamento($nmCampoTpDemandaContrato, $nmCampoTpD
 			}
 			
 			if(!$permiteProrrogacao){				
-				$texto = "ATEN«√O$countATENCAO: verifique se o contrato comporta prorrogaÁ„o em 'Contratos-ConsolidaÁ„o'";
+				$texto = "ATEN√á√ÉO$countATENCAO: verifique se o contrato comporta prorroga√ß√£o em 'Contratos-Consolida√ß√£o'";
 				//$html .= $conectorAlerta . getTextoLink($texto, "../contrato_consolidacao", null, false, true);		
 				$vocontratoinfo = voContratoInfo::getVOContratoInfoDeUmVoContrato($voContratoDemanda);				
 				$html .= $conectorAlerta . getLinkTexto($texto, "../" .voContratoInfo::getNmFuncaoConsolidacao()."/index.php?funcao=" . constantes::$CD_FUNCAO_LISTAR . "&chave=" . $vocontratoinfo->getValorChaveHTML(), null, false, true);
@@ -387,7 +387,7 @@ function getTpDemandaContratoDetalhamento($nmCampoTpDemandaContrato, $nmCampoTpD
 				//echooAdmin("teste" . $vocontratoTempVO->dtVigenciaFinal);
 				$iscontratoencerrado = isDataRetroativa($vocontratoTempVO->dtVigenciaFinal);
 				if($iscontratoencerrado){
-					$html .= getAlertaOrientacao("Contrato N√O vigente: verifique a necessidade da demanda.", $countATENCAO, $conectorAlerta);
+					$html .= getAlertaOrientacao("Contrato N√ÉO vigente: verifique a necessidade da demanda.", $countATENCAO, $conectorAlerta);
 					$conectorAlerta = "<BR>";
 				}
 			}
@@ -397,7 +397,7 @@ function getTpDemandaContratoDetalhamento($nmCampoTpDemandaContrato, $nmCampoTpD
 		}
 		
 		 if(!$iscontratoencerrado && !$isContratoMater){
-			 $html .= getAlertaOrientacao("Contrato N√O SER¡ PRORROGADO: verifique a necessidade da demanda.", $countATENCAO, $conectorAlerta);
+			 $html .= getAlertaOrientacao("Contrato N√ÉO SER√Å PRORROGADO: verifique a necessidade da demanda.", $countATENCAO, $conectorAlerta);
 			 $conectorAlerta = "<BR>";
 		 }			 
 	}
@@ -407,7 +407,7 @@ function getTpDemandaContratoDetalhamento($nmCampoTpDemandaContrato, $nmCampoTpD
 		//var_dump($voDemanda->getContrato());
 
 		if($exibirAlertas){
-			$html .= $conectorAlerta . getTextoHTMLDestacado("ATEN«√O$countATENCAO: verifique se o contrato n„o est· suspenso pela RESOLU«√O CPF 001.2020 ou 002.2020(CORONAVIRUS)");
+			$html .= $conectorAlerta . getTextoHTMLDestacado("ATEN√á√ÉO$countATENCAO: verifique se o contrato n√£o est√° suspenso pela RESOLU√á√ÉO CPF 001.2020 ou 002.2020(CORONAVIRUS)");
 			$conectorAlerta = "<BR>";
 			$countATENCAO++;
 		}
@@ -460,7 +460,7 @@ function getHtmlDocumentoArray($pArray) {
 	}else if($voAtual instanceof voDocumento){		
 		$voDoc = clone $voAtual;
 	}else{
-		throw new excecaoAtributoInvalido("Parametro inv·lido para exibiÁ„o de documento relacionado.");		
+		throw new excecaoAtributoInvalido("Parametro inv√°lido para exibi√ß√£o de documento relacionado.");		
 	}
 	
 	if (isAtributoValido($voDoc->sq)) {
@@ -556,7 +556,7 @@ function mostrarGridDemanda($colecaoTramitacao, $isDetalhamento) {
 		$html .= "<TR>\n";
 		$html .= getInputHidden(voDemanda::$nmAtrCdSetorAtual, voDemanda::$nmAtrCdSetorAtual, $cdSetorAtual);
 		$html .= "<TH class='textoseparadorgrupocampos' halign='left' colspan='4'>\n";
-		$html .= "<DIV class='campoformulario' id='div_tramitacao'>&nbsp;&nbsp;HistÛrico\n";
+		$html .= "<DIV class='campoformulario' id='div_tramitacao'>&nbsp;&nbsp;Hist√≥rico\n";
 		
 		$html .= "<TABLE id='table_tabeladados' class='tabeladados' cellpadding='0' cellspacing='0'> \n";
 		$html .= " <TBODY>  \n";
@@ -565,15 +565,15 @@ function mostrarGridDemanda($colecaoTramitacao, $isDetalhamento) {
 			$numColunas ++;
 			$html .= "<TH class='headertabeladados' width='1%'>&nbsp;&nbsp;X</TH>  \n";
 		}
-		$html .= "<TH class='headertabeladados' width='1%' nowrap>N˙mero</TH>   \n";
+		$html .= "<TH class='headertabeladados' width='1%' nowrap>N√∫mero</TH>   \n";
 		$html .= "<TH class='headertabeladados' width='1%'>Origem</TH> \n";
 		$html .= "<TH class='headertabeladados' width='1%'>Destino</TH> \n";
 		$html .= "<TH class='headertabeladados' >Despacho</TH> \n";
 		$html .= "<TH class='headertabeladados' width='1%' nowrap>Carac.</TH> \n";
 		$html .= "<TH class='headertabeladados' width='1%' nowrap>Anexo</TH> \n";
 		$html .= "<TH class='headertabeladados' width='1%' nowrap>PRT/SEI</TH> \n";
-		$html .= "<TH class='headertabeladados' width='1%' nowrap>Usu·rio</TH> \n";
-		$html .= "<TH class='headertabeladados' width='1%' nowrap>Dt.ReferÍncia</TH> \n";
+		$html .= "<TH class='headertabeladados' width='1%' nowrap>Usu√°rio</TH> \n";
+		$html .= "<TH class='headertabeladados' width='1%' nowrap>Dt.Refer√™ncia</TH> \n";
 		$html .= "<TH class='headertabeladados' width='1%' nowrap>Ult.Mov.</TH> \n";
 		$html .= "</TR> \n";
 		
@@ -656,7 +656,7 @@ function mostrarGridDemanda($colecaoTramitacao, $isDetalhamento) {
 				// o setor origem vai ser o setor destino da ultima tramitacao
 				//ATENCAo a ordenacao da consulta. O setor atual/origem serah o da ultima tramitacao em caso de ordenacao crescente. Caso contrario, sera o da primeira tramitacao.				
 				if($isSetorAtual){
-					//echo "setor atual È $voAtual->cdSetorDestino";
+					//echo "setor atual √© $voAtual->cdSetorDestino";
 					$html .= "<INPUT type='hidden' id='" . voDemandaTramitacao::$nmAtrCdSetorOrigem . "' name='" . voDemandaTramitacao::$nmAtrCdSetorOrigem . "' value='" . $voAtual->cdSetorDestino . "'> \n";
 				}				
 			}
@@ -705,12 +705,12 @@ function mostrarGridDemandaGestao($colecaoTramitacao, $isDetalhamento) {
 			$numColunas ++;
 			$html .= "<TH class='headertabeladados' width='1%'>&nbsp;&nbsp;X</TH>  \n";
 		}
-		$html .= "<TH class='headertabeladados' width='1%' nowrap>N˙mero</TH>   \n";
+		$html .= "<TH class='headertabeladados' width='1%' nowrap>N√∫mero</TH>   \n";
 		$html .= "<TH class='headertabeladados' width='1%'>Destino</TH> \n";
 		$html .= "<TH class='headertabeladados' >Despacho</TH> \n";
 		$html .= "<TH class='headertabeladados' width='1%' nowrap>PRT/SEI</TH> \n";
-		$html .= "<TH class='headertabeladados' width='1%' nowrap>Usu·rio</TH> \n";
-		$html .= "<TH class='headertabeladados' width='1%' nowrap>Dt.InÌcio</TH> \n";
+		$html .= "<TH class='headertabeladados' width='1%' nowrap>Usu√°rio</TH> \n";
+		$html .= "<TH class='headertabeladados' width='1%' nowrap>Dt.In√≠cio</TH> \n";
 		$html .= "<TH class='headertabeladados' width='1%' nowrap>Dt.Fim</TH> \n";
 		$html .= "<TH class='headertabeladados' width='1%' nowrap>Prazo</TH> \n";
 		$html .= "</TR> \n";
@@ -762,7 +762,7 @@ function mostrarGridDemandaGestao($colecaoTramitacao, $isDetalhamento) {
 				// o setor origem vai ser o setor destino da ultima tramitacao
 				//ATENCAo a ordenacao da consulta. O setor atual/origem serah o da ultima tramitacao em caso de ordenacao crescente. Caso contrario, sera o da primeira tramitacao.
 				if($isSetorAtual){
-					//echo "setor atual È $voAtual->cdSetorDestino";
+					//echo "setor atual √© $voAtual->cdSetorDestino";
 					$html .= "<INPUT type='hidden' id='" . voDemandaTramitacao::$nmAtrCdSetorOrigem . "' name='" . voDemandaTramitacao::$nmAtrCdSetorOrigem . "' value='" . $voAtual->cdSetorDestino . "'> \n";
 				}
 			}
@@ -773,7 +773,7 @@ function mostrarGridDemandaGestao($colecaoTramitacao, $isDetalhamento) {
 		$html .= "<TD class='totalizadortabeladadosalinhadodireita' >". complementarCharAEsquerda($prazototal, "0", constantes::$TAMANHO_CODIGOS_SAFI). " </TD> \n";
 		$html .= "</TR>\n";
 		$html .= "<TR> \n";
-		$html .= "<TD class='totalizadortabeladadosalinhadodireita' colspan=$numColunas>Total de registro(s) na p·gina: $numregistros</TD> \n";
+		$html .= "<TD class='totalizadortabeladadosalinhadodireita' colspan=$numColunas>Total de registro(s) na p√°gina: $numregistros</TD> \n";
 		$html .= "</TR>\n";
 		
 		$html .= "</TBODY> \n";
@@ -820,12 +820,12 @@ function mostrarGridDemandaContrato($colecaoTramitacao, $isDetalhamento, $comDad
 		// $htmlDiv .= "<TH class='headertabeladados' width='1%'>Destino</TH> \n";
 		$htmlDiv .= "<TH class='headertabeladados' width='1%'>Tipo</TH> \n";		
 		if($comDadosDemanda){			
-			$htmlDiv .= "<TH class='headertabeladados' width='30%'>TÌtulo</TH> \n";
+			$htmlDiv .= "<TH class='headertabeladados' width='30%'>T√≠tulo</TH> \n";
 		}
 		$htmlDiv .= "<TH class='headertabeladados' width='90%'>Despacho</TH> \n";
 		$htmlDiv .= "<TH class='headertabeladados' width='1%' >Anexo</TH> \n";
-		$htmlDiv .= "<TH class='headertabeladados' width='1%' >Usu·rio</TH> \n";
-		$htmlDiv .= "<TH class='headertabeladados' width='1%' >ReferÍncia</TH> \n";
+		$htmlDiv .= "<TH class='headertabeladados' width='1%' >Usu√°rio</TH> \n";
+		$htmlDiv .= "<TH class='headertabeladados' width='1%' >Refer√™ncia</TH> \n";
 		$htmlDiv .= "</TR> \n";
 
 		$sq = 1;
@@ -896,7 +896,7 @@ function mostrarGridDemandaContrato($colecaoTramitacao, $isDetalhamento, $comDad
 				$html .= getDivHtmlExpansivelArray($pArray);
 			}
 		}else{
-			$html .= "Sem tramitaÁıes";
+			$html .= "Sem tramita√ß√µes";
 		}
 				
 		$html .= "</TH>\n";
@@ -927,12 +927,12 @@ function getEmailConvocacaoAssinatura($registro, $isAssinaturaSEI=false, $isEmai
 		 	$registrocontrato = $colecao[0];
 		 	$vocontrato->getDadosBanco($registrocontrato);
 	 	}catch (excecaoChaveRegistroInexistente $ex){
-	 		throw new excecaoChaveRegistroInexistente("Inclua o termo em quest„o na funÁ„o de contratos."); 		
+	 		throw new excecaoChaveRegistroInexistente("Inclua o termo em quest√£o na fun√ß√£o de contratos."); 		
 	 	}
 	 	
 	 	$codigoContratoCompleto = getTextoHTMLNegrito(getCodigoContratoPublicacao($vocontrato));
  	}else{
- 		$retorno = getTextoEmailAConfirmar("ATEN«√O: CONVOCA«√O POR EMAIL SEM CONTRATO REGISTRADO");
+ 		$retorno = getTextoEmailAConfirmar("ATEN√á√ÉO: CONVOCA√á√ÉO POR EMAIL SEM CONTRATO REGISTRADO");
  	}
  	
  	//$codigoContrato = getCodigoContratoFormatadoEmail($registro);
@@ -991,15 +991,15 @@ function getCorpoEmailAssinatura($pArrayCamposSubstituicao){
 	$retorno = "<br>A ".getTextoHTMLNegrito($dsPessoa).",
 	<br><br>
 	ASSUNTO: ".getTextoHTMLNegrito("ASSINATURA DO $codigoContratoCompleto")."
-	<br><br>".getTextoHTMLDestacado("Ref. SEI n∫ $numSEI", "blue")
+	<br><br>".getTextoHTMLDestacado("Ref. SEI n¬∫ $numSEI", "blue")
 	
 		. "<br><br><br>Prezado(s) Senhor(es),<br><br><br>
-		A GerÍncia de Contratos da Secretaria da Fazenda-PE, vem, por este e-mail, encaminhar para assinatura o supramencionado contrato, em anexo 'pdf',
-		cujo objeto È ".getTextoHTMLNegrito($vocontrato->objeto)."$str_confirmar, com vigÍncia a partir de ".getTextoHTMLNegrito($dtInicioVigencia).".
+		A Ger√™ncia de Contratos da Secretaria da Fazenda-PE, vem, por este e-mail, encaminhar para assinatura o supramencionado contrato, em anexo 'pdf',
+		cujo objeto √© ".getTextoHTMLNegrito($vocontrato->objeto)."$str_confirmar, com vig√™ncia a partir de ".getTextoHTMLNegrito($dtInicioVigencia).".
 	
-	<br><br>Solicitamos que sejam ".getTextoHTMLNegrito("IMPRESSAS 02(duas) vias").", assinadas e rubricadas pelo representante legal, no prazo de atÈ ".getTextoHTMLNegrito("10(dez) dias")."
-	contados a partir do recebimento do presente email, sendo posteriormente devolvidas pelos Correios ou protocoladas na  recepÁ„o do prÈdio desta SEFAZ,
-	situada na Av. Cruz Cabug·, N∞ 1419, TÈrreo, Santo Amaro, Recife/PE, CEP.: 50.040-000, no hor·rio de atendimento presencial ".getTextoHTMLNegrito("excepcional: 9h as 15h.");
+	<br><br>Solicitamos que sejam ".getTextoHTMLNegrito("IMPRESSAS 02(duas) vias").", assinadas e rubricadas pelo representante legal, no prazo de at√© ".getTextoHTMLNegrito("10(dez) dias")."
+	contados a partir do recebimento do presente email, sendo posteriormente devolvidas pelos Correios ou protocoladas na  recep√ß√£o do pr√©dio desta SEFAZ,
+	situada na Av. Cruz Cabug√°, N¬∞ 1419, T√©rreo, Santo Amaro, Recife/PE, CEP.: 50.040-000, no hor√°rio de atendimento presencial ".getTextoHTMLNegrito("excepcional: 9h as 15h.");
 	
 	$retorno .= getTextoReforcoGarantia($vocontratoinfo);
 	
@@ -1008,23 +1008,23 @@ function getCorpoEmailAssinatura($pArrayCamposSubstituicao){
 		//$isDataRetroativa = isDataRetroativa($dtInicioVigencia);
 		$isDataRetroativa = isDataRetroativa($dtAssinaturaDigital);
 		if(isDataValidaNaoVazia($dtAssinaturaDigital) && !$isDataRetroativa){
-			$retorno .= "<br><br>Permite-se o uso da assinatura digital, desde que sejam tambÈm encaminhados os meios necess·rios
-			‡ autenticaÁ„o do documento digital.$str_confirmar";
+			$retorno .= "<br><br>Permite-se o uso da assinatura digital, desde que sejam tamb√©m encaminhados os meios necess√°rios
+			√† autentica√ß√£o do documento digital.$str_confirmar";
 					
 			$retorno .= getTextoDataAssinaturaDigital($dtAssinaturaDigital);
 		}
 	
 	}catch (excecaoAtributoInvalido $ex){
 		if(!$isVigenciaAPartirAssinatura){
-			$retorno .= getTextoHTMLDestacado("<br><br>*****ATEN«√O: verifique a data de inÌcio de vigÍncia do contrato.*****<br><br>");
+			$retorno .= getTextoHTMLDestacado("<br><br>*****ATEN√á√ÉO: verifique a data de in√≠cio de vig√™ncia do contrato.*****<br><br>");
 		}
 	}
 	//echo compararDatas($dthtmlassinatura, getDataHoje()) . " $dthtmlassinatura  e " . getDataHoje();
 	
-	$retorno .= "<br><br>Favor acusar recebimento, devolvendo a via assinada junto com os documentos que comprovem a legitimidade da representaÁ„o legal do procurador assinante.";
+	$retorno .= "<br><br>Favor acusar recebimento, devolvendo a via assinada junto com os documentos que comprovem a legitimidade da representa√ß√£o legal do procurador assinante.";
 	
-	$sublinhado = getTextoHTMLDestacado("o n˙mero do SEI", "black", true);
-	$retorno .= getTextoHTMLNegrito("<br><br>Para um melhor atendimento, ao comparecer a este setor para recolhimento da via contratual, favor trazer, em m„os, $sublinhado a que se refere a presente demanda.");
+	$sublinhado = getTextoHTMLDestacado("o n√∫mero do SEI", "black", true);
+	$retorno .= getTextoHTMLNegrito("<br><br>Para um melhor atendimento, ao comparecer a este setor para recolhimento da via contratual, favor trazer, em m√£os, $sublinhado a que se refere a presente demanda.");
 	
 	$retorno .= "<br><br>Atenciosamente,";
 	
@@ -1048,7 +1048,7 @@ function getCorpoEmailAssinaturaSEI($pArrayCamposSubstituicao){
 	//$vocontrato = new vocontrato();
 	
 	/*if(isDataValidaHtml($vocontrato->dtAssinatura)){
-		throw new excecaoGenerica("Contrato j· assinado. N„o permitida nova assinatura pelo SEI.|". $vocontrato->getCodigoContratoFormatado(true));
+		throw new excecaoGenerica("Contrato j√° assinado. N√£o permitida nova assinatura pelo SEI.|". $vocontrato->getCodigoContratoFormatado(true));
 	}*/
 	//echo "especie " . $vocontrato->cdEspecie;
 	$isRERRA = $vocontrato->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_RERRATIFICACAO;
@@ -1056,7 +1056,7 @@ function getCorpoEmailAssinaturaSEI($pArrayCamposSubstituicao){
 	$naovalidadata = isAtributoValido($caracteristicas) 
 		&& (existeItemNoArrayOuString(dominioTipoDemandaContrato::$CD_NAO_VALIDA_DATA, $caracteristicas)||existeItemNoArrayOuString(dominioTipoDemandaContrato::$CD_TIPO_CONVALIDADO, $caracteristicas));
 	/*if(!$naovalidadata && isDataValidaNaoVazia($dtInicioVigenciaBanco) && isDataRetroativa($dtInicioVigencia) && !$isRERRA){
-		throw new excecaoGenerica("Contrato retroativo: assinatura n„o permitida no SEI. InÌcio de vigÍncia È $dtInicioVigencia.<br>Verifique se o termo da demanda ou a data de vigÍncia est„o corretos.|". $vocontrato->getCodigoContratoFormatado(true));
+		throw new excecaoGenerica("Contrato retroativo: assinatura n√£o permitida no SEI. In√≠cio de vig√™ncia √© $dtInicioVigencia.<br>Verifique se o termo da demanda ou a data de vig√™ncia est√£o corretos.|". $vocontrato->getCodigoContratoFormatado(true));
 	}*/
 	
 	$isVigenciaAPartirAssinatura = $dtInicioVigencia == null;
@@ -1075,14 +1075,14 @@ function getCorpoEmailAssinaturaSEI($pArrayCamposSubstituicao){
 	$linkATI = "http://www.portaisgoverno.pe.gov.br/web/site-ati/cadusuarioorgao";
 	$linkDeclaracao = "http://www.portaisgoverno.pe.gov.br/c/document_library/get_file?uuid=b4cecfd0-b36b-4b4a-894a-cd8f0facd21e&groupId=20653";
 	
-	$nomeSEI = "Sistema EletrÙnico de InformaÁ„o-SEI";
+	$nomeSEI = "Sistema Eletr√¥nico de Informa√ß√£o-SEI";
 	$retorno = "<br>A ".getTextoHTMLNegrito($dsPessoa).",
 	<br><br>
 	ASSUNTO: ".getTextoHTMLNegrito("ASSINATURA DO $codigoContratoCompleto")."
-	<br><br>Ref. SEI n∫ ".getTextoHTMLDestacado("$numSEI", "blue")
+	<br><br>Ref. SEI n¬∫ ".getTextoHTMLDestacado("$numSEI", "blue")
 				
-		. "<br><br><br>A GerÍncia de Contratos-".dominioSetor::$DS_SETOR_GEAC."/DILC/SEFAZ, vem, por meio deste, convocar para a assinatura do termo supramencionado, cujo objeto È ".getTextoHTMLNegrito($vocontrato->objeto)
-		."$str_confirmar, com vigÍncia a partir de ".getTextoHTMLNegrito($dtInicioVigencia);
+		. "<br><br><br>A Ger√™ncia de Contratos-".dominioSetor::$DS_SETOR_GEAC."/DILC/SEFAZ, vem, por meio deste, convocar para a assinatura do termo supramencionado, cujo objeto √© ".getTextoHTMLNegrito($vocontrato->objeto)
+		."$str_confirmar, com vig√™ncia a partir de ".getTextoHTMLNegrito($dtInicioVigencia);
 		
 		$vopessoa = getVOPessoaContratadaContrato($vocontrato);
 		$isEmpresaAssinaPeloSEI = isContratadaAssinaPeloSEI($vopessoa); 
@@ -1092,38 +1092,38 @@ function getCorpoEmailAssinaturaSEI($pArrayCamposSubstituicao){
 			$email = getStringListaEmailExpandida($email);
 			$dadosSEI = getTextoHTMLDestacado($email);
 			if(!$isAssinanteInternoSEI){
-				$retorno .= ", j· disponÌvel no <b>$nomeSEI</b>, conforme cadastro j· realizado anteriormente, cujo email assinante È <b><u>'$dadosSEI'</u></b>.";
+				$retorno .= ", j√° dispon√≠vel no <b>$nomeSEI</b>, conforme cadastro j√° realizado anteriormente, cujo email assinante √© <b><u>'$dadosSEI'</u></b>.";
 			}else{
-				$retorno .= ", j· disponÌvel no <b>$nomeSEI</b>, e liberado para o(s) setor(es) competente(s).";
+				$retorno .= ", j√° dispon√≠vel no <b>$nomeSEI</b>, e liberado para o(s) setor(es) competente(s).";
 			}
 			
 			$informarLink = true;
 		}else{					
-			$retorno .= ", fazendo-se necess·rio o cadastro no <b>$nomeSEI</b>, de acordo com os seguintes passos:";			
-			$msgPasso1 = "1.	Se o fornecedor j· possuir cadastro no sistema, deve apenas responder este email indicando 'nome' e 'email' do 
-			respons·vel pela assinatura do termo em quest„o no SEI, <u>ignorando os passos, a seguir, que se referem exclusivamente ao cadastro</u></b>.";
+			$retorno .= ", fazendo-se necess√°rio o cadastro no <b>$nomeSEI</b>, de acordo com os seguintes passos:";			
+			$msgPasso1 = "1.	Se o fornecedor j√° possuir cadastro no sistema, deve apenas responder este email indicando 'nome' e 'email' do 
+			respons√°vel pela assinatura do termo em quest√£o no SEI, <u>ignorando os passos, a seguir, que se referem exclusivamente ao cadastro</u></b>.";
 			$msgPasso1 = getTextoEmailAConfirmar($msgPasso1, false);
 			
 			$retorno .= "<b><br><br>$msgPasso1";  
 	
-			$retorno .=  "<b><br><br>2.	Caso contr·rio, o fornecedor deve realizar o cadastro de usu·rio externo ao SEI no site da ATI</b>: 
+			$retorno .=  "<b><br><br>2.	Caso contr√°rio, o fornecedor deve realizar o cadastro de usu√°rio externo ao SEI no site da ATI</b>: 
 			<br>	a.Ir em ".getTextoLink($linkATI,$linkATI)." ;
-			<br>	b.Selecionar o Ûrg„o ao qual tem seu processo vinculado (nosso caso: SEFAZ);
-			<br>	c.Para se cadastrar, ir em: 'Clique aqui se vocÍ ainda n„o est· cadastrado';
+			<br>	b.Selecionar o √≥rg√£o ao qual tem seu processo vinculado (nosso caso: SEFAZ);
+			<br>	c.Para se cadastrar, ir em: 'Clique aqui se voc√™ ainda n√£o est√° cadastrado';
 			
-			<b><br><br>3.	ApÛs o cadastro, o fornecedor receber· um e-mail autom·tico solicitando a documentaÁ„o necess·ria, dentre as quais</b>:
-			<br>	a.CÛpia de comprovante de residÍncia;
-			<br>	b.CÛpias de RG e CPF ou de outro documento de identidade no qual conste o CPF;
-			<br>	c.Termo de DeclaraÁ„o de Concord‚ncia e Veracidade preenchido e assinado, no link ".getTextoLink($linkDeclaracao,$linkDeclaracao).";"
-				. getTextoHTMLDestacado("<br><br>ATEN«√O: DESCONSIDERAR as informaÁıes contidas no e-mail autom·tico de orientaÁ„o enviado pelo SEI, apÛs o envio do formul·rio, a respeito da entrega da documentaÁ„o, cujas regras a serem seguidas est„o detalhadas no item a seguir")
+			<b><br><br>3.	Ap√≥s o cadastro, o fornecedor receber√° um e-mail autom√°tico solicitando a documenta√ß√£o necess√°ria, dentre as quais</b>:
+			<br>	a.C√≥pia de comprovante de resid√™ncia;
+			<br>	b.C√≥pias de RG e CPF ou de outro documento de identidade no qual conste o CPF;
+			<br>	c.Termo de Declara√ß√£o de Concord√¢ncia e Veracidade preenchido e assinado, no link ".getTextoLink($linkDeclaracao,$linkDeclaracao).";"
+				. getTextoHTMLDestacado("<br><br>ATEN√á√ÉO: DESCONSIDERAR as informa√ß√µes contidas no e-mail autom√°tico de orienta√ß√£o enviado pelo SEI, ap√≥s o envio do formul√°rio, a respeito da entrega da documenta√ß√£o, cujas regras a serem seguidas est√£o detalhadas no item a seguir")
 				
-				. "<b><br><br>4.	Os documentos necess·rios devem ser enviados como anexos em RESPOSTA A ESTE EMAIL.</b>"
+				. "<b><br><br>4.	Os documentos necess√°rios devem ser enviados como anexos em RESPOSTA A ESTE EMAIL.</b>"
 		
-				. "<b><br><br>5.	O fornecedor deve aguardar novo contato indicando as instruÁıes para assinatura.</b>";
+				. "<b><br><br>5.	O fornecedor deve aguardar novo contato indicando as instru√ß√µes para assinatura.</b>";
 		}
 		
 		if(!isAtributoValido($dtAssinaturaDigital)){
-			$msg  = getTextoHTMLDestacado("<br><br>*****ATEN«√O: verifique a data de inÌcio de vigÍncia do contrato.*****<br><br>");
+			$msg  = getTextoHTMLDestacado("<br><br>*****ATEN√á√ÉO: verifique a data de in√≠cio de vig√™ncia do contrato.*****<br><br>");
 			throw new excecaoAtributoInvalido($msg);
 		}
 		
@@ -1140,11 +1140,11 @@ function getCorpoEmailAssinaturaSEI($pArrayCamposSubstituicao){
 		$retorno .= "<br><br><u>Havendo qualquer erro ou impedimento, favor nos informar, em resposta A TODOS, por este email</u>.";
 		
 		$linkSEIExterno = "https://sei.pe.gov.br/sei/controlador_externo.php?acao=usuario_externo_logar&id_orgao_acesso_externo=37";
-		//$msgAcessoAlternativo = "<br>*N„o tendo recebido o email autom·tico gerado pelo sistema para assinatura do documento, o fornecedor poder· acess·-lo atravÈs deste " . getTextoLink("link", $linkSEIExterno) . " .";
+		//$msgAcessoAlternativo = "<br>*N√£o tendo recebido o email autom√°tico gerado pelo sistema para assinatura do documento, o fornecedor poder√° acess√°-lo atrav√©s deste " . getTextoLink("link", $linkSEIExterno) . " .";
 		
-		$str2Via = getTextoHTMLDestacado("INCLUSIVE COMO ACESSO ¿ 2 VIA, apÛs assinado por completo");
-		$msgAcessoAlternativo = "<br><br>*N„o obstante o envio autom·tico do email pelo sistema SEI, informando a liberaÁ„o do documento para assinatura, ";
-		$msgAcessoAlternativo .= "o fornecedor poder· acess·-lo atravÈs deste " . getTextoLink("link", $linkSEIExterno) . ", $str2Via . ";
+		$str2Via = getTextoHTMLDestacado("INCLUSIVE COMO ACESSO √Ä 2 VIA, ap√≥s assinado por completo");
+		$msgAcessoAlternativo = "<br><br>*N√£o obstante o envio autom√°tico do email pelo sistema SEI, informando a libera√ß√£o do documento para assinatura, ";
+		$msgAcessoAlternativo .= "o fornecedor poder√° acess√°-lo atrav√©s deste " . getTextoLink("link", $linkSEIExterno) . ", $str2Via . ";
 		
 		if($informarLink){
 			$retorno .= getTextoHTMLNegrito($msgAcessoAlternativo);
@@ -1157,8 +1157,8 @@ function getCorpoEmailAssinaturaSEI($pArrayCamposSubstituicao){
 
 function getTextoReforcoGarantia($vocontratoinfo){
 	if($vocontratoinfo->inTemGarantia == "S"){
-		$retorno = "<br><br>Por oportuno, informamos que ser· necess·ria a PRESTA«√O (ou REFOR«O, se acrÈscimo) ".getTextoHTMLNegrito("DA GARANTIA CONTRATUAL").",
-				conforme previs„o editalÌcia, devendo esta ser apresentada no prazo de atÈ ".getTextoHTMLNegrito("10(dez) dias ˙teis").", <b>salvo outro prazo definido no edital/contrato e/ou anexos</b>.";
+		$retorno = "<br><br>Por oportuno, informamos que ser√° necess√°ria a PRESTA√á√ÉO (ou REFOR√áO, se acr√©scimo) ".getTextoHTMLNegrito("DA GARANTIA CONTRATUAL").",
+				conforme previs√£o edital√≠cia, devendo esta ser apresentada no prazo de at√© ".getTextoHTMLNegrito("10(dez) dias √∫teis").", <b>salvo outro prazo definido no edital/contrato e/ou anexos</b>.";
 	}
 	
 	return 	$retorno;
@@ -1261,7 +1261,7 @@ function isDemandaContratoAssinado($voDemanda){
 
 function getTextoEmailAConfirmar($texto="[CONFIRMAR", $comTrechoRemoverAposConfirmacao=true){
 	if($comTrechoRemoverAposConfirmacao){
-		$comTrechoAremover = ", REMOVENDO ESSE TRECHO AP”S A CONFIRMA«√O]";
+		$comTrechoAremover = ", REMOVENDO ESSE TRECHO AP√ìS A CONFIRMA√á√ÉO]";
 	}
 	return getTextoHTMLDestacado($texto . $comTrechoAremover, "red", false, "amarelo");
 }
@@ -1270,14 +1270,14 @@ function getTextoDataAssinaturaDigital($dtAssinaturaDigital, $msgComplementar=nu
 	if(isAtributoValido($msgComplementar)){
 		$msgComplementar = " ($msgComplementar)";		
 	}
-	return getTextoHTMLDestacado("<br><br>ATEN«√O$msgComplementar"). "<b>: sob pena de inadmissibilidade, a assinatura digital deve ocorrer atÈ "
+	return getTextoHTMLDestacado("<br><br>ATEN√á√ÉO$msgComplementar"). "<b>: sob pena de inadmissibilidade, a assinatura digital deve ocorrer at√© "
 				.getTextoHTMLDestacado($dtAssinaturaDigital)
 				."</b>." 
 				. getTextoEmailAConfirmar();
 }
 
 function getTextoConfirmacaoData(){
-	return getTextoHTMLDestacado("[N√O HAVENDO DATA PRE-ESTABELECIDA, REMOVER TODO O TRECHO QUE MENCIONA A DATA EM QUEST√O]", "red", false, "amarelo");
+	return getTextoHTMLDestacado("[N√ÉO HAVENDO DATA PRE-ESTABELECIDA, REMOVER TODO O TRECHO QUE MENCIONA A DATA EM QUEST√ÉO]", "red", false, "amarelo");
 }
 
 function getVODemandaPorContrato($vocontrato, $levantaExcecao = false, $situacaodemanda=null){
@@ -1300,7 +1300,7 @@ function getVODemandaPorContrato($vocontrato, $levantaExcecao = false, $situacao
 			//var_dump($colecao);
 			if(isColecaoVazia($colecao)){
 				if($levantaExcecao){
-					throw new excecaoGenerica("DEMANDA INEXISTENTE! Verifique se a demanda relacionada ao termo foi incluÌda corretamente na funÁ„o '".voDemanda::getTituloJSP()."'"
+					throw new excecaoGenerica("DEMANDA INEXISTENTE! Verifique se a demanda relacionada ao termo foi inclu√≠da corretamente na fun√ß√£o '".voDemanda::getTituloJSP()."'"
 							."|Contrato:" . $vocontrato->getCodigoContratoFormatado(true) . ".");						
 				}else{
 					$registrobanco = null;
@@ -1308,7 +1308,7 @@ function getVODemandaPorContrato($vocontrato, $levantaExcecao = false, $situacao
 			}else if(sizeof($colecao) >= 1){
 				$registrobanco = $colecao[0];
 				if($levantaExcecao && sizeof($colecao) > 1){
-					throw new excecaoGenerica("H· mais de uma demanda para o termo em quest„o. Regularize-as. |Contrato:" . $vocontrato->getCodigoContratoFormatado(true) . ".");
+					throw new excecaoGenerica("H√° mais de uma demanda para o termo em quest√£o. Regularize-as. |Contrato:" . $vocontrato->getCodigoContratoFormatado(true) . ".");
 				}				
 			}
 			
@@ -1346,7 +1346,7 @@ function getVODemandaProrrogPorContrato($vocontrato, $levantaExcecao = false){
 		//var_dump($colecao);
 		if(isColecaoVazia($colecao)){
 			if($levantaExcecao){
-				throw new excecaoChaveRegistroInexistente("DEMANDA DE PRORROGA«√O INEXISTENTE! Verifique se a demanda relacionada ao termo foi incluÌda corretamente na funÁ„o '".voDemanda::getTituloJSP()."'"
+				throw new excecaoChaveRegistroInexistente("DEMANDA DE PRORROGA√á√ÉO INEXISTENTE! Verifique se a demanda relacionada ao termo foi inclu√≠da corretamente na fun√ß√£o '".voDemanda::getTituloJSP()."'"
 						."|Contrato:" . $vocontrato->getCodigoContratoFormatado(true) . ".");
 			}else{
 				$registrobanco = null;
@@ -1356,7 +1356,7 @@ function getVODemandaProrrogPorContrato($vocontrato, $levantaExcecao = false){
 		if(sizeof($colecao) >= 1){
 			$registrobanco = $colecao[0];
 			if($levantaExcecao && sizeof($colecao) > 1){
-				throw new excecaoGenerica("H· mais de uma demanda para o termo em quest„o. Regularize-as. |Contrato:" . $vocontrato->getCodigoContratoFormatado(true) . ".");
+				throw new excecaoGenerica("H√° mais de uma demanda para o termo em quest√£o. Regularize-as. |Contrato:" . $vocontrato->getCodigoContratoFormatado(true) . ".");
 			}
 		}
 			
@@ -1416,7 +1416,7 @@ function getVOContratoDemandaPorChave($vo, $levantaExcecao = true){
 			$vocontratoDemanda =$dbContrato->consultarPorChaveVO($vocontratoDemanda);
 		}catch (excecaoChaveRegistroInexistente $ex){			
 			if($levantaExcecao){
-				throw new excecaoChaveRegistroInexistente("Consulta por chave do contrato inv·lida. Verifique se o termo relacionado foi incluÌdo corretamente na funÁ„o '".vocontrato::getTituloJSP()."'"
+				throw new excecaoChaveRegistroInexistente("Consulta por chave do contrato inv√°lida. Verifique se o termo relacionado foi inclu√≠do corretamente na fun√ß√£o '".vocontrato::getTituloJSP()."'"
 						."|Contrato:" . $vocontratoDemanda->getCodigoContratoFormatado(true) . ".");
 			}
 		}
@@ -1513,9 +1513,9 @@ function enviarEmailRevisor($vo, $voDemandaInclusao=null){
 					if(isAtributoValido($sei)){
 						$sei = " (SEI $sei)";
 					}
-					$msgConteudo = "<br>Prezado,<br><br>A ". $vo->getMensagemRetornoTelaSucesso()."$sei foi atribuÌda a sua REVIS√O.";
+					$msgConteudo = "<br>Prezado,<br><br>A ". $vo->getMensagemRetornoTelaSucesso()."$sei foi atribu√≠da a sua REVIS√ÉO.";
 					$msgConteudo .= "<br><br>" . getLinkTextoVO("Link.opcional", $vo);
-					$msgAux = "<br>".enviarEmail(constantes::$nomeSistema . "-AVISO DE REVIS√O de demanda.", $msgConteudo, true, array($vousuinfo->email), null, true, true);
+					$msgAux = "<br>".enviarEmail(constantes::$nomeSistema . "-AVISO DE REVIS√ÉO de demanda.", $msgConteudo, true, array($vousuinfo->email), null, true, true);
 				}
 			/*if($isInclusao && isAtributoValido($msgAux)){
 				$msgComple = $voDemandaInclusao->getMsgComplementarRetornoTela();
@@ -1560,7 +1560,7 @@ function enviarEmailResponsavel($vo, $voDemandaInclusao=null){
 				if($cdUsuarioLogado != $cdUsuarioAtual){
 					$msgAux = voMensageriaRegistro::getMensagemPadraoAtribuicaoResponsavel($vo, $cdUsuarioAtual, "RESPONSABILIDADE");
 				}else{
-					$msgAux = "Respons·vel È o usu·rio logado. E-mail informativo n„o enviado.";
+					$msgAux = "Respons√°vel √© o usu√°rio logado. E-mail informativo n√£o enviado.";
 				}
 				
 				$conector = "<br>";
@@ -1571,7 +1571,7 @@ function enviarEmailResponsavel($vo, $voDemandaInclusao=null){
 				if($cdUsuarioLogado != $cdUsuarioAtual){
 					$msgAux .= $conector.voMensageriaRegistro::getMensagemPadraoAtribuicaoResponsavel($vo, $cdUsuarioAtual, "APOIO");
 				}else{
-					$msgAux = "Apoio È o usu·rio logado. E-mail informativo n„o enviado.";
+					$msgAux = "Apoio √© o usu√°rio logado. E-mail informativo n√£o enviado.";
 				}
 				$conector = "<br>";
 			}				
@@ -1657,7 +1657,7 @@ function getVOUsuarioProxDemanda($vodemanda=null, $inTipoUsuario=null, $cdRespon
 	
 	$usupermitido = isAtributoValido($inTipoUsuario) && in_array($inTipoUsuario, voDemanda::getColecaoColunasUsuDistribuicao());
 	if(!$usupermitido){
-		throw new excecaoGenerica("tipo usu·rio inv·lido '$inTipoUsuario'. Informe ao " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR);
+		throw new excecaoGenerica("tipo usu√°rio inv√°lido '$inTipoUsuario'. Informe ao " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR);
 	}	
 			
 	if($vodemanda == null){
@@ -1687,7 +1687,7 @@ function getVOUsuarioProxDemanda($vodemanda=null, $inTipoUsuario=null, $cdRespon
 	//varDumpAdmin($colecao);
 	
 	if(isColecaoVazia($colecao)){
-		throw new excecaoConsultaVazia("N„o h· analistas disponÌveis. Verifique com a gest„o.");
+		throw new excecaoConsultaVazia("N√£o h√° analistas dispon√≠veis. Verifique com a gest√£o.");
 	}	
 	//var_dump($colecao);
 	return voUsuarioInfo::getVODeRegistroBanco($colecao[0]);
@@ -1705,7 +1705,7 @@ function getVOUsuarioProxDemandaArray($vodemanda=null, $inTipoUsuario=null, $cdR
 	
 	$usupermitido = isAtributoValido($inTipoUsuario) && in_array($inTipoUsuario, voDemanda::getColecaoColunasUsuDistribuicao());
 	if(!$usupermitido){
-		throw new excecaoGenerica("tipo usu·rio inv·lido '$inTipoUsuario'. Informe ao " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR);
+		throw new excecaoGenerica("tipo usu√°rio inv√°lido '$inTipoUsuario'. Informe ao " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR);
 	}
 			
 	$cdSetorVinculado = dominioSetor::getCdSetorVinculoUsuarioDemanda($inTipoUsuario);	 
@@ -1740,7 +1740,7 @@ function getVOUsuarioProxDemandaArray($vodemanda=null, $inTipoUsuario=null, $cdR
 	//varDumpAdmin($colecao);
 
 	if(isColecaoVazia($colecao)){
-		throw new excecaoConsultaVazia("N„o h· analistas disponÌveis. Verifique com a gest„o.");
+		throw new excecaoConsultaVazia("N√£o h√° analistas dispon√≠veis. Verifique com a gest√£o.");
 	}
 	//var_dump($colecao);
 	return array(voUsuarioInfo::getVODeRegistroBanco($colecao[0]), $colecao);
@@ -1760,7 +1760,7 @@ function incluirDemandaContratoProrrogMonitoramento($vocontrato, $registro=null)
 	$dscontrato = $vocontrato->getMensagemRetornoTelaSucesso();
 	$isconvenio = in_array($vocontrato->tipo, dominioTipoContrato::getColecaoConvenios());
 	if($isconvenio){
-		throw new excecaoGenerica("Demandas priorit·rias de prorrogaÁ„o n„o s„o abertas para CONV NIOS e afins: $dscontrato.");
+		throw new excecaoGenerica("Demandas priorit√°rias de prorroga√ß√£o n√£o s√£o abertas para CONV√äNIOS e afins: $dscontrato.");
 	}
 	
 	$vodemanda = new voDemandaTramitacao();
@@ -1780,11 +1780,11 @@ function incluirDemandaContratoProrrogMonitoramento($vocontrato, $registro=null)
 	$vodemanda->tpDemandaContrato =  $tpDemandaContrato;
 	$vodemanda->tipo = dominioTipoDemanda::$CD_TIPO_DEMANDA_CONTRATO;
 	$vodemanda->cdSetorDestino = $vodemanda->cdSetorAtual = $vodemanda->cdSetor = dominioSetor::$CD_SETOR_GEAC;
-	$vodemanda->texto = "INCLUSAO AUTOMATICA:VERIFICAR URGENTE COM O GESTOR SE HAVER¡ PRORROGA«√O OU SUBSTITUTO - termo deve ser reenumerado quando necess·rio."; 
+	$vodemanda->texto = "INCLUSAO AUTOMATICA:VERIFICAR URGENTE COM O GESTOR SE HAVER√Å PRORROGA√á√ÉO OU SUBSTITUTO - termo deve ser reenumerado quando necess√°rio."; 
 	
 	$textotram .= "Passos:\n1.Solicitar o envio do SEI da prorrogacao ao gestor;";
-	$textotram .= "\n2.Caso n„o haja prorrogaÁ„o, solicitar que o gestor formalize tal informaÁ„o DOCUMENTALMENTE (via email, encaminhado ao GEAC ou via SEI);";
-	$textotram .= "\n3.Confirme se eventual SEI informado na demanda est· correto;";
+	$textotram .= "\n2.Caso n√£o haja prorroga√ß√£o, solicitar que o gestor formalize tal informa√ß√£o DOCUMENTALMENTE (via email, encaminhado ao GEAC ou via SEI);";
+	$textotram .= "\n3.Confirme se eventual SEI informado na demanda est√° correto;";
 	$vodemanda->textoTram = $textotram;
 	if(isAtributoValido($seiprorrog)){
 	    $vodemanda->prt = $seiprorrog;
@@ -1856,13 +1856,13 @@ function getRetornoHTMLProximoResponsavelDemanda($chave){
 		
 		$arrayproxfila = getVOUsuarioProxDemandaArray($vo,$tpUsuario, $cdResponsavelDemanda);
 		$vousu = $arrayproxfila[0];
-		//$retorno .= getTextoHTMLDestaqueAmarelo("<BR>Nova fila de distribuiÁ„o implementada!");
+		//$retorno .= getTextoHTMLDestaqueAmarelo("<BR>Nova fila de distribui√ß√£o implementada!");
 		
 		/*$vousunovafila = $arrayproxfila[0];
 		if($vousunovafila != null){
 			$nmUsuProxFila = $vousunovafila->name;
 			$nmUsuProxFila = strtoupper($nmUsuProxFila);
-			$retorno .= getTextoHTMLDestaqueAmarelo("<BR> Respons·vel consultado pelo novo mÈtodo de 'fila' seria $nmUsuProxFila");
+			$retorno .= getTextoHTMLDestaqueAmarelo("<BR> Respons√°vel consultado pelo novo m√©todo de 'fila' seria $nmUsuProxFila");
 		}*/			
 		
 		$idUsuProximo = $vousu->id;
@@ -1922,7 +1922,7 @@ function incluirDocumentoUpload($arquivopublic, $tpdoc, $cdSetor, $datahtml, $cd
 	$vodoc->tp = $tpdoc;
 	$vodoc->cdSetor = $cdSetor;
 	$isinclusao = true;
-	$log = "Inclus„o de novo documento verificada.";
+	$log = "Inclus√£o de novo documento verificada.";
 	$conector = "<br>";
 	$datatextopub = str_replace("/", ".", $datahtml);
 	//varDumpAdmin($arquivopublic);	
@@ -1944,10 +1944,10 @@ function incluirDocumentoUpload($arquivopublic, $tpdoc, $cdSetor, $datahtml, $cd
 		
 	if($isinclusao){
 		if(!isColecaoVazia($recordset)){
-			throw new excecaoGenerica("Utilize o documento de publicaÁ„o j· existente para data informada '$datahtml'.");
+			throw new excecaoGenerica("Utilize o documento de publica√ß√£o j√° existente para data informada '$datahtml'.");
 		}
 		$dbdocumento->incluir($vodoc);
-		$log .= $conector . "Documento upload incluÌdo com sucesso: " . $vodoc->getMensagemRetornoTelaSucesso();
+		$log .= $conector . "Documento upload inclu√≠do com sucesso: " . $vodoc->getMensagemRetornoTelaSucesso();
 	}
 	
 	return array($vodoc, $log);	
@@ -1976,7 +1976,7 @@ function getColecaoDemandasAtualizarPublicacao(){
  */
 function atualizarArquivoPublicacaoContratoTexto($texto, $datahtmlpublicacao, $arquivopublic = null){	
 	$dbdemandaTram = new dbDemandaTramitacao();
-	$textoOrientacao = "ASSINADAS e N√O PUBLICADAS";
+	$textoOrientacao = "ASSINADAS e N√ÉO PUBLICADAS";
 	
 	$colecaoDemandasPublicadas = getColecaoDemandasAtualizarPublicacao();	
 	//varDumpAdmin($colecaoDemandasPublicadas);
@@ -1986,7 +1986,7 @@ function atualizarArquivoPublicacaoContratoTexto($texto, $datahtmlpublicacao, $a
 	}
 	
 	if(!isAtributoValido($datahtmlpublicacao)){
-		throw new excecaoAtributoInvalido("A data È de informaÁ„o obrigatÛria.");
+		throw new excecaoAtributoInvalido("A data √© de informa√ß√£o obrigat√≥ria.");
 	}
 	
 	if(!isColecaoVazia($colecaoDemandasPublicadas)){
@@ -2024,11 +2024,11 @@ function atualizarArquivoPublicacaoContratoTexto($texto, $datahtmlpublicacao, $a
 					//$log .= $chave;
 					$isadesaoSAD = $vocontratotemp->tipo == dominioTipoContrato::$CD_TIPO_ADESAO_SAD;						
 				}else if(dominioTipoDemanda::$CD_TIPO_DEMANDA_ARP == $vodemandatemp->tipo){
-					throw new excecaoGenerica("Tipo de demanda n„o permite atualizaÁ„o autom·tica da publicaÁ„o.");
+					throw new excecaoGenerica("Tipo de demanda n√£o permite atualiza√ß√£o autom√°tica da publica√ß√£o.");
 					$vocontratotemp = vocontrato::getVODeRegistroBanco($registro);
 					$chave = getTextoGridContratoPublicacao($vocontratotemp);						
 				}else{
-					throw new excecaoGenerica("Tipo de demanda n„o permite atualizaÁ„o autom·tica da publicaÁ„o.");
+					throw new excecaoGenerica("Tipo de demanda n√£o permite atualiza√ß√£o autom√°tica da publica√ß√£o.");
 				}				
 				
 				$achou = existeStr1NaStr2($chave, $texto, false, false);
@@ -2060,9 +2060,9 @@ function atualizarArquivoPublicacaoContratoTexto($texto, $datahtmlpublicacao, $a
 					$alertarADESAOSAD = $isadesaoSAD && $achousei;
 						
 					if($alertarADESAOSAD){
-						$log .= getTextoHTMLDestacado("DEMANDAS DESTA NATUREZA REQUEREM ATUALIZA«√O MANUAL: ", "red", false, "yellow") . $iddemanda;
+						$log .= getTextoHTMLDestacado("DEMANDAS DESTA NATUREZA REQUEREM ATUALIZA√á√ÉO MANUAL: ", "red", false, "yellow") . $iddemanda;
 					}else{
-						$log .= getTextoHTMLDestacado("N√O ENCONTRADA: ", "red", false, "yellow") . $iddemanda;
+						$log .= getTextoHTMLDestacado("N√ÉO ENCONTRADA: ", "red", false, "yellow") . $iddemanda;
 					}
 				}				
 			}catch(Exception $ex){
@@ -2071,7 +2071,7 @@ function atualizarArquivoPublicacaoContratoTexto($texto, $datahtmlpublicacao, $a
 			$log .= "<br>";			
 		}
 	}else{
-		throw new excecaoAtributoInvalido("N„o existem demandas a atualizar.");
+		throw new excecaoAtributoInvalido("N√£o existem demandas a atualizar.");
 	}
 	
 	$msgdemandaaatualizada = "<br> Num.Demandas atualizadas : " . $numDemandaAtualizada; 
@@ -2090,7 +2090,7 @@ function atualizarArquivoPublicacaoContratoTexto($texto, $datahtmlpublicacao, $a
 }
 
 function enviarEmailAtualizacaoPublicacao($iscriacaoArquivo=false, $conteudoextra=null){
-	$msgConteudo = "<br>Prezado(s),<br><br>Informamos a atualizaÁ„o da publicaÁ„o das demandas sob sua responsabilidade:";
+	$msgConteudo = "<br>Prezado(s),<br><br>Informamos a atualiza√ß√£o da publica√ß√£o das demandas sob sua responsabilidade:";
 	$listaEMAILGEAC = getListaEmailGEAC(true); 
 	if($iscriacaoArquivo){
 		//try{
@@ -2099,12 +2099,12 @@ function enviarEmailAtualizacaoPublicacao($iscriacaoArquivo=false, $conteudoextr
 			return $ex->getMessage();			
 		}*/	
 		//$vousuinfo = new voUsuarioInfo();
-		$msgConteudo = "<br>Prezado(s),<br><br>Informamos a CRIA«√O do arquivo de publicaÁ„o, objetivando o N√O ESQUECIMENTO do processamento do retorno:";
+		$msgConteudo = "<br>Prezado(s),<br><br>Informamos a CRIA√á√ÉO do arquivo de publica√ß√£o, objetivando o N√ÉO ESQUECIMENTO do processamento do retorno:";
 		$listaEMAILGEAC = array($vousuinfo->email);
 	}	
 	
 	$msgConteudo .= "<br>$conteudoextra";
-	$msgAux = "<br><br>".enviarEmail(constantes::$nomeSistema . "-AVISO DE ATUALIZA«√O DE PUBLICA«√O", $msgConteudo, true, $listaEMAILGEAC, null, true, true);		
+	$msgAux = "<br><br>".enviarEmail(constantes::$nomeSistema . "-AVISO DE ATUALIZA√á√ÉO DE PUBLICA√á√ÉO", $msgConteudo, true, $listaEMAILGEAC, null, true, true);		
 	return $msgAux;
 }
 
@@ -2128,7 +2128,7 @@ function atualizarArquivoPublicacaoContratoArquivo($fileendereco, $datahtmlpubli
 	}
 	
 	if(!isAtributoValido($datahtmlpublicacao)){
-		throw new excecaoAtributoInvalido("A data È de informaÁ„o obrigatÛria.");
+		throw new excecaoAtributoInvalido("A data √© de informa√ß√£o obrigat√≥ria.");
 	}
 	
 	if(!isColecaoVazia($colecaoDemandasPublicadas)){
@@ -2168,24 +2168,24 @@ function atualizarArquivoPublicacaoContratoArquivo($fileendereco, $datahtmlpubli
 			}
 		}
 	}else{
-		throw new excecaoAtributoInvalido("N„o existem demandas a atualizar.");
+		throw new excecaoAtributoInvalido("N√£o existem demandas a atualizar.");
 	}
 }
 
 function isDemandaReajustamentoNaoNumerado($voDemanda, $levantarExcecao=true, $colecaoValidarOpcional = null){
 	try{
 		if($voDemanda == null){
-			throw new excecaoGenerica("Demanda n„o pode ser nula para consulta de demanda de reajustamento.");
+			throw new excecaoGenerica("Demanda n√£o pode ser nula para consulta de demanda de reajustamento.");
 		}
 		
 		//$voDemanda = new voDemanda();
 		if($voDemanda->tipo == dominioTipoDemanda::$CD_TIPO_DEMANDA_CONTRATO && !isAtributoValido($voDemanda->tpDemandaContrato)){
-			throw new excecaoGenerica("Tipo Contrato da Demanda n„o pode ser nulo para consulta de demanda de reajustamento.");
+			throw new excecaoGenerica("Tipo Contrato da Demanda n√£o pode ser nulo para consulta de demanda de reajustamento.");
 		}
 		
 		$vocontrato = $voDemanda->getContrato();
 		if(!isContratoValido($vocontrato)){
-			throw new excecaoGenerica("Contrato n„o pode ser nulo para consulta de demanda de reajustamento.");
+			throw new excecaoGenerica("Contrato n√£o pode ser nulo para consulta de demanda de reajustamento.");
 		}	
 		//$votemp = new vocontrato();
 		$colecaovalidar = array_keys(dominioTipoDemandaContrato::getColecaoAlteraVLUnitario());
@@ -2229,7 +2229,7 @@ function getDetalhamentoARPPorDemanda($vodemanda, $isTelaDetalhamentoDemanda = t
 			//$retorno .= getTagHTMLFechaTabela();
 			if($isTelaDetalhamentoDemanda){
 				$retorno = removerUltimaString($conector, $retorno);
-				$retorno = "<TR><TH class='campoformulario' nowrap>ARP¥s:</TH>
+				$retorno = "<TR><TH class='campoformulario' nowrap>ARP¬¥s:</TH>
 				<TD class='campoformulario'  colspan=3>$retorno</TD></TR>";								
 			}
 			
@@ -2285,7 +2285,7 @@ function getHTMLInfoDemandasAConsolidar(&$countATENCAO, $voContratoDemanda, $voD
 			if(!isColecaoVazia($colecaoTemp)){
 				$htmltemp = getTextoHTMLInformacoesDemandas($colecaoTemp,"black", false, "yellow", $voDemandaExcludente);
 				if(isAtributoValido($htmltemp)){
-					$html .= getAlertaOrientacao(getTextoHTMLDestacado("H· demandas pendentes para o mesmo contrato.", "red", false, "marked"), $countATENCAO, $conectorAlerta) 
+					$html .= getAlertaOrientacao(getTextoHTMLDestacado("H√° demandas pendentes para o mesmo contrato.", "red", false, "marked"), $countATENCAO, $conectorAlerta) 
 						. $htmltemp;
 					$infoDemandasConsolidadas = "S";
 					$conectorAlerta = "<BR>";
@@ -2320,7 +2320,7 @@ function getVODocumentoInclusaoTramitacaoDespacho($vodemantram){
 	if(temDocAutomaticoDemanda($vodemantram)){
 		$infoDocAutomatico = $vodemantram->infoDocAutomatico;
 		if(!isAtributoValido($infoDocAutomatico)){
-			throw new excecaoAtributoObrigatorio("InformaÁ„o do documento autom·tico inv·lida.");
+			throw new excecaoAtributoObrigatorio("Informa√ß√£o do documento autom√°tico inv√°lida.");
 		}
 		
 		$strID = voDemandaTramDoc::$TX_DESPACHO_ID_INCLUSAOAUT_DOC;
@@ -2339,15 +2339,15 @@ function getVODocumentoInclusaoTramitacaoDespacho($vodemantram){
 		$tpDoc = substr($tpDoc, 0,2);
 		
 		/*if(!isAtributoValido($linkSEI)){
-			throw new excecaoAtributoObrigatorio("Link SEI obrigatÛrio para inclus„o de documento automatico na demanda.");
+			throw new excecaoAtributoObrigatorio("Link SEI obrigat√≥rio para inclus√£o de documento automatico na demanda.");
 		}*/
 		
 		if(!isAtributoValido($tpDoc)){
-			throw new excecaoAtributoObrigatorio("Tipo documento obrigatÛrio para inclus„o de documento automatico na demanda.");
+			throw new excecaoAtributoObrigatorio("Tipo documento obrigat√≥rio para inclus√£o de documento automatico na demanda.");
 		}
 		
 		if(!is_numeric($docSEI)){
-			throw new excecaoAtributoInvalido("Doc. SEI '$docSEI' N√O È um n˙mero.");
+			throw new excecaoAtributoInvalido("Doc. SEI '$docSEI' N√ÉO √© um n√∫mero.");
 		}	
 		
 		//$iddemanda =  $vodemantram->getMsgComplementarRetornoTela();
@@ -2385,7 +2385,7 @@ function isDemandaPermitidaTermoIgual($voDemanda, $vocontratoparam=null){
 	}
 
 	if(!isContratoValido($vocontrato)){
-		throw new excecaoAtributoObrigatorio("Para informar se a demanda permite termos iguais, necess·rio que o contrato n„o seja nulo.");
+		throw new excecaoAtributoObrigatorio("Para informar se a demanda permite termos iguais, necess√°rio que o contrato n√£o seja nulo.");
 	}
 	
 	$isReajuste = dominioTipoDemandaContrato::existePeloMenosUmaChaveColecaoNoArrayOuStrSeparador(array_keys(dominioTipoDemandaContrato::getColecaoReajustamento()), $voDemanda->tpDemandaContrato);
@@ -2520,8 +2520,8 @@ function validaFechamentoDemandaSEI($voDemanda, $dbconexaoDemandaOpcional = null
 				//varDumpAdmin($seiAbertoGEAC);
 				if($seiAbertoGEAC){
 					$setores = "GEAC|GEAC-APOSTILAMENTO";
-					throw new excecaoGenerica("Fechamento n„o permitido: o SEI '$SEI' da demanda encontra-se aberto nos setores relacionados ($setores), sem outra demanda associada.
-							<br>Encerre-o tambÈm nos setores relacionados OU inclua nova demanda associada ao mesmo SEI.");
+					throw new excecaoGenerica("Fechamento n√£o permitido: o SEI '$SEI' da demanda encontra-se aberto nos setores relacionados ($setores), sem outra demanda associada.
+							<br>Encerre-o tamb√©m nos setores relacionados OU inclua nova demanda associada ao mesmo SEI.");
 				}				
 			}
 		}		
@@ -2551,7 +2551,7 @@ function distribuirUsuRespFila($parray) {
 		$msgcomplem = $vofila->getMensagemRetornoTelaSucesso();
 		
 		if(!isAtributoValido($vofila->cdSetor)){
-			throw new excecaoAtributoObrigatorio("Atributo 'setor' da fila È obrigatÛrio para indicar usu·rio da distribuiÁ„o $msgcomplem .");
+			throw new excecaoAtributoObrigatorio("Atributo 'setor' da fila √© obrigat√≥rio para indicar usu√°rio da distribui√ß√£o $msgcomplem .");
 		}
 		
 		$dbfilaopcional->incluir($vofila);
@@ -2561,7 +2561,7 @@ function distribuirUsuRespFila($parray) {
 			$msgcomplem = "|FILA: " . $vofila->toString();
 		}
 		//$vo = new voDemandaTramitacao();
-		$vo->acrescentarMsgComplementarRetornoTela("N„o houve inclus„o de fila para o tipo '$idTiporesp'$msgcomplem");
+		$vo->acrescentarMsgComplementarRetornoTela("N√£o houve inclus√£o de fila para o tipo '$idTiporesp'$msgcomplem");
 	}
 	
 	return $retorno;

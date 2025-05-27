@@ -21,8 +21,8 @@ try {
 		$sqProximoContratoRegistro = $db->consultarProxSequencialTermoContrato ( $vo, vocontrato::$nmAtrCdContrato );
 	}
 	
-	$retorno .= "PrÛximo " . getTextoHTMLDestacado ( dominioEspeciesContrato::getDescricao ( $vo->cdEspecie ), "black" ) 
-	. " A REGISTRAR ser· " . getTextoHTMLDestacado ( $sqProximoContratoRegistro ) . " (n„o considerando demandas '".dominioSituacaoDemanda::$DS_SITUACAO_DEMANDA_ARQUIVADA."(s)')."
+	$retorno .= "Pr√≥ximo " . getTextoHTMLDestacado ( dominioEspeciesContrato::getDescricao ( $vo->cdEspecie ), "black" ) 
+	. " A REGISTRAR ser√° " . getTextoHTMLDestacado ( $sqProximoContratoRegistro ) . " (n√£o considerando demandas '".dominioSituacaoDemanda::$DS_SITUACAO_DEMANDA_ARQUIVADA."(s)')."
 	//. getInputHidden(vocontrato::$ID_REQ_CdContratoProximo, vocontrato::$ID_REQ_CdContratoProximo, $sqProximoContratoRegistro)
 	;
 	

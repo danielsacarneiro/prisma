@@ -12,11 +12,11 @@ Class dominioConsultaArquivoContrato extends dominio{
 	static $CD_CONSULTA_ARQUIVO_TERMO_ADITIVO = "TA";
 	static $CD_CONSULTA_ARQUIVO_TERMO_RERRATIFICACAO = "TRRA";
 
-	static $DS_CONSULTA_COMUM = "Não";
+	static $DS_CONSULTA_COMUM = "NÃ£o";
 	static $DS_CONSULTA_ARQUIVO_CONTRATO_ASSINADO = "Contrato Assinado";
 	static $DS_CONSULTA_ARQUIVO_CONTRATO_MATER = "Contrato Mater";
 	static $DS_CONSULTA_ARQUIVO_TERMO_ADITIVO = "Termo Aditivo";
-	static $DS_CONSULTA_ARQUIVO_TERMO_RERRATIFICACAO = "Termo Rerratificação";
+	static $DS_CONSULTA_ARQUIVO_TERMO_RERRATIFICACAO = "Termo RerratificaÃ§Ã£o";
 	// ...............................................................
 	// Construtor
 	function __construct () {

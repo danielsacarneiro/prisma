@@ -31,7 +31,7 @@ $nmGestorPessoa  = $voContrato->nmGestorPessoa;
 
 $funcao = @$_GET["funcao"];
 
-$titulo = "EXECU«√O";
+$titulo = "EXECU√á√ÉO";
 setCabecalho($titulo);
 ?>
 <!DOCTYPE html>
@@ -89,7 +89,7 @@ function detalhar(){
         $voContrato->sqEspecie = 1;
         $voContrato = $dbcontrato->consultarPorChaveVO($voContrato, false);        
         
-       	$complementoDet .= "PerÌodo: " . getInputText("", "", $voContrato->dtVigenciaInicial, constantes::$CD_CLASS_CAMPO_READONLY);
+       	$complementoDet .= "Per√≠odo: " . getInputText("", "", $voContrato->dtVigenciaInicial, constantes::$CD_CLASS_CAMPO_READONLY);
        	$complementoDet .= " a " . getInputText("", "", $voContrato->dtVigenciaFinal, constantes::$CD_CLASS_CAMPO_READONLY);
        	$complementoDet .= ", " . getTextoHTMLNegrito(getQtdMesesEntreDatas($voContrato->dtVigenciaInicial, $voContrato->dtVigenciaFinal)) . " meses";
        	$complementoDet .= "<br>Valor MATER: Mensal " . getInputText("", "", $voContrato->vlMensal, constantes::$CD_CLASS_CAMPO_READONLY);
@@ -113,7 +113,7 @@ function detalhar(){
     </TR>
     
     <TR>
-       <TD class="textoseparadorgrupocampos">EXECU«√O - a diferenÁa entre os valores documentados e executados È resultado dos reajustes APROXIMADOS e retroativos</TD>
+       <TD class="textoseparadorgrupocampos">EXECU√á√ÉO - a diferen√ßa entre os valores documentados e executados √© resultado dos reajustes APROXIMADOS e retroativos</TD>
     </TR>
     
     <TR>
@@ -125,8 +125,8 @@ function detalhar(){
                       	<TH class='headertabeladadosalinhadocentro' width='1%' rowspan=2>X</TH>
                         <TH class='headertabeladados' width='1%' rowspan=2 nowrap>Sq</TH>
                         <TH class='headertabeladadosalinhadocentro' width='1%' rowspan=2 nowrap>Tipo</TH>
-                        <TH class='headertabeladados' width='1%' rowspan=2 >Õndice Legal</TH>
-                        <TH class='headertabeladados' width='1%' rowspan=2 >Õndice Simples</TH>
+                        <TH class='headertabeladados' width='1%' rowspan=2 >√çndice Legal</TH>
+                        <TH class='headertabeladados' width='1%' rowspan=2 >√çndice Simples</TH>
                         <TH class='headertabeladados' width='1%' rowspan=2 nowrap>Data.Ini.</TH>
                         <TH class='headertabeladados' width='1%' rowspan=2 nowrap>Data.Fim</TH>
                         <TH class='headertabeladadosalinhadocentro' width='1%' colspan=2 nowrap>Meses</TH>
@@ -317,7 +317,7 @@ function detalhar(){
                     		$vlMensalPara12mesesExec = $vlContratoMensalExecucao * 12;
                     		$vlContratoExecucao = $vlGlobalSeProrrogado;
                     		
-                    		//ja o valor do ultimo documento, depender· do ultimo assinado
+                    		//ja o valor do ultimo documento, depender√° do ultimo assinado
                     		$dtAssinaturaHtmlTemp = $voContratoAtual->dtAssinatura;
                     		if(isAtributoValido($dtAssinaturaHtmlTemp)){
 	                    		$dtAssinaturaHtmlTemp = getData($dtAssinaturaHtmlTemp);                    		
@@ -371,8 +371,8 @@ function detalhar(){
 		                    	$numcasasdecimais = 5;
 		                    	//if(round($percMargemErro,$numcasasdecimais) != 0){
 		                    	if($vlMargemErroDoc != $vlMargemErroExecucao){
-		                    		$msgTemp = "<br>Margem de erro È " . getTextoHTMLDestacado(getMoeda($percMargemErro,$numcasasdecimais)."%") .", por conta das aproximaÁıes (ou cadastro incorreto).<br>";
-		                    		$msgTemp .= getTextoHTMLDestacado("⁄ltimos valores documentados$dsTermoAtual: MENSAL: " . getMoeda($vlContratoDocMensal) . "| GLOBAL: ".getMoeda($vlContratoDoc)).".<br>";
+		                    		$msgTemp = "<br>Margem de erro √© " . getTextoHTMLDestacado(getMoeda($percMargemErro,$numcasasdecimais)."%") .", por conta das aproxima√ß√µes (ou cadastro incorreto).<br>";
+		                    		$msgTemp .= getTextoHTMLDestacado("√öltimos valores documentados$dsTermoAtual: MENSAL: " . getMoeda($vlContratoDocMensal) . "| GLOBAL: ".getMoeda($vlContratoDoc)).".<br>";
 		                    		echo $msgTemp;
 		                    	}
 		                    }catch (excecaoGenerica $exTem){

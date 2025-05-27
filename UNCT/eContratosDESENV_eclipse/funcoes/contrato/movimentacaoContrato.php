@@ -50,7 +50,7 @@ $isHistorico = ($voContrato->sqHist != null && $voContrato->sqHist != "");
 
 $funcao = @$_GET["funcao"];
 
-$titulo = vocontrato::getTituloJSP() . "-MOVIMENTAÇÕES";
+$titulo = vocontrato::getTituloJSP() . "-MOVIMENTAÃ‡Ã•ES";
 setCabecalho($titulo);
 
 $cdEspecieSelecionada = getAtributoFormularioHTML(vocontrato::$nmAtrCdEspecieContrato);
@@ -191,7 +191,7 @@ function detalhar(isExcluir) {
             <TH class="campoformulario" nowrap>Gestor:</TH>
             <TD class="campoformulario" colspan="3">
             <?php echo "Unidade: " . getTextoHTMLNegrito($nmGestor) 
-            		. "| Responsável: " . getTextoHTMLNegrito($nmGestorPessoa)?> 
+            		. "| ResponsÃ¡vel: " . getTextoHTMLNegrito($nmGestorPessoa)?> 
             </TD> 
         </TR>
 		<TR>
@@ -218,7 +218,7 @@ function detalhar(isExcluir) {
 			</TD>
         </TR>
 		<!--  <TR>
-            <TH class="campoformulario" nowrap>Período de Movimentação:</TH>
+            <TH class="campoformulario" nowrap>PerÃ­odo de MovimentaÃ§Ã£o:</TH>
             <TD class="campoformulario" colspan="3">
             	<INPUT type="text" 
             	       id="<?=vocontrato::$nmAtrDtVigenciaInicialContrato?>" 
@@ -245,7 +245,7 @@ function detalhar(isExcluir) {
     </TR>
     
     <TR>
-       <TD class="textoseparadorgrupocampos"> Movimentações</TD>
+       <TD class="textoseparadorgrupocampos"> MovimentaÃ§Ãµes</TD>
     </TR>
     
     <TR>
@@ -262,7 +262,7 @@ function detalhar(isExcluir) {
                         <TH class='headertabeladados' width='1%' nowrap>Assinatura</TH>
                         <TH class='headertabeladados' width='1%' nowrap>Vl.Mensal</TH>
                         <TH class='headertabeladados' width='1%' nowrap>Vl.Global</TH>
-                        <TH class='headertabeladados' width='1%' nowrap>Dt.Início</TH>
+                        <TH class='headertabeladados' width='1%' nowrap>Dt.InÃ­cio</TH>
                         <TH class='headertabeladados' width='1%' nowrap>Dt.Fim</TH>
                         <TH class='headertabeladados' width='1%' nowrap>Prazo</TH>
                         <TH class='headertabeladados' width='1%' nowrap>Arquivo</TH>

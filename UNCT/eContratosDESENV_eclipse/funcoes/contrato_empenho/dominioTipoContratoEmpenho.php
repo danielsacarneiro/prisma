@@ -7,7 +7,7 @@ include_once(caminho_util."dominio.class.php");
   	static $CD_TIPO_NA = "NA";
   	
   	static $DS_TIPO_NE = "Empenho";
-  	static $DS_TIPO_NA = "Anula��o.Empenho";
+  	static $DS_TIPO_NA = "Anulação.Empenho";
   	 
   	 
 //ATENCAO, A SEFAz NUMERA TERMO DE COLABORACAO COMO CONVENIO
@@ -17,7 +17,7 @@ include_once(caminho_util."dominio.class.php");
 		$this->colecao = self::getColecao();
 	}	
 // ...............................................................
-// Funções ( Propriedades e métodos da classe )
+// FunÃ§Ãµes ( Propriedades e mÃ©todos da classe )
 	
 	static function getColecao(){
 		$retorno[static::$CD_TIPO_NE] = static::$CD_TIPO_NE;

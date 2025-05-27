@@ -37,7 +37,7 @@ $titulo = $vo->getTituloJSP();
 $complementoTit = "";
 $isExclusao = false;
 if($isHistorico)
-	$complementoTit = " Histórico";
+	$complementoTit = " HistÃ³rico";
 
 $funcao = @$_GET["funcao"];
 if($funcao == constantes::$CD_FUNCAO_EXCLUIR){
@@ -142,7 +142,7 @@ function confirmar() {
 				</TD>				
 	        </TR>			
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">Situação:</TH>
+	            <TH class="campoformulario" nowrap width="1%">SituaÃ§Ã£o:</TH>
 	            <TD class="campoformulario" colspan="3">
 				<?php                        
 				echo dominioSituacaoContratoLicon::getHtmlDetalhamento("", "", $vo->situacao, false);
@@ -150,13 +150,13 @@ function confirmar() {
 				</TD>
 	        </TR>	        
 	        <TR>	       
-	            <TH class="campoformulario" nowrap width="1%">Vigência:</TH>
+	            <TH class="campoformulario" nowrap width="1%">VigÃªncia:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            <?php echo getDetalhamentoHTML("", "", $voContrato->dtVigenciaInicial) . " a " . getDetalhamentoHTML("", "", $voContrato->dtVigenciaFinal)?>
 				</TD>
 	        </TR>
 	        <TR>	       
-	            <TH class="campoformulario" nowrap width="1%">Dt.Publicação:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Dt.PublicaÃ§Ã£o:</TH>
 	            <TD class="campoformulario" width="1%">
 	            <?php echo getDetalhamentoHTML("", "", $voContrato->dtPublicacao)?>
 				</TD>				
@@ -166,7 +166,7 @@ function confirmar() {
 				</TD>
 	        </TR>
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">Observação:</TH>
+	            <TH class="campoformulario" nowrap width="1%">ObservaÃ§Ã£o:</TH>
 	            <TD class="campoformulario" colspan="3"><textarea rows="5" cols="80" id="<?=voContratoLicon::$nmAtrObs?>" name="<?=voContratoLicon::$nmAtrObs?>" class="camporeadonly" readonly><?=$vo->obs?></textarea>
 				</TD>
 	        </TR>	        

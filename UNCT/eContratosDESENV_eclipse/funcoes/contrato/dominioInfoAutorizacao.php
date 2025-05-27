@@ -10,7 +10,7 @@ class dominioInfoAutorizacao extends dominio {
 	static $DS_APOSTILAMENTO = "Apostilamento";
 	
 	static $CD_PRORROGACAO = "PR";
-	static $DS_PRORROGACAO = "ProrrogaÁ„o";
+	static $DS_PRORROGACAO = "Prorroga√ß√£o";
 	
 	static $CD_LOCACAO_IMOVEL = "LO";
 	static $DS_LOCACAO_IMOVEL = "Locacao.Imovel";
@@ -19,10 +19,10 @@ class dominioInfoAutorizacao extends dominio {
 	static $DS_LOCACAO_IMOVEL_PRAZO60 = "Prorrog.Imovel>60meses";
 	
 	static $CD_LOCACAO_VEICULO = "LV";
-	static $DS_LOCACAO_VEICULO = "Locacao.VeÌculo";
+	static $DS_LOCACAO_VEICULO = "Locacao.Ve√≠culo";
 	
 	static $CD_ESTUDO_TECNICO = "ES";
-	static $DS_ESTUDO_TECNICO = "Estudo.TÈcnico";
+	static $DS_ESTUDO_TECNICO = "Estudo.T√©cnico";
 	
 	static $CD_CREDENCIAMENTO = "CR";
 	static $DS_CREDENCIAMENTO = "Credenciamento";
@@ -52,7 +52,7 @@ class dominioInfoAutorizacao extends dominio {
 	static $DS_ADESAO_ATA_EXTERNA_PE = "ARP.Externa.PE";
 	
 	static $CD_CONTRATO_GESTAO = "CG";
-	static $DS_CONTRATO_GESTAO = "Contrato.Gest„o";
+	static $DS_CONTRATO_GESTAO = "Contrato.Gest√£o";
 	
 	static $CD_CONTRATO_CESSAO = "CC";
 	static $DS_CONTRATO_CESSAO = "Cessao.Bem";

@@ -5,7 +5,7 @@
       <script type="text/javascript" src="jquery-1.4.2.js"></script>
 </head>
 <body>
-      <h1>Início</h1>
+      <h1>InÃ­cio</h1>
 <div class="pagina">
     <div class="container">
         <div class="linha">
@@ -40,12 +40,12 @@
                 <span>E-mail</span>
               </div>
               <div class="tile verde">
-                <img src="imagens/camera.png" alt="Câmera" />
+                <img src="imagens/camera.png" alt="CÃ¢mera" />
                 <span>Camera</span>
               </div>
               <div class="tile vermelho">
-                <img src="imagens/music.png" alt="Música" />
-                <span>Música</span>
+                <img src="imagens/music.png" alt="MÃºsica" />
+                <span>MÃºsica</span>
               </div>
               <div class="tile tileLargo verde">
                 <img src="imagens/note.png" alt="Notas" />

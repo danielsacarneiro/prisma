@@ -84,7 +84,7 @@ class dbContratoEmpenho extends dbprocesso {
 		}
 
 		if(sizeof($recordset) > 1){
-			throw new excecaoGenerica("Há mais de um fornecedor cadastrado para o contrato selecionado.");
+			throw new excecaoGenerica("HÃ¡ mais de um fornecedor cadastrado para o contrato selecionado.");
 		}
 		$registro = $recordset[0];
 		$doccredor = $registro[vopessoa::$nmAtrDoc]; 
@@ -92,7 +92,7 @@ class dbContratoEmpenho extends dbprocesso {
 		//varDumpAdmin($vocontrato);
 		$temEmpenho = temEmpenhoContratoAtributo($vocontrato);
 		if(!$temEmpenho){
-			throw new excecaoGenerica("Inclusão não permitida. Há indicação de que o termo não possui empenho na função '".vocontrato::getTituloJSP()."'.");
+			throw new excecaoGenerica("InclusÃ£o nÃ£o permitida. HÃ¡ indicaÃ§Ã£o de que o termo nÃ£o possui empenho na funÃ§Ã£o '".vocontrato::getTituloJSP()."'.");
 		}
 		
 		if($doccredor != $vo->numDOCCredor){

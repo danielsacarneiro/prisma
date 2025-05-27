@@ -85,7 +85,7 @@ include_once (caminho_funcoes."contrato/dominioEspeciesContrato.php");
     	$cdAquisicao = $vo->cdAquisicaoEfisco;
     	if($isAquisicao && !isAtributoValido($cdPEIntegrado) && !isAtributoValido($cdAquisicao)){
     		if($levantaExcecao){
-    			throw new excecaoAtributoObrigatorio("Indique pelo menos o código PEIntegrado ou EFISCO.");
+    			throw new excecaoAtributoObrigatorio("Indique pelo menos o cÃ³digo PEIntegrado ou EFISCO.");
     		}else{
     			return false;
     		}
@@ -98,7 +98,7 @@ include_once (caminho_funcoes."contrato/dominioEspeciesContrato.php");
     		//echooAdmin("$cdPEIntegrado TESTE " . $num);    		
     		if($num <= 0){
 	    		if($levantaExcecao){
-	    			throw new excecaoAtributoObrigatorio("Valor código PEIntegrado não pode ser menor/igual a zero.");
+	    			throw new excecaoAtributoObrigatorio("Valor cÃ³digo PEIntegrado nÃ£o pode ser menor/igual a zero.");
 	    		}else{
 	    			return false;
 	    		}
@@ -110,7 +110,7 @@ include_once (caminho_funcoes."contrato/dominioEspeciesContrato.php");
     		$num = substr($cdAquisicao, $tam-$numAlgarismos);
     		if($num <= 0){
     			if($levantaExcecao){
-    				throw new excecaoAtributoObrigatorio("Valor código EFisco não pode ser menor/igual a zero.");
+    				throw new excecaoAtributoObrigatorio("Valor cÃ³digo EFisco nÃ£o pode ser menor/igual a zero.");
     			}else{
     				return false;
     			}

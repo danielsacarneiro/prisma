@@ -121,9 +121,9 @@ include_once 'voContratoLicon.php';
   			$linkVO = getLinkTexto(voContratoInfo::getTituloJSP(), "../" .voContratoInfo::getNmTabela()."/index.php?funcao=" . constantes::$CD_FUNCAO_LISTAR 
   					. "&chave=" . $voContratoInfo->getValorChaveHTML(), null, true);
   			
-  			$msg = "Cadastro n„o permitido. A gest„o est· avaliando o impacto da alteraÁ„o.";
-  			//$msg .= "<br>No momento, favor incluir a informaÁ„o APENAS no campo especÌfico na funÁ„o '".voContratoInfo::getTituloJSP()."'.";  			
-  			$msg .= "<br>No momento, favor incluir a informaÁ„o APENAS no campo especÌfico na funÁ„o '".$linkVO."'."; 			  			
+  			$msg = "Cadastro n√£o permitido. A gest√£o est√° avaliando o impacto da altera√ß√£o.";
+  			//$msg .= "<br>No momento, favor incluir a informa√ß√£o APENAS no campo espec√≠fico na fun√ß√£o '".voContratoInfo::getTituloJSP()."'.";  			
+  			$msg .= "<br>No momento, favor incluir a informa√ß√£o APENAS no campo espec√≠fico na fun√ß√£o '".$linkVO."'."; 			  			
   			
   			throw new excecaoGenerica($msg);	
   		}  		
@@ -153,14 +153,14 @@ include_once 'voContratoLicon.php';
   		/*if($isdispensado){
   			if($vo->situacao != dominioSituacaoContratoLicon::$CD_SITUACAO_DISPENSADO_VALOR){
   				//$vo = new vocontrato();
-  				//$vo->acrescentarMsgComplementarRetornoTela("Apenas como informaÁ„o, o contrato '$vlglobalMoeda' permite a dispensa do cadastro. Valor limite: '$vlDispensaMoeda'.");
+  				//$vo->acrescentarMsgComplementarRetornoTela("Apenas como informa√ß√£o, o contrato '$vlglobalMoeda' permite a dispensa do cadastro. Valor limite: '$vlDispensaMoeda'.");
   			}
   		}else if($vo->situacao == dominioSituacaoContratoLicon::$CD_SITUACAO_DISPENSADO_VALOR){
-  			throw new excecaoGenerica("Erro ao cadastrar situaÁ„o n„o permitida.");
+  			throw new excecaoGenerica("Erro ao cadastrar situa√ß√£o n√£o permitida.");
   		}*/
   		  		
   		if(!$isdispensado && $vo->situacao == dominioSituacaoContratoLicon::$CD_SITUACAO_DISPENSADO_VALOR){
-  			throw new excecaoGenerica("Erro ao cadastrar situaÁ„o n„o permitida.");  		 	
+  			throw new excecaoGenerica("Erro ao cadastrar situa√ß√£o n√£o permitida.");  		 	
   		}  		
   		
   	}

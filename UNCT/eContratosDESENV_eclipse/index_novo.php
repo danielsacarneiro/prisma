@@ -7,7 +7,7 @@ try{
 //inicia os parametros
 inicio();
 
-$titulo = "MENU de FunÁıes";
+$titulo = "MENU de Fun√ß√µes";
 setCabecalho($titulo);
 
 //var_dump(getEmailUsuarioLogado());
@@ -35,34 +35,34 @@ function getNumServico($count){
 }
 
 ?>
-	f = new Tree('Menu de Funcionalidades finalizadas e entregue a SEFAZ-PE (HomologaÁ„o)', true);
+	f = new Tree('Menu de Funcionalidades finalizadas e entregue a SEFAZ-PE (Homologa√ß√£o)', true);
 	
-	f2 = new Tree('ServiÁo <?=getNumServico(++$count)?> (Contratos)');
+	f2 = new Tree('Servi√ßo <?=getNumServico(++$count)?> (Contratos)');
 	f2.adicionarItem(new Link("Empenhos", "<?=caminho_funcoesHTML?>contrato_empenho", ""));
-	f2.adicionarItem(new Link("CRIAR.PublicaÁ„o.GERAL", "<?=caminho_funcoesHTML?>contrato/apublicar.php", "", null, true));
-	f2.adicionarItem(new Link("Atualizar.PublicaÁ„o", "<?=caminho_funcoesHTML?>contrato/atualizarPublicacao.php", "", null, true));
+	f2.adicionarItem(new Link("CRIAR.Publica√ß√£o.GERAL", "<?=caminho_funcoesHTML?>contrato/apublicar.php", "", null, true));
+	f2.adicionarItem(new Link("Atualizar.Publica√ß√£o", "<?=caminho_funcoesHTML?>contrato/atualizarPublicacao.php", "", null, true));
 	f2.adicionarItem(new Link("Detalhamento.Reajustes", "<?=caminho_funcoesHTML?>contrato_consolidacao/detalharReajusteConsolidacao.php", "", null, true));
-	f2.adicionarItem(new Link("C·lculo.Reajuste", "<?=caminho_funcoesHTML?>contrato/exibirInfoCalculoReajuste.php", "", null, true));
+	f2.adicionarItem(new Link("C√°lculo.Reajuste", "<?=caminho_funcoesHTML?>contrato/exibirInfoCalculoReajuste.php", "", null, true));
 
-	f2.adicionarItem(new Link("Contratos n„o incluÌdos!", "<?=caminho_funcoesHTML?>contrato/contratoAincluir.php", "", null,true));
+	f2.adicionarItem(new Link("Contratos n√£o inclu√≠dos!", "<?=caminho_funcoesHTML?>contrato/contratoAincluir.php", "", null,true));
 	f.adicionarItem(f2);
 	
 	//f3.adicionarItem(new Link("Demandas", "<?=caminho_funcoesHTML?>demanda", ""));
-	f3 = new Tree('ServiÁo <?=getNumServico(++$count)?> (Demanda)');
-	fgestao = new Tree('ServiÁo <?=getNumServico(++$count)?> (Gest„o)');	
+	f3 = new Tree('Servi√ßo <?=getNumServico(++$count)?> (Demanda)');
+	fgestao = new Tree('Servi√ßo <?=getNumServico(++$count)?> (Gest√£o)');	
 	<?php
 	if(isUsuarioChefia()){
 	?>			    
-		f3.adicionarItem(new Link("Demanda por Usu·rio", "<?=caminho_funcoesHTML?>demanda_gestao/detalharDemandaUsuario.php", "", null, true));
+		f3.adicionarItem(new Link("Demanda por Usu√°rio", "<?=caminho_funcoesHTML?>demanda_gestao/detalharDemandaUsuario.php", "", null, true));
 		f3.adicionarItem(new Link("Metas", "<?=caminho_funcoesHTML?>demanda_gestao/exibirMetaGEAC.php", "", null, true));
-		//f3.adicionarItem(new Link("Demanda por Usu·rio/MÍs", "<?=caminho_funcoesHTML?>demanda_gestao/detalharDemandaUsuarioMes.php", "", null, true));
+		//f3.adicionarItem(new Link("Demanda por Usu√°rio/M√™s", "<?=caminho_funcoesHTML?>demanda_gestao/detalharDemandaUsuarioMes.php", "", null, true));
 		f3.adicionarItem(new Link('______', '#', ''));
-		f3.adicionarItem(new Link("ATEN«√O: TramitaÁ„o Demanda", "<?=caminho_funcoesHTML?>demanda_tram", ""));
+		f3.adicionarItem(new Link("ATEN√á√ÉO: Tramita√ß√£o Demanda", "<?=caminho_funcoesHTML?>demanda_tram", ""));
 
 		fgestao.adicionarItem(new Link("Contratos a vencer/Ano", "<?=caminho_funcoesHTML?>contrato_consolidacao/detalharContratosAnosAVencer.php", "", null, true));		
 		
 		fgestao.adicionarItem(new Link("Rendimento Demanda", "<?=caminho_funcoesHTML?>demanda_gestao/indexRendimento.php", ""));
-		fgestao.adicionarItem(new Link("Gest„o Demanda", "<?=caminho_funcoesHTML?>demanda_gestao", ""));
+		fgestao.adicionarItem(new Link("Gest√£o Demanda", "<?=caminho_funcoesHTML?>demanda_gestao", ""));
 							
 	<?php 
 	}
@@ -70,22 +70,22 @@ function getNumServico($count){
 	f.adicionarItem(f3);
 	f.adicionarItem(fgestao);	
 
-	f4 = new Tree('ServiÁo <?=getNumServico(++$count)?> (PAAP)');
-    //f4.adicionarItem(new Link('Processo Administrativo de AplicaÁ„o de Penalidade (PAAP)', '<?=caminho_funcoesHTML?>pa', ''));    
+	f4 = new Tree('Servi√ßo <?=getNumServico(++$count)?> (PAAP)');
+    //f4.adicionarItem(new Link('Processo Administrativo de Aplica√ß√£o de Penalidade (PAAP)', '<?=caminho_funcoesHTML?>pa', ''));    
     //f4.adicionarItem(new Link('Penalidades', '<?=caminho_funcoesHTML?>pa_penalidade', ''));
     f4.adicionarItem(new Link('EXTERNO: Penalidades e-Fisco', 'http://efisco.sefaz.pe.gov.br/sfi_fin_gbp/PREmitirFornecedorPenalidade', ''));
     f4.adicionarItem(new Link('EXTERNO: Penalidades e-Fisco (Por empresa)', 'https://efisco.sefaz.pe.gov.br/sfi_fin_gbp/PRManterFornecedorOcorrencia', ''));
-    f4.adicionarItem(new Link('EXTERNO: Penalidades Portal da TransparÍncia', 'http://www.portaltransparencia.gov.br/sancoes/ceis?ordenarPor=nome&direcao=asc', ''));
+    f4.adicionarItem(new Link('EXTERNO: Penalidades Portal da Transpar√™ncia', 'http://www.portaltransparencia.gov.br/sancoes/ceis?ordenarPor=nome&direcao=asc', ''));
 	f.adicionarItem(f4);
 
-	/*fprocLic = new Tree('ServiÁo <?//=getNumServico(++$count)?> (Proc.LicitatÛrio)');
+	/*fprocLic = new Tree('Servi√ßo <?//=getNumServico(++$count)?> (Proc.Licitat√≥rio)');
 	//fprocLic.adicionarItem(new Link('ARP', '<?=caminho_funcoesHTML.voARP::getNmTabela()?>', ''));
-	//fprocLic.adicionarItem(new Link('Proc.LicitatÛrio', '<?=caminho_funcoesHTML.voProcLicitatorio::getNmTabela()?>', ''));
-	fprocLic.adicionarItem(new Link('Portarias das CPL¥s', '<?=caminho_funcoesHTML.voProcLicitatorio::getNmTabela()?>/portarias.php', "", null,true));
+	//fprocLic.adicionarItem(new Link('Proc.Licitat√≥rio', '<?=caminho_funcoesHTML.voProcLicitatorio::getNmTabela()?>', ''));
+	fprocLic.adicionarItem(new Link('Portarias das CPL¬¥s', '<?=caminho_funcoesHTML.voProcLicitatorio::getNmTabela()?>/portarias.php', "", null,true));
 	fprocLic.adicionarItem(new Link('EXTERNO: Mural PEIntegrado', 'https://www.peintegrado.pe.gov.br/Portal/Mural.aspx', "", null,true));	
 	f.adicionarItem(fprocLic);*/	
 	
-	/*fSolicCompra = new Tree('ServiÁo <?//=getNumServico(++$count)?> (Compra)');
+	/*fSolicCompra = new Tree('Servi√ßo <?//=getNumServico(++$count)?> (Compra)');
 	//fSolicCompra.adicionarItem(new Link('<?=voSolicCompra::getTituloJSP()?>', '<?=caminho_funcoesHTML.voSolicCompra::getNmTabela()?>', ''));
 	f.adicionarItem(fSolicCompra);*/	
 
@@ -110,18 +110,18 @@ function getNumServico($count){
 		//documento de designacao do SAFI
 		$vodocumento = new voDocumento(array(2019, dominioSetor::$CD_SETOR_ATJA,dominioTpDocumento::$CD_TP_DOC_LEGISLACAO, 1));
 	?>
-	f7 = new Tree('LEGISLA«√O');
-	//f7.adicionarItem(new Link('DesignaÁ„o SAFI','<?=caminho_funcoesHTML."exibir_pdf.php?chave=". $vodocumento->getValorChaveHTML()?>', "", null,true));
-	f7.adicionarItem(new Link('EXTERNO: Decreto Estadual Penalidade (DECRETO N∫ 42.191/2015)', 'http://legis.alepe.pe.gov.br/texto.aspx?id=15904&tipo=', "", null,true));
-	f7.adicionarItem(new Link('EXTERNO: Lei ExecuÁ„o Fiscal Multa (LEI N∫ 13.178/2006)', 'http://legis.alepe.pe.gov.br/texto.aspx?id=2257&tipo=', "", null,true));
+	f7 = new Tree('LEGISLA√á√ÉO');
+	//f7.adicionarItem(new Link('Designa√ß√£o SAFI','<?=caminho_funcoesHTML."exibir_pdf.php?chave=". $vodocumento->getValorChaveHTML()?>', "", null,true));
+	f7.adicionarItem(new Link('EXTERNO: Decreto Estadual Penalidade (DECRETO N¬∫ 42.191/2015)', 'http://legis.alepe.pe.gov.br/texto.aspx?id=15904&tipo=', "", null,true));
+	f7.adicionarItem(new Link('EXTERNO: Lei Execu√ß√£o Fiscal Multa (LEI N¬∫ 13.178/2006)', 'http://legis.alepe.pe.gov.br/texto.aspx?id=2257&tipo=', "", null,true));
 	f7.adicionarItem(new Link('EXTERNO: Boletins SCGE', 'http://www.scge.pe.gov.br/?page_id=781', "", null,true));
 	f7.adicionarItem(new Link('EXTERNO: SCGEOrienta', 'https://www.scgeorienta.pe.gov.br/scgeorienta/login.jsf', "", null,true));
 
 	
 	f.adicionarItem(f7);
 	
-	/*flegislacao = new Tree('ServiÁo 05 (LegislaÁ„o)');    
-	flegislacao.adicionarItem(new Link('Decreto 42.191 - AplicaÁ„o de penalidade(PAAP)', 'h:\\ASSESSORIA JURÕDICA\\ATJA\\LEGISLA«√O\\DECRETO N∫ 42.191 DE 2015 - APLICA«√O DE PENALIDADES A LICITANTES.pdf', ''));
+	/*flegislacao = new Tree('Servi√ßo 05 (Legisla√ß√£o)');    
+	flegislacao.adicionarItem(new Link('Decreto 42.191 - Aplica√ß√£o de penalidade(PAAP)', 'h:\\ASSESSORIA JUR√çDICA\\ATJA\\LEGISLA√á√ÉO\\DECRETO N¬∫ 42.191 DE 2015 - APLICA√á√ÉO DE PENALIDADES A LICITANTES.pdf', ''));
 	f.adicionarItem(flegislacao);*/
 
 	<?php 
@@ -182,7 +182,7 @@ $colspanbottom = "colspan=$numcolspanbottom";
                         				</TD>
                     				</TR>
                     				<TR>
-                        				<TD class="tabeladadosdestacadonegrito" <?=$colspanbottom?>>ORIENTA«√O:
+                        				<TD class="tabeladadosdestacadonegrito" <?=$colspanbottom?>>ORIENTA√á√ÉO:
                         				</TD>
                     				</TR>
                     				<?php
@@ -190,16 +190,16 @@ $colspanbottom = "colspan=$numcolspanbottom";
                     				$SUBFLUXO = "";
                     				$fluxos = getTextoHTMLNegrito("MACROFLUXO - ") . imprimeLinkDocumento("https://drive.google.com/file/d/18NSAw4WlLK3wrXCXp9ADsfEWdRB32XrZ/view?usp=sharing"
                     						, "GEAC","", false);                    				
-                    				$fluxos .= getTextoHTMLNegrito("SUBFLUXOS - ") . $SUBFLUXO . imprimeLinkDocumento(caminho_imagens . "/$pastafluxos/Gest„o de Contratos e ConvÍnios - FormalizaÁ„o contrato mater.png"
+                    				$fluxos .= getTextoHTMLNegrito("SUBFLUXOS - ") . $SUBFLUXO . imprimeLinkDocumento(caminho_imagens . "/$pastafluxos/Gest√£o de Contratos e Conv√™nios - Formaliza√ß√£o contrato mater.png"
                     						, "Mater", "", false);
-                    				$fluxos .= $SUBFLUXO . imprimeLinkDocumento(caminho_imagens . "/$pastafluxos/Gest„o de Contratos e ConvÍnios - ProrrogaÁ„o.png"
-                    						, "ProrrogaÁ„o", "", false);
-                    				$fluxos .= $SUBFLUXO . imprimeLinkDocumento(caminho_imagens . "/$pastafluxos/Gest„o de Contratos e ConvÍnios - Reajuste.png"
+                    				$fluxos .= $SUBFLUXO . imprimeLinkDocumento(caminho_imagens . "/$pastafluxos/Gest√£o de Contratos e Conv√™nios - Prorroga√ß√£o.png"
+                    						, "Prorroga√ß√£o", "", false);
+                    				$fluxos .= $SUBFLUXO . imprimeLinkDocumento(caminho_imagens . "/$pastafluxos/Gest√£o de Contratos e Conv√™nios - Reajuste.png"
                     						, "Reajuste", "", false);
-                    				$fluxos .= $SUBFLUXO . imprimeLinkDocumento(caminho_imagens . "/$pastafluxos/Gest„o de Contratos e ConvÍnios - AcrÈscimo-Supress„o.png"
-                    						, "AcrÈscimo.Supress„o", "", false);
-                    				$fluxos .= $SUBFLUXO . imprimeLinkDocumento(caminho_imagens . "/$pastafluxos/Gest„o de Contratos e ConvÍnios - RerratificaÁ„o.png"
-                    						, "RerratificaÁ„o", "", false);
+                    				$fluxos .= $SUBFLUXO . imprimeLinkDocumento(caminho_imagens . "/$pastafluxos/Gest√£o de Contratos e Conv√™nios - Acr√©scimo-Supress√£o.png"
+                    						, "Acr√©scimo.Supress√£o", "", false);
+                    				$fluxos .= $SUBFLUXO . imprimeLinkDocumento(caminho_imagens . "/$pastafluxos/Gest√£o de Contratos e Conv√™nios - Rerratifica√ß√£o.png"
+                    						, "Rerratifica√ß√£o", "", false);
                     				
                     				echo "<TR><TD class='campoformulario' $colspanbottom>$fluxos</TD></TR>";
                     				                    				
@@ -207,10 +207,10 @@ $colspanbottom = "colspan=$numcolspanbottom";
                     				echo imprimeBotaoDocumento($vodocumento, "Manual Visto Edital");*/
                     				                    				
                     				echo imprimeLinkDocumento("https://drive.google.com/file/d/17huw7UuA4A3U5V6EIYUelDWGKXJA1BE-/view?usp=sharing"
-                    						, getTextoHTMLNegrito("ECONTI - MANUAL (em constante evoluÁ„o)"),$numcolspanbottom);
+                    						, getTextoHTMLNegrito("ECONTI - MANUAL (em constante evolu√ß√£o)"),$numcolspanbottom);
 
                     				echo imprimeLinkDocumento("https://drive.google.com/file/d/17jRd3Yf82ye4CKPdbxjxQZQviMojV2Rq/view?usp=sharing"
-                    						, getTextoHTMLNegrito(dominioSetor::$DS_SETOR_GEAC . "2.0 - MANUAL (em constante evoluÁ„o)"),$numcolspanbottom);                    				                    				
+                    						, getTextoHTMLNegrito(dominioSetor::$DS_SETOR_GEAC . "2.0 - MANUAL (em constante evolu√ß√£o)"),$numcolspanbottom);                    				                    				
                     				
                     				echo imprimeLinkDocumento("https://drive.google.com/file/d/14RsY1lx7kaPACTiNWVlVpOJUCYJH9j44/view?usp=drive_link"
                     						, getTextoHTMLDestacado(dominioSetor::$DS_SETOR_GEAC . " MANUAL CONTRATOS - PEINTEGRADO"),$numcolspanbottom);
@@ -225,19 +225,19 @@ $colspanbottom = "colspan=$numcolspanbottom";
                     				echo imprimeBotaoDocumento($vodocumento, "Procedimento ATJA/CPL para visto em Edital.",$numcolspanbottom);
                     				
                     				/*$vodocumento = new voDocumento(array(2018, dominioSetor::$CD_SETOR_ATJA,dominioTpDocumento::$CD_TP_DOC_CHECKLIST, 4));
-                    				echo imprimeBotaoDocumento($vodocumento, "Quadro Resumo CompetÍncia e AutorizaÁ„o PrÈvia SAD");*/
+                    				echo imprimeBotaoDocumento($vodocumento, "Quadro Resumo Compet√™ncia e Autoriza√ß√£o Pr√©via SAD");*/
                     				
                     				$vodocumento = new voDocumento(array(2018, dominioSetor::$CD_SETOR_ATJA,dominioTpDocumento::$CD_TP_DOC_OUTROS, 47));
-                    				echo imprimeBotaoDocumento($vodocumento, "DocumentaÁ„o exigida pela SAD",$numcolspanbottom);
+                    				echo imprimeBotaoDocumento($vodocumento, "Documenta√ß√£o exigida pela SAD",$numcolspanbottom);
                     				
                     				$vodocumento = new voDocumento(array(2018, dominioSetor::$CD_SETOR_ATJA,dominioTpDocumento::$CD_TP_DOC_CHECKLIST, 3));
-                    				echo imprimeBotaoDocumento($vodocumento, "CompilaÁ„o Decreto 42.191/15 - PAAP",$numcolspanbottom);
+                    				echo imprimeBotaoDocumento($vodocumento, "Compila√ß√£o Decreto 42.191/15 - PAAP",$numcolspanbottom);
                     				                    				
                     				/*$vodocumento = new voDocumento(array(2019, dominioSetor::$CD_SETOR_PGE,dominioTpDocumento::$CD_TP_DOC_CHECKLIST, 1));
-                    				echo imprimeBotaoDocumento($vodocumento, "Checklist PGE para inscriÁ„o em dÌvida ativa.");*/
+                    				echo imprimeBotaoDocumento($vodocumento, "Checklist PGE para inscri√ß√£o em d√≠vida ativa.");*/
                     				
                     				$vodocumento = new voDocumento(array(2019, dominioSetor::$CD_SETOR_ATJA,dominioTpDocumento::$CD_TP_DOC_CHECKLIST, 2));
-                    				echo imprimeBotaoDocumento($vodocumento, "Manual PublicaÁ„o CEPE.DOE.",$numcolspanbottom);
+                    				echo imprimeBotaoDocumento($vodocumento, "Manual Publica√ß√£o CEPE.DOE.",$numcolspanbottom);
                     				
                     				?>
                     				<TR>
@@ -258,11 +258,11 @@ $colspanbottom = "colspan=$numcolspanbottom";
                     				echo imprimeBotaoDocumento($vodocumento, "COMO REGISTRAR APOSTILAMENTOS",$numcolspanbottom);
                     				
                     				$vodocumento = new voDocumento(array(2019, dominioSetor::$CD_SETOR_DILC,dominioTpDocumento::$CD_TP_DOC_OUTROS, 2));
-                    				echo imprimeBotaoDocumento($vodocumento, "MACROPROCESSO LICITA«√O",$numcolspanbottom);
+                    				echo imprimeBotaoDocumento($vodocumento, "MACROPROCESSO LICITA√á√ÉO",$numcolspanbottom);
                     				
                     				?>
                     				<TR>
-                        				<TD class="tabeladadosdestacadonegrito" <?=$colspanbottom?>>LEGISLA«√O:
+                        				<TD class="tabeladadosdestacadonegrito" <?=$colspanbottom?>>LEGISLA√á√ÉO:
                         				</TD>
                     				</TR>                    				
                     				<?php 
@@ -270,7 +270,7 @@ $colspanbottom = "colspan=$numcolspanbottom";
                     				echo imprimeBotaoDocumento($vodocumento, "Decreto Penalidade");*/
                     				
                     				$vodocumento = new voDocumento(array(2020, dominioSetor::$CD_SETOR_ATJA,dominioTpDocumento::$CD_TP_DOC_OUTROS, 116));
-                    				echo imprimeBotaoDocumento($vodocumento, "Resolucao TCE 003/16 - PublicaÁ„o extrato contratos",$numcolspanbottom);
+                    				echo imprimeBotaoDocumento($vodocumento, "Resolucao TCE 003/16 - Publica√ß√£o extrato contratos",$numcolspanbottom);
                     				
                     				$vodocumento = new voDocumento(array(2020, dominioSetor::$CD_SETOR_GOV,dominioTpDocumento::$CD_TP_DOC_LEGISLACAO, 1));
                     				echo imprimeBotaoDocumento($vodocumento, "Resolucao CPF 001/20 - suspensao contratacoes CORONAVIRUS",$numcolspanbottom);
@@ -279,7 +279,7 @@ $colspanbottom = "colspan=$numcolspanbottom";
                     				echo imprimeBotaoDocumento($vodocumento, "Consulta boletins PGE",$numcolspanbottom);
                     				
                     				$vodocumento = new voDocumento(array(2015, dominioSetor::$CD_SETOR_ATJA,dominioTpDocumento::$CD_TP_DOC_LEGISLACAO, 1));
-                    				echo imprimeBotaoDocumento($vodocumento, "CentralizaÁ„o SAD",$numcolspanbottom);
+                    				echo imprimeBotaoDocumento($vodocumento, "Centraliza√ß√£o SAD",$numcolspanbottom);
                     				
                     				$vodocumento = new voDocumento(array(2019, dominioSetor::$CD_SETOR_ATJA,dominioTpDocumento::$CD_TP_DOC_LEGISLACAO, 1));
                     				echo imprimeBotaoDocumento($vodocumento, "Designacao SAFI",$numcolspanbottom);

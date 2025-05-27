@@ -19,16 +19,16 @@ include_once(caminho_util. "dominio.class.php");
 
   	static $DS_ESPECIE_CONTRATO_MATER = "Mater";
   	static $DS_ESPECIE_CONTRATO_TERMOADITIVO = "Termo Aditivo";
-  	static $DS_ESPECIE_CONTRATO_ORDEM_PARALISACAO = "Ordem Paralisação";
+  	static $DS_ESPECIE_CONTRATO_ORDEM_PARALISACAO = "Ordem ParalisaÃ§Ã£o";
   	static $DS_ESPECIE_CONTRATO_APOSTILAMENTO = "Apostilamento";
   	
   	static $DS_ESPECIE_CONTRATO_TERMOAJUSTE = "Termo Ajuste Contas";
-  	static $DS_ESPECIE_CONTRATO_RERRATIFICACAO = "Termo Rerratificação";
-  	//static $DS_ESPECIE_CONTRATO_CONVALIDACAO = "Termo Convalidação";
-  	static $DS_ESPECIE_CONTRATO_RESCISAO_AMIGAVEL = "Termo Rescisão Amigável";
-  	static $DS_ESPECIE_CONTRATO_RESCISAO_UNILATERAL = "Termo Rescisão Unilateral";
-  	static $DS_ESPECIE_CONTRATO_RESCISAO_ENCERRAMENTO = "Termo Rescisão Encerramento";
-  	static $DS_ESPECIE_CONTRATO_TERMOQUITACAO = "Termo Quitação";
+  	static $DS_ESPECIE_CONTRATO_RERRATIFICACAO = "Termo RerratificaÃ§Ã£o";
+  	//static $DS_ESPECIE_CONTRATO_CONVALIDACAO = "Termo ConvalidaÃ§Ã£o";
+  	static $DS_ESPECIE_CONTRATO_RESCISAO_AMIGAVEL = "Termo RescisÃ£o AmigÃ¡vel";
+  	static $DS_ESPECIE_CONTRATO_RESCISAO_UNILATERAL = "Termo RescisÃ£o Unilateral";
+  	static $DS_ESPECIE_CONTRATO_RESCISAO_ENCERRAMENTO = "Termo RescisÃ£o Encerramento";
+  	static $DS_ESPECIE_CONTRATO_TERMOQUITACAO = "Termo QuitaÃ§Ã£o";
   	 
   	 /*
   	 * ANTES ERA ASSIM:
@@ -36,13 +36,13 @@ include_once(caminho_util. "dominio.class.php");
   	"02" => "Apostilamento",
   	"03" => "Termo Aditivo",
   	"04" => "Termo de Ajuste",
-  	"05" => "Termo de Cessão de Uso",
-  	"06" => "Termo de Rerratificação",
-  	"07" => "Termo de Cooperação",
-  	"08" => "Termo de Convalidação",
-  	"09" => "Termo de Rescisão Amigável",
-  	"10" => "Termo de Rescisão Unilateral",
-  	"11" => "Termo de Rescisão Encerramento",*/
+  	"05" => "Termo de CessÃ£o de Uso",
+  	"06" => "Termo de RerratificaÃ§Ã£o",
+  	"07" => "Termo de CooperaÃ§Ã£o",
+  	"08" => "Termo de ConvalidaÃ§Ã£o",
+  	"09" => "Termo de RescisÃ£o AmigÃ¡vel",
+  	"10" => "Termo de RescisÃ£o Unilateral",
+  	"11" => "Termo de RescisÃ£o Encerramento",*/
     
 // ...............................................................
 // Construtor
@@ -57,7 +57,7 @@ include_once(caminho_util. "dominio.class.php");
         				self::$CD_ESPECIE_CONTRATO_TERMOADITIVO => self::$DS_ESPECIE_CONTRATO_TERMOADITIVO,
 						self::$CD_ESPECIE_CONTRATO_ORDEM_PARALISACAO => self::$DS_ESPECIE_CONTRATO_ORDEM_PARALISACAO,
         				self::$CD_ESPECIE_CONTRATO_TERMOAJUSTE => self::$DS_ESPECIE_CONTRATO_TERMOAJUSTE,
-        				//self::$CD_ESPECIE_CONTRATO_CESSAO_USO => "Termo de Cessão de Uso",
+        				//self::$CD_ESPECIE_CONTRATO_CESSAO_USO => "Termo de CessÃ£o de Uso",
         				self::$CD_ESPECIE_CONTRATO_RERRATIFICACAO => self::$DS_ESPECIE_CONTRATO_RERRATIFICACAO,
         				//self::$CD_ESPECIE_CONTRATO_CONVALIDACAO => self::$DS_ESPECIE_CONTRATO_CONVALIDACAO,
         				self::$CD_ESPECIE_CONTRATO_RESCISAO_AMIGAVEL => self::$DS_ESPECIE_CONTRATO_RESCISAO_AMIGAVEL,
@@ -95,15 +95,15 @@ include_once(caminho_util. "dominio.class.php");
 		//deixa na ultima posicao as especies que podem se repetir
 		// A ORDEM EH IMPORTANTE, pq o item seguinte so sera selecionado se o anterior nao contiver nenhuma palavra em comum
 		return array(
-        		self::$CD_ESPECIE_CONTRATO_RERRATIFICACAO => "Rerratificação*Rerratificacao",
+        		self::$CD_ESPECIE_CONTRATO_RERRATIFICACAO => "RerratificaÃ§Ã£o*Rerratificacao",
 				self::$CD_ESPECIE_CONTRATO_TERMOAJUSTE => "Ajuste*conta",
         		self::$CD_ESPECIE_CONTRATO_TERMOADITIVO => "T.A*TA*T.A.*aditivo",        		
-        		//self::$CD_ESPECIE_CONTRATO_CESSAO_USO => "Cessão*cessao",
+        		//self::$CD_ESPECIE_CONTRATO_CESSAO_USO => "CessÃ£o*cessao",
 				self::$CD_ESPECIE_CONTRATO_RESCISAO_UNILATERAL => "Unilateral",
 				self::$CD_ESPECIE_CONTRATO_RESCISAO_ENCERRAMENTO => "Encerramento",
-        		self::$CD_ESPECIE_CONTRATO_RESCISAO_AMIGAVEL => "Rescisão*Amigável*Amigavel",      
-        		//self::$CD_ESPECIE_CONTRATO_MATER => "Mater*Convênio*Cooperação*Convalidação",
-				self::$CD_ESPECIE_CONTRATO_MATER => "Mater*Convênio*Cooperação*Convalidação*Cessão*cessao",
+        		self::$CD_ESPECIE_CONTRATO_RESCISAO_AMIGAVEL => "RescisÃ£o*AmigÃ¡vel*Amigavel",      
+        		//self::$CD_ESPECIE_CONTRATO_MATER => "Mater*ConvÃªnio*CooperaÃ§Ã£o*ConvalidaÃ§Ã£o",
+				self::$CD_ESPECIE_CONTRATO_MATER => "Mater*ConvÃªnio*CooperaÃ§Ã£o*ConvalidaÃ§Ã£o*CessÃ£o*cessao",
         		self::$CD_ESPECIE_CONTRATO_APOSTILAMENTO => "Apostilamento*Apostuilamento*Apostilamneto"
 				);
 	}

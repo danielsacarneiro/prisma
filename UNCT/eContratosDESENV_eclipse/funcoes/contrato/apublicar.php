@@ -8,7 +8,7 @@ try{
 	//inicio();
 	inicioComValidacaoUsuario(true);
 
-	$titulo = "PUBLICA«√O";
+	$titulo = "PUBLICA√á√ÉO";
 	setCabecalho($titulo);	
 	
 	//definirCabecalhoDownloadArquivo();

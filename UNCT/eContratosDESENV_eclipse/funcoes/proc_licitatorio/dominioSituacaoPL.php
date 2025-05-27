@@ -7,7 +7,7 @@ class dominioSituacaoPL extends dominio {
 	static $CD_SITUACAO_PL_DESERTO = 4;
 	
 	static $DS_SITUACAO_PL_ABERTO = "Aberto";
-	static $DS_SITUACAO_PL_CONCLUIDO = "Concluído";
+	static $DS_SITUACAO_PL_CONCLUIDO = "ConcluÃ­do";
 	static $DS_SITUACAO_PL_FRACASSADO = "Fracassado";
 	static $DS_SITUACAO_PL_DESERTO = "Deserto";
 	// ...............................................................

@@ -44,7 +44,7 @@ class voSolicCompra extends voentidade {
 	var $cdSolicCotacao = "";
 	
 	// ...............................................................
-	// Funcoes ( Propriedades e m√©todos da classe )
+	// Funcoes ( Propriedades e m√É¬©todos da classe )
 	function __construct() {
 		parent::__construct ();
 		$this->temTabHistorico = true;		
@@ -188,7 +188,7 @@ class voSolicCompra extends voentidade {
 		$retorno = static::getTituloJSP() . " (UG.CD/ANO): " . formatarCodigoAnoComplementoArgs ( $this->cd, $this->ano, TAMANHO_CODIGOS, $this->ug.".");
 
 		if ($this->sqHist != null) {
-			$retorno .= "<br>N˙m. HistÛrico: " . complementarCharAEsquerda ( $this->sqHist, "0", TAMANHO_CODIGOS );
+			$retorno .= "<br>N√∫m. Hist√≥rico: " . complementarCharAEsquerda ( $this->sqHist, "0", TAMANHO_CODIGOS );
 		}
 		return $retorno;
 	}
@@ -236,7 +236,7 @@ class voSolicCompra extends voentidade {
 			$tamanho = strlen($formatado);			
 			if ($tamanho != 8) {
 				if($levantarExcecao){
-					throw new excecaoAtributoInvalido("Codigo cotaÁ„o inv·lido.");
+					throw new excecaoAtributoInvalido("Codigo cota√ß√£o inv√°lido.");
 				}
 			}else{			
 				//$formatadoRetorno = vlCampo.substr(0, 4) + '-' + vlCampo.substr(4, 2) + '/' + vlCampo.substr(6,2);				 

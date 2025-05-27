@@ -102,7 +102,7 @@ function isFormularioValido() {
 
 		if(!isCampoMoedaComSeparadorMilharValido(document.frm_principal.<?=voContratoEventoItem::$nmAtrFator?>, 
 				4, true, 0.01)){
-			exibirMensagem("Indique o fator para melhor indicaÁ„o do valor referencial do contrato.");
+			exibirMensagem("Indique o fator para melhor indica√ß√£o do valor referencial do contrato.");
 			return false;
 		}				
 	}
@@ -267,7 +267,7 @@ function copiaDadosContratoEventoItem(){
 		setValorCampoMoedaComSeparadorMilhar(campoFator, arrayValores[2], 4);
 		setValorCampoMoedaComSeparadorMilhar(campoVlItem, arrayValores[3], 4); 
 	}else{
-		exibirMensagem("Item n„o carregado!");
+		exibirMensagem("Item n√£o carregado!");
 	}
 }
 
@@ -364,10 +364,10 @@ function transferirDadosEventoItens(strItensChaves){
 		campoDescricaoChavesItens.value = strDescricao;
 		/*alert(campoChavesItensImportar.value);
 		return false;*/
-		exibirMensagem("ImportaÁ„o realizada com sucesso. Clique em confirmar para gravar a importaÁ„o.");
+		exibirMensagem("Importa√ß√£o realizada com sucesso. Clique em confirmar para gravar a importa√ß√£o.");
 		habilitarCamposItem(false);
 	}else{
-		exibirMensagem("ImportaÁ„o falhou.");
+		exibirMensagem("Importa√ß√£o falhou.");
 	}	
 }
 
@@ -389,7 +389,7 @@ function validaImportacao(pCampo){
 	if(campoFile.value != ""){
 		var extensao = getExtensaoDocumentoUpload(campoFile.value);
 		if(!(extensao == ".xlsx" || extensao == ".xls")){
-			exibirMensagem("Tipo de arquivo n„o permitido!");
+			exibirMensagem("Tipo de arquivo n√£o permitido!");
 			campoFile.value = "";
 			return;
 		}else{
@@ -445,14 +445,14 @@ function iniciar(){
 			
 			/*include_once(caminho_util. "dominioSimNao.php");
 			$comboSimNao = new select(dominioSimNao::getColecao());
-			echo "&nbsp;&nbsp;<b>… novo evento?</b>:" . $comboSimNao->getHtmlCombo(dominioSimNao::$nmDominio,dominioSimNao::$nmDominio, "", true, "campoobrigatorio", false, " onChange='checaNovoEvento();' required ");
-			echo " Data.ReferÍncia: " . getInputTextData(voContratoEvento::$nmAtrDtReferencia, voContratoEvento::$nmAtrDtReferencia, "", constantes::$CD_CLASS_CAMPO_OBRIGATORIO);*/
+			echo "&nbsp;&nbsp;<b>√â novo evento?</b>:" . $comboSimNao->getHtmlCombo(dominioSimNao::$nmDominio,dominioSimNao::$nmDominio, "", true, "campoobrigatorio", false, " onChange='checaNovoEvento();' required ");
+			echo " Data.Refer√™ncia: " . getInputTextData(voContratoEvento::$nmAtrDtReferencia, voContratoEvento::$nmAtrDtReferencia, "", constantes::$CD_CLASS_CAMPO_OBRIGATORIO);*/
 			echo "&nbsp;<b>Selecionar Termo</b>: " . getBotaoIncluirJanelaAuxiliarJS("bttItens","Termo(Evento)" , "onClick=\" javascript:abrirTelaContratoEvento(); \" ", true);		
 		?>
 	        <TR>
 	            <TH class="campoformulario" colspan=4>
 	            <div id="<?=voContratoEventoItem::$NmDivDadosContratoEvento?>">
-	            	Selecione o termo a que se refere a alteraÁ„o de valores do contrato...
+	            	Selecione o termo a que se refere a altera√ß√£o de valores do contrato...
                 </div>	            
 	            </TH>
 	        </TR>	        			
@@ -487,7 +487,7 @@ function iniciar(){
             onkeyup="validarCampoNumericoPositivoAux(this);"
             onChange="carregaDadosContratoEventoItem();"
             >
-            <?=getTextoHTMLTagMouseOver("Lote", "Se assim desejar, indique o n˙mero do lote.")?>: 
+            <?=getTextoHTMLTagMouseOver("Lote", "Se assim desejar, indique o n√∫mero do lote.")?>: 
             <INPUT type="text" id="<?=voContratoEventoItem::$nmAtrSqLote?>" name="<?=voContratoEventoItem::$nmAtrSqLote?>"  
             value="<?php echo($vo->sqLote);?>" 
             class="<?=constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO_DIREITA?>" size="3"
@@ -505,7 +505,7 @@ function iniciar(){
             onkeyup="formatarCampoMoedaComSeparadorMilhar(this, 4, event);" 
             onBlur="getValorItem(this);"
             class="camponaoobrigatorioalinhadodireita" size="12" required>
-            |QTD.Supress„o/AcrÈscimo (Opcional): 
+            |QTD.Supress√£o/Acr√©scimo (Opcional): 
             <INPUT type="text" id="<?=voContratoEventoItem::$ID_REQ_QTDModificacao?>" name="<?=voContratoEventoItem::$ID_REQ_QTDModificacao?>"  value=""
             onkeyup="formatarCampoMoedaComSeparadorMilhar(this, 4, event);"
             onChange="modificarItem('<?=voContratoEventoItem::$nmAtrQtd?>', this)"
@@ -513,7 +513,7 @@ function iniciar(){
             </TD>
         </TR>
 		<TR>	
-			<TH class="campoformulario" nowrap width="1%">Vl.Unit·rio:</TH>
+			<TH class="campoformulario" nowrap width="1%">Vl.Unit√°rio:</TH>
             <TD class="campoformulario" colspan="3"><INPUT type="text" id="<?=voContratoEventoItem::$nmAtrVlUnitario?>" name="<?=voContratoEventoItem::$nmAtrVlUnitario?>"  value="<?=getMoeda($vo->vlUnitario,4);?>"
             onkeyup="formatarCampoMoedaComSeparadorMilhar(this, 4, event);"
             onBlur="getValorItem(this);" 
@@ -521,7 +521,7 @@ function iniciar(){
             </TD>
         </TR>
         <TR>	
-			<TH class="campoformulario" nowrap width="1%"><?=getTextoHTMLTagMouseOver("Fator", "… a qts de vezes que o valor unitario deve ser multiplicado para ter o valor final do item. Se o valor unitario È mensal, o fator passa a ser a qtd de meses.")?>:</TH>
+			<TH class="campoformulario" nowrap width="1%"><?=getTextoHTMLTagMouseOver("Fator", "√â a qts de vezes que o valor unitario deve ser multiplicado para ter o valor final do item. Se o valor unitario √© mensal, o fator passa a ser a qtd de meses.")?>:</TH>
             <TD class="campoformulario" colspan="3"><INPUT type="text" id="<?=voContratoEventoItem::$nmAtrFator?>" name="<?=voContratoEventoItem::$nmAtrFator?>"  value="<?=getMoeda($vo->fator);?>"
             onkeyup="formatarCampoMoedaComSeparadorMilhar(this, 4, event);" 
             onBlur="getValorItem();"
@@ -535,7 +535,7 @@ function iniciar(){
             onkeyup="formatarCampoMoedaComSeparadorMilhar(this, 4, event);"
             onBlur="getValorItem(this);"             
             class="camponaoobrigatorioalinhadodireita" size="15" required>            
-            |Valor.Supress„o/AcrÈscimo (Opcional): 
+            |Valor.Supress√£o/Acr√©scimo (Opcional): 
             <INPUT type="text" id="<?=voContratoEventoItem::$ID_REQ_VlModificacao?>" name="<?=voContratoEventoItem::$ID_REQ_VlModificacao?>"  value=""
             onkeyup="formatarCampoMoedaComSeparadorMilhar(this, 4, event);"
             onChange="modificarValorItem();"
@@ -589,14 +589,14 @@ function iniciar(){
 	</TD>
 </TR>
 			<TR>
-                <TH class="campoformulario" nowrap width="1%"><?=getTextoHTMLTagMouseOver("Arquivo.ImportaÁ„o", "Usar SOMENTE para incluir v·rios itens em planilha.")?>:</TH>
+                <TH class="campoformulario" nowrap width="1%"><?=getTextoHTMLTagMouseOver("Arquivo.Importa√ß√£o", "Usar SOMENTE para incluir v√°rios itens em planilha.")?>:</TH>
                 <TD class="campoformulario" colspan=3>
                 <?php 
                 	$jsUpload = "validaImportacao(this);";
                 	$borrachaUpload = getBorracha(array(voContratoEventoItem::$ID_REQ_FILE_IMPORTACAO_ITEM),$jsUpload);
                 	echo getInputFile(voContratoEventoItem::$ID_REQ_FILE_IMPORTACAO_ITEM, voContratoEventoItem::$ID_REQ_FILE_IMPORTACAO_ITEM, "onChange='$jsUpload'") . "$borrachaUpload<br>";
 				echo "|Utilizar o formato ao lado ".getLinkTexto("modelo.planilha", "../../Documentos/MODELOS/" . voContratoEventoItem::$NM_PLANILHA_MODELO_ITENS);
-				echo "<br> N√O UTILIZAR formatos do tipo MOEDA no excel";
+				echo "<br> N√ÉO UTILIZAR formatos do tipo MOEDA no excel";
 				?>
                 </TD>
             </TR>

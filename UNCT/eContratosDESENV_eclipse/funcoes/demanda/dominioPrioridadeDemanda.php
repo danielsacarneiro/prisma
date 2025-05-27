@@ -8,7 +8,7 @@ Class dominioPrioridadeDemanda extends dominio{
 	static $CD_PRIORI_BAIXA = 1;	
 
 	static $DS_PRIORI_ALTA = "Alta";
-	static $DS_PRIORI_MEDIA = "Média";
+	static $DS_PRIORI_MEDIA = "MÃ©dia";
 	static $DS_PRIORI_BAIXA = "Baixa";
 	
 	// ...............................................................

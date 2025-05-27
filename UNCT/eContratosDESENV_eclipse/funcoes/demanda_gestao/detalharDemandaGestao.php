@@ -25,7 +25,7 @@ $titulo = voDemanda::getTituloDemandaGestaoJSP();
 $complementoTit = "";
 $isExclusao = false;
 if($isHistorico)
-	$complementoTit = " Histórico";
+	$complementoTit = " HistÃ³rico";
 
 $funcao = @$_GET["funcao"];
 if($funcao == constantes::$CD_FUNCAO_EXCLUIR){
@@ -106,7 +106,7 @@ function confirmar() {
 	        getDemandaDetalhamentoComLupa($vo, false);
 	        ?>
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">Setor Responsável:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Setor ResponsÃ¡vel:</TH>
 	            <TD class="campoformulario" width="1%">
 	            <?php echo $comboSetor->getHtmlCombo("","", $vo->cdSetor, true, "camporeadonly", false, " disabled ");?>
 				</TD>
@@ -118,7 +118,7 @@ function confirmar() {
 				</TD>				
 	        </TR>
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">Data.Referência:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Data.ReferÃªncia:</TH>
 	            <TD class="campoformulario" colspan=3>	            	            	            
 	            <INPUT type="text" value="<?=getData($vo->dtReferencia);?>"  class="camporeadonly" size="12" readonly>
             	</TD>	        
@@ -160,7 +160,7 @@ function confirmar() {
 	            </TD>				
 	        </TR>
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">Situação:</TH>
+	            <TH class="campoformulario" nowrap width="1%">SituaÃ§Ã£o:</TH>
 	            <TD class="campoformulario" width="1%">
 	            <?php 
 	            echo $comboSituacao->getHtmlCombo("","", $vo->situacao, true, "camporeadonly", false, " disabled ");	            

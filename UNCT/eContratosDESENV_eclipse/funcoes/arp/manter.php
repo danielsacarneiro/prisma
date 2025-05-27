@@ -89,7 +89,7 @@ function isFormularioValido() {
 	var campoCPL = getElementByIdValido("<?=voProcLicitatorio::$nmAtrCdCPL?>");
 	var isPLObrigatorio = campoCPL != null && campoCPL.value != <?=dominioComissaoProcLicitatorio::$CD_CPL_OUTROS?>; 
 	if(isPLObrigatorio && (campoPL == null || campoPL.value == "")){
-		exibirMensagem("Cadastre o Processo licitatório relacionado.");
+		exibirMensagem("Cadastre o Processo licitatÃ³rio relacionado.");
 		return false;
 	} 
 		
@@ -98,7 +98,7 @@ function isFormularioValido() {
 	}	
 
 	if (!isCampoTextoValido(document.frm_principal.<?=voARP::$nmAtrCdOrgaoGestor?>, true, 1, <?=TAMANHO_CODIGOS?>, true)){
-		exibirMensagem("Selecione o Órgão Gestor!");
+		exibirMensagem("Selecione o Ã“rgÃ£o Gestor!");
 	    return false;
 	}	
 
@@ -115,19 +115,19 @@ function isFormularioValido() {
 
 		if(!isPeriodoValido(campoDataAssinatura, campoDataInicial, false, true, false, true)){
 			//(pCampoDataInicial, pCampoDataFinal, pColocarFocoNaDataFinal, pInCampoDataFinalOpcional, pInCampoDataInicialObrigatoria, pSemMensagem, pInNaoPermitirDatasIguais) {
-			exibirMensagem("A data de assinatura deve ser anterior ao início da vigência.");
+			exibirMensagem("A data de assinatura deve ser anterior ao inÃ­cio da vigÃªncia.");
 			return false;
 		}
 
 		if(!isPeriodoValido(campoDataAssinatura, campoDataInicial, true, true, false, true)){
-			exibirMensagem("A data de assinatura não deve ser posterior ao início da vigência.");
+			exibirMensagem("A data de assinatura nÃ£o deve ser posterior ao inÃ­cio da vigÃªncia.");
 			return false;
 		}
 
 	var campoCaracteristicas = documento.<?=$idCampoCarac?>;
 	var nmCampoCaracteristicas = "<?=$nmCampoCaracteristicasHtml?>";			
 	if(!isCheckBoxSelecionado(nmCampoCaracteristicas, true)){
-		exibirMensagem("Selecione pelo menos um item 'Características'.");		
+		exibirMensagem("Selecione pelo menos um item 'CaracterÃ­sticas'.");		
 		return false;		
 	}
 
@@ -136,7 +136,7 @@ function isFormularioValido() {
 
 function transferirDadosOrgaoGestor(cdGestor, dsGestor, inLicitante) {
 	if(inLicitante != "S"){
-		exibirMensagem("Órgão selecionado não é licitante.");
+		exibirMensagem("Ã“rgÃ£o selecionado nÃ£o Ã© licitante.");
 		return;	
 	}
 
@@ -292,7 +292,7 @@ function iniciar(){
             			size="10" 
             			maxlength="10" required><?=$msgAssinatura?>
 			</TD>
-	        <TH class="campoformulario" nowrap width="1%"><?=voDemanda::getNomeObjetoJSP() . getTextoHTMLTagMouseOver("", "Numeração exclusiva do " . constantes::$nomeSistema);?>:</TH>
+	        <TH class="campoformulario" nowrap width="1%"><?=voDemanda::getNomeObjetoJSP() . getTextoHTMLTagMouseOver("", "NumeraÃ§Ã£o exclusiva do " . constantes::$nomeSistema);?>:</TH>
 	        <TD class="campoformulario">
 	            <?php 
 	            //require_once (caminho_funcoes . vodemanda::getNmTabela() . "/biblioteca_htmlDemanda.php");	            
@@ -302,7 +302,7 @@ function iniciar(){
            </TR>
 		<TR>
             </TD>
-	            <TH class="campoformulario" nowrap width="1%">Características:</TH>
+	            <TH class="campoformulario" nowrap width="1%">CaracterÃ­sticas:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            <?php 
 	            $itemNenhum = constantes::$CD_OPCAO_NENHUM;
@@ -318,7 +318,7 @@ function iniciar(){
 			$nmTextARP = voarp::$nmAtrARP;
 			$textoARP = $vo->arp;
 			?>
-	            <TH class="campoformulario" nowrap><?=getTextoHTMLTagMouseOver("ARP", "Informe o número completo da ATA, conforme determinado no PL")?>:</TH>
+	            <TH class="campoformulario" nowrap><?=getTextoHTMLTagMouseOver("ARP", "Informe o nÃºmero completo da ATA, conforme determinado no PL")?>:</TH>
 	            <TD class="campoformulario" width="1%" colspan=3>
 	            <INPUT type="text" id="<?=$nmTextARP?>" name="<?=$nmTextARP?>"  value="<?php echo($textoARP);?>"  
 	            class="campoobrigatorio" size="50" required>	            
@@ -331,10 +331,10 @@ function iniciar(){
 			<TR>
 		        <TH class="campoformulario" nowrap width="1%">ARP(econti):</TH>
 		        <TD class="campoformulario" colspan=3>
-		        Órgão Gestor: <INPUT type="text" id="<?=voARP::$nmAtrCdOrgaoGestor?>" name="<?=voARP::$nmAtrCdOrgaoGestor?>" 
+		        Ã“rgÃ£o Gestor: <INPUT type="text" id="<?=voARP::$nmAtrCdOrgaoGestor?>" name="<?=voARP::$nmAtrCdOrgaoGestor?>" 
 		        	value="<?=complementarCharAEsquerda($vo->cdOrgaoGestor, "0", TAMANHO_CODIGOS)?>"  class="camporeadonly" size="5" readonly>
 	            <?php 
-	            echo "Descrição: " . getDetalhamentoHTML(vogestor::$nmAtrDescricao, vogestor::$nmAtrDescricao, $colecao[vogestor::$nmAtrDescricao]);	            
+	            echo "DescriÃ§Ã£o: " . getDetalhamentoHTML(vogestor::$nmAtrDescricao, vogestor::$nmAtrDescricao, $colecao[vogestor::$nmAtrDescricao]);	            
 	            if($isInclusao){
 	            	echo getLinkPesquisa("../gestor");
 	            	$nmCampos = array(voARP::$nmAtrCdOrgaoGestor,
@@ -343,7 +343,7 @@ function iniciar(){
 	            	echo getBorracha($nmCampos,"carregaCdProximoARP()");	            	
 	            	?>
 	            
-				    Número: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voARP::$nmAtrCd?>" name="<?=voARP::$nmAtrCd?>"  value="<?php echo(complementarCharAEsquerda($vo->cd, "0", 3));?>"  
+				    NÃºmero: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voARP::$nmAtrCd?>" name="<?=voARP::$nmAtrCd?>"  value="<?php echo(complementarCharAEsquerda($vo->cd, "0", 3));?>"  
 				    class="camponaoobrigatorioalinhadodireita" size="6" maxlength="5" required
 				    onBlur='carregaCdProximoARP();'>
 			    <?php 
@@ -470,7 +470,7 @@ function iniciar(){
                     			size="10" 
                     			maxlength="10" required>
                     			
-                    	Publicação: <INPUT type="text" 
+                    	PublicaÃ§Ã£o: <INPUT type="text" 
                     	       id="<?=voARP::$nmAtrDtPublicacao?>" 
                     	       name="<?=voARP::$nmAtrDtPublicacao?>" 
                     			value="<?=getData($vo->dtPublicacao)?>"

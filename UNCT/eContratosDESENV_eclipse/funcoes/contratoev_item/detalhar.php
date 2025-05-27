@@ -27,7 +27,7 @@ $titulo = $vo::getTituloJSP();
 $complementoTit = "";
 $isExclusao = false;
 if($isHistorico)
-	$complementoTit = " HistÛrico";
+	$complementoTit = " Hist√≥rico";
 
 $funcao = @$_GET["funcao"];
 if($funcao == constantes::$CD_FUNCAO_EXCLUIR){
@@ -101,7 +101,7 @@ echo getInputHidden(voContratoEventoItem::$nmAtrSqLote, voContratoEventoItem::$n
                     <TH class="headertabeladados" width="1%" nowrap>Lote</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Cd.Efisco</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Qtd.</TH>
-                    <TH class="headertabeladados" width="1%" nowrap >Vl.Unit·rio</TH>
+                    <TH class="headertabeladados" width="1%" nowrap >Vl.Unit√°rio</TH>
                     <TH class="headertabeladados" width="1%" nowrap >Fator</TH>
                     <TH class="headertabeladados" width="1%" nowrap >Valor</TH>
         	</TR>

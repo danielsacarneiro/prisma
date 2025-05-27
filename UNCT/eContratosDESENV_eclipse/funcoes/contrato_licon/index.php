@@ -154,7 +154,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	            		<TH class="campoformulario" nowrap width="1%">Demanda:</TH>
 						<TD class="campoformulario" nowrap colspan="3">
 						<?php echo "Ano: " . $selectExercicio->getHtmlCombo(voContratoLicon::$nmAtrAnoDemanda,voContratoLicon::$nmAtrAnoDemanda, $filtro->anoDemanda, true, "camponaoobrigatorio", false, "");?>
-						N˙mero: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voContratoLicon::$nmAtrCdDemanda?>" name="<?=voContratoLicon::$nmAtrCdDemanda?>"  value="<?php echo(complementarCharAEsquerda($filtro->cdDemanda, "0", TAMANHO_CODIGOS));?>"  class="camponaoobrigatorio" size="6" maxlength="5">		  
+						N√∫mero: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voContratoLicon::$nmAtrCdDemanda?>" name="<?=voContratoLicon::$nmAtrCdDemanda?>"  value="<?php echo(complementarCharAEsquerda($filtro->cdDemanda, "0", TAMANHO_CODIGOS));?>"  class="camponaoobrigatorio" size="6" maxlength="5">		  
 						</TD>	            	
 	            	</TR>	 
 		            <TR>
@@ -187,7 +187,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	            <TD class="campoformulario">
 	            <?=getTagHTMLAbreTabela()?>
 		            <TR>
-		                <TH class="campoformulario" nowrap width="1%">SituaÁ„o:</TH>
+		                <TH class="campoformulario" nowrap width="1%">Situa√ß√£o:</TH>
 		                <TD class="campoformulario" width="1%">
 		                <?php
 		                $comboSituacao = new select(dominioSituacaoContratoLicon::getColecao());
@@ -223,7 +223,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 		        </TD>
            </TR>            
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">Dt.PublicaÁ„o:&nbsp;</TH>
+	            <TH class="campoformulario" nowrap width="1%">Dt.Publica√ß√£o:&nbsp;</TH>
 	            <TD class="campoformulario" width='1%' nowrap>
 	            	            	<INPUT type="text" 
 	            	       id="<?=vocontrato::$nmAtrDtPublicacaoContrato?>" 
@@ -299,9 +299,9 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                     <TH class="headertabeladados" width="1%" nowrap>Sistema</TH>
                     <TH class="headertabeladados" width="70%">Contratada</TH>                    
 					<TH class="headertabeladados" width="1%" nowrap>Vl.Global</TH>
-					<TH class="headertabeladados" width="1%" nowrap>Dt.PublicaÁ„o</TH>
+					<TH class="headertabeladados" width="1%" nowrap>Dt.Publica√ß√£o</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Dt.Registro</TH>
-                    <TH class="headertabeladados" width="1%">SituaÁ„o</TH>   
+                    <TH class="headertabeladados" width="1%">Situa√ß√£o</TH>   
                     <TH class="headertabeladados" width="20%" nowrap>Usu.</TH>                 
                 </TR>
                 <?php								
@@ -335,7 +335,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                                                                    
                         $dsPessoa = $voPessoa->nome;
                         if($dsPessoa == null){
-                        	$dsPessoa = "<B>CONTRATO N√O INCLUÕDO</B>";
+                        	$dsPessoa = "<B>CONTRATO N√ÉO INCLU√çDO</B>";
                         }
                         $situacao = dominioSituacaoContratoLicon::getDescricaoStatic($voAtual->situacao);
                         $tipo = $registroBanco[voDemanda::$nmAtrTipo];
@@ -389,7 +389,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                     <TD class="tabeladadosalinhadocentro" colspan=<?=$colspan?>><?=$paginacao->criarLinkPaginacaoGET()?></TD>
                 </TR>				
                 <TR>
-                    <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s) na p·gina: <?=$i?></TD>
+                    <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s) na p√°gina: <?=$i?></TD>
                 </TR>
                 <TR>
                     <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s): <?=$numTotalRegistros?></TD>

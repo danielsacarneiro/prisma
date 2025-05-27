@@ -26,8 +26,8 @@ $isAlteracao = $funcao == constantes::$CD_FUNCAO_ALTERAR;
 if($isInclusao){
     $classChaves = "campoobrigatorio";    	
     $titComplemento = "INCLUIR";
-    //$msgAssinatura = getTextoHTMLDestacado("*preencha para carregar os dados atualizados. Se incerta, para o carregamento, utilize o último dia de vigência do termo atual.", "blue", false);
-    $msgAssinatura = getTextoHTMLDestacado("*preencha para carregar os dados na data desejada. Se incerta, deixe-a em branco para carregar o último termo vigente.", "blue", false);
+    //$msgAssinatura = getTextoHTMLDestacado("*preencha para carregar os dados atualizados. Se incerta, para o carregamento, utilize o Ãºltimo dia de vigÃªncia do termo atual.", "blue", false);
+    $msgAssinatura = getTextoHTMLDestacado("*preencha para carregar os dados na data desejada. Se incerta, deixe-a em branco para carregar o Ãºltimo termo vigente.", "blue", false);
 }else{
     $classChaves = "camporeadonly";
     $readonlyChaves = "readonly";
@@ -136,7 +136,7 @@ function isPeriodoVigenciaValido(nmCampoDtFimVigenciaTermoAnterior, nmCampoDtIni
 		var dtInicioTermoCorreta = avancarDataComQtDias(dtFimVigenciaTermoAnterior, 1);
 		var isPeriodoVigenciaContinuoInvalido = !isDataIgual(dtInicioTermoCorreta, dataInicioTermoAtual, true);
 		if(isPeriodoVigenciaContinuoInvalido && pExibirMensagem){
-			exibirMensagem("A data de início de vigência deve ser igual a '" + dtFimVigenciaTermoAnterior + "'+1.");
+			exibirMensagem("A data de inÃ­cio de vigÃªncia deve ser igual a '" + dtFimVigenciaTermoAnterior + "'+1.");
 			campoDtInicialTermoAtual.focus();
 			return false;
 		}
@@ -162,7 +162,7 @@ function isObjetoValido(){
 		var isgestaoSelecionado = isCheckBoxNameIdSelecionado("<?=$nmCampoCarac?>", <?=dominioCaracteristicasContrato::$CD_TIPO_GESTOR_FISCAL?>);
 		var isNenhumSelecionado = isCheckBoxNameIdSelecionado("<?=$nmCampoCarac?>", "<?=constantes::$CD_OPCAO_NENHUM?>");
 		var alertar = !isgestaoSelecionado
-			&& confirm("Considerando o termo '"+msgobs+"' no objeto, deseja selecionar a caractéristica do termo '<?=dominioCaracteristicasContrato::$DS_TIPO_GESTOR_FISCAL?>'?");
+			&& confirm("Considerando o termo '"+msgobs+"' no objeto, deseja selecionar a caractÃ©ristica do termo '<?=dominioCaracteristicasContrato::$DS_TIPO_GESTOR_FISCAL?>'?");
 		if(alertar){
 			marcarUmCheckBoxNameId("<?=$nmCampoCarac?>", <?=dominioCaracteristicasContrato::$CD_TIPO_GESTOR_FISCAL?>, true, isNenhumSelecionado);
 			return false;
@@ -183,7 +183,7 @@ function isFormularioValido() {
 	var isMater = campoEspecieContrato.value == "<?=dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER?>";
 	
 	if (campoFormularioValido != null && campoFormularioValido.value == 'N'){
-		exibirMensagem("Para continuar, corriga os ALERTAS encontrados na parte superior da página.");
+		exibirMensagem("Para continuar, corriga os ALERTAS encontrados na parte superior da pÃ¡gina.");
 		return false;		
 	}
 
@@ -196,7 +196,7 @@ function isFormularioValido() {
 	}
 
 	if (!isRadioButtonConsultaSelecionado('<?=vocontrato::$nmAtrTpContagemPrazo?>', true)){
-    	exibirMensagem("Informe como se dá a contagem de prazo para o contrato (se em dias,meses ou anos)!");
+    	exibirMensagem("Informe como se dÃ¡ a contagem de prazo para o contrato (se em dias,meses ou anos)!");
         return;
 	}		
 
@@ -230,7 +230,7 @@ function isFormularioValido() {
 			var diafim = getDiaData(campoDataFinal.value);
 			if(isAtributoValido(diainicio) && !isNaN(diainicio) && !isNaN(diafim)){
 				if(diainicio == diafim){
-					var confirme = confirm("Considerando que o DIA da data final '"+diainicio+"' é igual ao da data inicial '"+diafim+"', confirma uso do período em desacordo à contagem em ANOS ou MESES?");
+					var confirme = confirm("Considerando que o DIA da data final '"+diainicio+"' Ã© igual ao da data inicial '"+diafim+"', confirma uso do perÃ­odo em desacordo Ã  contagem em ANOS ou MESES?");
 					if(!confirme){
 						return false;
 					}
@@ -241,7 +241,7 @@ function isFormularioValido() {
 		if(isprorrogacao){
 			if(!isConvalidacao && !isPeriodoValido(campoDataAssinatura, campoDataInicial, false, true, false, true, isTA)){
 				//(pCampoDataInicial, pCampoDataFinal, pColocarFocoNaDataFinal, pInCampoDataFinalOpcional, pInCampoDataInicialObrigatoria, pSemMensagem, pInNaoPermitirDatasIguais) {
-				exibirMensagem("A data de assinatura deve ser anterior ao início da vigência.");
+				exibirMensagem("A data de assinatura deve ser anterior ao inÃ­cio da vigÃªncia.");
 				return false;
 			}
 
@@ -253,12 +253,12 @@ function isFormularioValido() {
 			//function isPeriodoValido(pCampoDataInicial, pCampoDataFinal, pColocarFocoNaDataFinal, pInCampoDataFinalOpcional, pInCampoDataInicialObrigatoria, pSemMensagem, pInNaoPermitirDatasIguais) {		
 		}else if(!permiteDataRetroativa){
 			if(isApostilamento && dataAssinatura!= null && dataInicial != null && !isDataIgual(dataAssinatura, dataInicial, true)){
-				exibirMensagem("Para 'apostilamento', a data de assinatura e início de vigência devem ser iguais.\nHavendo efeitos retroativos, registre-os na função '<?=voContratoModificacao::getTituloJSP()?>'.");
+				exibirMensagem("Para 'apostilamento', a data de assinatura e inÃ­cio de vigÃªncia devem ser iguais.\nHavendo efeitos retroativos, registre-os na funÃ§Ã£o '<?=voContratoModificacao::getTituloJSP()?>'.");
 				return false;
 			}
 
 			if(!isPeriodoValido(campoDataAssinatura, campoDataInicial, true, true, false, true)){
-				exibirMensagem("A data de assinatura não deve ser posterior ao início da vigência.");
+				exibirMensagem("A data de assinatura nÃ£o deve ser posterior ao inÃ­cio da vigÃªncia.");
 				return false;
 			}
 		}
@@ -271,7 +271,7 @@ function isFormularioValido() {
 	var vlMensal = getValorCampoMoedaComoNumero(campoVlMensal);
 	if(vlGlobal != null && vlMensal != null
 			&& vlGlobal < vlMensal){
-		exibirMensagem("Valor Global do contrato não pode ser menor que o mensal.\nDeixei-o em branco se não souber.");
+		exibirMensagem("Valor Global do contrato nÃ£o pode ser menor que o mensal.\nDeixei-o em branco se nÃ£o souber.");
 		return false;
 	}
 
@@ -289,7 +289,7 @@ function isFormularioValido() {
 	
 	//if(isCheckBoxConsultaSelecionado("<?=$nmCampoCarac?>", true)){
 	if(!isCheckBoxSelecionado(nmCampoCaracteristicas, true)){
-		exibirMensagem("Selecione pelo menos um item 'Características'.");		
+		exibirMensagem("Selecione pelo menos um item 'CaracterÃ­sticas'.");		
 		return false;		
 	}else if(isValidaValor){
 		var pArrayNomeCamposOriginais = [
@@ -297,7 +297,7 @@ function isFormularioValido() {
 			"<?=vocontrato::$nmAtrVlGlobalContrato?>"];
 		//so valida na inclusao
 		if(!isValoresCamposAlternativosAlterados(pArrayNomeCamposOriginais, arrayNomesCamposTermoAnterior, true)){
-				exibirMensagem("O termo em questão altera o valor do contrato, revise o valor inserido.");
+				exibirMensagem("O termo em questÃ£o altera o valor do contrato, revise o valor inserido.");
 				var campoValorGlobal = document.getElementById("<?=vocontrato::$nmAtrVlGlobalContrato?>");
 				campoValorGlobal.focus();
 				return false;
@@ -333,7 +333,7 @@ function isValoresCorretos(){
 
 	//alert(vlMensal + "  " + vlMensalAValidar);
 	if(vlMensal != vlMensalAValidar){
-		var isCorrigir = confirm("Valores Mensal e Global não batem com o período informado. Deseja corrigi-los?");
+		var isCorrigir = confirm("Valores Mensal e Global nÃ£o batem com o perÃ­odo informado. Deseja corrigi-los?");
 		if(isCorrigir){
 			setValorCampoMoedaComSeparadorMilhar(pCampoVlMensal, vlMensalAValidar);
 			return false;
@@ -355,7 +355,7 @@ function isValoresCamposAlternativosAlterados(pArrayNomeCamposOriginais, pArrayV
 
 		if(campoAlternativo.value == campoOriginal.value){
 			if(!pSemMensagem){
-				exibirMensagem("Valor deve sofrer alteração.");
+				exibirMensagem("Valor deve sofrer alteraÃ§Ã£o.");
 				pNaoSetarFoco = false;
 			}
 
@@ -383,7 +383,7 @@ function isNmArquivoValido(){
 		return false;
 	}
 	if(chave != null && chave.length > tamMaximo){
-		exibirMensagem("Reescreva o nome do arquivo com no máximo <?=CONSTANTES::$TAMANHO_MAXIMO_NM_ARQUIVO?> caracteres.");
+		exibirMensagem("Reescreva o nome do arquivo com no mÃ¡ximo <?=CONSTANTES::$TAMANHO_MAXIMO_NM_ARQUIVO?> caracteres.");
 		campo.focus();
 		return false;
 	}
@@ -407,11 +407,11 @@ function confirmar() {
 		}
 			
 	}catch(ex){
-		alert("Erro de sistema. Atualize a página e tente novamente: " + ex.message);
+		alert("Erro de sistema. Atualize a pÃ¡gina e tente novamente: " + ex.message);
 		return false;
 	}
 	
-	return confirm("Confirmar Alteracoes?\n*Se a data de assinatura é incerta, deixe-a em branco, para incluí-la posteriormente.");    
+	return confirm("Confirmar Alteracoes?\n*Se a data de assinatura Ã© incerta, deixe-a em branco, para incluÃ­-la posteriormente.");    
 }
 
 function carregaGestorPessoa(){    
@@ -466,7 +466,7 @@ function setDtVigenciaAssinaturaApost(){
 	var campoDtIniVigencia = getElementByIdValido("<?=vocontrato::$nmAtrDtVigenciaInicialContrato?>");
 	var isapost = campoEspecie.value == "<?=dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO?>";
 	if(isapost && campoDtAssinatura.value != null){
-		exibirMensagem("Alterando Data Vigência Inicial!");
+		exibirMensagem("Alterando Data VigÃªncia Inicial!");
 		campoDtIniVigencia.value = campoDtAssinatura.value;
 		getDiferencaDiasVigencia();
 	}
@@ -489,7 +489,7 @@ function carregaDadosContrato(pCampoChamada=null){
 
 	var nmCampoCaracteristicas = "<?=$nmCampoCarac?>";
 	if(!isCheckBoxSelecionado(nmCampoCaracteristicas, true)){
-		exibirMensagem("Selecione pelo menos um item 'Características'.");	
+		exibirMensagem("Selecione pelo menos um item 'CaracterÃ­sticas'.");	
 		campoTipoContrato.value = "";			
 		return;		
 	}
@@ -727,7 +727,7 @@ function iniciar(){
            </TR>
 		<TR>
             </TD>
-	            <TH class="campoformulario" nowrap width="1%">Características:</TH>
+	            <TH class="campoformulario" nowrap width="1%">CaracterÃ­sticas:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            <?php 
 	            $varCamposPermiteAlteracao = "varJSCamposCaracteristicasPermitidos";
@@ -787,7 +787,7 @@ function iniciar(){
             <TD class="campoformulario" colspan=3>
             <INPUT type="text" id="<?=vocontrato::$nmAtrContratadaContrato?>" name="<?=vocontrato::$nmAtrContratadaContrato?>"  
             value="<?php echo($nmContratada);?>"  class="camporeadonly" size="50" readonly required>
-            | CNPJ/CNPF (em caso de alteração):
+            | CNPJ/CNPF (em caso de alteraÃ§Ã£o):
             <INPUT type="text" id="<?=vocontrato::$nmAtrDocContratadaContrato?>" name="<?=vocontrato::$nmAtrDocContratadaContrato?>"  
             value="<?php echo(documentoPessoa::getNumeroDocFormatado($vopessoacontratada->doc));?>"  onkeyup="formatarCampoCNPFouCNPJ(this, event);" class="camporeadonly" size="20" maxlength="40"  readonly required>
              <?php                    
@@ -800,7 +800,7 @@ function iniciar(){
                     echo getBorracha($nmCamposDocApagar, "");
                     
                     $idCheckNAOValidaDOCContratada = vopessoa::$ID_REQ_InNAOValidarDoc;
-                    echo getCheckBoxBoolean($idCheckNAOValidaDOCContratada, $idCheckNAOValidaDOCContratada, $chave, false, null, getTextoHTMLMouseOverTag("Não valida doc. contratada.", "Use com responsabilidade!"));
+                    echo getCheckBoxBoolean($idCheckNAOValidaDOCContratada, $idCheckNAOValidaDOCContratada, $chave, false, null, getTextoHTMLMouseOverTag("NÃ£o valida doc. contratada.", "Use com responsabilidade!"));
                     ?>            
             </TD>
         </TR>	                	        
@@ -844,7 +844,7 @@ function iniciar(){
 </SCRIPT>
 
 		<TR>
-            <TH class="campoformulario" nowrap>Vigência:</TH>
+            <TH class="campoformulario" nowrap>VigÃªncia:</TH>
             <TD class="campoformulario" colspan=3>            
             	<INPUT type="text" 
             	       id="<?=vocontrato::$nmAtrDtVigenciaInicialContrato?>" 
@@ -872,12 +872,12 @@ function iniciar(){
 	            $array[3] = vocontrato::$nmAtrNumPrazo;
 	            $array[4] = $voContrato;
 	           	           	            
-	            echo getTextoHTMLNegrito("Cálculo auxiliar do período do contrato: ") . getComponenteHTMLPeriodoDiasMesesAnos($array);            
+	            echo getTextoHTMLNegrito("CÃ¡lculo auxiliar do perÃ­odo do contrato: ") . getComponenteHTMLPeriodoDiasMesesAnos($array);            
             ?>          			
 			</TD>
 			</TR>
 		<TR>
-            <TH class="campoformulario" nowrap>Execução:</TH>
+            <TH class="campoformulario" nowrap>ExecuÃ§Ã£o:</TH>
             <TD class="campoformulario" colspan=3>
             	<INPUT type="text" 
             	       id="<?=vocontrato::$nmAtrDtExecucaoInicialContrato?>" 
@@ -1004,7 +1004,7 @@ function iniciar(){
         }
         ?>					
 			<TR>
-            <TH class="campoformulario" nowrap>Observação:</TH>
+            <TH class="campoformulario" nowrap>ObservaÃ§Ã£o:</TH>
             <TD class="campoformulario" colspan="3">
 				<textarea rows=5 cols="80" id="<?=vocontrato::$nmAtrObservacaoContrato?>" name="<?=vocontrato::$nmAtrObservacaoContrato?>" class="camponaoobrigatorio" ><?php echo($obs);?></textarea>
 				<?php 

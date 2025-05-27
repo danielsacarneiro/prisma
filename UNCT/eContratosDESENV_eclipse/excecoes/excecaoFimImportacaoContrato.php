@@ -1,16 +1,16 @@
 <?php
 /**
- * Define uma classe de exceção
+ * Define uma classe de exceÃ§Ã£o
 */
 class excecaoFimImportacaoContrato extends excecaoGenerica
 {
-	// Redefine a exceção de forma que a mensagem não seja opcional
+	// Redefine a exceÃ§Ã£o de forma que a mensagem nÃ£o seja opcional
 	public function __construct($message, $code = 0, Exception $previous = null) {
-		// código
+		// cÃ³digo
 
-		$message = "Fim importação contrato." . $message;
+		$message = "Fim importaÃ§Ã£o contrato." . $message;
 
-		// garante que tudo está corretamente inicializado
+		// garante que tudo estÃ¡ corretamente inicializado
 		parent::__construct($message, $code, $previous);
 	}
 

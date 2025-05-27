@@ -14,7 +14,7 @@ $colecaoUsu = $voUsuario->dbprocesso->consultarTelaConsulta($voUsuario, $filtroU
 $comboUsuTramitacao = new select($colecaoUsu, voUsuarioInfo::$nmAtrID, voUsuarioInfo::$nmAtrName);
 ?>
             <TR>
-	            <TH class="campoformulario" nowrap width="1%">Usu·rio:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Usu√°rio:</TH>
 				<TD class="campoformulario" width="1%" colspan=3><?php echo $comboUsuTramitacao->getHtmlSelect(filtroManterDemanda::$NmAtrCdUsuarioTramitacao,filtroManterDemanda::$NmAtrCdUsuarioTramitacao, $filtro->cdUsuarioTramitacao, true, "camponaoobrigatorio", true);?>				
 			</TR>
 			

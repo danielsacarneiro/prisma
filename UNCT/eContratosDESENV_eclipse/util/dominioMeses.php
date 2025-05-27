@@ -7,7 +7,7 @@ class dominioMeses extends dominio {
 		$retorno = array(
 			 '01' => 'Janeiro',
 			 '02' => 'Fevereiro',
-			 '03' => 'Março',
+			 '03' => 'MarÃ§o',
 			 '04' => 'Abril',
 			 '05' => 'Maio',
 			 '06' => 'Junho',

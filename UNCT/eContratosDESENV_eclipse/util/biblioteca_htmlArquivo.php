@@ -130,8 +130,8 @@ function montarColecaoItens($pastaMenuPai){
 	foreach($dir as $file){
 		
 		//echo "alert('".$i."');";
-		// verifica se o valor de $file È diferente de '.' ou '..'
-		// e È um diretÛrio (isDir)
+		// verifica se o valor de $file √© diferente de '.' ou '..'
+		// e √© um diret√≥rio (isDir)
 		if ($file->isDir() || $file->isFile()){
 			
 			//foreach(glob("$pasta*.txt") as $arquivo)
@@ -252,9 +252,9 @@ function geraArvoreEmDefinitivo($pastaMenuPai){
 
 }
 
-//Essa funÁ„o gera um valor de String aleatÛrio do tamanho recebendo por parametros
+//Essa fun√ß√£o gera um valor de String aleat√≥rio do tamanho recebendo por parametros
 function randString($size){
-	//String com valor possÌveis do resultado, os caracteres pode ser adicionado ou retirados conforme sua necessidade
+	//String com valor poss√≠veis do resultado, os caracteres pode ser adicionado ou retirados conforme sua necessidade
 	$basic = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 
 	$return= "";
@@ -353,7 +353,7 @@ class Upload {
 			$tipo = getExtensaoArquivo($nomeFinal);			
 			$extensaoOriginal = getExtensaoArquivo($nomeOriginal);
 			if ($extensaoOriginal != $tipo) {
-				throw new excecaoFalhaUpload("A extens„o do nome do arquivo È diferente daquela do arquivo selecionado: '$extensaoOriginal' x '$tipo'.". "<br>$nomeOriginal|$nomeFinal" );
+				throw new excecaoFalhaUpload("A extens√£o do nome do arquivo √© diferente daquela do arquivo selecionado: '$extensaoOriginal' x '$tipo'.". "<br>$nomeOriginal|$nomeFinal" );
 			}
 				
 			$tamanho = $arquivo ["size"];
@@ -365,11 +365,11 @@ class Upload {
 			}
 			
 			if (!$arquivoPermitido) {
-				throw new excecaoFalhaUpload("Extens„o de arquivo n„o permitido: '$tipo'.");
+				throw new excecaoFalhaUpload("Extens√£o de arquivo n√£o permitido: '$tipo'.");
 			}
 			
 			try{				
-				/* VERIFICO A PASTA DESTINO, SE ELA N√O EXISTIR, CRIO A PASTA */
+				/* VERIFICO A PASTA DESTINO, SE ELA N√ÉO EXISTIR, CRIO A PASTA */
 				if(!file_exists($pastaDestino)) {
 					mkdir($pastaDestino, 0777, true);
 				}
@@ -398,7 +398,7 @@ class Upload {
 				throw new excecaoFalhaUpload("Erro ao mover arquivo para a pasta definitiva|" . $excecaoGeral->getMessage());
 			}
 		}else{
-			throw new excecaoFalhaUpload("Upload inv·lido|" . $excecaoGeral->getMessage());
+			throw new excecaoFalhaUpload("Upload inv√°lido|" . $excecaoGeral->getMessage());
 		}
 		return $retorno;
 	}	
@@ -414,7 +414,7 @@ function removeArquivo($enderecoArquivo) {
 			
 			$retorno = unlink($enderecoArquivo);
 			if(!$retorno){
-				throw new excecaoGenerica("N„o foi possÌvel deletar o arquivo '$enderecoArquivo'.");
+				throw new excecaoGenerica("N√£o foi poss√≠vel deletar o arquivo '$enderecoArquivo'.");
 			}		
 	}else{
 		throw new excecaoAtributoInvalido("Arquivo vazio.");
@@ -462,11 +462,11 @@ function getArquivoUpLoadValidoArray($idArquivo=null, $levantaExcecao = true){
 		$tamMaxBytes = 10485760; //em bytes
 		$tam = filesize($arquivo[voDocumento::$ID_FILE_UPLOAD_TEMP]);
 		if($tam === false || $tam <= 0){
-			throw new excecaoFalhaUpload("Erro na validaÁ„o do tamanho do arquivo. Contate o suporte.");
+			throw new excecaoFalhaUpload("Erro na valida√ß√£o do tamanho do arquivo. Contate o suporte.");
 		}
 		
 		if($tam > $tamMaxBytes){	
-			throw new excecaoFalhaUpload("Tamanho M¡XIMO de $tamMaxMB MB excedido. Comprima o arquivo e tente novamente.");
+			throw new excecaoFalhaUpload("Tamanho M√ÅXIMO de $tamMaxMB MB excedido. Comprima o arquivo e tente novamente.");
 		}	
 		
 		$cdErro = $arquivo["error"];
@@ -476,7 +476,7 @@ function getArquivoUpLoadValidoArray($idArquivo=null, $levantaExcecao = true){
 				$msg = "<br>Temporariamente, o documento deve ser transferido na forma antiga.";			
 			}
 			
-			throw new excecaoFalhaUpload(dominioFalhaUpload::getDescricao($cdErro) . "|CÛdigo upload retornado: $cdErro.$msg");
+			throw new excecaoFalhaUpload(dominioFalhaUpload::getDescricao($cdErro) . "|C√≥digo upload retornado: $cdErro.$msg");
 		}
 		
 		$retorno[] = isAtributoValido($arquivo ["tmp_name"]) && isAtributoValido($arquivo ["name"]);

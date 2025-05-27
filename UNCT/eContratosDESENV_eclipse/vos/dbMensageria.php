@@ -181,7 +181,7 @@ include_once(caminho_lib. "dbprocesso.obj.php");
   		$vocontratoInformacoesGerais->getDadosBanco($registro);
   		
   		if($vocontratoInformacoesGerais->cdPessoaGestor == null){
-  			throw new excecaoGenerica("O contrato n„o possui gestor cadastrado.");
+  			throw new excecaoGenerica("O contrato n√£o possui gestor cadastrado.");
   		}  			
   		
   		$vopessoa = new vopessoa();
@@ -191,7 +191,7 @@ include_once(caminho_lib. "dbprocesso.obj.php");
   		
   		$email = $vopessoa->email; 
   		if($email == null || $email == ""){  		
-  			throw new excecaoGenerica("O e-mail do gestor do contrato n„o È v·lido.");
+  			throw new excecaoGenerica("O e-mail do gestor do contrato n√£o √© v√°lido.");
   		}
   	}
   	 

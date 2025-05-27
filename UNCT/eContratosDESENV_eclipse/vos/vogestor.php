@@ -23,7 +23,7 @@ include_once(caminho_funcoes."gestor/dominioCaracteristicasGestor.php");
 		var $inCaracteristicas = "";
 
 // ...............................................................
-// Funções ( Propriedades e métodos da classe )
+// FunÃ§Ãµes ( Propriedades e mÃ©todos da classe )
 
    function __construct() {
        parent::__construct();
@@ -37,7 +37,7 @@ include_once(caminho_funcoes."gestor/dominioCaracteristicasGestor.php");
    }
    
    public static function getTituloJSP(){
-   	return  "ORG�OS GESTORES/Unidades Administrativas";
+   	return  "ORGÃOS GESTORES/Unidades Administrativas";
    }
     
     public static function getNmTabela(){

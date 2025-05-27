@@ -195,7 +195,7 @@ class filtroManterContratoConsumoItem extends filtroManter {
 			$conector = "\n AND ";
 		}
 		
-		//a tabela muda a depender se a consulta é da tela manter ou é de filtro de saldo
+		//a tabela muda a depender se a consulta Ã© da tela manter ou Ã© de filtro de saldo
 		$nmtabFiltroItem = $nmTabela;
 		if($isConsultaFiltroManter){
 			$nmtabFiltroItem = $nmTabelaContratoConsumoItem;

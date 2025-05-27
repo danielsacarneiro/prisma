@@ -36,7 +36,7 @@ class select extends multiplosConstrutores {
 	}
 	
 	// ...............................................................
-	// Funções ( Propriedades e métodos da classe )
+	// FunÃ§Ãµes ( Propriedades e mÃ©todos da classe )
 	function getHtml($idSelect, $nmSelect, $opcaoSelecionada) {
 		return $this->getHtmlOpcao ( $idSelect, $nmSelect, $opcaoSelecionada, true );
 	}

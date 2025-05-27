@@ -24,7 +24,7 @@ $titulo = voRegistroLivro::getTituloJSP();
 $complementoTit = "";
 $isExclusao = false;
 if($isHistorico)
-	$complementoTit = " Histórico";
+	$complementoTit = " HistÃ³rico";
 
 	$funcao = @$_GET["funcao"];
 	if($funcao == constantes::$CD_FUNCAO_EXCLUIR){
@@ -112,7 +112,7 @@ function confirmar() {
 	            			maxlength="10" readonly> 				            
 			</TR>	        
 			<TR>
-	            <TH class="campoformulario" nowrap>Observação:</TH>
+	            <TH class="campoformulario" nowrap>ObservaÃ§Ã£o:</TH>
 	            <TD class="campoformulario" colspan="3"><textarea rows="5" cols="80" id="<?=voRegistroLivro::$nmAtrObservacao?>" name="<?=voRegistroLivro::$nmAtrObservacao?>" class="camponaoobrigatorio" ><?php echo($vo->obs);?></textarea>
 				</TD>
 	        </TR>	

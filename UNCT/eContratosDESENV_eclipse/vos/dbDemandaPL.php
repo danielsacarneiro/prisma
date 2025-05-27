@@ -16,7 +16,7 @@ Class dbDemandaPL extends dbprocesso{
 		//$vo = new voDemandaPL();
 		$cdMod = $vo->cdModProcLic;
 		if(isAtributoValido($cdMod) && !existeChaveNoArray($cdMod, dominioModalidadeProcLicitatorio::getColecao())){
-			throw new excecaoAtributoInvalido("Verifique a Modalidade do processo licitatório informado. Confirme se o formato do PL foi corretamente observado.");			
+			throw new excecaoAtributoInvalido("Verifique a Modalidade do processo licitatÃ³rio informado. Confirme se o formato do PL foi corretamente observado.");			
 		}
 		return true;
 	}

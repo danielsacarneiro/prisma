@@ -99,7 +99,7 @@ function carregaDadosContratada(){
 function validarFundamento(){
 	fundamento = document.frm_principal.<?=voPenalidadePA::$nmAtrFundamento?>.value;	
 	if(fundamento.indexOf("MODELO") != -1){
-		//neste caso o campo fundamento está com o valor MODELO
+		//neste caso o campo fundamento estÃ¡ com o valor MODELO
 		exibirMensagem("O MODELO do campo 'fundamento' deve ser alterado.");
 		return false;
 	} 
@@ -140,7 +140,7 @@ function validarFundamento(){
 				</TD>
 	        </TR>
 			<TR>
-		         <TH class="campoformulario" nowrap width="1%">Número:</TH>
+		         <TH class="campoformulario" nowrap width="1%">NÃºmero:</TH>
 		         <TD class="campoformulario" colspan=3>
 		         <?php 
 		         echo getInputText(voPenalidadePA::$nmAtrSq, voPenalidadePA::$nmAtrSq, complementarCharAEsquerda($vo->sq, "0", TAMANHO_CODIGOS_SAFI), constantes::$CD_CLASS_CAMPO_READONLY);
@@ -158,7 +158,7 @@ function validarFundamento(){
 		        <TH class="campoformulario" nowrap width="1%">P.A.A.P.:</TH>
 		        <TD class="campoformulario" colspan=3>		        
 		         <?php echo "Ano: " . $selectExercicio->getHtmlCombo(voPenalidadePA::$nmAtrAnoPA,voPenalidadePA::$nmAtrAnoPA, $vo->anoPA, true, "campoobrigatorio", false, " required onChange='carregaDadosContratada();' ");?>			            
-			     Número: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voPenalidadePA::$nmAtrCdPA?>" name="<?=voPenalidadePA::$nmAtrCdPA?>"  value="<?php echo(complementarCharAEsquerda($voContrato->cdContrato, "0", 3));?>"  class="camponaoobrigatorioalinhadodireita" 
+			     NÃºmero: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voPenalidadePA::$nmAtrCdPA?>" name="<?=voPenalidadePA::$nmAtrCdPA?>"  value="<?php echo(complementarCharAEsquerda($voContrato->cdContrato, "0", 3));?>"  class="camponaoobrigatorioalinhadodireita" 
 			     size="6" maxlength="5" required onBlur='carregaDadosContratada();'>
 			  <div id="<?=vopessoa::$nmAtrNome?>">
 	          </div>			                                           
@@ -181,23 +181,23 @@ function validarFundamento(){
 	       
 	       ?>	           				
 			<TR>
-	            <TH class="campoformulario" nowrap>Descrição/Fundamento:</TH>
+	            <TH class="campoformulario" nowrap>DescriÃ§Ã£o/Fundamento:</TH>
 	            <TD class="campoformulario" colspan="3"><textarea rows="3" cols="80" id="<?=voPenalidadePA::$nmAtrFundamento?>" name="<?=voPenalidadePA::$nmAtrFundamento?>" class="camponaoobrigatorio" required><?php echo($vo->fundamento);?></textarea>
 				</TD>
 	        </TR>
 			<!-- <TR>
-	            <TH class="campoformulario" nowrap>Observação:</TH>
+	            <TH class="campoformulario" nowrap>ObservaÃ§Ã£o:</TH>
 	            <TD class="campoformulario" colspan="3"><textarea rows="5" cols="80" id="<?=voPenalidadePA::$nmAtrObservacao?>" name="<?=voPenalidadePA::$nmAtrObservacao?>" class="camponaoobrigatorio" ><?php echo($vo->obs);?></textarea>
 				</TD>
 	        </TR> -->	        
 			<TR>
-	            <TH class="campoformulario" nowrap>Data.Publicação:</TH>
+	            <TH class="campoformulario" nowrap>Data.PublicaÃ§Ã£o:</TH>
 	            <TD class="campoformulario" colspan="3">
 	            	<INPUT type="text" 
 	            	       id="<?=voPenalidadePA::$nmAtrDtAplicacao?>" 
 	            	       name="<?=voPenalidadePA::$nmAtrDtAplicacao?>" 
 	            			value="<?php echo(getData($vo->dtAplicacao));?>"
-	            			onkeyup="javascript:if('<?=$vo->inTemPublicacao;?>'=='N'){exibirMensagem('Não há publicação anexada à demanda.');this.value='';return;}formatarCampoData(this, event, false);" 
+	            			onkeyup="javascript:if('<?=$vo->inTemPublicacao;?>'=='N'){exibirMensagem('NÃ£o hÃ¡ publicaÃ§Ã£o anexada Ã  demanda.');this.value='';return;}formatarCampoData(this, event, false);" 
 	            			class="camponaoobrigatorio" 
 	            			size="10" 
 	            			maxlength="10" required>
@@ -206,7 +206,7 @@ function validarFundamento(){
 		            	"<?=voPenalidadePA::$nmAtrDtAplicacao?>",
 		            	"<?=voPenalidadePA::$nmAtrFundamento?>"];
 	            </SCRIPT>
-	            <INPUT type="checkbox" id="checkResponsabilidade" name="checkResponsabilidade" value="" onClick="validaFormRequiredCheckBox(this, colecaoIDCamposRequired);"> *Assumo a responsabilidade de não incluir os valores obrigatórios.	            			
+	            <INPUT type="checkbox" id="checkResponsabilidade" name="checkResponsabilidade" value="" onClick="validaFormRequiredCheckBox(this, colecaoIDCamposRequired);"> *Assumo a responsabilidade de nÃ£o incluir os valores obrigatÃ³rios.	            			
 				</TD>
         	</TR>
 <TR>

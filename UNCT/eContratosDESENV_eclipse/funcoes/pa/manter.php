@@ -75,7 +75,7 @@ function isFormularioValido() {
 	campoSituacao = document.frm_principal.<?=voPA::$nmAtrSituacao?>;
 	if (campoDataUltNotificacao.value != "" && campoSituacao.value == <?=dominioSituacaoPA::$CD_SITUACAO_PA_AGUARDANDO_ACAO?>){
 		campoSituacao.focus();		
-		return confirm("VERIFIQUE SE A SITUA«√O '<?=dominioSituacaoPA::$DS_SITUACAO_PA_AGUARDANDO_ACAO?>' EST¡ CORRETA!");		
+		return confirm("VERIFIQUE SE A SITUA√á√ÉO '<?=dominioSituacaoPA::$DS_SITUACAO_PA_AGUARDANDO_ACAO?>' EST√Å CORRETA!");		
 	}
 			
 	campoNumDocImputada = document.frm_principal.<?=voPA::$nmAtrNumDocImputada?>;
@@ -116,8 +116,8 @@ function carregaDadosContratada(){
 function validarPublicacao(){
 	fundamento = document.frm_principal.<?=voPA::$nmAtrPublicacao?>.value;	
 	if(fundamento.indexOf("<?=constantes::$CD_MODELO?>") != -1){
-		//neste caso o campo fundamento est· com o valor MODELO
-		exibirMensagem("O MODELO do campo 'publicaÁ„o' deve ser alterado.");
+		//neste caso o campo fundamento est√° com o valor MODELO
+		exibirMensagem("O MODELO do campo 'publica√ß√£o' deve ser alterado.");
 		return false;
 	} 
 
@@ -192,7 +192,7 @@ function getDataPrazo(){
 			}
 			?>
 			<TR>
-	            <TH class="campoformulario" nowrap>SituaÁ„o:</TH>
+	            <TH class="campoformulario" nowrap>Situa√ß√£o:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            <?php 
 	            echo $comboSituacao->getHtmlCombo(voPA::$nmAtrSituacao,voPA::$nmAtrSituacao, $vo->situacao, true, "campoobrigatorio", false, " required ");?>
@@ -209,18 +209,18 @@ function getDataPrazo(){
 		        <TH class="campoformulario" nowrap width="1%">P.A.A.P.:</TH>
 		        <TD class="campoformulario" colspan=3>		        
 		            	<?php echo "Ano: " . $selectExercicio->getHtmlCombo(voPA::$nmAtrAnoPA,voPA::$nmAtrAnoPA, $vo->anoPA, true, "campoobrigatorio", false, " required ");?>			            
-			            N˙mero: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voPA::$nmAtrCdPA?>" name="<?=voPA::$nmAtrCdPA?>"  value="<?php echo(complementarCharAEsquerda($vo->cdPA, "0", 3));?>"  class="camponaoobrigatorioalinhadodireita" size="6" maxlength="5" required>
+			            N√∫mero: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voPA::$nmAtrCdPA?>" name="<?=voPA::$nmAtrCdPA?>"  value="<?php echo(complementarCharAEsquerda($vo->cdPA, "0", 3));?>"  class="camponaoobrigatorioalinhadodireita" size="6" maxlength="5" required>
 				<SCRIPT language="JavaScript" type="text/javascript">
 	            	colecaoIDCdNaoObrigatorio = ["<?=voPA::$nmAtrCdPA?>"];
 	            </SCRIPT>
-	            <INPUT type="checkbox" id="checkCdNaoObrigatorio" name="checkCdNaoObrigatorio" value="" onClick="validaFormRequiredCheckBox(this, colecaoIDCdNaoObrigatorio, true);"> *Incluir cÛdigo automaticamente.	            			
+	            <INPUT type="checkbox" id="checkCdNaoObrigatorio" name="checkCdNaoObrigatorio" value="" onClick="validaFormRequiredCheckBox(this, colecaoIDCdNaoObrigatorio, true);"> *Incluir c√≥digo automaticamente.	            			
 			                                           
 	        </TR>			            
 	        <TR>
 	            <TH class="campoformulario" nowrap width="1%">Demanda:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            <?php echo "Ano: " . $selectExercicio->getHtmlCombo(voPA::$nmAtrAnoDemanda,voPA::$nmAtrAnoDemanda, $vo->anoDemanda, true, "campoobrigatorio", false, " required onChange='carregaDadosContratada();'");?>
-			  N˙mero: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voPA::$nmAtrCdDemanda?>" name="<?=voPA::$nmAtrCdDemanda?>"  value="<?php echo(complementarCharAEsquerda($vo->cdDemanda, "0", 5));?>"  class="<?=$classChaves?>" size="6" maxlength="5" <?=$readonlyChaves?> required onBlur='carregaDadosContratada();'>
+			  N√∫mero: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voPA::$nmAtrCdDemanda?>" name="<?=voPA::$nmAtrCdDemanda?>"  value="<?php echo(complementarCharAEsquerda($vo->cdDemanda, "0", 5));?>"  class="<?=$classChaves?>" size="6" maxlength="5" <?=$readonlyChaves?> required onBlur='carregaDadosContratada();'>
 			  <div id="<?=vopessoa::$nmAtrNome?>">
 	          </div>
 	        </TR>			            
@@ -228,7 +228,7 @@ function getDataPrazo(){
 	       }	                    
 	       ?>	           				
             <TR>
-				<TH class="campoformulario" nowrap>Servidor Respons·vel:</TH>
+				<TH class="campoformulario" nowrap>Servidor Respons√°vel:</TH>
                 <TD class="campoformulario" colspan="3">
                      <?php
                     include_once(caminho_funcoes."pessoa/biblioteca_htmlPessoa.php");                    
@@ -236,7 +236,7 @@ function getDataPrazo(){
                     ?>
             </TR>	        
 			<TR>
-	            <TH class="campoformulario" nowrap>ObservaÁ„o:</TH>
+	            <TH class="campoformulario" nowrap>Observa√ß√£o:</TH>
 	            <TD class="campoformulario" colspan="3"><textarea rows="5" cols="80" id="<?=voPA::$nmAtrObservacao?>" name="<?=voPA::$nmAtrObservacao?>" class="camponaoobrigatorio" ><?php echo($vo->obs);?></textarea>
 				</TD>
 	        </TR>
@@ -254,7 +254,7 @@ function getDataPrazo(){
 				</TD>
         	</TR>
 			<!-- <TR>
-	            <TH class="campoformulario" nowrap>Dt.NotificaÁ„o Nota ImputaÁ„o:</TH>
+	            <TH class="campoformulario" nowrap>Dt.Notifica√ß√£o Nota Imputa√ß√£o:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            	<INPUT type="text" 
 	            	       id="<?=voPA::$nmAtrDtNotificacao?>" 
@@ -267,7 +267,7 @@ function getDataPrazo(){
 				</TD>
         	</TR>-->
 			<TR>
-	            <TH class="campoformulario">Dt.NotificaÁ„o.⁄lt.ManifestaÁ„o:</TH>
+	            <TH class="campoformulario">Dt.Notifica√ß√£o.√ölt.Manifesta√ß√£o:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            	<INPUT type="text" 
 	            	       id="<?=voPA::$nmAtrDtUltNotificacaoParaManifestacao?>" 
@@ -283,7 +283,7 @@ function getDataPrazo(){
 				
 				/*include_once(caminho_util. "dominioSimNao.php");
 				$comboSimNao = new select(dominioSimNao::getColecao());
-				echo "&nbsp;&nbsp;M„o de obra incluÌda (planilha de custos)?: ";
+				echo "&nbsp;&nbsp;M√£o de obra inclu√≠da (planilha de custos)?: ";
 				echo $comboSimNao->getHtmlCombo(voContratoInfo::$nmAtrInMaoDeObra,voContratoInfo::$nmAtrInMaoDeObra, $vo->inMaoDeObra, true, "camponaoobrigatorio", false,
 						" onChange='formataFormClassificacao(this);' required ");*/
 				
@@ -291,7 +291,7 @@ function getDataPrazo(){
 				
 				<INPUT type="checkbox" id="<?=voPA::$ID_REQ_InDiasUteisPrazoUltNotificacao?>" name="<?=voPA::$ID_REQ_InDiasUteisPrazoUltNotificacao?>"
 				onClick ="getDataPrazo()" checked>				
-				(dias ˙teis?) *para fins de contagem de prazo
+				(dias √∫teis?) *para fins de contagem de prazo
 	            <?php	            
 	            $nmCampos = array(vocontrato::$nmAtrAnoContrato,
 	            		voPA::$nmAtrDtUltNotificacaoParaManifestacao,
@@ -310,14 +310,14 @@ function getDataPrazo(){
         		$modeloPublicacao = voPA::getTextoModeloPublicacaoPenalidade($voContrato);        	 
         	?>
 			<TR>
-	            <TH class="campoformulario" nowrap>PublicaÁ„o:</TH>
+	            <TH class="campoformulario" nowrap>Publica√ß√£o:</TH>
 	            <TD class="campoformulario" colspan="3"><textarea rows="5" cols="80" id="<?=voPA::$nmAtrPublicacao?>" name="<?=voPA::$nmAtrPublicacao?>" class="camponaoobrigatorio" ><?php echo($vo->publicacao);?></textarea>
 	            <SCRIPT language="JavaScript" type="text/javascript">
 	            	colecaoIDCamposRequired = ["<?=voPA::$nmAtrDtNotificacao?>",
 	            		"<?=voPA::$nmAtrDtUltNotificacaoParaManifestacao?>",
 	            		"<?=voPA::$nmAtrNumDiasPrazoUltNotificacao?>"];
 	            </SCRIPT>
-	            <br><INPUT type="checkbox" onClick="if(!this.checked){document.frm_principal.<?=voPA::$nmAtrPublicacao?>.value='';}else{document.frm_principal.<?=voPA::$nmAtrPublicacao?>.value='<?=$modeloPublicacao?>'};"> *incluir Modelo PublicaÁ„o.
+	            <br><INPUT type="checkbox" onClick="if(!this.checked){document.frm_principal.<?=voPA::$nmAtrPublicacao?>.value='';}else{document.frm_principal.<?=voPA::$nmAtrPublicacao?>.value='<?=$modeloPublicacao?>'};"> *incluir Modelo Publica√ß√£o.
 	            <br><INPUT type="checkbox" id="checkResponsabilidade" name="checkResponsabilidade" value="" onClick="validaFormRequiredCheckBox(this, colecaoIDCamposRequired);"> <?=voMensageria::$DS_RESPONSABILIDADE_CAMPO_OBR?>	            				            
 				</TD>
 	        </TR>	        

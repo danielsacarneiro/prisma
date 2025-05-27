@@ -41,7 +41,7 @@ include_once ("voProcLicitatorio.php");
   Class vocontrato extends voentidade{
   	
   	//static $CD_BLOCO_ASSINATURA_APOST = 1164280;
-  	static $DS_TERMO_NAO_NUMERADO = "TERMO N√O NUMERADO";
+  	static $DS_TERMO_NAO_NUMERADO = "TERMO N√ÉO NUMERADO";
   	static $CD_BLOCO_ASSINATURA_APOST = 1241484;  	 
   	
   	//"SEFAZ - DILC";
@@ -199,9 +199,9 @@ include_once ("voProcLicitatorio.php");
 		}	
 		
 // ...............................................................
-// Fun√ß√µes ( Propriedades e m√©todos da classe )
+// Fun√É¬ß√É¬µes ( Propriedades e m√É¬©todos da classe )
 	public static function getTituloCalculoReajusteJSP(){
-		return  "C¡LCULO-REAJUSTE";
+		return  "C√ÅLCULO-REAJUSTE";
 	}
 	
 	public static function getTituloEstatisticasJSP(){
@@ -239,7 +239,7 @@ include_once ("voProcLicitatorio.php");
     
     	//aqui so usa o sq se a chave logica nao estiver completa
     	//DO JEITO QUE ESTA ESTA ERRADO...deveria consultar com o sq SOMENTE se a chave logica tivesse incompleta
-    	//do jeito que esta ele consulta com a chave incompleta e com o sq, ai d· erro. CORRIGIR DEPOIS
+    	//do jeito que esta ele consulta com a chave incompleta e com o sq, ai d√° erro. CORRIGIR DEPOIS
     	if(!$this->isChaveLogicaValida()){
     		//echo "incompleta";
     		$query.= " AND ". $nmTabela . "." . self::$nmAtrSqContrato . "=" . $this->sq;
@@ -324,7 +324,7 @@ include_once ("voProcLicitatorio.php");
     	//var $dtAssinatura;
     	//var $dtAssinaturaSQL;    	 
     	$retorno[self::$nmAtrDtAssinaturaContrato] = array("dtAssinatura", "Dt.Assinatura", dominioTpDadosSQL::$CD_TP_DADO_DATA);
-    	$retorno[self::$nmAtrDtPublicacaoContrato] = array("dtPublicacao", "Dt.PublicaÁ„o", dominioTpDadosSQL::$CD_TP_DADO_DATA);
+    	$retorno[self::$nmAtrDtPublicacaoContrato] = array("dtPublicacao", "Dt.Publica√ß√£o", dominioTpDadosSQL::$CD_TP_DADO_DATA);
     	return $retorno; 
     }
     
@@ -415,7 +415,7 @@ include_once ("voProcLicitatorio.php");
     	
     	$retorno = array(
     			"Dt.Assinatura" => $dtAssinatura,
-    			"CaracterÌsticas" => $this->inCaracteristicas,
+    			"Caracter√≠sticas" => $this->inCaracteristicas,
     			"Dt.Vigencia.Inicial" => $this->dtVigenciaInicial,
     			//"Proc.Licitatorio"=> $this->procLic,
     	);
@@ -437,7 +437,7 @@ include_once ("voProcLicitatorio.php");
     	}
     	
     	if($isSUiGeneres){
-    		$this->acrescentarMsgComplementarRetornoTela("Contrato '".dominioCaracteristicasContratoInfo::$DS_CONTRATO_SUIGENERIS."' n„o valida Dt.PublicaÁ„o.");
+    		$this->acrescentarMsgComplementarRetornoTela("Contrato '".dominioCaracteristicasContratoInfo::$DS_CONTRATO_SUIGENERIS."' n√£o valida Dt.Publica√ß√£o.");
     	}else if(in_array($this->cdEspecie, dominioEspeciesContrato::getColecaoTermosPublicacao())){
     		$retorno["Dt.Publicacao"] = $this->dtPublicacao;
     	}    	 
@@ -451,8 +451,8 @@ include_once ("voProcLicitatorio.php");
     	
     	$isValidarPrazoExecucao = $isEscopo && !$isApost;
     	if($isValidarPrazoExecucao){
-    		$retorno["Dt.ExecuÁ„o.Inicial"] = $this->dtExecucaoInicialSQL;
-    		$retorno["Dt.ExecuÁ„o.Final"] = $this->dtExecucaoFinalSQL;
+    		$retorno["Dt.Execu√ß√£o.Inicial"] = $this->dtExecucaoInicialSQL;
+    		$retorno["Dt.Execu√ß√£o.Final"] = $this->dtExecucaoFinalSQL;
     	}
     	
     	$retorno = $this->getValoresAtributosObrigatoriosPorEntidade($retorno);
@@ -765,7 +765,7 @@ include_once ("voProcLicitatorio.php");
 	function getLinkDocumento(){
 		$isdocNovo= $this->isTermoDocAtualizado($this->linkDoc);
 		if(!$isdocNovo){
-			return static::getEnredeÁoDocumento($this->linkDoc);
+			return static::getEnrede√ßoDocumento($this->linkDoc);
 		}else{
 			return $this->linkDoc;
 		}
@@ -774,7 +774,7 @@ include_once ("voProcLicitatorio.php");
 	function getLinkMinutaDocumento(){
 		$isdocNovo= $this->isTermoDocAtualizado($this->linkMinutaDoc);
 		if(!$isdocNovo){		
-			return static::getEnredeÁoDocumento($this->linkMinutaDoc);
+			return static::getEnrede√ßoDocumento($this->linkMinutaDoc);
 		}else{
 			return $this->linkMinutaDoc;
 		}
@@ -785,7 +785,7 @@ include_once ("voProcLicitatorio.php");
 	 * @param string $link
 	 * @return string|mixed
 	 */	
-	static function getEnredeÁoDocumento($link, $isLinkAntigo=false){
+	static function getEnrede√ßoDocumento($link, $isLinkAntigo=false){
 		//return $link;
 		
 		$link = str_ireplace("\\\\", "\\" , $link);
@@ -852,7 +852,7 @@ include_once ("voProcLicitatorio.php");
 				if($this->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER){
 					$complemento = "Mater";
 				}else{
-					$complemento = $this->sqEspecie . "∫";
+					$complemento = $this->sqEspecie . "¬∫";
 					$ds = $this->cdEspecie;
 					if(!$isDescricaoSimples){
 						$ds = dominioEspeciesContrato::getDescricaoStatic($this->cdEspecie);
@@ -1036,7 +1036,7 @@ include_once ("voProcLicitatorio.php");
 				$ano = $array[0];
 				
 				if(!is_numeric($ano)){
-					throw new excecaoAtributoInvalido("O atributo ANO do contrato È N√O numÈrico: CODIGO: '$codigo'. |'$dstipo'|'$cd'. ");
+					throw new excecaoAtributoInvalido("O atributo ANO do contrato √© N√ÉO num√©rico: CODIGO: '$codigo'. |'$dstipo'|'$cd'. ");
 				}
 			}
 			

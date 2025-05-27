@@ -175,14 +175,14 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 				require_once (caminho_util . "/selectOR_AND.php");
 				$comboOuE = new selectOR_AND();
 				?>
-	            <TH class="campoformulario" nowrap>AutorizaÁ„o:</TH>
+	            <TH class="campoformulario" nowrap>Autoriza√ß√£o:</TH>
 	            <TD class="campoformulario" width="1%">
 	            <INPUT type="checkbox" id="<?=vocontrato::$nmAtrCdAutorizacaoContrato.dominioAutorizacao::$CD_AUTORIZ_SAD?>" name="<?=$nmCheckAutorizacaoArray?>" value="<?=dominioAutorizacao::$CD_AUTORIZ_SAD?>>" <?=dominioAutorizacao::checkedTemAutorizacao(dominioAutorizacao::$CD_AUTORIZ_SAD, $colecaoAutorizacao)?> >SAD
 	            <INPUT type="checkbox" id="<?=vocontrato::$nmAtrCdAutorizacaoContrato.dominioAutorizacao::$CD_AUTORIZ_PGE?>" name="<?=$nmCheckAutorizacaoArray?>" value="<?=dominioAutorizacao::$CD_AUTORIZ_PGE?>>" <?=dominioAutorizacao::checkedTemAutorizacao(dominioAutorizacao::$CD_AUTORIZ_PGE, $colecaoAutorizacao)?>>PGE
 	            <INPUT type="checkbox" id="<?=vocontrato::$nmAtrCdAutorizacaoContrato.dominioAutorizacao::$CD_AUTORIZ_GOV?>" name="<?=$nmCheckAutorizacaoArray?>" value="<?=dominioAutorizacao::$CD_AUTORIZ_GOV?>>" <?=dominioAutorizacao::checkedTemAutorizacao(dominioAutorizacao::$CD_AUTORIZ_GOV, $colecaoAutorizacao)?>>GOV
 	            <INPUT type="checkbox" id="<?=vocontrato::$nmAtrCdAutorizacaoContrato.dominioAutorizacao::$CD_AUTORIZ_NENHUM?>" name="<?=$nmCheckAutorizacaoArray?>" value="<?=dominioAutorizacao::$CD_AUTORIZ_NENHUM?>>" <?=dominioAutorizacao::checkedTemAutorizacao(dominioAutorizacao::$CD_AUTORIZ_NENHUM, $colecaoAutorizacao)?>>Nenhum
 	            <?php echo $comboOuE->getHtmlSelect(filtroManterContratoInfo::$NmAtrInOR_AND,filtroManterContratoInfo::$NmAtrInOR_AND, $filtro->InOR_AND, false, "camponaoobrigatorio", false);?>
-	            <!-- <TH class="campoformulario" nowrap width="1%">AutorizaÁ„o:</TH>
+	            <!-- <TH class="campoformulario" nowrap width="1%">Autoriza√ß√£o:</TH>
 	            <TD class="campoformulario" width="1%"><?php echo $comboAutorizacao->getHtmlCombo(voContratoInfo::$nmAtrCdAutorizacaoContrato, voContratoInfo::$nmAtrCdAutorizacaoContrato, $filtro->cdAutorizacao, true, "camponaoobrigatorio", false, "");?></TD>-->	            
 	            <TH class="campoformulario" nowrap width="1%">Garantia:</TH>
 	            <TD class="campoformulario">
@@ -196,21 +196,21 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 				require_once (caminho_funcoes . vocontrato::getNmTabela() . "/dominioClassificacaoContrato.php");
 				$comboClassificacao = new select(dominioClassificacaoContrato::getColecao());
 				?>
-	            <TH class="campoformulario" nowrap>ClassificaÁ„o:</TH>
+	            <TH class="campoformulario" nowrap>Classifica√ß√£o:</TH>
 	            <TD class="campoformulario" width="1%" colspan=3>
 	            <?php 
 	            echo $comboClassificacao->getHtmlCombo(voContratoInfo::$nmAtrCdClassificacao,voContratoInfo::$nmAtrCdClassificacao, $filtro->cdClassificacao, true, "camponaoobrigatorio", true, "");
 	            //$radioMaodeObra = new radiobutton ( dominioSimNao::getColecao());
-	            //echo "&nbsp;&nbsp;M„o de obra incluÌda (planilha de custos)?: " . $radioMaodeObra->getHtmlRadioButton ( voContratoInfo::$nmAtrInMaoDeObra, voContratoInfo::$nmAtrInMaoDeObra, $vo->inMaoDeObra, false, " required " );
+	            //echo "&nbsp;&nbsp;M√£o de obra inclu√≠da (planilha de custos)?: " . $radioMaodeObra->getHtmlRadioButton ( voContratoInfo::$nmAtrInMaoDeObra, voContratoInfo::$nmAtrInMaoDeObra, $vo->inMaoDeObra, false, " required " );
 	            
 	            include_once(caminho_util. "dominioSimNao.php");
 	            $comboSimNao = new select(dominioSimNao::getColecao());	             
-	            echo "&nbsp;&nbsp;TerceirizaÁ„o (planilha de custos)?: ";
+	            echo "&nbsp;&nbsp;Terceiriza√ß√£o (planilha de custos)?: ";
 	            echo $comboSimNao->getHtmlCombo(voContratoInfo::$nmAtrInMaoDeObra,voContratoInfo::$nmAtrInMaoDeObra, $filtro->inMaoDeObra, true, "camponaoobrigatorio", false,"");
 	            ?>
 	        </TR>
 			<TR>
-               <TH class="campoformulario" nowrap>ProrrogaÁ„o:</TH>
+               <TH class="campoformulario" nowrap>Prorroga√ß√£o:</TH>
                <TD class="campoformulario">
 				<?php 
 				$comboProrrogacaoContrato = new select(dominioProrrogacaoContrato::getColecao());
@@ -231,7 +231,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
             </TR>            
 	        
 			<TR>
-                <TH class="campoformulario" nowrap>ObservaÁ„o:</TH>
+                <TH class="campoformulario" nowrap>Observa√ß√£o:</TH>
                 <TD class="campoformulario"><INPUT type="text" id="<?=voContratoInfo::$nmAtrObs?>" name="<?=voContratoInfo::$nmAtrObs?>"  value="<?php echo($filtro->obs);?>"  class="camponaoobrigatorio" size="50"></TD>
 	            <TH class="campoformulario" nowrap width="1%">Fiscal:</TH>
 	            <TD class="campoformulario">Tem? 
@@ -246,7 +246,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 				</TD>
             </TR>
 			<TR>
-				<TH class="campoformulario" nowrap>Tp.VigÍncia:</TH>
+				<TH class="campoformulario" nowrap>Tp.Vig√™ncia:</TH>
 				<TD class="campoformulario" colspan=3>
 				<?php
 				include_once(caminho_util."dominioTpVigencia.php");
@@ -255,7 +255,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 				
 				$idcampoDTalteracaoInicio = filtroManterContratoInfo::$ID_REQ_DtAlteracaoInicio;
 				$idcampoDTalteracaoFim = filtroManterContratoInfo::$ID_REQ_DtAlteracaoFim;
-				echo "| PerÌodo AlteraÁ„o: " . getInputTextData($idcampoDTalteracaoInicio, $idcampoDTalteracaoInicio, $filtro->dtAlteracaoInicio);
+				echo "| Per√≠odo Altera√ß√£o: " . getInputTextData($idcampoDTalteracaoInicio, $idcampoDTalteracaoInicio, $filtro->dtAlteracaoInicio);
 				echo " a " . getInputTextData($idcampoDTalteracaoFim, $idcampoDTalteracaoFim, $filtro->dtAlteracaoFim);
 				?>
 				</TD>
@@ -291,7 +291,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                     <TH class="headertabeladados" width="1%">Fund.legal</TH>
                     <TH class="headertabeladados" width="1%">Classe</TH>
                     <TH class="headertabeladados" width="1%">Proposta</TH>
-                    <TH class="headertabeladados" width="1%">AutorizaÁ„o</TH>
+                    <TH class="headertabeladados" width="1%">Autoriza√ß√£o</TH>
                 </TR>
                 <?php								
                 if (is_array($colecao))
@@ -321,7 +321,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                         
                         $dsPessoa = $voPessoa->nome;
                         if($dsPessoa == null){
-                        	$dsPessoa = "<B>CONTRATO N√O INCLUÕDO</B>";
+                        	$dsPessoa = "<B>CONTRATO N√ÉO INCLU√çDO</B>";
                         }
                         
                         $contrato = formatarCodigoAnoComplemento($voAtual->cdContrato,
@@ -356,7 +356,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                     <TD class="tabeladadosalinhadocentro" colspan=<?=$colspan?>><?=$paginacao->criarLinkPaginacaoGET()?></TD>
                 </TR>				
                 <TR>
-                    <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s) na p·gina: <?=$i?></TD>
+                    <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s) na p√°gina: <?=$i?></TD>
                 </TR>
                 <TR>
                     <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspan?>>Total de registro(s): <?=$numTotalRegistros?></TD>
