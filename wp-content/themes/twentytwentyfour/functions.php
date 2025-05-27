@@ -257,3 +257,6 @@ function mudar_titulo_logo_login() {
 }
 add_filter('login_headertitle', 'mudar_titulo_logo_login');
 
+
+?>
+
