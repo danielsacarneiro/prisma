@@ -119,7 +119,7 @@ function setCdPregoeiro(){
             <TABLE id="table_filtro" class="filtro" cellpadding="0" cellspacing="0">
             <TBODY>
             <?php	        
-	        require_once (caminho_funcoes . voSolicCompra::getNmTabela() . "/biblioteca_htmlSolicCompra.php"); asdas
+	        require_once (caminho_funcoes . voSolicCompra::getNmTabela() . "/biblioteca_htmlSolicCompra.php");
 	        ?>
 	        <TR>
 	            <TH class="campoformulario" nowrap width="1%"><?=voSolicCompra::getNomeObjetoJSP(true)?>:</TH>

@@ -172,7 +172,7 @@ function getTextoHTMLAjudaLinkDoc($isAlteracaoContrato=false){
 }
 /**
  * 
- * @param unknown $voContrato vocontrato
+ * @param vocontrato $voContrato vocontrato
  */
 function getHTMLDocumentoContratoPorDemandaDoc($voContrato, $tpDoc, $isVersaoResumida=false, $isAlteracaoContrato=false){
 	
@@ -250,7 +250,7 @@ function getHTMLDocumentoContratoPorDemandaDoc($voContrato, $tpDoc, $isVersaoRes
 
 /**
  * recupera ambos arquivos minuta e contrato do termo
- * @param unknown $voContrato
+ * @param vocontrato $voContrato
  * @return string[]|boolean[]
  */
 function getHTMLDocumentosContrato($voContrato, $isVersaoResumida=false, $vodemandatram=null){

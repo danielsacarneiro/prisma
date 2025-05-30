@@ -617,13 +617,6 @@ class dbContratoEventoItem extends dbprocesso {
 	function incluir($vo) {		
 		//$vo = new voContratoEventoItem();
 		$vocontratoevento = $vo->vocontratoevento;
-		//$vocontratoevento = new voContratoEvento();
-		/*$vocontrato = $vocontratoevento->vocontrato;
-		$dbcontrato = new dbcontrato();
-		$dbcontrato->copiarConexao($this);
-		//pra pegar as caracteristicas do contrato, que auxiliar na correta operacao
-		$vocontrato = $dbcontrato->consultarPorChaveVO($vocontrato);
-		$vo->vocontratoevento->vocontrato = $vocontrato;*/ 
 		
 		$isReajuste = existeChaveNoArray($vocontratoevento->tp, dominioTipoContratoEvento::getColecaoAlteraVLUnitario());
 		$strChavesItensImportados = getAtributoHTMLGETouPOST(voContratoEventoItem::$ID_REQ_CHAVES_IMPORTAR_ITENS_EVENTO);

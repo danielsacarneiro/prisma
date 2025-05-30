@@ -30,11 +30,15 @@ class filtroConsultarDemandaUsuario extends filtroManter{
 	var $sqlDemandaAlternativo = "";
 	var $isConsultaUsuarioDistribuicao = "";
 	var $nmAtributoACompararPeriodoConsulta = "";
+	
+	var $vousuario;
 
 	// ...............................................................
 	function getFiltroFormulario() {
 		$this->ano = @$_POST[voDemanda::$nmAtrAno];
 		$this->situacao  = @$_POST[voDemanda::$nmAtrSituacao];
+		$this->cdSetorVinculo  = @$_POST[voUsuarioInfo::$nmAtrCdSetorVinculo];
+		$this->inCaracteristicasUsu = @$_POST[voUsuarioInfo::$nmAtrInCaracteristicas];
 	}
 
 	function getFiltroConsultaSQL($comAtributoOrdenacao = null) {
@@ -166,6 +170,17 @@ class filtroConsultarDemandaUsuario extends filtroManter{
 			$conector  = "\n AND ";
 		}
 		
+		$dtReferencia = $this->vodemanda->dtReferencia;
+		//echo "tpdemandacontrato: $tpDemandaContrato";
+		if (isAtributoValido($dtReferencia)) {
+		    $dtReferencia = getVarComoData($dtReferencia);
+		    //echo "teste".$strFiltroTpDemanda;
+		    $atrib = "$nmTabelaDemanda.".voDemanda::$nmAtrDtReferencia;
+		    
+		    $filtro = $filtro . $conector . "DATE($atrib) >= $dtReferencia";
+		    $conector  = "\n AND ";
+		}
+		
 		$prioridade = $this->vodemanda->prioridade;
 		if (isAtributoValido($prioridade)) {			
 			$filtro = $filtro . $conector . "$nmTabelaDemanda.".voDemanda::$nmAtrPrioridade ."=" . getVarComoNumero($prioridade);
@@ -220,6 +235,13 @@ class filtroConsultarDemandaUsuario extends filtroManter{
 			$conector = "\n AND ";
 		}
 		
+		if (isAtributoValido($this->inDesativado)) {
+		    $comparar = " = " . getVarComoString($this->inDesativado);
+		    
+		    $filtro = $filtro . $conector . "$nmTabelaUsuarioInfo." . voUsuarioInfo::$nmAtrInDesativado . $comparar;
+		    $conector = "\n AND ";
+		}
+				
 		if (isAtributoValido($this->cdSetorVinculo)) {		
 			$comparar = " = " . $this->cdSetorVinculo;
 			$colecaoAComparar = $this->cdSetorVinculo;			

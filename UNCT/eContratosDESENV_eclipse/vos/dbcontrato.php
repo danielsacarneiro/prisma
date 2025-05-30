@@ -198,9 +198,9 @@ class dbcontrato extends dbprocesso {
 
 	/**
 	 * @deprecated analisar a possibilidade de remover esse metodo, considerando que o metodo mais utilizado eh o consultarContratoPorChave
-	 * @param unknown $vo
-	 * @param unknown $isHistorico
-	 * @return unknown|string
+	 * @param string $vo
+	 * @param string $isHistorico
+	 * @return string|string
 	 */
 	function consultarPorChaveTela($vo, $isHistorico) {
 		$nmTabela = $vo->getNmTabelaEntidade ( $isHistorico );
@@ -278,9 +278,9 @@ class dbcontrato extends dbprocesso {
 	
 	/**
 	 * MARRETA INCLUINDO DISTINCT !!!
-	 * @param unknown $voContrato
-	 * @param unknown $isHistorico
-	 * @return unknown[]|string[]
+	 * @param string $voContrato
+	 * @param string $isHistorico
+	 * @return string[]|string[]
 	 */
 	function consultarContratoPorChave($voContrato, $isHistorico) {
 		//static::$FLAG_PRINTAR_SQL = true;
@@ -538,9 +538,9 @@ class dbcontrato extends dbprocesso {
 	
 	/**
 	 * usado pra consultar informacoes do contrato incluindo informacoes de contrato_licon
-	 * @param unknown $vo
-	 * @param unknown $isHistorico
-	 * @return unknown|string
+	 * @param string $vo
+	 * @param string $isHistorico
+	 * @return string|string
 	 */
 	function consultarContratoComLicon($vo, $isHistorico, $isConsultaPorChave=true) {
 		$nmTabela = $vo->getNmTabelaEntidade ( $isHistorico );
@@ -621,10 +621,10 @@ class dbcontrato extends dbprocesso {
 	
 	/**
 	 * consulta o numero do prox contrato mater
-	 * @param unknown $vo
-	 * @param unknown $isHistorico
+	 * @param string $vo
+	 * @param string $isHistorico
 	 * @param string $isConsultaPorChave
-	 * @return unknown|string
+	 * @return string|string
 	 */
 	function consultarProxSequencialTermoContrato($vo, $nmColunaSq) {
 		//$vo = new vocontrato();
@@ -695,7 +695,7 @@ class dbcontrato extends dbprocesso {
 	
 	/**
 	 * valida o contrato
-	 * @param unknown $vo
+	 * @param string $vo
 	 * @throws excecaoAtributoInvalido
 	 * @throws excecaoAtributoObrigatorio
 	 * @throws excecaoGenerica
@@ -1000,7 +1000,7 @@ class dbcontrato extends dbprocesso {
 				if($dtFimVigenciaSubstituidoSQL != $dtInicioVigenciaTermoSQL){
 				    $msgexce = "Data de início de vigência do contrato '$dtInicioVigenciaTermoHTML' não condiz com a data de fim de vigência + 1 de seu substituído '$dtFimVigenciaSubstituidoHTML'
 							|Substituído: " . $vocontratosubstituido->getMensagemRetornoTelaSucesso();
-				    $msgexce . "<br>Segure-se, inclusive, confirmar se não se trata de contrato descontinuo, devendo tal informação ser registrada na função '".voContratoInfo::getTituloJSP()."'.";
+				    $msgexce .= "<br>Sugere-se, inclusive, confirmar se não se trata de contrato descontinuo, devendo tal informação ser registrada na função '".voContratoInfo::getTituloJSP()."'.";
 				    throw new excecaoAtributoInvalido($msgexce);
 				}
 			}else{
@@ -1454,8 +1454,8 @@ class dbcontrato extends dbprocesso {
 	 * pega excepcionalmente a informacao do tipo do contrato na especie
 	 * alguns contratos foram inseridos incorretamente ate 2019. CAso daqueles que tem Cessao de Uso na especie, quando deveriam estar no tipo
 	 *
-	 * @param unknown $paramEspecie
-	 * @param unknown $objeto
+	 * @param string $paramEspecie
+	 * @param string $objeto
 	 * @return NULL|mixed
 	 */
 	function getTpContratoNaEspecie($paramEspecie, $objeto=null) {
@@ -1656,8 +1656,8 @@ class dbcontrato extends dbprocesso {
 	/**
 	 * monta a matriz de sequencial para o contrato especie passado como parametro
 	 * para tanto eh necessario que os registros sejam listados por ordem de contrato
-	 * @param unknown $matriz
-	 * @param unknown $vocontrato
+	 * @param string $matriz
+	 * @param string $vocontrato
 	 * @return number[]
 	 */
 	static function manterMatrizTpDocContratoSqEspecie($vocontrato) {

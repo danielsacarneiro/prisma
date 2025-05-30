@@ -73,26 +73,35 @@ function lerArquivoWord($file, &$log) {
 	//$objWriter->save('first.docx'); //salvando o documento no tipo escolhido
 }
 
+/**
+ * importar itens do evento de contrato
+ * @param vocontratoevento $vocontratoevento
+ * @param dbContratoEventoItem $dbContratoEventoItem
+ * @param string $log
+ * @return number
+ */
 function importarItensContrato($vocontratoevento, $dbContratoEventoItem, &$log) {
 	/*error_reporting ( E_ALL );
 	set_time_limit ( 0 );
 	// libera memoria
 	unset ( $objPHPExcel );
 	unset ( $sheetData );*/
-	
+    
 	$idArquivo = voContratoEventoItem::$ID_REQ_FILE_IMPORTACAO_ITEM;
 	$arquivo = getArquivoSelecionado($idArquivo);
-	$inputFileName = $arquivo[voDocumento::$ID_FILE_UPLOAD_TEMP];
+	$nmarquivoentrada = $arquivo[voDocumento::$ID_FILE_UPLOAD_TEMP];	
 	
-		//$inputFileName = dbcontrato::getCaminhoArquivoPlanilha ( dominioTipoContrato::$CD_TIPO_CONTRATO );
-		$objPHPExcel = PHPExcel_IOFactory::load ( $inputFileName );
-		//$objPHPExcel->setActiveSheetIndexByName ( dbcontrato::getNomePlanilhaAtiva ( dominioTipoContrato::$CD_TIPO_CONTRATO ) );
-		$sheetData = $objPHPExcel->getActiveSheet ()->toArray ( null, true, true, true );
-		
-		//$log .=  "IMPORTAÇÃO INICIADA.<br>";
-		//$log .= "Lendo planilha " . pathinfo ( $inputFileName, PATHINFO_BASENAME ) . '<br>';
-		
-		$totalResultado = count ( $sheetData );
+	//function getObjetoManipuladorPlanilha($nmarquivoentrada, $extensaoentrada = ".xlsx", $pastaimportacao = "//Importacao//lai"){	
+	
+	$arrayparam[]=$nmarquivoentrada;
+	$arrayparam[3]=true;
+	$arraymanipulador = getObjetoManipuladorPlanilhaArray($arrayparam);
+	
+	$objPHPExcel= $arraymanipulador[0];
+	$sheetDataOriginal = $arraymanipulador[1];
+	$sheetData = $arraymanipulador[2];
+
+	$totalResultado = count ( $sheetData );
 		// $totalResultado = 15;
 		
 		if ($totalResultado <= 0) {
@@ -502,16 +511,36 @@ function salvarArquivoPlanilha($array){
 }
 
 function getObjetoManipuladorPlanilha($nmarquivoentrada, $extensaoentrada = ".xlsx", $pastaimportacao = "//Importacao//lai"){
+    return getObjetoManipuladorPlanilhaArray(array($nmarquivoentrada, $extensaoentrada, $pastaimportacao));
+}
+
+function getObjetoManipuladorPlanilhaArray($pArray){
+    $nmarquivoentrada=$pArray[0];
+    $extensaoentrada =$pArray[1];
+    $pastaimportacao=$pArray[2];
+    $isArquivoUpload = getAtributoComoBooleano($pArray[3]);
+    
+    if(!isAtributoValido($extensaoentrada)){
+        $extensaoentrada = ".xlsx";
+    }
+
+    if(!isAtributoValido($pastaimportacao)){
+        $pastaimportacao = "//Importacao//lai";
+    }
+            
 	$locale = 'pt_br';
 	$validLocale = \PhpOffice\PhpSpreadsheet\Settings::setLocale($locale);
 	if (!$validLocale) {
 		echo 'Unable to set locale to '.$locale." - reverting to en_us<br />\n";
 	}	
-	
-	$nmarquivo = $nmarquivoentrada . $extensaoentrada;
-
-	$pasta = caminho_documentos . $pastaimportacao;
-	$inputFileName = "$pasta//$nmarquivo";
+		
+	$inputFileName = $nmarquivoentrada;
+	if(!$isArquivoUpload){
+	    //so coloca extensao se for arquivo de importacao modelo
+	    $nmarquivo = $nmarquivoentrada . $extensaoentrada;
+    	$pasta = caminho_documentos . $pastaimportacao;
+    	$inputFileName = "$pasta//$nmarquivo";
+	}
 
 	// Carrega o arquivo da planilha
     $spreadsheet = IOFactory::load($inputFileName);
@@ -525,8 +554,8 @@ function getObjetoManipuladorPlanilha($nmarquivoentrada, $extensaoentrada = ".xl
 /**
  * funcao atualizada para usar o PhpOffice\PhpSpreadsheet
  * Enter description here ...
- * @param unknown_type $filtro
- * @param unknown_type $colecaoPlanilha
+ * @param string $filtro
+ * @param string $colecaoPlanilha
  */
 function gerarPlanilhaContratosLAI($filtro, $colecaoPlanilha) {
 	try{

@@ -82,5 +82,12 @@ Class dominioTipoFonteRecurso extends dominio{
 	    return $retorno;
 	}	
 	
+	static function getColecaoCores(){
+	    return array(
+	            static::$CD_TESOURO => getCorClassDestaqueBordaRedonda("_azul1e6495"),
+	            static::$CD_PROFISCO => getCorClassDestaqueBordaRedonda("_azul0a4b75"),
+	    );
+	}
+	
 }
 ?>

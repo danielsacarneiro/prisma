@@ -1007,8 +1007,10 @@ TABLE.tabeladadosmenu {
 	text-align: left;
 	vertical-align: top;
 }
-
-	.destaque-borda-arredondada,.destaque-borda-arredondada_azul,.destaque-borda-arredondada_vermelho,.destaque-borda-arredondada_verde {
+	.destaque-borda-arredondada,.destaque-borda-arredondada_azul,.destaque-borda-arredondada_vermelho,.destaque-borda-arredondada_verde
+	,.destaque-borda-arredondada_amarelo
+	,.destaque-borda-arredondada_azul1e6495
+	,.destaque-borda-arredondada_azul0a4b75 {
     background-color: lightyellow;
     border: 1px solid #1A2E54;
     border-radius: 5px;
@@ -1024,6 +1026,14 @@ TABLE.tabeladadosmenu {
   	filter: brightness(0.9);
   }
 
+  .destaque-borda-arredondada_azul0a4b75:hover, .destaque-borda-arredondada_azul1e6495:hover {
+	 /*background-color: darkgreen; 
+	 color: white; 
+	 border-color: darkgreen; 
+  	*/
+  	filter: brightness(1.4);
+  }
+
 	.destaque-borda-arredondada_azul {
         background-color: lightskyblue;    
   }
@@ -1034,8 +1044,17 @@ TABLE.tabeladadosmenu {
         background-color: #92e27a;    
   }
   	.destaque-borda-arredondada_amarelo {
-        background-color: #FFF3CD;    
-  }  
+        background-color: yellow;    
+  }
+  
+  	.destaque-borda-arredondada_azul1e6495 {
+        background-color: #1e6495;
+        color: white;
+  }
+  	.destaque-borda-arredondada_azul0a4b75 {
+        background-color: #0a4b75;
+        color: white;    
+  	}    
 
 TR.dadosdestacado{
     background-color: yellow;

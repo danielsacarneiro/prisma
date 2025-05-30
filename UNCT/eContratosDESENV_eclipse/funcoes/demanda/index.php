@@ -402,7 +402,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	                <TR>
 	                	<TD class="campoformulario" width="1%">Incluindo:</TD>
 	                	<TD class="campoformulario" width="1%">
-		                <?php //echo $comboTipo->getHtmlCombo(voDemanda::$nmAtrTipo, voDemanda::$nmAtrTipo, $filtro->vodemanda->tipo, true, "camponaoobrigatorio", false, "") . "<br>";
+		                <?php 
 	                	  echo $comboTipo->getHtmlCombo(voDemanda::$nmAtrTipo, voDemanda::$nmAtrTipo."[]", $filtro->vodemanda->tipo, true, "camponaoobrigatorio", false, " multiple ");
 	                	  $nmCampoTpDemandaContrato = voDemanda::$nmAtrTpDemandaContrato."[]";
 		               	?>
@@ -421,7 +421,12 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	                		$arrayTipoDemandaContrato[18] = dominioTipoDemandaContrato::getColecaoCores();	                		
 	                		echo dominioTipoDemandaContrato::getHtmlChecksBoxArray($arrayTipoDemandaContrato);
 	                		$comboTpReajuste = new select(dominioTipoReajuste::getColecao());
-	                		echo "Reajuste: " . $comboTpReajuste->getHtmlComObrigatorio(voDemanda::$nmAtrInTpDemandaReajusteComMontanteA,voDemanda::$nmAtrInTpDemandaReajusteComMontanteA, $filtro->vodemanda->inTpDemandaReajusteComMontanteA, false,false);	                		 
+	                		echo "Reajuste: " . $comboTpReajuste->getHtmlComObrigatorio(
+	                		        voDemanda::$nmAtrInTpDemandaReajusteComMontanteA
+	                		        ,voDemanda::$nmAtrInTpDemandaReajusteComMontanteA
+	                		        , $filtro->vodemanda->inTpDemandaReajusteComMontanteA
+	                		        , false
+	                		        ,false);	                		 
 	                	?>
 	                	</TD>
 	                </TR>

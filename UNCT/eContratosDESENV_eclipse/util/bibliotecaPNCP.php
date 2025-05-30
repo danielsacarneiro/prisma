@@ -240,7 +240,7 @@ function incluirContratoPNCP($array, $levantarExcecao=true){
         $arrayjson = acessoPNCP::montarArrayJsonContrato($registro, $cnpj, $arrayDadosAlternativosTeste); 
         
         //sdfsdfs s sdf 
-        $retorno = envioRequisicaoPNPC(array($token, $cnpj, $arrayjson), $levantarExcecao);        
+        $retorno = envioRequisicaoPNPC(array($token, $cnpj, $arrayjson), $levantarExcecao);  
 
     }catch (excecaoErroPublicacaoPNCP $ex){
         $ex->acrescentarMsgExcecao($idcontrato);
@@ -264,11 +264,10 @@ function envioRequisicaoPNPC($arrayparam, $levantarExcecao=true){
     $arrayjson = $array[1];*/
     $retorno = enviarRequisicaoComToken($arrayjson, $token, $url);   
     
-    // Processa o response    
-    $parsedData = parseHttpResponse($retorno);
-    $arraylog = tratarExcecaoPNCP($parsedData, $levantarExcecao); 
+    $arraylog = tratarExcecaoPNCP($retorno, $levantarExcecao); 
     $booleano = $arraylog[0];
-    $log = $arraylog[1];   
+    $arraydados = $arraylog[1];
+    $log = $arraydados[0];   
     //varDumpAdmin($retorno);
     // location: https://treina.pncp.gov.br/pncp-api/v1/orgaos/10572014000133/contratos/2024/2
     //$location = $retorno[location];   
@@ -576,15 +575,25 @@ function getArrayRetornoHTTPResponse($parsedResponse){
     return array($retorno,$statusCode,$log);
 }
 
-function tratarExcecaoPNCP($parsedData, $levantarExcecao=true){
+/**
+ * 
+ * @param string $responsePNCP
+ * @param boolean $levantarExcecao
+ * @return array(boolean, arraydados) => arraydados retorna os dados relevantes para serem tratados com o retorno do request
+ */
+function tratarExcecaoPNCP($responsePNCP, $levantarExcecao=true){
     $log = "";
     $conector="";
     $executouSucesso = false;
     $array = array();
+    
+    // Processa o response
+    $parsedData = parseHttpResponse($responsePNCP);
     if($parsedData != null){
         //array($retorno,$statusCode,$log);
-        $array = getArrayRetornoHTTPResponse($parsedData);
+        $array = getArrayRetornoHTTPResponse($parsedData);        
         $executouSucesso = $array[0];
+        //status recuperado em caso de sucesso
         $status = $array[1];
         $log = $array[2];
         
@@ -592,22 +601,28 @@ function tratarExcecaoPNCP($parsedData, $levantarExcecao=true){
         varDumpAdmin("status $status");
         varDumpAdmin("LOG $log");*/
         
-        $array = $parsedData['json_decoded_body'];
+        $arrayJSON_BODY = $parsedData['json_decoded_body']; //ARRAY 5
+        $arrayHeader = $parsedData['headers'];//ARRAY 15
+        $status_line = $parsedData['status_line'];//string
+        $body = $parsedData['body'];//string
+        $error_parse = $parsedData['error'];//string que indica erro na leitura do retorno - difere de erro tratado: "de nao inclusao por ja existir registro, por ex"
         
         if(!isAtributoValido($status)){
-            $status = $array['status'];
+            //aqui so havera informacao em caso de erro tratado
+            //quando da erro tratado, o codigo do erro vem no campo abaixo
+            $status = $arrayJSON_BODY['status'];
         }
         
-        $erro = $array['error'];
-
-        $erros = $array['erros'];
+        $erro = $arrayJSON_BODY['error'];
+        $erros = $arrayJSON_BODY['erros'];
+        
         if(isAtributoValido($erros)){
             $conectorErro = "<br>";
             if(is_array($erros)){
-                foreach ($erros as $array){
-                    //varDumpAdmin($array);
-                    $nmatributo = $array["nomeCampo"];
-                    $messagetemp = $array["mensagem"];
+                foreach ($erros as $arrayJSON_BODY){
+                    //varDumpAdmin($arrayJSON_BODY);
+                    $nmatributo = $arrayJSON_BODY["nomeCampo"];
+                    $messagetemp = $arrayJSON_BODY["mensagem"];
                     $erro .= $conectorErro . "[$nmatributo] => $messagetemp";
                 }                
             }else{
@@ -620,7 +635,7 @@ function tratarExcecaoPNCP($parsedData, $levantarExcecao=true){
                 
         if($executouSucesso){
             $logsucesso = $conector . "<h2>Operação realizada com sucesso!</h2>";
-            $location = $array['location'];            
+            $location = $arrayHeader['location'];            
             $conector="<br>";
             
             $logsucesso .= $conector . "LOCATION CONTRATO INSERIDO '$location'";
@@ -629,7 +644,7 @@ function tratarExcecaoPNCP($parsedData, $levantarExcecao=true){
             $log.= $conector . "<h2>ERRO => dados do Corpo JSON:</h2>";
           $log .= "Status: $status<br>";
           $log .= "Erro: " . $erro . "<br>";
-          $log .= "Mensagem: " . $array['message']. "<br>";;
+          $log .= "Mensagem: " . $arrayJSON_BODY['message']. "<br>";;
           $conector="<br>";          
         }        
         /*$log .="<h2>Status da Requisição:</h2>";
@@ -638,16 +653,21 @@ function tratarExcecaoPNCP($parsedData, $levantarExcecao=true){
         $log .= $conector . "Nenhum corpo JSON válido.";
     }
     
+    echoo("PARSE");
+    varDumpAdmin($parsedData);
+    echoo("HEADER");
+    varDumpAdmin($arrayHeader);
+    
     if(!$executouSucesso && $levantarExcecao){        
         $ex = new excecaoErroPublicacaoPNCP($log);
-        $ex->messagePNCP = $array['message'];
+        $ex->messagePNCP = $arrayJSON_BODY['message'];
         $ex->statusPCNP = $status;
-        $ex->erroPNCP = $array['error'];
+        $ex->erroPNCP = $arrayJSON_BODY['error'];
         $ex->retornoBooleanPNCP = $executouSucesso;        
         throw $ex;
     }    
     
-    return array($executouSucesso, $log . $logsucesso);
+    return array($executouSucesso, array($log . $logsucesso, $location));
 }
 
 function getLinkHTTPResponseContratoPNCP($cnpj, $anoContrato, $sqContrato){

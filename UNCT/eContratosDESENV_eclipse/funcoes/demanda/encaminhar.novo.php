@@ -221,7 +221,7 @@ function isValorCoberturaNEValido(pDtInicial, pVlMensal, pVlEmpenho, comMSG=true
 	var strvlcobertura = getValorMoedaHTML(vlcobertura,2);
 
 	if(comMSG){
-		exibirMensagem("Valor de empenho '"+strvlDeEmpenho+"' deve cobrir "+dias+" dias (pro rata), totalizando '"+strvlcobertura+"', até o fim do QUADRIMESTRE '"+pDtfinalQuadrimestre+"'");
+		exibirMensagem("Valor de empenho '"+strvlDeEmpenho+"' deve cobrir "+dias+" dias (pro rata), equivalente a '"+strvlcobertura+"' até o fim do QUADRIMESTRE '"+pDtfinalQuadrimestre+"'");
 	} 
 
 	var retorno = pVlEmpenho >= vlcobertura;

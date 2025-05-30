@@ -336,6 +336,7 @@ function setCabecalhoPorNivel($titulo, $qtdNiveisAcimaEmSeEncontraPagina, $mail 
 		$imagemEntrar = "<img  title='Entrar' src='" . $pastaImagens . "botao_home_laranja.gif' width='20' height='20'>";
 		$imagemSair = "<img  title='Sair' src='" . $pastaImagens . "logout.gif' width='25' height='20'>";
 		$imagemWordPress = "<img  title='WORDPRESS' src='" . $pastaImagens . "w-logo-white.png' width='25' height='20'>";
+		$imagemMetabase = "<img  title='Metabase' src='" . $pastaImagens . "metabase.png' width='25' height='20'>";
 		//$imagemSefaz = "<img id=imgLogotipoSefaz src='" . $pastaImagens . "marca_sefaz.png' alt='SEFAZ-PE'>";		
 	}else{		
 		//$imagemSefaz = "<img src='cid:".email_sefaz::$CD_IMAGEM_SEFAZLOGO."'>";		
@@ -353,6 +354,7 @@ function setCabecalhoPorNivel($titulo, $qtdNiveisAcimaEmSeEncontraPagina, $mail 
 		
 		if (isUsuarioAdmin()) {
 			$linkmenu .= "<a href='http://$nmServidor/wordpress/wp-admin/' target='_blank'>$imagemWordPress</a> $linkmenuAntigo ";
+			$linkmenu .= "<a href='http://$nmServidor:3000' target='_blank'>$imagemMetabase</a>";
 		}		
 	}
 	
@@ -1166,18 +1168,6 @@ function getImagemLinkArray($array) {
 	}
 	
 	if(isAtributoValido($textomouseover)){
-		/*$importjsonmouse = "import('".caminho_js. "tooltip.js')";
-		$jsfuncaomouseover = "toolTip('$textomouseover');";
-		$jsfuncaomouseout = "toolTip();";
-		
-		$jsmouseover = getJSTagTryCatch($jsfuncaomouseover); 
-		$jsmouseout = getJSTagTryCatch($jsfuncaomouseout);
-		 
-		$textomouseover = "onMouseOver=\"$jsmouseover\" onMouseOut=\"$jsmouseout\"";
-		if($isImportarBiblitooltips){
-			$html .= "<SCRIPT language='JavaScript' type='text/javascript' src='" .caminho_js . "tooltip.js'></SCRIPT>";
-		}*/
-				
 		$title = "title='$textomouseover'";		
 	}
 	// $pasta = pasta_imagens . "//";
@@ -1189,7 +1179,8 @@ function getImagemLinkArray($array) {
 	//varDumpAdmin($isJanelaAuxiliar);
 	if(is_string($isJanelaAuxiliar)){
 		//echo 1;
-		$novaJanela = " target='$isJanelaAuxiliar' ";
+		//$novaJanela = " target='$isJanelaAuxiliar' ";
+		$href = "javascript:getChamadaLinkJS('" . $href . "',true, '_blank');";
 	}else if($isJanelaAuxiliar){
 		//echo 2;
 		$href = "javascript:abrirJanelaAuxiliar('" . $href . "',true, false, false);";
@@ -1215,6 +1206,7 @@ function getLinkTextoSEI($texto, $href, $javascript=null, $class="linkNormal") {
 function getLinkTexto($texto, $href, $javascript=null, $isJanelaAuxiliar=false, $isAbrirOutraJanela=false, $class="linkNormal") {	
 	return getTextoLink($texto, $href, $javascript, $isJanelaAuxiliar, $isAbrirOutraJanela, $class);
 }
+
 function getTextoLink($texto, $href, $javascript=null, $isJanelaAuxiliar=false, $isAbrirOutraJanela=false, $class="linkNormal", $textomouseover = null, $idalternativo=null) {
     if(!isAtributoValido($idalternativo)){
         $idalternativo = $texto;
@@ -2879,6 +2871,10 @@ function exibirMensagemTemporaria(){
 	return $retorno;
 }
 
+function getIdTelaCampoHiddenComCheckBox($idcampobase){
+    return $idcampobase . "_tela";
+}
+
 /**
  * Para uso com o campo comnenhum
  * @param array $array
@@ -2926,8 +2922,8 @@ function getInputTextArray($array){
 					campoText.value='$dsnenhum';
 				}";
 								
-			$idCdTela = $idCd . "_tela";
-			$nmCdTela = $nmCd . "_tela";
+			$idCdTela = getIdTelaCampoHiddenComCheckBox($idCd);
+			$nmCdTela = getIdTelaCampoHiddenComCheckBox($nmCd);
 			$campotelajs = getCampoManipuladorJSTela($idCdTela);
 			$campohiddenjs = getCampoManipuladorJSTela($idCd);
 			$campoCheckTelajs = getCampoManipuladorJSTela($idCheck);

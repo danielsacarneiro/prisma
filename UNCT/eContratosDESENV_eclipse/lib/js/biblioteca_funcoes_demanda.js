@@ -50,7 +50,7 @@ function formataFormTpDemandaReajuste(pIDCampoTipo, pIDCampoDivMontanteA, pColec
 		}
 	
 		if(pExibirMensagemErro){
-			exibirMensagem(nmCampo + " n�o encontrado.");
+			exibirMensagem(nmCampo + " não encontrado.");
 		}
 		
 		return;
@@ -98,7 +98,7 @@ function formataFormTpDemandaReajusteContrato(pIDCampoTipoDemanda,
 		}
 	
 		if(pExibirMensagemErro){
-			exibirMensagem(nmCampo + " n�o encontrado.");
+			exibirMensagem(nmCampo + " não encontrado.");
 		}
 		
 		return;
@@ -179,7 +179,7 @@ function formatarSituacaoDemanda(pIdCampoSituacao, pIdCampoCheckBoxRevisado, pCa
 	
 	if(campoCheckRevisado != null){
 		if(campoCheckRevisado.type != "checkbox"){
-			exibirMensagem("Verifique o campo que chamou a valida��o.");
+			exibirMensagem("Verifique o campo que chamou a validação.");
 			return;
 		}
 		
@@ -195,7 +195,7 @@ function formatarSituacaoDemanda(pIdCampoSituacao, pIdCampoCheckBoxRevisado, pCa
 			if(campoSituacao.value == CD_SITUACAO_DEMANDA_A_REVISAR){
 				//alert(pCampoCheckBoxRevisadoOpcional.name + " " + pCampoCheckBoxRevisadoOpcional.id);
 				
-				exibirMensagem("Alterando situa��o...");
+				exibirMensagem("Alterando situação...");
 				campoSituacao.value = CD_SITUACAO_DEMANDA_EM_ANDAMENTO;			
 			}
 		}	
@@ -256,7 +256,7 @@ function selecionaResponsavelDistribuicao(idcampousuresp,nmcampousuresp, pIdCrit
 
 	//se for select-one, nao precisa selecionar o nome
 	if(campoCdusuresp.type != "select-one"){
-		var desresponsavel = "respons�vel";
+		var desresponsavel = "responsável";
 		if(campoCdusurespprox != null && campoCdusurespprox.value != null){
 			campoNmusuresp.value = campoNmusurespprox.value;
 		}else{
@@ -348,7 +348,7 @@ function setFiltroDemandaRoboApost(pArrayIdCampos,pArrayIdCamposCheckBox, pHashC
 	campoSetorAtual.value = 2;
 	selecionaSelectMultiple(campoSituacao, new Array('7'));
 	campoEspecieContrato.value = "AP";
-	//nao eh qq pessoa que pode exportar para o rob�
+	//nao eh qq pessoa que pode exportar para o robô
 	campoInFiltroExportarRoboApost.value = "N";
 	//alert("param export planilha robo " + pPermitirExportarPlanilhaRobo);
 	if(pPermitirExportarPlanilhaRobo == "S"){
@@ -402,7 +402,7 @@ function formataCampoEnvioEmailAuxiliar(msgDespachoAProcurar, pNmCampoTextoDespa
 		var enviaremailapoio = confirm("Confirma envio de email de aviso ao(s) relacionado(s) à demanda?");
 		if(enviaremailapoio){
 			/*if(!isAtributoValido(campoCdPessoaDestino.value)){
-				exibirMensagem("Para envio de email, a indica��o do APOIO � obrigat�ria!");
+				exibirMensagem("Para envio de email, a indicação do APOIO é obrigatória!");
 				//carregaDadosProximoResponsavel(pNmCampoCdPessoaDestino);
 				return false;
 			}*/								

@@ -161,8 +161,8 @@ inserirInputsFormConsultar($numTotalRegistros);
 	             ?>
 	            </TD>            
         </TR>
-	       	<TR>
-	            <TH class="campoformulario" nowrap width="1%">Geral:</TH>
+		<TR>
+	           <TH class="campoformulario" nowrap width="1%">Geral:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            <?php
             	include_once(caminho_util. "dominioSimNao.php");
@@ -172,9 +172,7 @@ inserirInputsFormConsultar($numTotalRegistros);
 	            			"");
 	            ?>
 			    </TD>
-	        </TR>	        
-
-            
+		</TR>            
        <?php
        echo getComponenteConsultaFiltro($vo->temTabHistorico, $filtro);
         ?>

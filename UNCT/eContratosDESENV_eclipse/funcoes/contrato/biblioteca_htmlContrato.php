@@ -1073,10 +1073,12 @@ function getContratoEntradaDeDadosVOGenericoArray($pArray){
 	    $array = array($nmCheckInFonteRecurso, $opcaoCheckInFonteRecurso);
 	    $array[4]=true;
 	    $array[12]=true;
+	    $array[18] = dominioTipoFonteRecurso::getColecaoCores();
 	    $array[19]="F.Recurso";
-	    $array[21]=$marcarNenhumAoSelecionarTodos;
-	    echo dominioTipoFonteRecurso::getHtmlChecksBoxArray($array);   
-	}	
+	    $array[21]=$marcarNenhumAoSelecionarTodos;	    
+	    echo dominioTipoFonteRecurso::getHtmlChecksBoxArray($array);	    
+	}
+	
 	//se nao for multiplo, fica no comeco
 	$comboTipoContrato = $combo->getHtmlCombo ( $pIDCampoTipoContrato, $pNmCampoTipoContrato, $tipoContrato, true, $cssTipoContrato, false, $htmlTipoContrato.$htmlComboTipo ); 
 	if(!$isTpContratoMultiple){
@@ -7351,7 +7353,7 @@ function getComponenteCamposSisteasExternos($vo, $isDetalhamento=false){
     );
     $arrayBidimensionalLinhaXCelula[] = array(
         "&nbsp;<b>PNCP</b>.Contrato:",
-        getTextoHTMLTagMouseOver("", "Contrato gerado pelo PNCP - ex.formato: 10572014001024-1-000001/2025").$campoContratoPNCP,
+        getTextoHTMLTagMouseOver("", "Contrato gerado pelo PNCP - ex.formato: 10572014001024-2-000001/2025").$campoContratoPNCP,
     );
     $arrayBidimensionalLinhaXCelula[] = array(
         "&nbsp;<b>Efisco</b>.Contrato('principal'):",

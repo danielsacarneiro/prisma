@@ -580,12 +580,12 @@ function mostrarGridDemanda($colecaoTramitacao, $isDetalhamento) {
 		$sq = 1;
 		
 		$dominioSetor = new dominioSetor ();
+		$isusuAdmin = isUsuarioAdmin();
 		for($i = 0; $i < $tamanho; $i ++) {			
 			$voAtual = new voDemandaTramitacao ();
 			$voAtual->getDadosBanco ( $colecaoTramitacao [$i] );
 			
 			$sq = $voAtual->sq;
-			$isusuAdmin = isUsuarioAdmin();
 			
 			if ($voAtual != null) {
 				$html .= "<TR class='dados'> \n";
@@ -860,9 +860,9 @@ function mostrarGridDemandaContrato($colecaoTramitacao, $isDetalhamento, $comDad
 				//$htmlDiv .= "<TD class='tabeladados' nowrap>" . $dominioSetor->getDescricao ( $voAtual->cdSetorDestino ) . "</TD> \n";				
 				$htmlDiv .= "<TD class='tabeladados'>$tipo</TD> \n";
 				if($comDadosDemanda){
-					$htmlDiv .= "<TD class='tabeladados'>" .  strtolower($voAtual->texto) . "</TD> \n";
+					$htmlDiv .= "<TD class='tabeladados'>" .  mb_strtolower($voAtual->texto) . "</TD> \n";
 				}
-				$htmlDiv .= "<TD class='tabeladados' >" . strtolower($voAtual->textoTram) . "</TD> \n";
+				$htmlDiv .= "<TD class='tabeladados' >" . mb_strtolower($voAtual->textoTram) . "</TD> \n";
 				
 				$htmlDiv .= getHtmlDocumento($voAtual, false);				
 
@@ -2419,12 +2419,7 @@ function getSEIExibicaoPadraoEconti($SEI, $linkExterno=false, $imagem="", $label
 			$arrayimagemlink[6] = false;
 			$retorno = getImagemLinkArray($arrayimagemlink);				
 		}else{
-			//$retorno = getLinkTexto($SEI, $href, null, false, true, $classlink);		    
-		    //$SEI = voDemandaTramitacao::getNumeroPRTComMascara($SEI, false);
-		    //$SEI = "1500000001007689202473";
 			$retorno = getTextoLink($SEI, $href, null, false, true, $classlink, $textomouseover);
-			//varDumpAdmin($retorno);
-			//getTextoLink($texto, $href, $javascript=null, $isJanelaAuxiliar=false, $isAbrirOutraJanela=false, $class="linkNormal", $textomouseover = null)
 		}
 		
 		if($voDemanda != null){

@@ -4,251 +4,251 @@ include_once(caminho_util."bibliotecaHTML.php");
 include_once(caminho_util."constantes.class.php");
 
 try{
-	//inicia os parametros
-	inicio();
-
-class dominioIcones extends dominio {	
-	static $ID_ICONE = "ID_ICONE";
-	
-	static $tabela = "fa-table-columns";
-	static $pasta = "fa-folder-open";
-	static $prancheta = "fa-clipboard-list";
-	static $carta = "fa-envelope";
-	static $usuarios = "fa-users";
-	static $engrenagem = "fa-gear";
-	static $camadas = "fa-layer-group";
-	static $calendario = "fa-calendar-days";
-	static $caixas = "fa-boxes-stacked";
-	static $cubuca = "fa-concierge-bell";
-	static $caneta_papel = "fa-pen-to-square";
-	static $arquivo = "fa-file-lines";
-	static $contrato = "fa-file-contract";
-	static $check = "fa-clipboard-check";
-	
-	static $assinatura = "fa-file-signature";
-	static $maos = "fa-handshake";
-	static $balao = "fa-comment-dots";
-	static $atendimento = "fa-headset";
-	static $olho = "fa-eye";
-	static $martelo = "fa-gavel";
-	static $administrador = "fa-user-shield";	
-
-	static function getColecao() {
-		$colecaoIcones[static::$tabela] = "fa-table-columns";
-		$colecaoIcones[static::$pasta] = "fa-folder-open";
-		$colecaoIcones[static::$prancheta] = "fa-clipboard-list";
-		$colecaoIcones[static::$carta] = "fa-envelope";
-		$colecaoIcones[static::$usuarios] = "fa-users";
-		$colecaoIcones[static::$engrenagem] = "fa-gear";
-		$colecaoIcones[static::$camadas] = "fa-layer-group";
-		$colecaoIcones[static::$calendario] = "fa-calendar-days";
-		$colecaoIcones[static::$caixas] = "fa-boxes-stacked";
-		$colecaoIcones[static::$cubuca] = "fa-concierge-bell";
-		$colecaoIcones[static::$caneta_papel] = "fa-pen-to-square";
-		$colecaoIcones[static::$arquivo] = "fa-file-lines";
-		$colecaoIcones[static::$contrato] = "fa-file-contract";
-		$colecaoIcones[static::$check] = "fa-clipboard-check";
-		
-		$colecaoIcones[static::$assinatura] = "fa-file-signature";
-		$colecaoIcones[static::$maos] = "fa-handshake";
-		$colecaoIcones[static::$balao] = "fa-comment-dots";
-		$colecaoIcones[static::$atendimento] = "fa-headset";
-		$colecaoIcones[static::$olho] = "fa-eye";
-		$colecaoIcones[static::$martelo] = "fa-gavel";
-		$colecaoIcones[static::$administrador] = "fa-user-shield";		
-		
-		return $colecaoIcones;
-	}
-}
-
-class dominioFuncao extends dominio {	
-	static $CD_DOCUMENTO = 1;
-	static $CD_ORGAO = 2;
-	static $CD_PESSOA = 3;
-	static $CD_REGISTRO = 4;
-	static $CD_MENSAGERIA = 5;
-	static $CD_USUARIOS = 6;
-	
-	static $CD_CONTRATO = 8;
-	static $CD_CONTRATO_GERAL = 9;
-	static $CD_CONTRATO_CONSOLIDADO = 10;
-	static $CD_CONTRATO_EVENTO = 11;
-	static $CD_CONTRATO_EVENTO_ITENS = 12;
-	static $CD_CONTRATO_SISTEMA_EXTERNO = 13;
-	static $CD_CONTRATO_CONSUMO = 14;
-	
-	static $CD_DEMANDA = 15;
-	static $CD_PAAP = 16;
-	static $CD_PENALIDADE = 17;
-	static $CD_PL = 18;
-	static $CD_ARP = 19;
-	static $CD_ARP_ITENS = 20;
-	
-	static $CD_COMPRAS = 21;
-	static $CD_PAINEL = 22;
-	
-	static $CD_EMAIL = 23;
-	
-	// DESCRICOES
-	static $DS_DOCUMENTO = "Documentos";
-	static $DS_ORGAO = "Órgâos";
-	static $DS_PESSOA = "Pessoas";
-	static $DS_REGISTRO = "Registros";
-	static $DS_MENSAGERIA = "Mensageria";
-	static $DS_USUARIOS = "Usuãrios";
-	
-	static $DS_CONTRATO = "Contratos";
-	static $DS_CONTRATO_GERAL = "Geral";
-	static $DS_CONTRATO_CONSOLIDADO = "Consolidação";
-	static $DS_CONTRATO_EVENTO = "Eventos";
-	static $DS_CONTRATO_EVENTO_ITENS = "Itens";
-	static $DS_CONTRATO_SISTEMA_EXTERNO = "S.Externos";
-	static $DS_CONTRATO_CONSUMO = "Consumo";
-	
-	static $DS_DEMANDA = "Demandas";
-	static $DS_PAAP = "PAAP";
-	static $DS_PENALIDADE = "Penalidades";
-	static $DS_PL = "Proc.Licitatório";
-	static $DS_ARP = "ARP";
-	static $DS_ARP_ITENS = "ARP.Itens";
-	
-	static $DS_COMPRAS = "Compras";
-	static $DS_PAINEL = "Painel";
-	
-	static $DS_EMAIL = "Alertas-E-mail";
-			
-	static function getColecao() {
-		return array(
-		voDocumento::getNomeClasse()=> static::$DS_DOCUMENTO ,
-		voorgao::getNomeClasse()=> static::$DS_ORGAO ,
-		vopessoa::getNomeClasse() => static::$DS_PESSOA ,
-		voRegistroLivro::getNomeClasse()=> static::$DS_REGISTRO ,
-		voMensageria::getNomeClasse()=> static::$DS_MENSAGERIA ,
-	
-		vocontrato::getNomeClasse() => static::$DS_CONTRATO ,
-		voContratoInfo::getNomeClasse()=> static::$DS_CONTRATO_GERAL ,
-		static::$CD_CONTRATO_CONSOLIDADO=> static::$DS_CONTRATO_CONSOLIDADO ,
-		voContratoEvento::getNomeClasse()=> static::$DS_CONTRATO_EVENTO ,
-		voContratoEventoItem::getNomeClasse() => static::$DS_CONTRATO_EVENTO_ITENS ,
-		voContratoLicon::getNomeClasse() => static::$DS_CONTRATO_SISTEMA_EXTERNO ,
-		voContratoConsumoItem::getNomeClasse() => static::$DS_CONTRATO_CONSUMO ,
-	
-		voDemanda::getNomeClasse()=> static::$DS_DEMANDA ,
-		voPA::getNomeClasse()=> static::$DS_PAAP ,
-		voPenalidadePA::getNomeClasse() => static::$DS_PENALIDADE ,
-		voARP::getNomeClasse() => static::$DS_ARP ,
-		voARPItem::getNomeClasse() => static::$DS_ARP_ITENS ,
-		voProcLicitatorio::getNomeClasse() => static::$DS_PL ,
-		voSolicCompra::getNomeClasse() => static::$DS_COMPRAS ,
-	
-		voUsuarioInfo::getNomeClasse()=> static::$DS_USUARIOS ,
-		voFilaDistribuicao::getNomeClasse()=> "Fila",
-		voContratoEmpenho::getNomeClasse()=> "Empenhos",
-		voDemandaTramitacao::getNomeClasse()=> "Tramitações",
-		static::$CD_PAINEL=> static::$DS_PAINEL ,
-		static::$CD_EMAIL=> static::$DS_EMAIL ,	
-		);
-	}
-	
-	/**
-	 * CONFIGURACAO MENU
-	 * @return string[][]|NULL[][][]|string[][][]
-	 */
-	static function getColecaoBotoes() {
-		$colecaoTabelas[voDocumento::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$pasta) ; 
-		$colecaoTabelas[voorgao::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$tabela) ;
-		$colecaoTabelas[vopessoa::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$usuarios) ;
-		$colecaoTabelas[voRegistroLivro::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$prancheta) ;
-		$colecaoTabelas[voMensageria::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$carta) ;
-		
-		$colecaoContratos[vocontrato::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$maos) ;
-		$colecaoContratos[voContratoInfo::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$tabela) ;
-		$colecaoContratos[static::$CD_CONTRATO_CONSOLIDADO] = array(dominioIcones::$ID_ICONE => dominioIcones::$camadas, dominioMenu::$LINK => caminho_funcoesHTML . "contrato_consolidacao") ;
-		$colecaoContratos[voContratoEvento::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$calendario) ;
-		$colecaoContratos[voContratoEventoItem::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$caixas) ;
-		$colecaoContratos[voContratoLicon::getNomeClasse() ] = array(dominioIcones::$ID_ICONE => dominioIcones::$balao) ;
-		$colecaoContratos[voContratoConsumoItem::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$check) ;
-		
-		$colecaoDemandas[voDemanda::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$engrenagem) ;
-		$colecaoDemandas[voPA::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$olho) ;
-		$colecaoDemandas[voPenalidadePA::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$caneta_papel) ;
-		$colecaoDemandas[voProcLicitatorio::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$martelo) ;
-		$colecaoDemandas[voARP::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$check) ;
-		$colecaoDemandas[voARPItem::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$caixas) ;		
-		$colecaoDemandas[voSolicCompra::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$check) ;
-		
-		if(isUsuarioChefia()){
-			$colecaoGeral[voUsuarioInfo::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$usuarios) ;
-		}
-		
-		$link = "agendamento.php?".constantes::$ID_REQ_IN_ENVIAR_EMAIL ."=N";				
-		//$link =  "javascript:var confirmatela=confirm( \"Confirma Operação?\" );if(confirmatela){abrirJanelaAuxiliar( \"$link\",true,false,false);}";		
-		$link = getLinkJanelaAuxiliar($link, true, static::getDescricao(static::$CD_PAINEL));
-		$colecaoGeral[static::$CD_PAINEL] = array(dominioIcones::$ID_ICONE => dominioIcones::$calendario, dominioMenu::$LINK => $link) ;		 
-		
-		if(isUsuarioExcelentissimo()){
-			$link = "agendamento.php?".constantes::$ID_REQ_IN_ENVIAR_EMAIL ."=S";			
-			$link = getLinkJanelaAuxiliar($link, true, static::getDescricao(static::$CD_EMAIL));			
-			$colecaoGeral[static::$CD_EMAIL] = array(dominioIcones::$ID_ICONE => dominioIcones::$carta, dominioMenu::$LINK => $link) ;			
-		}
-		
-		return array(
-				dominioMenu::$CD_SESSAO_TABELAS => $colecaoTabelas,
-				dominioMenu::$CD_SESSAO_CONTRATOS => $colecaoContratos, 
-				dominioMenu::$CD_SESSAO_DEMANDAS  => $colecaoDemandas,
-				dominioMenu::$CD_SESSAO_GERAL => $colecaoGeral,
-		);
-	}	
-}
-
-class dominioMenu extends dominio {
-	static $ID_ICONE = "ID_ICONE";
-	static $ID_SESSAO = "SESSAO";
-	static $ID_BOTAO = "BOTAO";
-	static $LINK = "LINK";
-
-	static $CD_SESSAO_TABELAS = 1;
-	static $DS_SESSAO_TABELAS = "Tabelas";
-
-	static $CD_SESSAO_CONTRATOS = 2;
-	static $DS_SESSAO_CONTRATOS = "Contratos";
-
-	static $CD_SESSAO_DEMANDAS = 3;
-	static $DS_SESSAO_DEMANDAS = "Demandas";
-
-	static $CD_SESSAO_GERAL = 5;
-	static $DS_SESSAO_GERAL = "Administração";
-
-	static function getColecao() {
-		return array(
-				static::$CD_SESSAO_TABELAS => static::$DS_SESSAO_TABELAS,
-				static::$CD_SESSAO_CONTRATOS => static::$DS_SESSAO_CONTRATOS,
-				static::$CD_SESSAO_DEMANDAS => static::$DS_SESSAO_DEMANDAS,
-				static::$CD_SESSAO_GERAL => static::$DS_SESSAO_GERAL,
-		);
-	}
-
-	static function getColecaoBotoesTopo() {
-		return array(
-				static::$CD_SESSAO_TABELAS => array(dominioIcones::$ID_ICONE => dominioIcones::$tabela),
-				static::$CD_SESSAO_CONTRATOS => array(dominioIcones::$ID_ICONE => dominioIcones::$maos),
-				static::$CD_SESSAO_DEMANDAS  => array(dominioIcones::$ID_ICONE => dominioIcones::$engrenagem),
-				static::$CD_SESSAO_GERAL => array(dominioIcones::$ID_ICONE => dominioIcones::$administrador),
-		);
-	}
-		
-	static function getIdMenuLateral($cddessao){
-		return static::$ID_SESSAO . "*" . $cddessao;		
-	}
-	
-	static function getIdBotaoCima($cddessao){
-		return static::$ID_BOTAO . "*" . $cddessao;
-	}
-	
-}
-
-	$titulo = "MENU de Funções";
-?>
+    //inicia os parametros
+    inicio();
+    
+    class dominioIcones extends dominio {
+        static $ID_ICONE = "ID_ICONE";
+        
+        static $tabela = "fa-table-columns";
+        static $pasta = "fa-folder-open";
+        static $prancheta = "fa-clipboard-list";
+        static $carta = "fa-envelope";
+        static $usuarios = "fa-users";
+        static $engrenagem = "fa-gear";
+        static $camadas = "fa-layer-group";
+        static $calendario = "fa-calendar-days";
+        static $caixas = "fa-boxes-stacked";
+        static $cubuca = "fa-concierge-bell";
+        static $caneta_papel = "fa-pen-to-square";
+        static $arquivo = "fa-file-lines";
+        static $contrato = "fa-file-contract";
+        static $check = "fa-clipboard-check";
+        
+        static $assinatura = "fa-file-signature";
+        static $maos = "fa-handshake";
+        static $balao = "fa-comment-dots";
+        static $atendimento = "fa-headset";
+        static $olho = "fa-eye";
+        static $martelo = "fa-gavel";
+        static $administrador = "fa-user-shield";
+        
+        static function getColecao() {
+            $colecaoIcones[static::$tabela] = "fa-table-columns";
+            $colecaoIcones[static::$pasta] = "fa-folder-open";
+            $colecaoIcones[static::$prancheta] = "fa-clipboard-list";
+            $colecaoIcones[static::$carta] = "fa-envelope";
+            $colecaoIcones[static::$usuarios] = "fa-users";
+            $colecaoIcones[static::$engrenagem] = "fa-gear";
+            $colecaoIcones[static::$camadas] = "fa-layer-group";
+            $colecaoIcones[static::$calendario] = "fa-calendar-days";
+            $colecaoIcones[static::$caixas] = "fa-boxes-stacked";
+            $colecaoIcones[static::$cubuca] = "fa-concierge-bell";
+            $colecaoIcones[static::$caneta_papel] = "fa-pen-to-square";
+            $colecaoIcones[static::$arquivo] = "fa-file-lines";
+            $colecaoIcones[static::$contrato] = "fa-file-contract";
+            $colecaoIcones[static::$check] = "fa-clipboard-check";
+            
+            $colecaoIcones[static::$assinatura] = "fa-file-signature";
+            $colecaoIcones[static::$maos] = "fa-handshake";
+            $colecaoIcones[static::$balao] = "fa-comment-dots";
+            $colecaoIcones[static::$atendimento] = "fa-headset";
+            $colecaoIcones[static::$olho] = "fa-eye";
+            $colecaoIcones[static::$martelo] = "fa-gavel";
+            $colecaoIcones[static::$administrador] = "fa-user-shield";
+            
+            return $colecaoIcones;
+        }
+    }
+    
+    class dominioFuncao extends dominio {
+        static $CD_DOCUMENTO = 1;
+        static $CD_ORGAO = 2;
+        static $CD_PESSOA = 3;
+        static $CD_REGISTRO = 4;
+        static $CD_MENSAGERIA = 5;
+        static $CD_USUARIOS = 6;
+        
+        static $CD_CONTRATO = 8;
+        static $CD_CONTRATO_GERAL = 9;
+        static $CD_CONTRATO_CONSOLIDADO = 10;
+        static $CD_CONTRATO_EVENTO = 11;
+        static $CD_CONTRATO_EVENTO_ITENS = 12;
+        static $CD_CONTRATO_SISTEMA_EXTERNO = 13;
+        static $CD_CONTRATO_CONSUMO = 14;
+        
+        static $CD_DEMANDA = 15;
+        static $CD_PAAP = 16;
+        static $CD_PENALIDADE = 17;
+        static $CD_PL = 18;
+        static $CD_ARP = 19;
+        static $CD_ARP_ITENS = 20;
+        
+        static $CD_COMPRAS = 21;
+        static $CD_PAINEL = 22;
+        
+        static $CD_EMAIL = 23;
+        
+        // DESCRICOES
+        static $DS_DOCUMENTO = "Documentos";
+        static $DS_ORGAO = "Órgâos";
+        static $DS_PESSOA = "Pessoas";
+        static $DS_REGISTRO = "Registros";
+        static $DS_MENSAGERIA = "Mensageria";
+        static $DS_USUARIOS = "Usuãrios";
+        
+        static $DS_CONTRATO = "Contratos";
+        static $DS_CONTRATO_GERAL = "Geral";
+        static $DS_CONTRATO_CONSOLIDADO = "Consolidação";
+        static $DS_CONTRATO_EVENTO = "Eventos";
+        static $DS_CONTRATO_EVENTO_ITENS = "Itens";
+        static $DS_CONTRATO_SISTEMA_EXTERNO = "S.Externos";
+        static $DS_CONTRATO_CONSUMO = "Consumo";
+        
+        static $DS_DEMANDA = "Demandas";
+        static $DS_PAAP = "PAAP";
+        static $DS_PENALIDADE = "Penalidades";
+        static $DS_PL = "Proc.Licitatório";
+        static $DS_ARP = "ARP";
+        static $DS_ARP_ITENS = "ARP.Itens";
+        
+        static $DS_COMPRAS = "Compras";
+        static $DS_PAINEL = "Painel";
+        
+        static $DS_EMAIL = "Alertas-E-mail";
+        
+        static function getColecao() {
+            return array(
+                    voDocumento::getNomeClasse()=> static::$DS_DOCUMENTO ,
+                    voorgao::getNomeClasse()=> static::$DS_ORGAO ,
+                    vopessoa::getNomeClasse() => static::$DS_PESSOA ,
+                    voRegistroLivro::getNomeClasse()=> static::$DS_REGISTRO ,
+                    voMensageria::getNomeClasse()=> static::$DS_MENSAGERIA ,
+                    
+                    vocontrato::getNomeClasse() => static::$DS_CONTRATO ,
+                    voContratoInfo::getNomeClasse()=> static::$DS_CONTRATO_GERAL ,
+                    static::$CD_CONTRATO_CONSOLIDADO=> static::$DS_CONTRATO_CONSOLIDADO ,
+                    voContratoEvento::getNomeClasse()=> static::$DS_CONTRATO_EVENTO ,
+                    voContratoEventoItem::getNomeClasse() => static::$DS_CONTRATO_EVENTO_ITENS ,
+                    voContratoLicon::getNomeClasse() => static::$DS_CONTRATO_SISTEMA_EXTERNO ,
+                    voContratoConsumoItem::getNomeClasse() => static::$DS_CONTRATO_CONSUMO ,
+                    
+                    voDemanda::getNomeClasse()=> static::$DS_DEMANDA ,
+                    voPA::getNomeClasse()=> static::$DS_PAAP ,
+                    voPenalidadePA::getNomeClasse() => static::$DS_PENALIDADE ,
+                    voARP::getNomeClasse() => static::$DS_ARP ,
+                    voARPItem::getNomeClasse() => static::$DS_ARP_ITENS ,
+                    voProcLicitatorio::getNomeClasse() => static::$DS_PL ,
+                    voSolicCompra::getNomeClasse() => static::$DS_COMPRAS ,
+                    
+                    voUsuarioInfo::getNomeClasse()=> static::$DS_USUARIOS ,
+                    voFilaDistribuicao::getNomeClasse()=> "Fila",
+                    voContratoEmpenho::getNomeClasse()=> "Empenhos",
+                    voDemandaTramitacao::getNomeClasse()=> "Tramitações",
+                    static::$CD_PAINEL=> static::$DS_PAINEL ,
+                    static::$CD_EMAIL=> static::$DS_EMAIL ,
+            );
+        }
+        
+        /**
+         * CONFIGURACAO MENU
+         * @return string[][]|NULL[][][]|string[][][]
+         */
+        static function getColecaoBotoes() {
+            $colecaoTabelas[voDocumento::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$pasta) ;
+            $colecaoTabelas[voorgao::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$tabela) ;
+            $colecaoTabelas[vopessoa::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$usuarios) ;
+            $colecaoTabelas[voRegistroLivro::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$prancheta) ;
+            $colecaoTabelas[voMensageria::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$carta) ;
+            
+            $colecaoContratos[vocontrato::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$maos) ;
+            $colecaoContratos[voContratoInfo::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$tabela) ;
+            $colecaoContratos[static::$CD_CONTRATO_CONSOLIDADO] = array(dominioIcones::$ID_ICONE => dominioIcones::$camadas, dominioMenu::$LINK => caminho_funcoesHTML . "contrato_consolidacao") ;
+            $colecaoContratos[voContratoEvento::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$calendario) ;
+            $colecaoContratos[voContratoEventoItem::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$caixas) ;
+            $colecaoContratos[voContratoLicon::getNomeClasse() ] = array(dominioIcones::$ID_ICONE => dominioIcones::$balao) ;
+            $colecaoContratos[voContratoConsumoItem::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$check) ;
+            
+            $colecaoDemandas[voDemanda::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$engrenagem) ;
+            $colecaoDemandas[voPA::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$olho) ;
+            $colecaoDemandas[voPenalidadePA::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$caneta_papel) ;
+            $colecaoDemandas[voProcLicitatorio::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$martelo) ;
+            $colecaoDemandas[voARP::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$check) ;
+            $colecaoDemandas[voARPItem::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$caixas) ;
+            $colecaoDemandas[voSolicCompra::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$check) ;
+            
+            if(isUsuarioChefia()){
+                $colecaoGeral[voUsuarioInfo::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$usuarios) ;
+            }
+            
+            $link = "agendamento.php?".constantes::$ID_REQ_IN_ENVIAR_EMAIL ."=N";
+            //$link =  "javascript:var confirmatela=confirm( \"Confirma Operação?\" );if(confirmatela){abrirJanelaAuxiliar( \"$link\",true,false,false);}";
+            $link = getLinkJanelaAuxiliar($link, true, static::getDescricao(static::$CD_PAINEL));
+            $colecaoGeral[static::$CD_PAINEL] = array(dominioIcones::$ID_ICONE => dominioIcones::$calendario, dominioMenu::$LINK => $link) ;
+            
+            if(isUsuarioExcelentissimo()){
+                $link = "agendamento.php?".constantes::$ID_REQ_IN_ENVIAR_EMAIL ."=S";
+                $link = getLinkJanelaAuxiliar($link, true, static::getDescricao(static::$CD_EMAIL));
+                $colecaoGeral[static::$CD_EMAIL] = array(dominioIcones::$ID_ICONE => dominioIcones::$carta, dominioMenu::$LINK => $link) ;
+            }
+            
+            return array(
+                    dominioMenu::$CD_SESSAO_TABELAS => $colecaoTabelas,
+                    dominioMenu::$CD_SESSAO_CONTRATOS => $colecaoContratos,
+                    dominioMenu::$CD_SESSAO_DEMANDAS  => $colecaoDemandas,
+                    dominioMenu::$CD_SESSAO_GERAL => $colecaoGeral,
+            );
+        }
+    }
+    
+    class dominioMenu extends dominio {
+        static $ID_ICONE = "ID_ICONE";
+        static $ID_SESSAO = "SESSAO";
+        static $ID_BOTAO = "BOTAO";
+        static $LINK = "LINK";
+        
+        static $CD_SESSAO_TABELAS = 1;
+        static $DS_SESSAO_TABELAS = "Tabelas";
+        
+        static $CD_SESSAO_CONTRATOS = 2;
+        static $DS_SESSAO_CONTRATOS = "Contratos";
+        
+        static $CD_SESSAO_DEMANDAS = 3;
+        static $DS_SESSAO_DEMANDAS = "Demandas";
+        
+        static $CD_SESSAO_GERAL = 5;
+        static $DS_SESSAO_GERAL = "Administração";
+        
+        static function getColecao() {
+            return array(
+                    static::$CD_SESSAO_TABELAS => static::$DS_SESSAO_TABELAS,
+                    static::$CD_SESSAO_CONTRATOS => static::$DS_SESSAO_CONTRATOS,
+                    static::$CD_SESSAO_DEMANDAS => static::$DS_SESSAO_DEMANDAS,
+                    static::$CD_SESSAO_GERAL => static::$DS_SESSAO_GERAL,
+            );
+        }
+        
+        static function getColecaoBotoesTopo() {
+            return array(
+                    static::$CD_SESSAO_TABELAS => array(dominioIcones::$ID_ICONE => dominioIcones::$tabela),
+                    static::$CD_SESSAO_CONTRATOS => array(dominioIcones::$ID_ICONE => dominioIcones::$maos),
+                    static::$CD_SESSAO_DEMANDAS  => array(dominioIcones::$ID_ICONE => dominioIcones::$engrenagem),
+                    static::$CD_SESSAO_GERAL => array(dominioIcones::$ID_ICONE => dominioIcones::$administrador),
+            );
+        }
+        
+        static function getIdMenuLateral($cddessao){
+            return static::$ID_SESSAO . "*" . $cddessao;
+        }
+        
+        static function getIdBotaoCima($cddessao){
+            return static::$ID_BOTAO . "*" . $cddessao;
+        }
+        
+    }
+    
+    $titulo = "MENU de Funções";
+    ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>  
@@ -665,7 +665,10 @@ function getSecao($array){
     if(isUsuarioAdmin()){
     	$colecaoMenuLateralDemanda[voDemandaTramitacao::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$engrenagem);
     }
-    $colecaoMenuLateralDemanda["Demanda por Usuário"] = array(dominioIcones::$ID_ICONE => dominioIcones::$usuarios);
+    
+    $colecaoMenuLateralDemanda["Demanda por Usuário"] = array(dominioIcones::$ID_ICONE => dominioIcones::$usuarios
+            , dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"".caminho_funcoesHTML."demanda_gestao/detalharDemandaUsuario.php\",true,false,false);");    
+    
     $colecaoMenuLateralDemanda["Metas"] = array(dominioIcones::$ID_ICONE => dominioIcones::$maos);
     $colecaoMenuLateralDemanda['Penalidades e-Fisco'] = array(dominioIcones::$ID_ICONE => dominioIcones::$olho
     		, dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"http://efisco.sefaz.pe.gov.br/sfi_fin_gbp/PREmitirFornecedorPenalidade\",true,false,false);");

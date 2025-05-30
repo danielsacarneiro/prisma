@@ -1263,8 +1263,10 @@ class dbDemanda extends dbprocesso {
 		return $queryusuarios;
 	}
 	function consultarTelaConsultaDemandaUsuario($filtro) {
+	    //static::$FLAG_PRINTAR_SQL = true;
 		$nmTabelaDemanda = voDemanda::getNmTabelaStatic ( false );
 		$nmTabelaWPUsers = vousuario::getNmTabela ();
+		$nmTabelaUsuarioInfo = voUsuarioInfo::getNmTabela ();
 		
 		$numDemandas = "COUNT(*)";
 		$arrayColunasRetornadas = array (
@@ -1281,6 +1283,12 @@ class dbDemanda extends dbprocesso {
 		$queryJoin .= "\n LEFT JOIN $nmTabelaWPUsers ";
 		$queryJoin .= "\n ON ";
 		$queryJoin .= $nmTabelaDemanda . "." . voDemanda::$nmAtrCdPessoaRespUNCT . "=" . $nmTabelaWPUsers . "." . vousuario::$nmAtrID;
+		
+		$queryJoin .= "\n LEFT JOIN $nmTabelaUsuarioInfo ";
+		$queryJoin .= "\n ON ";
+		$queryJoin .= $nmTabelaUsuarioInfo . "." . voUsuarioInfo::$nmAtrID . "=" . $nmTabelaWPUsers . "." . vousuario::$nmAtrID;
+		$queryJoin .= "\n AND ";
+		$queryJoin .= $nmTabelaUsuarioInfo . "." . voUsuarioInfo::$nmAtrInDesativado . "='N'";
 		
 		$filtro->groupby = $arrayGroupby;
 		
@@ -1500,6 +1508,13 @@ class dbDemanda extends dbprocesso {
 		}
 		// varDumpAdmin($vo);
 	}
+	
+	/**
+	 * 
+	 * @param vodemanda $vo
+	 * @param voContratoInfo $vocontratoInfo
+	 * @param vocontrato $voContratoDemandaAtualizado eh o contrato atualizado que vem da tela
+	 */
 	function validarGenerico(&$vo, $vocontratoInfo = null, $voContratoDemandaAtualizado = null) {
 		// $vo = new voDemandaTramitacao();
 		$vocontrato = $vo->getContrato ();
@@ -1523,7 +1538,7 @@ class dbDemanda extends dbprocesso {
 			$isSituacaoSistemasExternos = $vo->situacao == dominioSituacaoDemanda::$CD_SITUACAO_AGUARDANDO_LICON;
 			$isSituacaoArquivar = $vo->situacao == dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_ARQUIVADA;
 			
-			$vaiValidarcontrato = $isProrrog || $isSituacaoSistemasExternos;
+			$vaiValidarcontrato = $isProrrog || $isSituacaoSistemasExternos; 
 			
 			if (! $temcontrato) {
 				throw new excecaoGenerica ( "Demanda de contrato exige informação do contrato." );
@@ -1815,7 +1830,7 @@ class dbDemanda extends dbprocesso {
 		if ($vocontratoDemanda != null) {
 			$isadesaoSAD = $vocontratoDemanda->tipo == dominioTipoContrato::$CD_TIPO_ADESAO_SAD;
 			try {
-				$vocontratoDemanda = getVOContratoDemandaPorChave ( $voDemandaBase );
+				$vocontratoDemanda = getVOContratoDemandaPorChave ( $voDemandaBase ); 
 				$inCaracteristicaContrato = $vocontratoDemanda->inCaracteristicas;				
 				// so permite tramitar com a situacao aberta
 				if (! $isSituacaoAberta && ! isAtributoValido ( $inCaracteristicaContrato )) {
@@ -1940,7 +1955,12 @@ class dbDemanda extends dbprocesso {
 			$temVistoATJA = isAtributoValido ( $vo->fase ) && existePeloMenosUmItemNoArrayOuString ( dominioFaseDemanda::getColecaoFaseVistoJuridico(), $vo->fase );
 			
 			// se a situacao da BASE JA EH em assinatura, nao precisa validar
-			if (! $isSituacaoAssinaturaBase) {
+			if (! $isSituacaoAssinaturaBase) {			    
+			    $isContratoAssinado = isAtributoValido ( $vocontratoDemanda->dtAssinatura );			    
+			    if ($isContratoAssinado) {
+			        throw new excecaoAtributoInvalido ( "Termo já assinado. Verifique a real necessidade de alterar a situação da demanda." );
+			    }
+			    
 				if (! isAtributoValido ( $cdSetorDestino )) {
 					throw new excecaoAtributoInvalido ( "Utilize a função 'encaminhar' demanda, alterando para a situação desejada." );
 				}
@@ -2933,7 +2953,15 @@ class dbDemanda extends dbprocesso {
 	    
 	    $token = getTokenAcesso();	    
 	    $arrayDadosAlternativosTeste = array('10572014000133', 2024, 2);	    
-	    $array = incluirContratoPNCP(array($token, $registro, null, $arrayDadosAlternativosTeste));	    
+	    
+	    //array($executouSucesso, array($log . $logsucesso, $location));
+	    $array = incluirContratoPNCP(array($token, $registro, null, $arrayDadosAlternativosTeste));
+	    $executousucesso = $array[0];
+	    $arraydados = $array[1];
+	    $log = $arraydados[0];
+	    $location = $arraydados[1];
+	    
+	    //EM CASO DE SUCESSO PROCESSAR O LOCATION PARA OBTER O CODIGO DO CONTRATO GERADO!!
 	    
 	    // Start transaction
 	    /*$this->cDb->retiraAutoCommit ();

@@ -14,11 +14,11 @@ Author: Daniel
  */
 function configurar_smtp_personalizado(PHPMailer\PHPMailer\PHPMailer $phpmailer) {
     // Configurações SMTP (substitua pelos seus dados reais)
-    $smtp_host = 'correio.sefaz.pe.gov.br'; // Ex: smtp.exemplo.com.br, smtp.gmail.com, etc.
-    $smtp_port = 465;                  // Porta SMTP. Comum: 587 (TLS) ou 465 (SSL)
+    $smtp_host = 'smtp.office365.com'; // Ex: smtp.exemplo.com.br, smtp.gmail.com, etc.
+    $smtp_port = 587;                  // Porta SMTP. Comum: 587 (TLS) ou 465 (SSL)
     $smtp_username = 'unct@sefaz.pe.gov.br'; // Seu e-mail completo
     $smtp_password = '';    // A senha do seu e-mail
-    $smtp_secure = 'ssl';              // Pode ser 'ssl' ou 'tls'. Verifique com seu provedor.
+    $smtp_secure = 'tls';              // Pode ser 'ssl' ou 'tls'. Verifique com seu provedor.
                                        // Se for 465, geralmente é 'ssl'. Se for 587, geralmente é 'tls'.
 
     // Opcional: E-mail e nome do remetente

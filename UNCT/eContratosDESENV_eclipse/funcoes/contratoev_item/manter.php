@@ -164,6 +164,9 @@ function modificarItem(pNmCampoAAlterar, campoVlModificacao){
 		vlModificacao = getValorCampoMoedaComoNumeroValido(campoVlModificacao);
 		if(isBaixaValor){
 			vlModificacao = vlModificacao*(-1);
+			exibirMensagem("Reduzindo valor!");
+		}else{
+			exibirMensagem("Aumentando valor!");
 		}
 		
 		vlItem = vlItem + vlModificacao;
@@ -509,7 +512,7 @@ function iniciar(){
             <INPUT type="text" id="<?=voContratoEventoItem::$ID_REQ_QTDModificacao?>" name="<?=voContratoEventoItem::$ID_REQ_QTDModificacao?>"  value=""
             onkeyup="formatarCampoMoedaComSeparadorMilhar(this, 4, event);"
             onChange="modificarItem('<?=voContratoEventoItem::$nmAtrQtd?>', this)"
-            class="camponaoobrigatorioalinhadodireita" size="15">            
+            class="camponaoobrigatorioalinhadodireita" size="15"> * indique valor absoluto!           
             </TD>
         </TR>
 		<TR>	

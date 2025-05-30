@@ -13,7 +13,22 @@ setCabecalho($titulo);
 
 $vo = new voDemanda();
 $filtro  = new filtroConsultarDemandaUsuario(false, true);
-$filtro->situacao = array(dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_A_FAZER);
+$filtro->cdSetorVinculo = getAtributoHTMLGETouPOST(voUsuarioInfo::$nmAtrCdSetorVinculo);
+$filtro->inCaracteristicasUsu = getAtributoHTMLGETouPOST(voUsuarioInfo::$nmAtrInCaracteristicas);
+$filtro->inDesativado = getAtributoHTMLGETouPOST(voUsuarioInfo::$nmAtrInDesativado);
+$filtro->situacao = getAtributoHTMLGETouPOST(voDemanda::$nmAtrSituacao);
+$vodemanda = new voDemanda();
+$tpdemandacontrato = getAtributoHTMLGETouPOST(voDemanda::$nmAtrTpDemandaContrato);
+$dtreferencia = getAtributoHTMLGETouPOST(voDemanda::$nmAtrDtReferencia);
+$vodemanda->tpDemandaContrato = $tpdemandacontrato;
+$vodemanda->dtReferencia = $dtreferencia;
+$filtro->vodemanda = $vodemanda;
+
+/*$situacaoinicial = array(dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_A_FAZER);
+if(!isAtributoValido($filtro->situacao)){
+    $filtro->situacao = $situacaoinicial;
+}*/
+
 $filtro->voPrincipal = $vo;
 //$filtro = filtroManter::verificaFiltroSessao($filtro);
 //$filtro = getObjetoSessao($filtro->nmFiltro, true);
@@ -40,6 +55,10 @@ $qtdRegistrosPorPag = $filtro->qtdRegistrosPorPag;
 $numTotalRegistros = $filtro->numTotalRegistros;
 
 $inConsultaHTML = getInConsultarHTMLString();
+$idCampoCarac = voUsuarioInfo::$nmAtrInCaracteristicas;
+$nmCampoCarac = $idCampoCarac ."[]";
+$nmCampoTpDemandaContrato = voDemanda::$nmAtrTpDemandaContrato."[]";
+
 ?>
 
 <!DOCTYPE html>
@@ -84,7 +103,7 @@ function detalharDemandaRendimento(){
 </HEAD>
 <BODY class="paginadados" onload="">
 	  
-<FORM name="frm_principal" method="post" action="indexRendimento.php?consultar=S">
+<FORM name="frm_principal" method="post" action="detalharDemandaUsuario.php?consultar=S">
 
 <INPUT type="hidden" name="utilizarSessao" value="N">
 <INPUT type="hidden" id="numTotalRegistros" value="<?=$numTotalRegistros?>">
@@ -102,21 +121,80 @@ function detalharDemandaRendimento(){
     <DIV id="div_filtro" class="div_filtro">
     <TABLE id="table_filtro" class="filtro" cellpadding="0" cellspacing="0">
         <TBODY>
-	        <?php	        	
-	        	include_once(caminho_util. "dominioSimNao.php");
+	        <?php
+	        include_once(caminho_util. "dominioSimNao.php");
+	        
+	        $jssubmit= " onChange='document.frm_principal.submit();' ";
+	        $jssubmitcheckbox = str_replace("onChange=", "", $jssubmit);
+	        $jssubmitcheckbox = str_replace("'", "", $jssubmitcheckbox);
+
 	        	$comboSimNao = new select(dominioSimNao::getColecao());	         
 	            $selectExercicio = new selectExercicio(constantes::$ANO_INICIO);
+	            
+	            $comboSetor = new select(dominioSetor::getColecao());
+	            $idSetorVinculo = voUsuarioInfo::$nmAtrCdSetorVinculo;
+	            $arraySetor = array($idSetorVinculo,$idSetorVinculo, $filtro->cdSetorVinculo, true, true, "camponaoobrigatorio", false, "", null, false, constantes::$CD_NAO);
+	            $arraySetor[7] =$jssubmit;
+	            $combovinculo = " Vínculo:" . $comboSetor->getHtmlComboArray($arraySetor);	            
 			  ?>
-			<!--   <TR>
-                <TH class="campoformulario" nowrap width="1%">Demanda:</TH>
-                <TD class="campoformulario" nowrap colspan=3>
-                Ano <?php echo getTextoHTMLNegrito($filtro->vodemanda->ano);?>
-                </TD>
-            </TR>
 			<TR>
-                <TH class="campoformulario" nowrap width="1%">Setor:</TH>
-                <TD class="campoformulario" nowrap colspan=3><?php echo getTextoHTMLNegrito(dominioSetor::getDescricao($chave));?></TD>
-            </TR> -->
+			    <TH class="campoformulario" nowrap width="1%">Demanda:</TH>
+                <TD class="campoformulario" nowrap>
+                <?php                
+                echo " Ano : " . $selectExercicio->getHtmlCombo(voDemanda::$nmAtrAno,voDemanda::$nmAtrAno, $filtro->ano
+                        , true, "camponaoobrigatorio", false
+                        , " $jssubmit ");
+                echo $combovinculo;
+                $arrayTipoDemandaContrato = array($nmCampoTpDemandaContrato, $filtro->vodemanda->tpDemandaContrato
+                        , dominioTipoDemandaContrato::getColecaoConsulta(), 2, true, "$jssubmitcheckbox", true);
+                //echo dominioTipoDemandaContrato::getHtmlChecksBox($nmCampoTpDemandaContrato, $filtro->vodemanda->tpDemandaContrato, dominioTipoDemandaContrato::getColecaoConsulta(), 2, true, "", true);
+                $arrayTipoDemandaContrato[16] = true;
+                $arrayTipoDemandaContrato[18] = dominioTipoDemandaContrato::getColecaoCores();
+                echo dominioTipoDemandaContrato::getHtmlChecksBoxArray($arrayTipoDemandaContrato);
+                
+                ?>
+                </TD>			
+                <TH class="campoformulario" nowrap width="1%">Situação:</TH>
+                <TD class="campoformulario" >
+						<?php 
+						$comboSituacao = new select(dominioSituacaoDemanda::getColecaoHTMLConsulta());
+						echo $comboSituacao->getHtmlCombo(voDemanda::$nmAtrSituacao,voDemanda::$nmAtrSituacao."[]", $filtro->situacao
+						        , true, "camponaoobrigatorio", false
+						        , " $jssubmit multiple ");
+						echo getCheckboxSelecionaTodos("teste", voDemanda::$nmAtrSituacao);?>
+                </TD>
+			</TR>
+		<TR>
+	            <TH class="campoformulario" nowrap width="1%">Características:</TH>
+	            <TD class="campoformulario" colspan=3>
+	            <?php 
+	            $arrayParamCarac = array($nmCampoCarac, $filtro->inCaracteristicasUsu, null, 1, false, $jssubmitcheckbox, false, " ");
+	            //$arrayParamCarac[12] = true;
+	            echo dominioUsuarioCaracteristicas::getHtmlChecksBoxArray($arrayParamCarac);
+	            
+	            $dtcorte = voDemanda::$nmAtrDtReferencia;
+	             ?>
+	            </TD>            
+        </TR>
+		<TR>
+	           <TH class="campoformulario" nowrap width="1%">Geral:</TH>
+	            <TD class="campoformulario" colspan=3>
+	            Data.Corte: 
+						<INPUT type="text" 
+	            	       id="<?=$dtcorte?>" 
+	            	       name="<?=$dtcorte?>" 
+	            			value="<?php echo($filtro->vodemanda->dtReferencia);?>"
+	            			onkeyup="formatarCampoData(this, event, false);" 
+	            			class="camponaoobrigatorio" 
+	            			size="10" 
+	            			maxlength="10" <?=$jssubmit?>> 
+	            
+	            <?php            	
+            	echo " | Desativado?: " . $comboSimNao->getHtmlCombo(voUsuarioInfo::$nmAtrInDesativado,voUsuarioInfo::$nmAtrInDesativado, $filtro->inDesativado, true, "camponaoobrigatorio", false,
+            	$jssubmit);
+	            ?>
+			    </TD>
+		</TR>                    
        </TBODY>
   </TABLE>
 		</DIV>
@@ -209,6 +287,6 @@ function detalharDemandaRendimento(){
 </HTML>
 <?php 
 }catch(Exception $ex){
-	tratarExcecaoHTML($ex, $vo);
+	//tratarExcecaoHTML($ex, $vo);
 }
 ?>

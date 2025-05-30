@@ -360,7 +360,8 @@ Class voContratoInfo extends voentidade{
 		
 				//$vodemanda = new voDemanda();
 				//$isValidarPEIntegrado = !($isDemandaFechadaObs || !$isApostEventoObrigatorio) && isContratoNLC($this, false);
-				$isValidarPEIntegrado = !($isDemandaFechadaObs || !$isApostEventoObrigatorio);
+				//$isValidarPEIntegrado = !($isDemandaFechadaObs || !$isApostEventoObrigatorio);
+				$isValidarPEIntegrado = $isApostEventoObrigatorio;
 				if($isValidarPEIntegrado){
 					$retorno["Contrato.PEIntegrado"] = $this->contratoPEIntegrado;
 					$contratoPNCP = $this->contratoPNCP;

@@ -229,7 +229,8 @@ function tornarRequiredCamposColecaoFormulario(colecaoIDCampos, pIsRequired, pEx
 		element = getCampoIdCompostoValido(id);
 		//alert(id + " " + pIsRequired);
 		if(element != null){			 
-			tornarCampoObrigatorio(element, pIsRequired)
+			tornarCampoObrigatorio(element, pIsRequired);
+			//alert(element.name);
 		}
 		
 		if(pExibirAlertErro){
@@ -1064,29 +1065,42 @@ function abrirJanelaAuxiliar(pUrlJanela, pInSubmeterCamposTextFormulario, pInCom
 	if (janelaAuxiliar != null) {
 		janelaAuxiliar.focus();
 		
-		validarFechamentoJanela(janelaAuxiliar, pPerguntarFecharJanelaAnterior);
+		validarFechamentoJanelaPai(janelaAuxiliar, pPerguntarFecharJanelaAnterior);
+		//getChamadaLinkJS(urlJanela, pPerguntarFecharJanelaAnterior);
 	}
 }
 
-function validarFechamentoJanela(janelaAuxiliar, pPerguntarFecharJanelaAnterior){
+function validarFechamentoJanelaPai(janelaAuxiliar, pPerguntarFecharJanelaAnterior){
 	var janelapai = null;
-	var tempai = false;
 	if(janelaAuxiliar != null){
-		janelapai = janelaAuxiliar.opener;
-		tempai = janelapai != null;
+		janelapai = janelaAuxiliar.opener; 
 	}
-	if(pPerguntarFecharJanelaAnterior && isPopUPEconti() && tempai){
+	
+	var tempai = janelapai != null;
+	//so permite fechar janela pai se o pai for popup
+	var permiteFechamentoPai = tempai &&  isPopUPEconti(janelapai);
+	var janelaAFechar = janelapai;
+
+	if(!permiteFechamentoPai){
+		//se a janela pai nao pode ser fechada, é a janela corrente que se deseja fechar
+		janelaAFechar = window;
+	}
+	if(pPerguntarFecharJanelaAnterior && isPopUPEconti(janelaAFechar)){
 		var confirmar = janelaAuxiliar.confirm("Deseja fechar a janela anterior?");
 		if(confirmar){
+			//alert(janelapai.name);
 			janelapai.close();
 		}
 	}	
 }
 
-function isPopUPEconti(){
+function isPopUPEconti(janela=null){
+	if(janela == null){
+		janela = window;
+	}
 	var retorno = false;
 	//alert(window.name);
-	var campolupa = getElementByIdValido(ID_LUPA);
+	var campolupa = janela.getElementByIdValido(ID_LUPA);
 	retorno = campolupa != null && campolupa.value == "S";
 	/*if (typeof window.innerWidth === 'number' && typeof window.innerHeight === 'number') {
 		retorno = window.innerWidth != 0;
@@ -3028,10 +3042,20 @@ function existeVar(minhaVariavel, verificarNaoNula=false){
 	return retorno;
 }
 
-function getChamadaLinkJS(urlJanela, pPerguntarFecharJanelaAnterior=true){
-	validarFechamentoJanela(window, pPerguntarFecharJanelaAnterior);
+function getChamadaLinkJS(urlJanela, pPerguntarFecharJanela=true, pNomeJanelaOpcaoComplementar=null){
+	var fechar = false;	
+	if(pPerguntarFecharJanela && isPopUPEconti(window)){
+		var fechar = window.confirm("Deseja fechar a janela?");
+	}	
 	//alert(urlJanela);
-	window.location.href = urlJanela;	
+	if(pNomeJanelaOpcaoComplementar == null){
+		window.location.href = urlJanela;		
+	}else{
+		window.open(urlJanela, pNomeJanelaOpcaoComplementar);	
+	}
+	if(fechar){
+		window.close();		
+	}
 }
 
 function meuConfirmPersonalizado(mensagem, textoBotaoConfirmar = 'Sim', textoBotaoCancelar = 'Nao') {
@@ -3084,6 +3108,3 @@ async function mostrarConfirm(msg) {
   const resultado = await meuConfirmPersonalizado(msg);
   return resultado ;
 }
-
-
-

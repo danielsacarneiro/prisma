@@ -663,6 +663,7 @@ function iniciar(){
 		            	"<?=voContratoInfo::$nmAtrIndiceReajuste?>",
 		            	"<?=voContratoInfo::$nmAtrEmailsAlternativosGestao?>",
 		            	"<?=voContratoInfo::$nmAtrPlContratacaoPNCP?>",
+		            	"<?=getIdTelaCampoHiddenComCheckBox(voContratoInfo::$nmAtrPlContratacaoPNCP)?>",		            	
 		            	"<?=voContratoInfo::$nmAtrContratoPNCP?>"
 		            	];
 	            </SCRIPT>

@@ -73,45 +73,12 @@ if (!isColecaoVazia($colecaoMov)){
 $votermovigenteReajuste = new vocontrato();
 $isConsultaPorDataVigencia = isAtributoValido($dtReajuste);
 if($isConsultaPorDataVigencia){
-	/*if(!isColecaoVazia($colecaoMov)){
-		$registro = $colecaoMov[0];
-		//traz o vigente na data repassada
-		$votermovigenteReajuste->getDadosBanco($registro);		 
-		$dtBase = $registro[voContratoInfo::$nmAtrDtBaseReajuste];		 
-	}else{*/
-	
-	/*function getNumMesesUltimaProrrogContratoEventoArray(
-			$votermo
-			, $dtVigenciaHTML=null
-			, $excluirTermoDaConsulta=true
-			, $levantarExcecao = false
-			, $voContratoInfoPK = null
-			, $inTrazerUltimoSeVigenciaEncerrada=false
-			,$comMsgOrientacao=true){*/
-	
-	/*function getContratoVigentePorArray($pArray, $isLevantarExcecao = true){
-		$vocontrato = $pArray[0];
-		$pData = $pArray[1];
-		$isTpVigenciaMAxSq = $pArray[2];
-		$inTrazerVigenciaFutura = $pArray[3];
-		$inTermoARetornarSeDataNula = $pArray[4];
-		$inTrazerApostilamento = $pArray[5];
-		$inTrazerPublicados = $pArray[6];
-		$inTrazerAssinados = $pArray[7];
-		$inTrazerApenasDeContratoExecucao = $pArray[8];
-		$voTermoExcludente = $pArray[9];
-		$inTrazerProrrogacao = getAtributoComoBooleano($pArray[10]);*/
-	
 				
 		$array = array($vocontratoMater, $dtReajuste, true, false, false, false, false, true, true, false, true);
 		$registrovigente = getContratoVigentePorArray($array)[0];
 		$votermovigenteReajuste = vocontrato::getVODeRegistroBanco($registrovigente);		
-		/*$array = getNumMesesUltimaProrrogContratoEventoArray($vocontratoMater, $dtReajuste, true, false, null, false);		
-		$votermovigenteReajuste = $array[1];
-		$registrovigente = $array[2];*/		
 		
 		$dtBase = $dtBaseReajuste;
-	//}
 	
 	$texto = getObsPeriodoReajusteContrato(array($votermovigenteReajuste, $dtReajuste, $dtBase));
 	//$texto = getTextoHTMLDestacado($texto, constantes::$CD_OPCAO_SEM_COR, false, "yellow");	
@@ -217,27 +184,6 @@ function detalhar(isExcluir) {
             	?>
 			</TD>
         </TR>
-		<!--  <TR>
-            <TH class="campoformulario" nowrap>Período de Movimentação:</TH>
-            <TD class="campoformulario" colspan="3">
-            	<INPUT type="text" 
-            	       id="<?=vocontrato::$nmAtrDtVigenciaInicialContrato?>" 
-            	       name="<?=vocontrato::$nmAtrDtVigenciaInicialContrato?>" 
-            			value="<?php echo($dtVigenciaInicial);?>"
-            			onkeyup="formatarCampoData(this, event, false);" 
-            			class="camporeadonly" 
-            			size="10" 
-            			maxlength="10" <?=$readonly?>> a
-            	<INPUT type="text" 
-            	       id="<?=vocontrato::$nmAtrDtVigenciaFinalContrato?>" 
-            	       name="<?=vocontrato::$nmAtrDtVigenciaFinalContrato?>" 
-            			value="<?php echo(getData($dtFinalAConsiderar));?>"
-            			onkeyup="formatarCampoData(this, event, false);" 
-            			class="camporeadonly" 
-            			size="10" 
-            			maxlength="10" <?=$readonly?>>
-			</TD>
-        </TR>-->
         </TBODY>
     </TABLE>
     </DIV>
