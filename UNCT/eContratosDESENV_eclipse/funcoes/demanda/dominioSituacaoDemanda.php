@@ -149,6 +149,16 @@ Class dominioSituacaoDemanda extends dominio{
 		);				
 	}
 	
+	static function getColecaoAssinaturaContratoObrigatoria(){	    
+	    return array(
+	            self::$CD_SITUACAO_DEMANDA_FECHADA,
+	            self::$CD_SITUACAO_EM_PUBLICACAO,
+	            self::$CD_SITUACAO_AGUARDANDO_LICON,
+	            self::$CD_SITUACAO_PARA_FECHAMENTO,
+	            self::$CD_SITUACAO_AGR_GARANTIA
+	    );
+	}	
+	
 	static function getCorLinha($voAtual, $voContratoDadosDemandaAtual=null, $registro=null){
 		if(isAtributoValido($voAtual->tpDemandaContrato)){
 			$isreajuste = existePeloMenosUmItemNoArrayOuString(array_keys(dominioTipoDemandaContrato::getColecaoAlteraVLUnitario()), $voAtual->tpDemandaContrato);

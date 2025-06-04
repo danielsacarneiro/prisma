@@ -13,10 +13,15 @@ setCabecalho($titulo);
 
 $vo = new voDemanda();
 $filtro  = new filtroConsultarDemandaUsuario(false, true);
-$filtro->cdSetorVinculo = getAtributoHTMLGETouPOST(voUsuarioInfo::$nmAtrCdSetorVinculo);
+$cdSetor = getAtributoHTMLGETouPOST(voUsuarioInfo::$nmAtrCdSetorVinculo);
+if(!isAtributoValido($cdSetor)){
+    $cdSetor = dominioSetor::$CD_SETOR_GEAC;
+}
+$filtro->cdSetorVinculo = $cdSetor;
 $filtro->inCaracteristicasUsu = getAtributoHTMLGETouPOST(voUsuarioInfo::$nmAtrInCaracteristicas);
 $filtro->inDesativado = getAtributoHTMLGETouPOST(voUsuarioInfo::$nmAtrInDesativado);
 $filtro->situacao = getAtributoHTMLGETouPOST(voDemanda::$nmAtrSituacao);
+
 $vodemanda = new voDemanda();
 $tpdemandacontrato = getAtributoHTMLGETouPOST(voDemanda::$nmAtrTpDemandaContrato);
 $dtreferencia = getAtributoHTMLGETouPOST(voDemanda::$nmAtrDtReferencia);

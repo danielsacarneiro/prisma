@@ -80,10 +80,12 @@ class dbcontrato extends dbprocesso {
 				$nmTabelaPessoa . "." . vopessoa::$nmAtrDoc,
 				"$nmTabelaContratoInfo." . voContratoInfo::$nmAtrInEscopo,
 				"$nmTabelaContratoInfo." . voContratoInfo::$nmAtrCdClassificacao,
-		    "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrAnoPlContratacaoPNCP,
-		    "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrCdPlContratacaoPNCP,
-		    "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrPlContratacaoPNCP,
-		    "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrProcLicitatorio,
+		        "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrAnoPlContratacaoPNCP,
+		        "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrCdPlContratacaoPNCP,
+		        "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrPlContratacaoPNCP,
+		        "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrCdContratoPNCP,
+		        "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrProcLicitatorio,
+		        "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrInCaracteristicas,
 		    
 				getSQLCOALESCE(array("$nmTabelaContratoInfo.".voProcLicitatorio::$nmAtrCdModalidade, vocontrato::$nmAtrCdModalidadeProcessoLicContrato), voProcLicitatorio::$nmAtrCdModalidade),
 				getSQLCOALESCE($arrayCoalesce, vocontrato::$nmAtrProcessoLicContrato),
@@ -757,7 +759,7 @@ class dbcontrato extends dbprocesso {
 			throw new excecaoAtributoObrigatorio("Indique a data de fim de vigência para o apostilamento.");
 		}
 		
-		if(!$isMater && !$naovalidadata){ 
+		if(!$isMater && !$naovalidadata){
 			//quando for inclusao, procura o ultimo termo mesmo que em data futura pra validar
 			//CONFIRMAR SE O USO DO $isAlteracao ESTÁ CORRETO
 			//COMENTÁRIO INSERIDO EM 19/11/2024 quando andrielle tentava fechar a demanda do 6 TA ao CSAFI 39/19
@@ -769,9 +771,12 @@ class dbcontrato extends dbprocesso {
 			}						  
 			//varDumpAdmin($registrotemp);
 			//$registrotemp = getRegistroContratoVigenteValido($vo, $vo->dtAssinatura, true, FALSE, true);
-			$vocontratotemp = vocontrato::getVODeRegistroBanco($registrotemp[0]);
+			$registrocontrato = $registrotemp[0];
+			$vocontratotemp = vocontrato::getVODeRegistroBanco($registrocontrato);
+			$vocontratoinfotemp = voContratoInfo::getVODeRegistroBanco($registrocontrato);
 			//varDumpAdmin($registrotemp);
 			//$vocontratotemp = new vocontrato();
+			$isEscopo = getAtributoComoBooleano($vocontratoinfotemp->inEscopo);
 			$dsTermoUltProrrog = $vocontratotemp->getMensagemRetornoTelaSucesso();
 			$dsTermoUltProrrog = "($dsTermoUltProrrog)";
 			$dtfimvigenciaAtualValida = $vocontratotemp->dtVigenciaFinal;
@@ -830,14 +835,7 @@ class dbcontrato extends dbprocesso {
 				//se a data de assinatura eh nao nula, a demanda relacionada tem que informar o modo como foi assinado
 				$temInformacaoFaseAssinatura = isAtributoValido($inFaseDemanda) && existePeloMenosUmItemNoArrayOuString(dominioFaseDemanda::getColecaoFaseContratoAssinado(), $inFaseDemanda);
 				$isDemandaAberta = array_key_exists($voDemanda->situacao, dominioSituacaoDemanda::getColecaoAFazer());
-				
-				/*if($temDemanda){					
-					if(!$temInformacaoFaseAssinatura && $isDemandaAberta){
-						throw new excecaoAtributoObrigatorio("Considerando que há uma data de assinatura, preencha a informação de como o termo foi assinado na demanda relacionada em '".vodemanda::getTituloJSP()
-								. "'|" . $voDemanda->getMensagemRetornoTelaSucesso());
-					}
-				}*/
-				
+								
 				$isDemandaImpressa = isAtributoValido($inFaseDemanda) && existeItemNoArrayOuString(dominioFaseDemanda::$CD_ASSINADO_FISICO, $inFaseDemanda);  
 				$isNAOpermiteAssinaturaDiaNaoUtil = $isMater || $isDemandaImpressa; 
 				if(!isDiaUtil($dtAssinatura) && $isNAOpermiteAssinaturaDiaNaoUtil){
@@ -937,7 +935,7 @@ class dbcontrato extends dbprocesso {
 				//EXEMPLO se $isprazomodvigenciaMAIOR for true, mas houve reducao de despesa, nao da p dizer que houve reducao do contrato posto que o valor global pode ser maior
 				//VERIFICAR PORQUE O MODVIGENCIA COMPARA COM O VALOR GLOBAL
 					if($isAlteraAMenor){
-						//DIMINUI VALOR DO CONTRATO
+						//DIMINUI VALOR DO CONTRATO						
 						if($isprazomodvigenciaMAIOR){
 							$vo->acrescentarMsgComplementarRetornoTela("Considerando que houve aumento da vigência, CONFIRME se realmente houve redução do valor do contrato.");
 						}else if($vlComparar >= $vlreferencia){						
@@ -949,7 +947,7 @@ class dbcontrato extends dbprocesso {
 						//AUMENTA VALOR DO CONTRATO
 						if($isprazomodvigenciaMENOR){
 							$vo->acrescentarMsgComplementarRetornoTela("Considerando que houve redução da vigência, CONFIRME se de fato houve aumento do valor do contrato.");
-						}else if($vlComparar <= $vlreferencia){
+						}else if($vlComparar <= $vlreferencia && !$isEscopo){
 							throw new excecaoGenerica("Verifique o valor $msgValor do termo, posto se tratar de aumento de despesa.
 								<br>Vl.Termo = '" . getMoeda($vlComparar)
 								. ";<br>Vl.Anterior = '" . getMoeda($vlreferencia) . "'");
@@ -977,10 +975,12 @@ class dbcontrato extends dbprocesso {
 			//$vocontratosubstituidoinfo = new voContratoInfo();
 			$exigeContinuidade = in_array($vocontratosubstituidoinfo->inPrazoProrrogacao, dominioProrrogacaoContrato::getColecaoFundamentacaoServicoContinuo());
 			
-			//varDumpAdmin(1);
-			$vocontratoinfo = getVOContratoInfoPorChave($vo);
-			//varDumpAdmin(2);
-			$caracteristicasInfo = $vocontratoinfo->inCaracteristicas;				
+			//$vocontratoinfo = getVOContratoInfoPorChave($vo);
+			$caracteristicasInfo = $vocontratoinfotemp->inCaracteristicas;
+			if(!isAtributoValido($caracteristicasInfo)){
+			    //alterado para consultar o voconrtatoinfo somente la em cima
+			    throw new excecaoGenerica("ERRO MONITORADO: Falar com Daniel!");
+			}
 			$isDescontinuoInfo = existeItemNoArrayOuString(dominioCaracteristicasContratoInfo::$CD_CONTRATO_NAO_CONTINUO, $caracteristicasInfo);
 			$msg = null;
 			//varDumpAdmin($vocontratosubstituidoinfo->inPrazoProrrogacao);

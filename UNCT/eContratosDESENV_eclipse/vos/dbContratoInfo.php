@@ -349,6 +349,7 @@ class dbContratoInfo extends dbprocesso {
 				$nmTabelaContratoInfo . "." . vocontrato::$nmAtrAnoContrato,
 				$nmTabelaContratoInfo . "." . vocontrato::$nmAtrCdContrato,
 				$nmTabelaContratoInfo . "." . vocontrato::$nmAtrTipoContrato,
+		        $nmTabelaContratoInfo . "." . voContratoInfo::$nmAtrInEscopo,
 				
 				$nmTabContratoMater . "." . vocontrato::$nmAtrSqContrato . " AS " . filtroConsultarContratoConsolidacao::$NmColSqContratoMater,				
 				"$nmTabContratoATUAL." . filtroConsultarContratoConsolidacao::$NmColSqContratoAtual,
@@ -828,7 +829,7 @@ class dbContratoInfo extends dbprocesso {
 
 			$temjustificativa = true;
 			foreach ($inPendencias as $item){
-				$descricao = dominioAutorizacao::getDescricao($item);
+			    $descricao = dominioAutorizacao::getDescricaoStatic($item, dominioAutorizacao::getColecaoPendencias());
 				$temjustificativa = existeItemNoArrayOuString($descricao, $vo->obs, FALSE);
 				if(!$temjustificativa){
 					$msg = "Informe no campo 'observações' o motivo da indicação das pendências '$descricao', usando a palavra chave referente a cada setor.";

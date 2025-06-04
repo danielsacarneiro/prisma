@@ -1889,8 +1889,9 @@ class dbprocesso {
 	 * @throws excecaoGenerica
 	 * @return NULL|STRING
 	 * 
-	 * EXEMPLO:	$arrayAtributosEspecificosCdValor[voContratoInfo::$nmAtrInSeraProrrogado] = "inSeraProrrogado";
-  				$arrayAtributosEspecificosCdValor[voContratoInfo::$nmAtrSEIContratoSubstituto] = "SEIContratoSubstituto";
+	 * EXEMPLO:	
+ 						$pArrayNmAtributos[voDemanda::$nmAtrPrioridade] = array("prioridade", dominioTpDadosSQL::$CD_TP_DADO_DECIMAL);
+						$pArrayNmAtributos[voDemanda::$nmAtrCdUsuarioUltAlteracao] = array("cdUsuarioUltAlteracao", dominioTpDadosSQL::$CD_TP_DADO_DECIMAL);
 	 */
 	function alterarVOAtributosEspecificos($voentidade, $pArrayNmAtributos, $pComControleTransacao=true, $levantarExcecao = true, $retornarVOAtualizado = false){
 		if($voentidade == null){

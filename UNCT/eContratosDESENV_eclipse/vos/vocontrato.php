@@ -8,6 +8,7 @@ include_once(caminho_funcoes."documento/dominioTpDocumento.php");
 include_once(caminho_funcoes."documento/biblioteca_htmlDocumento.php");
 include_once(caminho_funcoes."contrato/dominioConsultaArquivoContrato.php");
 include_once(caminho_funcoes."contrato/dominioPNCPTpContrato.php");
+include_once(caminho_funcoes."contrato/dominioPNCPTpTermoContrato.php");
 include_once(caminho_funcoes. "contrato/biblioteca_htmlContrato.php");
 
 include_once(caminho_funcoes. "contrato/dominioAutorizacao.php");

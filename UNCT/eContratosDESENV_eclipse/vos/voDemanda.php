@@ -214,6 +214,19 @@ class voDemanda extends voentidade {
 		return $retorno;
 	}
 	
+	/**
+	 * usda para chaver os atributos da entidade com os ID´s 
+	 * @return string[]
+	 */
+	static function getAtributosPorID() {
+	    $retorno = array (
+	            self::$nmAtrAno => "ano",
+	            self::$nmAtrCd => "cd"
+	    );
+	    
+	    return $retorno;
+	}
+	
 	function getAtributosChavePrimaria() {
 		$retorno = array (
 				self::$nmAtrAno,

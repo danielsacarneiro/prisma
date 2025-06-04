@@ -1974,17 +1974,45 @@ function getColecaoDemandasAtualizarPublicacao(){
  * @throws excecaoAtributoInvalido
  * @return string
  */
-function atualizarArquivoPublicacaoContratoTexto($texto, $datahtmlpublicacao, $arquivopublic = null){	
+function atualizarArquivoPublicacaoContratoTexto($datahtmlpublicacao, $arquivopublic = null, $texto=null){
+    
+    if(!isAtributoValido($arquivopublic) && !isAtributoValido($texto)){
+        throw new excecaoAtributoInvalido("Verifique o conteúdo a publicar!");
+    }
+    
+    if(isAtributoValido($arquivopublic)){
+        $log .= "Publicação se dará por leitura do arquivo!";
+        $texto = lerPdfDeUploadEExibirConteudoTexto($arquivopublic);
+        $datas = converterDatasExtensoParaPadrao($texto);
+        $datas = array_unique($datas);
+        
+        if(sizeof($datas) != 1){
+            $colecaodatas = getColecaoComoStringFormatada($datas, true);
+            throw new excecaoAtributoInvalido("Mais de uma data de publicação reconhecida no texto. Favor informar a data correta manualmente!<br>Datas: $colecaodatas");
+        } 
+        
+        $datahtmlpublicacao = $datas[0];
+        
+        if($texto === false){
+            throw new excecaoGenerica("Erro ao recuperar dados do arquivo de publicação!");
+        }
+        
+        $texto = normalizarString($texto);
+        
+        //throw new excecaoGenerica($texto);
+    }else{
+        $log .= "Publicação se dará por leitura do texto inserido!";        
+        if(!isAtributoValido($texto)){
+            throw new excecaoAtributoInvalido("Não há conteúdo de texto de publicacao para importar!");
+        }        
+    }        
+    
 	$dbdemandaTram = new dbDemandaTramitacao();
 	$textoOrientacao = "ASSINADAS e NÃO PUBLICADAS";
 	
 	$colecaoDemandasPublicadas = getColecaoDemandasAtualizarPublicacao();	
 	//varDumpAdmin($colecaoDemandasPublicadas);
-	
-	if(!isAtributoValido($texto)){
-		throw new excecaoAtributoInvalido("Texto selecionado inexistente.");
-	}
-	
+		
 	if(!isAtributoValido($datahtmlpublicacao)){
 		throw new excecaoAtributoInvalido("A data é de informação obrigatória.");
 	}
@@ -2306,6 +2334,15 @@ function temDocAutomaticoDemanda($vodemtramparam){
 	$incluirDocAut = existeStr1NaStr2($strID, $vodemtramparam->textoTram);
 	return $incluirDocAut;
 }
+
+function temDocAutomaticoDemandaPorTipoValido($vodocautdem, $tipodoc, $setor=null){
+    if(!isAtributoValido($setor)){
+        $setor = dominioSetor::$CD_SETOR_GEAC;
+    }
+    $retorno = $vodocautdem != null && $vodocautdem->cdSetor == $setor && $vodocautdem->tp == $tipodoc;
+    return  $retorno;
+}
+
 /**
  * retorna um vodocumento para ser incluido automatico
  * @param string $vodemantram

@@ -156,20 +156,11 @@ function confirmar() {
 			            <TABLE id="table_barraacoes" class="barraacoes" cellpadding="0" cellspacing="0">
 			                <TBODY>
 			                    <TR>
-			            		<TH class="campoformulario" nowrap>Texto:</TH>
-			            		<TD class="campoformulario" colspan="3">
-								<textarea rows=14 cols="90" id="<?=vocontrato::$nmAtrObservacaoContrato?>" name="<?=vocontrato::$nmAtrObservacaoContrato?>"
-										onBlur="javascript:this.value=normalizar(this.value);contarTermosPublicacao(this.value);" 
-										class="camponaoobrigatorio" required <?=getMsgPlaceHolder("Insira o texto da publicação.")?>></textarea>  
-								</TD>
-			        			</TR>	                    
-			                    <TR>
 			            		<TH class="campoformulario" nowrap>Arquivo:</TH>
 			            		<TD class="campoformulario" colspan="3">
-			            		<?php 
-			            		
+			            		<?php 			            		
 	                			//$jsUpload = "criarNomeDocumento(this);";
-	                			if(isUsuarioAdmin()){
+	                			if(isUsuarioChefia()){
 		                			$borrachaUpload = getBorracha(array(voDocumento::$ID_REQ_FILE_UPLOAD),$jsUpload);                	
 		                			echo "<b>Novo:</b> " . getInputFile(voDocumento::$ID_REQ_FILE_UPLOAD, voDocumento::$ID_REQ_FILE_UPLOAD, "onChange='$jsUpload'") . "$borrachaUpload";
 		                			
@@ -194,8 +185,16 @@ function confirmar() {
 			        			</TR>			                    
 			            		<TH class="campoformulario" nowrap>Dt.Publicação:</TH>
 			            		<TD class="campoformulario" colspan="3">
-								<?=getInputTextData(vocontrato::$nmAtrDtPublicacaoContrato, vocontrato::$nmAtrDtPublicacaoContrato, "", constantes::$CD_CLASS_CAMPO_OBRIGATORIO)?>  
+								<?=getInputTextData(vocontrato::$nmAtrDtPublicacaoContrato, vocontrato::$nmAtrDtPublicacaoContrato, "", constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO)?>  
 								</TD>
+								<TR>
+			            		<TH class="campoformulario" nowrap>Texto:</TH>
+			            		<TD class="campoformulario" colspan="3">
+								<textarea rows=8 cols="90" id="<?=vocontrato::$nmAtrObservacaoContrato?>" name="<?=vocontrato::$nmAtrObservacaoContrato?>"
+										onBlur="javascript:this.value=normalizar(this.value);contarTermosPublicacao(this.value);" 
+										class="camponaoobrigatorio" <?=getMsgPlaceHolder("Insira o texto OPCIONAL da publicação.")?>></textarea>  
+								</TD>
+			        			</TR>								
 			        			</TR>			                    
 						        <TR>
 						            <TD class="conteinerbarraacoes" colspan=2>

@@ -186,7 +186,7 @@ function iniciar(){
 	            <TH class="campoformulario" nowrap width="1%">Pendências:</TH>
 	            <TD class="campoformulario" colspan=1>
 	            <?php 
-	            echo dominioAutorizacao::getHtmlChecksBoxDetalhamento("", $vo->inPendencias, 1);	             
+	            echo dominioAutorizacao::getHtmlChecksBoxDetalhamento("", $vo->inPendencias, 1, false, dominioAutorizacao::getColecaoPendencias());	             
 	             ?>
 	            </TD>	            
 	        </TR>

@@ -265,7 +265,7 @@ class filtroConsultarDemandaUsuario extends filtroManter{
 		}
 		
 		
-		$conector = "\n AND ";
+		//$conector = "\n AND ";
 		$filtro = $filtro . $conector . "$nmTabelaDemanda." . voDemanda::$nmAtrCdPessoaRespUNCT . " IS NOT NULL ";
 		//remove a exibicao do chefe da unct
 		if(!isUsuarioAdmin()){

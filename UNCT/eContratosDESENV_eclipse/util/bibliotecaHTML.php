@@ -2857,15 +2857,41 @@ function exibirLetreiro($texto){
 	return "<marquee>$texto</marquee>";
 }
 
+function getMSGComunicacaoSEI(){
+    $msg = null;
+    $validar = existeStr1NaStr2("/eContratosDESENV_eclipse/index.php", getURLPaginaPHP());
+    if($validar){
+        try{            
+            getObjetoComunicacaoSEI();
+        }catch (excecaoServicoSEIIndisponivel $ex){
+            $msg .= "Falha na integração com o SEI. Favor aguardar restabelecimento.";        
+        }catch (excecaoGenerica $ex){
+            $msg .= $ex->getMsgEconti();
+        }catch (Exception $ex){
+            ;
+        }
+    }
+    
+    return $msg;    
+}
+
 function exibirMensagemTemporaria(){
+    $msg = null;
 	if(voMensageria::$ATIVADO_LETREIRO){
+	    
+	   $msg = getMSGComunicacaoSEI();	   
+	   $temerroSEI = isAtributoValido($msg);
+	    
 		$vousu = getVOUsuarioInfoLogado();
 		//$vousu = new voUsuarioInfo();
 		$iseduardo = ($vousu->id + 0) == 19; 
 		//if($iseduardo && isUsuarioVinculoSetor(dominioSetor::$CD_SETOR_GEAC,$vousu)){
 		if(isUsuarioVinculoSetor(dominioSetor::$CD_SETOR_GEAC,$vousu)){
-			$msg = voMensageria::$MSG_TEMPORARIA_LETREIRO;
-			$retorno = exibirLetreiro("<b>".constantes::$nomeSistema." informa: $msg</b>");
+			//$msg .= voMensageria::$MSG_TEMPORARIA_LETREIRO;
+		    if($temerroSEI){
+		     $msg = "Mensagem AUTOMÁTICA exibida apenas no MENU inicial: $msg";
+			 $retorno = exibirLetreiro("<b>".constantes::$nomeSistema." informa: $msg</b>");
+		    }
 		}
 	}
 	return $retorno;

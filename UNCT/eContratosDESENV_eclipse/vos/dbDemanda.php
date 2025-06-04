@@ -1754,6 +1754,22 @@ class dbDemanda extends dbprocesso {
 		return $retorno [0];
 	}
 	
+	function validarSituacaoDemanda($vo, $vocontrato) {
+	    $retorno = true;
+	    //$vo = new voDemanda();
+	    //$vocontrato = new vocontrato();
+	    $situacao = $vo->situacao;
+	    $istpdemandacontrato = $vocontrato != null;
+	    if($istpdemandacontrato){
+    	    if(!isAtributoValido($vocontrato->dtAssinaturaSQL) && in_array($situacao, dominioSituacaoDemanda::getColecaoAssinaturaContratoObrigatoria())){
+    	        throw new excecaoGenerica("Situação da demanda exige assinatura do contrato.");
+    	        $retorno = false;	        
+    	    }
+	    }
+
+	    return $retorno;
+	}
+	
 	/**
 	 * atualmente, $voContratoDemandaAtualizado so eh setado quando da atualizacao automatica das publicacoes
 	 * $vodemandatram eh opcional pro caso de precisar de informacoes da tramitacao atual quando existir
@@ -1876,10 +1892,10 @@ class dbDemanda extends dbprocesso {
 					throw new excecaoGenerica("Para a situação desejada, insira o documento SEI do contrato na demanda (sugere-se o uso do 'doc.expresso').");
 				}
 			}
+			
+			$this->validarSituacaoDemanda($vo, $vocontratoDemanda);
 		}
-		
-		$isSituacaoValidarItens = false;
-		$jaconsultoucontrato = false;
+	
 		// consulta o contrato nas situacoes abaixo para validacoes
 		if ($isSituacaoAFechar || $isSituacaoEmAssinatura || $isSituacaoEmPublicacao || $isSituacaoArquivar || $isSituacaoARevisar || ($isSituacaoNovaFechada && ! $naoValidarFechamento)) {
 			// echooAdmin("entrou1");
@@ -1938,9 +1954,7 @@ class dbDemanda extends dbprocesso {
 					static::validarDadosEntidadeArray ( $vocontratoInfo->getValoresAtributosObrigatoriosDemanda () );
 					
 					isProrrogacaoValida ( $vocontratoDemanda, $vocontratoInfo );
-				}
-				
-				$jaconsultoucontrato = true;
+				}				
 			}
 		}
 		
@@ -2093,10 +2107,11 @@ class dbDemanda extends dbprocesso {
 					    if(!$garantiaSinalizada){
     						 throw new excecaoGenerica ( "Fechamento não permitido: informe a fase de prestação da garantia na demanda/contrato. |" . $vocontratoDemanda->getCodigoContratoFormatado ( true ) );
 					    }else{
-					        $existeDocTermoGarantia = getDocumentoContrato ( $vocontratoDemanda, dominioTpDocumento::$CD_TP_DOC_GARANTIA) != null;
+					        $existeDocAutomTermoGarantia = temDocAutomaticoDemandaPorTipoValido($vodocautdem, dominioTpDocumento::$CD_TP_DOC_GARANTIA);
+					        $existeDocTermoGarantia = $existeDocAutomTermoGarantia || getDocumentoContrato ( $vocontratoDemanda, dominioTpDocumento::$CD_TP_DOC_GARANTIA) != null;
 					        if (! $existeDocTermoGarantia) {
 					            throw new excecaoGenerica ( "Fechamento não permitido: inclua o documento '".dominioTpDocumento::getDescricao(dominioTpDocumento::$CD_TP_DOC_GARANTIA)
-					                ."' na demanda. |" . $vocontratoDemanda->getCodigoContratoFormatado ( true ) );
+					                ."' na demanda. |" . $vocontratoDemanda->getCodigoContratoFormatado ( true ) ); 
 					        }					        
 					    }
 					}
@@ -2559,21 +2574,40 @@ class dbDemanda extends dbprocesso {
 				$filtro->vocontrato->tipo = $vocontrato->tipo;
 				$filtro->vocontrato->cdEspecie = $vocontrato->cdEspecie;
 				$filtro->vocontrato->sqEspecie = $vocontrato->sqEspecie;
-				$filtro->setCdHistorico ( constantes::$CD_NAO, new voDemanda () );
-				// $filtro->inDesativado = constantes::$CD_NAO;
-				$filtro->situacaoExceto = dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_ARQUIVADA;
-				// $filtro->vodemanda->tpDemandaContrato = array(dominioTipoDemandaContrato::$CD_TIPO_PRORROGACAO);
+
+				//consulta a demanda para o mesmo termo e mesmas caracteristicas
+				//varDumpAdmin($voDemanda->tpDemandaContrato);
+				$filtro->vodemanda->tpDemandaContrato = $voDemanda->tpDemandaContrato;
+				//throw new excecaoAtributoInvalido(getColecaoComoStringFormatada($voDemanda->tpDemandaContrato));
 				
-				// $filtro->vodemanda->situacao = array(dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_A_FAZER);
+				$filtro->setCdHistorico ( constantes::$CD_NAO, new voDemanda () );
+				$filtro->situacaoExceto = dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_ARQUIVADA;
+				
 				$colecao = $this->consultarTelaConsulta ( $voDemanda, $filtro );
 				
+				$colecaoAtributosDemanda = voDemanda::getAtributosPorID();
+				$arrayAcomparar = array($colecaoAtributosDemanda[vodemanda::$nmAtrAno], $colecaoAtributosDemanda[vodemanda::$nmAtrCd]);
+				$chavePrincipal = getChaveVOPorArrayAtributos($voDemanda, $arrayAcomparar);
+				
 				$retorno = ! isColecaoVazia ( $colecao );
+								
 				// $vocontrato = new vocontrato();
 				if ($retorno) {
-					// var_dump($colecao);
-					$msg = "Já existe uma demanda para o " . $vocontrato->getCodigoContratoFormatado ( true ) . ".<br>Verifique se o TERMO indicado está correto.";
-					$msg .= "<br>Se desejar continuar, sinalize o tipo da demanda como '" . dominioTipoDemandaContrato::$DS_TIPO_OUTROS . "', e a espécie do termo como '" . dominioEspeciesContrato::$DS_ESPECIE_CONTRATO_MATER . "'.";
-					throw new excecaoGenerica ( $msg );
+				    $registrocomparar = $colecao[0];
+				    $vodemandaTemp = new voDemanda();
+				    $vodemandaTemp->getDadosBanco($registrocomparar);
+				    $chaveComparar = getChaveVOPorArrayAtributos($vodemandaTemp, $arrayAcomparar);
+				    
+				    $ismesmademanda = $chaveComparar == $chavePrincipal;
+				    /*var_dump($ismesmademanda);
+				    var_dump($chaveComparar);
+				    var_dump($chavePrincipal);*/
+					
+				    if(!$ismesmademanda){
+    					$msg = "Já existe uma demanda para o " . $vocontrato->getCodigoContratoFormatado ( true ) . ".<br>Verifique se o TERMO indicado está correto.";
+    					$msg .= "<br>Se desejar continuar, sinalize o tipo da demanda como '" . dominioTipoDemandaContrato::$DS_TIPO_OUTROS . "', e a espécie do termo como '" . dominioEspeciesContrato::$DS_ESPECIE_CONTRATO_MATER . "'.";
+    					throw new excecaoGenerica ( $msg );
+				    }
 				}
 			}
 		}
@@ -2900,10 +2934,20 @@ class dbDemanda extends dbprocesso {
 		//encaminharDemanda(&$vo, $comControleTransacao=true, $vocontratoatualizado=null, $isTramitacaoPrincipal=true) {				
 	}
 	
-	static function validarPublicacaoPNCP($vo, $levantarExcecao = true) {
+	/**
+	 * 
+	 */
+	static function validarPublicacaoPNCP($vo, $registro, $levantarExcecao = true) {
 	    $retorno = true;
 	    //varDumpAdmin($vo);
 	    try{
+	        $vocontratoinfo = new voContratoInfo();
+	        $vocontratoinfo->getDadosBanco($registro);
+	        
+	        $contratoPNCP = $vocontratoinfo->contratoPNCP;
+	        if(isAtributoValido($contratoPNCP)){
+	            throw new excecaoGenerica("Publicação PNCP não permitida: termo já publicado '$contratoPNCP' .");
+	        }
     	    //$vo = new voDemanda();
     	    $tpdemandacontrato = $vo->tpDemandaContrato;
     	    //$vocontrato = $vo->getContrato();    	    
@@ -2921,8 +2965,7 @@ class dbDemanda extends dbprocesso {
             }            
             
 	    }catch (Exception $ex){
-	        $validar = !dominioTabelas::$IS_SERVIDOR_PNCP_TREIN;
-	        
+	        $validar = acessoPNCP::isServidorPNCPProducao();	        
 	        if(!$validar){
 	            //para ao menos informar o erro ocorrido
 	            echo getTextoHTMLDestaqueAmarelo("SISTEMA TESTE!<BR>");
@@ -2942,26 +2985,65 @@ class dbDemanda extends dbprocesso {
 	 * @param array $registro
 	 * @return vodemanda
 	 */
-	function publicarPNCP($vo, $registro){
-	    $this->validarPublicacaoPNCP ( $vo );
+	function publicarPNCP($vo, $registro, $isRetificacao=false){
+	    $this->validarPublicacaoPNCP ( $vo, $registro);
 	    
 	    if(!isUsuarioAdmin()){
 	       throw new excecaoGenerica("caaaaaaaaaaaaalma");
-	    }
-	    
+	    }	    
 	    //varDumpAdmin($registro);
 	    
-	    $token = getTokenAcesso();	    
-	    $arrayDadosAlternativosTeste = array('10572014000133', 2024, 2);	    
+	    $token = getTokenAcesso();
 	    
-	    //array($executouSucesso, array($log . $logsucesso, $location));
+	    //$arrayDadosAlternativosTeste = array('10572014000133', 2024, 2, 8, "RATIFICANDO TERMO 2");	    
+	    
 	    $array = incluirContratoPNCP(array($token, $registro, null, $arrayDadosAlternativosTeste));
+	    
 	    $executousucesso = $array[0];
 	    $arraydados = $array[1];
 	    $log = $arraydados[0];
 	    $location = $arraydados[1];
+	    //exemplo de retorno
+	    //https://treina.pncp.gov.br/pncp-api/v1/orgaos/10572014000133/contratos/2024/8
+	    $arrayRetorno = explode("/", $location);
+	    $tam = sizeof($arrayRetorno);
+	    varDumpAdmin($arrayRetorno);
 	    
+	    $cdContratoPNCP = $arrayRetorno[$tam-1];
+	    $anoContratoPNCP = $arrayRetorno[$tam-2];
+	    $cnpj = $arrayRetorno[$tam-4];
+	    if(!acessoPNCP::isCNPJ_PNCPValido($cnpj)){
+	        throw new excecaoGenerica("CNPJ '$cnpj' não está autorizado no PNCP!");
+	    }
+	    
+	    $contratoPNCP = getContratoPNCPFormatado($cnpj, $cdContratoPNCP, $anoContratoPNCP);
+	    isContratoPNCPFormatoValido($contratoPNCP);
 	    //EM CASO DE SUCESSO PROCESSAR O LOCATION PARA OBTER O CODIGO DO CONTRATO GERADO!!
+	    
+	    $vocontratoinfo = new voContratoInfo();
+	    $vocontratoinfo->getDadosBanco($registro);
+	    
+	    //$vousuinfo = new voUsuarioInfo();
+	    $vousuinfo = $vocontratoinfo->voUsuarioInfo;
+	    
+	    $vocontratoinfo->contratoPNCP = $contratoPNCP;
+	    $vocontratoinfo->anoContratoPNCP= $anoContratoPNCP;
+	    $vocontratoinfo->cdContratoPNCP = $cdContratoPNCP;	    
+	    $vocontratoinfo->cdUsuarioUltAlteracao = $vousuinfo->id;
+	    
+	    $dbcontratoinfo = new dbContratoInfo();
+	    $dbcontratoinfo->copiarConexao($this);	    
+	    
+	    $pArrayNmAtributos[voContratoInfo::$nmAtrContratoPNCP] = array("contratoPNCP", dominioTpDadosSQL::$CD_TP_DADO_STRING);
+	    $pArrayNmAtributos[voContratoInfo::$nmAtrAnoContratoPNCP] = array("anoContratoPNCP", dominioTpDadosSQL::$CD_TP_DADO_NUMERO);
+	    $pArrayNmAtributos[voContratoInfo::$nmAtrCdContratoPNCP] = array("cdContratoPNCP", dominioTpDadosSQL::$CD_TP_DADO_NUMERO);
+	    $pArrayNmAtributos[voContratoInfo::$nmAtrCdUsuarioUltAlteracao] = array("cdUsuarioUltAlteracao", dominioTpDadosSQL::$CD_TP_DADO_DECIMAL);
+	    
+	    //$vocontratoinfo = $dbcontratoinfo->alterarVOAtributosEspecificos($vocontratoinfo, $pArrayNmAtributos, true, true, true);
+	    $dbcontratoinfo->alterarVOAtributosEspecificos($vocontratoinfo, $pArrayNmAtributos);
+	    
+	    $vo->acrescentarMsgComplementarRetornoTela("Operação concluída com sucesso: $contratoPNCP");
+
 	    
 	    // Start transaction
 	    /*$this->cDb->retiraAutoCommit ();

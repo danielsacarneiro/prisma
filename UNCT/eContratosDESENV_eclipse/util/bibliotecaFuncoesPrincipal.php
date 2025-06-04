@@ -793,7 +793,10 @@ function getNmPaginaPHP() {
 	return getLinkChamadaPHP();
 }
 function getLinkChamadaPHP() {
-	return $_SERVER ['PHP_SELF'];
+	return getPaginaPHP();
+}
+function getPaginaPHP() {
+    return $_SERVER ['PHP_SELF'];
 }
 
 /**
@@ -1646,5 +1649,40 @@ function getTempoEmSegundosExpiracaoLonga(){
     return $tempoExpiracao;
 }
 
+/**
+ * Normaliza uma string, removendo acentos, um caractere Unicode específico e, opcionalmente, quebras de linha.
+ *
+ * @param string $stringtemp O texto a ser normalizado.
+ * @param bool $pRetirarPuloLinha Se TRUE, remove quebras de linha (\n). Padrão é TRUE.
+ * @return string A string normalizada.
+ */
+function normalizarString(string $stringtemp, bool $pRetirarPuloLinha = true): string {
+    // 1. Remover acentos (equivalente a normalize('NFD').replace(/[\u0300-\u036f]/g, ""))
+    // iconv é usado para converter entre conjuntos de caracteres, aqui de UTF-8 para ASCII sem transliteração
+    // que efetivamente remove os acentos sem substituir por outros caracteres (como ~ ou ').
+    // A segunda substituição é para remover quaisquer caracteres restantes que não sejam ASCII imprimíveis.
+    $stringtemp = iconv('UTF-8', 'ASCII//TRANSLIT', $stringtemp);
+    // Remove caracteres que não são letras, números ou espaços (pode precisar de ajuste dependendo do que é esperado)
+    // Para ser mais fiel ao regex JS que remove especificamente acentos, podemos usar preg_replace.
+    // Primeiro, normalize para NFD (se a extensão intl estiver disponível e ativada)
+    if (extension_loaded('intl')) {
+        $stringtemp = normalizer_normalize($stringtemp, Normalizer::FORM_D);
+    }
+    // Remove os diacríticos (acentos)
+    $stringtemp = preg_replace('/[\p{M}]/u', '', $stringtemp);
+    
+    
+    // 2. Remover o caractere '' (Start of Text - U+0002)
+    // str_replace é mais eficiente para substituições simples de strings
+    $stringtemp = str_replace("\x02", '', $stringtemp); // \x02 é a representação hexadecimal de U+0002
+    
+    // 3. Remover quebras de linha, se solicitado
+    if ($pRetirarPuloLinha) {
+        // str_replace para remover tanto \n (Unix) quanto \r (Macintosh antigo) e \r\n (Windows)
+        $stringtemp = str_replace(["\n", "\r"], '', $stringtemp);
+    }
+    
+    return $stringtemp;
+}
 
-?>
+

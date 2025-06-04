@@ -1,5 +1,8 @@
 <?php
 include_once 'bibliotecaFuncoesPrincipal.php';
+include_once caminho . 'vendor/autoload.php'; // Se você instalou via Composer
+
+use Smalot\PdfParser\Parser;
 
 Class arquivo{
 
@@ -526,6 +529,108 @@ class FileFilter {
 	}
 }
 
+/**
+ * Lê um arquivo PDF enviado via formulário e tenta extrair seu conteúdo de texto.
+ * Realiza validações básicas de upload e tipo de arquivo.
+ *
+ * @param array $arquivo_upload O array $_FILES para um único arquivo (ex: $_FILES['meu_pdf']).
+ * @return string|false O conteúdo de texto do PDF ou false em caso de erro ou validação falha.
+ */
+function lerPdfDeUploadEExibirConteudoTexto(array $arquivo_upload){
+    // --- 1. Validação Básica do Upload ---
+    if (!isset($arquivo_upload['error']) || is_array($arquivo_upload['error'])) {
+        $log .=  "Erro de upload: Parâmetros inválidos.\n";
+        $valido = false;
+    }
+    
+    switch ($arquivo_upload['error']) {
+        case UPLOAD_ERR_OK: // Sem erro de upload
+            break;
+        case UPLOAD_ERR_NO_FILE:
+            $log .=  "Erro de upload: Nenhum arquivo enviado.\n";
+            $valido = false;
+        case UPLOAD_ERR_INI_SIZE:
+        case UPLOAD_ERR_FORM_SIZE:
+            $log .=  "Erro de upload: Arquivo excedeu o tamanho máximo permitido.\n";
+            $valido = false;
+        default:
+            $log .=  "Erro de upload desconhecido: " . $arquivo_upload['error'] . "\n";
+            $valido = false;
+    }
+    
+    // --- 2. Validação do Tipo de Arquivo (MIME Type) ---
+    // É importante validar o tipo MIME para segurança.
+    // mime_content_type() é mais confiável que $_FILES['type']
+    $finfo = new finfo(FILEINFO_MIME_TYPE);
+    $mime_type = $finfo->file($arquivo_upload['tmp_name']);
+    
+    if ($mime_type !== 'application/pdf') {
+        $log .=  "Erro: O arquivo enviado não é um PDF. Tipo detectado: " . htmlspecialchars($mime_type) . "\n";
+        $valido = false;
+    }
+    
+    // --- 3. Processamento do PDF usando o caminho temporário ---
+    $caminhoTemporarioPdf = $arquivo_upload['tmp_name'];
+    
+    try {
+        $parser = new Parser();
+        $pdf    = $parser->parseFile($caminhoTemporarioPdf);
+        
+        $text = $pdf->getText(); // Extrai todo o texto do PDF
+        
+        // Opcional: extrair metadados (para exibir no terminal ou log)
+        $details = $pdf->getDetails();
+        $text .=  "--- Metadados do PDF ---\n";
+        foreach ($details as $key => $value) {
+            $text .=  ucfirst(str_replace('_', ' ', $key)) . ": " . htmlspecialchars($value) . "\n";
+        }
+        $text .=  "------------------------\n\n";
+        
+        $valido = $text;
+        
+    } catch (\Exception $e) {
+        $log .=  "Erro ao processar o PDF com Smalot/PdfParser: " . $e->getMessage() . "\n";
+        $valido = false;
+    }    
+    return $valido;    
+}
+
+/**
+ * Lê um arquivo PDF e tenta extrair seu conteúdo de texto.
+ *
+ * @param string $caminhoArquivoPdf O caminho completo para o arquivo PDF.
+ * @return string|false O conteúdo de texto do PDF ou false em caso de erro.
+ */
+function lerPdfEExibirConteudoTexto(string $caminhoArquivoPdf){
+    if (!file_exists($caminhoArquivoPdf)) {
+        $log .=  "Erro: O arquivo PDF não foi encontrado no caminho: " . htmlspecialchars($caminhoArquivoPdf) . "\n";
+        $valido = false;
+    }
+    
+    try {
+        //$parser = new \Smalot\PdfParser\Parser();
+        $parser = new Parser();
+        $pdf    = $parser->parseFile($caminhoArquivoPdf);
+        
+        $text = $pdf->getText(); // Extrai todo o texto do PDF
+        
+        // Opcional: extrair metadados (autor, título, etc.)
+        $details = $pdf->getDetails();
+        $text .=  "--- Metadados do PDF ---\n";
+        foreach ($details as $key => $value) {
+            $text .=  ucfirst(str_replace('_', ' ', $key)) . ": " . $value . "\n";
+        }
+        $text .=  "------------------------\n\n";
+        
+        $valido = $text;
+        
+    } catch (\Exception $e) {
+        $log .=  "Erro ao processar o PDF: " . $e->getMessage() . "\n";
+        $valido = false;
+    }
+    
+    return $valido;
+}
 
 
 

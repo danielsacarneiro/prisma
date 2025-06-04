@@ -85,6 +85,7 @@ class filtroManterContratoInfo extends filtroManter {
 	
 	var $voproclic = "";
 	var $vocontrato = "";
+	var $vocontratoinfo = "";
 	var $inNLC;
 		
 	// ...............................................................
@@ -92,6 +93,10 @@ class filtroManterContratoInfo extends filtroManter {
 		$voproclic = new voProcLicitatorio();
 		$voproclic->getDadosFormulario();
 		$this->voproclic = $voproclic;
+		
+		$vocontratoinfo = new voContratoInfo();
+		$vocontratoinfo->getDadosFormulario();
+		$this->vocontratoinfo = $vocontratoinfo;
 		
 		$this->cdContrato = @$_POST [voContratoInfo::$nmAtrCdContrato];
 		$this->anoContrato = @$_POST [voContratoInfo::$nmAtrAnoContrato];

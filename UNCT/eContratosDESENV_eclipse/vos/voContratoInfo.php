@@ -318,7 +318,7 @@ Class voContratoInfo extends voentidade{
 			//$vodemanda = new voDemandaTramitacao();
 			$isprioridadebaixa = $vodemanda->prioridade == dominioPrioridadeDemanda::$CD_PRIORI_BAIXA;
 			$isDemandaFechadaObs = $vodemanda->situacao == dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_FECHADA_PENDENTE;
-			$isDemandaDespachoValidoFechadaObs = existeStr1NaStr2Mais("peintegrado*pe-integrado", $vodemanda->textoTram, false, false, "*");
+			$isDemandaDespachoValidoFechadaObs = existeStr1NaStr2Mais("peintegrado*pe-integrado*PNCP", $vodemanda->textoTram, false, false, "*");
 			
 			//varDumpAdmin($vodemanda);
 			
@@ -336,6 +336,11 @@ Class voContratoInfo extends voentidade{
 		$isTQ = $votermo != null && $votermo->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOQUITACAO;
 		$validaDtProposta = false;
 		$isSUiGeneres = existeItemNoArrayOuString(dominioCaracteristicasContratoInfo::$CD_CONTRATO_SUIGENERIS, $this->inCaracteristicas);
+		
+		$isPEINAOInformado = !existeItemNoArrayOuString(dominioAutorizacao::$CD_PENDENCIA_PEINTEGRADO, $this->inPendencias) 
+		  && !isAtributoValido($this->contratoPEIntegrado);
+		$isPNCPNAOInformado = !existeItemNoArrayOuString(dominioAutorizacao::$CD_PENDENCIA_PNCP, $this->inPendencias)
+		  && (!isAtributoValido($this->contratoPNCP) || !isAtributoValido($this->plContratacaoPNCP));
 		
 		//$isConvenio = $this->tipo == dominioTipoContrato::$CD_TIPO_CONVENIO;
 		$isConvenio = dominioTipoContrato::isConvenioEAfins($this->tipo);
@@ -359,14 +364,26 @@ Class voContratoInfo extends voentidade{
 				}
 		
 				//$vodemanda = new voDemanda();
-				//$isValidarPEIntegrado = !($isDemandaFechadaObs || !$isApostEventoObrigatorio) && isContratoNLC($this, false);
-				//$isValidarPEIntegrado = !($isDemandaFechadaObs || !$isApostEventoObrigatorio);
-				$isValidarPEIntegrado = $isApostEventoObrigatorio;
+				/*$isValidarSistemasExternos = $isPEINAOInformado;
 				if($isValidarPEIntegrado){
 					$retorno["Contrato.PEIntegrado"] = $this->contratoPEIntegrado;
 					$contratoPNCP = $this->contratoPNCP;
 					$retorno["Contrato.PNCP"] = $contratoPNCP;
 					$this->validaCNPJ();
+				}*/
+				
+				//nao critica para apostilamento que nao tem evento obrigatorio
+				//como por ex apost de empenho ou gestor fiscal
+				if($isTermoEventoObrigatorio){
+				    if($isPEINAOInformado){
+				        $retorno["Contrato.PEIntegrado"] = $this->contratoPEIntegrado;
+				    }
+				    
+				    if($isPNCPNAOInformado){
+				        $contratoPNCP = $this->contratoPNCP;
+				        $retorno["Contrato.PNCP"] = $contratoPNCP;
+				        $this->validaCNPJ();
+				    }				    
 				}
 				
 				$isSemCompeticao = $this->vopl != null && $this->vopl->cdDispensaArtigo != null 

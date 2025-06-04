@@ -154,6 +154,19 @@ function isFormularioValido() {
 		exibirMensagem("Selecione pelo menos um item no 'checkbox' 'Características'.");		
 		return false;		
 	}
+
+	var campoContratoPEI = document.frm_principal.<?=voContratoInfo::$nmAtrContratoPEIntegrado?>;
+	if(campoContratoPEI != null){
+		var vlcampoContratoPEI = campoContratoPEI.value;
+		if(isAtributoValido(vlcampoContratoPEI)){
+			var confirma = confirm("O contratoPEI inserido encontra-se vigente no sistema externo?");
+			if(!confirma){
+				campoContratoPEI.value = "";
+				exibirMensagem("O campo somente será preenchido em caso de regularidade no sistema externo!");
+				return false;
+			}
+		}			
+	}
 		
 	var retorno = formataFormCampoProrrogacao();
 	
@@ -165,11 +178,14 @@ function cancelar() {
 	location.href="<?=getLinkRetornoConsulta()?>";	
 }
 
-function confirmar() {
-	if(!isFormularioValido())
-		return false;
-
-	return confirm("Confirmar Alteracoes?");    
+function confirmar(event) {
+	
+	var resultado = isFormularioValido();
+	if(resultado && confirm("Confirmar Alteracoes?")){
+		document.frm_principal.submit();
+		return true;
+	}   
+	return false; 
 }
 
 function formataFormCampoProrrogacao() {

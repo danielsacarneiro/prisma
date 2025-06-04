@@ -529,7 +529,7 @@ inserirInputsFormConsultar($numTotalRegistros);
 	            		true,
 	            );
 	            $pArraycaracARP[19] = "ARP";
-	            echo dominio::getHtmlChecksBoxArray($pArraycaracARP);	             
+	            echo dominio::getHtmlChecksBoxArray($pArraycaracARP);	           
 	            ?>		            
 		        </TD>
 		    </TR>
@@ -572,7 +572,7 @@ inserirInputsFormConsultar($numTotalRegistros);
 			</TR>
             <TR>
 	            <TH class="campoformulario" nowrap>Características:&nbsp;</TH>
-	            <TD class="campoformulario" width="1%" colspan=3>
+	            <TD class="campoformulario" width="1%">
 	            <?php
 	            $comboClassificacao = new select(dominioClassificacaoContrato::getColecao());
 	            echo "|Classificação: " . $comboClassificacao->getHtmlCombo(voContratoInfo::$nmAtrCdClassificacao,voContratoInfo::$nmAtrCdClassificacao, $filtro->cdClassificacao, true, "camponaoobrigatorio", true, "");
@@ -621,6 +621,16 @@ inserirInputsFormConsultar($numTotalRegistros);
 	            $pArrayCaracteristica[16]=true;
 	            echo dominioCaracteristicasContratoInfo::getHtmlChecksBoxArray($pArrayCaracteristica);
 	            ?>
+	            <TH class="campoformulario" nowrap width="1%">Sis.Externos:</TH>
+                <TD class="campoformulario">		        
+                <?php 
+                $vocontratoinfo = new voContratoInfo();
+                $vocontratoinfo->contratoPEIntegrado = $filtro->vocontratoinfo->contratoPEIntegrado;
+                /*getInputText(voContratoInfo::$nmAtrCdContratoEfisco, voContratoInfo::$nmAtrCdContratoEfisco, $filtro->contratoEfisco, 
+                        constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 17, null, " onkeyup='formatarCampoContratoEfisco(this, event);'");*/
+                echo getComponenteCamposSisteasExternos($vocontratoinfo, false, "");
+		        ?>		        
+                </TD>	            
 	        </TR>            
 			<TR>
 				<TH class="campoformulario" nowrap rowspan=2 width=1%>SAD:&nbsp;</TH>
@@ -713,12 +723,8 @@ inserirInputsFormConsultar($numTotalRegistros);
             <TR>
 	            <TH class="campoformulario" nowrap width="1%">Mais:</TH>
 				<TD class="campoformulario" colspan=3>	            
-	            <?php
-	            echo  getTextoHTMLTagMouseOver("Contrato.Efisco", voContratoInfo::$MSG_FORMATO_CONTRATOEFISCO)
-	            . getInputText(voContratoInfo::$nmAtrCdContratoEfisco, voContratoInfo::$nmAtrCdContratoEfisco, $filtro->contratoEfisco, constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 17, null, " onkeyup='formatarCampoContratoEfisco(this, event);'");
-	            //getInputText(voContratoInfo::$nmAtrCdContratoEfisco, voContratoInfo::$nmAtrCdContratoEfisco, $filtro->getContratoEfisco(), constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 6, 5);
-	            
-	            echo "| Tem.Garantia?:" . $comboSimNao->getHtmlCombo(voContratoInfo::$nmAtrInTemGarantia,voContratoInfo::$nmAtrInTemGarantia, $filtro->inTemGarantia
+	            <?php	            
+	            echo " Tem.Garantia?:" . $comboSimNao->getHtmlCombo(voContratoInfo::$nmAtrInTemGarantia,voContratoInfo::$nmAtrInTemGarantia, $filtro->inTemGarantia
 	            		, true, "camponaoobrigatorio", false,"");
 	            echo "| Tem.Reajuste?:" . $comboSimNao->getHtmlCombo(filtroConsultarContratoConsolidacao::$ID_REQ_InTemReajuste,filtroConsultarContratoConsolidacao::$ID_REQ_InTemReajuste
 	            		, $filtro->inTemReajuste
@@ -799,6 +805,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                     <TH class="headertabeladados" width="60%" <?=$rowspan?>>Objeto</TH>
                     <TH class="headertabeladados" width="1%" <?=$rowspan?>>Gestor</TH>                    
                     <TH class="headertabeladadosalinhadocentro" width="1%" colspan="3">Prorrogação</TH>
+                    <TH class="headertabeladados" width="1%" <?=$rowspan?>>Escopo</TH>
                     <TH class="headertabeladados" width="1%" <?=$rowspan?>>Início</TH>
                     <TH class="headertabeladados" width="1%" <?=$rowspan?>>Fim</TH>                    
                     <TH class="headertabeladadosalinhadocentro" width="1%" colspan="2">Anos</TH>                    
@@ -821,7 +828,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                 else 
                         $tamanho = 0;                                
                                 
-                $colspan=15;
+                $colspan=16;
                 if($isHistorico){
                 	$colspan++;
                 }
@@ -831,11 +838,8 @@ inserirInputsFormConsultar($numTotalRegistros);
                 
                 for ($i=0;$i<$tamanho;$i++) {
                 		$registro = $colecao[$i];
-                		//echooAdmin($registro["TESTE"]);
-                		
-                		//varDumpAdmin($registro);
-                		
-                        $voAtual = new voContratoInfo();
+
+                		$voAtual = new voContratoInfo();
                         $voAtual->getDadosBanco($registro);
                         
                         $voPessoa = new voPessoa();
@@ -950,7 +954,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                          	$qtdAnosMaximo =  getMoeda($qtdAnosMaximo,1);
                          }                         
                    ?>
-                <TR class="<?=$classLinha?>">
+                <TR class="<?=$classLinha?>" <?=getJSLinhaSelecionarRegistro($voAtual)?>>                
                     <TD class="tabeladados" width=1%>
                     <?=getHTMLRadioButtonConsulta("rdb_consulta", "rdb_consulta", $voAtual);?>					
                     </TD>
@@ -969,6 +973,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                     <TD class="tabeladados" nowrap><?php echo $inSeraProrrogado?></TD>
                     <TD class="tabeladados" nowrap><?php echo $inprorrogavel?></TD>					
 					<TD class="tabeladados" nowrap><?php echo $inprorrogacaoExcepcional?></TD>
+					<TD class="tabeladados" nowrap><?php echo dominioSimNao::getDescricao($voAtual->inEscopo)?></TD>
                     <TD class="tabeladados" nowrap><?php echo getData($colecao[$i][filtroConsultarContratoConsolidacao::$NmColDtInicioVigencia])?></TD>
                     <TD <?=$tagCelula?>><?php echo $dataFinalHtml?></TD>
                     <TD class="tabeladados" nowrap><?php echo getMoeda($registro[filtroConsultarContratoConsolidacao::$NmColPeriodoEmAnos],1)?></TD>

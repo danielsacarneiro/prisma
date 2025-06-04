@@ -6,7 +6,6 @@ include_once("../../config_lib.php");
 include_once(caminho_util."bibliotecaHTML.php");
 include_once(caminho_util."constantes.class.php");
 
-header ("Expires: Mon, 26 Jul 1997 05:00:00 GMT");
 header ("Last-Modified: " . gmdate("D,d M YH:i:s") . " GMT");
 header ("Cache-Control: no-cache, must-revalidate");
 header ("Pragma: no-cache");
@@ -18,7 +17,9 @@ header ("Pragma: no-cache");
  header('Cache-Control: max-age=1');*/
 
 // Configurao header para forcar download
-header ("Content-type: application/x-msexcel");
+
+header("Content-type: application/x-msexcel; charset=".constantes::$CD_CODIFICACAO_PADRAO_ECONTI);
+//header ("Content-type: application/x-msexcel");
 header ("Content-Disposition: attachment; filename=\"nome_arquivo.xls\"" );
 header ("Content-Description: PHP Generated Data" );
 

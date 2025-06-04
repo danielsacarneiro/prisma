@@ -567,6 +567,7 @@ class filtroManterDemanda extends filtroManter{
 				
 				//echo "teste".$strFiltroTpDemanda;
 				$filtro = $filtro . $conector . $strFiltroTpDemanda;
+				//throw new excecaoAtributoInvalido($strFiltroTpDemanda);
 				$conector  = "\n AND ";
 		}
 		

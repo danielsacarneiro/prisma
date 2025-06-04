@@ -108,7 +108,7 @@
                         //echooAdmin($dsCaracteristicas);
                         
                 ?>
-                <TR class="dados">
+                <TR class="dados" <?=getJSLinhaSelecionarRegistro($voAtual)?>>
                     <TD class="tabeladados" <?=$msgAlertaSq?>>
 					<?php
 					//echo getHTMLRadioButtonConsulta("rdb_consulta", "rdb_consulta", $voAtual);

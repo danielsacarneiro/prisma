@@ -12,7 +12,7 @@ try{
 	$arquivo = $arquivoARRAY[1];
 	
 	$titulo = $nmFuncao = "IMPORTAR PUBLICAÇÃO";
-	$log = atualizarArquivoPublicacaoContratoTexto($texto, $datahtmlpublicacao, $arquivo);
+	$log = atualizarArquivoPublicacaoContratoTexto($datahtmlpublicacao, $arquivo, $texto);
         
     $classMensagem = "campomensagemverde";
     if(isAtributoValido($nmFuncao)){

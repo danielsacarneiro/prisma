@@ -97,6 +97,20 @@ try{
    $array = incluirContratoPNCP(array($token, $registro, null, $arrayDadosAlternativosTeste));*/
    
    echo getLinkTexto("teste", getLinkContratoPNCP('10572014000133', 2024, 14));
+   
+   
+   // --- Como usar a função ---
+   varDumpAdmin(caminho . 'vendor/autoload.php'); // Se você instalou via Composer);
+   $caminhoDoSeuPdf = caminho . 'publicacao.2025.05.31.pdf'; // SUBSTITUA PELO CAMINHO REAL DO SEU PDF
+   
+   $conteudoExtraido = lerPdfEExibirConteudoTexto($caminhoDoSeuPdf);
+   
+   if ($conteudoExtraido !== false) {
+       echo "--- Conteúdo de Texto do PDF ---\n";
+       echo nl2br(htmlspecialchars($conteudoExtraido)); // nl2br para quebrar linhas em HTML
+       echo "\n------------------------------\n";
+   }
+   
 	
 		
 	?>

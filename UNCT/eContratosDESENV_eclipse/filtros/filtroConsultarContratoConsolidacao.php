@@ -918,6 +918,15 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 			$conector = "\n AND ";
 		}
 		
+		$vocontratoinfo = $this->vocontratoinfo;
+		if($vocontratoinfo != null){
+		    //$vocontratoinfo = new voContratoInfo();
+		    $contratoPEI = $vocontratoinfo->contratoPEIntegrado;
+		    if (isAtributoValido($contratoPEI)) {
+		        $filtro = $filtro . $conector . voContratoInfo::$nmAtrContratoPEIntegrado . "=" . getVarComoString($contratoPEI);
+		    }
+		}
+		
 		if (isAtributoValido($this->contratoEfisco)) {
 			$contratoefisco = $this->contratoEfisco;			
 			$arrayefisco = voContratoInfo::getArrayCodigoContratoEfiscoValido($contratoefisco, false);

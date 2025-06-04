@@ -731,6 +731,126 @@ function getStringComoDataDMYParaYMD(string $dataString): string|false
     return false;
 }
 
+/**
+ * Converte um texto de mês por extenso para seu número correspondente.
+ * Usado internamente pela função principal.
+ *
+ * @param string $mesExtenso O nome do mês por extenso (ex: "janeiro", "maio").
+ * @return string|null O número do mês (ex: "01", "05") ou null se não for reconhecido.
+ */
+function mesExtensoParaNumero(string $mesExtenso): ?string
+{
+    $meses = [
+            'janeiro'   => '01',
+            'fevereiro' => '02',
+            'março'     => '03',
+            'abril'     => '04',
+            'maio'      => '05',
+            'junho'     => '06',
+            'julho'     => '07',
+            'agosto'    => '08',
+            'setembro'  => '09',
+            'outubro'   => '10',
+            'novembro'  => '11',
+            'dezembro'  => '12',
+    ];
+    // Converte para minúsculas e remove acentos para garantir a correspondência
+    $mesExtenso = strtolower(str_replace(
+            ['á', 'à', 'ã', 'â', 'é', 'ê', 'í', 'ó', 'ô', 'õ', 'ú', 'ü', 'ç'],
+            ['a', 'a', 'a', 'a', 'e', 'e', 'i', 'o', 'o', 'o', 'u', 'u', 'c'],
+            $mesExtenso
+            ));
+    
+    return $meses[$mesExtenso] ?? null;
+}
 
+/**
+ * Reconhece datas no formato "31 de maio de 2025" em um texto
+ * e as converte para o formato "DD/MM/AAAA".
+ *
+ * @param string $texto O texto onde buscar as datas.
+ * @return array Um array contendo as datas encontradas e convertidas.
+ * Retorna um array vazio se nenhuma data for encontrada.
+ */
+function converterDatasExtensoParaPadrao(string $texto): array
+{
+    $datasEncontradas = [];
+    
+    // Expressão regular para encontrar o padrão "DIA de MES de ANO"
+    // - \b: Limite de palavra para garantir que não pegue partes de outras palavras
+    // - (\d{1,2}): Captura o dia (1 ou 2 dígitos)
+    // - de: A palavra "de"
+    // - ([a-zA-ZçÇãÃáÁéÉíÍóÓúÚ]{3,}): Captura o mês (3 ou mais letras, incluindo acentos)
+    // - de: A palavra "de"
+    // - (\d{4}): Captura o ano (exatamente 4 dígitos)
+    // - i: Torna a busca case-insensitive (não diferencia maiúsculas de minúsculas)
+    $padrao = '/\b(\d{1,2})\s+de\s+([a-zA-ZçÇãÃáÁéÉíÍóÓúÚ]{3,})\s+de\s+(\d{4})\b/i';
+    
+    // Encontra todas as ocorrências que correspondem ao padrão
+    preg_match_all($padrao, $texto, $matches, PREG_SET_ORDER);
+    
+    foreach ($matches as $match) {
+        $diaOriginal   = $match[1]; // Ex: "31"
+        $mesExtenso    = $match[2]; // Ex: "maio"
+        $anoOriginal   = $match[3]; // Ex: "2025"
+        $dataCompletaExtenso = $match[0]; // Ex: "31 de maio de 2025"
+        
+        // Converte o nome do mês para número
+        $mesNumero = mesExtensoParaNumero($mesExtenso);
+        
+        if ($mesNumero !== null) {
+            // Tenta criar um objeto DateTime para validar a data
+            // Usamos sprintf para garantir o formato DD-MM-AAAA
+            $dataString = sprintf('%02d-%02d-%04d', $diaOriginal, (int)$mesNumero, $anoOriginal);
+            
+            try {
+                $objetoData = DateTime::createFromFormat('d-m-Y', $dataString);
+                
+                // Verifica se a data é válida e se os componentes correspondem
+                // (ex: previne "31 de fevereiro de 2024")
+                if ($objetoData && $objetoData->format('d') == $diaOriginal && $objetoData->format('m') == $mesNumero && $objetoData->format('Y') == $anoOriginal) {
+                    $datasEncontradas[] = $objetoData->format('d/m/Y');
+                }
+            } catch (Exception $e) {
+                // Ignora datas que não puderam ser convertidas ou são inválidas
+                // Você pode adicionar um log aqui se quiser registrar essas falhas
+            }
+        }
+    }
+    
+    return $datasEncontradas;
+}
 
-?>
+// --- Exemplos de Uso ---
+/*$texto1 = "A reunião está marcada para 31 de maio de 2025, mas podemos adiar para 10 de junho de 2025 se necessário. Lembre-se, o prazo final é 05 de agosto de 2024.";
+$datas1 = converterDatasExtensoParaPadrao($texto1);
+echo "Texto 1:\n";
+echo "$texto1\n";
+echo "Datas encontradas (Texto 1):\n";
+print_r($datas1);
+echo "\n---\n\n";
+
+$texto2 = "Hoje é 01 de janeiro de 2023. O evento acontecerá em 15 de fevereiro de 2023, não em 30 de abril de 2023.";
+$datas2 = converterDatasExtensoParaPadrao($texto2);
+echo "Texto 2:\n";
+echo "$texto2\n";
+echo "Datas encontradas (Texto 2):\n";
+print_r($datas2);
+echo "\n---\n\n";
+
+$texto3 = "Este texto não contém datas no formato específico.";
+$datas3 = converterDatasExtensoParaPadrao($texto3);
+echo "Texto 3:\n";
+echo "$texto3\n";
+echo "Datas encontradas (Texto 3):\n";
+print_r($datas3);
+echo "\n---\n\n";
+
+$texto4 = "A entrega será 29 de fevereiro de 2024 (ano bissexto) ou 29 de fevereiro de 2023 (inválido).";
+$datas4 = converterDatasExtensoParaPadrao($texto4);
+echo "Texto 4:\n";
+echo "$texto4\n";
+echo "Datas encontradas (Texto 4):\n";
+print_r($datas4);
+echo "\n---\n\n";*/
+
