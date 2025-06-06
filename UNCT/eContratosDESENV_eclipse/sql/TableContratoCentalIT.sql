@@ -21,6 +21,7 @@ INSERT INTO PROJETO_CENTRALIT (pj_cd,pj_ds) VALUES(12,'Suprimento.Indv');
 INSERT INTO PROJETO_CENTRALIT (pj_cd,pj_ds) VALUES(13,'Sustentação'); 
 INSERT INTO PROJETO_CENTRALIT (pj_cd,pj_ds) VALUES(14,'Portal.Contribuinte'); 
 INSERT INTO PROJETO_CENTRALIT (pj_cd,pj_ds) VALUES(15,'Sustentação.Chatbot'); 
+INSERT INTO PROJETO_CENTRALIT (pj_cd,pj_ds) VALUES(16,'Capacitação'); 
 update PROJETO_CENTRALIT
 set pj_ds = 'Portal de Serviços Internos'
 where
@@ -70,6 +71,7 @@ INSERT INTO QTDORIG_CTCENTRALIT (ctcentralqtd_inarea,ctcentralqtd_cditemct,ctcen
  INSERT INTO QTDORIG_CTCENTRALIT (ctcentralqtd_inarea,ctcentralqtd_cditemct,ctcentralqtd_cditem,ctcentralqtd_qtd) VALUES(2,21,5220475,11780); 
  INSERT INTO QTDORIG_CTCENTRALIT (ctcentralqtd_inarea,ctcentralqtd_cditemct,ctcentralqtd_cditem,ctcentralqtd_qtd) VALUES(2,31,5220572,64);
  
+ 
  INSERT INTO QTDORIG_CTCENTRALIT 
 (ct_exercicio, ct_numero, ct_tipo, ct_sq_especie ,ct_cd_especie, ctcentralqtd_inarea,ctcentralqtd_cditemct,ctcentralqtd_cditem,ctcentralqtd_qtd, ctcentralqtd_vl, ctcentralqtd_tpfonte) 
 VALUES
@@ -86,6 +88,20 @@ VALUES
 (2022, 27, 'P', 3, 'TA', 1,28,5220548,40,5720,'P'),
 (2022, 27, 'P', 3, 'TA', 1,20,5220467,1689,249972,'P'),
 (2022, 27, 'P', 3, 'TA', 1,21,5220475,4879,722092,'P');
+
+
+ INSERT INTO QTDORIG_CTCENTRALIT 
+(ct_exercicio, ct_numero, ct_tipo, ct_sq_especie ,ct_cd_especie, ctcentralqtd_inarea,ctcentralqtd_cditemct,ctcentralqtd_cditem,ctcentralqtd_qtd, ctcentralqtd_vl, ctcentralqtd_tpfonte) 
+VALUES
+(2022, 27, 'P', 4, 'AP', 1,26,5220521,40,0,'P')
+
+ INSERT INTO QTDORIG_CTCENTRALIT 
+(ct_exercicio, ct_numero, ct_tipo, ct_sq_especie ,ct_cd_especie, ctcentralqtd_inarea,ctcentralqtd_cditemct,ctcentralqtd_cditem,ctcentralqtd_qtd, ctcentralqtd_vl, ctcentralqtd_tpfonte) 
+VALUES
+(2022, 27, 'P', 4, 'AP', 1,30,5220564,20,0,'P')
+
+
+
 
 /* consulta que retorna os registros ja utilizados no termo anterior, para serem subtraidos no 3TA*/
 select ctcons_inarea, ctevent_cditem, sum(ctcons_qtd), sum(ctcons_vlConsumo) from (

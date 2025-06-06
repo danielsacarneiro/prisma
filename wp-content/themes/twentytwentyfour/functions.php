@@ -214,7 +214,7 @@ function mudar_logo_login() {
 	//definida em wp-config.php
 	$pastaBase = WP_HOME;	
 
-	$nmpasta = $pastaBase . "/UNCT/eContratosDESENV_eclipse/imagens/logo.png";
+	$nmpasta = $pastaBase . "/UNCT/eContratosDESENV_eclipse/imagens/logo_bola.png";
 	//var_dump(nmpasta);
 	//$url_logo = get_stylesheet_directory_uri() . '/images/seu-novo-logo.png'; // Caminho para sua nova imagem
 	//echo "<br>Pasta base do servidor: " . $pastaBase;	
