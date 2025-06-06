@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <HTML>
-
 <?php
 include_once("../../config_lib.php");
 include_once(caminho_util."bibliotecaHTML.php");
@@ -22,7 +21,6 @@ header("Content-type: application/x-msexcel; charset=".constantes::$CD_CODIFICAC
 //header ("Content-type: application/x-msexcel");
 header ("Content-Disposition: attachment; filename=\"nome_arquivo.xls\"" );
 header ("Content-Description: PHP Generated Data" );
-
 
 try{
 	inicio();
@@ -67,7 +65,7 @@ try{
 	$titulo = "EXPORTAR PLANILHA";
 
 	?>
-<head>
+<meta http-equiv="Content-type" content="text/html;charset=<?=constantes::$CD_CODIFICACAO_PADRAO_ECONTI?>"/>
  <style type="text/css">
  TABLE.conteiner {
 	height: 98%;

@@ -231,7 +231,7 @@ class voContratoEventoItem extends voentidade {
 	
 	/**
 	 * para uso da funcao listar quando a pagina de consulta eh chamada 
-	 * @param unknown $filtro
+	 * @param string $filtro
 	 * @return boolean
 	 */
 	function getArrayAtributosFiltroListar($filtro, $incluirVONaSessao=false){
@@ -271,8 +271,8 @@ class voContratoEventoItem extends voentidade {
 	
 	/**
 	 * funcao que pega a quantidade correta e calcula o valor atualizado do item
-	 * @param unknown $voitem
-	 * @param unknown $vlunitarioATUAL
+	 * @param string $voitem
+	 * @param string $vlunitarioATUAL
 	 * @return number
 	 */
 	function setVlItemAtualizado($vlunitarioATUAL=null, $fatorAtual=null, $percentual=null){

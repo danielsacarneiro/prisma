@@ -1,6 +1,3 @@
-<!DOCTYPE html>
-<HTML>
-
 <?php 
 include_once("../config_lib.php");
 include_once(caminho_util."bibliotecaHTML.php");
@@ -8,12 +5,6 @@ include_once(caminho_util."constantes.class.php");
 include_once(caminho_util. "select.php");
 include_once(caminho_lib. "filtroManter.php");
 include_once(caminho_vos. "vocontrato.php");
-
-header ("Expires: Mon, 26 Jul 1997 05:00:00 GMT");
-header ("Last-Modified: " . gmdate("D,d M YH:i:s") . " GMT");
-header ("Cache-Control: no-cache, must-revalidate");
-header ("Pragma: no-cache");
-header('Content-Type: text/html');
 
 try{
 	inicio();
@@ -29,8 +20,7 @@ try{
 	$isplanilhaRoboApost = getAtributoComoBooleano($filtro->inFiltroPlanilhaRoboApostilamento);
 	//varDumpAdmin("apost $isplanilhaRoboApost");
 	
-	//throw new excecaoAlteracaoEspecificaInvalida("apost $isplanilhaRoboApost");
-	
+	//throw new excecaoAlteracaoEspecificaInvalida("apost $isplanilhaRoboApost");	
 	if($isplanilhaLAI){
 		gerarPlanilhaContratosLAI($filtro, $colecaoPlanilha);
 		echo "<script>alert('Planilha gerada com sucesso. Verifique na pasta ".getPastaExportacao(false)."');window.close()</script>";
@@ -44,22 +34,32 @@ try{
 		gerarPlanilhaExportacaoApostilamentoRobo($filtro, $colecaoPlanilha);
 		echo "<script>alert('Planilha gerada com sucesso. Verifique na pasta ".getPastaExportacao(false, true)."');window.close()</script>";
 	}else{
-		/*header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-		 header('Content-Disposition: attachment;filename="01simple.xlsx"');
-		 header('Cache-Control: max-age=0');
-		 // If you're serving to IE 9, then the following may be needed
-		 header('Cache-Control: max-age=1');*/
-		
-		// Configurao header para forcar download
-		header ("Content-type: application/x-msexcel");
-		//header ("Content-type: application/vnd.ms-excel");
-		header ("Content-Disposition: attachment; filename=\"nome_arquivo.xls\"" );
-		header ("Content-Description: PHP Generated Data" );
-		
+	    /*header('Content-Type: application/vnd.ms-excel; charset=utf-8');
+	    header('Content-Disposition: attachment; filename="nome_arquivo_' . date('Ymd_His') . '.xls"');
+	    // Headers adicionais para compatibilidade com navegadores antigos (não sempre necessários)
+	    header('Pragma: no-cache');
+	    header('Expires: 0');*/
+	    
+	    // É CRUCIAL que não haja NADA antes dessas linhas de header(), nem mesmo espaços em branco ou HTML.
+	    // Se houver, o PHP emitirá um erro de "Headers already sent".
+	    
+	    // Opcional: Desativar a exibição de erros no navegador para não poluir o arquivo Excel
+	    ini_set('display_errors', 0);
+	    error_reporting(E_ALL);
+	    
+	    // Define os cabeçalhos HTTP para indicar que é um arquivo Excel e forçar o download
+	    header('Content-Type: application/vnd.ms-excel; charset=utf-8');
+	    header('Content-Disposition: attachment; filename="nome_arquivo_'. date('Ymd_His') .'.xls"');
+	    
+	    // Cabeçalhos adicionais para compatibilidade e controle de cache (especialmente para IE)
+	    header('Pragma: no-cache');
+	    header('Expires: 0');
 	}
 
 ?>
 <head>
+<meta http-equiv="Content-type" content="text/html;charset=<?=constantes::$CD_CODIFICACAO_PADRAO_ECONTI?>"/>
+<title><?=$titulo?></title>
  <style type="text/css">
  TABLE.conteiner {
 	height: 98%;

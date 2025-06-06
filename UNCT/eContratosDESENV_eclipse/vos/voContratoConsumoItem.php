@@ -248,7 +248,7 @@ class voContratoConsumoItem extends voentidade {
 
 	/**
 	 * para uso da funcao listar quando a pagina de consulta eh chamada
-	 * @param unknown $filtro
+	 * @param string $filtro
 	 * @return boolean
 	 */
 	function getArrayAtributosFiltroListar($filtro, $incluirVONaSessao=false, $isconsultasaldo=false){
@@ -351,6 +351,7 @@ class dominioTpDocConsumo extends dominio {
 		static $CD_Sustentacao=13;
 		static $CD_Portal_Contribuinte =14;
 		static $CD_Chatbot_Sustent =15;
+		static $CD_Capacitacao =16;
 				
 		static $DS_Almoxarifado= "Almoxarifado";
 		static $DS_Chatbot= "Chatbot";
@@ -367,6 +368,7 @@ class dominioTpDocConsumo extends dominio {
 		static $DS_Sustentacao= "Sustentação";
 		static $DS_Portal_Contribuinte ="Portal.Contribuinte";
 		static $DS_Chatbot_Sustent ="Sustentação.Chatbot";
+		static $DS_Capacitacao ="Capacitação";
 		
 		static $CD_ITEM_SUST_SERVICOS_ITEM21 = 5220475;
 		static $CD_ITEM_SUST_PORTAL_ITEM20 = 5220467;
@@ -394,6 +396,7 @@ class dominioTpDocConsumo extends dominio {
 					static::$CD_SuprimentoIndv => static::$DS_SuprimentoIndv,
 					static::$CD_Sustentacao => static::$DS_Sustentacao,
 					static::$CD_Chatbot_Sustent => static::$DS_Chatbot_Sustent,
+			        static::$CD_Capacitacao => static::$DS_Capacitacao,
 			);
 	
 			return $retorno;
@@ -486,7 +489,7 @@ class dominioTpDocConsumo extends dominio {
 		
 		/**
 		 * serve para buscar o saldo usado por outra area
-		 * @param unknown $area
+		 * @param string $area
 		 * @return string
 		 */
 		static function getAreaOutra($area) {

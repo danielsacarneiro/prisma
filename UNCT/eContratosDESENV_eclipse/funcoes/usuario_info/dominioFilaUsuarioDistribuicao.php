@@ -79,12 +79,8 @@ include_once(caminho_util."dominio.class.php");
 	}
 	
 	static function getCdFilaDistribuicao($vodemanda){
-		//$vodemanda = new voDemanda();
-		
-		$isTipoDemandaContrato = $vodemanda->tipo == dominioTipoDemanda::$CD_TIPO_DEMANDA_CONTRATO;
-		$vocontrato = $vodemanda->getContrato();
-		
-		$temcontrato =  $vocontrato!= null;
+		//$vodemanda = new voDemanda();		
+		$vocontrato = $vodemanda->getContrato();		
 		$tpdemanda = $vodemanda->tipo; 
 		
 		if($vodemanda->prioridade == dominioPrioridadeDemanda::$CD_PRIORI_ALTA){
@@ -94,8 +90,6 @@ include_once(caminho_util."dominio.class.php");
 		}else if($tpdemanda == dominioTipoDemanda::$CD_TIPO_DEMANDA_MINUTA){
 			$retorno = static::$CD_MINUTA;
 		}else {
-			//echooAdmin(existePeloMenosUmItemNoArrayOuString(array_keys(dominioTipoDemandaContrato::getColecaoAlteraVLUnitario()), $vodemanda->tpDemandaContrato) . " aq");
-			//echooAdmin($vodemanda->tpDemandaContrato . " aq");
 			if(existePeloMenosUmItemNoArrayOuString(array_keys(dominioTipoDemandaContrato::getColecaoAlteraVLUnitario()), $vodemanda->tpDemandaContrato)){
 				$retorno = static::$CD_REAJUSTE;
 			}else if(in_array($vocontrato->cdEspecie,dominioEspeciesContrato::getColecaoTermosAditivosDistribuicao())){
@@ -107,19 +101,13 @@ include_once(caminho_util."dominio.class.php");
 					$retorno = static::$CD_AP;
 			}			
 		}
-				
-		//varDumpAdmin($vocontrato);						
-		
-		//varDumpAdmin($vodemanda->tpDemandaContrato);
+
 		return $retorno;
 	}
 	
 	static function getCdFilaDistribuicaoATJ($vodemanda){
 		//$vodemanda = new voDemanda();
-		$isTipoDemandaContrato = $vodemanda->tipo == dominioTipoDemanda::$CD_TIPO_DEMANDA_CONTRATO;
-		//$isDemandaCompraDireta = $vodemanda->voSolicCompra != null &&  $vodemanda->voSolicCompra->tipo = dominioTipoSolicCompra::$CD_TIPO_REALIZAR_CP;
 		$vocontrato = $vodemanda->getContrato();
-		$temcontrato =  $vocontrato!= null;
 						
 		if($vodemanda->tipo == dominioTipoDemanda::$CD_TIPO_DEMANDA_PROCADM){
 			$retorno = static::$CD_PAAP;

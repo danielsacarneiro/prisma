@@ -1810,7 +1810,6 @@ function incluirDemandaContratoProrrogMonitoramento($vocontrato, $registro=null)
 function getRetornoHTMLProximoResponsavelDemanda($chave){
 	//varDumpAdmin($chave);
 	//include_once (caminho_vos . "voDemanda.php");	
-	$dbdemanda = new dbDemanda();
 	$vo = new voDemanda();
 	//entrada de paulo na GEAC
 	//$vo->dhInclusao = dominioFilaUsuarioDistribuicao::$DATA_BASE_DISTRIBUICAO;
@@ -1825,17 +1824,12 @@ function getRetornoHTMLProximoResponsavelDemanda($chave){
 	$idChaveResp = $arrayChave[3];
 	$cdResponsavelDemanda = $arrayChave[4];
 	$cdEspecieContrato = $arrayChave[5];
-	$cdSetorVinculado = $arrayChave[6];
 	
 	$vocontrato = new vocontrato();	
 	$vocontrato->sqEspecie = null;
 	$vocontrato->cdEspecie = $cdEspecieContrato; 
 	$vo->setContrato($vocontrato, false);
-	
-	//varDumpAdmin($vo);
-	
-	$isprocessolicitatorio = $tipo == dominioTipoDemanda::$CD_TIPO_DEMANDA_EDITAL; 	
-	
+		
 	//DISTRIBUICAO GEAC
 	$tpUsuario = $idChaveResp;
 	$vo->prioridade = $prioridade;
@@ -1844,26 +1838,13 @@ function getRetornoHTMLProximoResponsavelDemanda($chave){
 		$vo->tipo = $tipo;
 		$vo->tpDemandaContrato = $tpDemandaContrato;
 	}
-		
-	/*$tpDemandaContrato = explode(constantes::$CD_CAMPO_SEPARADOR_CHAVES, $tpDemandaContrato);
-	if(!isAtributoArrayVazio($tpDemandaContrato)){
-		$vo->tpDemandaContrato = $tpDemandaContrato;
-	}*/
-	
+			
 	try{	 
 		$vo->situacao = array(dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_A_FAZER);
 		//$vousu = getVOUsuarioProxDemanda($vo,$tpUsuario, $cdResponsavelDemanda);
 		
 		$arrayproxfila = getVOUsuarioProxDemandaArray($vo,$tpUsuario, $cdResponsavelDemanda);
 		$vousu = $arrayproxfila[0];
-		//$retorno .= getTextoHTMLDestaqueAmarelo("<BR>Nova fila de distribuição implementada!");
-		
-		/*$vousunovafila = $arrayproxfila[0];
-		if($vousunovafila != null){
-			$nmUsuProxFila = $vousunovafila->name;
-			$nmUsuProxFila = strtoupper($nmUsuProxFila);
-			$retorno .= getTextoHTMLDestaqueAmarelo("<BR> Responsável consultado pelo novo método de 'fila' seria $nmUsuProxFila");
-		}*/			
 		
 		$idUsuProximo = $vousu->id;
 		$nmUsuProximo = $vousu->name;

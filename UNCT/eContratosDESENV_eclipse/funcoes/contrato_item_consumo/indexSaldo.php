@@ -358,8 +358,9 @@ inserirInputsFormConsultar($numTotalRegistros);
                 		$vlConsumoTotal += $vlConsumo;
                 		$qtdsaldoTotal += $qtdsaldo;
                 		$vlsaldoTotal += $vlsaldo;
-                		
-                        $cdEfisco = $registro[voContratoEventoItem::$nmAtrCdItem];                        
+                		                		
+                        $cdEfisco = $registro[voContratoEventoItem::$nmAtrCdItem];
+                        //echoo($qtdOriginal . " " . $vlOriginal);
                         $area = $registro[voContratoConsumoItem::$nmAtrInArea];
                         $areads = dominioAreaSEFAZ::getDescricao($area);
                         
@@ -381,9 +382,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                         	$nmclasscelula = "tabeladadosdestacadovermelho";
                         }else{
                         	$nmclasscelula = "tabeladadosdestacadoazul";
-                        }                                               
-                        
-                        $classvloriginal = "tabeladadosdestacado";
+                        }
                 ?>
                 <TR class="dados">
                     <TD class="tabeladados">                    
@@ -414,60 +413,9 @@ inserirInputsFormConsultar($numTotalRegistros);
                     ?>                                                            
                 </TR>					
                 <?php
-				}	
-				
-				/*if(!$isConsultaPorSolucao){				
-					//varDumpAdmin($saldoqtd);
-					$arraytotaisauxiliar[] = $totalQTDOriginal;
-					$arraytotaisauxiliar[] = $totalVLOriginal;
-					$arraytotaisauxiliar[] = $totalQTDconsumo;
-					$arraytotaisauxiliar[] = $totalVLconsumo;
-					$arraytotaisauxiliar[] = $saldoqtd;
-					$arraytotaisauxiliar[] = $saldovalor;
-					
-					//varDumpAdmin($arraytotaisauxiliar);
-					//echo "TESTE1";					
-					$html = $filtro->getHTMLColunasTotalizadoresGeral($colspan, $arraytotaisauxiliar);
-					
-					try{
-						$arrayOSNaoFaturada = getArrayVlOSNaoFaturadas(true, $filtro);
-						//varDumpAdmin($arrayOSNaoFaturada);
-						if($arrayOSNaoFaturada != null){
-							$arraySaldoContrato[] = $saldoqtd - $arrayOSNaoFaturada[0]; 
-							$arraySaldoContrato[] = $saldovalor - $arrayOSNaoFaturada[1];
-							//($colspan, $arrayTotalizadores, $nmclass = "totalizadortabeladadosalinhadodireita", $titulo="TOTAL"){
-							$html .= $filtro->getHTMLColunasTotalizadoresGeral($colspan, $arrayOSNaoFaturada, "totalizadortabeladadosalinhadodireita", getTextoHTMLDestaqueAmarelo("TOTAL OS´s NÃO FATURADAs"), "getTextoHTMLDestaqueAmarelo");
-							if($filtro->tpDocConsumo == dominioTpDocConsumo::$CD_DOC_FATURA){
-								$html .= $filtro->getHTMLColunasTotalizadoresGeral($colspan, $arraySaldoContrato, "totalizadortabeladadosalinhadodireita"
-										, getTextoHTMLDestaqueAmarelo("SALDO CONTRATO (reduzido pelas pendências da vigência anterior)"), "getTextoHTMLDestaqueAmarelo");
-							}
-							//$html .= "<TD class='totalizadortabeladadosalinhadodireita width='1%' nowrap colspan=$colspan> TOTAL CONTRATO: Qtd. ". getMoeda($saldoqtd+$totalQTDconsumo) ." Vl. ". getMoeda($saldovalor+$totalVLconsumo) ."</TD>";
-						}
-					}catch(Exception $ex){
-						if(isUsuarioAdmin()){
-							throw $ex;
-						}
-					}
-						
-					echo $html; 
-				}else{					
-					//retirou os 2 totalizadores do saldo
-					$arraytotaisauxiliar[] = $totalqtdprojeto;
-					$arraytotaisauxiliar[] = $totalvalorprojeto;
-					$colspan = $colspan -6;					
-					
-					echo $filtro->getHTMLColunasTotalizadores($colspan, null, "totalizadortabeladadosalinhadodireita", $arraytotaisauxiliar);					
-				}	
-				
-				echo "<TD class='totalizadortabeladadosalinhadodireita width='1%' nowrap colspan=$colspan> TOTAL CONTRATO: Qtd. ". getMoeda($saldoqtd+$totalQTDconsumo) ." Vl. ". getMoeda($saldovalor+$totalVLconsumo) ."</TD>";				
-								
-				//ABAIXO EH TESTE...IGNORAR
-				if($paginacao != null){	
-					$html =" <TR><TD class='tabeladadosalinhadocentro' colspan=$colspan>".$paginacao->criarLinkPaginacaoGET(true) . "</TD></TR>";
-					echo $html;
-				}*/
-				//como nao tem paginacao, fica no formato abaixo
-				
+				}
+	
+				//como nao tem paginacao, fica no formato abaixo				
 				echo "<TD class='totalizadortabeladadosalinhadodireita width='1%' nowrap colspan=$colspan> TOTAL </TD>";								
 				echo "<TD class='totalizadortabeladadosalinhadodireita width='1%' nowrap >".getMoeda($qtdConsumoTotal)."</TD>";
 				echo "<TD class='totalizadortabeladadosalinhadodireita width='1%' nowrap >".getMoeda($vlConsumoTotal)."</TD>";

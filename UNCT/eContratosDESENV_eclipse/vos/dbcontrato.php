@@ -309,6 +309,7 @@ class dbcontrato extends dbprocesso {
 			"$nmTabelaContratoInfo." . voContratoInfo::$nmAtrDtProposta,
 			getSQLCOALESCE($arrayCoalesceDTBaseReajuste, voContratoInfo::$nmAtrDtBaseReajuste),
 			"$nmTabelaContratoInfo." . voContratoInfo::$nmAtrInEscopo,
+		    "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrInCaracteristicas,
 			"$nmTabelaContratoInfo." . voContratoInfo::$nmAtrInVariosItens,
 			"$nmTabelaContratoInfo." . voContratoInfo::$nmAtrProcLicitatorio,
 			"$nmTabelaContratoMater." . vocontrato::$nmAtrDtVigenciaInicialContrato . " AS " . vocontrato::$NmColDtInicioVigenciaMater,
@@ -759,11 +760,17 @@ class dbcontrato extends dbprocesso {
 			throw new excecaoAtributoObrigatorio("Indique a data de fim de vigência para o apostilamento.");
 		}
 		
+		$vocontratobase = clone $vo;
+		$registrocontratobase = $this->consultarContratoPorChave($vocontratobase, false);
+		$registrocontratobase = $registrocontratobase[0];
+		$vocontratobase = new vocontrato();
+		$vocontratobase->getDadosBanco($registrocontratobase);		
+		$vocontratoinfotemp = voContratoInfo::getVODeRegistroBanco($registrocontratobase);
+		
 		if(!$isMater && !$naovalidadata){
 			//quando for inclusao, procura o ultimo termo mesmo que em data futura pra validar
 			//CONFIRMAR SE O USO DO $isAlteracao ESTÁ CORRETO
-			//COMENTÁRIO INSERIDO EM 19/11/2024 quando andrielle tentava fechar a demanda do 6 TA ao CSAFI 39/19
-			
+			//COMENTÁRIO INSERIDO EM 19/11/2024 quando andrielle tentava fechar a demanda do 6 TA ao CSAFI 39/19			
 			try{
 				$registrotemp =  getColecaoUltimoContratoDaExecucaoAssinado($vo, $vo->dtAssinatura, true, true, !$isAlteracao);
 			}catch (excecaoChaveRegistroInexistente $ex){
@@ -771,9 +778,8 @@ class dbcontrato extends dbprocesso {
 			}						  
 			//varDumpAdmin($registrotemp);
 			//$registrotemp = getRegistroContratoVigenteValido($vo, $vo->dtAssinatura, true, FALSE, true);
-			$registrocontrato = $registrotemp[0];
+			$registrocontrato = $registrotemp[0];			  
 			$vocontratotemp = vocontrato::getVODeRegistroBanco($registrocontrato);
-			$vocontratoinfotemp = voContratoInfo::getVODeRegistroBanco($registrocontrato);
 			//varDumpAdmin($registrotemp);
 			//$vocontratotemp = new vocontrato();
 			$isEscopo = getAtributoComoBooleano($vocontratoinfotemp->inEscopo);
@@ -977,10 +983,6 @@ class dbcontrato extends dbprocesso {
 			
 			//$vocontratoinfo = getVOContratoInfoPorChave($vo);
 			$caracteristicasInfo = $vocontratoinfotemp->inCaracteristicas;
-			if(!isAtributoValido($caracteristicasInfo)){
-			    //alterado para consultar o voconrtatoinfo somente la em cima
-			    throw new excecaoGenerica("ERRO MONITORADO: Falar com Daniel!");
-			}
 			$isDescontinuoInfo = existeItemNoArrayOuString(dominioCaracteristicasContratoInfo::$CD_CONTRATO_NAO_CONTINUO, $caracteristicasInfo);
 			$msg = null;
 			//varDumpAdmin($vocontratosubstituidoinfo->inPrazoProrrogacao);

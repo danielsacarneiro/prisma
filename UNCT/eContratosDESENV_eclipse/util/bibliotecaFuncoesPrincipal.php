@@ -993,6 +993,10 @@ function getIndiceArrayAtributoInValido($atrib){
 	return -1;
 }
 
+function isAtributoValidoNumerico($atrib, $permiteZero=false){
+    return  isAtributoValido($atrib, false, false) && intval($atrib) != 0;
+}
+
 function isAtributoValido($atrib, $isboolean=false, $permiteZero=false){
 	$retorno = false;
 	if(is_array($atrib)){
@@ -1011,7 +1015,7 @@ function isAtributoValido($atrib, $isboolean=false, $permiteZero=false){
 		}
 
 	}else{
-		$retorno = ($isboolean && $atrib) || ($permiteZero && $atrib == 0) || ($atrib != null && $atrib != "" && !$isboolean);
+		$retorno = ($isboolean && $atrib) || ($permiteZero && int($atrib) == 0) || ($atrib != null && $atrib != "" && !$isboolean);
 	}
 	return $retorno;
 }

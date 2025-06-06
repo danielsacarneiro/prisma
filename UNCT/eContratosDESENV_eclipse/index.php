@@ -145,6 +145,7 @@ try{
                     voFilaDistribuicao::getNomeClasse()=> "Fila",
                     voContratoEmpenho::getNomeClasse()=> "Empenhos",
                     voDemandaTramitacao::getNomeClasse()=> "Tramitações",
+                    voMensageriaRegistro::getNomeClasse()=> "Msg.Registros",
                     static::$CD_PAINEL=> static::$DS_PAINEL ,
                     static::$CD_EMAIL=> static::$DS_EMAIL ,
             );
@@ -664,6 +665,7 @@ function getSecao($array){
     
     if(isUsuarioAdmin()){
     	$colecaoMenuLateralDemanda[voDemandaTramitacao::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$engrenagem);
+    	$colecaoMenuLateralTabelas[voMensageriaRegistro::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$carta);
     }
     
     $colecaoMenuLateralDemanda["Demanda por Usuário"] = array(dominioIcones::$ID_ICONE => dominioIcones::$usuarios
@@ -706,7 +708,7 @@ function getSecao($array){
     		, dominioMenu::$LINK => getLinkJanelaAuxiliar("/wordpress/UNCT/eContratosDESENV_eclipse/index_novo.php"));
        
            
-    echo getSecao(array(dominioMenu::$CD_SESSAO_TABELAS, $colecaoIcones));   
+    echo getSecao(array(dominioMenu::$CD_SESSAO_TABELAS, $colecaoIcones, $colecaoMenuLateralTabelas));   
     echo getSecao(array(dominioMenu::$CD_SESSAO_CONTRATOS, $colecaoIcones,$colecaoMenuLateral));
     echo getSecao(array(dominioMenu::$CD_SESSAO_DEMANDAS, $colecaoIcones, $colecaoMenuLateralDemanda));
     echo getSecao(array(dominioMenu::$CD_SESSAO_GERAL, $colecaoIcones, $colecaoMenuAdm));    

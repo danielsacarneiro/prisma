@@ -1,14 +1,9 @@
-/*
- * Este arquivo eh propriedade da Secretaria da Fazenda do Estado 
- * de Pernambuco (Sefaz-PE). Nenhuma informacao nele contida pode ser 
- * reproduzida, mostrada ou revelada sem permissao escrita da Sefaz-PE.
- */
 
 /*
- Descrição:
- - Contém funções de validação e formatação de campos CNPF e CNPJ
+ Descriï¿½ï¿½o:
+ - Contï¿½m funï¿½ï¿½es de validaï¿½ï¿½o e formataï¿½ï¿½o de campos CNPF e CNPJ
 
- Dependências:
+ Dependï¿½ncias:
  - biblioteca_funcoes_principal.js
 */
 
@@ -62,7 +57,7 @@ function isCampoCNPFouCNPJValido(pCampo, pInObrigatorio, pSemMensagem) {
 	}
 }
 
-// Formata o campo CNPF "pCampo" passado como parâmetro
+// Formata o campo CNPF "pCampo" passado como parï¿½metro
 function formatarCampoCNPF(pCampo, pEvento) {
 	var vlCampo = pCampo.value;
 	var tam = vlCampo.length;
@@ -71,7 +66,7 @@ function formatarCampoCNPF(pCampo, pEvento) {
 		return;
 	}
 
-	// Ignorando a tentativa de colocar máscara durante a digitação em dispositivos móveis
+	// Ignorando a tentativa de colocar mï¿½scara durante a digitaï¿½ï¿½o em dispositivos mï¿½veis
 	if (pEvento && isAcessoMovel() && pEvento.type == "keyup") {
 		return;
 	}
@@ -120,7 +115,7 @@ function getNumDocSemMascara(pdoc){
 	numDoc = numDoc.replaceAll("-", "");	
 	return numDoc;
 }
-// Valida o campo CNPF "pCampo" passado como parâmetro
+// Valida o campo CNPF "pCampo" passado como parï¿½metro
 function isCampoCNPFValido(pCampo, pInObrigatorio, pSemMensagem) {
 	var msg = "";
 	var vlCampo = pCampo.value;
@@ -209,7 +204,7 @@ function isCampoCNPFValido(pCampo, pInObrigatorio, pSemMensagem) {
 		texto = texto + y;
 	}
 
-	// retorna o resto da divisão por 11
+	// retorna o resto da divisï¿½o por 11
 	dig1 = 11 - (soma % 11);
 
 	if (dig1 == 10)
@@ -238,7 +233,7 @@ function isCampoCNPFValido(pCampo, pInObrigatorio, pSemMensagem) {
 	}else{
 		if (!pSemMensagem) {
 			selecionarCampo(pCampo);
-			exibirMensagem("CPF Inválido." + msg);
+			exibirMensagem("CPF Invï¿½lido." + msg);
 			focarCampo(pCampo);
 		}
 	
@@ -248,7 +243,7 @@ function isCampoCNPFValido(pCampo, pInObrigatorio, pSemMensagem) {
 	return true;
 }
 
-// Formata o campo CNPJ "pCampo" passado como parâmetro
+// Formata o campo CNPJ "pCampo" passado como parï¿½metro
 function formatarCampoCNPJ(pCampo, pEvento) {
 
 	var vlCampo = pCampo.value;
@@ -313,7 +308,7 @@ function formatarCampoCNPJ(pCampo, pEvento) {
 	}
 }
 
-// Valida o campo CNPJ "pCampo" passado como parâmetro
+// Valida o campo CNPJ "pCampo" passado como parï¿½metro
 function isCampoCNPJValido(pCampo, pInObrigatorio, pSemMensagem) {
 	var msg = "";
 	var vlCampo = pCampo.value;

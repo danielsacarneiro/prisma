@@ -134,8 +134,6 @@ class filtroManterContratoConsumoItem extends filtroManter {
 		$nmTabelaContratoEvento = voContratoEvento::getNmTabelaStatic ( $this->isHistorico () );
 		$nmTabelaEventoItem = $nmTabela = voContratoEventoItem::getNmTabelaStatic ( $this->isHistorico () );
 		$nmTabelaContratoConsumoItem = voContratoConsumoItem::getNmTabelaStatic ( $this->isHistorico () );
-		$nmTabelaContrato = vocontrato::getNmTabelaStatic ( false );
-		$nmTabelaSaldoConsumo = filtroManterContratoConsumoItem::$NmTabelaSaldoConsumo;
 		
 		$vocontrato = $this->voContratoEvento->vocontrato;
 		// seta os filtros obrigatorios
@@ -144,6 +142,12 @@ class filtroManterContratoConsumoItem extends filtroManter {
 			// echo "setou o ano defaul";
 			;
 		}
+		
+		//a tabela muda a depender se a consulta é da tela manter ou é de filtro de saldo
+		$nmtabFiltroItem = $nmTabela;
+		if($isConsultaFiltroManter){
+		    $nmtabFiltroItem = $nmTabelaContratoConsumoItem;
+		}		
 						
 		if (isAtributoValido($this->dtAssinaturaTermo)) {		
 			$filtro = $filtro . $conector . vocontrato::$nmAtrDtAssinaturaContrato;			
@@ -153,14 +157,8 @@ class filtroManterContratoConsumoItem extends filtroManter {
 		
 		$isAutorizacaoSaldoTotal = getAtributoComoBooleano($this->inAutorizacaoSaldoTotal);
 		if (!$isAutorizacaoSaldoTotal && isAtributoValido($this->sqLote)) {
-			$atributo = "$nmTabelaContratoConsumoItem." . voContratoEventoItem::$nmAtrSqLote;
-			//varDumpAdmin($this->isConsultaSaldoTela());
-			if($this->isConsultaSaldoTela()){				
-				$atributo = filtroManterContratoConsumoItem::$NmTabelaSaldoConsumo . "." . voContratoEventoItem::$nmAtrSqLote;
-			}
-		
-			$filtro = $filtro . $conector . " $atributo = " . $this->sqLote; 
-		
+			$atributo = "$nmtabFiltroItem." . voContratoEventoItem::$nmAtrSqLote;		
+			$filtro = $filtro . $conector . " $atributo = " . $this->sqLote; 		
 			$conector = "\n AND ";
 		}		
 		
@@ -175,16 +173,10 @@ class filtroManterContratoConsumoItem extends filtroManter {
 				
 			$conector = "\n AND ";
 		}		
-		
+				
 		if (isAtributoValido($this->cdItem)) {
-			$atributo = "$nmTabelaContratoConsumoItem." . voContratoEventoItem::$nmAtrCdItem;
-			if($this->isConsultaSaldoTela()){
-				$atributo = filtroManterContratoConsumoItem::$NmTabelaSaldoConsumo . "." . voContratoEventoItem::$nmAtrCdItem;
-			}
-			
-			//$filtro = $filtro . $conector . $nmTabelaEventoItem . "." . voContratoEventoItem::$nmAtrCdItem . " = " . $this->cdItem;
-			$filtro = $filtro . $conector . " $atributo = " . $this->cdItem;
-		
+			$atributo = "$nmtabFiltroItem." . voContratoEventoItem::$nmAtrCdItem;
+			$filtro = $filtro . $conector . " $atributo = " . $this->cdItem;		
 			$conector = "\n AND ";
 		}
 		
@@ -194,13 +186,7 @@ class filtroManterContratoConsumoItem extends filtroManter {
 		
 			$conector = "\n AND ";
 		}
-		
-		//a tabela muda a depender se a consulta é da tela manter ou é de filtro de saldo
-		$nmtabFiltroItem = $nmTabela;
-		if($isConsultaFiltroManter){
-			$nmtabFiltroItem = $nmTabelaContratoConsumoItem;
-		}
-		
+				
 		$conectorChaveContrato = null;
 		if ($vocontrato->anoContrato != null) {
 			$filtrotemp = "$nmtabFiltroItem." . vocontrato::$nmAtrAnoContrato . " = " . $vocontrato->anoContrato;
@@ -593,20 +579,11 @@ class filtroManterContratoConsumoItem extends filtroManter {
 		$nmTabelaSaldoConsumo = filtroManterContratoConsumoItem::$NmTabelaSaldoConsumo;
 		$nmTabelaSaldoConsumoOutraArea = filtroManterContratoConsumoItem::$NmTabelaSaldoConsumoOutraArea;
 		
-		$validarSaldoOutraArea = getAtributoComoBooleano($validarSaldoOutraArea);
-		$isConsultaSaltoTotal = !$validarSaldoOutraArea; 
-		
-		//se for consulta total nao passa a area
-		if(!$isConsultaSaltoTotal && $filtro != null){
-			$inArea = $filtro->inArea;
-		}
-		 
+		$validarSaldoOutraArea = getAtributoComoBooleano($validarSaldoOutraArea); 
+				 
 		$nmTabelaSaldoConsumo = filtroManterContratoConsumoItem::$NmTabelaSaldoConsumo;		
 		$nmTabelaContratoEventoItem = voContratoEventoItem::getNmTabelaStatic ( false );
-		
-		$vlcolunaQtExecucaoOriginal = $arrayParam[0];
-		$vlcolunaVALORExecucaoOriginal = $arrayParam[1];		
-		
+				
 		$colunaQTD = "$nmTabelaSaldoConsumo.".filtroManterContratoConsumoItem::$nmColQtdConsumoSaldo;		
 		$colunaVL = filtroManterContratoConsumoItem::getVlOriginalExecucao($nmTabelaContratoEventoItem, $colunaQTD);
 		
@@ -629,9 +606,15 @@ class filtroManterContratoConsumoItem extends filtroManter {
 			$colunaVL .= $saldoVLOutraArea;				
 		}		
 
-		//echo $colunaQTD;
+		/*$nmatributoconsumoqtditem = "$nmTabelaSaldoConsumo." . voContratoConsumoItem::$nmAtrQtd;
+		$nmatributoconsumoVALORitem = "$nmTabelaSaldoConsumo." . voContratoConsumoItem::$nmAtrVlConsumo;
+
+		//se nao tiver consumo, eh pq resta o saldo todo do item
+		$colunaQTD = getSQLCASEBooleano("$nmatributoconsumoqtditem IS NOT NULL", $colunaQTD, voContratoEventoItem::$nmAtrQtd);
+		$colunaVL = getSQLCASEBooleano("$nmatributoconsumoVALORitem IS NOT NULL", $colunaVL, voContratoEventoItem::$nmAtrVlItem);*/
+		
 		$colunaQTD = "($colunaQTD)";
-		$colunaVL = "($colunaVL)";		
+		$colunaVL = "($colunaVL)";	
 		
 		$array[] = $colunaQTD;
 		$array[] = $colunaVL;

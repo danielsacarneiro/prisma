@@ -44,35 +44,6 @@ function lerArquivoTexto($file_endereco){
 	
 }
 
-function lerArquivoWord($file, &$log) {
-	/*if(!isAtributoValido($file)){
-		$file = caminho_documentos . "\Importacao\gerar.dados.contrato.xlsx";
-	}*/
-	
-	//include_once caminho_wordpress . 'vendor/autoload.php'; //autoload das classes		
-	//$objPHPWord = PHPWord_IOFactory::load ( $inputFileName );
-	$phpWord = new PhpWord(); //instanciando um objeto PhpWord
-	//echo $file;
-	$phpWord->loadTemplate($file);
-	var_dump($phpWord);
-	$colecao = $phpWord->getSections();
-	var_dump($colecao);
-	foreach ($colecao as $sessao){
-		$array = $sessao->getElements();
-		var_dump($array);
-		foreach ($array as $item){
-			var_dump($item);
-		}
-	}
-		
-	//$section = $phpWord->createSection();	
-	// Add text elements
-	//$section->addText('Hello World!');
-	
-	//$objWriter = PHPWord_IOFactory::createWriter($phpWord, 'Word2007');
-	//$objWriter->save('first.docx'); //salvando o documento no tipo escolhido
-}
-
 /**
  * importar itens do evento de contrato
  * @param vocontratoevento $vocontratoevento
@@ -573,15 +544,15 @@ function gerarPlanilhaContratosLAI($filtro, $colecaoPlanilha) {
 		//gera a planilha de gestor e fiscal primeiro
 		gerarPlanilhaContratosGestorFiscal($filtro, $colecaoPlanilha);
 	}
-	
+
 	$arraymanipulador = getObjetoManipuladorPlanilha($nmarquivoentrada);
 	
 	$objPHPExcel= $arraymanipulador[0];
     $sheetDataOriginal = $arraymanipulador[1];
 	$sheetData = $arraymanipulador[2];
-
+	
 	echoo ( "EXPORTACAO DADOS CONTRATO-CONTROLE INTERNO SEFAZ INICIADA." );
-	echo 'Lendo planilha ', pathinfo ( $inputFileName, PATHINFO_BASENAME ), '<br />';
+	echo 'Lendo planilha ', pathinfo ( $nmarquivoentrada, PATHINFO_BASENAME ), '<br />';
 	echo '<hr />';
 
 	$indiceinicio = 6;
@@ -597,7 +568,6 @@ function gerarPlanilhaContratosLAI($filtro, $colecaoPlanilha) {
 
 	if(isColecaoVazia($consulta)){
 		$msgcomplementar = "_VAZIO";
-		//$sheetDataOriginal->setCellValue("A$indiceinicio", "SEM REGISTROS");
 		$sheetDataOriginal->setCellValueByColumnAndRow(0, $indiceinicio, "SEM REGISTROS");
 	}
 
@@ -632,13 +602,10 @@ function gerarPlanilhaContratosLAI($filtro, $colecaoPlanilha) {
 			$isNAOInserirLinha = $indiceatual < $indicelinhanaoformatada && !$jaTemNovaLinha;
 			$linhaAGravar = $indiceatual;
 			//inscreve na propria linha
-			//$sheetDataOriginal->setCellValueByColumnAndRow(0, $indiceatual, "teste");
-
 			if(!$isNAOInserirLinha){
 				$linhaAGravar = $indicelinhanaoformatada;
 				$jaTemNovaLinha = true;
 				$sheetDataOriginal->insertNewRowBefore($indicelinhanaoformatada, 1);
-				//$sheetDataOriginal->setCellValueByColumnAndRow(0, $indicelinhanaoformatada, "teste");
 				$msg = " incluindo e ";
 				$indicelinhanaoformatada++;
 			}
@@ -649,7 +616,6 @@ function gerarPlanilhaContratosLAI($filtro, $colecaoPlanilha) {
 			$numOrdemContrato++;
 			$indiceatual++;
 		}
-		//$sheetDataOriginal->setCellValueByColumnAndRow(0, 17, "teste2");
 	}
 	
 	
@@ -668,33 +634,19 @@ function gerarPlanilhaContratosLAI($filtro, $colecaoPlanilha) {
 }
 
 function gerarPlanilhaContratosGestorFiscal($filtro, $colecaoPlanilha) {
-	$locale = 'pt_br';
-	$validLocale = PHPExcel_Settings::setLocale($locale);
-	if (!$validLocale) {
-		echo 'Unable to set locale to '.$locale." - reverting to en_us<br />\n";
-	}
-
 	//$filtro = new filtroManterContrato();
 	$cdTipo = $filtro->tipo;
 	//$isconvenio = $filtro->tipoContrato == dominioTipoContrato::$CD_TIPO_CONVENIO;
 	$isconvenio = $cdTipo == dominioTipoContrato::$CD_TIPO_CONVENIO || (is_array($cdTipo) && in_array(dominioTipoContrato::$CD_TIPO_CONVENIO, $cdTipo));
 	$iscontrato = !$isconvenio;
+	
 	if($iscontrato){
-		$nmarquivoentrada = vocontrato::$NM_PLANILHA_EXPORTACAO_CONTRATOS_GESTOR_FISCAL;
-		$extensaoentrada = ".xlsx";
-		$extensaosaida = ".xls";
-	
-		$nmarquivo = $nmarquivoentrada . $extensaoentrada;
-	
-		$pasta = caminho_documentos . "//Importacao//lai";
-		$pastaSaida = getPastaExportacao();
-		$inputFileName = "$pasta//$nmarquivo";
-	
-		//$inputFileName = dbcontrato::getCaminhoArquivoPlanilha ( dominioTipoContrato::$CD_TIPO_CONTRATO );
-		$objPHPExcel = PHPExcel_IOFactory::load ( $inputFileName );
-		//$objPHPExcel->setActiveSheetIndexByName ( dbcontrato::getNomePlanilhaAtiva ( dominioTipoContrato::$CD_TIPO_CONTRATO ) );
-		$sheetDataOriginal = $objPHPExcel->getActiveSheet();
-		$sheetData = $objPHPExcel->getActiveSheet ()->toArray ( null, true, true, true );
+		$nmarquivoentrada = vocontrato::$NM_PLANILHA_EXPORTACAO_CONTRATOS_GESTOR_FISCAL;		
+		$arraymanipulador = getObjetoManipuladorPlanilha($nmarquivoentrada);
+		
+		$objPHPExcel= $arraymanipulador[0];
+		$sheetDataOriginal = $arraymanipulador[1];
+		$sheetData = $arraymanipulador[2];		
 	
 		echoo ( "EXPORTACAO DADOS GESTOR FISCAL CONTRATO-CONTROLE INTERNO SEFAZ INICIADA." );
 		echo 'Lendo planilha ', pathinfo ( $inputFileName, PATHINFO_BASENAME ), '<br />';
@@ -737,7 +689,6 @@ function gerarPlanilhaContratosGestorFiscal($filtro, $colecaoPlanilha) {
 					$indiceatual++;
 				}
 			}
-			//$sheetDataOriginal->setCellValueByColumnAndRow(0, 17, "teste2");
 		}
 	
 		$array = array($objPHPExcel, $nmarquivoentrada, $msgcomplementar, $extensaosaida, $pastaSaida);
@@ -759,91 +710,6 @@ function gerarPlanilhaContratosGestorFiscal($filtro, $colecaoPlanilha) {
 		echo "<br>FIM PLANILHA GESTOR FISCAL... <br><br>";
 	}
 }
- 
-/*function gerarPlanilhaExportacaoApostilamentoRobo($filtro, $colecaoPlanilha) {
-	$locale = 'pt_br';
-	$validLocale = PHPExcel_Settings::setLocale($locale);
-	if (!$validLocale) {
-		echo 'Unable to set locale to '.$locale." - reverting to en_us<br />\n";
-	}
-				
-	$nmarquivoentrada = vocontrato::$NM_PLANILHA_EXPORTACAO_ROBO_APOST;	
-	$extensaoentrada = ".xlsx";
-	$extensaosaida = ".xls";	
-	$nmarquivo = $nmarquivoentrada . $extensaoentrada;
-	
-	$pasta = caminho_documentos . "//Exportacao//modelos";
-	$pastaSaida = getPastaExportacao(true, true);
-	$inputFileName = "$pasta//$nmarquivo";
-
-	//$inputFileName = dbcontrato::getCaminhoArquivoPlanilha ( dominioTipoContrato::$CD_TIPO_CONTRATO );
-	$objPHPExcel = PHPExcel_IOFactory::load ( $inputFileName );
-	//$objPHPExcel->setActiveSheetIndexByName ( dbcontrato::getNomePlanilhaAtiva ( dominioTipoContrato::$CD_TIPO_CONTRATO ) );
-	$sheetDataOriginal = $objPHPExcel->getActiveSheet();
-	$sheetData = $objPHPExcel->getActiveSheet ()->toArray ( null, true, true, true );
-	
-	echoo ( "EXPORTACAO DADOS APOSTILAMENTO ROBÔ INICIADA." );
-	echo 'Lendo planilha ', pathinfo ( $inputFileName, PATHINFO_BASENAME ), '<br />';
-	echo '<hr />';
-
-	$indiceinicio = 2;
-	$totalResultado = count ( $sheetData );
-	// $totalResultado = 15;
-	
-	$nmOrgao = "SEFAZ";
-	
-	$consulta = $colecaoPlanilha;
-	
-	if(isColecaoVazia($consulta)){
-		$msgcomplementar = "_VAZIO"; 
-		//$sheetDataOriginal->setCellValue("A$indiceinicio", "SEM REGISTROS");
-		$sheetDataOriginal->setCellValueByColumnAndRow(1, $indiceinicio, "SEM REGISTROS");
-	}
-
-	if(isColecaoVazia($consulta)){
-		echo "SEM REGISTROS A EXIBIR <br>";
-	}else{
-		echo "A planilha tem " . $totalResultado . " linhas <br>";
-		echo "GERANDO... <br><br>";
-				
-		$indicelinhanaoformatada = 2;
-		$indiceatual = $indiceinicio;
-		$jaTemNovaLinha = false;
-		
-		echoo("inicio da gravacao é na linha $indiceatual");		 
-		 
-		 //incluir os dados
-		 $numOrdemContrato = 1;
-		 foreach ($consulta as $registro){
-		 	$isNAOInserirLinha = false;
-		 	$linhaAGravar = $indiceatual;
-		 	
-		 	//echoo("$msg gravando linha $linhaAGravar");		 	
-		 	$incluiuplanilha = setConteudoCelulaApostilamentoRobo($sheetDataOriginal, $registro, $linhaAGravar); 
-		 	
-		 	if($incluiuplanilha){
-			 	$numOrdemContrato++;
-			 	$indiceatual++;
-		 	}
-		 }
-		 //$sheetDataOriginal->setCellValueByColumnAndRow(0, 17, "teste2");				
-	}
-		
-	$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel5');
-	$sufixohora = getDataHoraAtual();
-	$sufixohora = str_replace("/", "", $sufixohora);
-	$sufixohora = str_replace(":", "", $sufixohora);
-	$sufixohora = str_replace(" ", "_", $sufixohora);
-	
-	$nmArquivoSaida = $nmarquivoentrada . $sufixohora . $msgcomplementar . $extensaosaida;  
-	$objWriter->save($pastaSaida . "//$nmArquivoSaida");
-	
-	// $objPHPExcel->disconnectCells();
-	$objPHPExcel->disconnectWorksheets ();
-	$objPHPExcel->garbageCollect ();
-
-	echo "<br>FIM... <br><br>";	
-}*/
 
  function gerarPlanilhaExportacaoApostilamentoRobo($filtro, $colecaoPlanilha) {
 	try{
@@ -871,7 +737,6 @@ function gerarPlanilhaContratosGestorFiscal($filtro, $colecaoPlanilha) {
 	
 	if(isColecaoVazia($consulta)){
 		$msgcomplementar = "_VAZIO"; 
-		//$sheetDataOriginal->setCellValueByColumnAndRow(1, $indiceinicio, "SEM REGISTROS");
 		$sheetDataOriginal->setCellValue("A$indiceinicio", "SEM REGISTROS");
 	}
 
@@ -984,43 +849,52 @@ function setConteudoCelulaRegistroLAI($planilha, $registro, $numlinha, $sq,$isco
 	$dsCampoObjeto = filtroManterContrato::$NmColObjetoMATER;
 
 	if($iscontrato){
-		//$planilha->setCellValueByColumnAndRow(0, $numlinha, $sq);		
-		$planilha->setCellValue([1, $numlinha], $sq);
-		
-		$planilha->setCellValueByColumnAndRow(1, $numlinha, converterFormatoString($registro[vopessoa::$nmAtrNome]));
+	    $empenhos = $registro[filtroManterContrato::$NmColNumEmpenhosConcatenado];
+	    $empenhos = formatarEmpenhosPlanilha($empenhos);
+	    				
+	    $numcoluna=0;
+	    setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $sq);
+	    setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $registro[vopessoa::$nmAtrNome]);
+	    setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $registro[vopessoa::$nmAtrDoc]);
+	    setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $registro[$dsCampoObjeto]);
+	    setaValorPlanilha($planilha, ++$numcoluna, $numlinha, removerNaoNumericosPermitindoLetras($registro[vocontrato::$nmAtrProcessoLicContrato]));
+	    setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $empenhos);
+	    setaValorPlanilha($planilha, ++$numcoluna, $numlinha, getDescricaoModalidadePL($registro[voProcLicitatorio::$nmAtrCdModalidade],$registro[vocontrato::$nmAtrTipoContrato]));
+	    setaValorPlanilha($planilha, ++$numcoluna, $numlinha, getNumeroFormatado3Digitos($registro[vocontrato::$nmAtrCdContrato]));
+	    setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $registro[vocontrato::$nmAtrAnoContrato]);
+	    setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $dtInicioVigenciaHtml);
+	    setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $registro[filtroManterContrato::$NmColNumTAPrazo]);
+	    setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $dtFimVigenciaHtml);
+	    setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $registro[filtroManterContrato::$NmColNumApostilamentos]);
+	    setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $registro[filtroManterContrato::$NmColNumTAValor]);
+	    setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $registro[vocontrato::$nmAtrVlMensalContrato]);
+	    setaValorPlanilha($planilha, ++$numcoluna, $numlinha, "-");
+	    setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $registro[constantes::$CD_OPCAO_NENHUM]);
+	    setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $registro[filtroManterContrato::$NmColNmFiscal]);
+	    setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $dsExecucao);	       
+	    
+	    /*$planilha->setCellValue([1, $numlinha], $sq);		
+		$planilha->setCellValueByColumnAndRow(1, $numlinha, converterFormatoString($registro[vopessoa::$nmAtrNome])); 
 		$planilha->setCellValueByColumnAndRow(2, $numlinha, $registro[vopessoa::$nmAtrDoc]);
 		$planilha->setCellValueByColumnAndRow(3, $numlinha, converterFormatoString($registro[$dsCampoObjeto]));
 		$planilha->setCellValueByColumnAndRow(4, $numlinha, removerNaoNumericosPermitindoLetras($registro[vocontrato::$nmAtrProcessoLicContrato]));
-
-		$empenhos = $registro[filtroManterContrato::$NmColNumEmpenhosConcatenado];
-		$empenhos = formatarEmpenhosPlanilha($empenhos);
 		$planilha->setCellValueByColumnAndRow(5, $numlinha, $empenhos);
-
 		$planilha->setCellValueByColumnAndRow(6, $numlinha,
 				converterFormatoString(getDescricaoModalidadePL($registro[voProcLicitatorio::$nmAtrCdModalidade],$registro[vocontrato::$nmAtrTipoContrato])));
-
-		/*$planilha->setCellValueByColumnAndRow(6, $numlinha,
-		 converterFormatoString(getDescricaoModalidadePL($registro[voContratoInfo::$nmAtrCdModalidadeProcessoLicContrato],$registro[vocontrato::$nmAtrTipoContrato])));*/
-
 		$planilha->setCellValueByColumnAndRow(7, $numlinha, dominioTipoContrato::getDescricao($registro[vocontrato::$nmAtrTipoContrato])
 				. "." . getNumeroFormatado3Digitos($registro[vocontrato::$nmAtrCdContrato]));
-
 		$planilha->setCellValueByColumnAndRow(8, $numlinha, $registro[vocontrato::$nmAtrAnoContrato]);
 		$planilha->setCellValueByColumnAndRow(9, $numlinha, $dtInicioVigenciaHtml);
 		$planilha->setCellValueByColumnAndRow(10, $numlinha, $registro[filtroManterContrato::$NmColNumTAPrazo]);
-
 		$planilha->setCellValueByColumnAndRow(11, $numlinha, $dtFimVigenciaHtml);
 		$planilha->setCellValueByColumnAndRow(12, $numlinha, $registro[filtroManterContrato::$NmColNumApostilamentos]);
 		$planilha->setCellValueByColumnAndRow(13, $numlinha, $registro[filtroManterContrato::$NmColNumTAValor]);
 		$planilha->setCellValueByColumnAndRow(14, $numlinha, $registro[vocontrato::$nmAtrVlMensalContrato]);
-
-		$vocontrato = vocontrato::getVODeRegistroBanco($registro);
-		//$planilha->setCellValueByColumnAndRow(15, $numlinha, $registro[vocontrato::$nmAtrVlGlobalContrato]);
-		//$planilha->setCellValueByColumnAndRow(15, $numlinha, getValorAcumuladoPorContrato($vocontrato));
 		$planilha->setCellValueByColumnAndRow(15, $numlinha, "-");
 		$planilha->setCellValueByColumnAndRow(16, $numlinha, $registro[constantes::$DS_OPCAO_NENHUM]);
 		$planilha->setCellValueByColumnAndRow(17, $numlinha, converterFormatoString($registro[filtroManterContrato::$NmColNmFiscal]));
-		$planilha->setCellValueByColumnAndRow(18, $numlinha, converterFormatoString($dsExecucao));
+		$planilha->setCellValueByColumnAndRow(18, $numlinha, converterFormatoString($dsExecucao));*/
+		
 	}else{
 		/**
 		 Nº DO ACORDO [3]
@@ -1036,21 +910,11 @@ function setConteudoCelulaRegistroLAI($planilha, $registro, $numlinha, $sq,$isco
 		 OBJETO [13]
 		 SITUAÇÃO DO CONVÊNIO [14]
 		 */
-
-		//$planilha->setCellValueByColumnAndRow(0, $numlinha, dominioTipoContrato::getDescricao($registro[vocontrato::$nmAtrTipoContrato])
-		//		. "." . getNumeroFormatado3Digitos($registro[vocontrato::$nmAtrCdContrato]));
-
 		$numcoluna = 0;
 		setaValorPlanilha($planilha, ++$numcoluna, $numlinha, dominioTipoContrato::getDescricao($registro[vocontrato::$nmAtrTipoContrato])
-				. "." . getNumeroFormatado3Digitos($registro[vocontrato::$nmAtrCdContrato]));
-		//$planilha->setCellValueByColumnAndRow(++$numcoluna, $numlinha, $registro[vocontrato::$nmAtrAnoContrato]);		
-		setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $registro[vocontrato::$nmAtrAnoContrato]);			
-		
-		setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $registro[vocontrato::$nmAtrAnoContrato]);
-				
-		
-		setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $registro[vocontrato::$nmAtrSqEspecieContrato] . "." . getDescricaoEspecieContrato($registro[vocontrato::$nmAtrCdEspecieContrato]));
-		
+				. "." . getNumeroFormatado3Digitos($registro[vocontrato::$nmAtrCdContrato]));		
+		setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $registro[vocontrato::$nmAtrAnoContrato]);				
+		setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $registro[vocontrato::$nmAtrSqEspecieContrato] . "." . getDescricaoEspecieContrato($registro[vocontrato::$nmAtrCdEspecieContrato]));		
 		setaValorPlanilha($planilha, ++$numcoluna,$numlinha, $registro[constantes::$DS_OPCAO_NENHUM]);
 		setaValorPlanilha($planilha, ++$numcoluna,$numlinha, converterFormatoString($registro[vopessoa::$nmAtrNome]));
 		setaValorPlanilha($planilha, ++$numcoluna,$numlinha, $registro[vopessoa::$nmAtrDoc]);
@@ -1060,7 +924,6 @@ function setConteudoCelulaRegistroLAI($planilha, $registro, $numlinha, $sq,$isco
 		setaValorPlanilha($planilha, ++$numcoluna,$numlinha, $dtFimVigenciaHtml);
 		setaValorPlanilha($planilha, ++$numcoluna,$numlinha, converterFormatoString($registro[$dsCampoObjeto]));
 		setaValorPlanilha($planilha, ++$numcoluna,$numlinha, converterFormatoString($dsExecucao));
-
 	}
 }
 
@@ -1074,16 +937,24 @@ function setConteudoCelulaRegistroLAIGestorFiscal($planilha, $registro, $numlinh
 	 ANO DO CONTRATO [11]
 	 VALOR TOTAL DO CONTRATO
 	 GESTOR
-	 FISCAL*/	
-	$dtInicioVigencia = $registro[filtroManterContrato::$NmColDtVigenciaInicialMATER];
-	$dtFimVigencia = $registro[vocontrato::$nmAtrDtVigenciaFinalContrato];
-	$dsExecucao = getSituacaoTermoPlanilhaPortalTransparencia($dtFimVigencia);
-	$dtInicioVigenciaHtml = getData($dtInicioVigencia);
-	$dtFimVigenciaHtml = getData($dtFimVigencia);
+	 FISCAL*/
+     
 	$dsCampoObjeto = filtroManterContrato::$NmColObjetoMATER;	
-		
-		$planilha->setCellValueByColumnAndRow(0, $numlinha, $sq);
-		$planilha->setCellValueByColumnAndRow(1, $numlinha, converterFormatoString($registro[vopessoa::$nmAtrNome]));
+
+	$numcoluna = 0;
+	setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $sq);
+	setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $registro[vopessoa::$nmAtrNome]);
+	setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $registro[vopessoa::$nmAtrDoc]);
+	setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $registro[$dsCampoObjeto]);
+	setaValorPlanilha($planilha, ++$numcoluna, $numlinha, removerNaoNumericosPermitindoLetras($registro[vocontrato::$nmAtrProcessoLicContrato]));
+	setaValorPlanilha($planilha, ++$numcoluna, $numlinha, dominioTipoContrato::getDescricao($registro[vocontrato::$nmAtrTipoContrato]));
+	setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $registro[vocontrato::$nmAtrAnoContrato]);
+	setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $registro[vocontrato::$nmAtrVlGlobalContrato]);
+	setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $registro[filtroManterContrato::$NmColNmGestor]);
+	setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $registro[filtroManterContrato::$NmColNmFiscal]);
+	
+		/*$planilha->setCellValueByColumnAndRow(0, $numlinha, $sq);
+		$planilha->setCellValueByColumnAndRow(1, $numlinha, $registro[vopessoa::$nmAtrNome]);
 		$planilha->setCellValueByColumnAndRow(2, $numlinha, $registro[vopessoa::$nmAtrDoc]);
 		$planilha->setCellValueByColumnAndRow(3, $numlinha, converterFormatoString($registro[$dsCampoObjeto]));
 		$planilha->setCellValueByColumnAndRow(4, $numlinha, removerNaoNumericosPermitindoLetras($registro[vocontrato::$nmAtrProcessoLicContrato]));		
@@ -1095,9 +966,7 @@ function setConteudoCelulaRegistroLAIGestorFiscal($planilha, $registro, $numlinh
 		$planilha->setCellValueByColumnAndRow(7, $numlinha, $registro[vocontrato::$nmAtrVlGlobalContrato]);
 		
 		$planilha->setCellValueByColumnAndRow(8, $numlinha, converterFormatoString($registro[filtroManterContrato::$NmColNmGestor]));
-		//$planilha->setCellValueByColumnAndRow(9, $numlinha, converterFormatoString($registro[filtroManterContrato::$NmColDsSetorGestor]));
-		$planilha->setCellValueByColumnAndRow(9, $numlinha, converterFormatoString($registro[filtroManterContrato::$NmColNmFiscal]));	
-		//$planilha->setCellValueByColumnAndRow(11, $numlinha, converterFormatoString($registro[filtroManterContrato::$NmColDsSetorFiscal]));
+		$planilha->setCellValueByColumnAndRow(9, $numlinha, converterFormatoString($registro[filtroManterContrato::$NmColNmFiscal]));	*/
 
 }
 
@@ -1283,17 +1152,7 @@ function setConteudoCelulaApostilamentoRobo($planilha, $registro, $numlinha){
 		setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $dados_apost);
 		setaValorPlanilha($planilha, ++$numcoluna, $numlinha, vocontrato::$CD_SETOR_SEI_ENVIO_APOSTILAMENTO);
 		setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $opcaoencaminhar);
-		setaValorPlanilha($planilha, ++$numcoluna, $numlinha, vocontrato::$CD_BLOCO_ASSINATURA_APOST);
-		
-		/*$planilha->setCellValueByColumnAndRow(0, $numlinha, $tipo);
-		$planilha->setCellValueByColumnAndRow(1, $numlinha, $contrato);
-		$planilha->setCellValueByColumnAndRow(2, $numlinha, $sei);
-		$planilha->setCellValueByColumnAndRow(3, $numlinha, getNmDILCExportacaoPlanilha());
-		$planilha->setCellValueByColumnAndRow(4, $numlinha, $dados_apost);
-		$planilha->setCellValueByColumnAndRow(5, $numlinha, vocontrato::$CD_SETOR_SEI_ENVIO_APOSTILAMENTO);
-		$planilha->setCellValueByColumnAndRow(6, $numlinha, $opcaoencaminhar);
-		$planilha->setCellValueByColumnAndRow(7, $numlinha, vocontrato::$CD_BLOCO_ASSINATURA_APOST);*/
-  
+		setaValorPlanilha($planilha, ++$numcoluna, $numlinha, vocontrato::$CD_BLOCO_ASSINATURA_APOST);  
 		
 		if($isgestorfiscalempenho){
 			$forcarinclusaoplanilha = true;
@@ -1316,27 +1175,6 @@ function setConteudoCelulaApostilamentoRobo($planilha, $registro, $numlinha){
 	}
 	
 	return $incluiuplanilha;	
-}
-
-function asdasdasd($objPHPExcel, $planilha){
-	/*$objPHPExcel = new PHPExcel();	
-	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', 'Nome');
-	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('B1', 'Idade');*/
-	
-	$planilha->setCellValue('B1', 'Idade');
-	
-	$linha=2;
-	foreach ($dadosDoBanco as $item){
-		$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A'.$linha, $item['nome']);
-		$objPHPExcel->setActiveSheetIndex(0)->setCellValue('B'.$linha, $item['idade']);
-		$linha++;
-	}
-	
-	
-	$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel5');
-	$objWriter->save('php://output.xls');
-	
-	//setCellValueByColumnAndRow('coluna', 'linha', 'valor');
 }
 
 function getLinhaHTML($colecaoSimples, $class=null, $colspan=null){

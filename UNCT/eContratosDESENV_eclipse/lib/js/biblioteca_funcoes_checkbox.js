@@ -1,8 +1,3 @@
-/*
- * Este arquivo eh propriedade da Secretaria da Fazenda do Estado 
- * de Pernambuco (Sefaz-PE). Nenhuma informacao nele contida pode ser 
- * reproduzida, mostrada ou revelada sem permissao escrita da Sefaz-PE.
- */
 
 /*
  DescriÃ§Ã£o:
@@ -163,7 +158,7 @@ function retornarValoresCheckBoxesSelecionadosComoArray(pNmCheckBox) {
 function isPeloMenosUmItemCheckBoxSelecionado(pNmCheckBox, pColecaoValorItem) {
 	var itens = retornarValoresCheckBoxesSelecionadosComoString(pNmCheckBox);
 	if(!Array.isArray(pColecaoValorItem)){
-		alert("pColecaoValorItem não é array!");
+		alert("pColecaoValorItem nï¿½o ï¿½ array!");
 		return false;
 	}
 	
@@ -578,7 +573,7 @@ function isCheckBoxPermiteAlteracao(pCampoCheckBox, pPropriedadeValorCondicao, p
 		checkBox.checked = !checkBox.checked;
 
 		if (!pSemMensagem) {
-			//exibirMensagem("Seleção não permitida para o usuário.");
+			//exibirMensagem("Seleï¿½ï¿½o nï¿½o permitida para o usuï¿½rio.");
 			exibirMensagem(mensagemGlobal(990));			
 		}
 

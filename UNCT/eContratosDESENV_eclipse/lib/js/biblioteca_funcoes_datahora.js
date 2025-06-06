@@ -1,8 +1,3 @@
-/*
- * Este arquivo eh propriedade da Secretaria da Fazenda do Estado 
- * de Pernambuco (Sefaz-PE). Nenhuma informacao nele contida pode ser 
- * reproduzida, mostrada ou revelada sem permissao escrita da Sefaz-PE.
- */
 
 /*
  Descriï¿½ï¿½o:
@@ -1731,8 +1726,8 @@ function getQtMesesAuxiliarArray(pArray){
 	}
 	
 	if(!pSemMensagem){
-		//exibirMensagem("O período aproximado é de "+mesesExatos + " mese(s), ou "+ anos +" ano(s). Confirme se está correto.");
-		exibirMensagem("O intervalo aproximado das datas informadas é de "+mesesExatos + " mês(es). Confirme se está correto.");
+		//exibirMensagem("O perï¿½odo aproximado ï¿½ de "+mesesExatos + " mese(s), ou "+ anos +" ano(s). Confirme se estï¿½ correto.");
+		exibirMensagem("O intervalo aproximado das datas informadas ï¿½ de "+mesesExatos + " mï¿½s(es). Confirme se estï¿½ correto.");
 	}
 	
 	return mesesExatos ;

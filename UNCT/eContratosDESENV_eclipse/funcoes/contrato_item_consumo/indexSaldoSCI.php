@@ -415,11 +415,8 @@ inserirInputsFormConsultar($numTotalRegistros);
                         }
                         
                         //varDumpAdmin($qtdConsumo);
-                        $qtdSaldo = $qtdOriginal - $qtdConsumo;
-                        //$qtdSaldo = $registro[filtroManterContratoConsumoItem::$nmColSALDOQtdTotal];
-                        
+                        $qtdSaldo = $qtdOriginal - $qtdConsumo;                        
                         $vlSaldo = $vlOriginal - $vlConsumo;
-                        //$vlSaldo = $registro[filtroManterContratoConsumoItem::$nmColSALDOVlConsumoTotal];
                         
                         $nmclasscelula = "tabeladados";
                         
@@ -434,10 +431,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                         
                         $saldoqtd += $qtdSaldo;
                         $saldovalor += $vlSaldo;
-                        
-                        //$saldoqtd += $registro[filtroManterContratoConsumoItem::$nmColSALDOQtdTotal];
-                        //$saldovalor += $registro[filtroManterContratoConsumoItem::$nmColSALDOVlConsumoTotal];
-                        
+                                                
                         $totalQTDconsumo += $qtdConsumo;
                         $totalVLconsumo += $vlConsumo; 
                         

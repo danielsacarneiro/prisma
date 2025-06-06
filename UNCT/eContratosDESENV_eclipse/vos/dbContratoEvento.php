@@ -510,7 +510,6 @@ class dbContratoEvento extends dbprocesso {
 				//$vocontratoBase = new vocontrato();
 				$msg .= "Termo Anterior: " . $vocontratoBase->getMensagemRetornoTelaSucesso();
 				$msg .= "<br>Termo Alterado: " . $vocontratoAlteracao->getMensagemRetornoTelaSucesso(); 
-				//throw new excecaoChaveConstraintViolada("Chave primaria NAO DEVE SER ALTERADA! FALAR COM DANIEL!<br>$msg");
 			}
 		}
 		
