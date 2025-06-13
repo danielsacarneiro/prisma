@@ -43,7 +43,7 @@ Class dominioTipoDemanda extends dominio{
 	static $DS_TIPO_DEMANDA_PARECER = "Parecer";
 	static $DS_TIPO_DEMANDA_CONTROLE_AQUISICAO= "ATA";
 	static $DS_TIPO_DEMANDA_ARP= "ARP";
-	static $DS_TIPO_DEMANDA_A_CLASSIFICAR = "A classificar";
+	static $DS_TIPO_DEMANDA_A_CLASSIFICAR = "A.classificar";
 	
 	static $DS_TIPO_DEMANDA_LICON = "LICON";
 	static $DS_TIPO_DEMANDA_PORTALTRANSPARENCIA = "Portal Transparência";

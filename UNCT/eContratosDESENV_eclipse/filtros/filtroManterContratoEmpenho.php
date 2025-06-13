@@ -8,13 +8,21 @@ class filtroManterContratoEmpenho extends filtroManter {
 	
 	public static $NmColNumEmpenhos = "NmColNumEmpenhos";
 	public static $NmColVlEmpenhos = "NmColVlEmpenhos";
+	
+	public static $ID_REQ_DtInicial = "ID_REQ_DtInicial";
+	public static $ID_REQ_DtFinal = "ID_REQ_DtFinal";
 			
 	var $vocontratoempenho;
+	var $dtinicial;
+	var $dtfinal;
 	
 	function getFiltroFormulario() {
 		//$this->voContratoItem = new voContratoItem();
 		$this->vocontratoempenho = new voContratoEmpenho();
 		$this->vocontratoempenho->getDadosFormulario();
+		
+		$this->dtinicial = @$_POST[self::$ID_REQ_DtInicial];
+		$this->dtfinal = @$_POST[self::$ID_REQ_DtFinal];
 	}
 	
 	function getFiltroConsultaSQL($comAtributoOrdenacao = null) {
@@ -71,6 +79,16 @@ class filtroManterContratoEmpenho extends filtroManter {
 			$filtro = $filtro . $conector . $nmTabela . "." . vocontrato::$nmAtrSqEspecieContrato . " = " . getVarComoNumero($vocontrato->sqEspecie);
 		
 			$conector = "\n AND ";
+		}
+		
+		if (isAtributoValido($this->dtinicial)) {
+		    $filtro = $filtro . $conector . $nmTabela . "." . voContratoEmpenho::$nmAtrData . " >= " . getVarComoData($this->dtinicial);
+		    $conector = "\n AND ";
+		}
+		
+		if (isAtributoValido($this->dtfinal)) {
+		    $filtro = $filtro . $conector . $nmTabela . "." . voContratoEmpenho::$nmAtrData . " <= " . getVarComoData($this->dtfinal);
+		    $conector = "\n AND ";
 		}
 		
 		if (isAtributoValido($vocontratoempenho->ano)) {		

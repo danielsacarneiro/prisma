@@ -288,13 +288,10 @@ Class voContratoInfo extends voentidade{
 	 * @return string
 	 */
 	function getValoresAtributosObrigatoriosDemanda($situacao=null){
-		$isSituacaoARevisar = $situacao == dominioSituacaoDemanda::$DS_SITUACAO_DEMANDA_A_REVISAR;		 
-		//if($isSituacaoARevisar){
 			if(!in_array($this->tipo, dominioTipoContrato::getColecaoConvenios())){
 				$retorno["PL"] = $this->procLicitatorio;				
 				$this->incluirAtributosPropostaValidacao($retorno);
 			}
-		//}
 		return $this->getValoresAtributosObrigatoriosPorEntidade($retorno);
 	}
 	

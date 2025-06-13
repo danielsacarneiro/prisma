@@ -217,7 +217,7 @@ class voContratoEmpenho extends voentidade {
 	
 	/**
 	 * para uso da funcao listar quando a pagina de consulta eh chamada 
-	 * @param unknown $filtro
+	 * @param string $filtro
 	 * @return boolean
 	 */
 	

@@ -1612,7 +1612,7 @@ function getCheckBoxBoolean($idRadio, $nmRadio, $chave, $checked = null, $comple
 		}
 	}		
 
-	$retorno = "$textoHTMLAnterior<INPUT type='checkbox' id='" . $idRadio . "' name='" . $nmRadio . "' value='" . $chave . "' " . $strchecked . " $complementoHTML $jsOnclickValue>";
+	$retorno = "$textoHTMLAnterior<INPUT type='checkbox' id='" . $idRadio . "' name='" . $nmRadio . "' value='" . $chave . "' " . $strchecked . " $complementoHTML >";
 	if($descricao != null){
 		$retorno.= "$descricao";		
 	}
@@ -3337,5 +3337,9 @@ function getJSLinhaSelecionarRegistro($voAtual, $nmradio = "rdb_consulta"){
     $jsselectLinha = "realizarOperacao(() => selecionarRadio('$nmradio', '$chaveregistro'))";
     $jsselectLinha = "onClick=\"$jsselectLinha\";";
     return $jsselectLinha;
+}
+
+function getHTMLSpan($descricao, $js=null, $classcores="destaque-borda-arredondada_azul", $idalternativo=null){
+    return "<span class='$classcores' $js>$descricao</span>";
 }
 

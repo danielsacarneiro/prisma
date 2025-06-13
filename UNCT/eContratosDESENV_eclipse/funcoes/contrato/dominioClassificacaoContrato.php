@@ -71,24 +71,32 @@ Class dominioClassificacaoContrato extends dominio{
 	// ...............................................................
 	// FunÃ§Ãµes ( Propriedades e mÃ©todos da classe )
 
+	static function getColecaoComumRemessaTCE(){
+	    return array(
+	            self::$CD_CESSAO => "Cessão",
+	            self::$CD_FORNECIMENTO_AQUISICAO => self::$DS_FORNECIMENTO_AQUISICAO,
+	            self::$CD_INFORMATICA => "Informática(TIC)",
+	            self::$CD_INTERNACIONAL => "Internacional",
+	            self::$CD_LOCACAO_IMOVEL => self::$DS_LOCACAO_IMOVEL,
+	            self::$CD_MAO_OBRA => self::$DS_MAO_OBRA,
+	            self::$CD_SERV_REFORMA_EDIFICIO => self::$DS_SERV_REFORMA_EDIFICIO,
+	            self::$CD_SERVICOS => self::$DS_SERVICOS,
+	            self::$CD_SERVICOS_ENGENHARIA => self::$DS_SERVICOS_ENGENHARIA,
+	            self::$CD_SAUDE => "Serv.Saúde",
+	    );
+	}
+	
 	static function getColecao(){
-		return array(				
-		    self::$CD_CESSAO => "Cessão",
-		    self::$CD_FORNECIMENTO_AQUISICAO => self::$DS_FORNECIMENTO_AQUISICAO,
-		    self::$CD_INFORMATICA => "Informática(TIC)",
-		    self::$CD_INTERNACIONAL => "Internacional",
-		    self::$CD_LOCACAO_IMOVEL => self::$DS_LOCACAO_IMOVEL,
-		    self::$CD_MAO_OBRA => self::$DS_MAO_OBRA,
-		    self::$CD_SERV_REFORMA_EDIFICIO => self::$DS_SERV_REFORMA_EDIFICIO,
-		    self::$CD_SERVICOS => self::$DS_SERVICOS,
-		    self::$CD_SERVICOS_ENGENHARIA => self::$DS_SERVICOS_ENGENHARIA,		    
-		    self::$CD_SAUDE => "Serv.Saúde",
+	    $retorno = static::getColecaoComumRemessaTCE();
+	    $retorno = array_merge_keys($retorno, array(				
 		    self::$CD_ALIENACAO => "Alienação de bens",
 		    self::$CD_LOCACAO_VEICULO => self::$DS_LOCACAO_VEICULO,
 		    self::$CD_SERVICOS_MANUTENCAO_VEICULOS => self::$DS_SERVICOS_MANUTENCAO_VEICULOS,
 		    self::$CD_A_CLASSIFICAR => self::$DS_A_CLASSIFICAR,
 		    
-		);
+		));
+	    
+	    return $retorno;
 	}
 
 	static function isClassificaoMaoDeObra($opcao){

@@ -22,7 +22,7 @@ $filtro->cdEspecie = $vocontrato->cdEspecie;
 $filtro->sqEspecie = $vocontrato->sqEspecie;
 $filtro->inDesativado = "N";
 
-$colecao = $db->consultarTelaConsulta(array($filtro));
+$colecao = $db->consultarTelaConsulta(array($filtro, true));
 if(!isColecaoVazia($colecao) && sizeof($colecao)>1){
     $ex = new excecaoMaisDeUmRegistroRetornado(); 
     tratarExcecaoHTML($ex, $vocontrato);
@@ -33,8 +33,10 @@ $registro = $colecao[0];
 $arrayParamComplementar = array($registro);
 putObjetoSessao($vo::$ID_ARRAY_PARAMETROS_COMPLEMENTARES, $arrayParamComplementar);
 
+$funcao = getAtributoHTMLGETouPOST("funcao");
+$metodoChamado = "publicar" . $funcao;
 //varDumpAdmin($vo);
-redirecionarConfirmarVO($vo, "funcao=publicarPNCP&forcarFechar=S");
+redirecionarConfirmarVO($vo, "funcao=$metodoChamado&forcarFechar=S");
 
 /*include_once("../../config_lib.php");
 include_once(caminho_util."bibliotecaHTML.php");

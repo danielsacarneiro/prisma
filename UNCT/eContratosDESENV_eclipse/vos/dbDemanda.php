@@ -1897,7 +1897,8 @@ class dbDemanda extends dbprocesso {
 		}
 	
 		// consulta o contrato nas situacoes abaixo para validacoes
-		if ($isSituacaoAFechar || $isSituacaoEmAssinatura || $isSituacaoEmPublicacao || $isSituacaoArquivar || $isSituacaoARevisar || ($isSituacaoNovaFechada && ! $naoValidarFechamento)) {
+		//if ($isSituacaoAFechar || $isSituacaoEmAssinatura || $isSituacaoEmPublicacao || $isSituacaoArquivar || $isSituacaoARevisar || ($isSituacaoNovaFechada && ! $naoValidarFechamento)) {
+		if ($isSituacaoEmAssinatura || $isSituacaoEmPublicacao || $isSituacaoArquivar || $isSituacaoARevisar || ($isSituacaoNovaFechada && ! $naoValidarFechamento)) {
 			// echooAdmin("entrou1");
 			// obriga que o contrato esteja incluido para revisao
 			// verifica se o contrato foi incluido em contratoinfo
@@ -2024,12 +2025,11 @@ class dbDemanda extends dbprocesso {
 			}
 			
 			// throw new excecaoGenerica("CAAAAAAALMA");
-		//} else if ($isSituacaoEmPublicacao || $isSituacaoAFechar) {
 		} else if ($isSituacaoEmPublicacao) {
 			$isTAC = $cdEspecieContrato == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOAJUSTE || $tpDemanda == dominioTipoDemanda::$CD_TIPO_DEMANDA_TAC;
 			
 			if ($isSituacaoEmPublicacao && $isTAC) {
-				$msgExcecao = "Considerando que o boletim PGE 10/2022 sumariza o TAC e nada menciona a respeito da obrigatoriedade da publicação, pode seguir para o fechamento da demanda.
+				$msgExcecao = "Considerando o boletim PGE 10/2022 que sumariza o TAC e nada menciona a respeito da obrigatoriedade da publicação, pode seguir para o fechamento da demanda.
 							https://www.pge.pe.gov.br/app_themes/doc_consultiva_boletim_10_2022.pdf";
 				throw new excecaoGenerica ( $msgExcecao );
 			}
@@ -2937,7 +2937,7 @@ class dbDemanda extends dbprocesso {
 	/**
 	 * 
 	 */
-	static function validarPublicacaoPNCP($vo, $registro, $levantarExcecao = true) {
+	static function validarPublicacaoSistemasExternos($funcao, $vo, $registro, $levantarExcecao = true) {
 	    $retorno = true;
 	    //varDumpAdmin($vo);
 	    try{
@@ -2948,6 +2948,14 @@ class dbDemanda extends dbprocesso {
 	        if(isAtributoValido($contratoPNCP)){
 	            throw new excecaoGenerica("Publicação PNCP não permitida: termo já publicado '$contratoPNCP' .");
 	        }
+	        
+	        if(isFuncaoPublicacaoTCE($funcao)){
+	            $fiscaldoc = $registro[filtroManterContratoInfo::$NmColDocFiscal];
+	            if(!isAtributoValido($fiscaldoc)){
+	                throw new excecaoErroPublicacaoTCE("Informe os CPF´s do fiscal.");
+	            }
+	        }
+	        
     	    //$vo = new voDemanda();
     	    $tpdemandacontrato = $vo->tpDemandaContrato;
     	    //$vocontrato = $vo->getContrato();    	    
@@ -2957,14 +2965,18 @@ class dbDemanda extends dbprocesso {
             //varDumpAdmin("tp demanda " . $tpdemandacontrato);
             if(!existePeloMenosUmItemNoArrayOuString(dominioTipoDemandaContrato::getColecaoDemandaContratoInclusaoPNCP(), $tpdemandacontrato)){                
                 $msgtemp = dominioTipoDemandaContrato::getDescricaoColecaoChave(dominioTipoDemandaContrato::getColecaoDemandaContratoInclusaoPNCP());
-                throw new excecaoGenerica("Apenas tipos de demanda '$msgtemp' são publicadas no PNCP.");
+                throw new excecaoGenerica("Apenas tipos de demanda '$msgtemp' são publicadas.");
             }
             
             if($situacao != $cdsituacaopublic){
                 throw new excecaoGenerica("Operação permitida apenas para situação '".dominioSituacaoDemanda::getDescricao($cdsituacaopublic)."'.");
-            }            
+            }     
             
-	    }catch (Exception $ex){
+            //so levanta aqui se for do tipo excecaoErroPublicacaoTCE, pra ser informado na tela
+            //as outras podem passar apenas em caso de ambiente de treinamento
+	    }catch (excecaoErroPublicacaoTCE $ex){
+	        throw $ex;
+	   }catch (Exception $ex){
 	        $validar = acessoPNCP::isServidorPNCPProducao();	        
 	        if(!$validar){
 	            //para ao menos informar o erro ocorrido
@@ -2977,8 +2989,36 @@ class dbDemanda extends dbprocesso {
 	    }
 	    return $retorno;
 	    // varDumpAdmin($vo);
+	}	
+		
+	function publicarTCE($vo, $registro, $isRetificacao=false){
+	    if(!isUsuarioAdmin()){
+	        throw new excecaoGenerica("METODO A IMPLEMENTAR");
+	    }	    
+	    $this->validarPublicacaoSistemasExternos(constantes::$CD_FUNCAO_PUBLICAR_TCE, $vo, $registro);
+	    
+	    $token = acessoRemessaTCE::getTokenAcesso($registro);
+	    
+	    $array = consultarProcessoContratacaoTCE(array($token, $registro));
+	    $dados = $array[2];
+	    varDumpAdmin($dados["id"]);
+	    
+	    //$array = incluirContratoSistemaExterno(array($token, $registro, null, constantes::$CD_FUNCAO_PUBLICAR_TCE));
+	    	    
+	    //varDumpAdmin($array);
+	    
+	    $executousucesso = $array[0];
+	    $arraydados = $array[1];
+	    $log = $arraydados[0];
+	    $location = $arraydados[1];
+	    //exemplo de retorno
+	    //https://treina.pncp.gov.br/pncp-api/v1/orgaos/10572014000133/contratos/2024/8
+	    $arrayRetorno = explode("/", $location);
+	    $tam = sizeof($arrayRetorno);
+	    
+	    
+	    //throw new excecaoGenerica("METODO A IMPLEMENTAR");
 	}
-	
 	/**
 	 * 
 	 * @param vodemanda $vo
@@ -2986,18 +3026,19 @@ class dbDemanda extends dbprocesso {
 	 * @return vodemanda
 	 */
 	function publicarPNCP($vo, $registro, $isRetificacao=false){
-	    $this->validarPublicacaoPNCP ( $vo, $registro);
-	    
 	    if(!isUsuarioAdmin()){
-	       throw new excecaoGenerica("caaaaaaaaaaaaalma");
-	    }	    
+	        throw new excecaoGenerica("METODO A IMPLEMENTAR");
+	    }
+	    
+	    $this->validarPublicacaoSistemasExternos(constantes::$CD_FUNCAO_PUBLICAR_PNCP, $vo, $registro);
+	    
 	    //varDumpAdmin($registro);
 	    
-	    $token = getTokenAcesso();
+	    $token = acessoPNCP::getTokenAcesso();
 	    
 	    //$arrayDadosAlternativosTeste = array('10572014000133', 2024, 2, 8, "RATIFICANDO TERMO 2");	    
 	    
-	    $array = incluirContratoPNCP(array($token, $registro, null, $arrayDadosAlternativosTeste));
+	    $array = incluirContratoSistemaExterno(array($token, $registro, null, constantes::$CD_FUNCAO_PUBLICAR_PNCP, $arrayDadosAlternativosTeste));
 	    
 	    $executousucesso = $array[0];
 	    $arraydados = $array[1];

@@ -1082,7 +1082,8 @@ TR.dadosdestacadoacrescimo, SPAN.dadosdestacadoacrescimo{
     background-color: #92e27a;        
 }
 
-TR.dados:hover,TR.dadosdestacado:hover,TR.dadosdestacadoconvertida:hover, TR.dadosdestacadomater:hover,TR.dadosdestacadoreajuste:hover,TR.dadosdestacadoacrescimo:hover{
+TR.dados:hover,TR.dadosdestacado:hover,TR.dadosdestacadoconvertida:hover, TR.dadosdestacadomater:hover,TR.dadosdestacadoreajuste:hover
+,TR.dadosdestacadoacrescimo:hover, TR.dadosdestacadoreajuste_apost:hover{
     background-color: #cccccc !important;
 }
 
@@ -2360,6 +2361,74 @@ HR.protocolosmenu {
     border: 1px solid orange !important;
     padding: 0.1em 0.3em !important;
   }
+  
+  .dadosresponsavel,
+  .situacaodadosdestacadoverde,
+.situacaodadosdestacadoazulclaro,
+.situacaodadosdestacadoverdeclaro,
+.situacaodadosdestacadoazul,
+.situacaodadosdestacadovermelhoclaro,
+.situacaodadosdestacadovermelho,
+.situacaodadosdestacadomarrom,
+.situacaodadosdestacadolaranja,
+.situacaodadosdestacadocinza {
+      background-color: #28a745;
+      color: white;
+      padding: 1px 5px; /* distancia vertical e distancia horizontal*/
+      border-radius: 5px;
+    }
+
+.situacaodadosdestacadoverde {
+      background-color: #28a745;
+ }
+ .situacaodadosdestacadoazulclaro {
+      background-color: #DEEBF5;
+      color: #003399;
+ }
+ .situacaodadosdestacadoverdeclaro {
+      background-color: #00FF00;
+      color: black;
+ }
+ .situacaodadosdestacadoazul {
+      background-color: blue;
+ }
+ .situacaodadosdestacadovermelhoclaro {
+    background-color: #FFBFB0;
+	color: black;
+ }
+ .situacaodadosdestacadovermelho {
+      background-color: red;
+ }
+ .situacaodadosdestacadomarrom {
+      background-color: brown;
+ }
+ .situacaodadosdestacadolaranja {
+      background-color: orange;
+      color: black;
+ }
+ .situacaodadosdestacadocinza {
+    background-color: #B5B5B5;
+	color: black;
+ }
+ .dadosresponsavel{
+    background-color: #B5B5B5;
+	color: black;
+ } 
+ 
+ .dadosresponsavel:hover,
+ .situacaodadosdestacadoverde:hover,
+.situacaodadosdestacadoazulclaro:hover,
+.situacaodadosdestacadoverdeclaro:hover,
+.situacaodadosdestacadoazul:hover,
+.situacaodadosdestacadovermelhoclaro:hover,
+.situacaodadosdestacadovermelho:hover,
+.situacaodadosdestacadomarrom:hover,
+.situacaodadosdestacadolaranja:hover,
+.situacaodadosdestacadocinza:hover {
+    background-color: #cccccc !important;
+}
+ 
+  
 			
 		
 }

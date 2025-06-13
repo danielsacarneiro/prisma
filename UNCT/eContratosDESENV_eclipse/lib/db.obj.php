@@ -127,7 +127,7 @@ class db {
 			if($exCode == excecaoGenerica::$CD_EXCECAO_CHAVE_INEXISTENTE){
 				$exRetorno = new excecaoChaveRegistroInexistente($msg, $ex);				
 			}else if($exCode == excecaoGenerica::$CD_EXCECAO_CHAVE_DUPLICADA){
-				$exRetorno = new excecaoChaveRegistroDuplicado($msg, $ex);
+				$exRetorno = new excecaoChaveRegistroDuplicado($msg . "<br>Verifique, inclusive, se o registro desejado encontra-se em histórico, removendo-o se necessário.", $ex);
 			}else if($exCode == excecaoGenerica::$CD_EXCECAO_CHAVE_ESTRANGEIRA_INVALIDA){
 					$exRetorno = new excecaoChaveEstrangeiraInvalida($msg, $ex);
 			}else if($exCode == excecaoGenerica::$CD_EXCECAO_ERRO_SINTAXE){

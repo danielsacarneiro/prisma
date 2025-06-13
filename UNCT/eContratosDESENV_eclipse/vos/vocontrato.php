@@ -8,6 +8,7 @@ include_once(caminho_funcoes."documento/dominioTpDocumento.php");
 include_once(caminho_funcoes."documento/biblioteca_htmlDocumento.php");
 include_once(caminho_funcoes."contrato/dominioConsultaArquivoContrato.php");
 include_once(caminho_funcoes."contrato/dominioPNCPTpContrato.php");
+include_once(caminho_funcoes."contrato/dominioRemessaTCETpContrato.php");
 include_once(caminho_funcoes."contrato/dominioPNCPTpTermoContrato.php");
 include_once(caminho_funcoes. "contrato/biblioteca_htmlContrato.php");
 
@@ -15,6 +16,7 @@ include_once(caminho_funcoes. "contrato/dominioAutorizacao.php");
 include_once(caminho_funcoes. "contrato/dominioTpGarantiaContrato.php");
 include_once(caminho_funcoes. "contrato/dominioEspeciesContrato.php");
 include_once(caminho_funcoes. "contrato/dominioClassificacaoContrato.php");
+include_once(caminho_funcoes. "contrato/dominioClassificacaoContratoRemessaTCE.php");
 include_once(caminho_funcoes. "contrato/dominioProrrogacaoContrato.php");
 include_once(caminho_funcoes. "contrato/dominioEstudoTecnicoSAD.php");
 include_once(caminho_funcoes. "contrato/dominioProrrogacaoFiltroConsolidacao.php");

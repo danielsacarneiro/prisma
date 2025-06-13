@@ -2,40 +2,7 @@
 /**
  * Define uma classe de exceção
 */
-class excecaoErroPublicacaoPNCP extends excecaoGenerica
+class excecaoErroPublicacaoPNCP extends excecaoErroPublicacaoSistemasExternos
 {		
     
-    static $CD_STATUS_SUCESSO = 200;
-    static $CD_STATUS_SUCESSO_CRIACAO = 201;
-    static $CD_STATUS_UNAUTHORIZED = 401;
-    static $CD_STATUS_ERRO_NAO_PROCESSADO = 422;
-    
-    var $messagePNCP;
-    var $retornoBooleanPNCP;
-    var $statusPCNP;
-    var $erroPNCP;
-    
-	// Redefine a exceção de forma que a mensagem não seja opcional
-	public function __construct($message = null, Exception $previous = null) {		
-		// código
-		// garante que tudo está corretamente inicializado
-		$messagetemp = 'Erro de publicação no PNCP.';
-		if(isAtributoValido($message)){
-			$conector = "<br>";
-		}
-		$message .= $conector . $messagetemp;		
-		
-		parent::__construct($message, excecaoGenerica::$CD_EXCECAO_ERRO_PUBLICACAO_PNCP, $previous);
-	}
-	
-	static function getColecaoStatusSucesso(){
-	    return array(
-	        static::$CD_STATUS_SUCESSO,
-	        static::$CD_STATUS_SUCESSO_CRIACAO	        
-	    );
-	}
-	
-	static function isErro($status){
-	    return !in_array($status, static::getColecaoStatusSucesso());
-	}
 }

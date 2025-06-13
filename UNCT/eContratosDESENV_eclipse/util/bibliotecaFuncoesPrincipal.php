@@ -146,6 +146,7 @@ function truncarStringHTMLArray($pArray){
 	$comDivExpansivel = $pArray[4];
 	$corTextoTruncado = $pArray[5];
 	$numMaximoPalavras = $pArray[6];
+	$complementoEspecifico= $pArray[7];
 	
 	//$arrayParam = array(null, $gestor, 15, true, false, "", 2);	
 	$retorno = mb_substr($string, 0, $tamMAximo+0);
@@ -154,7 +155,9 @@ function truncarStringHTMLArray($pArray){
 
 	if($truncou){
 		$complem = getTextoHTMLNegrito("[...]");
-		if($usarReticencia){
+		if(isAtributoValido($complementoEspecifico)){
+		    $complem = $complementoEspecifico;
+		}elseif($usarReticencia){
 			$complem = "...";
 		}
 		$retorno = rtrim($retorno) . $complem;
@@ -1015,7 +1018,7 @@ function isAtributoValido($atrib, $isboolean=false, $permiteZero=false){
 		}
 
 	}else{
-		$retorno = ($isboolean && $atrib) || ($permiteZero && int($atrib) == 0) || ($atrib != null && $atrib != "" && !$isboolean);
+		$retorno = ($isboolean && $atrib) || ($permiteZero && intval($atrib) == 0) || ($atrib != null && $atrib != "" && !$isboolean);
 	}
 	return $retorno;
 }

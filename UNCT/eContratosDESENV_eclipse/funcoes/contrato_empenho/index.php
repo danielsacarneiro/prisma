@@ -190,6 +190,28 @@ inserirInputsFormConsultar($numTotalRegistros);
 				?>
 				</TD>				
 	        </TR>
+	        			<TR>
+	            <TH class="campoformulario" nowrap width="1%">Período:</TH>
+	            <TD class="campoformulario" colspan=3> 
+               				<INPUT type="text" 
+                        	       id="<?=filtroManterContratoEmpenho::$ID_REQ_DtInicial?>" 
+                        	       name="<?=filtroManterContratoEmpenho::$ID_REQ_DtInicial?>" 
+                        			value="<?php echo($filtro->dtinicial);?>" 
+                        			onkeyup="formatarCampoData(this, event, false);" 
+                        			class="camponaoobrigatorio" 
+                        			size="10" 
+                        			maxlength="10" > a               
+                        	<INPUT type="text" 
+                        	       id="<?=filtroManterContratoEmpenho::$ID_REQ_DtFinal?>" 
+                        	       name="<?=filtroManterContratoEmpenho::$ID_REQ_DtFinal?>" 
+                        			value="<?php echo($filtro->dtfinal);?>" 
+                        			onkeyup="formatarCampoData(this, event, false);" 
+                        			class="camponaoobrigatorio" 
+                        			size="10" 
+                        			maxlength="10" >
+				
+				</TD>				
+	        </TR>
 	        	        	                                           
        <?php
         //$comboOrdenacao = new select(voContratoEvento::getAtributosOrdenacao($cdHistorico));        

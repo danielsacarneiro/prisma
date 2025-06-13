@@ -6,6 +6,7 @@ Class dominioTabelas extends dominio{
 	static $IS_SERVIDOR_TREIN = false;
 	
 	static $IS_SERVIDOR_PNCP_TREIN = true;
+	static $IS_SERVIDOR_REMESA_TCE_TREIN = true;
 	static $IS_VALIDACAO_CERTIFICADO_PNCP_ATIVO = false;
 	
 	static $IN_DOC_GERADO = 1;

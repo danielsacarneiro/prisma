@@ -272,7 +272,7 @@ class voContratoQTDCentralIT extends voentidade {
 		//$retorno[dominioCaracteristicasContratoConsumo::$CD_SALDO_PROFISCO] = array(dominioAreaSEFAZ::$IN_AREA_FIM => 457031.15, dominioAreaSEFAZ::$IN_AREA_MEIO => 685641.81);
 		//o valor acima indicado retirava do saldo PROFISCO DISPONIVEL as OS´s que ainda seriam faturadas....isso nao pode ser feito porque elas tambem seriam contabilizadas quando faturassem
 		// sinalizado pelo financeiro, segue nova configuracao do saldo em 03/04/2025, quando o valor dado na tabela SCI quando da prorrogacao foi corrigido para DFA		
-		$retorno[dominioCaracteristicasContratoConsumo::$CD_SALDO_PROFISCO] = array(dominioAreaSEFAZ::$IN_AREA_FIM => 716520.60, dominioAreaSEFAZ::$IN_AREA_MEIO => 883335);
+		$retorno[dominioCaracteristicasContratoConsumo::$CD_SALDO_PROFISCO] = array(dominioAreaSEFAZ::$IN_AREA_FIM => 703795, dominioAreaSEFAZ::$IN_AREA_MEIO => 883335);
 		//MUDANCA DE ENTENDIMENTO: AMBAS AS AREAS COMPARTILHARÃO O VALOR DO TESOURO...o saldo a utilizar vai depender do que ja foi consumido
 		$retorno[dominioCaracteristicasContratoConsumo::$CD_SALDO_TESOURO] = array(dominioAreaSEFAZ::$IN_AREA_FIM => $vlFontetesouro, dominioAreaSEFAZ::$IN_AREA_MEIO => $vlFontetesouro);
 		return $retorno;		

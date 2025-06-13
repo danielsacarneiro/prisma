@@ -49,6 +49,8 @@ class dbcontrato extends dbprocesso {
 		//static::$FLAG_PRINTAR_SQL = true;
 		$comInfoSetorGestao = false;
 		$filtro = $arrayParamConsulta[0];
+		$isConsultaPublicacaoSistemasExternos = $arrayParamConsulta[1];
+		
 		$vo = $filtro->voPrincipal;
 		if( $vo == null){
 			$vo = new vocontrato();
@@ -97,6 +99,13 @@ class dbcontrato extends dbprocesso {
 				"$nmTabelaContratoMATER.".vocontrato::$nmAtrObjetoContrato . " AS " . filtroManterContrato::$NmColObjetoMATER,
 				"$nmTabelaContratoMATER.".vocontrato::$nmAtrDtVigenciaInicialContrato . " AS " . filtroManterContrato::$NmColDtVigenciaInicialMATER,
 		);	
+		
+		if($isConsultaPublicacaoSistemasExternos){
+		    $arrayColunasRetornadas[] = "$nmTabelaContratoInfo." . voARP::$nmAtrCdOrgaoGestor;
+		    $arrayColunasRetornadas[] = "$nmTabelaContratoInfo." . voProcLicitatorio::$nmAtrCd;
+		    $arrayColunasRetornadas[] = "$nmTabelaContratoInfo." . voProcLicitatorio::$nmAtrAno;
+		    $arrayColunasRetornadas[] = "$nmTabelaPessoaFiscal." . vopessoa::$nmAtrDoc . " AS " . filtroManterContratoInfo::$NmColDocFiscal;		    
+		}
 		
 		if($filtro->inFiltroLAI){
 			$arrayColunasRetornadas[] = filtroManterContrato::$NmColNumEmpenhosConcatenado;
@@ -346,7 +355,6 @@ class dbcontrato extends dbprocesso {
 		$nmTabContratoInterna = $nmTabelaContratoLicon;
 		$queryJoin .= "\n left JOIN ";
 
-		$nmTabelaTemp = "$nmTabela" . "TEMP";
 		$queryJoin .= " (SELECT " . voContratoLicon::$nmAtrAnoDemanda . "," . voContratoLicon::$nmAtrCdDemanda . ", $groupbyinterno, MAX($nmTabContratoInterna." . voContratoLicon::$nmAtrDhInclusao . ") FROM " . $nmTabContratoInterna;
 		$queryJoin .= " INNER JOIN $nmTabela ";
 		$queryJoin .= "\n ON ";
@@ -760,12 +768,16 @@ class dbcontrato extends dbprocesso {
 			throw new excecaoAtributoObrigatorio("Indique a data de fim de vigência para o apostilamento.");
 		}
 		
-		$vocontratobase = clone $vo;
-		$registrocontratobase = $this->consultarContratoPorChave($vocontratobase, false);
-		$registrocontratobase = $registrocontratobase[0];
-		$vocontratobase = new vocontrato();
-		$vocontratobase->getDadosBanco($registrocontratobase);		
-		$vocontratoinfotemp = voContratoInfo::getVODeRegistroBanco($registrocontratobase);
+		try{
+		    $vocontratobase = clone $vo;
+		    $registrocontratobase = $this->consultarContratoPorChave($vocontratobase, false);
+		    $registrocontratobase = $registrocontratobase[0];
+		    $vocontratobase = new vocontrato();
+		    $vocontratobase->getDadosBanco($registrocontratobase);
+		    $vocontratoinfotemp = voContratoInfo::getVODeRegistroBanco($registrocontratobase);		    
+		}catch (excecaoChaveRegistroInexistente $ex){
+		    $vocontratobase = null;
+		}			
 		
 		if(!$isMater && !$naovalidadata){
 			//quando for inclusao, procura o ultimo termo mesmo que em data futura pra validar

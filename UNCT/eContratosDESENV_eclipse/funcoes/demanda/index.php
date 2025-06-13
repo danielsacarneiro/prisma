@@ -165,9 +165,8 @@ function convocarAssinatura(){
 	convocarAssinaturaArray(pArray);
 }
 
-async function publicar(){
-	var funcao = "<?=constantes::$CD_FUNCAO_DETALHAR?>";
-    if (!isRadioButtonConsultaSelecionado("document.frm_principal.rdb_consulta")){
+async function publicar(funcao){
+	if (!isRadioButtonConsultaSelecionado("document.frm_principal.rdb_consulta")){
         return;
 	}	
 	var idCampoRB = "rdb_consulta";
@@ -181,7 +180,7 @@ async function publicar(){
 		//return false;
 	} */
 
-	var resultconfirm = await meuConfirmPersonalizado("A confirmação efetivará a publicação do termo no PNCP. Deseja continuar?");
+	var resultconfirm = await meuConfirmPersonalizado("A confirmação efetivará a publicação do termo no portal '"+funcao+"'. Deseja continuar?");
 	if(!resultconfirm){
 		return false;	 
 	} 
@@ -261,6 +260,7 @@ function exportarPlanilha(){
 
 <style>
 
+.dadosresponsavel,
 .situacaodadosdestacadoverde,
 .situacaodadosdestacadoazulclaro,
 .situacaodadosdestacadoverdeclaro,
@@ -307,7 +307,23 @@ function exportarPlanilha(){
  .situacaodadosdestacadocinza {
     background-color: #B5B5B5;
 	color: black;
- }    
+ }   
+ .dadosresponsavel {
+    background-color: B5B5B5;
+	color: black;
+ }
+ .dadosresponsavel:hover,
+ .situacaodadosdestacadoverde:hover,
+.situacaodadosdestacadoazulclaro:hover,
+.situacaodadosdestacadoverdeclaro:hover,
+.situacaodadosdestacadoazul:hover,
+.situacaodadosdestacadovermelhoclaro:hover,
+.situacaodadosdestacadovermelho:hover,
+.situacaodadosdestacadomarrom:hover,
+.situacaodadosdestacadolaranja:hover,
+.situacaodadosdestacadocinza:hover {
+    background-color: #cccccc !important;
+} 
  </style>
  
 </HEAD>
@@ -420,6 +436,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	                		$arrayTipoDemandaContrato[16] = true;
 	                		$arrayTipoDemandaContrato[18] = dominioTipoDemandaContrato::getColecaoCores();	                		
 	                		echo dominioTipoDemandaContrato::getHtmlChecksBoxArray($arrayTipoDemandaContrato);
+	                		
 	                		$comboTpReajuste = new select(dominioTipoReajuste::getColecao());
 	                		echo "Reajuste: " . $comboTpReajuste->getHtmlComObrigatorio(
 	                		        voDemanda::$nmAtrInTpDemandaReajusteComMontanteA
@@ -1027,6 +1044,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                         $cdSituacao = $voAtual->situacao;
                         $situacao = $dominioSituacao->getDescricao($cdSituacao);                        
                         $classColunaSituacao = dominioSituacaoDemanda::getCorColuna($cdSituacao);
+                        //$situacao =  getHTMLSpan($situacao, "", dominioSituacaoDemanda::getCorColuna($cdSituacao));
                         
                         $setor = dominioSetor::getDescricaoAtualizada($voAtual->cdSetor);                       
                         
@@ -1106,10 +1124,13 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                         $tempoUltTram = $registro[filtroManterDemanda::$NmColNuTempoUltimaTram];
                         
                         $respUNCT = $registro[filtroManterDemanda::$NM_COL_NOME_RESP_UNCT];
-                        $arrayParam = array(null, $respUNCT, 15, true, false, "", 2);
-                        $respUNCT = truncarStringHTMLArray($arrayParam);
                         $paramresp = $registro[voDemanda::$nmAtrCdPessoaRespUNCT];
-                        $respUNCT = getTextoLink($respUNCT, "#","onClick=\"copiarFiltroResp('$paramresp');\"", false, false, "linkNormal", "Seta.filtro");
+                        $arrayParam = array(null, $respUNCT, 10, true, false, "", 2);
+                        $arrayParam[7] = ".";
+                        $respUNCT = truncarStringHTMLArray($arrayParam);
+                        //$respUNCT = getTextoLink($respUNCT, "#","onClick=\"copiarFiltroResp('$paramresp');\"", false, false, "borda-arredondada_azul", "Seta.filtro");
+                        
+                        $respUNCT =  getHTMLSpan(mb_strtolower($respUNCT), "onClick=\"copiarFiltroResp('$paramresp');\"", getCorClassDestaqueBordaRedonda("_azul0a4b75"));
                         
                         $classLinha = dominioSituacaoDemanda::getCorLinha($voAtual, $voContratoDadosDemandaAtual, $registro);
                         //varDumpAdmin($classLinha);
@@ -1176,8 +1197,9 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                     <TD class="tabeladados" nowrap><?php echo $dtHtmlUltMov;?></TD>
 					<TD class="tabeladadosalinhadodireita" nowrap><?php echo complementarCharAEsquerda($tempoUltTram, "0", 3);?></TD>
 					<TD class="tabeladadosalinhadodireita" nowrap><?php echo complementarCharAEsquerda($tempovida, "0", 3);?></TD>
-					<TD class="tabeladados" ><?php echo $respUNCT?></TD>                    
+					<TD class="tabeladados" nowrap><?php echo $respUNCT?></TD>                    
                     <TD class="<?=$classColunaSituacao;?>"><?php echo $situacao?></TD>                    
+                    <!--<TD class="tabeladados"><?php echo $situacao?></TD>-->
                 </TR>					
                 <?php
 				}				
@@ -1220,18 +1242,26 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 								<TABLE class="barraacoesaux" cellpadding="0" cellspacing="0">
 								<TR>
 									<TD class='botaofuncao'>																		
-									<?php 
-									
+									<?php									
 									if($filtro->isHistorico()){
 										echo getBotaoReativar($vo);
-									}
-										
+									}										
 									echo getBotaoValidacaoAcesso("bttConvocacaoAssinatura", "Convocar.Assinatura", "botaofuncaop", false, false,true,false,"onClick='javascript:convocarAssinatura();' accesskey='c'");
 									?>                                                        
-									</TD>	                   	
-									<TD class='botaofuncao'>
-									<?=getBotaoValidacaoAcesso("bttPublicar", "Publicar.PNCP", "botaofuncaop", false, false,true,false,"onClick='javascript:publicar();' accesskey='p'");?>                                                        
 									</TD>
+									<?php
+									if(isUsuarioAdmin()){
+									    echo "<TD class='botaofuncao'>";
+									    echo getBotaoValidacaoAcesso("bttPublicarPNCP", "Publicar.PNCP", "botaofuncaop", false, false,true,false
+									            ,"onClick=\"javascript:publicar('".constantes::$CD_FUNCAO_PUBLICAR_PNCP."');\" accesskey='p'");
+									    
+									    echo "</TD>";
+									    echo "<TD class='botaofuncao'>";
+									    echo getBotaoValidacaoAcesso("bttPublicarTCE", "Publicar.TCE", "botaofuncaop", false, false,true,false
+									            ,"onClick=\"javascript:publicar('".constantes::$CD_FUNCAO_PUBLICAR_TCE."');\" accesskey='t'");
+									    echo "</TD>";									    
+									}									
+									?>									
 									<TD class='botaofuncao'>
 									<?=getBotaoValidacaoAcesso("bttDetalharDemandaGestao", "Gestao.Prazo", "botaofuncaop", false, false,true,false,"onClick='javascript:detalharDemandaGestao();' accesskey='g'");?>                                                        
 									</TD>
