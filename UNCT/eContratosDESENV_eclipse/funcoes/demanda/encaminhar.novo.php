@@ -441,11 +441,11 @@ async function isFormularioValido() {
 				if(confirmacao){				
 					carregaDadosProximoResponsavel("<?=voDemanda::$nmAtrCdPessoaRespUNCT?>");						
 					return false;
-				}else if(isUsuLogadoGEAC){
+				}/*else if(isUsuLogadoGEAC){
 					exibirMensagem("Selecione o usuário responsável.");
 					campoRespUNCT.focus();
 					return false;
-				}
+				}*/
 			}else if(trocarResp){
 				var campoNmResp = getElementByIdValido("<?=$idNomeusuResp?>");
 				var nmresp = "do responsável da demanda";

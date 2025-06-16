@@ -79,7 +79,7 @@ function validarRegistroContratoPortais($array, $arrayDadosAlternativosTeste=nul
             throw new excecaoErroPublicacaoSistemasExternos($funcao,"Dados contratação PL inválidos! (Ano: '$anocompra' X Sq: '$sqcompra')");
         }        
     }
-    
+        
     $tpcontrato = $vocontrato->tipo;
     $fonte = dominioTipoFonteRecurso::getTpFontePorTpContrato($tpcontrato);
     if(!isAtributoValido($fonte)){
@@ -176,7 +176,6 @@ function manterContratoSistemasExternos($endpoint, $array, $levantarExcecao=true
         }else if($funcao == constantes::$CD_FUNCAO_PUBLICAR_TCE){                        
             $arrayjson = acessoRemessaTCE::montarArrayJsonContrato($registro, $cnpj, $endpoint, $arrayDadosAlternativosTeste);            
             $retorno = envioRequisicaoSistemasExternos(array($token, $cnpj, $arrayjson, $funcao), $levantarExcecao);
-            
         }else{
             throw new excecaoGenerica("Funcao sistemas externos nao reconhecida!");
         }         

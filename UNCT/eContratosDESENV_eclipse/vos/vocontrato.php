@@ -130,6 +130,8 @@ include_once ("voProcLicitatorio.php");
         
         static $nmAtrTpContagemPrazo = "ct_tpcontagem_prazo";
         static $nmAtrNumPrazo = "ct_numprazo";
+        
+        static $nmAtrIdRemessaTCE = "ct_idremessatce";
 		
 		var $sq;
 		var $cdContrato;
@@ -183,6 +185,8 @@ include_once ("voProcLicitatorio.php");
 		var $linkMinutaDoc ;
 		var $tpContagemPrazo;	
 		var $numPrazo;
+		
+		var $idRemessaTCE;
 
 // ...............................................................
 // Construtor
@@ -379,6 +383,7 @@ include_once ("voProcLicitatorio.php");
         	self::$nmAtrLinkMinutaDoc,
     		self::$nmAtrTpContagemPrazo,
     		self::$nmAtrNumPrazo,
+    	        self::$nmAtrIdRemessaTCE,
         );
     	
     	$retorno = array_merge($array1, $array2);        
@@ -534,6 +539,9 @@ include_once ("voProcLicitatorio.php");
         $this->dataPublicacao = $registrobanco[self::$nmAtrDataPublicacaoContrato];
 		$this->empenho = $registrobanco[self::$nmAtrNumEmpenhoContrato];		
 		$this->numPrazo = $registrobanco[self::$nmAtrNumPrazo];
+		$this->idRemessaTCE = $registrobanco[self::$nmAtrIdRemessaTCE];
+		
+		
 		$this->tpAutorizacao = $registrobanco[self::$nmAtrTipoAutorizacaoContrato];
 		$this->cdAutorizacao = $registrobanco[self::$nmAtrCdAutorizacaoContrato];
 		$this->licom = $registrobanco[self::$nmAtrInLicomContrato];
@@ -621,6 +629,7 @@ include_once ("voProcLicitatorio.php");
         $this->dtProposta = @$_POST[self::$nmAtrDtProposta];
 		$this->empenho = @$_POST[self::$nmAtrNumEmpenhoContrato][0];		
 		$this->numPrazo = @$_POST[self::$nmAtrNumPrazo];
+		$this->idRemessaTCE = @$_POST[self::$nmAtrIdRemessaTCE];
 		
 		$this->tpAutorizacao = @$_POST[self::$nmAtrTipoAutorizacaoContrato];
 		$this->cdAutorizacao = @$_POST[self::$nmAtrCdAutorizacaoContrato];

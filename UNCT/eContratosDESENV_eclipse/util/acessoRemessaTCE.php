@@ -1,7 +1,8 @@
 <?php
 include_once (caminho_util . "bibliotecaPNCP.php");
+include_once (caminho_util . "acessoSistemasExternos.php");
 
-class acessoRemessaTCE{
+class acessoRemessaTCE extends acessoSistemasExternos{
     static $CD_UJ_TESOURO = 999218;
     static $CD_UJ_PROFISCO = 999307;
     static $NmmParametroCdUJ_TCE = "CodigoTCE_UJ";
@@ -21,14 +22,7 @@ class acessoRemessaTCE{
     
     static $BASE_URL_PRODUCAO = "https://portal.tce.pe.gov.br/remessatcepe/services/licon";
     static $CAMINHO_URL_API = "/api";
-    
-    //ENDPOINTS DE ACESSO URL
-    static $CD_ENDPOINT_INCLUIR_CONTRATO = 1;
-    static $CD_ENDPOINT_INCLUIR_TERMO = 2;
-    static $CD_ENDPOINT_RETIFICAR_CONTRATO = 3;
-    static $CD_ENDPOINT_RETIFICAR_TERMO = 4;
-    static $CD_ENDPOINT_CONSULTAR_PL = 5;
-        
+            
     /**
      *
      * @param string $cnpj
@@ -43,15 +37,16 @@ class acessoRemessaTCE{
         }
         return array(
                 static::$CD_ENDPOINT_INCLUIR_CONTRATO => "/webservice/contratos",
-                static::$CD_ENDPOINT_CONSULTAR_PL => array("/webservice/processo-licitatorios", acessoPNCP::$CD_METODO_GET),
+                static::$CD_ENDPOINT_CONSULTAR_PL => array("/webservice/processo-licitatorios", static::$CD_METODO_GET),
+                static::$CD_ENDPOINT_INCLUIR_CONTRATADO => array("/webservice/contratados", static::$CD_METODO_POST),
         );
     }
     
     static function getCdUJPorCNPJ($cnpj) {
-        if($cnpj == acessoPNCP::$CNPJ_SEFAZ_PROFISCO){
+        if($cnpj == parent::$CNPJ_SEFAZ_PROFISCO){
             return acessoRemessaTCE::$CD_UJ_PROFISCO;
-        }else if($cnpj == acessoPNCP::$CNPJ_SEFAZ_PROFISCO){
-            return acessoRemessaTCE::$CD_UJ_PROFISCO;            
+        }else if($cnpj == parent::$CNPJ_SEFAZ_TESOURO){
+            return acessoRemessaTCE::$CD_UJ_TESOURO;            
         }
         
         throw new excecaoErroPublicacaoTCE("Unidade jurisdicionada não encontrada para o CNPJ '$cnpj' .");
@@ -68,12 +63,15 @@ class acessoRemessaTCE{
      * @param boolean $isPNCP
      * @return string
      */
-    static function getTokenAcesso($registrobanco) {
+    static function getTokenAcesso($registrobanco=null) {
+        if($registrobanco == null){
+            throw new excecaoAtributoObrigatorio("O registro a publicar é obrigatório para indicar a unidade jurisdicionada.");
+        }
         $vocontrato = new vocontrato();
         $vocontrato->getDadosBanco($registrobanco);
         $tpcontrato = $vocontrato->tipo;
         $fonte = dominioTipoFonteRecurso::getTpFontePorTpContrato($tpcontrato);        
-        $cnpj = acessoPNCP::getCNPJPorFonte($fonte);
+        $cnpj = parent::getCNPJPorFonte($fonte);
         
         // --- INFORMAÇÕES DE AUTENTICAÇÃO (SUBSTITUA PELOS VALORES REAIS) ---
         $token_url = 'https://portal.tce.pe.gov.br/auth/realms/sistemas/protocol/openid-connect/token';
@@ -231,6 +229,10 @@ class acessoRemessaTCE{
         return $url;
     }
     
+    static function isServidorRemessaTCEProducao(){
+        return !dominioTabelas::$IS_SERVIDOR_REMESA_TCE_TREIN;
+    }    
+    
     static function normalizaDadosAlternativos($vocontratoinfo, $arrayDadosAlternativosTeste){
         //$vocontratoinfo = new voContratoInfo();
         if($arrayDadosAlternativosTeste != null){
@@ -239,7 +241,7 @@ class acessoRemessaTCE{
             $vocontratoinfo->cdContratoPNCP = $arrayDadosAlternativosTeste[3];
             $vocontratoinfo->obscomplementar = $arrayDadosAlternativosTeste[4];
             
-            if(acessoRemessaTCE::isServidorPNCPProducao()){
+            if(acessoRemessaTCE::isServidorRemessaTCEProducao()){
                 throw new excecaoErroPublicacaoTCE("OPERAÇÃO NÃO PERMITIDA PARA O SERVIDOR PRODUÇÃO!");
             }
         }
@@ -275,7 +277,7 @@ class acessoRemessaTCE{
         $arrayendpoint = array($cdendpoint);
         
         //indica o endpoint a utilizar
-        $url = $array = acessoPNCP::getArrayUrlEndPoint($cnpj, $arrayendpoint, static::getColecaoEndPoint($cnpj));
+        $url = $array = acessoSistemasExternos::getArrayUrlEndPoint($cnpj, $arrayendpoint, static::getColecaoEndPoint($cnpj));
         if(is_array($url)){
             $url = $array[0];
             $metodo = $array[1];
@@ -349,7 +351,7 @@ class acessoRemessaTCE{
             
         }else{
             $retorno["objetoContrato"]= $objeto;
-            $retorno["numero"]= getCodigoContratoPNCP($vocontrato);
+            $retorno["numero"]= complementarZerosAEsquerda($vocontrato->cdContrato);
         }
         
         /*
@@ -398,7 +400,7 @@ class acessoRemessaTCE{
             $cnpjcompra = $arrayDadosAlternativosTeste[0];
         }
         
-        $retorno["processoLicitatorioId"]= 1;
+        $retorno["processoLicitatorioId"]= $registro["id"];
         $tpcontrato = dominioRemessaTCETpContrato::$CD_CONTRATO;
         if($temATA){
             $tpcontrato = dominioRemessaTCETpContrato::$CD_CONTRATO;
@@ -444,7 +446,7 @@ class acessoRemessaTCE{
         $retorno["nomeRazaoSocialFornecedor"]= $nomepessoa;
         
         //indica o endpoint a utilizar
-        $url = $array = acessoPNCP::getArrayUrlEndPoint($cnpj, $arrayendpoint, static::getColecaoEndPoint($cnpj));        
+        $url = $array = acessoSistemasExternos::getArrayUrlEndPoint($cnpj, $arrayendpoint, static::getColecaoEndPoint($cnpj));        
         if(is_array($url)){
             $url = $array[0];
             $metodo = $array[1];
@@ -452,6 +454,119 @@ class acessoRemessaTCE{
         }
         
         $retorno["url"]= $url;
+        
+        return $retorno;
+    }
+    
+    /**
+     * Monta um array JSON para envio de arquivo Excel via API.
+     *
+     * @param array  $fileUploadData Dados do arquivo de upload, tipicamente de $_FILES['nomeDoCampoDoArquivo'].
+     * Espera chaves como 'tmp_name', 'name', 'type', 'error', 'size'.
+     * @param int    $contratoId O ID do contrato a ser associado.
+     * @param string $unidadeJurisdicionada A unidade jurisdicionada.
+     * @return string|false Uma string JSON formatada ou false em caso de erro.
+     */
+    function montarJsonExcelUpload(array $fileUploadData, int $contratoId, string $unidadeJurisdicionada): string|false
+    {
+        // 1. Validar o arquivo de upload
+        if (!isset($fileUploadData['tmp_name']) || $fileUploadData['error'] !== UPLOAD_ERR_OK) {
+            // Pode-se detalhar mais o erro:
+            // if ($fileUploadData['error'] === UPLOAD_ERR_NO_FILE) return false; // Nenhum arquivo enviado
+            // if ($fileUploadData['error'] === UPLOAD_ERR_INI_SIZE) return false; // Tamanho excede php.ini
+            // ...
+            error_log("Erro no upload do arquivo: " . ($fileUploadData['error'] ?? 'Desconhecido'));
+            return false; // Retorna false se houver erro no upload
+        }
+        
+        // 2. Verificar se é um tipo de arquivo Excel (opcional, mas recomendado)
+        //    CUIDADO: Content-Type pode ser facilmente falsificado.
+        //    Uma verificação mais robusta envolveria a leitura do "magic number" do arquivo.
+        $allowedMimeTypes = [
+                'application/vnd.ms-excel', // .xls
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', // .xlsx
+                'application/csv', // Opcional: Se aceitar CSV como "Excel"
+                'text/csv'         // Opcional: Se aceitar CSV como "Excel"
+        ];
+        
+        if (!in_array($fileUploadData['type'], $allowedMimeTypes)) {
+            error_log("Tipo de arquivo não permitido: " . $fileUploadData['type']);
+            return false; // Tipo de arquivo não é Excel
+        }
+        
+        // 3. Ler o conteúdo do arquivo
+        $fileContent = file_get_contents($fileUploadData['tmp_name']);
+        if ($fileContent === false) {
+            error_log("Erro ao ler o conteúdo do arquivo temporário: " . $fileUploadData['tmp_name']);
+            return false; // Erro ao ler o arquivo
+        }
+        
+        // 4. Codificar o conteúdo do arquivo em Base64
+        $conteudoBase64 = base64_encode($fileContent);
+        
+        // 5. Montar o array de dados no formato JSON desejado
+        $data = [
+                "contratoId"         => $contratoId,
+                "unidadeJurisdicionada" => $unidadeJurisdicionada,
+                "nomeArquivo"        => $fileUploadData['name'],
+                "arquivoContentType" => $fileUploadData['type'],
+                "conteudo"           => $conteudoBase64
+        ];
+        
+        // 6. Converter o array para string JSON
+        // JSON_UNESCAPED_SLASHES e JSON_PRETTY_PRINT (para legibilidade) são opcionais.
+        // Em produção, JSON_UNESCAPED_SLASHES geralmente é suficiente.
+        $jsonOutput = json_encode($data, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+        
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            error_log("Erro ao codificar JSON: " . json_last_error_msg());
+            return false; // Erro ao codificar JSON
+        }
+        
+        return $jsonOutput;
+    }
+    
+    static function getFuncao(){
+        return constantes::$CD_FUNCAO_PUBLICAR_TCE;
+    }
+    
+    static function getJSONBasico($cnpj){
+        $cdUJ = acessoRemessaTCE::getCdUJPorCNPJ($cnpj);
+        $retorno[acessoRemessaTCE::$NmmParametroCdUJ_TCE] = $cdUJ;
+        return $retorno;
+    }
+    
+    static function inserirContratadoTermo($token, $cnpj, $contratoId, $numdoc, $levantarExcecao=true){
+        
+        /*{
+            "contratoId": 456,
+            "unidadeJurisdicionada": "999004",
+            "tipoContratadoId":"PJ",
+            "cnpj":"10000000000005"
+        }*/
+        
+        $tpdoc = documentoPessoa::getTpDocSemMascara($numdoc);
+        $tpPessoaContratada = documentoPessoa::getTpPessoa($tpdoc);        
+        
+        $array = acessoRemessaTCE::getArrayUrlEndPoint($cnpj, array(static::$CD_ENDPOINT_INCLUIR_CONTRATADO));
+        $url = $array[0];
+        $metodo = $array[1];
+        
+        $retorno = static::getJSONBasico($cnpj);
+        $retorno["metodo"]= $metodo;        
+        $retorno["url"]= $url;      
+        $retorno["contratoId"] = $contratoId;
+        $retorno["unidadeJurisdicionada"] = static::getCdUJPorCNPJ($cnpj);
+        $retorno["tipoContratadoId"] = $tpPessoaContratada;
+        
+        $cd_doc = "cnpj";
+        if($tpdoc == dominioTpDOCPessoa::$CD_TPDOC_CPF){
+            $cd_doc = "cpf";
+        }
+        $retorno[$cd_doc] = $numdoc;
+               
+        
+        $retorno = envioRequisicaoSistemasExternos(array($token, $cnpj, $retorno, static::getFuncao()), $levantarExcecao);
         
         return $retorno;
     }

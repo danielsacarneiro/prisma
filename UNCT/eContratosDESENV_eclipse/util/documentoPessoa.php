@@ -81,6 +81,10 @@ class documentoPessoa
 	function getNumDoc(){
 		return $this->valor;
 	}
+	
+	static function getTpPessoa($tpdoc){
+	    return dominioTpDOCPessoa::getTpPessoa($tpdoc);
+	}
 	/**
 	 * Verifica se é CPF ou CNPJ
 	 * 

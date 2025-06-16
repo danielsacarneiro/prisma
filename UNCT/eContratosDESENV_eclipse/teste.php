@@ -74,9 +74,9 @@ try{
 	
 
 	$vocontrato = new vocontrato();
-	$vocontrato->anoContrato = 2024;
-	$vocontrato->cdContrato = 17;
-	$vocontrato->tipo = 'U';
+	$vocontrato->anoContrato = 2022;
+	$vocontrato->cdContrato = 21;
+	$vocontrato->tipo = 'P';
 	$vocontrato->cdEspecie = "CM";
 	$vocontrato->sqEspecie = 1;
 	
@@ -92,25 +92,14 @@ try{
 	$colecao = $db->consultarTelaConsulta(array($filtro));
 	$registro = $colecao[0];	
 	
+	$vocontrato->getDadosBanco($registro);
+	$token = acessoRemessaTCE::getTokenAcesso($registro);
 	/*$token = getTokenAcesso();		
 	$arrayDadosAlternativosTeste = array('10572014000133', 2024, 2);
    $array = incluirContratoPNCP(array($token, $registro, null, $arrayDadosAlternativosTeste));*/
    
-   echo getLinkTexto("teste", getLinkContratoPNCP('10572014000133', 2024, 14));
-   
-   
-   // --- Como usar a função ---
-   varDumpAdmin(caminho . 'vendor/autoload.php'); // Se você instalou via Composer);
-   $caminhoDoSeuPdf = caminho . 'publicacao.2025.05.31.pdf'; // SUBSTITUA PELO CAMINHO REAL DO SEU PDF
-   
-   $conteudoExtraido = lerPdfEExibirConteudoTexto($caminhoDoSeuPdf);
-   
-   if ($conteudoExtraido !== false) {
-       echo "--- Conteúdo de Texto do PDF ---\n";
-       echo nl2br(htmlspecialchars($conteudoExtraido)); // nl2br para quebrar linhas em HTML
-       echo "\n------------------------------\n";
-   }
-   
+	
+	$array = acessoRemessaTCE::inserirContratadoTermo($token, acessoRemessaTCE::getCNPJPorContrato($vocontrato), 464, $registro[vopessoa::$nmAtrDoc]);   
 	
 		
 	?>

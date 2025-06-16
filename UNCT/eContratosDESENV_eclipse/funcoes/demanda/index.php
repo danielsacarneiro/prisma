@@ -1125,12 +1125,14 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                         
                         $respUNCT = $registro[filtroManterDemanda::$NM_COL_NOME_RESP_UNCT];
                         $paramresp = $registro[voDemanda::$nmAtrCdPessoaRespUNCT];
-                        $arrayParam = array(null, $respUNCT, 10, true, false, "", 2);
-                        $arrayParam[7] = ".";
-                        $respUNCT = truncarStringHTMLArray($arrayParam);
-                        //$respUNCT = getTextoLink($respUNCT, "#","onClick=\"copiarFiltroResp('$paramresp');\"", false, false, "borda-arredondada_azul", "Seta.filtro");
-                        
-                        $respUNCT =  getHTMLSpan(mb_strtolower($respUNCT), "onClick=\"copiarFiltroResp('$paramresp');\"", getCorClassDestaqueBordaRedonda("_azul0a4b75"));
+                        if(isAtributoValido($paramresp)){
+                            $arrayParam = array(null, $respUNCT, 10, true, false, "", 2);
+                            $arrayParam[7] = ".";
+                            $respUNCT = truncarStringHTMLArray($arrayParam);
+                            //$respUNCT = getTextoLink($respUNCT, "#","onClick=\"copiarFiltroResp('$paramresp');\"", false, false, "borda-arredondada_azul", "Seta.filtro");
+                            
+                            $respUNCT =  getHTMLSpan(mb_strtolower($respUNCT), "onClick=\"copiarFiltroResp('$paramresp');\"", getCorClassDestaqueBordaRedonda("_azul0a4b75"));
+                        }
                         
                         $classLinha = dominioSituacaoDemanda::getCorLinha($voAtual, $voContratoDadosDemandaAtual, $registro);
                         //varDumpAdmin($classLinha);
@@ -1253,14 +1255,14 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 									if(isUsuarioAdmin()){
 									    echo "<TD class='botaofuncao'>";
 									    echo getBotaoValidacaoAcesso("bttPublicarPNCP", "Publicar.PNCP", "botaofuncaop", false, false,true,false
-									            ,"onClick=\"javascript:publicar('".constantes::$CD_FUNCAO_PUBLICAR_PNCP."');\" accesskey='p'");
-									    
+									            ,"onClick=\"javascript:publicar('".constantes::$CD_FUNCAO_PUBLICAR_PNCP."');\" accesskey='p'");									    
 									    echo "</TD>";
+									}
 									    echo "<TD class='botaofuncao'>";
 									    echo getBotaoValidacaoAcesso("bttPublicarTCE", "Publicar.TCE", "botaofuncaop", false, false,true,false
 									            ,"onClick=\"javascript:publicar('".constantes::$CD_FUNCAO_PUBLICAR_TCE."');\" accesskey='t'");
 									    echo "</TD>";									    
-									}									
+																		
 									?>									
 									<TD class='botaofuncao'>
 									<?=getBotaoValidacaoAcesso("bttDetalharDemandaGestao", "Gestao.Prazo", "botaofuncaop", false, false,true,false,"onClick='javascript:detalharDemandaGestao();' accesskey='g'");?>                                                        

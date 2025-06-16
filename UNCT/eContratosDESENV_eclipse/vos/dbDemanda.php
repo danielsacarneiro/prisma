@@ -1842,8 +1842,11 @@ class dbDemanda extends dbprocesso {
 		
 		//varDumpAdmin($vodemandatram);
 		
+		//alterado em 16/06/2025para nao validar o termo = 99, deixando tramitar a demanda qd necessario
+		$isConsultarBase = isContratoValido($vocontratoDemanda, true, false);
 		// consulta o contrato na base quando existir
-		if ($vocontratoDemanda != null) {
+		//if ($vocontratoDemanda != null) {
+		if ($isConsultarBase){		    
 			$isadesaoSAD = $vocontratoDemanda->tipo == dominioTipoContrato::$CD_TIPO_ADESAO_SAD;
 			try {
 				$vocontratoDemanda = getVOContratoDemandaPorChave ( $voDemandaBase ); 
@@ -2944,7 +2947,14 @@ class dbDemanda extends dbprocesso {
 	        $vocontratoinfo = new voContratoInfo();
 	        $vocontratoinfo->getDadosBanco($registro);
 	        
+	        $vocontrato = new vocontrato();
+	        $vocontrato->getDadosBanco($registro);	        
+	        
 	        $contratoPNCP = $vocontratoinfo->contratoPNCP;
+	        if($vocontrato->cdEspecie != dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER){
+	            throw new excecaoGenerica("Publicação permitida apenas para MATER!");
+	        }
+	        
 	        if(isAtributoValido($contratoPNCP)){
 	            throw new excecaoGenerica("Publicação PNCP não permitida: termo já publicado '$contratoPNCP' .");
 	        }
@@ -2953,7 +2963,12 @@ class dbDemanda extends dbprocesso {
 	            $fiscaldoc = $registro[filtroManterContratoInfo::$NmColDocFiscal];
 	            if(!isAtributoValido($fiscaldoc)){
 	                throw new excecaoErroPublicacaoTCE("Informe os CPF´s do fiscal.");
-	            }
+	            }	            
+	            
+	            $idTermoTCE = $vocontrato->idRemessaTCE;
+	            if(isAtributoValido($idTermoTCE)){
+	                    throw new excecaoAtributoInvalido("Inclusão não permitida: código Remessa TCE '$idTermoTCE' existente.");
+	            }	            	            
 	        }
 	        
     	    //$vo = new voDemanda();
@@ -2994,16 +3009,51 @@ class dbDemanda extends dbprocesso {
 	function publicarTCE($vo, $registro, $isRetificacao=false){
 	    if(!isUsuarioAdmin()){
 	        throw new excecaoGenerica("METODO A IMPLEMENTAR");
-	    }	    
+	    }
+	    	    
 	    $this->validarPublicacaoSistemasExternos(constantes::$CD_FUNCAO_PUBLICAR_TCE, $vo, $registro);
 	    
 	    $token = acessoRemessaTCE::getTokenAcesso($registro);
+	    $vocontrato = new vocontrato();
+	    $vocontrato->getDadosBanco($registro);
 	    
 	    $array = consultarProcessoContratacaoTCE(array($token, $registro));
 	    $dados = $array[2];
-	    varDumpAdmin($dados["id"]);
+	    //varDumpAdmin($dados["id"]);	    
+	    $registro["id"] = $dados["id"];
+	    	    
+	    $array = incluirContratoSistemaExterno(array($token, $registro, null, constantes::$CD_FUNCAO_PUBLICAR_TCE));
+	    $dados = $array[2];
 	    
-	    //$array = incluirContratoSistemaExterno(array($token, $registro, null, constantes::$CD_FUNCAO_PUBLICAR_TCE));
+	    $dbcontrato = new dbcontrato();
+	    $dbcontrato->copiarConexao($this);
+	    
+	   // varDumpAdmin($array);
+	    
+	    try{
+	        $idContratoRemessaTCE = $dados["id"];
+	        //se chegou aqui, eh pq a inclusao do contrato deu certo
+	        $array = acessoRemessaTCE::inserirContratadoTermo($token, acessoRemessaTCE::getCNPJPorContrato($vocontrato), $idContratoRemessaTCE, $registro[vopessoa::$nmAtrDoc]);
+
+	        $pArrayNmAtributos[vocontrato::$nmAtrIdRemessaTCE] = array("idRemessaTCE", dominioTpDadosSQL::$CD_TP_DADO_NUMERO, $idContratoRemessaTCE);	        
+	        //$vocontrato->idRemessaTCE = $idContratoRemessaTCE;
+	        $dbcontrato->alterarVOAtributosEspecificos($vocontrato, $pArrayNmAtributos);
+	        
+	        //$vo = new voDemanda();
+	        $vo->acrescentarMsgComplementarRetornoTela("Termo publicado com o id '$idContratoRemessaTCE' e registrado no econti na função '".vocontrato::getTituloJSP()."'");
+	        
+	    }catch(Exception $ex){
+	        $ex->acrescentarMsgExcecao("ATENÇÃO: Termo publicado COM SUCESSO em sistemas externos, mas o erro indicado deve ser observado!");
+	        throw $ex;	        
+	    }
+	    	    
+	    /*
+	    4.2.4. Alterar Estágio do Instrumento Jurídico	70
+	    4.2.5. Inserir Parte do Instrumento Jurídico	74 => OK
+	    4.2.7. Inserir Documento no Instrumento Jurídico	78
+	    4.2.11. Inserir Itens do Instrumento Jurídico	86 => de inicio nao sera feito porque esses dados podem ser importados pelo sistema do processo de contratacao de forma simples
+	    */
+
 	    	    
 	    //varDumpAdmin($array);
 	    

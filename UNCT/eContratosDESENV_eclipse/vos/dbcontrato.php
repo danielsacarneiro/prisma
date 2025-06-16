@@ -1218,6 +1218,7 @@ class dbcontrato extends dbprocesso {
 		$retorno .= $this->getVarComoString ( $voContrato->linkMinutaDoc ) . ",";
 		$retorno .= $this->getVarComoString ( $voContrato->tpContagemPrazo) . ",";
 		$retorno .= $this->getVarComoDecimal($voContrato->numPrazo);
+		$retorno .= $this->getVarComoNumero($voContrato->idRemessaTCE);
 
 		$retorno .= $voContrato->getSQLValuesInsertEntidade ();
 
@@ -1338,6 +1339,8 @@ class dbcontrato extends dbprocesso {
 		$retorno .= $sqlConector . vocontrato::$nmAtrNumPrazo . " = " . $this->getVarComoDecimal($voContrato->numPrazo);
 		$sqlConector = ",";		
 		
+		$retorno .= $sqlConector . vocontrato::$nmAtrIdRemessaTCE . " = " . $this->getVarComoNumero($voContrato->idRemessaTCE);
+		$sqlConector = ",";		
 
 		/*if ($voContrato->tpAutorizacao != null) {
 			$retorno .= $sqlConector . vocontrato::$nmAtrTipoAutorizacaoContrato . " = " . $this->getVarComoString ( $voContrato->tpAutorizacao );

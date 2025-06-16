@@ -1002,7 +1002,15 @@ function iniciar(){
 			</TR>	
         <?php
         }
-        ?>					
+        ?>		
+        <TR>
+	            <TH class="campoformulario" width="1%" nowrap>Sistemas.Externos:</TH>
+	            <TD class="campoformulario" colspan=3>
+	            <?php
+	            echo getComponenteCamposSisteasExternos($voContrato, false, "", true);
+				?>
+	            </TD>
+        </TR>			
 			<TR>
             <TH class="campoformulario" nowrap>Observação:</TH>
             <TD class="campoformulario" colspan="3">

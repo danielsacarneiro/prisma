@@ -321,6 +321,14 @@ function confirmar() {
         <TH class="campoformulario" nowrap>LICON:</TH>
         <TD class="campoformulario" ><INPUT type="text" id="<?=vocontrato::$nmAtrInLicomContrato?>" name="<?=vocontrato::$nmAtrInLicomContrato?>"  value="<?php echo dominioSimNao::getDescricao($incluidoLicon);?>"  class="camporeadonly" size="10" <?=$readonly?>></TD>
     </TR>
+        <TR>
+	            <TH class="campoformulario" width="1%" nowrap>Sistemas.Externos:</TH>
+	            <TD class="campoformulario" colspan=3>
+	            <?php
+	            echo getComponenteCamposSisteasExternos($voContrato, true, "required", true);
+				?>
+	            </TD>
+        </TR>    
 	<TR>
         <TH class="campoformulario" nowrap>Observacao:</TH>
         <TD class="campoformulario" colspan="3">

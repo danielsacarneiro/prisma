@@ -1662,7 +1662,7 @@ class dbprocesso {
 	 * @param STRING $arrayAtributosEspecificosCdValor
 	 * @return STRING
 	 */
-	function alterarPorCima($voEntidade, &$arrayAtributosEspecificosCdValor=null, $levantarExcecao = true, $retornarVOAtualizado = false) {
+	function alterarPorCima(&$voEntidade, &$arrayAtributosEspecificosCdValor=null, $levantarExcecao = true, $retornarVOAtualizado = false) {
 		//so valida a alteracao (para evitar alteracoes simultaneas) se o voentidade permitir alteracao (tiverdhultimaalteracao)
 		try{
 			if($voEntidade->varAtributosARemover != null && !in_array(voentidade::$nmAtrDhUltAlteracao, $voEntidade->varAtributosARemover)){
@@ -1733,7 +1733,7 @@ class dbprocesso {
 		return $voEntidade;
 	}
 	
-	function alterarSQL($voEntidade, &$arrayAtributosEspecificosCdValor =null, $atributosEspecificos=null) {		
+	function alterarSQL(&$voEntidade, &$arrayAtributosEspecificosCdValor =null, $atributosEspecificos=null) {		
 		$query = " UPDATE " . $voEntidade->getNmTabela () . " \n";
 		$query .= " SET ";
 		if($arrayAtributosEspecificosCdValor != null){
@@ -1822,23 +1822,29 @@ class dbprocesso {
 	 * FUNCAO ALTERADA PARA NAO DEPENDER DO NOME DO ATRIBUTO DO VOENTIDADE, considerando que o valor do atributo deve vir no formato ja da base
 	 * ja que ha novo script de update por aqui
 	 */
-	function getSqlUpdateEspecifico($voEntidade, &$arrayIdNmAtributoBiDimensional) {
+	function getSqlUpdateEspecifico(&$voEntidade, &$arrayIdNmAtributoBiDimensional) {
 		static::validarArrayAtributosEspecificos($arrayIdNmAtributoBiDimensional);
 		
 		//try{						
 			//o voEntidade ja chega atualizado com os novos valores, mas evita chamar o update geral, pra chamar apenas dos atributos especificos		
 			$sqlconector = "";
 			$vobase = $voEntidade->dbprocesso->consultarPorChaveVO(clone $voEntidade);
-			
+						
 			//varDumpAdmin($vobase);
 			//throw new excecaoAtributoInvalido("teste");
 			//varDumpAdmin($arrayIdNmAtributoBiDimensional);
 			foreach ($arrayIdNmAtributoBiDimensional as $idatributo => $arrayNomeValorAtributo){
 				$nmatributo = $arrayNomeValorAtributo[0];
-				$tpDadoSQL = $arrayNomeValorAtributo[1];			
+				$tpDadoSQL = $arrayNomeValorAtributo[1];
+				//pega se passado por parametro no array
+				$valor = $arrayNomeValorAtributo[2];
+				
+				if(!isAtributoValido($valor)){
+				    $valor = $voEntidade->$nmatributo;
+				}
 					
 				$vlbase = $vobase->$nmatributo;
-				$vlalterar = $voEntidade->$nmatributo;
+				$vlalterar = $valor;
 				$vlalterar = dominioTpDadosSQL::getFuncaoSQLFormatadoAlteracaoEspecifica($vlalterar, $tpDadoSQL);
 				
 				$isAlterar =  $vlbase != $vlalterar;
@@ -1846,7 +1852,7 @@ class dbprocesso {
 				//throw new excecaoAtributoInvalido("$vlbase != $vlalterar");
 				
 				if($isAlterar){
-					$valoratributo = $voEntidade->$nmatributo;
+				    $valoratributo = $valor;
 					
 					if(is_null($valoratributo)){
 						$valoratributo = "null";
@@ -1858,6 +1864,8 @@ class dbprocesso {
 					$retorno .= $sqlconector . " $idatributo=$valoratributo ";
 					$sqlconector = ",";
 					$existeAtributoAAlterar = true;
+					
+					$dsMSGRetorno .= "Atributo alterado: '$nmatributo' Valor: '$valor'<br>";
 				}else{
 					//retira do array posto que nao havera alteracao
 					$arrayIdNmAtributoBiDimensional[$idatributo] = null;
@@ -1875,8 +1883,11 @@ class dbprocesso {
 		
 		if(!$existeAtributoAAlterar){
 			//$voEntidade = new voMensageria();
-			throw new excecaoAlteracaoEspecificaSemDadosAlterar("Inexiste atributo a alterar '" . $voEntidade::getTituloJSP() . "'.");			
+			throw new excecaoAlteracaoEspecificaSemDadosAlterar("Inexiste atributo a alterar '" . $voEntidade::getTituloJSP() . "'.");		
 		}
+		
+		//$voEntidade = new voDemanda();
+		$voEntidade->acrescentarMsgComplementarRetornoTela($dsMSGRetorno);
 		
 		return $retorno;
 	}
@@ -1890,8 +1901,14 @@ class dbprocesso {
 	 * @return NULL|STRING
 	 * 
 	 * EXEMPLO:	
+	                    com 2 parametros
  						$pArrayNmAtributos[voDemanda::$nmAtrPrioridade] = array("prioridade", dominioTpDadosSQL::$CD_TP_DADO_DECIMAL);
 						$pArrayNmAtributos[voDemanda::$nmAtrCdUsuarioUltAlteracao] = array("cdUsuarioUltAlteracao", dominioTpDadosSQL::$CD_TP_DADO_DECIMAL);
+						
+						OU
+						
+						com 3 parametros
+						$pArrayNmAtributos[voDemanda::$nmAtrCdUsuarioUltAlteracao] = array("cdUsuarioUltAlteracao", dominioTpDadosSQL::$CD_TP_DADO_DECIMAL, VALOR_A_ALTERAR);
 	 */
 	function alterarVOAtributosEspecificos($voentidade, $pArrayNmAtributos, $pComControleTransacao=true, $levantarExcecao = true, $retornarVOAtualizado = false){
 		if($voentidade == null){
@@ -1917,7 +1934,7 @@ class dbprocesso {
 			if(isAtributoValido($nmAtributo)){
 				$i++;
 				$conectorTemp = "<br>$i. ";
-				$atributos = $atributos . $conectorTemp . $nmAtributo . ";";
+				$atributos .= $conectorTemp . $nmAtributo . ";";
 			}
 		}		
 				

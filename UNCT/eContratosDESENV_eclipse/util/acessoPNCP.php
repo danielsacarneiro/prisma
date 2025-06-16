@@ -1,43 +1,26 @@
 <?php
 include_once (caminho_util . "bibliotecaPNCP.php");
+include_once (caminho_util . "acessoSistemasExternos.php");
 
-class acessoPNCP {
+class acessoPNCP extends acessoSistemasExternos{
     static $ID_SISTEMA = 2276;
     static $ID_SISTEMA_PROFISCO = 2569;
     static $FLAG_PRINT_LOG = false;
     
     //static $CD_BLOCO_ASSINATURA_APOST = 1164280;
-    static $FLAG_EXECUTAR = true;
-    static $CNPJ_SEFAZ_TESOURO = "10572014000133";
-    static $CNPJ_SEFAZ_PROFISCO = "10572014001024";
-    
+    static $FLAG_EXECUTAR = true;    
     static $CD_UNIDADE_DILC = "2202";
     
     static $LOGIN = "c100a62f-bde6-49e5-ba67-6a3bbf99f8c6";
     static $LOGIN_PROFISCO = "83430885-46b1-443b-8fba-76284d7d5034";
     static $SENHA = "owS1CEKhv8uSSY8o";
     static $SENHA_PROFISCO = "EoDrURtgRHKEEf8A";
-    
-    static $NOME = "SECRETARIA DA FAZENDA DO ESTADO DE PERNAMBUCO";
-    static $EMAIL = "daniel.ribeiro@sefaz.pe.gov.br";
-    
+        
     static $BASE_URL_TREINA = "https://treina.pncp.gov.br";
     
     static $BASE_URL_PRODUCAO = "https://pncp.gov.br";
     static $CAMINHO_URL_API = "/api/pncp";
-    
-    //ENDPOINTS DE ACESSO URL
-    static $CD_ENDPOINT_INCLUIR_CONTRATO = 1;
-    static $CD_ENDPOINT_INCLUIR_TERMO = 2;
-    static $CD_ENDPOINT_RETIFICAR_CONTRATO = 3;
-    static $CD_ENDPOINT_RETIFICAR_TERMO = 4;
-    
-    //METODOS DE ACESSO
-    static $CD_METODO_POST = 1;
-    static $CD_METODO_PUT = 2;
-    static $CD_METODO_DELETE = 3;
-    static $CD_METODO_GET = 4;
-    
+        
     /**
      *
      * @param string $cnpj
@@ -57,43 +40,7 @@ class acessoPNCP {
                 static::$CD_ENDPOINT_RETIFICAR_TERMO => array("/v1/orgaos/$cnpj/contratos/$anoContrato/$sequencialContrato/termos/$sqtermo", static::$CD_METODO_PUT),
         );
     }
-    
-    /**
-     *
-     * @param string $cdendpoint
-     * @param array $parray parametros alternativos
-     * @return string[]
-     */
-    static function getArrayUrlEndPoint($cnpj, $parray, $colecaoEndPoint=null){
-        $cdendpoint = $parray[0];
         
-        //A VALIDACAO EXISTE AQUI PORQUE SE NAO VALIDAR VAI RETORNAR O ENDPOINT DE INCLUIR TERMO...ERRADO PORTANTO
-        //isto porque eles tem radical iguais
-        if($cdendpoint == static::$CD_ENDPOINT_RETIFICAR_TERMO){
-            $sqtermo = $parray[3];
-            if(!isAtributoValido($sqtermo)){
-                throw new excecaoAtributoObrigatorio("Sequencial do termo é obrigatório!");
-            }
-        }
-        
-        //NAO PRECISA VALIDAR AQUI! a validacao dos dados informados ocorre em metodo especifico        
-        if($colecaoEndPoint == null){
-            $colecaoEndPoint = static::getColecaoEndPoint($cnpj, $parray);
-        }
-        
-        $retorno= $colecaoEndPoint[$cdendpoint];
-        
-        if(acessoPNCP::$FLAG_PRINT_LOG){
-            $print = $retorno;
-            if(is_array($print)){
-                $print = getColecaoComoStringFormatada($print);
-            }
-            varDumpAdmin("ENDPOINT: " . $print);
-        }
-        
-        return $retorno;
-    }
-    
     static function getTokenAcesso() {
         $url = acessoPNCP::getServidorAPI(array(true));
         $retorno = enviarRequisicaoComToken(acessoPNCP::getArrayUserESenha(), "access_token", $url, true, true);
@@ -108,34 +55,6 @@ class acessoPNCP {
     
     static function getArrayUserESenha(){
         return array("login"=> static::$LOGIN, "senha"=> static::$SENHA, "metodo"=> static::$CD_METODO_POST);
-    }
-    
-    static function getCNPJPorFonte($fonte) {
-        $array = static::getColecaoCNPJPorTipoContrato();
-        return  $array[$fonte];
-    }
-    
-    private static function getColecaoDadosAcessoCNPJ() {
-        //array = id_usu , login , senha
-        return array (
-                static::$CNPJ_SEFAZ_PROFISCO => array(STATIC::$ID_SISTEMA_PROFISCO, STATIC::$LOGIN_PROFISCO, STATIC::$SENHA_PROFISCO),
-                static::$CNPJ_SEFAZ_TESOURO => array(STATIC::$ID_SISTEMA, STATIC::$LOGIN, STATIC::$SENHA),
-        );
-    }
-    
-    static function isCNPJ_PNCPValido($cnpj) {
-        return in_array($cnpj, static::getColecaoCNPJAutorizado());
-    }
-    
-    static function getColecaoCNPJAutorizado() {
-        return array_keys(static::getColecaoDadosAcessoCNPJ());
-    }
-    
-    private static function getColecaoCNPJPorTipoContrato() {
-        return array (
-                dominioTipoFonteRecurso::$CD_PROFISCO => static::$CNPJ_SEFAZ_PROFISCO,
-                dominioTipoFonteRecurso::$CD_TESOURO => static::$CNPJ_SEFAZ_TESOURO,
-        );
     }
     
     static function isServidorPNCPProducao(){
@@ -340,4 +259,9 @@ class acessoPNCP {
         
         return $retorno;
     }
+    
+    static function getFuncao(){
+        return constantes::$CD_FUNCAO_PUBLICAR_PNCP;
+    }
+    
 }
