@@ -138,6 +138,11 @@ class voDocumento extends voentidade {
 		$this->cdUsuarioUltAlteracao = id_user;
 	}
 	
+	function getEnderecoVirtual($isTrazerComNomeDoc=true){
+	    //http://sf013800/wordpress/UNCT/eContratosDESENV_eclipse/Documentos/Contrato/Contrato%202024/C-SUAD%20009-24/C-SUAD%20009-24_1TA_GEAC.CT.237-25.pdf
+	    return constantes::getURLServidor() . "/Documentos/". $this->getEnderecoTpDocumento($isTrazerComNomeDoc, true, false);
+	}
+	
 	function getEnderecoFisico($isTrazerComNomeDoc=true){
 		return caminho_documentos . $this->getEnderecoTpDocumento($isTrazerComNomeDoc, true, false);
 	}

@@ -53,6 +53,7 @@ CREATE TABLE contrato (
     ct_tpcontagem_prazo CHAR(1) NULL,
 	ct_numprazo DECIMAL (10,2) NULL,
     ct_idremessatce INT,
+    ct_fundamentacaolegal VARCHAR(250),
     
     dh_inclusao TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
     dh_ultima_alt TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP NOT NULL,
@@ -79,6 +80,8 @@ ALTER TABLE contrato ADD COLUMN ct_in_pge_padronizado CHAR(1) NOT NULL AFTER ct_
 ALTER TABLE contrato ADD COLUMN ct_dt_execucao_inicio DATE NULL AFTER ct_dt_vigencia_fim;
 ALTER TABLE contrato ADD COLUMN ct_dt_execucao_fim DATE NULL AFTER ct_dt_execucao_inicio;
 ALTER TABLE contrato ADD COLUMN ct_idremessatce INT AFTER ct_numprazo;
+ALTER TABLE contrato ADD COLUMN ct_fundamentacaolegal VARCHAR(250) AFTER ct_idremessatce ;
+ALTER TABLE contrato_hist ADD COLUMN ct_fundamentacaolegal VARCHAR(250) AFTER ct_idremessatce ;
 
 
 
@@ -174,6 +177,7 @@ CREATE TABLE contrato_hist (
     ct_tpcontagem_prazo CHAR(1) NULL,
     ct_numprazo DECIMAL (10,2),
     ct_idremessatce INT,
+    ct_fundamentacaolegal VARCHAR(250),
         
 	dh_inclusao TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
     dh_ultima_alt TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP NOT NULL,

@@ -2,7 +2,7 @@
 include_once("config_lib.php");
 include_once(caminho_util."bibliotecaHTML.php");
 include_once(caminho_util."bibliotecaSEI.php");
-include_once(caminho_util."bibliotecaPNCP.php");
+include_once(caminho_util."bibliotecaSistemasExternos.php");
 include_once(caminho_util."constantes.class.php");
 
 try{	

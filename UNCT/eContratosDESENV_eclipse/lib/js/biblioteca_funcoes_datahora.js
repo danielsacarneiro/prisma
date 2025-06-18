@@ -1969,14 +1969,15 @@ function formataCampoPeriodoDatasPorPrazo(pCampoChamada, pNmCampoDtInicio, pNmCa
 	
 	var isDia = isTpContagemPrazoDia(pTpPrazo); 
 	var isMes = isTpContagemPrazoMes(pTpPrazo);
-	var isAno = isTpContagemPrazoAno(pTpPrazo);
+	var isAno = isTpContagemPrazoAno(pTpPrazo);	
 	
 	//isPeriodoValido(pCampoDataInicial, pCampoDataFinal, pColocarFocoNaDataFinal, pInCampoDataFinalOpcional, pInCampoDataInicialObrigatoria, pSemMensagem, pInNaoPermitirDatasIguais)
 	var isCalcularData = pCampoChamada.name == pNmCampoVlPrazo || isAtributoValido(pVlPrazo); 
-	
+	var periodoAlterado = false;
 	if(isCalcularData){
+		var dtbasetemp = pDataFinal;
 		pDataInicial = getDataHTML(pDataInicial);
-		pDataFinal = getDataHTML(pDataFinal);
+		pDataFinal = getDataHTML(pDataFinal);		 
 		//ALTERAR A DATA FINAL
 		if(isAtributoValido(pDataInicial)){
 			if(isDia){
@@ -1989,8 +1990,11 @@ function formataCampoPeriodoDatasPorPrazo(pCampoChamada, pNmCampoDtInicio, pNmCa
 				pDataFinal = avancarDataComQtDias(pDataFinal, -1);
 			}	
 			//setDataHTMLCalendario(pDataFinal, campoDataFim)
-			//alert(pDataFinal);			
+			//alert(pDataFinal);						  			
 			campoDataFim.value = getDataSQL(pDataFinal);
+			periodoAlterado = campoDataFim.value != dtbasetemp;
+			
+			//alert(campoDataFim.value + " " + dtbasetemp);
 		}
 	}else{
 		//ALTERA O CAMPO PRAZO
@@ -2003,7 +2007,11 @@ function formataCampoPeriodoDatasPorPrazo(pCampoChamada, pNmCampoDtInicio, pNmCa
 			}else{
 				campoVlPrazo.value = getQtdAnosInputDate(pDataInicial, pDataFinal);				
 			}			
-			campoVlPrazo.value=completarNumeroComZerosEsquerda(campoVlPrazo.value, 3);
+			campoVlPrazo.value=completarNumeroComZerosEsquerda(campoVlPrazo.value, 3);			
 		}		
+	}
+	
+	if(periodoAlterado){
+		exibirMensagem("Alterando vigência: necessário confirmar se o novo período informado está correto!");	
 	}
 }

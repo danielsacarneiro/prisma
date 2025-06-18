@@ -1,5 +1,5 @@
 <?php
-include_once (caminho_util . "bibliotecaPNCP.php");
+include_once (caminho_util . "bibliotecaSistemasExternos.php");
 include_once (caminho_util . "acessoSistemasExternos.php");
 
 class acessoPNCP extends acessoSistemasExternos{
@@ -57,10 +57,10 @@ class acessoPNCP extends acessoSistemasExternos{
         return array("login"=> static::$LOGIN, "senha"=> static::$SENHA, "metodo"=> static::$CD_METODO_POST);
     }
     
-    static function isServidorPNCPProducao(){
+    static function isServidorProducao(){
         return !dominioTabelas::$IS_SERVIDOR_PNCP_TREIN;
     }
-    
+        
     static function getLinkServidorPNCP(){
         $baseurl = acessoPNCP::$BASE_URL_TREINA;
         $isPRODUCAO = !dominioTabelas::$IS_SERVIDOR_PNCP_TREIN;
@@ -110,7 +110,7 @@ class acessoPNCP extends acessoSistemasExternos{
             $vocontratoinfo->cdContratoPNCP = $arrayDadosAlternativosTeste[3];
             $vocontratoinfo->obscomplementar = $arrayDadosAlternativosTeste[4];
             
-            if(acessoPNCP::isServidorPNCPProducao()){
+            if(acessoPNCP::isServidorProducao()){
                 throw new excecaoErroPublicacaoPNCP("OPERAÇÃO NÃO PERMITIDA PARA O SERVIDOR PRODUÇÃO!");
             }
         }
@@ -163,7 +163,7 @@ class acessoPNCP extends acessoSistemasExternos{
             //$url = static::getUrlEndPoint($cnpj, acessoPNCP::$CD_ENDPOINT_INCLUIR_TERMO, array($anoContrato, $sequencialContrato));
             //$url = "/v1/orgaos/$cnpj/contratos/$anoContrato/$sequencialContrato/termos";
             
-            $retorno["tipoTermoContratoId"]= dominioPNCPTpTermoContrato::getTipoTermoPNCP($vocontrato); //Código da tabela de domínio Tipo de termo de contrato
+            $retorno["tipoTermoContratoId"]= dominioTpTermoContratoSistemasExternos::getTipoTermoPNCP($vocontrato); //Código da tabela de domínio Tipo de termo de contrato
             $retorno["numeroTermoContrato"]= complementarZerosAEsquerda($vocontrato->sqEspecie);
             $retorno["objetoTermoContrato"]= $objeto;
             $retorno["qualificacaoAcrescimoSupressao"]= $isacrecimoOUsupress;

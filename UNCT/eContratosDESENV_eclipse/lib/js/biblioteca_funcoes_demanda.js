@@ -287,7 +287,7 @@ function getChaveRegistroSelecionadoVODemandaArray(chave){
 }
 
 
-function convocarAssinaturaArray(pArray){
+async function convocarAssinaturaArray(pArray){
 	var funcao = pArray[0];
 	var idCampoRB = pArray[1];
 	var chave = pArray[2];
@@ -305,25 +305,29 @@ function convocarAssinaturaArray(pArray){
 	var empenho = arrayChave[4];
 	var temEmpenho = empenho != -1;
 	if(!temEmpenho){
-		var isContinuarSemEmpenho = confirm("O termo NÃO POSSUI EMPENHO registrado: deseja continuar?\n" + msgConfirmacaoSIMNAO + ".");
+		var isContinuarSemEmpenho = await meuConfirmPersonalizado("O termo NÃO POSSUI EMPENHO registrado: deseja continuar?");
+		//var isContinuarSemEmpenho = confirm("O termo NÃO POSSUI EMPENHO registrado: deseja continuar?\n" + msgConfirmacaoSIMNAO + ".");
 		if(!isContinuarSemEmpenho){
 			return;
 		}			
 	}
 
 	if(cdSituacao != cdSituacaoDemandaAssinatura){
-		var isContinuar = confirm("A situação da demanda NÃO É 'Em Assinatura': deseja continuar?\n" +msgConfirmacaoSIMNAO +".");
+		var isContinuar = await meuConfirmPersonalizado("A situação da demanda NÃO É 'Em Assinatura': deseja continuar?");
+		//var isContinuar = confirm("A situação da demanda NÃO É 'Em Assinatura': deseja continuar?\n" +msgConfirmacaoSIMNAO +".");
 		if(!isContinuar){
 			return;
 		}			
 	}	
 
-	var isAssinaturaSEI = confirm("O termo será assinado pelo SEI?\n"+msgConfirmacaoSIMNAO+".");
+	var isAssinaturaSEI = await meuConfirmPersonalizado("O termo será assinado pelo SEI?");
+	//var isAssinaturaSEI = confirm("O termo será assinado pelo SEI?\n"+msgConfirmacaoSIMNAO+".");
 	var inAssinaturaSEI = "N";
 	var inEmailSEIAtualizado = "S";
 	if(isAssinaturaSEI){
 		inAssinaturaSEI = "S";
-		var isEmailSEIAtualizado = confirm("O email do assinante está atualizado no econti?\n"+msgConfirmacaoSIMNAO+".");
+		var isEmailSEIAtualizado = await meuConfirmPersonalizado("O email do assinante está atualizado no econti?");
+		//var isEmailSEIAtualizado = confirm("O email do assinante está atualizado no econti?\n"+msgConfirmacaoSIMNAO+".");
 		if(!isEmailSEIAtualizado){
 			inEmailSEIAtualizado = "N";
 		}

@@ -22,11 +22,15 @@ $filtro->cdEspecie = $vocontrato->cdEspecie;
 $filtro->sqEspecie = $vocontrato->sqEspecie;
 $filtro->inDesativado = "N";
 
-$colecao = $db->consultarTelaConsulta(array($filtro, true));
-if(!isColecaoVazia($colecao) && sizeof($colecao)>1){
+$colecao = $db->consultarDadosContratoSistemasExternos(array($filtro));
+if(isColecaoVazia($colecao)){
+    $ex = new excecaoConsultaVazia();
+    tratarExcecaoHTML($ex, $vocontrato);    
+}else if(sizeof($colecao)>1){
     $ex = new excecaoMaisDeUmRegistroRetornado(); 
     tratarExcecaoHTML($ex, $vocontrato);
 }
+
 $registro = $colecao[0];
 
 //outros parametros do metodo publicarPNCP e mdbdemanda

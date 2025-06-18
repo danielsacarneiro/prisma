@@ -476,28 +476,26 @@ function getHtmlDocumentoArray($pArray) {
 
 		//$voDoc = new voDocumento();
 		//varDumpAdmin($voDoc);
-		$isDocSEI = $voDoc->isDocSEI(); 
-		$descricao = dominioTpDocumento::getDescricao($voDoc->tp);
+		$isDocSEI = $voDoc->isDocSEI();		
+		if(isAtributoValido($voDoc->link)){
+		  $linkdoc = getImagemLinkLupaMenor($voDoc);
+		  $temlinkdoc = true;
+		}
 		if($isDocSEI){
 			//$html .= getDocExibicaoPadraoEconti($voDoc->cdDocSEI,false,"/novomenu/s01.documento.png",$voDoc->tp,$cdFormatDOC); 
 			$html .= getDocExibicaoPadraoEconti($voDoc->cdDocSEI,false,"/novomenu/s01.documento.png",dominioTpDocumento::getDescricao($voDoc->tp),$cdFormatDOC);
 			
-			if(isAtributoValido($voDoc->link)){				
-				$linkdoc = getImagemLinkLupaMenor($voDoc);	
-						
-				$idhtmlNMdoc = $chave . "_nmarquivo";
-				
+			if($temlinkdoc){						
+				$idhtmlNMdoc = $chave . "_nmarquivo";				
 				$html .= getInputHidden($idhtmlNMdoc, $idhtmlNMdoc, $voDoc->link);
-				$html .= $linkdoc;				
-				//$html .= getDivHtmlAreaTransferencia(null, $idhtmlNMdoc,null, "div".$idhtmlNMdoc, null, true);
+				$html .= $linkdoc;
 			}			
-			
-				//getDivHtmlAreaTransferencia($dsBotao, $idInputOrigem, $jsBotao=null, $nmDiv=null, $nmInputTextoTransf=null, $comimagemlink = false){
 		}else{			
 			if(!$exibirDocComoLink){
 				//$descricao = $voDoc->getValorChavePrimaria (true);
 				$legendabot = getLegendaInferior($voDoc->tp); 
-				$html .= getBotaoAbrirDocumento ( $chave ) . "<br>" . $legendabot;				
+				$html .= getBotaoAbrirDocumento ( $chave ) . "$linkdoc<br>" . $legendabot;				
+				//$html .= getDocExibicaoPadraoEconti($voDoc->cdDocSEI,false,"/novomenu/s01.documento.png",dominioTpDocumento::getDescricao($voDoc->tp),$cdFormatDOC);
 			}else{
 				$nmFuncaoJavaScript = "abrirArquivo";
 				$complementoJS = "onClick=javascript:".$nmFuncaoJavaScript."Cliente('" . $chave. "',false);";
@@ -2377,10 +2375,10 @@ function getVODocumentoInclusaoTramitacaoDespacho($vodemantram){
 		$retorno->cdSetor = $cdSetorDoc;
 		$retorno->cdDocSEI = $docSEI;
 		
-		$vocontrato = $vodemantram->getContrato();
+		/*$vocontrato = $vodemantram->getContrato();
 		if($vocontrato != null){
 			$retorno->link = $retorno->getNmArquivoFisico($vocontrato);
-		}		
+		}*/
 		
 	}
 	
@@ -2587,6 +2585,40 @@ function getTextoTramitacaoAutomatica($str, $textoexistente=null){
 	}	
 	$retorno = $textoexistente . $conector . "[" . constantes::$NM_USUARIO_BATCH . "]:$str"; 
 	return $retorno;
+}
+
+function incluirTramitacaoDemanda($cdSetorOrigem, $cdSetorDestino, $registroDemanda, $despacho, $dbconexao, $comControleTransacao=true){
+    $vodemanda = new voDemanda();
+    $vodemanda->getDadosBanco($registroDemanda);
+    
+    if(!isAtributoValido($cdSetorOrigem)){
+        throw new excecaoAtributoObrigatorio("Setor origem é obrigatório.");
+    }
+    
+    if(!isAtributoValido($cdSetorDestino)){
+        throw new excecaoAtributoObrigatorio("Setor destino é obrigatório.");
+    }
+    
+    $vodemandaaux = new voDemandaTramitacao ();
+    $vodemandaaux->ano = $vodemanda->ano;
+    $vodemandaaux->cd = $vodemanda->cd;
+    
+    $dbtram = new dbDemandaTramitacao();
+    $dbtram->copiarConexao($dbconexao);
+    $vodemandaaux->dbprocesso = $dbtram;
+    $vodemandaaux->textoTram = $despacho;
+    $vodemandaaux->cdSetorDestino = $cdSetorDestino;
+    $vodemandaaux->cdSetorOrigem = $cdSetorOrigem;
+    $vodemandaaux->dtReferencia = getDataHoje();
+    
+    //$registroDemanda[voDemandaTramitacao::$nmAtrCdSetorAtual] = $cdSetorOrigem;
+    //$vodemandaaux->voUsuarioInfo = $vodemanda->voUsuarioInfo;
+    
+    //$dbtram->atualizarEncaminhamentoDemanda ( $registroDemanda, $vodemandaaux, $comControleTransacao, true);
+    
+    $dbtram->encaminharDemanda($vodemandaaux, $comControleTransacao, null, true, true);
+    
+    //encaminharDemanda(&$vo, $comControleTransacao=true, $vocontratoatualizado=null, $isTramitacaoPrincipal=true, $forcarNAOalterarVOPAI=false) {
 }
 
 

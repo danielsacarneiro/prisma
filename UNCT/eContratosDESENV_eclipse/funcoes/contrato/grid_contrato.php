@@ -9,8 +9,8 @@
 		                  	<TH class="headertabeladados"  width="1%">Sq.Hist</TH>
 		                  <?php }?>                  
                     <TH class="headertabeladados" width="1%" nowrap>Contrato</TH>
-                    <TH class="headertabeladados" width="1%" nowrap>Carac.</TH>
                     <TH class="headertabeladados" width="1%">Doc.</TH>
+					<TH class="headertabeladados" width="1%" nowrap>Carac.</TH>
                     <TH class="headertabeladados" width="1%">Proc.Lic</TH>
 					<TH class="headertabeladados" width="20%">Contratada</TH>
                     <TH class="headertabeladados" width="80%">Objeto</TH>						
@@ -123,8 +123,8 @@
                   }
                   ?>                                        
                     <TD class="tabeladadosalinhadodireita" nowrap><?php echo $contrato;?></TD>
+                    <TD class="tabeladados"><?php echo $especie?></TD>                    
                     <TD class="tabeladados" ><?php echo $dsCaracteristicas;?></TD>
-                    <TD class="tabeladados"><?php echo $especie?></TD>
                     <TD class="tabeladados"><?php echo $procLicitatorio?></TD>
                     <TD class="tabeladados"><?php echo $colecao[$i][vopessoa::$nmAtrNome]?></TD>                    
                     <!-- <TD class="tabeladados" nowrap><?php echo documentoPessoa::getNumeroDocFormatado($colecao[$i]["ct_doc_contratada"])?></TD> -->

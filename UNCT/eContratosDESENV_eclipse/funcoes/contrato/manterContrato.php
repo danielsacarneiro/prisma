@@ -1026,6 +1026,7 @@ function iniciar(){
 						vocontrato::$nmAtrVlMensalContrato,
 						vocontrato::$nmAtrVlGlobalContrato,
 						vocontrato::$nmAtrLinkDoc,
+				        vocontrato::$nmAtrFundamentacaoLegal,
 				);
 				
 				echo "<br>".getInputCampoCheckResponsabilidade($pArrayResponsabilidade);

@@ -33,7 +33,7 @@ class filtroManterContratoInfo extends filtroManter {
 	static $NmColEmailGestor= "NmColEmailGestor";
 	static $NmColDocGestor= "NmColDocGestor";
 	static $NmColEmailFiscal = "NmColEmailFiscal";
-	static $NmColDocFiscal = "NmColDocFiscal";
+	static $NmColDocFiscal = "NmColDocFiscal";	
 	static $NmColNomeGestor= "NmColNomeGestor";
 	static $NmColNomeFiscal = "NmColNomeFiscal";
 	

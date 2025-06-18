@@ -17,6 +17,7 @@ class filtroManterContrato extends filtroManter {
 	public static $NmColNumApostilamentos = "NmColNumApostilamentos";
 	public static $NmColNmFiscal = "NmColNmFiscal";
 	public static $NmColNmGestor = "NmColNmGestor";
+	public static $NmColIdRemessaTCEMater = "NmColIdRemessaTCEMater";
 	
 	public static $NmColDsSetorFiscal = "NmColDsSetorFiscal";
 	public static $NmColDsSetorGestor = "NmColDsSetorGestor";

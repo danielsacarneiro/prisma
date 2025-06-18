@@ -1510,7 +1510,7 @@ class dbDemandaTramitacao extends dbprocesso {
 		$this->encaminharDemanda($vodemandatemp, $comControleTransacao, null, true, $forcarNAOalterarVOPAI);
 
 		//$vodemandaaux = new voDemandaTramitacao();
-		$vodemandaaux->acrescentarMsgComplementarRetornoTela("Encaminhamento automãtico:" . $vodemandatemp->getMensagemRetornoTelaSucesso());
+		$vodemandaaux->acrescentarMsgComplementarRetornoTela("Encaminhamento automático:" . $vodemandatemp->getMensagemRetornoTelaSucesso());
 	}
 	
 	function atualizarDemandaExportacaoRoboApostilamento($registro, $comControleTransacao=true){
@@ -1709,8 +1709,9 @@ class dbDemandaTramitacao extends dbprocesso {
 			$vodoc = getVODocumentoInclusaoTramitacaoDespacho($vodemtramparam);
 			if($vodoc != null){
 				//varDumpAdmin("incluiu doc");
+			    $vocontrato = $vodemtramparam->getContrato();
 				$vodoc->dbprocesso->cDb = $this->cDb;
-				$vodoc->dbprocesso->incluir ( $vodoc );
+				$vodoc->dbprocesso->incluir ( $vodoc,$vocontrato );
 			}
 		}		
 		return $vodoc;		

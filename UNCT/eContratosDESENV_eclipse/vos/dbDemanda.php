@@ -2939,6 +2939,8 @@ class dbDemanda extends dbprocesso {
 	
 	/**
 	 * 
+	 * No ambiente de testes, para impedir a continuidade levantar excecaoErroPublicacaoTCE
+	 * Para registrar o erro, mas continuar com a execucao levantar qq outra excecao diferente de excecaoErroPublicacaoTCE
 	 */
 	static function validarPublicacaoSistemasExternos($funcao, $vo, $registro, $levantarExcecao = true) {
 	    $retorno = true;
@@ -2951,15 +2953,29 @@ class dbDemanda extends dbprocesso {
 	        $vocontrato->getDadosBanco($registro);	        
 	        
 	        $contratoPNCP = $vocontratoinfo->contratoPNCP;
-	        if($vocontrato->cdEspecie != dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER){
-	            throw new excecaoGenerica("Publicação permitida apenas para MATER!");
-	        }
 	        
 	        if(isAtributoValido($contratoPNCP)){
 	            throw new excecaoGenerica("Publicação PNCP não permitida: termo já publicado '$contratoPNCP' .");
 	        }
 	        
 	        if(isFuncaoPublicacaoTCE($funcao)){
+	            if(isAditivoSistemasExternos($vocontrato)){
+	                $idRemessaTCEMater = $registro[filtroManterContrato::$NmColIdRemessaTCEMater];
+	                if(!isAtributoValido($idRemessaTCEMater)){
+	                    throw new excecaoErroPublicacaoTCE("Informe o Id.RemessaTCE do contrato MATER.");
+	                }
+	                
+	                if(!isAtributoValido($vocontrato->fundamentacaoLegal)){
+	                    throw new excecaoErroPublicacaoTCE("Informe a fundamentação legal do termo.");
+	                }
+	                
+	                $vodoc = new voDocumento();
+	                $vodoc->getDadosBanco($registro);
+	                if(!$vodoc->isDocValido()){
+	                    throw new excecaoErroPublicacaoTCE("Documento do termo inválido.");
+	                }	                
+	            }
+	            
 	            $fiscaldoc = $registro[filtroManterContratoInfo::$NmColDocFiscal];
 	            if(!isAtributoValido($fiscaldoc)){
 	                throw new excecaoErroPublicacaoTCE("Informe os CPF´s do fiscal.");
@@ -2992,7 +3008,7 @@ class dbDemanda extends dbprocesso {
 	    }catch (excecaoErroPublicacaoTCE $ex){
 	        throw $ex;
 	   }catch (Exception $ex){
-	        $validar = acessoPNCP::isServidorPNCPProducao();	        
+	        $validar = acessoPNCP::isServidorProducao();	        
 	        if(!$validar){
 	            //para ao menos informar o erro ocorrido
 	            echo getTextoHTMLDestaqueAmarelo("SISTEMA TESTE!<BR>");
@@ -3029,18 +3045,34 @@ class dbDemanda extends dbprocesso {
 	    $dbcontrato->copiarConexao($this);
 	    
 	   // varDumpAdmin($array);
-	    
 	    try{
 	        $idContratoRemessaTCE = $dados["id"];
-	        //se chegou aqui, eh pq a inclusao do contrato deu certo
-	        $array = acessoRemessaTCE::inserirContratadoTermo($token, acessoRemessaTCE::getCNPJPorContrato($vocontrato), $idContratoRemessaTCE, $registro[vopessoa::$nmAtrDoc]);
+	        $vocontrato->idRemessaTCE = $idContratoRemessaTCE;
+	        if(isMaterContrato($vocontrato)){
+	            $cnpj = acessoRemessaTCE::getCNPJPorContrato($vocontrato);
+	            //so altera pra incluir o contratado quando for mater
+    	        //se chegou aqui, eh pq a inclusao do contrato deu certo
+	            $array = acessoRemessaTCE::inserirContratadoTermo($token, $cnpj, $idContratoRemessaTCE, $registro[vopessoa::$nmAtrDoc]);
+	            
+	            $vodoc = new voDocumento();
+	            $vodoc->getDadosBanco($registro);	            
+	            if($vodoc->isDocValido()){
+	                acessoRemessaTCE::inserirDocumentoInstrumentoJuridico($token, $cnpj, $vocontrato, $vodoc, "Mater");
+	            }	            
+	        }
 
 	        $pArrayNmAtributos[vocontrato::$nmAtrIdRemessaTCE] = array("idRemessaTCE", dominioTpDadosSQL::$CD_TP_DADO_NUMERO, $idContratoRemessaTCE);	        
 	        //$vocontrato->idRemessaTCE = $idContratoRemessaTCE;
 	        $dbcontrato->alterarVOAtributosEspecificos($vocontrato, $pArrayNmAtributos);
 	        
 	        //$vo = new voDemanda();
-	        $vo->acrescentarMsgComplementarRetornoTela("Termo publicado com o id '$idContratoRemessaTCE' e registrado no econti na função '".vocontrato::getTituloJSP()."'");
+	        $msg = "Publicação 'TCE' com o id $idContratoRemessaTCE registrada no econti na função '".vocontrato::getTituloJSP()."'";
+	        $vo->acrescentarMsgComplementarRetornoTela($msg);
+	        
+	        //observar se aparecem casos em que o contrato foi alterado com o id mas nao houve atualizacao da tramitacao da demanda
+	        //para ver se precisara passar a controlar a transacao
+	        $cdsetor = dominioSetor::$CD_SETOR_GEAC;
+	        incluirTramitacaoDemanda($cdsetor,$cdsetor,$registro, $msg, $this);
 	        
 	    }catch(Exception $ex){
 	        $ex->acrescentarMsgExcecao("ATENÇÃO: Termo publicado COM SUCESSO em sistemas externos, mas o erro indicado deve ser observado!");
@@ -3053,21 +3085,6 @@ class dbDemanda extends dbprocesso {
 	    4.2.7. Inserir Documento no Instrumento Jurídico	78
 	    4.2.11. Inserir Itens do Instrumento Jurídico	86 => de inicio nao sera feito porque esses dados podem ser importados pelo sistema do processo de contratacao de forma simples
 	    */
-
-	    	    
-	    //varDumpAdmin($array);
-	    
-	    $executousucesso = $array[0];
-	    $arraydados = $array[1];
-	    $log = $arraydados[0];
-	    $location = $arraydados[1];
-	    //exemplo de retorno
-	    //https://treina.pncp.gov.br/pncp-api/v1/orgaos/10572014000133/contratos/2024/8
-	    $arrayRetorno = explode("/", $location);
-	    $tam = sizeof($arrayRetorno);
-	    
-	    
-	    //throw new excecaoGenerica("METODO A IMPLEMENTAR");
 	}
 	/**
 	 * 

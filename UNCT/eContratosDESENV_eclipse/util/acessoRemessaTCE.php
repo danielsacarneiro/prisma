@@ -1,5 +1,5 @@
 <?php
-include_once (caminho_util . "bibliotecaPNCP.php");
+include_once (caminho_util . "bibliotecaSistemasExternos.php");
 include_once (caminho_util . "acessoSistemasExternos.php");
 
 class acessoRemessaTCE extends acessoSistemasExternos{
@@ -29,16 +29,13 @@ class acessoRemessaTCE extends acessoSistemasExternos{
      * @param array $parray
      * @return string[]
      */
-    static function getColecaoEndPoint($cnpj, $parray=null){
-        if(!isColecaoVazia($parray)){
-            $anoContrato = $parray[1];
-            $sequencialContrato = $parray[2];
-            $sqtermo = $parray[3];
-        }
+    static function getColecaoEndPoint($cnpj){
         return array(
                 static::$CD_ENDPOINT_INCLUIR_CONTRATO => "/webservice/contratos",
+                static::$CD_ENDPOINT_INCLUIR_TERMO => array("/webservice/termos",static::$CD_METODO_POST),
                 static::$CD_ENDPOINT_CONSULTAR_PL => array("/webservice/processo-licitatorios", static::$CD_METODO_GET),
                 static::$CD_ENDPOINT_INCLUIR_CONTRATADO => array("/webservice/contratados", static::$CD_METODO_POST),
+                static::$CD_ENDPOINT_INCLUIR_DOC_TERMO => array("/webservice/documentos-contratos", static::$CD_METODO_POST),
         );
     }
     
@@ -315,7 +312,7 @@ class acessoRemessaTCE extends acessoSistemasExternos{
         $retorno["unidadeJurisdicionada"]= $cdUJ;
         
         //PNCP considera aditivo : ADITIVO, TERMO DE RESCISAO OU APOSTILAMENTO
-        $isAditivoPNCP = isAditivoPNCP($vocontrato);
+        $isAditivo = isAditivoSistemasExternos($vocontrato);
         $inCaracteristicas = $vocontrato->inCaracteristicas;
         $isacrecimoOUsupress = existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraQuantidade()), $inCaracteristicas);
         $isModVigencia = existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraVigencia()), $inCaracteristicas);
@@ -329,25 +326,45 @@ class acessoRemessaTCE extends acessoSistemasExternos{
         //indica o endpoint que deve ser chamado
         $arrayendpoint = array($cdendpoint);
         //$url = "/v1/orgaos/$cnpj/contratos";
-        if($isAditivoPNCP){
-            $dtconsultatermoanterior = somarOuSubtrairDias($vocontrato->dtVigenciaInicial, 1, "-");
+        if($isAditivo){
+            /*$dtconsultatermoanterior = somarOuSubtrairDias($vocontrato->dtVigenciaInicial, 1, "-");
             $colecao = getContratoVigentePorData($vocontrato, $dtconsultatermoanterior);
             $vocontratotermoanterior = new vocontrato();
             $vocontratotermoanterior->getDadosBanco($colecao[0]);
-            $qualificacaoFornecedor = intval($vocontratotermoanterior->cdPessoaContratada) != intval($vocontrato->cdPessoaContratada);
+            $qualificacaoFornecedor = intval($vocontratotermoanterior->cdPessoaContratada) != intval($vocontrato->cdPessoaContratada);*/            
             
-            $arrayendpoint = array($cdendpoint);
-            //$url = static::getUrlEndPoint($cnpj, acessoPNCP::$CD_ENDPOINT_INCLUIR_TERMO, array($anoContrato, $sequencialContrato));
-            //$url = "/v1/orgaos/$cnpj/contratos/$anoContrato/$sequencialContrato/termos";
+            $retorno["contratoId"]= $registro[filtroManterContrato::$NmColIdRemessaTCEMater];
+            $retorno["tipoTermoContratoId"]= dominioTpTermoContratoSistemasExternos::getTipoTermo($vocontrato); //Código da tabela de domínio Tipo de termo de contrato
+            $retorno["numeroTermo"]= static::getNumeroTermo($vocontrato);
+            $retorno["fundamentoLegal"]= $vocontrato->fundamentacaoLegal;
+            $retorno["objetoTermo"]= $objeto;
+            $retorno["valorContrato"]= $vocontrato->vlGlobalSQL;//10000.0000;
+            $retorno["dataAssinaturaTermo"]= $vocontrato->dtAssinaturaSQL;//"2024-07-28";
+            $retorno["dataInicioVigenciaContrato"]= $vocontrato->dtVigenciaInicialSQL;//"2024-07-28";
+            $retorno["dataFimVigenciaContrato"]= $vocontrato->dtVigenciaFinalSQL;//"2024-07-29";
             
-            $retorno["tipoTermoContratoId"]= dominioPNCPTpTermoContrato::getTipoTermoPNCP($vocontrato); //Código da tabela de domínio Tipo de termo de contrato
-            $retorno["numeroTermoContrato"]= complementarZerosAEsquerda($vocontrato->sqEspecie);
-            $retorno["objetoTermoContrato"]= $objeto;
-            $retorno["qualificacaoAcrescimoSupressao"]= $isacrecimoOUsupress;
+            $vodoc = new voDocumento();
+            $vodoc->getDadosBanco($registro);
+            
+            $endereco = $vodoc->getEnderecoFisico();
+            //varDumpAdmin($endereco);
+            
+            $nomearquivo = $vodoc->link;
+            $arquivotermo["nome"] = $nomearquivo;
+            $arquivotermo["contentType"] = "application/pdf";
+            $conteudoarquivo = lerConteudoArquivoLocal($endereco);
+            $conteudoarquivo = base64_encode($conteudoarquivo);
+            //varDumpAdmin($conteudoarquivo);            
+            
+            //throw new excecaoErroPublicacaoSistemasExternos($conteudoarquivo);
+            $arquivotermo["conteudo"] = $conteudoarquivo;
+            $retorno["arquivoTermo"]= $arquivotermo;
+                        
+            /*$retorno["qualificacaoAcrescimoSupressao"]= $isacrecimoOUsupress;
             $retorno["qualificacaoVigencia"]= $isModVigencia;
             $retorno["qualificacaoFornecedor"]= $qualificacaoFornecedor; //Identifica se o termo aditivo terá alteração do fornecedor
             $retorno["qualificacaoReajuste"]= $isAlteraVlUnitario;
-            $retorno["qualificacaoInformativo"]= true; //Identifica se o termo aditivo tem alguma observação ???? QUALQUER TERMOADITIVO TEM OBS ORA!!
+            $retorno["qualificacaoInformativo"]= true; //Identifica se o termo aditivo tem alguma observação ???? QUALQUER TERMOADITIVO TEM OBS ORA!!*/
             
         }else{
             $retorno["objetoContrato"]= $objeto;
@@ -534,6 +551,56 @@ class acessoRemessaTCE extends acessoSistemasExternos{
         $cdUJ = acessoRemessaTCE::getCdUJPorCNPJ($cnpj);
         $retorno[acessoRemessaTCE::$NmmParametroCdUJ_TCE] = $cdUJ;
         return $retorno;
+    } 
+     
+    /**
+     * 
+     * @param string $token
+     * @param string $cnpj
+     * @param string $contratoId
+     * @param string $numdoc
+     * @param boolean $levantarExcecao
+     * @return string
+     */
+    static function inserirDocumentoInstrumentoJuridico($token, $cnpj, $vocontrato, $vodoc, $descricaoarquivo=null, $levantarExcecao=true){        
+        /*
+         Inserir Documento no Instrumento Jurídico
+         Endpoint
+         ${BASE_URL}/api/webservice/documentos-contratos
+         Método HTTP
+         POST
+         Exemplo de payload
+         {
+         "contratoId": 456,
+         "unidadeJurisdicionada": "999004",
+         "tipoDocumentoId": 6,
+         "descricao": "Exemplo de descrição do documento...",
+         "nomeArquivo": "nomeArquivo.pdf",
+         "arquivoContentType": "application/pdf",
+         "conteudo": "JVBERi0xLjQKJeLjz9MKNCAwIG9iaiA8PC9MZW..."
+         }*/
+                 
+        $contratoId = $vocontrato->idRemessaTCE;
+        $array = acessoRemessaTCE::getArrayUrlEndPoint($cnpj, array(static::$CD_ENDPOINT_INCLUIR_DOC_TERMO));
+                
+        $url = $array[0];
+        $metodo = $array[1];
+        
+        $retorno = static::getJSONBasico($cnpj);
+        $retorno["metodo"]= $metodo;
+        $retorno["url"]= $url;
+        $retorno["contratoId"] = $contratoId;
+        $retorno["unidadeJurisdicionada"] = static::getCdUJPorCNPJ($cnpj);
+        $retorno["tipoDocumentoId"] = dominioTpDocumentoTermoSistemasExternos::getTipoDocumento($vocontrato);
+        $retorno["descricao"] = $descricaoarquivo;
+        
+        $retorno = incluirArrayDocumentoSistemasExternos($retorno, $vodoc);
+        
+        //varDumpAdmin($retorno);
+        
+        $retorno = envioRequisicaoSistemasExternos(array($token, $cnpj, $retorno, static::getFuncao()), $levantarExcecao);
+        
+        return $retorno;
     }
     
     static function inserirContratadoTermo($token, $cnpj, $contratoId, $numdoc, $levantarExcecao=true){
@@ -569,5 +636,18 @@ class acessoRemessaTCE extends acessoSistemasExternos{
         $retorno = envioRequisicaoSistemasExternos(array($token, $cnpj, $retorno, static::getFuncao()), $levantarExcecao);
         
         return $retorno;
+    }
+    
+    static function getNumeroTermo($vocontrato){
+        if(!isAtributoValido($vocontrato->cdEspecie)){
+            throw new excecaoAtributoInvalido("Campo Cd.Especie contrato nao pode ser nulo!");
+        }
+        if(!isAtributoValido($vocontrato->sqEspecie)){
+            throw new excecaoAtributoInvalido("Campo Sq.Especie contrato nao pode ser nulo!");
+        }
+        if(!isAtributoValido($vocontrato->dtAssinatura)){
+            throw new excecaoAtributoInvalido("Campo Dt.Assinatura contrato nao pode ser nulo!");
+        }        
+        return $vocontrato->cdEspecie . '.' . complementarZerosAEsquerda($vocontrato->sqEspecie) . "/" . getAnoData($vocontrato->dtAssinatura);   
     }
 }

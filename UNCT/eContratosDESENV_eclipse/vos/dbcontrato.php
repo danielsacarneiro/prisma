@@ -49,7 +49,6 @@ class dbcontrato extends dbprocesso {
 		//static::$FLAG_PRINTAR_SQL = true;
 		$comInfoSetorGestao = false;
 		$filtro = $arrayParamConsulta[0];
-		$isConsultaPublicacaoSistemasExternos = $arrayParamConsulta[1];
 		
 		$vo = $filtro->voPrincipal;
 		if( $vo == null){
@@ -99,14 +98,7 @@ class dbcontrato extends dbprocesso {
 				"$nmTabelaContratoMATER.".vocontrato::$nmAtrObjetoContrato . " AS " . filtroManterContrato::$NmColObjetoMATER,
 				"$nmTabelaContratoMATER.".vocontrato::$nmAtrDtVigenciaInicialContrato . " AS " . filtroManterContrato::$NmColDtVigenciaInicialMATER,
 		);	
-		
-		if($isConsultaPublicacaoSistemasExternos){
-		    $arrayColunasRetornadas[] = "$nmTabelaContratoInfo." . voARP::$nmAtrCdOrgaoGestor;
-		    $arrayColunasRetornadas[] = "$nmTabelaContratoInfo." . voProcLicitatorio::$nmAtrCd;
-		    $arrayColunasRetornadas[] = "$nmTabelaContratoInfo." . voProcLicitatorio::$nmAtrAno;
-		    $arrayColunasRetornadas[] = "$nmTabelaPessoaFiscal." . vopessoa::$nmAtrDoc . " AS " . filtroManterContratoInfo::$NmColDocFiscal;		    
-		}
-		
+				
 		if($filtro->inFiltroLAI){
 			$arrayColunasRetornadas[] = filtroManterContrato::$NmColNumEmpenhosConcatenado;
 			$arrayColunasRetornadas[] = filtroManterContrato::$NmColNumTAPrazo;
@@ -161,8 +153,8 @@ class dbcontrato extends dbprocesso {
 		$nmTabelaContrato = vocontrato::getNmTabela();
 		$stringAtributosChaveContrato = getSQLStringFormatadaColecaoIN(vocontrato::getAtributosChaveLogica());
 		$arrayDadosRetornoContratoMATER[] = vocontrato::$nmAtrObjetoContrato;
-		$arrayDadosRetornoContratoMATER[] = vocontrato::$nmAtrDtVigenciaInicialContrato;
-		$stringDadosRetorno = getSQLStringFormatadaColecaoIN($arrayDadosRetornoContratoMATER);
+		$arrayDadosRetornoContratoMATER[] = vocontrato::$nmAtrDtVigenciaInicialContrato;		
+		$stringDadosRetorno = getSQLStringFormatadaColecaoIN($arrayDadosRetornoContratoMATER); 
 		$queryJoin .= "\n LEFT JOIN (SELECT $stringAtributosChaveContrato, $stringDadosRetorno FROM $nmTabelaContrato WHERE " 
 				. vocontrato::$nmAtrCdEspecieContrato . "=" . getVarComoString(dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER)
 				. " AND " . vocontrato::$nmAtrSqEspecieContrato . "=1"
@@ -205,6 +197,162 @@ class dbcontrato extends dbprocesso {
 		}
 		
 		return parent::consultarMontandoQueryTelaConsulta ( $vo, $filtro, $arrayColunasRetornadas, $queryJoin );
+	}
+	
+	/**
+	 * Usado para retornar os dados do contrato que serao usados para a integracao com sistemas externos
+	 * @param array$arrayParamConsulta
+	 * @return void|string|array
+	 */
+	function consultarDadosContratoSistemasExternos($arrayParamConsulta){
+	    //static::$FLAG_PRINTAR_SQL = true;
+	    $filtro = $arrayParamConsulta[0];
+	    
+	    $vo = $filtro->voPrincipal;
+	    if( $vo == null){
+	        $vo = new vocontrato();
+	        $filtro->voPrincipal = $vo;
+	    }
+	    $isHistorico = ("S" == $filtro->cdHistorico);
+	    $nmTabela = $vo->getNmTabelaEntidade($isHistorico);
+	    
+	    $nmTabelaContratoMATER = "TAB_CONTRATO_MATER";
+	    $nmTabelaContratoInfo = voContratoInfo::getNmTabelaStatic(false);
+	    $nmTabelaPessoa = vopessoa::getNmTabelaStatic ( false );
+	    $nmTabelaPessoaGestor = filtroManterContrato::$NM_TAB_PESSOA_GESTOR;
+	    $nmTabelaPessoaFiscal = filtroManterContrato::$NM_TAB_PESSOA_FISCAL;
+	    $nmTabDemandaContratoATUAL = "TAB_DEMANDA_TERMO";
+	    	    
+	    $arrayCoalesceNmContratada = array(
+	            "$nmTabelaPessoa." . vopessoa::$nmAtrNome,
+	            "$nmTabela." . vocontrato::$nmAtrContratadaContrato,
+	    );
+	    
+	    $arrayCoalesce[] = "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrProcLicitatorio;
+	    $arrayCoalesce[] = "$nmTabela." . vocontrato::$nmAtrProcessoLicContrato;
+	    
+	    $arrayColunasRetornadas = array (
+	            $nmTabela . ".*",
+	            $nmTabelaPessoa . "." . vopessoa::$nmAtrDoc,
+	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrInEscopo,
+	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrCdClassificacao,
+	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrAnoPlContratacaoPNCP,
+	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrCdPlContratacaoPNCP,
+	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrPlContratacaoPNCP,
+	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrCdContratoPNCP,
+	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrProcLicitatorio,
+	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrInCaracteristicas,
+	            
+	            getSQLCOALESCE(array("$nmTabelaContratoInfo.".voProcLicitatorio::$nmAtrCdModalidade, vocontrato::$nmAtrCdModalidadeProcessoLicContrato), voProcLicitatorio::$nmAtrCdModalidade),
+	            getSQLCOALESCE($arrayCoalesce, vocontrato::$nmAtrProcessoLicContrato),
+	            getSQLCOALESCE($arrayCoalesceNmContratada, vopessoa::$nmAtrNome),
+	            getSQLCASEIsNULL("$nmTabelaContratoInfo.".voContratoInfo::$nmAtrCdContrato
+	                    , getVarComoString(constantes::$CD_NAO)
+	                    , getVarComoString(constantes::$CD_SIM)
+	                    , filtroManterContrato::$NmColTemContratoInfo),
+	            "$nmTabelaContratoMATER.".vocontrato::$nmAtrObjetoContrato . " AS " . filtroManterContrato::$NmColObjetoMATER,
+	            "$nmTabelaContratoMATER.".vocontrato::$nmAtrDtVigenciaInicialContrato . " AS " . filtroManterContrato::$NmColDtVigenciaInicialMATER,
+	    );
+	    
+
+        $arrayColunasRetornadas[] = "$nmTabelaContratoInfo." . voARP::$nmAtrCdOrgaoGestor;
+        $arrayColunasRetornadas[] = "$nmTabelaContratoInfo." . voProcLicitatorio::$nmAtrCd;
+        $arrayColunasRetornadas[] = "$nmTabelaContratoInfo." . voProcLicitatorio::$nmAtrAno;
+        $arrayColunasRetornadas[] = "$nmTabelaPessoaFiscal." . vopessoa::$nmAtrDoc . " AS " . filtroManterContratoInfo::$NmColDocFiscal;
+        
+        $arrayColunasRetornadas[] = "$nmTabDemandaContratoATUAL.".voDemandaTramDoc::$nmAtrAnoDemanda;
+        $arrayColunasRetornadas[] = "$nmTabDemandaContratoATUAL.". voDemandaTramDoc::$nmAtrCdDemanda;                
+        
+        $nmtabeladoctram = voDemandaTramDoc::getNmTabela();
+        $nmtabeladoc = voDocumento::getNmTabela();
+        $arrayColunasDoc = voDocumento::getAtributosChavePrimariaComNomeTabela($nmtabeladoc);
+        $arrayColunasDoc[] = voDocumento::$nmAtrLink;
+        $arrayColunasRetornadas = array_merge($arrayColunasRetornadas, $arrayColunasDoc);
+        
+        $arrayDadosRetornoContratoMATER[] = vocontrato::$nmAtrIdRemessaTCE;
+        $arrayColunasRetornadas[] = "$nmTabelaContratoMATER." . vocontrato::$nmAtrIdRemessaTCE . " AS " . filtroManterContrato::$NmColIdRemessaTCEMater;       
+	    	    
+	    $inSQLJoinContratoInfo = "LEFT JOIN";
+	    //$filtro = new filtroManterContrato();
+	    if($filtro->inSQLJoinContratoInfo != null){
+	        $inSQLJoinContratoInfo = $filtro->inSQLJoinContratoInfo;
+	    }
+	    
+	    $queryJoin .= "\n $inSQLJoinContratoInfo " . $nmTabelaContratoInfo;
+	    $queryJoin .= "\n ON ";
+	    $queryJoin .= $nmTabelaContratoInfo . "." . vocontrato::$nmAtrAnoContrato . "=" . $nmTabela . "." . vocontrato::$nmAtrAnoContrato;
+	    $queryJoin .= " AND " . $nmTabelaContratoInfo . "." . vocontrato::$nmAtrCdContrato. "=" . $nmTabela . "." . vocontrato::$nmAtrCdContrato;
+	    $queryJoin .= " AND " . $nmTabelaContratoInfo . "." . vocontrato::$nmAtrTipoContrato . "=" . $nmTabela . "." . vocontrato::$nmAtrTipoContrato;
+	    $queryJoin .= " AND $nmTabelaContratoInfo." . vocontrato::$nmAtrInDesativado . "='N'";
+	    	    
+	    $queryJoin .= "\n LEFT JOIN " . $nmTabelaPessoa;
+	    $queryJoin .= "\n ON ";
+	    $queryJoin .= $nmTabelaPessoa . "." . vopessoa::$nmAtrCd . "=" . $nmTabela . "." . vocontrato::$nmAtrCdPessoaContratada;
+	    $queryJoin .= "\n AND $nmTabelaPessoa." . vopessoa::$nmAtrInDesativado . "='N'";
+	    
+	    $queryJoin .= "\n LEFT JOIN $nmTabelaPessoa $nmTabelaPessoaGestor ";
+	    $queryJoin .= "\n ON ";
+	    $queryJoin .= $nmTabelaPessoaGestor . "." . vopessoa::$nmAtrCd . "=" . $nmTabelaContratoInfo . "." . voContratoInfo::$nmAtrCdPessoaGestor;
+	    $queryJoin .= "\n AND $nmTabelaPessoaGestor." . vopessoa::$nmAtrInDesativado . "='N'";
+	    
+	    $queryJoin .= "\n LEFT JOIN $nmTabelaPessoa $nmTabelaPessoaFiscal ";
+	    $queryJoin .= "\n ON ";
+	    $queryJoin .= $nmTabelaPessoaFiscal . "." . vopessoa::$nmAtrCd . "=" . $nmTabelaContratoInfo . "." . voContratoInfo::$nmAtrCdPessoaFiscal;
+	    $queryJoin .= "\n AND $nmTabelaPessoaFiscal." . vopessoa::$nmAtrInDesativado . "='N'";	    
+	    
+	    //PEGA SO AS TRAMITACOES COM DOC CONTRATO
+	    $nmtabelatramitacao = voDemandaTramitacao::getNmTabela();
+	    $queryExistsDocTRam = "SELECT 'X' FROM $nmtabeladoctram ";
+	    $queryExistsDocTRam .= " WHERE $nmtabeladoctram." . voDemandaTramDoc::$nmAtrAnoDemanda . "=$nmtabelatramitacao." . voDemandaTramitacao::$nmAtrAno;
+	    $queryExistsDocTRam .= " AND $nmtabeladoctram." . voDemandaTramDoc::$nmAtrCdDemanda . "=$nmtabelatramitacao." . voDemandaTramitacao::$nmAtrCd;
+	    $queryExistsDocTRam .= " AND " . voDemandaTramDoc::$nmAtrTpDoc . "=" . getVarComoString(dominioTpDocumento::$CD_TP_DOC_CONTRATO);
+	    
+	    $filtroDemandaTramComplementar = " AND EXISTS ($queryExistsDocTRam)"; 
+	    $queryJoin .= dbContratoInfo::getJoinTabelaContratoJoinDemandaSEI($nmTabDemandaContratoATUAL, true, false
+	       	            , array(true, $filtroDemandaTramComplementar)
+	       	            );
+	    $queryJoin .= "\n ON ";
+	    $queryJoin .= $nmTabDemandaContratoATUAL . "." . voDemandaContrato::$nmAtrAnoContrato . "=$nmTabela." . vocontrato::$nmAtrAnoContrato;
+	    $queryJoin .= "\n AND ";
+	    $queryJoin .= $nmTabDemandaContratoATUAL . "." . voDemandaContrato::$nmAtrTipoContrato . "=$nmTabela." . vocontrato::$nmAtrTipoContrato;
+	    $queryJoin .= "\n AND ";
+	    $queryJoin .= $nmTabDemandaContratoATUAL . "." . voDemandaContrato::$nmAtrCdContrato . "=$nmTabela." . vocontrato::$nmAtrCdContrato;
+	    $queryJoin .= "\n AND ";
+	    $queryJoin .= $nmTabDemandaContratoATUAL . "." . voDemandaContrato::$nmAtrCdEspecieContrato . "=$nmTabela." . vocontrato::$nmAtrCdEspecieContrato;
+	    $queryJoin .= "\n AND ";
+	    $queryJoin .= $nmTabDemandaContratoATUAL . "." . voDemandaContrato::$nmAtrSqEspecieContrato . "=$nmTabela." . vocontrato::$nmAtrSqEspecieContrato;	    
+	    //E AGORA FAZ JOIN COM A DEMANDATRAM COM O VODOCTRAM
+	    $queryJoin .= "\n LEFT JOIN $nmtabeladoctram ";
+	    $queryJoin .= "\n ON ";
+	    $queryJoin .= $nmTabDemandaContratoATUAL . "." . voDemandaContrato::$nmAtrAnoDemanda . "=$nmtabeladoctram." . voDemandaTramDoc::$nmAtrAnoDemanda;
+	    $queryJoin .= "\n AND $nmTabDemandaContratoATUAL." . voDemandaContrato::$nmAtrCdDemanda . "=$nmtabeladoctram." . voDemandaTramDoc::$nmAtrCdDemanda;	    
+	    $queryJoin .= "\n AND " . voDemandaTramDoc::$nmAtrTpDoc ."=". getVarComoString(dominioTpDocumento::$CD_TP_DOC_CONTRATO);
+	    
+	    $queryJoin .= "\n LEFT JOIN $nmtabeladoc ";
+	    $queryJoin .= "\n ON ";
+	    $queryJoin .= $nmtabeladoc . "." . voDocumento::$nmAtrAno . "=$nmtabeladoctram." . voDemandaTramDoc::$nmAtrAnoDoc;
+	    $queryJoin .= "\n AND $nmtabeladoc." . voDocumento::$nmAtrCdSetor . "=$nmtabeladoctram." . voDemandaTramDoc::$nmAtrCdSetorDoc;
+	    $queryJoin .= "\n AND $nmtabeladoc." . voDocumento::$nmAtrTp . "=$nmtabeladoctram." . voDemandaTramDoc::$nmAtrTpDoc;
+	    $queryJoin .= "\n AND $nmtabeladoc." . voDocumento::$nmAtrSq . "=$nmtabeladoctram." . voDemandaTramDoc::$nmAtrSqDoc;
+	    
+	    
+	    //trazer os dados QUANDO necessarios do contrato mater
+	    $nmTabelaContrato = vocontrato::getNmTabela();
+	    $stringAtributosChaveContrato = getSQLStringFormatadaColecaoIN(vocontrato::getAtributosChaveLogica());
+	    $arrayDadosRetornoContratoMATER[] = vocontrato::$nmAtrObjetoContrato;
+	    $arrayDadosRetornoContratoMATER[] = vocontrato::$nmAtrDtVigenciaInicialContrato;
+	    $stringDadosRetorno = getSQLStringFormatadaColecaoIN($arrayDadosRetornoContratoMATER);
+	    $queryJoin .= "\n LEFT JOIN (SELECT $stringAtributosChaveContrato, $stringDadosRetorno FROM $nmTabelaContrato WHERE "
+	    . vocontrato::$nmAtrCdEspecieContrato . "=" . getVarComoString(dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER)
+	    . " AND " . vocontrato::$nmAtrSqEspecieContrato . "=1"
+	            . " AND " . vocontrato::$nmAtrInDesativado . "='N'"
+	                    . " GROUP BY $stringAtributosChaveContrato) $nmTabelaContratoMATER ";
+	                    $queryJoin .= "\n ON ";
+	                    $queryJoin .= $nmTabelaContratoMATER . "." . vocontrato::$nmAtrAnoContrato . "=" . $nmTabela . "." . vocontrato::$nmAtrAnoContrato;
+	                    $queryJoin .= " AND " . $nmTabelaContratoMATER . "." . vocontrato::$nmAtrCdContrato. "=" . $nmTabela . "." . vocontrato::$nmAtrCdContrato;
+	                    $queryJoin .= " AND " . $nmTabelaContratoMATER . "." . vocontrato::$nmAtrTipoContrato . "=" . $nmTabela . "." . vocontrato::$nmAtrTipoContrato;
+	                    	                    
+        return parent::consultarMontandoQueryTelaConsulta ( $vo, $filtro, $arrayColunasRetornadas, $queryJoin );
 	}
 
 	/**
@@ -1217,8 +1365,9 @@ class dbcontrato extends dbprocesso {
 		$retorno .= $this->getVarComoString ( $voContrato->linkDoc ) . ",";
 		$retorno .= $this->getVarComoString ( $voContrato->linkMinutaDoc ) . ",";
 		$retorno .= $this->getVarComoString ( $voContrato->tpContagemPrazo) . ",";
-		$retorno .= $this->getVarComoDecimal($voContrato->numPrazo);
-		$retorno .= $this->getVarComoNumero($voContrato->idRemessaTCE);
+		$retorno .= $this->getVarComoDecimal($voContrato->numPrazo) . ",";
+		$retorno .= $this->getVarComoNumero($voContrato->idRemessaTCE) . ",";
+		$retorno .= $this->getVarComoString($voContrato->fundamentacaoLegal);
 
 		$retorno .= $voContrato->getSQLValuesInsertEntidade ();
 
@@ -1340,6 +1489,9 @@ class dbcontrato extends dbprocesso {
 		$sqlConector = ",";		
 		
 		$retorno .= $sqlConector . vocontrato::$nmAtrIdRemessaTCE . " = " . $this->getVarComoNumero($voContrato->idRemessaTCE);
+		$sqlConector = ",";
+		
+		$retorno .= $sqlConector . vocontrato::$nmAtrFundamentacaoLegal . " = " . $this->getVarComoString($voContrato->fundamentacaoLegal);
 		$sqlConector = ",";		
 
 		/*if ($voContrato->tpAutorizacao != null) {

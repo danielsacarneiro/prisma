@@ -86,7 +86,7 @@ include_once 'voDocumento.php';
   		}*/
   	}
   	
-  	function incluir($vo) {
+  	function incluir($vo, $vocontrato=null) {
   		$this->validar($vo);
   		//$vo = new voDocumento();  		
   		/*$this->cDb->retiraAutoCommit ();
@@ -100,6 +100,13 @@ include_once 'voDocumento.php';
   		if($vo->sq == null || $vo->sq == ""){
   			$vo->sq = $this->getProximoSequencialChaveComposta(voDocumento::$nmAtrSq, $vo);
   		}
+  		
+  		$link = $vo->link;
+  		if($vocontrato != null && !isAtributoValido($link)){
+  		    $link = $vo->getNmArquivoFisico($vocontrato);
+  		    $vo->link = $link;
+  		    throw new excecaoGenerica("ERRO CONTROLADO: calma!! INFORME ESSA MSG ao excelentissimo com o texto '$link'");
+  		}  		
   			 
   		$query = $this->incluirQueryVO($vo);
   		//echo $query;

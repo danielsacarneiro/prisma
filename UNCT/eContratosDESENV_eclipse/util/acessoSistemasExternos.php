@@ -1,5 +1,5 @@
 <?php
-include_once (caminho_util . "bibliotecaPNCP.php");
+include_once (caminho_util . "bibliotecaSistemasExternos.php");
 
 class acessoSistemasExternos {
     static $ID_SISTEMA = 2276;
@@ -34,6 +34,7 @@ class acessoSistemasExternos {
     
     static $CD_ENDPOINT_CONSULTAR_PL = 5;
     static $CD_ENDPOINT_INCLUIR_CONTRATADO = 6;    
+    static $CD_ENDPOINT_INCLUIR_DOC_TERMO = 7;
     
     //METODOS DE ACESSO
     static $CD_METODO_POST = 1;
@@ -63,8 +64,11 @@ class acessoSistemasExternos {
         if($colecaoEndPoint == null){
             $colecaoEndPoint = static::getColecaoEndPoint($cnpj, $parray);
         }
-        
+                
         $retorno= $colecaoEndPoint[$cdendpoint];
+        if(!isAtributoValido($retorno)){
+            throw new excecaoErroPublicacaoSistemasExternos("End point '$cdendpoint' nao encontrado!");
+        }
         
         if(self::$FLAG_PRINT_LOG){
             $print = $retorno;
@@ -177,7 +181,7 @@ class acessoSistemasExternos {
             $vocontratoinfo->cdContratoPNCP = $arrayDadosAlternativosTeste[3];
             $vocontratoinfo->obscomplementar = $arrayDadosAlternativosTeste[4];
             
-            if(acessoPNCP::isServidorPNCPProducao()){
+            if(acessoPNCP::isServidorProducao()){
                 throw new excecaoErroPublicacaoPNCP("OPERAÇÃO NÃO PERMITIDA PARA O SERVIDOR PRODUÇÃO!");
             }
         }
@@ -230,7 +234,7 @@ class acessoSistemasExternos {
             //$url = static::getUrlEndPoint($cnpj, acessoPNCP::$CD_ENDPOINT_INCLUIR_TERMO, array($anoContrato, $sequencialContrato));
             //$url = "/v1/orgaos/$cnpj/contratos/$anoContrato/$sequencialContrato/termos";
             
-            $retorno["tipoTermoContratoId"]= dominioPNCPTpTermoContrato::getTipoTermoPNCP($vocontrato); //Código da tabela de domínio Tipo de termo de contrato
+            $retorno["tipoTermoContratoId"]= dominioTpTermoContratoSistemasExternos::getTipoTermoPNCP($vocontrato); //Código da tabela de domínio Tipo de termo de contrato
             $retorno["numeroTermoContrato"]= complementarZerosAEsquerda($vocontrato->sqEspecie);
             $retorno["objetoTermoContrato"]= $objeto;
             $retorno["qualificacaoAcrescimoSupressao"]= $isacrecimoOUsupress;

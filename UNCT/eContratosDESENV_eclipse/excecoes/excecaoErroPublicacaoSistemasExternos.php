@@ -10,6 +10,7 @@ class excecaoErroPublicacaoSistemasExternos extends excecaoGenerica
     static $CD_STATUS_UNAUTHORIZED = 401;
     static $CD_STATUS_ACESSO_NEGADO = 403;
     static $CD_STATUS_ERRO_NAO_PROCESSADO = 422;
+    static $CD_STATUS_ERRO_REGISTRO_EXISTENTE = 500;
     
     var $messagePNCP;
     var $retornoBooleanPNCP;

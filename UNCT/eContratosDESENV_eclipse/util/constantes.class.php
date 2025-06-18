@@ -206,8 +206,12 @@ include_once 'normativos.php';
     	return $class == static::$CD_CLASS_CAMPO_OBRIGATORIO || $class == static::$CD_CLASS_CAMPO_OBRIGATORIO_DIREITA;     	
     }
     
+    static function getURLServidor(){
+        return "http://".static::$NM_SERVIDOR."/wordpress/UNCT/eContratosDESENV_eclipse";
+    }
+    
     static function getEnderecoServidorFuncoes(){
-    	return "http://".static::$NM_SERVIDOR."/wordpress/UNCT/eContratosDESENV_eclipse/funcoes/";
+    	return static::getURLServidor() . "/funcoes/";
     }
     
     static function getMSGPadraoDespachoDemandaDirecionadaApoio(){

@@ -7,7 +7,7 @@ include_once(caminho_util."dominio.class.php");
  (código = 3) Termo de Apostilamento: Atualiza o valor do contrato.*/
 
 
-Class dominioPNCPTpTermoContrato extends dominio{
+Class dominioTpTermoContratoSistemasExternos extends dominio{
     //conforme https://www.gov.br/pncp/pt-br/central-de-conteudo/manuais/manual-de-integracao-pncp no item 5.9 tipo de contrato (tabela de dominio)
 	
 	static $CD_RESCISAO = 1;
@@ -37,8 +37,15 @@ Class dominioPNCPTpTermoContrato extends dominio{
 	static function getColecaoTermoRescisaoPermitidosPNCP(){
 	    return dominioEspeciesContrato::getColecaoTermosEncerramento();
 	}
-	
+
+	/**
+	 * @deprecated
+	 * @return string[]
+	 */	
 	static function getTipoTermoPNCP($vocontrato){
+	    return static::getTipoTermo($vocontrato);
+	}
+	static function getTipoTermo($vocontrato){
 	    //$vocontrato = new vocontrato();
 	    $cdespecie = $vocontrato->cdEspecie;
 	    if($cdespecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO){

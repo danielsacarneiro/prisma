@@ -1156,7 +1156,7 @@ class dbContratoInfo extends dbprocesso {
 		return $retorno;
 	}
 
-	static function getSQLTabelaDemandaTramitacaoMaxima($comSEIExistente=true){
+	static function getSQLTabelaDemandaTramitacaoMaxima($comSEIExistente=true, $filtroComplementar=null){
 		$nmTabelaDemandaTram = voDemandaTramitacao::getNmTabela();
 		$nmTabelaDemandaTramMax = $nmTabelaDemandaTram . "_MAX";
 		$nmTabelaDemanda = voDemanda::getNmTabela();
@@ -1189,6 +1189,7 @@ class dbContratoInfo extends dbprocesso {
 		$nmSelectDemandaSEILimit1 .= " WHERE ";
 		$nmSelectDemandaSEILimit1 .= voDemanda::$nmAtrInDesativado . "='N'";
 		$nmSelectDemandaSEILimit1 .= $filtroExtra;
+		$nmSelectDemandaSEILimit1 .= $filtroComplementar;
 
 		return $nmSelectDemandaSEILimit1;
 	}
@@ -1256,10 +1257,14 @@ class dbContratoInfo extends dbprocesso {
 	 * @param string $nmTabDemandaTramOpcional
 	 * @return string
 	 */
-	static function getJoinTabelaContratoJoinDemandaSEI($nmTabelaRetorno, $trazerTermoMESMOSemDemanda=true, $trazerDemandasArquivadas = true){
+	static function getJoinTabelaContratoJoinDemandaSEI($nmTabelaRetorno, $trazerTermoMESMOSemDemanda=true, $trazerDemandasArquivadas = true, $arraycomplementar=null){
+	    if($arraycomplementar != null){
+	        $comSEIExistente=getAtributoComoBooleano($arraycomplementar[0], true);
+	        $filtroComplementar=$arraycomplementar[1];
+	    }
 		$nmTabelaDemandaTramTemp="TAB_TESTE";
 		$nmTabelaDemandaSEI = voDemanda::getNmTabela();
-		$nmSelectDemandaSEILimit1 = static::getSQLTabelaDemandaTramitacaoMaxima();
+		$nmSelectDemandaSEILimit1 = static::getSQLTabelaDemandaTramitacaoMaxima($comSEIExistente, $filtroComplementar);
 
 		$joinDemanda = " LEFT JOIN";
 		if(!$trazerTermoMESMOSemDemanda){

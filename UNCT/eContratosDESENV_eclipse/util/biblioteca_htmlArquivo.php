@@ -632,6 +632,79 @@ function lerPdfEExibirConteudoTexto(string $caminhoArquivoPdf){
     return $valido;
 }
 
+/**
+* Lê o conteúdo de um arquivo e o retorna como uma string.
+*
+* @param string $caminhoDoArquivo O caminho completo ou relativo para o arquivo.
+* @return string|false O conteúdo do arquivo como string em caso de sucesso, ou false em caso de falha.
+* Retorna false se o arquivo não existir, não tiver permissão de leitura,
+* ou houver qualquer outro erro na leitura.
+*/
+function lerConteudoArquivoLocal(string $caminhoDoArquivo): string|false
+{
+    // Verifica se o arquivo existe e é legível
+    if (!file_exists($caminhoDoArquivo)) {
+        error_log("Erro: O arquivo não existe no caminho especificado: {$caminhoDoArquivo}");
+        return false;
+    }
+    
+    if (!is_readable($caminhoDoArquivo)) {
+        error_log("Erro: Não há permissão de leitura para o arquivo: {$caminhoDoArquivo}");
+        return false;
+    }
+    
+    // Tenta ler o conteúdo do arquivo
+    $conteudo = file_get_contents($caminhoDoArquivo);
+    
+    // Verifica se houve algum erro durante a leitura
+    if ($conteudo === false) {
+        error_log("Erro: Falha ao ler o conteúdo do arquivo: {$caminhoDoArquivo}");
+        return false;
+    }
+    
+    return $conteudo;
+}
+
+
+/**
+ * Baixa o conteúdo de uma URL e o retorna como uma string.
+ * Ideal para arquivos remotos via HTTP/HTTPS.
+ *
+ * @param string $url O endereço completo do arquivo (URL).
+ * @return string|false O conteúdo do arquivo como string em caso de sucesso, ou false em caso de falha.
+ */
+function lerConteudoConteudoArquivoWeb(string $url): string|false
+{
+    $ch = curl_init();
+    
+    curl_setopt($ch, CURLOPT_URL, $url);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true); // Retorna o conteúdo como string
+    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true); // Segue redirecionamentos
+    curl_setopt($ch, CURLOPT_HEADER, 0);            // Não inclua cabeçalhos na saída
+    
+    // Opcional: Definir um timeout para a requisição de download
+    curl_setopt($ch, CURLOPT_TIMEOUT, 60); // 60 segundos de timeout total
+    curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 10); // 10 segundos para conectar
+    
+    $conteudo = curl_exec($ch);
+    
+    if (curl_errno($ch)) {
+        $error_msg = curl_error($ch);
+        error_log("Erro cURL ao baixar URL '{$url}': {$error_msg}");
+        curl_close($ch);
+        return false;
+    }
+    
+    $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    if ($http_code !== 200) {
+        error_log("Erro HTTP ao baixar URL '{$url}': Código {$http_code}. Conteúdo: " . substr($conteudo, 0, 200));
+        curl_close($ch);
+        return false;
+    }
+    
+    curl_close($ch);
+    return $conteudo;
+}
 
 
 

@@ -3081,11 +3081,14 @@ function meuConfirmPersonalizado(mensagem, textoBotaoConfirmar = 'Sim', textoBot
     botaoConfirmar.textContent = textoBotaoConfirmar;
     botaoConfirmar.style.marginRight = '10px';
 
-    const botaoCancelar = document.createElement('button');
-    botaoCancelar.textContent = textoBotaoCancelar;
-
-    popupContainer.appendChild(botaoConfirmar);
-    popupContainer.appendChild(botaoCancelar);
+	popupContainer.appendChild(botaoConfirmar);
+	
+	var temBotaoCancelar = isAtributoValido(textoBotaoCancelar);
+	const botaoCancelar = document.createElement('button');
+	if(temBotaoCancelar){	    
+	    botaoCancelar.textContent = textoBotaoCancelar;
+		popupContainer.appendChild(botaoCancelar);
+	}    
 
     // 2. Adicionar o popup ao body do documento
     document.body.appendChild(popupContainer);
@@ -3095,12 +3098,12 @@ function meuConfirmPersonalizado(mensagem, textoBotaoConfirmar = 'Sim', textoBot
       document.body.removeChild(popupContainer); // Remover o popup
       resolve(true); // Resolver a Promise com true (confirmado)
     });
-
-    botaoCancelar.addEventListener('click', () => {
-      document.body.removeChild(popupContainer); // Remover o popup
-      resolve(false); // Resolver a Promise com false (cancelado)
-    });
-  });
+	
+	botaoCancelar.addEventListener('click', () => {
+		      document.body.removeChild(popupContainer); // Remover o popup
+		      resolve(false); // Resolver a Promise com false (cancelado)
+		    });	
+		  });  
 }
 
 // FunÃ§Ã£o de exemplo para demonstrar o comportamento bloqueador

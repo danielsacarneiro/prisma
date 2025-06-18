@@ -172,6 +172,18 @@ async function publicar(funcao){
 	var idCampoRB = "rdb_consulta";
 	var chave = document.frm_principal.rdb_consulta.value;
 
+	var isTCE = funcao == "<?=constantes::$CD_FUNCAO_PUBLICAR_TCE?>";
+	var isProdPNCP = <?=getJSExpressaoBoolean(acessoPNCP::isServidorProducao())?>;
+	var isProdTCE = <?=getJSExpressaoBoolean(acessoRemessaTCE::isServidorProducao())?>;
+
+	var alertarTreinamento = (isTCE && !isProdTCE) || (!isTCE && !isProdPNCP);
+	if(alertarTreinamento){  
+    	var resultconfirm = await meuConfirmPersonalizado("A publicação está direcionada para o servidor de TREINAMENTO. Deseja continuar?");
+    	if(!resultconfirm){
+    		return false;	 
+    	}
+	}
+	
 	//realizarOperacao em bibli*principal
 	/*var situacao =realizarOperacao(() => getSituacaoDemanda(chave));
 	var isSituacaoValida = situacao == <?=dominioSituacaoDemanda::$CD_SITUACAO_EM_PUBLICACAO?>;
@@ -180,7 +192,7 @@ async function publicar(funcao){
 		//return false;
 	} */
 
-	var resultconfirm = await meuConfirmPersonalizado("A confirmação efetivará a publicação do termo no portal '"+funcao+"'. Deseja continuar?");
+	resultconfirm = await meuConfirmPersonalizado("A confirmação efetivará a publicação do termo no portal '"+funcao+"'. Deseja continuar?");
 	if(!resultconfirm){
 		return false;	 
 	} 

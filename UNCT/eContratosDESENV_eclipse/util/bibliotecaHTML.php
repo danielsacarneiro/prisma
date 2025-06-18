@@ -2780,17 +2780,17 @@ function inserirInputsFormDetalhar($vo){
  * @param string $boolean
  * @return string
  */
-function getExpressaoBooleanJS($boolean, $seTRUE=true, $aspasDuplas=false){
+function getExpressaoBooleanJS($boolean, $validarComTRUE=true, $aspasDuplas=false){
 	$aspasSimples = !$aspasDuplas;
 	$result = getVarComoString(constantes::$CD_SIM, $aspasSimples);
-	if(!$seTRUE){
+	if(!$validarComTRUE){
 		$result = getVarComoString(constantes::$CD_NAO, $aspasSimples);
 	}
 	return getVarComoString(getAtributoBooleanoComoString($boolean), $aspasSimples) . "==$result";
 }
 
-function getJSExpressaoBoolean($boolean, $seTRUE=true, $aspasDuplas=false){
-	return getExpressaoBooleanJS($boolean, $seTRUE, $aspasDuplas);
+function getJSExpressaoBoolean($boolean, $validarComTRUE=true, $aspasDuplas=false){
+    return getExpressaoBooleanJS($boolean, $validarComTRUE, $aspasDuplas);
 }
 
 function getLinkSistema(){
@@ -3100,7 +3100,15 @@ function getComponenteHTMLPeriodoDiasMesesAnos($array){
 	$pvlCampoDtInicio = $voContrato->dtVigenciaInicialSQL;
 	$pvlCampoDtFim = $voContrato->dtVigenciaFinalSQL;
 	$pvlCampoRadio = $voContrato->tpContagemPrazo;
-	$pvlCampoPrazo = complementarZerosAEsquerda(intval($voContrato->numPrazo),3);	
+	$numPrazo = intval($voContrato->numPrazo);
+	if($numPrazo == 0){
+	    $pArrayPrazo[] = $pvlCampoDtInicio;
+	    $pArrayPrazo[] = $pvlCampoDtFim;
+	    $pArrayPrazo[] = false;
+	    $pArrayPrazo[] = false;	 
+	    $numPrazo = getQtdMesesEntreDatasArray($pArrayPrazo);
+	}
+	$pvlCampoPrazo = complementarZerosAEsquerda($numPrazo,3);	
 	
 	$separador = "_";
 	
@@ -3132,18 +3140,14 @@ function getComponenteHTMLPeriodoDiasMesesAnos($array){
 	$vlano = dominioTipoContagemPrazo::$CD_ANO;
 	
 	$jsRadio = "onClick=\"$formataCampoPeriodoDatasPorPrazo;$jscomplementarVlprazo;\"";
-	$htmlradio .= getTextoHTMLNegrito("Em");
+	$htmlradio .= getTextoHTMLNegrito("Em ");
 	
-	$htmlradio .= getRadioButton($pNmCampoRadio, $pNmCampoRadio, $vlDia, $pvlCampoRadio == $vlDia, $jsRadio) . "Dias"; 
-	$htmlradio .= getRadioButton($pNmCampoRadio, $pNmCampoRadio, $vlMes, $pvlCampoRadio == $vlMes, $jsRadio) . "Meses";
-	$htmlradio .= getRadioButton($pNmCampoRadio, $pNmCampoRadio, $vlano, $pvlCampoRadio == $vlano, $jsRadio) . "Anos";
-	
-	/*$htmlradio .= getRadioButton(getIdComponenteHTMLPorChave($pNmCampoRadio, $vlDia), $pNmCampoRadio, $vlDia, $pvlCampoRadio == $vlDia, $jsRadio) . "Dias";
-	$htmlradio .= getRadioButton(getIdComponenteHTMLPorChave($pNmCampoRadio, $vlMes), $pNmCampoRadio, $vlMes, $pvlCampoRadio == $vlMes, $jsRadio) . "Meses";
-	$htmlradio .= getRadioButton(getIdComponenteHTMLPorChave($pNmCampoRadio, $vlano), $pNmCampoRadio, $vlano, $pvlCampoRadio == $vlano, $jsRadio) . "Anos";*/
-	
+	$htmlradio .= getRadioButton($pNmCampoRadio, $pNmCampoRadio, $vlDia, $pvlCampoRadio == $vlDia, $jsRadio) . "Dias "; 
+	$htmlradio .= getRadioButton($pNmCampoRadio, $pNmCampoRadio, $vlMes, $pvlCampoRadio == $vlMes, $jsRadio) . "Meses ";
+	$htmlradio .= getRadioButton($pNmCampoRadio, $pNmCampoRadio, $vlano, $pvlCampoRadio == $vlano, $jsRadio) . "Anos ";
+		
 	$htmlradio .= $htmlData;
-	$htmlradio .= getTextoHTMLNegrito("|Prazo $htmlPrazo");
+	$htmlradio .= getTextoHTMLNegrito(" Prazo $htmlPrazo");
 	$html .= $htmlradio; 
 						
 	$nmCampos = array($pNmCampoDtFim,$pNmCampoVlPrazo,$nmcampoDtFimContrato);

@@ -1,7 +1,7 @@
 <?php
 require_once (caminho_util . "selectExercicio.php");
 require_once (caminho_util . "dominio.class.php");
-require_once (caminho_util . "bibliotecaPNCP.php");
+require_once (caminho_util . "bibliotecaSistemasExternos.php");
 // require_once(caminho_util."constantes.class.php");
 include_once (caminho_funcoes . "pessoa/biblioteca_htmlPessoa.php");
 require_once (caminho_funcoes . "contrato/dominioTipoContrato.php");
@@ -7069,22 +7069,30 @@ function isTipoContratoValido($vocontrato, $naovalidadata){
 	}	
 }
 
-function getComponenteCamposSisteasExternos($vo, $isDetalhamento=false, $required="required", $comRemessaTCE=false){
+function getComponenteCamposSisteasExternos($vo, $isDetalhamento=false, $required="required"){
     $classreadonly = constantes::$CD_CLASS_CAMPO_READONLY;
     $arrayCampoPLPNCP = array(voContratoInfo::$nmAtrPlContratacaoPNCP,voContratoInfo::$nmAtrPlContratacaoPNCP, $vo->plContratacaoPNCP, constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 30, 30, true, $isDetalhamento, " $required ");
     $campoPLPNCP = getInputTextArray($arrayCampoPLPNCP);
-        
-    if($comRemessaTCE){
+    
+    $isVOContratoInfo = $vo instanceof voContratoInfo;    
+    if(!$isVOContratoInfo){
         if($isDetalhamento){
+            $campoFundamentacaoLegal .= getTextoHTMLNegrito($vo->fundamentacaoLegal);
             $campoContratoRemessaTCE .= getInputText(vocontrato::$nmAtrIdRemessaTCE, vocontrato::$nmAtrIdRemessaTCE, $vo->idRemessaTCE, $classreadonly);
         }else{
-            $campoContratoRemessaTCE .= getInputText(vocontrato::$nmAtrIdRemessaTCE, vocontrato::$nmAtrIdRemessaTCE, $vo->idRemessaTCE, constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 30, 30, " $required ");
+            $campoContratoRemessaTCE .= getInputText(vocontrato::$nmAtrIdRemessaTCE, vocontrato::$nmAtrIdRemessaTCE, $vo->idRemessaTCE, constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 10, 10, " $required ");
+            $campoFundamentacaoLegal .= getInputText(vocontrato::$nmAtrFundamentacaoLegal, vocontrato::$nmAtrFundamentacaoLegal, $vo->fundamentacaoLegal, constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 45, 45, " required ");
         }
         
         $arrayBidimensionalLinhaXCelula[] = array(
-                "&nbsp;<b>Remessa.TCE</b>.Contrato:",
+                "&nbsp;<b>Id.Remessa.TCE</b>:",
                 getTextoHTMLTagMouseOver("", "Id. do Instrumento jurídico gerado pelo TCE") . $campoContratoRemessaTCE,
-        );        
+        );
+        $arrayBidimensionalLinhaXCelula[] = array(
+                "&nbsp;<b>Fundamentação.Legal</b>:",
+                getTextoHTMLTagMouseOver("", "Fundamentação legal indicada no termo. Se MATER, indique apenas a LEI aplicada.") . $campoFundamentacaoLegal,
+        );
+        
     }else{
         if($isDetalhamento){
             $campoefisco .= getInputText(voContratoInfo::$nmAtrCdContratoEfisco, voContratoInfo::$nmAtrCdContratoEfisco, $vo->getCodigoContratoEfisco(), $classreadonly, 30);
@@ -7114,7 +7122,7 @@ function getComponenteCamposSisteasExternos($vo, $isDetalhamento=false, $require
         );
         
         $msgAlternaticaProfisco = "* Ao cadastrar o contrato no PEIntegrado, atentar para o fato de que apenas a modalidade PREGÃO tem o PL processado no sistema.";
-        if($voContrato->tipo != dominioTipoContrato::$CD_TIPO_PROFISCO){
+        if($vo->tipo != dominioTipoContrato::$CD_TIPO_PROFISCO){
             $msgAlternaticaProfisco = "";
         }
         
@@ -7125,6 +7133,13 @@ function getComponenteCamposSisteasExternos($vo, $isDetalhamento=false, $require
     }
     
     return getHTMLTABLE($arrayBidimensionalLinhaXCelula);    
+}
+
+function isMaterContrato($voContrato){    
+    return isSituacaoContrato($voContrato, dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER);
+}
+function isSituacaoContrato($voContrato, $situacao){    
+    return $voContrato->cdEspecie == $situacao;    
 }
 
 ?>

@@ -80,7 +80,7 @@ include_once("voDocumento.php");
         return $query;        
     }    
         
-    function getAtributosFilho(){    	 
+    static function getAtributosFilho(){    	 
     	$retorno = array(
     			self::$nmAtrAnoDemanda,
     			self::$nmAtrCdDemanda,
@@ -93,7 +93,7 @@ include_once("voDocumento.php");
         return $retorno;    
     }
     
-    function getAtributosChavePrimaria(){
+    static function getAtributosChavePrimaria(){
     	return self::getAtributosFilho();
     }
             

@@ -72,14 +72,6 @@ function validarRegistroContratoPortais($array, $arrayDadosAlternativosTeste=nul
         throw new excecaoErroPublicacaoSistemasExternos($funcao,"Data vigência FINAL obrigatória!");
     }
     
-    if(isFuncaoPublicacaoPNCP($funcao)){
-        $anocompra = $vocontratoinfo->anoPlContratacaoPNCP;
-        $sqcompra = $vocontratoinfo->cdPlContratacaoPNCP;
-        if(!isAtributoValido($anocompra) || !isAtributoValido($sqcompra)){
-            throw new excecaoErroPublicacaoSistemasExternos($funcao,"Dados contratação PL inválidos! (Ano: '$anocompra' X Sq: '$sqcompra')");
-        }        
-    }
-        
     $tpcontrato = $vocontrato->tipo;
     $fonte = dominioTipoFonteRecurso::getTpFontePorTpContrato($tpcontrato);
     if(!isAtributoValido($fonte)){
@@ -90,15 +82,23 @@ function validarRegistroContratoPortais($array, $arrayDadosAlternativosTeste=nul
     if(!isAtributoValido($inCaracteristicas)){
         throw new excecaoAtributoObrigatorio("Campo características do termo é obrigatório!");
     }    
-        
+    
     $isAditivoPNCP = isAditivoPNCP($vocontrato);
-    //VALIDACAO SO PRA ADITIVO
-    if($isAditivoPNCP){
-        if(!isAtributoValido($vocontratoinfo->cdContratoPNCP)){
-            throw new excecaoAtributoObrigatorio("Número do contrato PNCP é obrigatório!");
+    
+    if(isFuncaoPublicacaoPNCP($funcao)){
+        $anocompra = $vocontratoinfo->anoPlContratacaoPNCP;
+        $sqcompra = $vocontratoinfo->cdPlContratacaoPNCP;
+        if(!isAtributoValido($anocompra) || !isAtributoValido($sqcompra)){
+            throw new excecaoErroPublicacaoSistemasExternos($funcao,"Dados contratação PL inválidos! (Ano: '$anocompra' X Sq: '$sqcompra')");
+        }
+        
+        //VALIDACAO SO PRA ADITIVO
+        if($isAditivoPNCP){
+            if(!isAtributoValido($vocontratoinfo->cdContratoPNCP)){
+                throw new excecaoAtributoObrigatorio("Número do contrato PNCP é obrigatório!");
+            }
         }        
     }
-    
 }
 
 function getVOContratoPNCP($array){
@@ -198,10 +198,10 @@ function manterContratoSistemasExternos($endpoint, $array, $levantarExcecao=true
  */
 function incluirContratoSistemaExterno($array, $levantarExcecao=true){
     $vocontrato = getVOContratoPNCP($array);
-    $endpoint = acessoPNCP::$CD_ENDPOINT_INCLUIR_CONTRATO;
+    $endpoint = acessoSistemasExternos::$CD_ENDPOINT_INCLUIR_CONTRATO;
     $isAditivoPNCP = isAditivoPNCP($vocontrato);
     if($isAditivoPNCP){
-        $endpoint = acessoPNCP::$CD_ENDPOINT_INCLUIR_TERMO;
+        $endpoint = acessoSistemasExternos::$CD_ENDPOINT_INCLUIR_TERMO;
     } 
     return manterContratoSistemasExternos($endpoint, $array, $levantarExcecao);
 }
@@ -687,7 +687,10 @@ function tratarExcecaoPNCP($responsePNCP, $funcao, $levantarExcecao=true){
             if($INT_status == excecaoErroPublicacaoSistemasExternos::$CD_STATUS_ACESSO_NEGADO){
                 $erro .= "ACESSO NEGADO!";
                 $conectorErro = "<br>";
-            }
+            }else if($INT_status == excecaoErroPublicacaoSistemasExternos::$CD_STATUS_ERRO_REGISTRO_EXISTENTE){
+                $erro .= "REGISTRO EXISTENTE!";
+                $conectorErro = "<br>";
+            }                
             
             $msg = $arrayJSON_BODY['message'];
             if(is_string($body)){
@@ -743,8 +746,10 @@ function getLinkContratoPNCP($cnpj, $anoContrato, $sqContrato){
     $retorno = $urlbase . "/app/contratos/$cnpj/$anoContrato/" . intval($sqContrato);
     return $retorno;
 }
-
 function isAditivoPNCP($vocontrato){
+    return isAditivoSistemasExternos($vocontrato);
+}
+function isAditivoSistemasExternos($vocontrato){
     $isAditivoPNCP = $vocontrato->cdEspecie != dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER;
     return $isAditivoPNCP;
 }
@@ -853,6 +858,34 @@ function jsonParaArrayAssociativo(string $jsonString): array{
     }
     
     return $data;
+}
+
+function incluirArrayDocumentoSistemasExternos($arrayjson, $vodoc, $isMater=true){
+    if($vodoc == null){
+        throw new excecaoErroPublicacaoSistemasExternos("Documento não pode ser nulo!");
+    }
+    $endereco = $vodoc->getEnderecoFisico();
+    //varDumpAdmin($endereco);
+
+    $paramNome = "nomeArquivo";
+    $paramContentType = "arquivoContentType";    
+    if(!$isMater){
+        $paramNome = "nome";
+        $paramContentType = "contentType";
+    }
+    
+    $nomearquivo = $vodoc->link;
+    $arquivotermo[$paramNome] = $nomearquivo;
+    $arquivotermo[$paramContentType] = "application/pdf";
+    $conteudoarquivo = lerConteudoArquivoLocal($endereco);
+    $conteudoarquivo = base64_encode($conteudoarquivo);
+    //varDumpAdmin($conteudoarquivo);
+    
+    //throw new excecaoErroPublicacaoSistemasExternos($conteudoarquivo);
+    $arquivotermo["conteudo"] = $conteudoarquivo;
+    
+    $arrayjson = putElementoArray2NoArray1ComChaves ( $arrayjson, $arquivotermo);
+    return $arrayjson;    
 }
 
 

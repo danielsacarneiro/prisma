@@ -9,7 +9,7 @@ include_once(caminho_funcoes."documento/biblioteca_htmlDocumento.php");
 include_once(caminho_funcoes."contrato/dominioConsultaArquivoContrato.php");
 include_once(caminho_funcoes."contrato/dominioPNCPTpContrato.php");
 include_once(caminho_funcoes."contrato/dominioRemessaTCETpContrato.php");
-include_once(caminho_funcoes."contrato/dominioPNCPTpTermoContrato.php");
+include_once(caminho_funcoes."contrato/dominioTpTermoContratoSistemasExternos.php");
 include_once(caminho_funcoes. "contrato/biblioteca_htmlContrato.php");
 
 include_once(caminho_funcoes. "contrato/dominioAutorizacao.php");
@@ -17,6 +17,8 @@ include_once(caminho_funcoes. "contrato/dominioTpGarantiaContrato.php");
 include_once(caminho_funcoes. "contrato/dominioEspeciesContrato.php");
 include_once(caminho_funcoes. "contrato/dominioClassificacaoContrato.php");
 include_once(caminho_funcoes. "contrato/dominioClassificacaoContratoRemessaTCE.php");
+include_once(caminho_funcoes. "contrato/dominioTpDocumentoTermoSistemasExternos.php");
+
 include_once(caminho_funcoes. "contrato/dominioProrrogacaoContrato.php");
 include_once(caminho_funcoes. "contrato/dominioEstudoTecnicoSAD.php");
 include_once(caminho_funcoes. "contrato/dominioProrrogacaoFiltroConsolidacao.php");
@@ -132,6 +134,7 @@ include_once ("voProcLicitatorio.php");
         static $nmAtrNumPrazo = "ct_numprazo";
         
         static $nmAtrIdRemessaTCE = "ct_idremessatce";
+        static $nmAtrFundamentacaoLegal = "ct_fundamentacaolegal";        
 		
 		var $sq;
 		var $cdContrato;
@@ -187,6 +190,7 @@ include_once ("voProcLicitatorio.php");
 		var $numPrazo;
 		
 		var $idRemessaTCE;
+		var $fundamentacaoLegal;
 
 // ...............................................................
 // Construtor
@@ -384,6 +388,7 @@ include_once ("voProcLicitatorio.php");
     		self::$nmAtrTpContagemPrazo,
     		self::$nmAtrNumPrazo,
     	        self::$nmAtrIdRemessaTCE,
+    	        self::$nmAtrFundamentacaoLegal,
         );
     	
     	$retorno = array_merge($array1, $array2);        
@@ -425,6 +430,7 @@ include_once ("voProcLicitatorio.php");
     			"Dt.Assinatura" => $dtAssinatura,
     			"Características" => $this->inCaracteristicas,
     			"Dt.Vigencia.Inicial" => $this->dtVigenciaInicial,
+    	        "Fundamentação.Legal" => $this->fundamentacaoLegal,
     			//"Proc.Licitatorio"=> $this->procLic,
     	);
     	
@@ -540,6 +546,7 @@ include_once ("voProcLicitatorio.php");
 		$this->empenho = $registrobanco[self::$nmAtrNumEmpenhoContrato];		
 		$this->numPrazo = $registrobanco[self::$nmAtrNumPrazo];
 		$this->idRemessaTCE = $registrobanco[self::$nmAtrIdRemessaTCE];
+		$this->fundamentacaoLegal = $registrobanco[self::$nmAtrFundamentacaoLegal];
 		
 		
 		$this->tpAutorizacao = $registrobanco[self::$nmAtrTipoAutorizacaoContrato];
@@ -630,6 +637,7 @@ include_once ("voProcLicitatorio.php");
 		$this->empenho = @$_POST[self::$nmAtrNumEmpenhoContrato][0];		
 		$this->numPrazo = @$_POST[self::$nmAtrNumPrazo];
 		$this->idRemessaTCE = @$_POST[self::$nmAtrIdRemessaTCE];
+		$this->fundamentacaoLegal = @$_POST[self::$nmAtrFundamentacaoLegal];
 		
 		$this->tpAutorizacao = @$_POST[self::$nmAtrTipoAutorizacaoContrato];
 		$this->cdAutorizacao = @$_POST[self::$nmAtrCdAutorizacaoContrato];
@@ -1092,8 +1100,7 @@ include_once ("voProcLicitatorio.php");
 	function getChaveHTMLIdHiddenContrato(){
 		return $this->getValorChaveHTML();
 	}
-	
-	
+		
 }
 
 ?>
