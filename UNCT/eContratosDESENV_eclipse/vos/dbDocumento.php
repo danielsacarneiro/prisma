@@ -75,7 +75,6 @@ include_once 'voDocumento.php';
   	function validar($vo) {
   		//$vo = new voDocumento();
   		$linkSEI = $vo->linkSEI; 
-  		$cdDocSEI = $vo->cdDocSEI;
   		
   		if(!isAtributoValido($linkSEI)){
   			//$linkSEI = getLinkSEIAcessoDiretoDocumento($cdDocSEI);
@@ -102,10 +101,11 @@ include_once 'voDocumento.php';
   		}
   		
   		$link = $vo->link;
+  		//acontece para os casos de docs criados exclusivamente para o SEI, sem doc fisico
   		if($vocontrato != null && !isAtributoValido($link)){
-  		    $link = $vo->getNmArquivoFisico($vocontrato);
+  		    $link = $vo->getNmArquivoFisico($vocontrato, null, ".pdf");
   		    $vo->link = $link;
-  		    throw new excecaoGenerica("ERRO CONTROLADO: calma!! INFORME ESSA MSG ao excelentissimo com o texto '$link'");
+  		    //throw new excecaoGenerica("ERRO CONTROLADO: calma!! INFORME ESSA MSG ao excelentissimo com o texto '$link'");
   		}  		
   			 
   		$query = $this->incluirQueryVO($vo);

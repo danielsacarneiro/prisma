@@ -343,7 +343,7 @@ class Upload {
 			$pastaDestino = caminho_documentos . "SemDestino/";
 		}*/
 		
-		//var_dump($arquivo);
+		//varDumpAdmin("teste");
 		if ($arquivo != null && isUpLoadValido($idArquivo)) {
 			$arquivoPermitido = false;
 			$nomeOriginal = $arquivo["name"];
@@ -592,6 +592,9 @@ function lerPdfDeUploadEExibirConteudoTexto(array $arquivo_upload){
         $log .=  "Erro ao processar o PDF com Smalot/PdfParser: " . $e->getMessage() . "\n";
         $valido = false;
     }    
+    
+    //throw new excecaoGenerica($valido);
+    
     return $valido;    
 }
 
@@ -640,17 +643,19 @@ function lerPdfEExibirConteudoTexto(string $caminhoArquivoPdf){
 * Retorna false se o arquivo não existir, não tiver permissão de leitura,
 * ou houver qualquer outro erro na leitura.
 */
-function lerConteudoArquivoLocal(string $caminhoDoArquivo): string|false
-{
+function lerConteudoArquivoLocal(string $caminhoDoArquivo){
+    return lerConteudoArquivoLocalArray($caminhoDoArquivo)[0];
+}
+function lerConteudoArquivoLocalArray(string $caminhoDoArquivo): array {
     // Verifica se o arquivo existe e é legível
     if (!file_exists($caminhoDoArquivo)) {
-        error_log("Erro: O arquivo não existe no caminho especificado: {$caminhoDoArquivo}");
-        return false;
+        $log = "Erro: O arquivo não existe no caminho especificado: {$caminhoDoArquivo}";
+        $conteudo= false;
     }
     
     if (!is_readable($caminhoDoArquivo)) {
-        error_log("Erro: Não há permissão de leitura para o arquivo: {$caminhoDoArquivo}");
-        return false;
+        $log = "Erro: Não há permissão de leitura para o arquivo: {$caminhoDoArquivo}";
+        $conteudo= false;
     }
     
     // Tenta ler o conteúdo do arquivo
@@ -658,11 +663,11 @@ function lerConteudoArquivoLocal(string $caminhoDoArquivo): string|false
     
     // Verifica se houve algum erro durante a leitura
     if ($conteudo === false) {
-        error_log("Erro: Falha ao ler o conteúdo do arquivo: {$caminhoDoArquivo}");
-        return false;
+        $log = "Erro: Falha ao ler o conteúdo do arquivo: {$caminhoDoArquivo}";
+        $conteudo= false;
     }
     
-    return $conteudo;
+    return array($conteudo, $log);
 }
 
 
@@ -673,7 +678,7 @@ function lerConteudoArquivoLocal(string $caminhoDoArquivo): string|false
  * @param string $url O endereço completo do arquivo (URL).
  * @return string|false O conteúdo do arquivo como string em caso de sucesso, ou false em caso de falha.
  */
-function lerConteudoConteudoArquivoWeb(string $url): string|false
+function lerConteudoArquivoWeb(string $url): string|false
 {
     $ch = curl_init();
     
@@ -706,6 +711,197 @@ function lerConteudoConteudoArquivoWeb(string $url): string|false
     return $conteudo;
 }
 
+/**
+ * Extrai datas (DD/MM/AAAA), CNPJs, CPFs e valores financeiros (diferentes de zero) de um texto.
+ *
+ * @param string $text O texto a ser analisado.
+ * @return array Um array associativo contendo as datas, CNPJs, CPFs e valores financeiros encontrados.
+ */
+function extrairDadosTexto(string $text): array
+{
+    $results = [
+        'datas' => [],
+        'cnpjs' => [],
+        'cpfs' => [],
+        'valores_financeiros' => [],
+    ];
+
+    // --- 1. Extrair Datas (Formato DD/MM/AAAA ou DD/MM/YY) ---
+    // Padrão principal para DD/MM/AAAA
+    preg_match_all('/\b(\d{1,2}\/\d{1,2}\/\d{4})\b/', $text, $matchesDatas4Digits);
+    foreach ($matchesDatas4Digits[1] as $match) {
+        $results['datas'][] = [
+            'valor' => $match,
+            'contexto' => 'Data DD/MM/AAAA'
+        ];
+    }
+
+    // Padrão para DD/MM/YY
+    preg_match_all('/\b(\d{1,2}\/\d{1,2}\/\d{2})\b/', $text, $matchesDatas2Digits);
+    foreach ($matchesDatas2Digits[1] as $match) {
+        // Opcional: Se quiser converter YY para AAAA aqui, pode fazer
+        $results['datas'][] = [
+            'valor' => $match,
+            'contexto' => 'Data DD/MM/YY'
+        ];
+    }
+
+    // Caso específico: "1207/07/2022" -> extrair "07/07/2022"
+    preg_match_all('/\d{1,3}(\d{2}\/\d{2}\/\d{4})/', $text, $matchesEmbeddedDates);
+    foreach ($matchesEmbeddedDates[1] as $match) {
+        $results['datas'][] = [
+            'valor' => $match,
+            'contexto' => 'Data embutida'
+        ];
+    }
+
+    // Remover duplicatas de datas e garantir formato DD/MM/AAAA final se necessário (opcional)
+    $uniqueDates = [];
+    foreach ($results['datas'] as $dateArr) {
+        $dateValue = $dateArr['valor'];
+        // Se a data está em DD/MM/YY, e você quer padronizar para AAAA
+        if (preg_match('/^\d{1,2}\/\d{1,2}\/\d{2}$/', $dateValue)) {
+            // Assume século 2000 para anos <= current year, ou 1900 para anos > current year (ajuste conforme necessidade)
+            $parts = explode('/', $dateValue);
+            $year = (int)$parts[2];
+            $currentYearLastTwoDigits = (int)date('y'); // Ex: 25 para 2025
+            if ($year <= $currentYearLastTwoDigits) {
+                $year = 2000 + $year;
+            } else {
+                $year = 1900 + $year;
+            }
+            $dateValue = sprintf('%02d/%02d/%04d', (int)$parts[0], (int)$parts[1], $year);
+        }
+        $uniqueDates[$dateValue] = ['valor' => $dateValue, 'contexto' => 'Data Padronizada'];
+    }
+    $results['datas'] = array_values($uniqueDates);
 
 
-?>
+    // --- 2. Extrair CNPJs ---
+    preg_match_all('/\b(\d{2}\.\d{3}\.\d{3}\/\d{4}\-\d{2})\b/', $text, $matchesCnpjs);
+    foreach ($matchesCnpjs[1] as $match) {
+        $results['cnpjs'][] = [
+            'valor' => $match,
+            'contexto' => 'CNPJ'
+        ];
+    }
+
+    // --- 3. Extrair CPFs ---
+    preg_match_all('/\b(\d{3}\.\d{3}\.\d{3}\-\d{2})\b/', $text, $matchesCpfs);
+    foreach ($matchesCpfs[1] as $match) {
+        $results['cpfs'][] = [
+            'valor' => $match,
+            'contexto' => 'CPF'
+        ];
+    }
+
+    // --- 4. Extrair Valores Financeiros (diferentes de zero) ---
+    // Padrão para valores com ponto como separador de milhar e vírgula como decimal (XX.XXX,YY)
+    // ou apenas com vírgula como decimal (XX,YY)
+    preg_match_all('/\b(\d{1,3}(?:\.\d{3})*(?:,\d{2})?|\d+(?:,\d{2}))\b/', $text, $matchesValores);
+    $foundValues = []; // Usar um array temporário para filtrar
+    foreach ($matchesValores[1] as $match) {
+        // Normalizar o valor para comparação numérica (substituir '.' por '' e ',' por '.')
+        $normalizedValue = str_replace('.', '', $match); // Remove ponto de milhar
+        $normalizedValue = str_replace(',', '.', $normalizedValue); // Troca vírgula por ponto decimal
+
+        // Converte para float para comparação
+        $floatValue = (float)$normalizedValue;
+
+        // Verifica se é um valor financeiro potencial e se é diferente de zero
+        // E tenta evitar CNPJs/CPFs que podem ser pegos pela regex de valor genérica
+        if (
+            $floatValue != 0.00 && // Diferente de zero
+            (strpos($match, ',') !== false || strpos($match, '.') !== false) && // Deve ter separador de milhar/decimal
+            !in_array($match, array_column($results['cnpjs'], 'valor')) && // Não é um CNPJ já encontrado
+            !in_array($match, array_column($results['cpfs'], 'valor')) // Não é um CPF já encontrado
+        ) {
+            $foundValues[] = [
+                'valor' => $match,
+                'valor_numerico' => $floatValue, // Adiciona o valor numérico para referência
+                'contexto' => 'Valor Monetário'
+            ];
+        }
+    }
+    // Remover duplicatas de valores
+    $results['valores_financeiros'] = array_values(array_unique($foundValues, SORT_REGULAR));
+
+
+    return $results;
+}
+
+/**
+ * Extrai apenas valores monetários (no formato brasileiro, não nulos, e que, se iniciam com '0', são menores que 1) de um texto.
+ * Permite desconsiderar CNPJs específicos fornecidos.
+ *
+ * @param string $text O texto a ser analisado.
+ * @param array $cnpjsParaDesconsiderar Um array de strings com CNPJs a serem desconsiderados no retorno.
+ * @return array Um array de arrays associativos, cada um representando um valor monetário encontrado.
+ */
+function extrairDadosTextoSemZero(string $text, array $cnpjsParaDesconsiderar = []): array
+{
+    $valores_financeiros_encontrados = [];
+    
+    // --- 1. Extrair CNPJs primeiro para poder desconsiderá-los ---
+    preg_match_all('/\b(\d{2}\.\d{3}\.\d{3}\/\d{4}\-\d{2})\b/', $text, $matchesCnpjs);
+    $cnpjsDoTexto = array_column($matchesCnpjs[1], 0);
+    
+    $todosCnpjsADesconsiderar = array_merge($cnpjsDoTexto, $cnpjsParaDesconsiderar);
+    $todosCnpjsADesconsiderar = array_unique($todosCnpjsADesconsiderar);
+    
+    
+    // --- 2. Extrair Valores Financeiros ---
+    // Padrão mais estrito para valores monetários brasileiros (ponto para milhar, vírgula para decimal, com 2 casas decimais)
+    // Ex: 1.234,56 ou 123,45
+    preg_match_all('/\b(\d{1,3}(?:\.\d{3})*,\d{2})\b/', $text, $matchesValores);
+    
+    $foundValues = [];
+    foreach ($matchesValores[1] as $match) {
+        // Normalizar o valor para comparação numérica
+        $normalizedValue = str_replace('.', '', $match);
+        $normalizedValue = str_replace(',', '.', $normalizedValue);
+        $floatValue = (float)$normalizedValue;
+        
+        $includeValue = false; // Flag para decidir se o valor deve ser incluído
+        
+        if (str_starts_with($match, '0')) {
+            // Se o valor monetário inicia com '0', ele só é incluído se 0 < valor < 1
+            if ($floatValue > 0 && $floatValue < 1) {
+                $includeValue = true;
+            }
+            // Se for 0,00 ou outro valor inválido começando com zero, 'includeValue' permanece false
+        } else {
+            // Se o valor monetário NÃO inicia com '0', ele é incluído,
+            // desde que seu valor numérico não seja zero (para garantir, embora a regex já ajude aqui)
+            if ($floatValue != 0.00) {
+                $includeValue = true;
+            }
+        }
+        
+        if ($includeValue) {
+            $foundValues[] = [
+                    'valor' => $match,
+                    'valor_numerico' => $floatValue,
+                    'contexto' => 'Valor Monetário'
+            ];
+        }
+    }
+    
+    // --- 3. Filtrar valores financeiros que podem ser CNPJs a desconsiderar ---
+    $filteredMonetaryValues = [];
+    foreach ($foundValues as $val) {
+        $isCnpjToExclude = false;
+        if (in_array($val['valor'], $todosCnpjsADesconsiderar)) {
+            $isCnpjToExclude = true;
+        }
+        
+        if (!$isCnpjToExclude) {
+            $filteredMonetaryValues[] = $val;
+        }
+    }
+    
+    $valores_financeiros_encontrados = array_values(array_unique($filteredMonetaryValues, SORT_REGULAR));
+    
+    return $valores_financeiros_encontrados;
+}
+

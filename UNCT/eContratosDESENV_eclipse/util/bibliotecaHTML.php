@@ -2708,7 +2708,12 @@ function redirecionarConfirmarVO($vo, $parametrosAlternativos=null){
 
 function getFuncaoFormSubmit($nmPagina = "confirmar.php"){
 	$complemento = getParametrosSubmitRetorno();
-	return "$nmPagina?$complemento";
+	$separador = "?";
+	$existeParametrosPre = existeStr1NaStr2("?", $nmPagina);
+	if($existeParametrosPre){
+	    $separador = "&";
+	}
+	return "$nmPagina".$separador.$complemento;
 }
 
 function getAtributoHTMLGETouPOST($nmAtributo) {
@@ -3345,5 +3350,9 @@ function getJSLinhaSelecionarRegistro($voAtual, $nmradio = "rdb_consulta"){
 
 function getHTMLSpan($descricao, $js=null, $classcores="destaque-borda-arredondada_azul", $idalternativo=null){
     return "<span class='$classcores' $js>$descricao</span>";
+}
+
+function getJSRedirecionarURL($url){
+    return "window.location.replace('$url');";
 }
 

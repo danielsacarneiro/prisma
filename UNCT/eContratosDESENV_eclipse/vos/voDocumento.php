@@ -313,7 +313,7 @@ class voDocumento extends voentidade {
 		return isAtributoValido($this->ano) && isAtributoValido($this->cdSetor) && isAtributoValido($this->tp) && isAtributoValido($this->sq);
 	}
 	
-	function getNmArquivoFisico($vocontrato=null, $nmEmpresa=null){
+	function getNmArquivoFisico($vocontrato=null, $nmEmpresa=null, $extensaoarquivo=null){
 				if($vocontrato == null){
 					throw new excecaoGenerica("Informação de contrato obrigatória para nome do documento.");
 				}
@@ -343,6 +343,10 @@ class voDocumento extends voentidade {
 				//C-SUAD 006-24_FUNDAÇÃO INSTITUTO D_GEAC.CT.136-24.pdf
 				//C-SUAD 018-23_1TA_RENOVATION SERVIÇOS _GEAC.CT.475-23
 				
+				if(isAtributoValido($extensaoarquivo)){
+				    $ds .= "." . $extensaoarquivo;
+				}
+				
 				return $ds;		
 	}
 	
@@ -371,9 +375,12 @@ class voDocumento extends voentidade {
 		return $nmarquivo;		
 	}
 	
-	function uploadArquivo($levantaExcecaoArquivoNaoSelecionado=false){	
+	function uploadArquivo($levantaExcecaoArquivoNaoSelecionado=false, $forcarUpload=false){	
+	    
 		$isDocLinkSEI = $this->isDocSEI();		
-		if(!$isDocLinkSEI){
+		if(!$isDocLinkSEI || $forcarUpload){
+		    //throw new excecaoAlteracaoEspecificaInvalida("CAAALMA");
+		    
 			$nmArquivo = $this->link;
 			$nmPastaFinal = $this->getEnderecoTpDocumentoMigracao(false);
 			$idArquivo = voDocumento::$ID_REQ_FILE_UPLOAD;

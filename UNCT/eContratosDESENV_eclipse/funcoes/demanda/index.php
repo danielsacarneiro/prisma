@@ -198,7 +198,7 @@ async function publicar(funcao){
 	} 
 
 	//return false;
-    var url = "publicarPNCP.php?funcao=" + funcao + "&chave=" + chave + "&lupa=S";	
+    var url = "publicarSistemasExternos.php?funcao=" + funcao + "&chave=" + chave + "&lupa=S";	
     abrirJanelaAuxiliar(url, true, false, false);	 
 }
 
