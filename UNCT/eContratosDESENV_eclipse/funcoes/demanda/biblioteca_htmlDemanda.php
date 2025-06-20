@@ -435,6 +435,106 @@ function getImagemLinkLupaMenor($voentidade){
 	return getImagemLinkArray($arraylinkdoc);	
 }
 
+function compilarHTMLDadosDocEmpenho($texto){
+    //$textodoc = base64_encode($textodoc);
+    $retorno = extrairDadosTextoExtra($texto);
+    //$retorno = extrairDadosTextoSemZero($textodoc);
+    $data = $retorno["datas"][0]["valor"];
+    $doc = $retorno["cnpjs"][0]["valor"];
+    if(!isAtributoValido($doc)){
+        $doc = $retorno["cpfs"][0]["valor"];
+    }
+    
+    $valor = $retorno["valores_financeiros"][1]["valor"];
+    $empenho = $retorno["numeros_empenho"][0]["valor"];
+    $ug = $retorno["unidades_gestoras"][0]["valor"];
+    //$valor = $retorno["valores_financeiros"];
+    /*varDumpAdmin($data);
+    varDumpAdmin($doc);
+    varDumpAdmin($valor);
+    varDumpAdmin($empenho);
+    varDumpAdmin($ug);*/
+    $array = array($empenho,$ug,$data,$doc,$valor);
+    $texto = implode(constantes::$CD_CAMPO_SEPARADOR_AUXILIAR, $array);
+    //varDumpAdmin($texto);
+    $idText = voContratoEmpenho::$ID_REQ_TextoDados;
+    $jscript = getInputHidden($idText, $idText, $texto);    
+    
+    $html .= $jscript;    
+    return $html;
+}
+
+function lerdadosempenhoHTMLInfoDocEmpenho($cdDocSEI, $nmDiv="assinatura_doc"){
+    $link = getCaminhoServidorFuncoes() . "contrato/campoDadosAssinaturaTermo.php";
+    //varDumpAdmin($link);
+    $script = "
+        			function selecionaDadosDocEmpenho(pNmCampoDiv, chave){
+        			    if(isAtributoValido(chave)){
+        			        var link = '$link';
+        			        //biblio ajax
+        			        getDadosPorChaveGenerica(chave, link, pNmCampoDiv);
+        			    }else{
+        			        //limpa o campodiv da contratada
+        			        limpaCampoDiv(pNmCampoDiv);
+        			    }
+        			}";
+
+    $script .= "\nselecionaDadosDocEmpenho('$nmDiv', '$cdDocSEI');";
+
+    $caminho = "C:/xampp/htdocs/wordpress/UNCT/eContratosDESENV_eclipse/downloads";
+    $nmarquivo = "teste.pdf";    
+    /*$url = getLinkSEIAcessoDiretoDocumento($cdDocSEI);
+    salvarPDFdeURL($url, $caminho, $nmarquivo);*/
+    
+    $textodoc = lerPdfEExibirConteudoTexto("$caminho/$nmarquivo");
+    //$textodoc = base64_encode($textodoc);
+    $retorno = extrairDadosTexto($textodoc);
+    //$retorno = extrairDadosTextoSemZero($textodoc);
+    $data = $retorno["datas"][0]["valor"];
+    $doc = $retorno["cnpjs"][0]["valor"];
+    if(!isAtributoValido($doc)){
+        $doc = $retorno["cpfs"][0]["valor"];
+    }
+    
+    $valor = $retorno["valores_financeiros"][1]["valor"];
+    //$valor = $retorno["valores_financeiros"];
+    
+    varDumpAdmin($data);    
+    varDumpAdmin($doc);
+    varDumpAdmin($valor);
+    
+    $script = getTagHtmlJavaScript($script);
+    $html .= "<br><b>Assinatura.SEI</b>: ".getDivHtmlExpansivel($nmDiv, "", true). "\n";
+    $html .= $script;
+    
+    return $html;
+}
+
+function exibirHTMLAssinaturasDocumento($voDoc, $nmDiv="assinatura_doc"){
+    $link = getCaminhoServidorFuncoes() . "contrato/campoDadosAssinaturaTermo.php";
+    //varDumpAdmin($link);
+        $script = "
+        			function getAssinaturaDocJS(pNmCampoDiv, chave){
+        			    if(isAtributoValido(chave)){
+        			        var link = '$link';
+        			        //biblio ajax
+        			        getDadosPorChaveGenerica(chave, link, pNmCampoDiv);
+        			    }else{
+        			        //limpa o campodiv da contratada
+        			        limpaCampoDiv(pNmCampoDiv);
+        			    }
+        			}";
+        
+        $cdDocSEI = $voDoc->cdDocSEI;
+        $script .= "\ngetAssinaturaDocJS('$nmDiv', '$cdDocSEI');";        
+        
+        $script = getTagHtmlJavaScript($script);
+        $html .= "<br><b>Assinatura.SEI</b>: ".getDivHtmlExpansivel($nmDiv, "", true). "\n";
+        $html .= $script;
+            
+    return $html;
+}
+
 /**
  * voAtual pode ser vodemandatram ou vocontrato ou vodocumento
  * @param string $pArray
@@ -448,6 +548,7 @@ function getHtmlDocumentoArray($pArray) {
 	$exibirCodigoDocFormatado = $pArray[4];
 	$exibirDocComoLink = $pArray[5];
 	$textoLink = $pArray[6];
+	$isMostrarAssinaturaDoc = getAtributoComoBooleano($pArray[7]);
 	
 	if($exibirDocComoLink == null){
 		$exibirDocComoLink = false;
@@ -489,7 +590,12 @@ function getHtmlDocumentoArray($pArray) {
 				$idhtmlNMdoc = $chave . "_nmarquivo";				
 				$html .= getInputHidden($idhtmlNMdoc, $idhtmlNMdoc, $voDoc->link);
 				$html .= $linkdoc;
-			}			
+			} 
+			
+			if($isMostrarAssinaturaDoc && $voDoc->tp == dominioTpDocumento::$CD_TP_DOC_CONTRATO){			    
+			    $html .= exibirHTMLAssinaturasDocumento($voDoc, "assinatura_doc");;			    
+			}
+			
 		}else{			
 			if(!$exibirDocComoLink){
 				//$descricao = $voDoc->getValorChavePrimaria (true);

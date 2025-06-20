@@ -194,7 +194,7 @@ function getDadosPorChaveGenerica(chave, linkRelativoPHPBusca, idDivResultado, f
 			    // or 500 (Internal Server Error) response code
 				 */
 				
-                 objectResult.innerHTML = "Erro: " + xmlreq.statusText;
+                 objectResult.innerHTML = "Erro: " + xmlreq.statusText + " (" + xmlreq.status + ")";
              }
          }
      };

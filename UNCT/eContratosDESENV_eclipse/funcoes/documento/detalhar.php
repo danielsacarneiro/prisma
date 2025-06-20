@@ -47,6 +47,7 @@ setCabecalho($titulo);
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_cnpfcnpj.js"></SCRIPT>
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_oficio.js"></SCRIPT>
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_text.js"></SCRIPT>
+<SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_ajax.js"></script>
 
 <SCRIPT language="JavaScript" type="text/javascript">
 // Verifica se o formulario esta valido para alteracao, exclusao ou detalhamento
@@ -132,11 +133,13 @@ function confirmar() {
                 <?php 
                 //echo getBotaoAbrirDocumento(voDocumento::$nmAtrLink);
                 echo getBotaoAbrirDocumento(voDocumento::$ID_REQ_Endereco);
-                
+
                 $idhiddenarquivo = "nomearquivo";
                 $nmarquivo = $vo->link;
                 echo getInputHidden($idhiddenarquivo, $idhiddenarquivo, $nmarquivo);                
-                echo getDivHtmlAreaTransferencia("Copiar.Nome.Arquivo", $idhiddenarquivo);                
+                echo getDivHtmlAreaTransferencia("Copiar.Nome.Arquivo", $idhiddenarquivo);
+
+                echo exibirHTMLAssinaturasDocumento($vo);                                
 				?>
                 </TD>
             </TR>	        

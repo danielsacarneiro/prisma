@@ -66,6 +66,7 @@ include_once ("voProcLicitatorio.php");
   	static $ID_REQ_DtVigenciaFinalTermoAnterior =  "ID_REQ_DtVigenciaFinalTermoAnterior";
   	static $ID_REQ_DtVigenciaInicialTermoAnterior =  "ID_REQ_DtVigenciaInicialTermoAnterior";
   	static $ID_REQ_CdContratoProximo =  "ID_REQ_CdContratoProximo";
+  	static $ID_REQ_DtUltimaAssinaturaSEI =  "ID_REQ_DtUltimaAssinaturaSEI";
   	
   	static $NmColDtInicioVigenciaMater = "NmColDtInicioVigenciaMater";
   	static $NUM_PRAZO_PADRAO = 12;

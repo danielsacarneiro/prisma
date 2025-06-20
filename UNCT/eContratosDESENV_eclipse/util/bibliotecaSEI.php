@@ -338,7 +338,9 @@ function consultarDocumentoSEI($objWS, $numDoc, $idUnidadeUSU=null){
 				constantes::$ID_SISTEMA_SEI_ECONTI
 				, constantes::$ID_SERVICO_SEI
 				, $idUnidadeUSU
-				,$numDoc);
+				,$numDoc,
+		        "N",
+		        "S");
 	 
 	}else{
 		throw new excecaoServicoSEIIndisponivel();
@@ -645,7 +647,12 @@ function gerarDocumentoInterno($SEI, $cdSerie=null) {
  * @throws excecaoGenerica
  * @return string
  */
-function getLinkSEIAcessoDiretoDocumento($numDoc, $objWS = null){ 
+function getLinkSEIAcessoDiretoDocumento($numDoc, $objWS = null){
+    $href = getDadosDocumentoSEI($numDoc, $objWS);
+    return $href->LinkAcesso;
+}
+
+function getDadosDocumentoSEI($numDoc, $objWS = null){ 
 	try{
 		if(isAtributoValido($numDoc)){
 			if($objWS == null){
@@ -678,9 +685,7 @@ function getLinkSEIAcessoDiretoDocumento($numDoc, $objWS = null){
 				}
 			}
 				
-			if($ret != null){
-				$href = $ret->LinkAcesso;
-			}else{
+			if($ret == null || $ret === false){
 				throw new excecaoGenerica("Erro ao consultar link de acesso ao documento '$numDoc':$msgorientacao");
 			}		
 			 
@@ -690,7 +695,7 @@ function getLinkSEIAcessoDiretoDocumento($numDoc, $objWS = null){
 		tratarExcecaoSEI($ex);		  
 	}
 		
-	return $href;
+	return $ret;
 }
 
 function getLinkSEIAcessoDireto($SEI){	
@@ -842,4 +847,106 @@ function getUnidadesRetornoSEIConsulta($ret){
 		}
 	}
 	return $retorno;	
+}
+
+function getAssinaturasDocDados($arrayassinaturas){    
+    $isSemAssinatura = count($arrayassinaturas) == 0 && $arrayassinaturas !== false;  
+    if(!$isSemAssinatura){
+        if($arrayassinaturas != null && $arrayassinaturas !== false){
+            if(is_array($arrayassinaturas)){    
+                //varDumpAdmin($arrayassinaturas);
+                foreach ($arrayassinaturas as $arraytemp){
+                    $assinaturas .= $arraytemp->Nome . " em (".$arraytemp->DataHora.")<br>";
+                }
+            }else{
+                $assinaturas = $arrayassinaturas;
+            }  
+        }else{
+            return "Erro ao consultar: verifique a disponibilidade do site.";
+        }
+    }
+    
+    if(!isAtributoValido($assinaturas)){
+        $assinaturas = "Nenhum";
+    }
+    
+    return $assinaturas;
+}
+
+function getAssinaturasDocString($numDoc){    
+    if(isAtributoValido($numDoc)){
+        $arrayassinaturas = getArrayDadosAssinaturasDoc($numDoc);
+        //varDumpAdmin(arrayassinaturas);
+        if(!isAtributoValido($arrayassinaturas) || $arrayassinaturas === false){
+            return "Erro ao consultar: verifique a disponibilidade do site.";
+        }
+        if($arrayassinaturas instanceof string){
+            return $arrayassinaturas;
+        }
+        $assinaturas = getAssinaturasDocDados($arrayassinaturas);
+    }
+    
+    if(!isAtributoValido($assinaturas)){
+        $assinaturas = "Nenhum";
+    }
+    return $assinaturas;    
+}
+
+/**
+ * [Nome]
+ * [DataHora]
+ * [Sigla] equivale ao email 
+ * @param string $numDoc
+ * @return boolean|array
+ */
+function getArrayDadosAssinaturasDoc($numDoc){
+    $arrayassinaturas = false;
+    if(isAtributoValido($numDoc)){
+        try{
+            $array = getDadosDocumentoSEI($numDoc);            
+            $arrayassinaturas = $array->Assinaturas;
+            //varDumpAdmin($arrayassinaturas);
+        }catch(Exception $ex){
+            return $ex->getMessage();
+        }
+    } 
+    return $arrayassinaturas;
+}
+
+/**
+ * Ordena um array de objetos por sua propriedade 'DataHora' em ordem decrescente.
+ * A propriedade 'DataHora' deve estar no formato 'DD/MM/AAAA HH:MM:SS'.
+ *
+ * @param array $data O array de objetos a ser ordenado. Cada objeto deve ter uma propriedade 'DataHora'.
+ * @return array O array de objetos ordenado.
+ */
+function ordenarPorDataHoraDecrescente(array $data): array
+{
+    // Usamos usort para um algoritmo de ordenação personalizado
+    usort($data, function($a, $b) {
+        // Converte as strings de data/hora para objetos DateTime para comparação confiável
+        // O formato esperado é 'd/m/Y H:i:s'
+        $dateA = DateTime::createFromFormat('d/m/Y H:i:s', $a->DataHora);
+        $dateB = DateTime::createFromFormat('d/m/Y H:i:s', $b->DataHora);
+        
+        // Verifica se a conversão foi bem-sucedida. Se não, trata como erro ou mantém a ordem original
+        // Neste caso, se a data for inválida, considera-a menor para que vá para o final
+        if ($dateA === false && $dateB === false) {
+            return 0; // Ambas inválidas, mantém a ordem relativa
+        }
+        if ($dateA === false) {
+            return 1; // A é inválida, B é válida, então A vai depois de B
+        }
+        if ($dateB === false) {
+            return -1; // B é inválida, A é válida, então B vai depois de A
+        }
+        
+        // Para ordem decrescente, comparamos $dateB com $dateA.
+        // Se $dateB é mais recente que $dateA, $b deve vir antes de $a (retorna > 0).
+        // A maneira mais limpa de fazer isso é usar o "spaceship operator" (<=>)
+        // Comparando $dateB <=> $dateA para ordem decrescente.
+        return $dateB <=> $dateA;
+    });
+        
+        return $data;
 }

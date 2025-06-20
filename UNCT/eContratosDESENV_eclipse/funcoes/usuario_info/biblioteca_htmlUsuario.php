@@ -13,7 +13,7 @@ function getSetorArrayUsuario(){
 
 /**
  * se Id for array, ele retorna um array de vos
- * @param unknown $id
+ * @param string $id
  * @throws excecaoConsultaVazia
  * @throws excecaoGenerica
  * @return voUsuarioInfo
@@ -69,6 +69,19 @@ function getColecaoUsuariosInfo($cdSetorVinculo=null, $filtro=null){
 	return $retorno;
 }
 
+function getColecaoUsuariosArrayParam($incaracteriticas){
+    $dbusuario = new dbUsuarioInfo();
+    $filtro = new filtroManterUsuario();
+    $filtro->cdSetorVinculo = $setor;
+    $filtro->inCaracteristicas = $incaracteriticas;
+    $filtro->inDesativado = "N";
+    //$filtro->inCaracteristicas = dominioUsuarioCaracteristicas::$CD_DISTRIBUICAO_DEMANDA;
+    $filtro->isValidarConsulta = false;    
+    $retorno = $dbusuario->consultarTelaConsulta(new voUsuarioInfo(), $filtro);
+    //var_dump($retorno);
+    return $retorno;
+}
+
 function getColecaoUsuariosDemandasGEAC(){
 	$dbusuario = new dbUsuarioInfo();
 	$filtro = new filtroManterUsuario();
@@ -104,7 +117,6 @@ function getComboUsuarioATJA($idCampo, $nmCampo, $cdOpcaoSelecionada, $classCamp
 }
 
 function isUsuarioChefia(){
-	$vousu = new voUsuarioInfo();
 	//return existeStr1NaStr2(dominioUsuarioCaracteristicas::$CD_CHEFE, getCaracteristicasUsuarioLogado());
 	$arraytemp[] = dominioUsuarioCaracteristicas::$CD_CHEFE;
 	//$arraytemp[] = dominioUsuarioCaracteristicas::$CD_AUTORIZACAO_NIVEL1;
@@ -114,7 +126,6 @@ function isUsuarioChefia(){
 }
 
 function isUsuarioAvancado(){
-	$vousu = new voUsuarioInfo();
 	return isUsuarioChefia()
 	|| existeStr1NaStr2(dominioUsuarioCaracteristicas::$CD_AUTORIZACAO_NIVEL1, getCaracteristicasUsuarioLogado());
 }
@@ -154,7 +165,7 @@ function existePeloMenosUmaCaracteristicaUsuario($arrayOuStringCaracUsu, $pcampo
 /**
  * consulta os dados do usuario logado
  * verifica se está na sessao para nao ter que consultar novamente
- * @return NULL|unknown|mixed
+ * @return NULL|voUsuarioInfo|mixed
  */
 function getVOUsuarioInfoLogado($levantarexcecao = false) {
 	$idusuario = getIdUsuarioLogado();

@@ -830,6 +830,155 @@ function extrairDadosTexto(string $text): array
     return $results;
 }
 
+function extrairDadosTextoExtra(string $text): array
+{
+    $results = [
+            'datas' => [],
+            'cnpjs' => [],
+            'cpfs' => [],
+            'valores_financeiros' => [],
+            'numeros_empenho' => [], // <-- Nova chave para números de empenho
+            'unidades_gestoras' => [], // <-- Nova chave para unidades gestoras
+    ];
+    
+    // --- 1. Extrair Datas (Formato DD/MM/AAAA ou DD/MM/YY) ---
+    // Padrão principal para DD/MM/AAAA
+    preg_match_all('/\b(\d{1,2}\/\d{1,2}\/\d{4})\b/', $text, $matchesDatas4Digits);
+    foreach ($matchesDatas4Digits[1] as $match) {
+        $results['datas'][] = [
+                'valor' => $match,
+                'contexto' => 'Data DD/MM/AAAA'
+        ];
+    }
+    
+    // Padrão para DD/MM/YY
+    preg_match_all('/\b(\d{1,2}\/\d{1,2}\/\d{2})\b/', $text, $matchesDatas2Digits);
+    foreach ($matchesDatas2Digits[1] as $match) {
+        $results['datas'][] = [
+                'valor' => $match,
+                'contexto' => 'Data DD/MM/YY'
+        ];
+    }
+    
+    // Caso específico: "1207/07/2022" -> extrair "07/07/2022"
+    preg_match_all('/\d{1,3}(\d{2}\/\d{2}\/\d{4})/', $text, $matchesEmbeddedDates);
+    foreach ($matchesEmbeddedDates[1] as $match) {
+        $results['datas'][] = [
+                'valor' => $match,
+                'contexto' => 'Data embutida'
+        ];
+    }
+    
+    // Remover duplicatas de datas e garantir formato DD/MM/AAAA final se necessário (opcional)
+    $uniqueDates = [];
+    foreach ($results['datas'] as $dateArr) {
+        $dateValue = $dateArr['valor'];
+        // Se a data está em DD/MM/YY, e você quer padronizar para AAAA
+        if (preg_match('/^\d{1,2}\/\d{1,2}\/\d{2}$/', $dateValue)) {
+            $parts = explode('/', $dateValue);
+            $year = (int)$parts[2];
+            $currentYearLastTwoDigits = (int)date('y'); // Ex: 25 para 2025 (Jun 20, 2025)
+            if ($year <= $currentYearLastTwoDigits) {
+                $year = 2000 + $year;
+            } else {
+                $year = 1900 + $year;
+            }
+            $dateValue = sprintf('%02d/%02d/%04d', (int)$parts[0], (int)$parts[1], $year);
+        }
+        $uniqueDates[$dateValue] = ['valor' => $dateValue, 'contexto' => 'Data Padronizada'];
+    }
+    $results['datas'] = array_values($uniqueDates);
+    
+    
+    // --- 2. Extrair CNPJs ---
+    preg_match_all('/\b(\d{2}\.\d{3}\.\d{3}\/\d{4}\-\d{2})\b/', $text, $matchesCnpjs);
+    foreach ($matchesCnpjs[1] as $match) {
+        $results['cnpjs'][] = [
+                'valor' => $match,
+                'contexto' => 'CNPJ'
+        ];
+    }
+    
+    // --- 3. Extrair CPFs ---
+    preg_match_all('/\b(\d{3}\.\d{3}\.\d{3}\-\d{2})\b/', $text, $matchesCpfs);
+    foreach ($matchesCpfs[1] as $match) {
+        $results['cpfs'][] = [
+                'valor' => $match,
+                'contexto' => 'CPF'
+        ];
+    }
+    
+    // --- 4. Extrair Valores Financeiros (diferentes de zero) ---
+    // Padrão para valores com ponto como separador de milhar e vírgula como decimal (XX.XXX,YY)
+    // ou apenas com vírgula como decimal (XX,YY)
+    preg_match_all('/\b(\d{1,3}(?:\.\d{3})*(?:,\d{2})?|\d+(?:,\d{2}))\b/', $text, $matchesValores);
+    $foundValues = []; // Usar um array temporário para filtrar
+    foreach ($matchesValores[1] as $match) {
+        // Normalizar o valor para comparação numérica (substituir '.' por '' e ',' por '.')
+        $normalizedValue = str_replace('.', '', $match); // Remove ponto de milhar
+        $normalizedValue = str_replace(',', '.', $normalizedValue); // Troca vírgula por ponto decimal
+        
+        // Converte para float para comparação
+        $floatValue = (float)$normalizedValue;
+        
+        // Verifica se é um valor financeiro potencial e se é diferente de zero
+        // E tenta evitar CNPJs/CPFs que podem ser pegos pela regex de valor genérica
+        if (
+                $floatValue != 0.00 && // Diferente de zero
+                (strpos($match, ',') !== false || strpos($match, '.') !== false) && // Deve ter separador de milhar/decimal
+                !in_array($match, array_column($results['cnpjs'], 'valor')) && // Não é um CNPJ já encontrado
+                !in_array($match, array_column($results['cpfs'], 'valor')) // Não é um CPF já encontrado
+                ) {
+                    $foundValues[] = [
+                            'valor' => $match,
+                            'valor_numerico' => $floatValue, // Adiciona o valor numérico para referência
+                            'contexto' => 'Valor Monetário'
+                    ];
+                }
+    }
+    // Remover duplicatas de valores
+    $results['valores_financeiros'] = array_values(array_unique($foundValues, SORT_REGULAR));
+    
+    // --- 5. Extrair Números de Empenho (Formato AAAA NE XXXXXX) ---
+    // Ex: 2025NE000006
+    // Padrão: 4 dígitos (ano), seguido por "NE", seguido por 6 dígitos
+    preg_match_all('/\b(\d{4}NE\d{6})\b/i', $text, $matchesEmpenhos); // `i` para case-insensitive (ne/NE)
+    foreach ($matchesEmpenhos[1] as $match) {
+        $results['numeros_empenho'][] = [
+                'valor' => strtoupper($match), // Padroniza para maiúsculas (ex: 2025NE000006)
+                'contexto' => 'Número de Empenho'
+        ];
+    }
+    // Opcional: Remover duplicatas de números de empenho
+    $results['numeros_empenho'] = array_values(array_unique($results['numeros_empenho'], SORT_REGULAR));
+    
+    
+    // --- 6. Extrair Unidades Gestoras (Formato 6 dígitos numéricos, ex: 150101 ou 150110) ---
+    // Padrão: 6 dígitos numéricos.
+    // Cuidado para não pegar números aleatórios de 6 dígitos que não sejam UG.
+    // Podemos refinar se houver um contexto específico (ex: "UG: 123456" ou lista de UGs válidas).
+    // Por enquanto, usaremos um padrão que tenta ser genérico mas específico o suficiente.
+    preg_match_all('/\b(\d{6})\b/', $text, $matchesUG);
+    $foundUGs = [];
+    foreach ($matchesUG[1] as $match) {
+        // Você pode adicionar validações adicionais aqui se tiver uma lista de UGs válidas,
+        // ou se souber que elas sempre aparecem após certas palavras-chave (ex: "UG ", "Unidade Gestora: ").
+        // Por exemplo:
+        // if (strpos($text, "UG " . $match) !== false || strpos($text, "Unidade Gestora " . $match) !== false) {
+        $foundUGs[] = [
+                'valor' => $match,
+                'contexto' => 'Unidade Gestora'
+        ];
+        // }
+    }
+    // Opcional: Remover duplicatas de unidades gestoras
+    $results['unidades_gestoras'] = array_values(array_unique($foundUGs, SORT_REGULAR));
+    
+    
+    return $results;
+}
+
+
 /**
  * Extrai apenas valores monetários (no formato brasileiro, não nulos, e que, se iniciam com '0', são menores que 1) de um texto.
  * Permite desconsiderar CNPJs específicos fornecidos.
@@ -903,5 +1052,32 @@ function extrairDadosTextoSemZero(string $text, array $cnpjsParaDesconsiderar = 
     $valores_financeiros_encontrados = array_values(array_unique($filteredMonetaryValues, SORT_REGULAR));
     
     return $valores_financeiros_encontrados;
+}
+
+function salvarPDFdeURL(string $url, string $caminhoPastaLocal, string $nomeArquivo): bool
+{
+    // Garante que o caminho da pasta local termina com uma barra
+    $caminhoPastaLocal = rtrim($caminhoPastaLocal, '/') . '/';
+    
+    // Obtém o conteúdo do PDF da URL
+    $conteudoPDF = @file_get_contents($url);
+    
+    // Verifica se o conteúdo foi obtido com sucesso
+    if ($conteudoPDF === false) {
+        // Se falhar, retorna falso indicando que não foi possível obter o PDF
+        return false;
+    }
+    
+    // Define o caminho completo do arquivo PDF
+    $caminhoCompletoArquivo = $caminhoPastaLocal . $nomeArquivo . '.pdf';
+    
+    // Salva o conteúdo do PDF no arquivo local
+    if (file_put_contents($caminhoCompletoArquivo, $conteudoPDF) === false) {
+        // Se falhar ao salvar, retorna falso
+        return false;
+    }
+    
+    // Se tudo ocorreu bem, retorna verdadeiro
+    return true;
 }
 

@@ -14,6 +14,7 @@ include_once(caminho_util."dominio.class.php");
   	static $CD_PREGOEIRO = "03";
   	static $CD_REVISAO_DEMANDA = "04";
   	static $CD_DISTRIBUICAO_DEMANDA_APOST = "05";
+  	static $CD_AUTORIDADE_ASSINANTE = "06";
   	//por enqt so permite alterar msg
   	static $CD_EXTERNO = "E";
   	 
@@ -27,6 +28,7 @@ include_once(caminho_util."dominio.class.php");
   	static $DS_REVISAO_DEMANDA = "Lista.Revisao";
   	static $DS_PREGOEIRO = "Pregoeiro";
   	static $DS_EXTERNO = "Externo";
+  	static $DS_AUTORIDADE_ASSINANTE = "Autoridade";
   	
 // ...............................................................
 // Construtor
@@ -38,7 +40,8 @@ include_once(caminho_util."dominio.class.php");
 
 	static function getColecao(){
 		return array(
-				static::$CD_CHEFE => static::$DS_CHEFE,
+		        static::$CD_AUTORIDADE_ASSINANTE => static::$DS_AUTORIDADE_ASSINANTE,
+		        static::$CD_CHEFE => static::$DS_CHEFE,
 				static::$CD_ATJA => static::$DS_ATJA,
 				static::$CD_ASSESSOR_GEAC => static::$DS_ASSESSOR_GEAC,
 				static::$CD_AUTORIZACAO_NIVEL1 => static::$DS_AUTORIZACAO_NIVEL1,
@@ -71,7 +74,7 @@ include_once(caminho_util."dominio.class.php");
 	
 	/**
 	 * define o tipo de usuario distribuicao por tipo de demanda
-	 * @param unknown $idFila
+	 * @param string $idFila
 	 * @return string[]|string[][]|NULL[][]
 	 */
 	static function getColecaoTipoUsuario($idFila=null){
@@ -95,7 +98,7 @@ include_once(caminho_util."dominio.class.php");
 	
 	/**
 	 * funcao para liberar servicos para caracteristicas especifica de usuario
-	 * @param unknown $incarac
+	 * @param string $incarac
 	 * para cada caracteristica havera uma colecao de funcao para a qual se permite acesso
 	 * @return string[]
 	 */

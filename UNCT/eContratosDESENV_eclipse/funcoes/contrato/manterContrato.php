@@ -205,6 +205,23 @@ function isFormularioValido() {
 	var campoDataAssinatura = documento.<?=vocontrato::$nmAtrDtAssinaturaContrato?>;
 	var dataInicial = campoDataInicial.value;
 	var dataAssinatura = campoDataAssinatura.value;
+
+	var campoDtUlAssinaturaSEI = getElementByIdValido('<?=vocontrato::$ID_REQ_DtUltimaAssinaturaSEI?>');
+	if(!isAtributoValido(dataAssinatura) && campoDtUlAssinaturaSEI != null){
+		var dtUlAssinatura = campoDtUlAssinaturaSEI.value;
+		if(isAtributoValido(dtUlAssinatura)){
+			/*var resultconfirm = meuConfirmPersonalizado("Considerando a última assinatura '"+dtUlAssinatura+"' registrada no SEI, deseja atualizar a assinatura do termo?");
+			alert(resultconfirm);
+			alert(typeof resultconfirm);*/
+			var resultconfirm = confirm("Considerando a última assinatura '"+dtUlAssinatura+"' registrada no SEI, deseja atualizar a assinatura do termo?");
+			if(resultconfirm){
+				campoDataAssinatura.value = dtUlAssinatura;
+				exibirMensagem("Data Assinatura alterada!");
+				campoDataAssinatura.focus();
+				return false;
+			}
+		}
+	}
 	//var dataAssinatura = campoDataAssinatura.value;
 	//function isPeriodoValido(pCampoDataInicial, pCampoDataFinal, pColocarFocoNaDataFinal, pInCampoDataFinalOpcional, pInCampoDataInicialObrigatoria, pSemMensagem, pInNaoPermitirDatasIguais) {
 	if(!isPeriodoValido(campoDataInicial, campoDataFinal, true, true)){
@@ -229,7 +246,7 @@ function isFormularioValido() {
 			var diainicio = getDiaData(campoDataInicial.value);
 			var diafim = getDiaData(campoDataFinal.value);
 			if(isAtributoValido(diainicio) && !isNaN(diainicio) && !isNaN(diafim)){
-				if(diainicio == diafim){
+				if(diainicio == diafim){					
 					var confirme = confirm("Considerando que o DIA da data final '"+diainicio+"' é igual ao da data inicial '"+diafim+"', confirma uso do período em desacordo à contagem em ANOS ou MESES?");
 					if(!confirme){
 						return false;
@@ -402,7 +419,8 @@ function cancelar() {
 
 function confirmar() {	
 	try{
-		if(!isFormularioValido()){
+		var retorno = isFormularioValido();
+		if(!retorno){
 			return false;
 		}
 			
@@ -951,7 +969,7 @@ function iniciar(){
 		        $enderecoMinuta = $voContrato->getLinkMinutaDocumento();
 		        $isContratoPlanilha = $voContrato->importacao != constantes::$CD_NAO;
 		        
-		        $arrayRetorno = getHTMLDocumentosContrato($voContrato, false, true);
+		        $arrayRetorno = getHTMLDocumentosContratoAssinaturaSEI($voContrato);
 		        $temDocsAExibir = $arrayRetorno[0];
 		        $docsAexibir = $arrayRetorno[1];
 		        $temDocPDF = $arrayRetorno[3];

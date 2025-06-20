@@ -1194,8 +1194,13 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                   	$linkprt = getSEIExibicaoPadraoEconti($prt);
                   }
                   
-                  $textodemanda = truncarStringHTML(strtolower($textodemanda), 100, true);
-                  $textodemanda = truncarStringHTML(getStringMinuscula($textodemanda), 100, true);                  
+                 /* $textodemanda = truncarStringHTML(strtolower($textodemanda), 100, true);
+                  $textodemanda = truncarStringHTML(getStringMinuscula($textodemanda), 100, true);*/    
+                                    
+                  $nmDivObjeto = "div".$chavedemanda;
+                  $textodemanda = mb_strtolower($textodemanda);
+                  $textodemanda = truncarStringHTMLComDivExpansivel($nmDivObjeto, $textodemanda, 150);
+                  
                   
                   ?>                    
                     <TD class="tabeladadosalinhadodireita"><?php echo $voAtual->ano;?></TD>

@@ -6,6 +6,7 @@ include_once (caminho_funcoes . "contrato_empenho/dominioTipoContratoEmpenho.php
 class voContratoEmpenho extends voentidade {
 		
 	static $ID_REQ_VOCONTRATOEMPENHO_SESSAO = "ID_REQ_VOCONTRATOEMPENHO_SESSAO";
+	static $ID_REQ_TextoDados = "ID_REQ_TextoDados";
 	static $NmDivDadosContratoEmpenho = "NmDivDadosContratoEmpenho";
 	
 	static $nmAtrAno = "ctempenho_ano";

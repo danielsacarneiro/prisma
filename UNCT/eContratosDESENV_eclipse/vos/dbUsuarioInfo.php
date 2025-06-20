@@ -199,7 +199,7 @@ class dbUsuarioInfo extends dbprocesso {
 
 	/**
 	 * verifica se o usuario está associado ao setor
-	 * @param unknown $cdSetor
+	 * @param string $cdSetor
 	 * @return boolean
 	 */
 	function isUsuarioPertenceAoSetor($cdSetor) {

@@ -90,6 +90,7 @@ setCabecalho($titulo);
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_cnpfcnpj.js"></SCRIPT>
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_oficio.js"></SCRIPT>
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_contrato.js"></SCRIPT>
+<SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_ajax.js"></SCRIPT>
 
 <SCRIPT language="JavaScript" type="text/javascript">
 
@@ -342,7 +343,7 @@ function confirmar() {
 		        $enderecoMinuta = $voContrato->getLinkMinutaDocumento();
 		        $isContratoPlanilha = $voContrato->importacao != constantes::$CD_NAO;
 		        
-		        $arrayRetorno = getHTMLDocumentosContrato($voContrato);
+		        $arrayRetorno = getHTMLDocumentosContratoAssinaturaSEI($voContrato);
 		        $temDocsAExibir = $arrayRetorno[0];
 		        $docsAexibir = $arrayRetorno[1]; 
 		        $temdocPDF = $arrayRetorno[3];

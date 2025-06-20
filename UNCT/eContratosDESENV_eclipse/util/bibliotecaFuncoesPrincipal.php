@@ -1299,7 +1299,7 @@ function getChaveVOPorArrayAtributos($voatual, $chaveAVerificar){
  * @param string $atribValorEntidadeDesejado
  * @return string
  */
-function getColecaoAtributoDeUMAColecaoRegistro($colecaoRegistro, $nmAtributo, $arrayChave=null){
+function getColecaoAtributoDeUMAColecaoRegistro($colecaoRegistro, $nmAtributo, $arrayChave=null, $funcaoaux=null){
 	
 	if($arrayChave != null && !is_array($arrayChave)){
 			$arrayChave = array($arrayChave);
@@ -1318,11 +1318,15 @@ function getColecaoAtributoDeUMAColecaoRegistro($colecaoRegistro, $nmAtributo, $
 					//varDumpAdmin($registrobanco);
 					//varDumpAdmin($chave);
 			}
+			$dado = $registrobanco[$nmAtributo];
+			if(isAtributoValido($funcaoaux)){
+			    $dado = $funcaoaux($dado);
+			}
 					
 			if(!isAtributoValido($chave)){
-				$retorno[] = $registrobanco[$nmAtributo];
+			    $retorno[] = $dado;
 			}else{
-				$retorno[$chave] = $registrobanco[$nmAtributo];
+			    $retorno[$chave] = $dado;
 			}			
 			//$retorno[$chave] = $voatual;
 		}

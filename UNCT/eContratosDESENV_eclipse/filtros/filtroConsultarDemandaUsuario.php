@@ -14,10 +14,16 @@ class filtroConsultarDemandaUsuario extends filtroManter{
 	static $NmColInAtributoReajuste = "NmColInAtributoReajuste";	
 	
 	static $ID_REQ_AnoFiltro = "ID_REQ_AnoFiltro";	
+	static $ID_REQ_DtInicial = "ID_REQ_DtInicial";
+	static $ID_REQ_DtFinal = "ID_REQ_DtFinal";
 	static $ID_REQ_MES = "ID_REQ_MES";
 	 
 	var $ano = "";
 	var $anoFiltro = "";
+	
+	var $dtFinal = "";
+	var $dtInicial = "";
+	
 	var $mesFiltro = "";
 	var $situacao  = "";
 	var $cdusuarios = "";
@@ -39,6 +45,9 @@ class filtroConsultarDemandaUsuario extends filtroManter{
 		$this->situacao  = @$_POST[voDemanda::$nmAtrSituacao];
 		$this->cdSetorVinculo  = @$_POST[voUsuarioInfo::$nmAtrCdSetorVinculo];
 		$this->inCaracteristicasUsu = @$_POST[voUsuarioInfo::$nmAtrInCaracteristicas];
+		
+		$this->dtInicial = @$_POST[static::$ID_REQ_DtInicial];
+		$this->dtFinal = @$_POST[static::$ID_REQ_DtFinal];
 	}
 
 	function getFiltroConsultaSQL($comAtributoOrdenacao = null) {
@@ -180,6 +189,24 @@ class filtroConsultarDemandaUsuario extends filtroManter{
 		    $filtro = $filtro . $conector . "DATE($atrib) >= $dtReferencia";
 		    $conector  = "\n AND ";
 		}
+		
+		if (isAtributoValido($this->dtInicial)) {
+		    $dtReferencia = getVarComoData($this->dtInicial);
+		    //echo "teste".$strFiltroTpDemanda;
+		    $atrib = "$nmTabelaDemanda.".voDemanda::$nmAtrDtReferencia;
+		    
+		    $filtro = $filtro . $conector . "DATE($atrib) >= $dtReferencia";
+		    $conector  = "\n AND ";
+		}
+		
+		if (isAtributoValido($this->dtFinal)) {
+		    $dtReferencia = getVarComoData($this->dtFinal);
+		    //echo "teste".$strFiltroTpDemanda;
+		    $atrib = "$nmTabelaDemanda.".voDemanda::$nmAtrDtReferencia;
+		    
+		    $filtro = $filtro . $conector . "DATE($atrib) <= $dtReferencia";
+		    $conector  = "\n AND ";
+		}		
 		
 		$prioridade = $this->vodemanda->prioridade;
 		if (isAtributoValido($prioridade)) {			

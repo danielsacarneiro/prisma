@@ -144,7 +144,7 @@ function detalharDemandaRendimento(){
 			  ?>
 			<TR>
 			    <TH class="campoformulario" nowrap width="1%">Demanda:</TH>
-                <TD class="campoformulario" nowrap>
+                <TD class="campoformulario" nowrap width="1%">
                 <?php                
                 echo " Ano : " . $selectExercicio->getHtmlCombo(voDemanda::$nmAtrAno,voDemanda::$nmAtrAno, $filtro->ano
                         , true, "camponaoobrigatorio", false
@@ -177,26 +177,39 @@ function detalharDemandaRendimento(){
 	            //$arrayParamCarac[12] = true;
 	            echo dominioUsuarioCaracteristicas::getHtmlChecksBoxArray($arrayParamCarac);
 	            
-	            $dtcorte = voDemanda::$nmAtrDtReferencia;
+	            $dtcorte = filtroConsultarDemandaUsuario::$ID_REQ_DtInicial;
+	            $dtcortefim = filtroConsultarDemandaUsuario::$ID_REQ_DtFinal;
 	             ?>
 	            </TD>            
         </TR>
 		<TR>
 	           <TH class="campoformulario" nowrap width="1%">Geral:</TH>
 	            <TD class="campoformulario" colspan=3>
-	            Data.Corte: 
+	            Período : 
 						<INPUT type="text" 
 	            	       id="<?=$dtcorte?>" 
 	            	       name="<?=$dtcorte?>" 
-	            			value="<?php echo($filtro->vodemanda->dtReferencia);?>"
+	            			value="<?php echo($filtro->dtInicial);?>"
 	            			onkeyup="formatarCampoData(this, event, false);" 
 	            			class="camponaoobrigatorio" 
 	            			size="10" 
-	            			maxlength="10" <?=$jssubmit?>> 
+	            			maxlength="10"> a
+	            			 
+						<INPUT type="text" 
+	            	       id="<?=$dtcortefim?>" 
+	            	       name="<?=$dtcortefim?>" 
+	            			value="<?php echo($filtro->dtFinal);?>"
+	            			onkeyup="formatarCampoData(this, event, false);" 
+	            			class="camponaoobrigatorio" 
+	            			size="10" 
+	            			maxlength="10">
+	            			 
 	            
 	            <?php            	
             	echo " | Desativado?: " . $comboSimNao->getHtmlCombo(voUsuarioInfo::$nmAtrInDesativado,voUsuarioInfo::$nmAtrInDesativado, $filtro->inDesativado, true, "camponaoobrigatorio", false,
             	$jssubmit);
+            	
+            	echo getBotao("bttpesquisa", "Pesquisar", "botaop", true, null);
 	            ?>
 			    </TD>
 		</TR>                    

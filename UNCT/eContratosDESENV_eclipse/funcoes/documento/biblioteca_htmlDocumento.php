@@ -253,7 +253,11 @@ function getHTMLDocumentoContratoPorDemandaDoc($voContrato, $tpDoc, $isVersaoRes
  * @param vocontrato $voContrato
  * @return string[]|boolean[]
  */
-function getHTMLDocumentosContrato($voContrato, $isVersaoResumida=false, $vodemandatram=null){
+function getHTMLDocumentosContratoAssinaturaSEI($voContrato){
+    return getHTMLDocumentosContrato($voContrato, false, null, true);
+    
+}
+function getHTMLDocumentosContrato($voContrato, $isVersaoResumida=false, $vodemandatram=null, $mostrarAssinaturaSEIDoc=false){
 	if($vodemandatram != null){
 		$vodoctramaut = getVODocumentoInclusaoTramitacaoDespacho($vodemandatram);
 	}
@@ -263,11 +267,13 @@ function getHTMLDocumentosContrato($voContrato, $isVersaoResumida=false, $vodema
 		if(isAtributoValido($array[0])){
 			$retorno .= $array[0];
 			//echo 1;
-			$conector="<br>";
+			//$conector="<br>";
 		}		
 		$temDocMinuta = $array[1];		
 				
-		$docHtml = getHtmlDocumentoArray(array($voContrato, !$isVersaoResumida));
+		$arrayparam = array($voContrato, !$isVersaoResumida);
+		$arrayparam[7] = $mostrarAssinaturaSEIDoc;
+		$docHtml = getHtmlDocumentoArray($arrayparam);
 		if(isAtributoValido($docHtml)){
 			if(!$isVersaoResumida){
 				$decricao = getTextoHTMLDestacado("|Formalizado", "red", false) . ": ";

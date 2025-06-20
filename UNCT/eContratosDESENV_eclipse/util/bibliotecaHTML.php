@@ -1776,6 +1776,19 @@ function getInputHiddenACompararBanco($idText, $nmText, $value, $complementoHTML
 }
 
 function getInputTextArea($idText, $nmText, $value, $class = null, $rows = null, $cols = null, $maxlength = null, $complementoHTML = null) {
+    return getInputTextAreaArray(array($idText, $nmText, $value, $class, $rows, $cols, $maxlength, $complementoHTML));
+}
+
+function getInputTextAreaArray($parray) {
+    $idText = $parray[0];
+    $nmText = $parray[1];
+    $value = $parray[2];
+    $class = $parray[3];
+    $rows = $parray[4];
+    $cols = $parray[5];
+    $maxlength = $parray[6];
+    $complementoHTML = $parray[7];
+    
 	if ($maxlength == null) {
 		$maxlength = 300;
 	}
@@ -2233,7 +2246,7 @@ function getTagHTMLDIV($nmDiv){
 	return "<div id='$nmDiv'></div>";	
 }
 function getTagHtmlJavaScript($script){
-	return getTagHTMLAbreJavaScript() . "\n" . $script . getTagHTMLFechaJavaScript();
+    return getTagHTMLAbreJavaScript() . "\n" . $script . "\n". getTagHTMLFechaJavaScript();
 }
 
 function getTagHTMLAbreFormulario($inConsulta=null){
@@ -2468,7 +2481,7 @@ function getDivHtmlExpansivel($nmDiv, $conteudoDiv=null, $visivel=false, $class 
 	$pastaimagens = getPastaImagens();	
 	$imagem = "<img  title='Entrar' src='" . $pastaimagens . "sinal_mais.gif' width='15' height='15'>";
 	if($comImagem){
-		$link = "<a href=\"javascript:$scriptOnClick\" >$imagem</a>";
+		$link = "<a href=\"javascript:$scriptOnClick\" >$imagem</a>\n";
 	}
 	//$html = "$imagem<DIV class='$class' id='$nmDiv' name='$nmDiv' onLoad='ocultarElemento('$nmDiv')'>$conteudoDiv</DIV>";
 	$html = "$link<DIV class='$class' id='$nmDiv' name='$nmDiv'>". getTextoHTMLDestacado($conteudoDiv, $corTexto, false)  . "</DIV>";

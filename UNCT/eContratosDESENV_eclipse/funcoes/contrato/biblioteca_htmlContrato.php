@@ -7081,7 +7081,7 @@ function getComponenteCamposSisteasExternos($vo, $isDetalhamento=false, $require
             $campoContratoRemessaTCE .= getInputText(vocontrato::$nmAtrIdRemessaTCE, vocontrato::$nmAtrIdRemessaTCE, $vo->idRemessaTCE, $classreadonly);
         }else{
             $campoContratoRemessaTCE .= getInputText(vocontrato::$nmAtrIdRemessaTCE, vocontrato::$nmAtrIdRemessaTCE, $vo->idRemessaTCE, constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 10, 10, " $required ");
-            $campoFundamentacaoLegal .= getInputText(vocontrato::$nmAtrFundamentacaoLegal, vocontrato::$nmAtrFundamentacaoLegal, $vo->fundamentacaoLegal, constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 45, 45, " required ");
+            $campoFundamentacaoLegal .= getInputText(vocontrato::$nmAtrFundamentacaoLegal, vocontrato::$nmAtrFundamentacaoLegal, $vo->fundamentacaoLegal, constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 45, null, " required ");
         }
         
         $arrayBidimensionalLinhaXCelula[] = array(
@@ -7140,6 +7140,50 @@ function isMaterContrato($voContrato){
 }
 function isSituacaoContrato($voContrato, $situacao){    
     return $voContrato->cdEspecie == $situacao;    
+}
+
+function isEmailAutoridadeAssinante($email){
+    try{
+    $array1 = getColecaoUsuariosArrayParam(dominioUsuarioCaracteristicas::$CD_AUTORIDADE_ASSINANTE);
+    $array = getColecaoAtributoDeUMAColecaoRegistro($array1, voUsuarioInfo::$nmAtrEmail, null, "mb_strtolower");
+    $isemailautoridade = in_array($email, $array);
+    }catch (Exception $ex){
+        return true;
+    }
+    return $isemailautoridade;
+}
+function getRetornoHTMLAssinaturaTermo($numDoc){    
+    try{        
+        if(isAtributoValido($numDoc)){
+            //$isemailautoridade = isEmailAutoridadeAssinante($email);
+            $arrayassinaturas = getArrayDadosAssinaturasDoc($numDoc);
+            if(is_array($arrayassinaturas)){
+                $arrayassinaturas = ordenarPorDataHoraDecrescente($arrayassinaturas);            
+                $dtUltima = $arrayassinaturas[0]->DataHora;
+                $email = $arrayassinaturas[0]->Sigla;                 
+                               
+                
+                $isemailautoridade = true;
+                     
+                //pega a ultima assinatura se for da autoridade assinante encontrada na base econti na funcao usuarios                      
+                if(isAtributoValido($dtUltima) && $isemailautoridade){
+                    $dtUltima = explode(" ", $dtUltima)[0];
+                    if(!isDataValidaHtml($dtUltima)){
+                        $dtUltima = null;
+                    }                
+                }            
+            }
+            
+            $assinaturas = getAssinaturasDocDados($arrayassinaturas);
+            //$assinaturas = getAssinaturasDocString($numDoc);
+            $retorno = getTextoHTMLDestacado($assinaturas, "blue", false);
+            $idText = vocontrato::$ID_REQ_DtUltimaAssinaturaSEI;
+            $retorno .= getInputHidden($idText, $idText, $dtUltima);
+        }   
+    }catch(Exception $ex){
+        $retorno = $ex->getMessage();
+    }
+    return $retorno;
 }
 
 ?>

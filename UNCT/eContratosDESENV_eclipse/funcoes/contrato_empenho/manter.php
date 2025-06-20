@@ -161,6 +161,32 @@ function validaImportacao(pCampo){
 		habilitarCamposItem(true);
 	}
 }
+function copiarDadosEmpenhoTexto(){
+	var campo = getElementByIdValido('<?=voContratoEmpenho::$ID_REQ_TextoDados?>');
+	if(campo!=null){
+		var array = campo.value.split('<?=constantes::$CD_CAMPO_SEPARADOR_AUXILIAR?>');
+		getElementByIdValido('<?=voContratoEmpenho::$nmAtrCd?>').value=array[0]; 
+		getElementByIdValido('<?=voContratoEmpenho::$nmAtrCdUG?>').value=array[1];
+		getElementByIdValido('<?=voContratoEmpenho::$nmAtrData?>').value=array[2];
+		getElementByIdValido('<?=voContratoEmpenho::$nmAtrNumDocCredor?>').value=array[3];
+		getElementByIdValido('<?=voContratoEmpenho::$nmAtrValor?>').value=array[4];
+		exibirMensagem("Confirme se os dados estão corretos!");
+	}	
+}
+function lerDadosDocEmpenho(pNmCampoDiv, pnmCampoTexto){	
+	var campo = getElementByIdValido(pnmCampoTexto);
+	campo.value = campo.value.replace(/\n/g,' ');	
+	chave = campo.value; 
+    if(isAtributoValido(chave)){    	
+    	//chave = chave.replaceAll("\n",'');
+        var link = 'campoDadosInfoEmpenho.php';
+        //biblio ajax
+        getDadosPorChaveGenerica(chave, link, pNmCampoDiv,copiarDadosEmpenhoTexto);
+    }else{
+        //limpa o campodiv da contratada
+        limpaCampoDiv(pNmCampoDiv);
+    }
+}
 
 function iniciar(){
 	//carregaDadosContrato();
@@ -199,6 +225,22 @@ function iniciar(){
 <TR>
 	<TD halign="left" colspan="4">
 	<DIV class="textoseparadorgrupocampos">Dados do Empenho:</DIV>
+		<?php
+	if(isUsuarioAdmin()){
+	    $nmDiv = "empenho";
+	    $idText = "teste";
+	    $parray = array($idText, $idText, "");
+	    $parray[6] = 3000;
+	    $parray[7] = " onChange=\"lerDadosDocEmpenho('$nmDiv', '$idText')\"";	    
+	    echo "|Campo auxiliar dados: " . getDivHtmlExpansivel("dados", getInputTextAreaArray($parray), false);
+	    echo getDivHtmlExpansivel($nmDiv, "", true, null, null, false);
+	    
+	    //getDivHtmlExpansivel($nmDiv, $conteudoDiv=null, $visivel=false, $class = 'campoformulario', $corTexto="red", $comImagem=true){
+	    //($idText, $nmText, $value, $class = null, $rows = null, $cols = null, $maxlength = null, $complementoHTML = null) {
+	    //echo compilarHTMLDadosDocEmpenho($idText);
+	}	
+	?>
+	
 	</TD>
 </TR>
 		<TR>	

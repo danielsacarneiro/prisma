@@ -3083,12 +3083,9 @@ function meuConfirmPersonalizado(mensagem, textoBotaoConfirmar = 'Sim', textoBot
 
 	popupContainer.appendChild(botaoConfirmar);
 	
-	var temBotaoCancelar = isAtributoValido(textoBotaoCancelar);
-	const botaoCancelar = document.createElement('button');
-	if(temBotaoCancelar){	    
-	    botaoCancelar.textContent = textoBotaoCancelar;
-		popupContainer.appendChild(botaoCancelar);
-	}    
+	const botaoCancelar = document.createElement('button');		    
+	botaoCancelar.textContent = textoBotaoCancelar;
+	popupContainer.appendChild(botaoCancelar);	
 
     // 2. Adicionar o popup ao body do documento
     document.body.appendChild(popupContainer);

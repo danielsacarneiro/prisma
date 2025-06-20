@@ -87,8 +87,12 @@ function getPastaRoot(){
     return $path;
 }
 
+function getURLServidor(){
+    return url_sistema;
+}
+
 function getCaminhoServidorFuncoes(){
-    return url_sistema . "funcoes/";
+    return getURLServidor() . "funcoes/";
 }
 
 header ('Content-type: text/html; charset=' . constantes::$CD_CODIFICACAO_PADRAO_ECONTI);
