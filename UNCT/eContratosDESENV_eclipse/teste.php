@@ -74,9 +74,9 @@ try{
 	
 
 	$vocontrato = new vocontrato();
-	$vocontrato->anoContrato = 2022;
-	$vocontrato->cdContrato = 21;
-	$vocontrato->tipo = 'P';
+	$vocontrato->anoContrato = 2025;
+	$vocontrato->cdContrato = 4;
+	$vocontrato->tipo = 'T';
 	$vocontrato->cdEspecie = "CM";
 	$vocontrato->sqEspecie = 1;
 	
@@ -93,8 +93,10 @@ try{
 	$registro = $colecao[0];	
 	
 
-	varDumpAdmin(isEmailAutoridadeAssinante(mb_strtolower("FABIO.SOARES@SEFAZ.PE.GOV.BR")));
+	$token = acessoRemessaTCE::getTokenAcesso($registro);
 	
+    $array = consultarProcessoContratacaoTCE(array($token, $registro));
+    varDumpAdmin($array);
 	
 	?>
 

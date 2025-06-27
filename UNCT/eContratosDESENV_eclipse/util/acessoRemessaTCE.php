@@ -5,6 +5,7 @@ include_once (caminho_util . "acessoSistemasExternos.php");
 class acessoRemessaTCE extends acessoSistemasExternos{
     static $CD_UJ_TESOURO = 999218;
     static $CD_UJ_PROFISCO = 999307;
+    static $CD_UJ_SAD = 999212;
     static $NmmParametroCdUJ_TCE = "CodigoTCE_UJ";
     
     static $FLAG_PRINT_LOG = false;
@@ -23,24 +24,51 @@ class acessoRemessaTCE extends acessoSistemasExternos{
     static $BASE_URL_PRODUCAO = "https://portal.tce.pe.gov.br/remessatcepe/services/licon";
     static $CAMINHO_URL_API = "/api";
             
+    
+    private static function getColecaoCdSistemaPorTipoContrato() {
+        return array (
+                dominioTipoFonteRecurso::$CD_PROFISCO => 1413,
+                dominioTipoFonteRecurso::$CD_TESOURO => 994,
+        );
+    }
+    
+    static function getCdSistemaTelaConsulta($vocontrato){
+        $tpcontrato = $vocontrato->tipo;
+        $fonte = dominioTipoFonteRecurso::getTpFontePorTpContrato($tpcontrato);
+        $retorno = static::getColecaoCdSistemaPorTipoContrato()[$fonte];
+        return $retorno;
+    }
+    
     /**
      *
      * @param string $cnpj
      * @param array $parray
      * @return string[]
      */
-    static function getColecaoEndPoint($cnpj){
+    static function getColecaoEndPoint($cnpj=null, $array=null){
         return array(
                 static::$CD_ENDPOINT_INCLUIR_CONTRATO => "/webservice/contratos",
                 static::$CD_ENDPOINT_INCLUIR_TERMO => array("/webservice/termos",static::$CD_METODO_POST),
                 static::$CD_ENDPOINT_CONSULTAR_PL => array("/webservice/processo-licitatorios", static::$CD_METODO_GET),
                 static::$CD_ENDPOINT_INCLUIR_CONTRATADO => array("/webservice/contratados", static::$CD_METODO_POST),
                 static::$CD_ENDPOINT_INCLUIR_DOC_TERMO => array("/webservice/documentos-contratos", static::$CD_METODO_POST),
+                static::$CD_ENDPOINT_CONSULTAR_CONTRATO => array("/webservice/contratos", static::$CD_METODO_GET),
         );
     }
     
-    static function getCdUJPorCNPJ($cnpj) {
-        if($cnpj == parent::$CNPJ_SEFAZ_PROFISCO){
+    static function getCdUJPorCNPJ($cnpj, $vocontratoinfo = null) {        
+        if($vocontratoinfo != null){
+            $ismater = isMaterContrato($vocontratoinfo);
+            if($ismater){
+                //so consulta pelo PL quando for MATER
+                $procLicExtenso = $vocontratoinfo->procLicitatorio;
+            }
+        }
+        
+        if(isAtributoValido($procLicExtenso) && !isProcLicSEFAZ($procLicExtenso)){
+            //tenta consultar na SAD, unico setor que faz as contratacoes alem da SEFAZ
+            return acessoRemessaTCE::$CD_UJ_SAD;
+        }else if($cnpj == parent::$CNPJ_SEFAZ_PROFISCO){
             return acessoRemessaTCE::$CD_UJ_PROFISCO;
         }else if($cnpj == parent::$CNPJ_SEFAZ_TESOURO){
             return acessoRemessaTCE::$CD_UJ_TESOURO;            
@@ -92,7 +120,7 @@ class acessoRemessaTCE extends acessoSistemasExternos{
     /**     
      * @return string
      */
-    static function getRequisicaoTCE($payload, $url, $token=null) {        
+    static function getRequisicaoTCE($payload, $url, $token=null) {  
         // --- INICIALIZAÇÃO E CONFIGURAÇÃO DO cURL ---
         $ch = curl_init();
         
@@ -216,12 +244,11 @@ class acessoRemessaTCE extends acessoSistemasExternos{
         
         $url = $SERVER . $url;
         
-        if($isPRODUCAO){
+        /*if($isPRODUCAO){
             if(!dominioTabelas::$IS_VALIDACAO_CERTIFICADO_PNCP_ATIVO){
                 throw new excecaoGenerica("ATIVE O CONTROLE DE CERTIFICADO PARA PODER LOGAR EM PRODUCAO!");
-            }
-            
-        }
+            }            
+        }*/
         //varDumpAdmin($url);
         return $url;
     }
@@ -244,6 +271,79 @@ class acessoRemessaTCE extends acessoSistemasExternos{
         }
     }
     
+    static function montarArrayJsonPLSAD($registro, $cdendpoint, $arrayDadosAlternativosTeste = null){
+        if(!isAtributoValido($cdendpoint)){
+            throw new excecaoAtributoObrigatorio("Indicação do EndPoint obrigatória!");
+        }
+               
+        $vocontratoinfo = new voContratoInfo();
+        $vocontratoinfo->getDadosBanco($registro);        
+        //$cdUJ = static::getCdUJPorCNPJ($cnpj, $vocontratoinfo);                
+        //$retorno[acessoRemessaTCE::$NmmParametroCdUJ_TCE] = $retorno["codigoUj"] = $cdUJ;
+        
+        $cdUJ = acessoRemessaTCE::$CD_UJ_SAD;        
+        $pl = $vocontratoinfo->procLicitatorio;
+        $arrayexplode = explode(".", $pl);        
+        //usa-se o explode para manter o numero de zeros do processo licitatorio, que eh usado no cadastro do pl no remessa
+        $numero = $arrayexplode[0];
+        //$numero= $vocontratoinfo->vopl->cd;
+        $ano= $vocontratoinfo->vopl->ano;
+        
+        //indica o endpoint que deve ser chamado
+        $arrayendpoint = array($cdendpoint);
+        
+        //indica o endpoint a utilizar
+        $url = $array = acessoSistemasExternos::getArrayUrlEndPoint(null, $arrayendpoint, static::getColecaoEndPoint());
+        if(is_array($url)){
+            $url = $array[0];
+            $metodo = $array[1];
+            $retorno["metodo"]= $metodo;
+        }
+        
+        //aparantemente, o numero tem que ser enviado como inteiro na querystring
+        $numero = intval($numero);
+        $url .= "?numero=$numero&ano=$ano&unidadeJurisdicionada=$cdUJ&codigoUj=$cdUJ";
+        $retorno["url"]= $url;
+        //$retorno["codigoUj"] = "'$cdUJ'";
+        $retorno[acessoRemessaTCE::$NmmParametroCdUJ_TCE] = $retorno["codigoUj"] = $cdUJ;
+        
+        return $retorno;
+    }
+    
+    static function montarArrayJsonConsultaContrato($registro, $cnpj, $cdendpoint, $arrayDadosAlternativosTeste = null){
+        if(!isAtributoValido($cdendpoint)){
+            throw new excecaoAtributoObrigatorio("Indicação do EndPoint obrigatória!");
+        }
+        
+        $vocontrato = new vocontrato();
+        $vocontrato->getDadosBanco($registro);
+        $idMater = $registro[filtroManterContrato::$NmColIdRemessaTCEMater];
+        if(!isAtributoValido($idMater)){
+            throw new excecaoAtributoObrigatorio("Indicação do id.Remessa do Mater obrigatória!");
+        }        
+                
+        $cdUJ = static::getCdUJPorCNPJ($cnpj);
+        $retorno[acessoRemessaTCE::$NmmParametroCdUJ_TCE] = $retorno["codigoUj"] = $cdUJ;        
+        
+        //indica o endpoint que deve ser chamado
+        $arrayendpoint = array($cdendpoint);
+        
+        //indica o endpoint a utilizar
+        $url = $array = acessoSistemasExternos::getArrayUrlEndPoint($cnpj, $arrayendpoint, static::getColecaoEndPoint($cnpj));
+        if(is_array($url)){
+            $url = $array[0];
+            $metodo = $array[1];
+            $retorno["metodo"]= $metodo;
+        }
+        
+        //aparantemente, o numero tem que ser enviado como inteiro na querystring
+        $numero = intval($idMater);
+        $url .= "?id=$numero&unidadeJurisdicionada=$cdUJ";
+        $retorno["url"]= $url;
+        
+        return $retorno;
+    }
+    
     static function montarArrayJsonPL($registro, $cnpj, $cdendpoint, $arrayDadosAlternativosTeste = null){
         if(!isAtributoValido($cdendpoint)){
             throw new excecaoAtributoObrigatorio("Indicação do EndPoint obrigatória!");
@@ -255,7 +355,7 @@ class acessoRemessaTCE extends acessoSistemasExternos{
         $vocontratoinfo = new voContratoInfo();
         $vocontratoinfo->getDadosBanco($registro);
         
-        $cdUJ = static::getCdUJPorCNPJ($cnpj);
+        $cdUJ = static::getCdUJPorCNPJ($cnpj, $vocontratoinfo); 
         $retorno[acessoRemessaTCE::$NmmParametroCdUJ_TCE] = $retorno["codigoUj"] = $cdUJ;
         
         $retorno["unidadeJurisdicionada"]= $cdUJ;        
@@ -281,6 +381,8 @@ class acessoRemessaTCE extends acessoSistemasExternos{
             $retorno["metodo"]= $metodo;
         }       
         
+        //aparantemente, o numero tem que ser enviado como inteiro na querystring
+        $numero = intval($numero);
         $url .= "?numero=$numero&ano=$ano&unidadeJurisdicionada=$cdUJ";
         $retorno["url"]= $url;
         

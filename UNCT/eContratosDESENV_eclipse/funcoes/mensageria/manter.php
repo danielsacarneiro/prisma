@@ -162,6 +162,12 @@ function iniciar(){
 	formatarForm();
 }
 
+function validarInfoSEI(nmdiv, chave){	
+    var link = "<?=getCaminhoServidorFuncoes()?>" + "contrato/campoDadosAssinaturaTermo.php";
+    //varDumpAdmin($link);
+    realizarOperacao(() => getDadosAJAXPorChaveGenerica(nmdiv, chave, link));	
+}
+
 
 </SCRIPT>
 <?=setTituloPagina($vo->getTituloJSP())?>
@@ -239,19 +245,23 @@ function iniciar(){
 	            <?php	            
 	            if(!$isInclusao){
 	            	echo getTextoHTMLNegrito("Contrato.será.prorrogado?:")
-	            	. $comboSimNao->getHtmlCombo(voContratoInfo::$nmAtrInSeraProrrogado,voContratoInfo::$nmAtrInSeraProrrogado, $voContratoInfo->inSeraProrrogado, true, "camponaoobrigatorio", false, "onChange='formatarForm();'");
-	            	$conectorHTML = "|";
+	            	. $comboSimNao->getHtmlCombo(voContratoInfo::$nmAtrInSeraProrrogado,voContratoInfo::$nmAtrInSeraProrrogado, 
+	            	        $voContratoInfo->inSeraProrrogado, true, "camponaoobrigatorio", false, "onChange=\"formatarForm();\"");	            		            	
+	            	$conectorHTML = "<br>";
 	            }	             
 	            //getInputText($idText, $nmText, $value, $class = null, $size = null, $maxlength = null, $complementoHTML = null) {
 	            	
 	            $tamcampoSEI = 25;
+	            $nmdivprorrog = "div_prorrog";
 	            echo getTextoHTMLNegrito("$conectorHTML SEI.Prorrogação: ")
 	            	. getInputText(
 	            		voMensageria::$nmAtrSEIProrrogacao
 	            		, voMensageria::$nmAtrSEIProrrogacao, 
-	            			voDemandaTramitacao::getNumeroPRTComMascara($vo->SEIProrrogacao, false), null, $tamcampoSEI);
+	            			voDemandaTramitacao::getNumeroPRTComMascara($vo->SEIProrrogacao, false), null, $tamcampoSEI, null, " onChange=\"validarInfoSEI('$nmdivprorrog', this.value)\"");
+	            
+	            echo getTagDivHTML($nmdivprorrog);	            	
 	             
-	             echo "| " . getTextoHTMLTagMouseOver("<b>SEI.Contrato.Substituto</b>", "Indique o SEI da contratação que eventualmente substituirá o presente contrato (se novo processo licitatório, por ex.).")
+	            echo getTextoHTMLTagMouseOver("<b>SEI.Contrato.Substituto</b>", "Indique o SEI da contratação que eventualmente substituirá o presente contrato (se novo processo licitatório, por ex.).")
 	             		. ":" . getInputText(voContratoInfo::$nmAtrSEIContratoSubstituto
 	            		, voContratoInfo::$nmAtrSEIContratoSubstituto, voDemandaTramitacao::getNumeroPRTComMascara($voContratoInfo->SEIContratoSubstituto, false), null, $tamcampoSEI);	             		
 	             

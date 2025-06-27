@@ -92,6 +92,10 @@ include_once(caminho_funcoes."gestor/dominioCaracteristicasGestor.php");
 	function getDadosFormulario(){
 		$this->cd = @$_POST[vogestor::$nmAtrCd];
 		$this->cdPai = @$_POST[vogestor::$nmAtrCdPai];
+		if(!isAtributoValido($this->cdPai)){
+		    $this->cdPai = constantes::$CD_OPCAO_NENHUM_INTEIRO;		    
+		}
+		
 		$this->sigla = @$_POST[vogestor::$nmAtrSigla];
 		$this->descricao = @$_POST[vogestor::$nmAtrDescricao];
 		$this->inCaracteristicas = @$_POST[vogestor::$nmAtrInCaracteristicas];

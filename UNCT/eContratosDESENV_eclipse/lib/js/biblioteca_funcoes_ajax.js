@@ -9,6 +9,16 @@
 function getDadosPorChaveGenerica(chave, linkRelativoPHPBusca, idDivResultado, funcaoExecucaoAlternativa=null) {
      var result = document.getElementById(idDivResultado);          
      imprimeResultado(result, linkRelativoPHPBusca + "?chave=" + chave,funcaoExecucaoAlternativa);    
+ }
+ 
+ function getDadosAJAXPorChaveGenerica(pNmCampoDiv, chave, url){
+     if(isAtributoValido(chave)){
+         //biblio ajax
+         getDadosPorChaveGenerica(chave, url, pNmCampoDiv);
+     }else{
+         //limpa o campodiv da contratada
+         limpaCampoDiv(pNmCampoDiv);
+     }
  } 
 
 /**

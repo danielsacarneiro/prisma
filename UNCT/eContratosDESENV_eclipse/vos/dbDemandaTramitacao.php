@@ -7,6 +7,10 @@ class dbDemandaTramitacao extends dbprocesso {
 	private $voDocUploadSEI = null;
 	private $voDocUploadSEIExpresso = null;
 	
+	function setVODocUpLoadSEIManual($vodoc){
+	    $this->voDocUploadSEI = $vodoc;
+	}
+	
 	function consultarPorChaveTela($vo, $isHistorico) {
 		$nmTabela = $vo->getNmTabelaEntidade ( $isHistorico );
 		$nmTabelaContrato = vocontrato::getNmTabelaStatic ( false );
@@ -1281,44 +1285,6 @@ class dbDemandaTramitacao extends dbprocesso {
 		$vo->setMsgComplementarRetornoTela("<br>$log", false);		
 	}
 	
-	/*function enviarEmailPadraoApoio($vo, $assunto){
-		$arraymensagem = voMensageriaRegistro::getTextoPadraoEmailDespachoDemanda($vo, $assunto);
-		$mensagem = $arraymensagem[0];
-		$assunto = $arraymensagem[1];
-	
-		$mailapoio = $vo->emailEnvioApoio;
-		if(!isAtributoValido($mailapoio)){
-			//$vo = new voDemandaTramitacao();
-			if(isAtributoValido($vo->cdPessoaRespApoio)){
-				try{
-					$retornousu = getUsuarioInfoVO(array($vo->cdPessoaRespApoio, $vo->cdPessoaRespUNCT));
-					if(!is_array($retornousu)){
-						$vousuinfo = $retornousu;
-						$listaEmailTemp[] = $vousuinfo->email;
-					}else{
-						foreach ($retornousu as $vousuinfo){
-							$listaEmailTemp[] = $vousuinfo->email;
-						}
-					}
-						
-				}catch(Exception $ex){
-					$mensagem .= getTextoHTMLDestacado("<br>ATENÇÃO: Email apoio inválido|" . $ex->getMessage());
-				}
-			}else{
-				$mensagem .= getTextoHTMLDestacado("<br>ATENÇÃO: apoio não selecionado.");
-			}
-		}else{
-			$listaEmailTemp[] = $mailapoio;
-		}
-	
-		//$listaEmailTemp[] = email_sefaz::$REMETENTE_CHEFE_UNCT;
-		$arraytemp = $this->enviarEmailDespacho($assunto, $mensagem, $listaEmailTemp);
-		$enviado = $arraytemp[0];
-		$log = $arraytemp[1] . $mensagem;
-	
-		$vo->setMsgComplementarRetornoTela("<br>$log", false);
-	}*/
-	
 	/**
 	 * email despacho padrao com o controle de log
 	 * @param string $assunto
@@ -1428,7 +1394,7 @@ class dbDemandaTramitacao extends dbprocesso {
 		} catch ( Exception $e ) {
 			//echo "DEU ROLLBACK";
 			$this->cDb->rollback ();
-			throw new Exception ( $e->getMessage () );
+			throw $e;
 		}
 	}
 	function excluirDemandaTramDoc($voDemandaTram) {

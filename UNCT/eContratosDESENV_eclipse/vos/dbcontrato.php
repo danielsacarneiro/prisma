@@ -87,6 +87,8 @@ class dbcontrato extends dbprocesso {
 		        "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrCdContratoPNCP,
 		        "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrProcLicitatorio,
 		        "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrInCaracteristicas,
+		        
+		        "$nmTabelaContratoInfo." . voProcLicitatorio::$nmAtrCdDispensaArtigo,
 		    
 				getSQLCOALESCE(array("$nmTabelaContratoInfo.".voProcLicitatorio::$nmAtrCdModalidade, vocontrato::$nmAtrCdModalidadeProcessoLicContrato), voProcLicitatorio::$nmAtrCdModalidade),
 				getSQLCOALESCE($arrayCoalesce, vocontrato::$nmAtrProcessoLicContrato),
@@ -470,6 +472,7 @@ class dbcontrato extends dbprocesso {
 			"$nmTabelaContratoInfo." . voContratoInfo::$nmAtrInVariosItens,
 			"$nmTabelaContratoInfo." . voContratoInfo::$nmAtrProcLicitatorio,
 			"$nmTabelaContratoMater." . vocontrato::$nmAtrDtVigenciaInicialContrato . " AS " . vocontrato::$NmColDtInicioVigenciaMater,
+		    "$nmTabelaContratoMater." . vocontrato::$nmAtrIdRemessaTCE . " AS " . filtroManterContrato::$NmColIdRemessaTCEMater,
 			getSQLCOALESCE($arrayCoalesceResponsavel, vocontrato::$nmAtrGestorPessoaContrato),
 			"$nmTabelaContratoLicon." . voContratoLicon::$nmAtrSituacao,
 			"TAB1." . vousuario::$nmAtrName . " AS " . voentidade::$nmAtrNmUsuarioInclusao,
@@ -843,6 +846,10 @@ class dbcontrato extends dbprocesso {
 		$strValidar = "constitui*constitue";
 		if(existeStr1NaStr2ComSeparador($strInicio, $strValidar, false)){
 			throw new excecaoAtributoInvalido("Verifique o início do campo 'objeto' do termo. Exclua palavras tais como '$strValidar'");
+		}
+		
+		if(existeStr1NaStr2("xxx", mb_strtolower($objeto))){
+		    throw new excecaoAtributoInvalido("Trecho 'xxx' não permitido para o objeto do termo.");
 		}
 		
 		$arraystrValidar = array("reajus", "reequi", "revi");

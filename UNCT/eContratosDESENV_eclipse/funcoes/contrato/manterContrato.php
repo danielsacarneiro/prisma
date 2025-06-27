@@ -82,6 +82,8 @@ setCabecalho($titulo);
 	
     $idCampoCarac = vocontrato::$nmAtrInCaracteristicas;
     $nmCampoCarac = $idCampoCarac ."[]";
+    
+    //varDumpAdmin(getArrayNomesCamposTransferidosManterContrato());
 ?>
 <!DOCTYPE html>    
 <HEAD>
@@ -101,8 +103,9 @@ setCabecalho($titulo);
 
 <SCRIPT language="JavaScript" type="text/javascript">
 <?php
-		 $varNomesAlternativos = "varJSNomesAlternativos";
-		 $pArrayAtributos = array(
+		 $varNomesAlternativos = "varJSNomesAlternativos";		 
+		 $pArrayAtributos = getArrayNomesCamposTransferidosManterContrato();		 
+		 /*$pArrayAtributos = array(
 		 		//vocontrato::$nmAtrProcessoLicContrato,
 		 		//vocontrato::$nmAtrGestorContrato,
 		 		vocontrato::$nmAtrContratadaContrato,
@@ -112,8 +115,7 @@ setCabecalho($titulo);
 		 		vocontrato::$nmAtrVlGlobalContrato,
 		 		vocontrato::$nmAtrVlMensalContrato,
 		 		voContratoInfo::$nmAtrInEscopo,
-		 );
-		 		 	
+		 );*/		 		 	
 		 echo montarHashNomeAlternativo($pArrayAtributos, $varNomesAlternativos, true);
 ?>
 
@@ -502,6 +504,9 @@ function carregaDadosContrato(pCampoChamada=null){
 	var sqEspecie = document.frm_principal.<?=vocontrato::$nmAtrSqEspecieContrato?>.value;
 	var dataVigencia = document.frm_principal.<?=vocontrato::$nmAtrDtAssinaturaContrato?>.value;
 
+	//marreta com o campo separador
+	var inCaract = retornarValoresCheckBoxesSelecionadosComoString('<?=$nmCampoCarac?>',true, '<?=constantes::$CD_CAMPO_SEPARADOR_AUXILIAR?>');
+
 	var funcao = document.frm_principal.funcao.value;
 	var isAlteracao = funcao == "<?=constantes::$CD_FUNCAO_ALTERAR?>";
 
@@ -528,12 +533,31 @@ function carregaDadosContrato(pCampoChamada=null){
 			str = "null"+ '<?=CAMPO_SEPARADOR?>' + anoContrato + '<?=CAMPO_SEPARADOR?>' + cdContrato + '<?=CAMPO_SEPARADOR?>' 
 			+ tipoContrato + '<?=CAMPO_SEPARADOR?>' + cdEspecie
 			+ '<?=CAMPO_SEPARADOR?>' + sqEspecie
-			+ '<?=CAMPO_SEPARADOR?>' + dataVigencia;
+			+ '<?=CAMPO_SEPARADOR?>' + dataVigencia
+			+ '<?=CAMPO_SEPARADOR?>' + inCaract;
+
+			//alert(inCaract);
 			//vai no ajax
 			getDadosPorChaveGenerica(str, 'campoDadosManterContrato.php', '<?=vocontrato::$ID_REQ_DIV_DADOS_MANTER_CONTRATO?>', copiarDadosTermoAnterior);
 			
 			limpaDadosContrato(pCampoChamada);
 		}
+	}
+}
+
+function copiaDadosPorTpCampo(campoTela, campoAlternativo){
+	//realizarOperacao(() => selecionarRadio('$nmradio', '$chaveregistro'));	
+	try{
+		//alert(campoTela.name + " tipo: " + campoTela.type);
+		if(campoTela.type=="radio"){
+			if(campoAlternativo != null){
+				realizarOperacao(() => selecionarRadio(campoTela.name, campoAlternativo.value));
+			}			
+		}else{	
+			campoTela.value = campoAlternativo.value;
+		}
+	}catch(ex){
+		;
 	}
 }
 
@@ -551,10 +575,12 @@ function carregaDadosContrato(pCampoChamada=null){
 			nmCampoTela = colecaoChaves[i];			
 			nmCampoAlternativo = colecao[nmCampoTela];
 			if(nmCampoAlternativo != null){
-				//alert(nmCampoAlternativo);
+				//alert(nmCampoAlternativo);						
 				var campoTela = document.getElementById(nmCampoTela);
 				var campoAlternativo = document.getElementById(nmCampoAlternativo);
-				campoTela.value = campoAlternativo.value;
+				if(campoTela != null){
+					copiaDadosPorTpCampo(campoTela, campoAlternativo);
+				}				
 			}			
 			//alert("NOME CAMPO:" + nmCampoTela + "|hidden:"+ nmCampoAlternativo + "|VALOR => campoTela:" + campoTela.value + "|campoAlternativoHidden:" + campoAlternativo.value);	
 		}
@@ -580,7 +606,6 @@ function setaCarregarDadosTermoSelecionadoPorCaracteristicas(){
 function copiarDadosTermoAnterior(){
 	setaCarregarDadosTermoSelecionadoPorCaracteristicas();
 	setValorCamposNomesAlternativos(<?=$varNomesAlternativos?>);
-	var documento = document.frm_principal;
 }
 
 function limpaDadosContrato(pCampoChamada=null){
@@ -649,15 +674,7 @@ function formatarEmpenho(pCampo){
 			removerCaracterer(pCampo, primeira, '');
 			exibirMensagem("Verifique o formato correto.");
 			focarCampo(pCampo);
-		}
-
-		/*var filtro = "/^([0-9])*$";
-		if (!filtro.test(primeira)) {
-			removerCaracterer(pCampo, primeira, '');
-			exibirMensagem("Formato incorreto.");
-			focarCampo(pCampo);
-		}*/
-			
+		}			
 	}
 
 	removerCaracterer(pCampo, ' ', '');
@@ -704,7 +721,9 @@ function iniciar(){
 				, 'dt1'
 				, 'dt2'
 				, '<?=vocontrato::$nmAtrNumPrazo?>'
-				,'<?=vocontrato::$nmAtrTpContagemPrazo?>');
+				,'<?=vocontrato::$nmAtrTpContagemPrazo?>'
+				,'<?=vocontrato::$nmAtrDtVigenciaInicialContrato?>'
+				,'<?=vocontrato::$nmAtrDtVigenciaFinalContrato?>');
 	}
 }
 
@@ -869,7 +888,7 @@ function iniciar(){
             	       name="<?=vocontrato::$nmAtrDtVigenciaInicialContrato?>" 
             			value="<?php echo($dtVigenciaInicial);?>"
             			onkeyup="formatarCampoData(this, event, false);" 
-            			onChange='zeraValorGlobal();'
+            			onChange='zeraValorGlobal(); iniciar();'
             			class="camponaoobrigatorio" 
             			size="10" 
             			maxlength="10" required > a
@@ -889,6 +908,7 @@ function iniciar(){
 	            $array[2] = vocontrato::$nmAtrTpContagemPrazo;
 	            $array[3] = vocontrato::$nmAtrNumPrazo;
 	            $array[4] = $voContrato;
+	            $array[8] = vocontrato::$nmAtrDtVigenciaFinalContrato;
 	           	           	            
 	            echo getTextoHTMLNegrito("Cálculo auxiliar do período do contrato: ") . getComponenteHTMLPeriodoDiasMesesAnos($array);            
             ?>          			

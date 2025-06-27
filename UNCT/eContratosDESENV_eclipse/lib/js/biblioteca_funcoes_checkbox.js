@@ -180,18 +180,21 @@ function isItemCheckBoxSelecionado(pNmCheckBox, pValorItem) {
 
 //Retorna uma String com os checkBoxes "pNmCheckBox" passado como parâmetro Separados por CD_CAMPO_SEPARADOR_AUX
 // Os campos devem estar separados pela constante CD_CAMPO_SEPARADOR
-function retornarValoresCheckBoxesSelecionadosComoString(pNmCheckBox, pSemCampoSeparadorFinal=false) {
+function retornarValoresCheckBoxesSelecionadosComoString(pNmCheckBox, pSemCampoSeparadorFinal=false, pSeparador=null) {
+	if(!isAtributoValido(pSeparador)){
+		pSeparador = CD_CAMPO_SEPARADOR_AUX;
+	}
 	var contador = 0;
 	var stringRetorno = "";
 
 	arrayCheckBoxes = retornarValoresCheckBoxesSelecionadosComoArray(pNmCheckBox);
 	var i = 0;
 	for (i = 0; i < arrayCheckBoxes.length; i++) {
-		stringRetorno = stringRetorno + arrayCheckBoxes[i] + CD_CAMPO_SEPARADOR_AUX;
+		stringRetorno = stringRetorno + arrayCheckBoxes[i] + pSeparador;
 	}
 	
 	if(pSemCampoSeparadorFinal){
-		stringRetorno = stringRetorno.substring(0, stringRetorno.lastIndexOf(CD_CAMPO_SEPARADOR_AUX));
+		stringRetorno = stringRetorno.substring(0, stringRetorno.lastIndexOf(pSeparador));
 	}
 		
 	return stringRetorno;

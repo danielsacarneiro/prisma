@@ -6,7 +6,7 @@ Class dominioTabelas extends dominio{
 	static $IS_SERVIDOR_TREIN = false;
 	
 	static $IS_SERVIDOR_PNCP_TREIN = true;
-	static $IS_SERVIDOR_REMESA_TCE_TREIN = true;
+	static $IS_SERVIDOR_REMESA_TCE_TREIN = false;
 	static $IS_VALIDACAO_CERTIFICADO_PNCP_ATIVO = false;
 	
 	static $IN_DOC_GERADO = 1;
@@ -44,6 +44,14 @@ Class dominioTabelas extends dominio{
 	static $CD_UNID_DILC_SEC = 4;
 	static $CD_UNID_GCOMP = 5;
 	static $CD_UNID_ATJ = 6;
+	
+	
+	static function getColecaoNmSetorSEI(){
+	    return array(
+	            static::$CD_UNID_GEAC => "GEAC", 
+	            static::$CD_UNID_GEAC_APOST => "GEAC-APOSTILAMENTO",
+	    );
+	}
 	
 	static function getColecaoMapeamentoUnidadeSetor(){
 		$retorno[dominioSetor::$CD_SETOR_GEAC] = array(STATIC::$CD_UNID_GEAC, STATIC::$CD_UNID_GEAC_APOST);

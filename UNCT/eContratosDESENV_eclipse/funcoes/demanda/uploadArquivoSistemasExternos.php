@@ -74,20 +74,40 @@ $funcao = getAtributoHTMLGETouPOST("funcao");
 			            <TD class="conteinerbarraacoes">
 			            <TABLE id="table_barraacoes" class="barraacoes" cellpadding="0" cellspacing="0">
 			                <TBODY>
+			                	<TR>
+                                	<TD halign="left" colspan="4">
+                                	<DIV class="textoseparadorgrupocampos">
+                                	Selecione o arquivo para enviar ao sistema externo!
+                                	<br>*Verifique também se não se trata de dispensa de cadastro no Remessa TCE.
+                                	</DIV>
+                                	</TD>
+                                </TR>        	        	
+			                
 			                    <TR>
 			            		<TH class="campoformulario" width='1%' nowrap>Arquivo:</TH>
 			            		<TD class="campoformulario" colspan="3">
 			            		<?php 			            		
 		                			$borrachaUpload = getBorracha(array(voDocumento::$ID_REQ_FILE_UPLOAD),$jsUpload);                	
 		                			echo "<b>Novo:</b> " . getInputFile(voDocumento::$ID_REQ_FILE_UPLOAD, voDocumento::$ID_REQ_FILE_UPLOAD, "required onChange='$jsUpload'") . "$borrachaUpload";
-		                					                			
-		                			$dadosdoc = getInputHidden(voDocumento::getNmTabela(), voDocumento::getNmTabela());
-		                			$dadosdoc .= getInputText(voDocumento::$nmAtrSq, voDocumento::$nmAtrSq, "","camporeadonly",15, null, "readonly")
-		                			. getLinkPesquisa("../documento/index.php?" . constantes::$ID_REQ_PERMITE_BOTAO_GERAL_LUPA . "=S$strlink")
-		                			. getBorracha(array(voDocumento::getNmTabela(), voDocumento::$nmAtrSq));
+		                			
+		                			include_once(caminho_util. "dominioSimNao.php");
+		                			$comboSimNao = new select(dominioSimNao::getColecao());
+		                			
+		                			echo " |Enviar para o SEI de Registro?" . $comboSimNao->getHtmlCombo(voDemandaTramitacao::$nmAtrInCaracteristicas,voDemandaTramitacao::$nmAtrInCaracteristicas, 
+		                			        $vo->inCaracteristicas, true, "campoobrigatorio", false);
 				                ?>  
 								</TD>
-			        			</TR>			                    
+			        			</TR>
+                                <TR>
+                                	<TD halign="left" colspan="4">
+<b>Fundamentação legal</b>:<br>
+Art. 9º Os prazos de envio dos dados através do RemessaTCEPE serão os seguintes: 
+[...]
+IV - até a data da publicação do extrato do instrumento jurídico na imprensa oficial ou no Portal Nacional de Contratações Públicas (PNCP), para a alimentação dos dados e documentos do instrumento jurídico;
+V - até a data de envio da remessa para a alimentação dos dados e documentos relativos aos termos aditivos e apostilamentos dos instrumentos jurídicos celebrados no período de competência a que se refere a remessa, considerando para tanto a data de publicação do respectivo extrato;                                	
+                                	</TD>
+                                </TR>        	        	
+			        						                    
 						        <TR>
 						            <TD class="conteinerbarraacoes" colspan=2>
 						            <TABLE id="table_barraacoes" class="barraacoes" cellpadding="0" cellspacing="0">

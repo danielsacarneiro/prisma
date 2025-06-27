@@ -158,7 +158,7 @@ function confirmar() {
 				if(isAtributoValido($vo->SEIProrrogacao)){
 				    $SEiprorrog = $vo->SEIProrrogacao;				    
 				    $SEiprorrog = voDemandaTramitacao::getNumeroPRTComMascara($SEiprorrog, false);
-				    $SEiprorrog = getSEIExibicaoPadraoEconti($SEiprorrog);
+				    $SEiprorrog = getSEIExibicaoPadraoEcontiComDadosUnidade($SEiprorrog);
 					//echo getTextoHTMLNegrito("| SEI.Prorrogação: "). getDetalhamentoHTML("", "", voDemandaTramitacao::getNumeroPRTComMascara($vo->SEIProrrogacao, false));
 				}
 				echo $SEiprorrog;

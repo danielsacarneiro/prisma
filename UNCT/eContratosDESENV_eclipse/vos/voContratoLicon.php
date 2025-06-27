@@ -155,10 +155,29 @@ class voContratoLicon extends voentidade {
 	
 	function getArrayAtributosFiltroListar($filtro){
 		$chave = getAtributoHTMLGETouPOST("chave");
+		
 		if(isAtributoValido($chave)){
-			$vocontrato = new vocontrato();
-			$vocontrato->getVOExplodeChave();
-			$vosessao = $vocontrato;
+		    //identificar quando a chave eh de um contrato ou quando eh de um contratolicon para a funcao listar
+		    $arraychave = explode(constantes::$CD_CAMPO_SEPARADOR, $chave);
+		    /*$numCamposChaveContrato = 7;
+		     $numCamposChaveContratoLicon = 11;*/
+		    $tamchave = count($arraychave);
+		    $isvocontratolicon = $tamchave >= count(voContratoLicon::getAtributosChaveLogica());
+		    
+		    /*varDumpAdmin(count(vocontrato::getAtributosChaveLogica())); = 5
+		     varDumpAdmin(count(voContratoLicon::getAtributosChaveLogica())); = 8*/
+		    
+		    if($isvocontratolicon){
+		        $vocontratolicon = new voContratoLicon();
+		        $vocontratolicon->getVOExplodeChave();		        
+		        $vocontrato = $vocontratolicon->vodemandacontrato->voContrato;		        
+		    }else{
+		        $vocontrato = new vocontrato();
+		        $vocontrato->getVOExplodeChave();		        
+		    }			
+		    
+			$vosessao = $vocontrato;			
+			//varDumpAdmin($vocontrato);
 			//$filtro = new filtroManterContratoLicon();
 			$filtro->anoContrato = $vosessao->anoContrato;
 			$filtro->cdContrato = $vosessao->cdContrato;

@@ -145,23 +145,40 @@ include_once 'voContratoLicon.php';
   		
   		$vlglobal = $vocontrato->vlGlobalSQL;
   		$vlglobalMoeda = getMoeda($vocontrato->vlGlobalSQL);
-  		
+  		 
   		$vlDispensa = dominioDispensaLicitacao::getValorLimiteDispensa($vocontratoinfo->cdClassificacao);
-  		$vlDispensaMoeda = getMoeda($vlDispensa);
   		
-  		$isdispensado = $vlDispensa >= $vlglobal; 
-  		/*if($isdispensado){
-  			if($vo->situacao != dominioSituacaoContratoLicon::$CD_SITUACAO_DISPENSADO_VALOR){
-  				//$vo = new vocontrato();
-  				//$vo->acrescentarMsgComplementarRetornoTela("Apenas como informação, o contrato '$vlglobalMoeda' permite a dispensa do cadastro. Valor limite: '$vlDispensaMoeda'.");
-  			}
-  		}else if($vo->situacao == dominioSituacaoContratoLicon::$CD_SITUACAO_DISPENSADO_VALOR){
-  			throw new excecaoGenerica("Erro ao cadastrar situação não permitida.");
-  		}*/
+  		//atualizado conforme Resolução nº 262/2024
+  		$arraydispensa = array_keys(dominioDispensaLicitacao::getColecaoDispensaValor());  		
+  		
+  		//$vocontratoinfo = new voContratoInfo();
+  		$cddispensa = $vocontratoinfo->vopl->cdDispensaArtigo;
+  		$isdispensa = $vocontratoinfo->vopl->cdModalidade == dominioModalidadeProcLicitatorio::$CD_MODALIDADE_DISPENSA;  		
+  		//if($isdispensa && !isAtributoValido($cddispensa)){
+  		if($isdispensa && !isAtributoValido($cddispensa)){
+  		    throw new excecaoAtributoObrigatorio("Indicação do art. de dispensa é obrigatória!");
+  		}
+  		$isdispensado = $isdispensa && in_array($cddispensa, $arraydispensa);
+  		
+  		//$vlDispensaMoeda = getMoeda($vlDispensa);  		
+  		//$isdispensado = $vlDispensa >= $vlglobal; 
   		  		
-  		if(!$isdispensado && $vo->situacao == dominioSituacaoContratoLicon::$CD_SITUACAO_DISPENSADO_VALOR){
-  			throw new excecaoGenerica("Erro ao cadastrar situação não permitida.");  		 	
-  		}  		
+  		$CDSITUACAO = $vo->situacao;
+  		
+  		/*varDumpAdmin($arraydispensa);
+  		varDumpAdmin(in_array($cddispensa, $arraydispensa));
+  		varDumpAdmin($isdispensado);
+  		varDumpAdmin($CDSITUACAO);*/  		
+  		
+  		if($isdispensado){
+  		    if($CDSITUACAO != dominioSituacaoContratoLicon::$CD_SITUACAO_DISPENSADO_VALOR){
+  			   throw new excecaoGenerica("Termo está dispensado de cadastro no Remessa TCE (Verificar se a previsão legal está atualizada!).");
+  		    }
+  		}else if($CDSITUACAO == dominioSituacaoContratoLicon::$CD_SITUACAO_DISPENSADO_VALOR){
+  		    throw new excecaoGenerica("Termo não permite dispensa de cadastro no Remessa TCE.");
+  		}
+  		
+  		//throw new excecaoGenerica("CAAAAAAAAAAAAALMA. " . in_array($cddispensa, $arraydispensa));
   		
   	}
   	 

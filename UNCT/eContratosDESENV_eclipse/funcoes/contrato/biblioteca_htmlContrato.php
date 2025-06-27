@@ -248,7 +248,8 @@ function getContratoDetalhamentoParam($arrayParametro) {
 		$voContratoInfoPK = voContratoInfo::getVOContratoInfoDeUmVoContrato($voContrato);		
 		try{
 			//varDumpAdmin($voContratoInfoPK);
-			$colecao = $voContratoInfoPK->dbprocesso->consultarPorChaveTela($voContratoInfoPK, false);		
+			$colecao = $voContratoInfoPK->dbprocesso->consultarPorChaveTela($voContratoInfoPK, false);
+			$idRemessaTCEMater = $colecao[filtroManterContrato::$NmColIdRemessaTCEMater];
 			$voContratoInfoPK->getDadosBanco($colecao);
 		}catch (excecaoChaveRegistroInexistente $ex){
 				//echooAdmin($ex->getMessage());
@@ -263,25 +264,6 @@ function getContratoDetalhamentoParam($arrayParametro) {
 						
 				//neste caso, está no contrato é detalhado
 				echo getLinkPesquisa ( "../contrato/detalharContrato.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&chave=" . $chaveContrato ) . "&nbsp;";
-				/*echo "&nbsp;".getImagemLink("../" .voContratoInfo::getNmFuncaoConsolidacao()."/index.php?funcao=" . constantes::$CD_FUNCAO_LISTAR . "&chave=" . $voContratoInfo->getValorChaveHTML()
-							, "/novomenu/s02.contrato.consolidacao.png", null, null, "Con.", '_blank');							
-				//como ja importou na chamada acima do linkimagem, nao precisa mais importar
-				$importartooltips = false;
-				
-				if(!$isTelaDetalharContratoInfo){
-					$arrayimagemlink = array("../" .voContratoInfo::getNmTabela()."/detalhar.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&chave=" . $voContratoInfo->getValorChaveHTML()
-							, "/novomenu/s02.contrato.geral.png", null, null, "Geral", true);
-					$arrayimagemlink[6] = $importartooltips;
-					echo " | " . getImagemLinkArray($arrayimagemlink);						
-					//echo " | " . getLinkTexto("Info.Gerais", "../" .voContratoInfo::getNmTabela()."/detalhar.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&chave=" . $voContratoInfo->getValorChaveHTML(), null, true);
-				}
-				$nmPaginaChamada = $_SERVER['PHP_SELF'];
-				$isPaginaMovimentacao = existeStr1NaStr2("movimentacao", $nmPaginaChamada);
-				
-				if(!$isPaginaMovimentacao){					
-					echo " | " . getLinkMovimentacoesContrato($voContrato);
-				}*/				
-				
 				echo getLinkMovimentacoesContrato($voContrato, false);
 								
 				echo " | " . getLinkTexto("Eventos", "../" .voContratoEvento::getNmTabela()."/index.php?funcao=" . constantes::$CD_FUNCAO_LISTAR . "&chave=" . $voContratoInfo->getValorChaveHTML(), null, true);
@@ -322,12 +304,15 @@ function getContratoDetalhamentoParam($arrayParametro) {
 					echo " | $linkSEIRegistro";
 				}
 				
+				if(isAtributoValido($idRemessaTCEMater)){
+    				$linkRemessaTCE = getLinkTexto("TCE", getLinkContratoTCE($voContrato, $idRemessaTCEMater), null, false, true); 
+    				echo " | $linkRemessaTCE";
+				}
+				
 				if(isUsuarioAdmin()){
 				    $linkPNCP = getLinkTexto("PNCP", getLinkContratoPNCP('10572014000133', 2024, 14), null, false, true);
-				    
-				    //function getLinkTexto($texto, $href, $javascript=null, $isJanelaAuxiliar=false, $isAbrirOutraJanela=false, $class="linkNormal") {
     				echo " | $linkPNCP";
-				}
+				}							
 				
 			$conectorTemp = "<br>";			
 			if(isAtributoValido($infoVigencia)){
@@ -2730,6 +2715,11 @@ function getDadosManterContrato($chave) {
 		
 		$arrayChave = explode(CAMPO_SEPARADOR, $chave);
 		$dataVigencia = $arrayChave[6];	
+		$inCarac = $arrayChave[7];
+		$inCarac = str_replace(constantes::$CD_CAMPO_SEPARADOR_AUXILIAR, CAMPO_SEPARADOR, $inCarac);
+		
+		$vo->inCaracteristicas = $inCarac;
+		//varDumpAdmin($inCarac);
 		if(isAtributoValido($dataVigencia)){
 			$vo->dtAssinatura = $dataVigencia;
 			$msg = " na data $dataVigencia";
@@ -2778,11 +2768,10 @@ function getCamposManterContrato($recordSet, $voContratoInseridoNaTela=null){
 			//		&& getFuncaoOperacaoHTML() == constantes::$CD_FUNCAO_INCLUIR
 		;
 		
-		$isApostilamento = $voContratoInseridoNaTela != null 
+		/*$isApostilamento = $voContratoInseridoNaTela != null 
 			&& $voContratoInseridoNaTela->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO;	
 		
-		$dtAssinatura = $voContratoInseridoNaTela->dtAssinatura;
-		$isDataAssinaturaValida = isAtributoValido($dtAssinatura);
+		$dtAssinatura = $voContratoInseridoNaTela->dtAssinatura;*/
 			
 		if(!$isInclusaoMater){
 			if(!$temContratoInfo){
@@ -2796,9 +2785,11 @@ function getCamposManterContrato($recordSet, $voContratoInseridoNaTela=null){
 			}
 		
 			if($voContrato != null){
+			    
+			    $lupatermo = getLinkPesquisaVO($voContrato, "detalharContrato.php");			    
 				$retorno .= getTextoHTMLDestacado(getTextoLink("Copiar dados último termo vigente ("
 					. getTextoHTMLNegrito(getContratoDetalhamentoAvulso($voContrato, true)) 
-					. ").", "#", "onclick='$nmFuncaoJSCopiaDados()'")) . "<br>";
+					. ").", "#", "onclick='$nmFuncaoJSCopiaDados()'")) . "$lupatermo<br>";
 					
 				$retorno .= "Vigência: " . getInputText(vocontrato::$ID_REQ_DtVigenciaInicialTermoAnterior, vocontrato::$ID_REQ_DtVigenciaInicialTermoAnterior, getData($voContrato->dtVigenciaInicial), constantes::$CD_CLASS_CAMPO_READONLY);
 				$retorno .= " a " . getInputText(vocontrato::$ID_REQ_DtVigenciaFinalTermoAnterior, vocontrato::$ID_REQ_DtVigenciaFinalTermoAnterior, getData($voContrato->dtVigenciaFinal), constantes::$CD_CLASS_CAMPO_READONLY);
@@ -2806,8 +2797,9 @@ function getCamposManterContrato($recordSet, $voContratoInseridoNaTela=null){
 				//echo $voContrato->toString();
 				$arrayPrazo = getNumMesesUltimaProrrogacaoHTML($voContrato);
 				$retorno .= $arrayPrazo[1];
-								
-				$pArray = array(vocontrato::$nmAtrGestorContrato => $voContrato->gestor,
+				 
+				//COMENTADO EM 26.06.2025 AVALIAR IMPACTO
+				/* $pArray = array(vocontrato::$nmAtrGestorContrato => $voContrato->gestor,
 						vocontrato::$nmAtrProcessoLicContrato => $voContrato->procLic,
 						vocontrato::$nmAtrContratadaContrato => $voContrato->contratada,
 						vocontrato::$nmAtrVlGlobalContrato => $voContrato->vlGlobal,
@@ -2822,17 +2814,20 @@ function getCamposManterContrato($recordSet, $voContratoInseridoNaTela=null){
 				if($isApostilamento){
 					//apostilamento nao tem data inicial sincronizada com o ultimo termo aditivo
 					$campovalorVigenciaDtInicial = $dtAssinatura;
-					//if($isDataAssinaturaValida){
-						//apostilamento tem a data fim de vigencia do ultimo termo vigente
-						//desde que a data seja passada para buscar o termo vigente a epoca do apostilamento 
-						$campovalorVigenciaDtFinal = getData($voContrato->dtVigenciaFinal);
-					//}
+				    $campovalorVigenciaDtFinal = getData($voContrato->dtVigenciaFinal);					
 				}
 				
 				$pArray[vocontrato::$nmAtrDtVigenciaInicialContrato] = $campovalorVigenciaDtInicial;
 				$pArray[vocontrato::$nmAtrDtVigenciaFinalContrato] = $campovalorVigenciaDtFinal;
+				$pArray[vocontrato::$nmAtrTpContagemPrazo] = $voContrato->tpContagemPrazo;
+				$pArray[vocontrato::$nmAtrDtExecucaoInicialContrato] = getData($voContrato->dtExecucaoInicialSQL);*/
 				
-				$retorno .= getInputHiddenPorArrayNomeAlternativo($pArray); 
+				//varDumpAdmin($voContratoInseridoNaTela);				
+				$pArray = getArrayNomesAlternativosManterContrato($voContrato, $voContratoInfo, $voContratoInseridoNaTela);
+				
+				$retorno .= getInputHiddenPorArrayNomeAlternativo($pArray);
+				
+				//varDumpAdmin($retorno);
 				
 				//$retorno .= getTagHtmlJavaScript("$nmFuncaoJSCopiaDados();");
 		
@@ -2841,6 +2836,65 @@ function getCamposManterContrato($recordSet, $voContratoInseridoNaTela=null){
 	}
 
 	return $retorno;
+}
+
+/**
+ * retorna apenas as chaves dos atributos usados para transferir os dados do termo anterior
+ * na tela de manterContrato
+ */
+function getArrayNomesCamposTransferidosManterContrato(){
+    return array_keys(getArrayNomesAlternativosManterContrato(NULL, NULL, NULL));
+}
+
+/**
+ * 
+ * @param vocontrato $voContrato
+ * @param voContratoInfo $voContratoInfo
+ * @param vocontrato $voContratoInseridoNaTela
+ * @return NULL[]|string[]|array[]
+ */
+function getArrayNomesAlternativosManterContrato($voContrato, $voContratoInfo, $voContratoInseridoNaTela){
+    
+    $isApostilamento = $voContratoInseridoNaTela != null && $voContratoInseridoNaTela->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO;    
+    $dtAssinatura = $voContratoInseridoNaTela->dtAssinatura;    
+    
+    $pArray = array(vocontrato::$nmAtrGestorContrato => $voContrato->gestor,
+            vocontrato::$nmAtrProcessoLicContrato => $voContrato->procLic,
+            vocontrato::$nmAtrContratadaContrato => $voContrato->contratada,
+            vocontrato::$nmAtrVlGlobalContrato => $voContrato->vlGlobal,
+            vocontrato::$nmAtrVlMensalContrato => $voContrato->vlMensal,
+            voContratoInfo::$nmAtrInEscopo => $voContratoInfo->inEscopo,
+            vocontrato::$nmAtrDocContratadaContrato => documentoPessoa::getNumeroDocFormatado($voContrato->docContratada),
+    );
+    
+    //a data inicial a ser preenchida na tela vai com o valor da data final do termo anterior
+    $campovalorVigenciaDtInicial = somarOuSubtrairDiasNaData(getData($voContrato->dtVigenciaFinal), 1);
+    $campovalorVigenciaDtFinal = "";
+    if($isApostilamento){
+        //apostilamento nao tem data inicial sincronizada com o ultimo termo aditivo
+        $campovalorVigenciaDtInicial = $dtAssinatura;
+        $campovalorVigenciaDtFinal = getData($voContrato->dtVigenciaFinal);
+    }
+    
+    //$voContrato = new vocontrato();
+    //$voContratoInfo = new voContratoInfo();
+    $pArray[vocontrato::$nmAtrDtVigenciaInicialContrato] = $campovalorVigenciaDtInicial;
+    $pArray[vocontrato::$nmAtrDtVigenciaFinalContrato] = $campovalorVigenciaDtFinal;
+    $pArray[vocontrato::$nmAtrDtExecucaoInicialContrato] = getData($voContrato->dtExecucaoInicialSQL);
+    
+    $colecaoAlteraPrazo = dominioCaracteristicasContrato::getColecaoAlteraVigencia(true, true);
+    $colecaoAlteraPrazo = array_keys($colecaoAlteraPrazo);
+    $incarac = $voContratoInseridoNaTela->inCaracteristicas;
+    $ismodvigencia = existePeloMenosUmItemNoArrayOuString($colecaoAlteraPrazo, $incarac);
+    //varDumpAdmin($colecaoAlteraPrazo);
+    if(!$ismodvigencia){
+        //varDumpAdmin("ENTROU");
+        $pArray[vocontrato::$nmAtrTpContagemPrazo] = $voContrato->tpContagemPrazo;
+        $pArray[vocontrato::$nmAtrNumPrazo] = intval($voContrato->numPrazo);        
+    }
+    
+    return $pArray;
+    
 }
 
 /**
@@ -7180,6 +7234,35 @@ function getRetornoHTMLAssinaturaTermo($numDoc){
             $idText = vocontrato::$ID_REQ_DtUltimaAssinaturaSEI;
             $retorno .= getInputHidden($idText, $idText, $dtUltima);
         }   
+    }catch(Exception $ex){
+        $retorno = $ex->getMessage();
+    }
+    return $retorno;
+}
+
+function getRetornoHTMLSetoresSEI($SEI){
+    try{
+        if(isAtributoValido($SEI)){
+            //$isemailautoridade = isEmailAutoridadeAssinante($email);
+            $dados = getDadosConsultarSEI($SEI);
+            $unidadesAberto = $dados->UnidadesProcedimentoAberto;
+            if($unidadesAberto != null){
+                foreach ($unidadesAberto as $item){
+                    //varDumpAdmin($item);
+                    $unidade = $item->Unidade;
+                    $usuario = $item->UsuarioAtribuicao;
+                    $nomeusu = $usuario->Nome;
+                    if(isAtributoValido($nomeusu)){
+                        $nomeusu = " ($nomeusu)";
+                    }
+                    $sigla = $unidade->Sigla;
+                    //varDumpAdmin($unidadesAberto);
+                    $retorno .= $sigla . "$nomeusu<br>";                    
+                }
+                $retorno = removerUltimaString("<br>", $retorno);
+                $retorno = getTextoHTMLDestacado($retorno, "blue", false);
+            }
+        }
     }catch(Exception $ex){
         $retorno = $ex->getMessage();
     }

@@ -698,20 +698,25 @@ function getDadosDocumentoSEI($numDoc, $objWS = null){
 	return $ret;
 }
 
-function getLinkSEIAcessoDireto($SEI){	
-	try{
-		if(isAtributoValido($SEI)){
-			$objWS = getObjetoComunicacaoSEI();
-			
-			$ret = consultarProcessoSEIVariasUnidades($objWS, $SEI);
-			
-			$href = $ret->LinkAcesso;
-		}
-	}catch(Exception $ex){
-		tratarExcecaoSEI($ex);
-	}
-	
-	return $href;
+function getDadosConsultarSEI($SEI){
+    try{
+        if(isAtributoValido($SEI)){
+            $objWS = getObjetoComunicacaoSEI();            
+            $ret = consultarProcessoSEIVariasUnidades($objWS, $SEI);
+        }
+    }catch(Exception $ex){
+        tratarExcecaoSEI($ex);
+    }    
+    return $ret;
+}
+
+
+function getLinkSEIAcessoDireto($SEI){
+    $ret = getDadosConsultarSEI($SEI);
+    if(isAtributoValido($ret) && $ret !== false){
+        $retorno = $ret->LinkAcesso;
+    }
+    return $retorno;
 }
 
 function getLinkSEI($SEI, $descricaolink="SEI"){

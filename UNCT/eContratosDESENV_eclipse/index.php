@@ -95,7 +95,7 @@ try{
         static $DS_PESSOA = "Pessoas";
         static $DS_REGISTRO = "Registros";
         static $DS_MENSAGERIA = "Mensageria";
-        static $DS_USUARIOS = "Usuãrios";
+        static $DS_USUARIOS = "Usuários";
         
         static $DS_CONTRATO = "Contratos";
         static $DS_CONTRATO_GERAL = "Geral";

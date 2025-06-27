@@ -129,7 +129,9 @@ include_once (caminho_util."bibliotecaFuncoesPrincipal.php");
     		$msgcompl = "";
     	}
     	
-    	if(intval($vo->cdPai) == intval($vo->cd)){
+    	//varDumpAdmin($vo);
+    	 
+    	if(isAtributoValido($vo->cd) && intval($vo->cdPai) == intval($vo->cd)){
     		throw new excecaoAtributoInvalido("Órgão superior inválido.");
     	}
     	    	

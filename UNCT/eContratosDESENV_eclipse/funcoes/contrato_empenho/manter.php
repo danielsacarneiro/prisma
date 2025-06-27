@@ -226,19 +226,13 @@ function iniciar(){
 	<TD halign="left" colspan="4">
 	<DIV class="textoseparadorgrupocampos">Dados do Empenho:</DIV>
 		<?php
-	if(isUsuarioAdmin()){
 	    $nmDiv = "empenho";
 	    $idText = "teste";
 	    $parray = array($idText, $idText, "");
 	    $parray[6] = 3000;
 	    $parray[7] = " onChange=\"lerDadosDocEmpenho('$nmDiv', '$idText')\"";	    
 	    echo "|Campo auxiliar dados: " . getDivHtmlExpansivel("dados", getInputTextAreaArray($parray), false);
-	    echo getDivHtmlExpansivel($nmDiv, "", true, null, null, false);
-	    
-	    //getDivHtmlExpansivel($nmDiv, $conteudoDiv=null, $visivel=false, $class = 'campoformulario', $corTexto="red", $comImagem=true){
-	    //($idText, $nmText, $value, $class = null, $rows = null, $cols = null, $maxlength = null, $complementoHTML = null) {
-	    //echo compilarHTMLDadosDocEmpenho($idText);
-	}	
+	    echo getDivHtmlExpansivel($nmDiv, "", true, null, null, false);	
 	?>
 	
 	</TD>

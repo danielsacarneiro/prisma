@@ -9,7 +9,8 @@ class dbContratoInfo extends dbprocesso {
 		$nmTabelaPessoaContrato = vopessoa::getNmTabelaStatic ( false );
 		$nmTabelaPessoaGestor = filtroManterContratoInfo::$NmTabelaPessoaGestor;
 		$nmTabelaPessoaFiscal = filtroManterContratoInfo::$NmTabelaPessoaFiscal;
-
+		
+		$nmTabelaContratoMATER = "nmTabelaContratoMATER";
 		$nmTabelaContratoAtual = filtroConsultarContratoConsolidacao::$NmTabContratoATUAL;
 		$nmTabelaContratoInfoRerra = voContratoInfo::$NM_TABELA_RERRA;
 		$nmTabOrgao = vogestor::getNmTabela();
@@ -56,12 +57,19 @@ class dbContratoInfo extends dbprocesso {
 
 				"$nmTabOrgaoInterveniente." . vogestor::$nmAtrDescricao . " AS " . filtroManterContratoInfo::$NmColDsOrgaoInterveniente,
 				"$nmTabOrgaoARP." . vogestor::$nmAtrDescricao . " AS " . filtroManterContratoInfo::$NmColDsOrgaoARP,
+		        
+		        "$nmTabelaContratoMATER." . vocontrato::$nmAtrIdRemessaTCE . " AS " . filtroManterContrato::$NmColIdRemessaTCEMater,
 		);
-
-		$groupbyinterno = $nmTabela . "." . vocontrato::$nmAtrAnoContrato . "," . $nmTabela . "." . vocontrato::$nmAtrCdContrato . "," . $nmTabela . "." . vocontrato::$nmAtrTipoContrato;
 
 		$sqlJoinTabelaContratoAtual = static::getQueryContratoTermoAtualArray(array($nmTabela, $nmTabelaContratoAtual, "\n LEFT JOIN "));
 		$queryJoin .= $sqlJoinTabelaContratoAtual;
+		
+		$queryJoin .= "\n LEFT JOIN $nmTabelaContrato $nmTabelaContratoMATER "; 
+		$queryJoin .= "\n ON $nmTabelaContratoMATER." . vocontrato::$nmAtrAnoContrato . "=" . $nmTabela . "." . voContratoInfo::$nmAtrAnoContrato;		
+		$queryJoin .= "\n AND $nmTabelaContratoMATER." . vocontrato::$nmAtrTipoContrato . "=" . $nmTabela . "." . voContratoInfo::$nmAtrTipoContrato;
+		$queryJoin .= "\n AND $nmTabelaContratoMATER." . vocontrato::$nmAtrCdContrato . "=" . $nmTabela . "." . voContratoInfo::$nmAtrCdContrato;
+		$queryJoin .= "\n AND $nmTabelaContratoMATER." . vocontrato::$nmAtrCdEspecieContrato . "=" . getVarComoString(dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER);
+		$queryJoin .= "\n AND $nmTabelaContratoMATER." . vocontrato::$nmAtrInDesativado . "='N'";
 
 		/*$queryJoin .= "\n LEFT JOIN " . $nmTabelaPessoaContrato;
 		 $queryJoin .= "\n ON ";

@@ -313,6 +313,13 @@ class voDocumento extends voentidade {
 		return isAtributoValido($this->ano) && isAtributoValido($this->cdSetor) && isAtributoValido($this->tp) && isAtributoValido($this->sq);
 	}
 	
+	function isNmArquivoFisicoValido(){
+	    $nmarquivo = $this->link;
+	    $array = explode(".", $nmarquivo);
+	    $extensao = $array[sizeof($array)-1]; 
+	    return isAtributoValido($nmarquivo) && strtolower($extensao) == "pdf";
+	}
+	
 	function getNmArquivoFisico($vocontrato=null, $nmEmpresa=null, $extensaoarquivo=null){
 				if($vocontrato == null){
 					throw new excecaoGenerica("Informação de contrato obrigatória para nome do documento.");
@@ -344,6 +351,7 @@ class voDocumento extends voentidade {
 				//C-SUAD 018-23_1TA_RENOVATION SERVIÇOS _GEAC.CT.475-23
 				
 				if(isAtributoValido($extensaoarquivo)){
+				    $extensaoarquivo = str_replace(".", "", $extensaoarquivo);
 				    $ds .= "." . $extensaoarquivo;
 				}
 				

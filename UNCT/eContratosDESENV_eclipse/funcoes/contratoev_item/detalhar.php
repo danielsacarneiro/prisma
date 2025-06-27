@@ -154,7 +154,7 @@ echo getInputHidden(voContratoEventoItem::$nmAtrSqLote, voContratoEventoItem::$n
 						<TD>
                     		<TABLE class="barraacoesaux" cellpadding="0" cellspacing="0">
 	                    	<TR>
-	                    	<?=getBotoesRodape();?>
+	                    	<?=getBotoesRodape($vo);?>
 						    </TR>
 		                    </TABLE>
 	                    </TD>

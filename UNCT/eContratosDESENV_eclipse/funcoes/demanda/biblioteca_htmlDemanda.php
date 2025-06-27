@@ -1,5 +1,7 @@
 <?php
 
+use Symfony\Polyfill\Mbstring\Mbstring;
+
 function getDemandaDetalhamento($voDemanda, $exibeTipoDemanda = true, $colspan=null){
 	return getDemandaDetalhamentoComLupa($voDemanda, true, $exibeTipoDemanda, $colspan);
 	
@@ -440,9 +442,22 @@ function compilarHTMLDadosDocEmpenho($texto){
     $retorno = extrairDadosTextoExtra($texto);
     //$retorno = extrairDadosTextoSemZero($textodoc);
     $data = $retorno["datas"][0]["valor"];
-    $doc = $retorno["cnpjs"][0]["valor"];
+    $arraycnpjs = $retorno["cnpjs"];
+    //varDumpAdmin($arraycnpjs);
+    
+    $arraycpfs = $retorno["cpfs"];
+    $tAmcnpj = sizeof($arraycnpjs);
+    //varDumpAdmin($tAmcnpj);
+    $temcnpj = isAtributoValido($arraycnpjs[0]["valor"]);
+    if($temcnpj){
+        $doc = $arraycnpjs[1]["valor"];
+        if(!isAtributoValido($doc)){
+            $doc = $arraycnpjs[0]["valor"];
+        }
+    }
+        
     if(!isAtributoValido($doc)){
-        $doc = $retorno["cpfs"][0]["valor"];
+        $doc = $arraycpfs[0]["valor"];
     }
     
     $valor = $retorno["valores_financeiros"][1]["valor"];
@@ -508,6 +523,17 @@ function lerdadosempenhoHTMLInfoDocEmpenho($cdDocSEI, $nmDiv="assinatura_doc"){
     $html .= $script;
     
     return $html;
+}
+
+function exibirHTMLSetoresSEI($SEI, $nmDiv="setores_SEI"){
+    $link = getCaminhoServidorFuncoes() . "contrato/campoDadosAssinaturaTermo.php";
+    //varDumpAdmin($link);
+    $script .= "\nrealizarOperacao(() => getDadosAJAXPorChaveGenerica('$nmDiv', '$SEI', '$link'));";
+    
+    $script = getTagHtmlJavaScript($script);
+    $html .= "&nbsp;&nbsp;<b>Unidades em aberto</b>: ".getDivHtmlExpansivel($nmDiv, "", true). "\n";
+    $html .= $script;
+    return $html;        
 }
 
 function exibirHTMLAssinaturasDocumento($voDoc, $nmDiv="assinatura_doc"){
@@ -578,19 +604,15 @@ function getHtmlDocumentoArray($pArray) {
 		//$voDoc = new voDocumento();
 		//varDumpAdmin($voDoc);
 		$isDocSEI = $voDoc->isDocSEI();		
-		if(isAtributoValido($voDoc->link)){
-		  $linkdoc = getImagemLinkLupaMenor($voDoc);
-		  $temlinkdoc = true;
-		}
 		if($isDocSEI){
 			//$html .= getDocExibicaoPadraoEconti($voDoc->cdDocSEI,false,"/novomenu/s01.documento.png",$voDoc->tp,$cdFormatDOC); 
 			$html .= getDocExibicaoPadraoEconti($voDoc->cdDocSEI,false,"/novomenu/s01.documento.png",dominioTpDocumento::getDescricao($voDoc->tp),$cdFormatDOC);
 			
-			if($temlinkdoc){						
-				$idhtmlNMdoc = $chave . "_nmarquivo";				
-				$html .= getInputHidden($idhtmlNMdoc, $idhtmlNMdoc, $voDoc->link);
-				$html .= $linkdoc;
-			} 
+									
+			$idhtmlNMdoc = $chave . "_nmarquivo";				
+			$html .= getInputHidden($idhtmlNMdoc, $idhtmlNMdoc, $voDoc->link);
+			$linkdoc = getImagemLinkLupaMenor($voDoc);
+			$html .= $linkdoc;			 
 			
 			if($isMostrarAssinaturaDoc && $voDoc->tp == dominioTpDocumento::$CD_TP_DOC_CONTRATO){			    
 			    $html .= exibirHTMLAssinaturasDocumento($voDoc, "assinatura_doc");;			    
@@ -1185,7 +1207,7 @@ function getCorpoEmailAssinaturaSEI($pArrayCamposSubstituicao){
 	ASSUNTO: ".getTextoHTMLNegrito("ASSINATURA DO $codigoContratoCompleto")."
 	<br><br>Ref. SEI nº ".getTextoHTMLDestacado("$numSEI", "blue")
 				
-		. "<br><br><br>A Gerência de Contratos-".dominioSetor::$DS_SETOR_GEAC."/DILC/SEFAZ, vem, por meio deste, convocar para a assinatura do termo supramencionado, cujo objeto é ".getTextoHTMLNegrito($vocontrato->objeto)
+		. "<br><br><br>A Gerência de Contratos-".dominioSetor::$DS_SETOR_GEAC."/SEFAZ, vem, por meio deste, convocar para a assinatura do termo supramencionado, cujo objeto é ".getTextoHTMLNegrito($vocontrato->objeto)
 		."$str_confirmar, com vigência a partir de ".getTextoHTMLNegrito($dtInicioVigencia);
 		
 		$vopessoa = getVOPessoaContratadaContrato($vocontrato);
@@ -2527,7 +2549,35 @@ function getCdContratoLinkSEIRegistro($vocontrato){
 	return getSEIExibicaoPadraoEconti($seiregistro, false, "", "","linkContrato", null, false, "SEI.Registro");		
 }
 
+
 function getSEIExibicaoPadraoEconti($SEI, $linkExterno=false, $imagem="", $labelOpcional = "",$classlink="linkNormal", $voDemanda=null, $comLinkCopiar=true, $textomouseover = null){
+    return getSEIExibicaoPadraoEcontiArray(array($SEI, $linkExterno, $imagem, $labelOpcional,$classlink, $voDemanda, $comLinkCopiar, $textomouseover));
+}
+
+function getSEIExibicaoPadraoEcontiComDadosUnidade($SEI){
+    $pArray = array($SEI);
+    $pArray[8] = true;
+
+    $retorno = getSEIExibicaoPadraoEcontiArray($pArray);
+    
+    $temexcecao = existeStr1NaStr2PHP("ex",$retorno);        
+    if($temexcecao){
+        $retorno = "Acesso negado para consulta de unidades!";
+    }
+    return $retorno;
+}
+//function getSEIExibicaoPadraoEcontiArray($SEI, $linkExterno=false, $imagem="", $labelOpcional = "",$classlink="linkNormal", $voDemanda=null, $comLinkCopiar=true, $textomouseover = null){
+function getSEIExibicaoPadraoEcontiArray($pArray){
+    $SEI=$pArray[0];
+    $linkExterno=$pArray[1];
+    $imagem=$pArray[2];
+    $labelOpcional=$pArray[3];
+    $classlink=$pArray[4];    
+    $voDemanda=$pArray[5];
+    $comLinkCopiar=$pArray[6];
+    $textomouseover=$pArray[7];
+    $comDadosSetoresSEI=getAtributoComoBooleano($pArray[8]);
+        
 	if(isAtributoValido($SEI)){
 	    //$SEI = voDemanda::formataPRTParaApenasNumero($SEI);
 		$href = "../";
@@ -2542,10 +2592,17 @@ function getSEIExibicaoPadraoEconti($SEI, $linkExterno=false, $imagem="", $label
 			$retorno = getImagemLinkArray($arrayimagemlink);				
 		}else{
 			$retorno = getTextoLink($SEI, $href, null, false, true, $classlink, $textomouseover);
-		}
+		}			
 		
 		if($voDemanda != null){
 			$retorno .= "<br>" . getLinkPesquisaVO($voDemanda);
+		}
+		
+		if($comDadosSetoresSEI){		    
+		    $setoresSEI = exibirHTMLSetoresSEI($SEI);
+		    if(isAtributoValido($setoresSEI)){
+		      $retorno .= $setoresSEI;
+		    }
 		}
 		
 		/*if($comLinkCopiar){
@@ -2629,14 +2686,23 @@ function validaFechamentoDemandaSEI($voDemanda, $dbconexaoDemandaOpcional = null
 		$array = getUnidadesRetornoSEIConsulta($ret);		
 		//varDumpAdmin($array);
 		if(!isColecaoVazia($array)){
+		    
 			$arrayUnidades = dominioTabelas::getColecaoUnidades();
 			$colecaoUnidadeAVerificar[] = $arrayUnidades[dominioTabelas::$CD_UNID_GEAC];
 			$colecaoUnidadeAVerificar[] = $arrayUnidades[dominioTabelas::$CD_UNID_GEAC_APOST];
 			foreach ($array as $unid){
 				$seiAbertoGEAC = in_array($unid, $colecaoUnidadeAVerificar);
+				$chave = array_search($unid, $arrayUnidades);
+				//varDumpAdmin("chave " . $chave);
+				
+				if($chave !== false){
+				    $setores = dominioTabelas::getDescricaoStatic($chave, dominioTabelas::getColecaoNmSetorSEI());				    
+				}
 				//varDumpAdmin($seiAbertoGEAC);
 				if($seiAbertoGEAC){
-					$setores = "GEAC|GEAC-APOSTILAMENTO";
+				    if(!isAtributoValido($setores)){
+				        $setores = "GEAC|GEAC-APOSTILAMENTO";
+				    }
 					throw new excecaoGenerica("Fechamento não permitido: o SEI '$SEI' da demanda encontra-se aberto nos setores relacionados ($setores), sem outra demanda associada.
 							<br>Encerre-o também nos setores relacionados OU inclua nova demanda associada ao mesmo SEI.");
 				}				
@@ -2711,18 +2777,39 @@ function incluirTramitacaoDemanda($cdSetorOrigem, $cdSetorDestino, $registroDema
     
     $dbtram = new dbDemandaTramitacao();
     $dbtram->copiarConexao($dbconexao);
-    $vodemandaaux->dbprocesso = $dbtram;
-    $vodemandaaux->textoTram = $despacho;
+    $vodemandaaux->dbprocesso = $dbtram;    
     $vodemandaaux->cdSetorDestino = $cdSetorDestino;
     $vodemandaaux->cdSetorOrigem = $cdSetorOrigem;
     $vodemandaaux->dtReferencia = getDataHoje();
-    
-    //$registroDemanda[voDemandaTramitacao::$nmAtrCdSetorAtual] = $cdSetorOrigem;
-    //$vodemandaaux->voUsuarioInfo = $vodemanda->voUsuarioInfo;
-    
-    //$dbtram->atualizarEncaminhamentoDemanda ( $registroDemanda, $vodemandaaux, $comControleTransacao, true);
-    
+        
+    $inEnvioSEIRegistroDoc = getAtributoHTMLGETouPOST(voDemandaTramitacao::$nmAtrInCaracteristicas);
+    if(getAtributoComoBooleano($inEnvioSEIRegistroDoc)){
+        throw new excecaoGenerica("Erro monitorado: atencao ao envio do termo ao SEI de registro!");
+        
+        $vodoc = new voDocumento();
+        $vodoc->getDadosBanco($registroDemanda);
+        
+        if(!$vodoc->isDocValido()){
+            throw new excecaoAtributoInvalido("Documento inválido para envio ao SEI!");
+        }        
+              
+        $vodemandaaux->inCaracteristicas = dominioCaracteristicasDemandaTram::$CD_ENVIAR_DOC_SEI_REGISTRO;
+        $vodemandaaux->voDoc = $vodoc; 
+        
+        //verificar se a linha abaixo eh necessaria
+        $dbtram->setVODocUpLoadSEIManual($vodoc);
+        
+        $log = "Selecionado envio do arquivo ao SEI de Registro!";
+    }else{
+        $log = "NÃO selecionado envio do arquivo ao SEI de Registro!";
+    }
+     
+    $despacho = $despacho . "\n$log";
+    $vodemandaaux->textoTram = $despacho;
+    //NAO ALTERA O VO PAI
     $dbtram->encaminharDemanda($vodemandaaux, $comControleTransacao, null, true, true);
+    
+    return $despacho;
     
     //encaminharDemanda(&$vo, $comControleTransacao=true, $vocontratoatualizado=null, $isTramitacaoPrincipal=true, $forcarNAOalterarVOPAI=false) {
 }

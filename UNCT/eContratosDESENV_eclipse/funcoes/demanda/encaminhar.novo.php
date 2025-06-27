@@ -1206,7 +1206,10 @@ echo getInputHidden(voDemanda::$ID_REQ_InExibirDemandasAConsolidar, voDemanda::$
 	            <INPUT type="hidden" value="<?=$vo->prt?>">
 	            <?php
 	            $seilink = $vo->prt;
-	            echo getSEIExibicaoPadraoEconti($seilink)
+	            //echo getSEIExibicaoPadraoEconti($seilink);	     
+	            $arraySEI = array($seilink);
+	            $arraySEI[8]=true;
+	            echo getSEIExibicaoPadraoEcontiArray($arraySEI);	                
 	            ?>
 	        </TR>	       
 			<TR>

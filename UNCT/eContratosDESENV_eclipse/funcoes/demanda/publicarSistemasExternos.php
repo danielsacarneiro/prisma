@@ -42,9 +42,14 @@ $filtro->inDesativado = "N";
     $vodoc = new voDocumento();
     $vodoc->getDadosBanco($registro);
         
+        
     if($isupload){        
-        $vodoc->uploadArquivo(true, true);
+        //$vodoc->uploadArquivo(true, true);
     }    
+        
+    if(!$vodoc->isNmArquivoFisicoValido()){
+        throw new excecaoGenerica("Erro publicação: Nome arquivo pdf inválido! Verifique o endereço e nome do documento relacionado à demanda.");        
+    }
     
     $endereco = $vodoc->getEnderecoFisico();
     $arraylog = lerConteudoArquivoLocalArray($endereco);    
@@ -58,8 +63,6 @@ $filtro->inDesativado = "N";
         
         redirecionarConfirmarVO($vo, "funcao=$metodoChamado&forcarFechar=S");        
     }else{
-        $msg = "Verifique se os requisitos para o upload do arquivo do termo foram preenchidos!";
-        $msg .= "<br>".$arraylog[1];
         $url = "uploadArquivoSistemasExternos.php?chave=$chave&".constantes::$ID_REQ_CD_LUPA."=S&funcao=$funcao";
         redirecionarPagina($url);        
     }

@@ -1936,18 +1936,23 @@ function isTpContagemPrazoAno(pTpPrazo){
 	return pTpPrazo == "A"; 
 }
 
-function formataCampoPeriodoDatasPorPrazo(pCampoChamada, pNmCampoDtInicio, pNmCampoDtFim, pNmCampoVlPrazo, pNmCampoRadioPrazo){
+function formataCampoPeriodoDatasPorPrazo(pCampoChamada, pNmCampoDtInicio, pNmCampoDtFim, pNmCampoVlPrazo, pNmCampoRadioPrazo, pNmCampoDtInicioVigenciaOpcional=null, pNmCampoDtFimVigenciaOpcional=null){
 	
 	if(pCampoChamada == null){
 		pCampoChamada = getElementByIdValido(pNmCampoRadioPrazo);
 	}
 	
+	var campoDataVigenciaInicial = getElementByIdValido(pNmCampoDtInicioVigenciaOpcional);
 	var campoDataIni = getElementByIdValido(pNmCampoDtInicio);
 	var campoDataFim = getElementByIdValido(pNmCampoDtFim);
 	//var campoRadioPrazo = getElementByIdValido(pNmCampoRadioPrazo);
 	var campoVlPrazo = getElementByIdValido(pNmCampoVlPrazo);
 	
 	//alert(pCampoChamada + " " + pNmCampoDtInicio + " " + pNmCampoDtFim + " " + pNmCampoVlPrazo + " " + pNmCampoRadioPrazo);
+	
+	if(!isAtributoValido(campoDataIni.value) && campoDataVigenciaInicial != null){
+		campoDataIni.value = getDataSQL(campoDataVigenciaInicial.value);
+	}
 
 	var pDataInicial = campoDataIni.value;
 	var pDataFinal = campoDataFim.value;
@@ -1971,8 +1976,9 @@ function formataCampoPeriodoDatasPorPrazo(pCampoChamada, pNmCampoDtInicio, pNmCa
 	var isMes = isTpContagemPrazoMes(pTpPrazo);
 	var isAno = isTpContagemPrazoAno(pTpPrazo);	
 	
-	//isPeriodoValido(pCampoDataInicial, pCampoDataFinal, pColocarFocoNaDataFinal, pInCampoDataFinalOpcional, pInCampoDataInicialObrigatoria, pSemMensagem, pInNaoPermitirDatasIguais)
-	var isCalcularData = pCampoChamada.name == pNmCampoVlPrazo || isAtributoValido(pVlPrazo); 
+	//var isCalcularData = pCampoChamada.name == pNmCampoVlPrazo || isAtributoValido(pVlPrazo); 
+	var prazoValor = parseFloat(pVlPrazo);
+	var isCalcularData = isAtributoValido(pVlPrazo) && prazoValor > 0;
 	var periodoAlterado = false;
 	if(isCalcularData){
 		var dtbasetemp = pDataFinal;
@@ -2011,7 +2017,14 @@ function formataCampoPeriodoDatasPorPrazo(pCampoChamada, pNmCampoDtInicio, pNmCa
 		}		
 	}
 	
-	if(periodoAlterado){
-		exibirMensagem("Alterando vigência: necessário confirmar se o novo período informado está correto!");	
+	if(isAtributoValido(pNmCampoDtFimVigenciaOpcional) && periodoAlterado){
+		var pCampoDtFimVigencia  = getElementByIdValido(pNmCampoDtFimVigenciaOpcional);
+		if(pCampoDtFimVigencia != null){
+			var confirmar = confirm("Alterando vigência: deseja atualizar a data final de vigência? (*O novo período indicado deve ser confirmado!)");
+			if(confirmar){
+				pCampoDtFimVigencia.value = getDataHTML(campoDataFim.value);
+			}
+		}
+		//exibirMensagem("Alterando vigência: necessário confirmar se o novo período informado está correto!");	
 	}
 }

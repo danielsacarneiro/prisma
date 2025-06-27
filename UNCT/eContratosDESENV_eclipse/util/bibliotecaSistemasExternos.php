@@ -125,12 +125,33 @@ function getFuncaoSistemasExternos($array){
     return $funcao;    
 }
 
+function setRegistroSistemasExternos($array, $registro){
+    $array[1] = $registro;
+    return $array;
+}
+
 function getRegistroSistemasExternos($array){
     return $array[1];
 }
 
 function getTokenSistemasExternos($array){
     return $array[0];
+}
+
+function consultarContratoTCE($array, $levantarExcecao=true){
+    /**
+     ${BASE_URL}/api/webservice/processo-licitatorios?id=123&unidadeJurisdicionada=999004 ou
+     ${BASE_URL}/api/webservice/processo-licitatorios?numero=001&ano=2024&unidadeJurisdicionada=999004 ou
+     ${BASE_URL}/api/webservice/processo-licitatorios?numeroModalidade=001&anoModalidade=2024&modalidadeId=6&unidadeJurisdicionada=999004
+     */
+    $token = getTokenSistemasExternos($array);
+    $registro = getRegistroSistemasExternos($array);
+    $cnpj = getCNPJSistemasExternos($array);
+    
+    $arrayjson = acessoRemessaTCE::montarArrayJsonConsultaContrato($registro, $cnpj, acessoRemessaTCE::$CD_ENDPOINT_CONSULTAR_CONTRATO);
+    $retornoPL = envioRequisicaoSistemasExternos(array($token, $cnpj, $arrayjson, constantes::$CD_FUNCAO_PUBLICAR_TCE), $levantarExcecao);
+    
+    return $retornoPL;
 }
 
 function consultarProcessoContratacaoTCE($array, $levantarExcecao=true){
@@ -144,7 +165,19 @@ function consultarProcessoContratacaoTCE($array, $levantarExcecao=true){
     $cnpj = getCNPJSistemasExternos($array);
     
     $arrayjson = acessoRemessaTCE::montarArrayJsonPL($registro, $cnpj, acessoRemessaTCE::$CD_ENDPOINT_CONSULTAR_PL);
-    $retornoPL = envioRequisicaoSistemasExternos(array($token, $cnpj, $arrayjson, constantes::$CD_FUNCAO_PUBLICAR_TCE), $levantarExcecao);
+     
+    try{
+        $retornoPL = envioRequisicaoSistemasExternos(array($token, $cnpj, $arrayjson, constantes::$CD_FUNCAO_PUBLICAR_TCE), $levantarExcecao);
+    }catch(Exception $ex){
+        //tenta buscar na SAD        
+        try{
+            $arrayjson = acessoRemessaTCE::montarArrayJsonPLSAD($registro, acessoRemessaTCE::$CD_ENDPOINT_CONSULTAR_PL);
+            $retornoPL = envioRequisicaoSistemasExternos(array($token, $cnpj, $arrayjson, constantes::$CD_FUNCAO_PUBLICAR_TCE), $levantarExcecao);            
+        }catch(excecaoGenerica $ex){
+            $ex->acrescentarMsgExcecao("Erro ao buscar processo de contratação na SAD!");
+            throw $ex;
+        }        
+    }
     
     return $retornoPL;
 }
@@ -323,7 +356,7 @@ function enviarRequisicaoComToken($arrayjson, $token, $url, $trazerComoString=tr
 		/*$ch = curl_init();
 		curl_setopt($ch, CURLOPT_URL, $url);*/
 		
-		if(acessoPNCP::$FLAG_PRINT_LOG){
+		if(acessoSistemasExternos::$FLAG_PRINT_LOG){
 		    echo "<br>";
 		    varDumpAdmin("TOKEN: $token");
 		    echo "<br>";
@@ -337,12 +370,12 @@ function enviarRequisicaoComToken($arrayjson, $token, $url, $trazerComoString=tr
 		curl_setopt($ch, CURLOPT_RETURNTRANSFER, $trazerComoString); // Retornar a resposta como string
 		
 		if($METODO_JSON == acessoPNCP::$CD_METODO_POST){
-		    if(acessoPNCP::$FLAG_PRINT_LOG){
+		    if(acessoSistemasExternos::$FLAG_PRINT_LOG){
 		        varDumpAdmin("EH METODO POST");
 		    }
 		  curl_setopt($ch, CURLOPT_POST, true); // Definir o metodo como POST
 		}else if($METODO_JSON == acessoPNCP::$CD_METODO_PUT){
-		    if(acessoPNCP::$FLAG_PRINT_LOG){
+		    if(acessoSistemasExternos::$FLAG_PRINT_LOG){
 		        varDumpAdmin("EH METODO PUT");
 		    }		    
 		  //curl_setopt($ch, CURLOPT_PUT, true); // Definir o metodo como put
@@ -356,7 +389,7 @@ function enviarRequisicaoComToken($arrayjson, $token, $url, $trazerComoString=tr
 		
 		if(!$isget){
 		    if($isdelete){
-		        if(acessoPNCP::$FLAG_PRINT_LOG){
+		        if(acessoSistemasExternos::$FLAG_PRINT_LOG){
 		            varDumpAdmin("EH METODO DELETE");
 		        }		        
 		        curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'DELETE');
@@ -364,7 +397,7 @@ function enviarRequisicaoComToken($arrayjson, $token, $url, $trazerComoString=tr
 		    //POSTFIELDS SO VAI QUANDO NAO EH GET
 		    curl_setopt($ch, CURLOPT_POSTFIELDS, $payload); // Adicionar o payload		    
 		}else{
-		    if(acessoPNCP::$FLAG_PRINT_LOG){
+		    if(acessoSistemasExternos::$FLAG_PRINT_LOG){
 		        varDumpAdmin("EH METODO GET");
 		    }
 		    
@@ -406,7 +439,7 @@ function enviarRequisicaoComToken($arrayjson, $token, $url, $trazerComoString=tr
 		curl_setopt($ch, CURLOPT_TIMEOUT, 90);       // Tempo total da requisição (conexão + envio + resposta) em 60 segundos
 		// Você pode ajustar esses valores. Comece com 30/60. Se ainda der timeout, tente 60/90 ou 60/120.
 		
-		if($forcaoconexao || acessoPNCP::$FLAG_EXECUTAR){
+		if($forcaoconexao || acessoSistemasExternos::$FLAG_EXECUTAR){
 		    // Executa a requisiï¿½ï¿½o e armazena a resposta
     		$response = curl_exec($ch);
     
@@ -736,6 +769,20 @@ function getLinkHTTPResponseContratoPNCP($cnpj, $anoContrato, $sqContrato){
     //EXEMPLO location: https://treina.pncp.gov.br/api/pncp/v1/orgaos/10000000000003/contratos/2021/1
     $urlbase = acessoPNCP::getServidorAPI(array(false, $cnpj));
     $retorno = $urlbase . "/$anoContrato/" . intval($sqContrato);
+    return $retorno;
+}
+
+/**
+ * 
+ * @param vocontrato $vocontrato
+ * @return string
+ */
+function getLinkContratoTCE($vocontrato, $idRemessaTCEMater){
+    $cdsistema = acessoRemessaTCE::getCdSistemaTelaConsulta($vocontrato);
+    //EXEMPLO location: https://treina.pncp.gov.br/api/pncp/v1/orgaos/10000000000003/contratos/2021/1
+    //$urlbase = acessoRemessaTCE::getLinkServidor();
+    $retorno = "https://portal.tcepe.tc.br/remessatcepe/contrato/alterar/$cdsistema/$idRemessaTCEMater";
+    //$retorno = "https://portal.tcepe.tc.br/remessatcepe/contrato/alterar/994/$idremessa";
     return $retorno;
 }
 

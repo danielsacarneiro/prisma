@@ -691,7 +691,7 @@ class voDemanda extends voentidade {
 		if(isAtributoValido($sei)){
 			//$sei = getSEIExibicaoPadraoEconti($sei, false, "", "", "linkSEI");
 			if($comSEIHTML){
-				$sei = getTextoHTMLDestaqueAmarelo(getSEIExibicaoPadraoEconti($sei, false, "", "", "linkNormal"));
+				$sei = getTextoHTMLDestaqueAmarelo(getSEIExibicaoPadraoEconti($sei, true, "", "", "linkNormal"));
 			}
 			//getSEIExibicaoPadraoEconti($SEI, $linkExterno=false, $imagem="", $labelOpcional = "",$classlink="linkNormal", $voDemanda=null){
 			$retorno .= "-SEI: " .$sei;

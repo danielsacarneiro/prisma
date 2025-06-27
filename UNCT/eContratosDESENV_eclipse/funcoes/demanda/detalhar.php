@@ -268,7 +268,10 @@ function confirmar() {
 	            <INPUT type="hidden" id="<?=voDemanda::$nmAtrProtocolo?>" name="<?=voDemanda::$nmAtrProtocolo?>" value="<?=$vo->prt?>" >
 	            <?php
 	            $seilink = $vo->prt;
-	            echo getSEIExibicaoPadraoEconti($seilink);	            
+	            //echo getSEIExibicaoPadraoEconti($seilink);	            
+	            $arraySEI = array($seilink);
+	            $arraySEI[8]=true;
+	            echo getSEIExibicaoPadraoEcontiArray($arraySEI);	            
 	            ?>
 	        </TR>	        
 	        

@@ -614,19 +614,8 @@ class filtroManterContrato extends filtroManter {
 		
 		$atribLicon = $this->licon;
 		if (isAtributoValido($atribLicon)) {
-			/*$not = "";
-			$liconPlanilha = "$nmTabela.".vocontrato::$nmAtrInLicomContrato. "='S'";
-			if($this->licon == constantes::$CD_NAO){
-				$liconPlanilha = "$nmTabela.".vocontrato::$nmAtrInLicomContrato. "<>'S' OR $nmTabelaLicon." . voContratoLicon::$nmAtrSituacao . " IS NULL ";
-				$not = "NOT";
-			}
-			
-			$filtroTemp = "$nmTabelaLicon." . voContratoLicon::$nmAtrSituacao . " $not IN (" 
-					. getSQLStringFormatadaColecaoIN(array_keys(dominioSituacaoContratoLicon::getColecaoIncluidoSucesso())) . ")";				
-			$filtroTemp .= " OR $liconPlanilha";			
-			
-			$filtro = $filtro . $conector . "($filtroTemp)";*/
-			$nmTabelaContratoTempLicon = "TabelaContratoTempLicon";
+
+		    $nmTabelaContratoTempLicon = "TabelaContratoTempLicon";
 			$queryExists .= "\n SELECT 'X' FROM  $nmTabelaLicon";
 			$queryExists .= "\n INNER JOIN $nmTabela $nmTabelaContratoTempLicon ";
 			$queryExists .= "\n ON ";
@@ -677,13 +666,15 @@ class filtroManterContrato extends filtroManter {
 				}else{
 					$queryExists .= voContratoLicon::$nmAtrSituacao . " IN ($strSituacaoLicon)";
 				}
-			}else{
-				$operadorTemp = "NOT EXISTS";
+			}else{				
+				$nmatribRemessaTCE = vocontrato::$nmAtrIdRemessaTCE;
+				$sqlauxiliarRemessaTCE = " $nmatribRemessaTCE IS NULL AND";				
+				$operadorTemp = $sqlauxiliarRemessaTCE . " NOT EXISTS";
 			}
 			
 			//PARA TRAZER OS REGISTROS PENDENTES ('N EXISTEM' OU COM ERRO) EH NECESSARIO UMA CONSULTA MAIOR
 			//NAO IMPLEMENTADA PQ O CUSTO EH GRANDE PRA POUCO BENEFICIO
-			$filtro = $filtro . $conector . " $operadorTemp ($queryExists)\n";
+			$filtro = $filtro . $conector . " ($operadorTemp ($queryExists))\n";
 			$conector = "\n AND ";
 		}
 		

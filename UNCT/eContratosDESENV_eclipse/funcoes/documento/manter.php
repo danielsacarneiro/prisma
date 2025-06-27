@@ -451,7 +451,7 @@ inserirInputsFormManter();
                 	$idTextCdDocSEI = voDocumento::$nmAtrCdDocSEI;
                 	$idTextLinkSEI = voDocumento::$nmAtrLinkSEI;
                 	$borrachaUpload = getBorracha(array($idTextLinkSEI));                	
-                	echo getInputText($idTextLinkSEI, $idTextLinkSEI, $vo->linkSEI, null, 50,300, "onBlur=\"javascript:if(this.value.length > 300){exibirMensagem('Tamanho do link SEI inválido.');this.value = '';}\" required");
+                	echo getInputText($idTextLinkSEI, $idTextLinkSEI, $vo->linkSEI, null, 50,300, "onBlur=\"javascript:if(this.value.length > 300){exibirMensagem('Tamanho do link SEI inválido.');this.value = '';}\" ");
                 	echo "| Num.Doc.SEI:" . getInputText($idTextCdDocSEI, $idTextCdDocSEI, $vo->cdDocSEI, null, 10,null, "required") . "$borrachaUpload";
                 	$idRadioCheck = "checkteste";
                 	$nmVariavelNmCamposCheck = "nmVariavelNmCamposCheck";

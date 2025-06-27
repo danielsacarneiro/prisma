@@ -2017,4 +2017,16 @@ class dbprocesso {
 		RETURN $query;
 	}
 	
+	function INICIA_CONTROLE_TRANSACAO(){
+	    $this->cDb->retiraAutoCommit ();
+	}
+	
+	function FINALIZA_CONTROLE_TRANSACAO(){
+	    $this->cDb->commit ();
+	}
+	
+	function DESFAZ_TRANSACAO(){
+	   $this->cDb->rollback ();
+	}	
+	
 }

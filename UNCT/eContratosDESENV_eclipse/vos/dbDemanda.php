@@ -1426,6 +1426,10 @@ class dbDemanda extends dbprocesso {
 		$iscadastrarlicon = ! $isAdesaoSAD && ! $isconvenio &&  $isEspecieCadastrarLicon && $voContrato->anoContrato >= 2013;// && !$isDispensaValorCadastroRemessaTCE;
 		// contratos abaixo de 2013 nao cadastramos licon
 		
+		//$voContrato = new vocontrato();
+		$temRemessaTCE = isAtributoValido($voContrato->idRemessaTCE);
+		$iscadastrarlicon = $iscadastrarlicon && !$temRemessaTCE;
+		
 		if($vodemanda != null){
 			//$vodemanda = new voDemanda();
 			if($isAdesaoSAD || $isconvenio){
@@ -2871,6 +2875,7 @@ class dbDemanda extends dbprocesso {
 			$log .= "<br>".voentidade::$nmAtrDhUltAlteracao." VORetorno : " . $retorno->dhUltAlteracao;
 			$log .= "<br>Prioridade VODEMANDA APOS: " . dominioPrioridadeDemanda::getDescricao($vodemanda->prioridade);
 			$log .= "<br>Prioridade VORETORNO APOS: " . dominioPrioridadeDemanda::getDescricao($retorno->prioridade);
+			$log .= "<br>";
 			
 			if(!constantes::$FLAG_LOG_JOB_ATIVADO){
 				$log = "";
@@ -2892,7 +2897,7 @@ class dbDemanda extends dbprocesso {
 				$vodemandaaux->cdUsuarioInclusao = $vodemandaaux->cdUsuarioUltAlteracao = $vodemanda->cdUsuarioUltAlteracao;
 				$vodemandaaux->voUsuarioInfo = $vodemanda->voUsuarioInfo;
 				
-				$log .= "<br>Iniciando nova tramitacao demanda...";
+				$log .= "Iniciando nova tramitacao demanda...";
 				//AQUI NAO VAI ALTERAR O DEMANDA PAI PORQUE EH SO PRA TRAMITAR A INFO
 				$db->atualizarEncaminhamentoDemanda ( $registrodemanda, $vodemandaaux, false, $forcarNAOalterarVOPAI); 
 
@@ -2958,22 +2963,29 @@ class dbDemanda extends dbprocesso {
 	            throw new excecaoGenerica("Publicação PNCP não permitida: termo já publicado '$contratoPNCP' .");
 	        }
 	        
-	        if(isFuncaoPublicacaoTCE($funcao)){
+	        $ispublicacaoTCE = isFuncaoPublicacaoTCE($funcao);
+	        
+
+	        $vodoc = new voDocumento();
+	        $vodoc->getDadosBanco($registro);
+	        if(!$vodoc->isDocValido()){
+	            throw new excecaoErroPublicacaoTCE("Documento do termo inválido.");
+	        }	        
+	        if(!$vodoc->isNmArquivoFisicoValido()){
+	            throw new excecaoGenerica("Erro publicação: Nome arquivo pdf inválido! Verifique o endereço e nome do documento relacionado à demanda.");
+	        }
+	        
+	        if($ispublicacaoTCE){
+	            if(!isAtributoValido($vocontrato->fundamentacaoLegal)){
+	                throw new excecaoErroPublicacaoTCE("Informe a fundamentação Legal do termo.");
+	            }
+	            
 	            if(isAditivoSistemasExternos($vocontrato)){
 	                $idRemessaTCEMater = $registro[filtroManterContrato::$NmColIdRemessaTCEMater];
 	                if(!isAtributoValido($idRemessaTCEMater)){
 	                    throw new excecaoErroPublicacaoTCE("Informe o Id.RemessaTCE do contrato MATER.");
 	                }
-	                
-	                if(!isAtributoValido($vocontrato->fundamentacaoLegal)){
-	                    throw new excecaoErroPublicacaoTCE("Informe a fundamentação legal do termo.");
-	                }
-	                
-	                $vodoc = new voDocumento();
-	                $vodoc->getDadosBanco($registro);
-	                if(!$vodoc->isDocValido()){
-	                    throw new excecaoErroPublicacaoTCE("Documento do termo inválido.");
-	                }	                
+	                	                
 	            }
 	            
 	            $fiscaldoc = $registro[filtroManterContratoInfo::$NmColDocFiscal];
@@ -2991,7 +3003,7 @@ class dbDemanda extends dbprocesso {
     	    $tpdemandacontrato = $vo->tpDemandaContrato;
     	    //$vocontrato = $vo->getContrato();    	    
     	    $situacao = $vo->situacao;
-    	    $cdsituacaopublic = dominioSituacaoDemanda::$CD_SITUACAO_EM_PUBLICACAO;    	      	    
+    	    $cdsituacaopublic = dominioSituacaoDemanda::$CD_SITUACAO_AGUARDANDO_LICON;    	      	    
     	                
             //varDumpAdmin("tp demanda " . $tpdemandacontrato);
             if(!existePeloMenosUmItemNoArrayOuString(dominioTipoDemandaContrato::getColecaoDemandaContratoInclusaoPNCP(), $tpdemandacontrato)){                
@@ -2999,16 +3011,19 @@ class dbDemanda extends dbprocesso {
                 throw new excecaoGenerica("Apenas tipos de demanda '$msgtemp' são publicadas.");
             }
             
-            if($situacao != $cdsituacaopublic){
+            /*if($situacao != $cdsituacaopublic){
                 throw new excecaoGenerica("Operação permitida apenas para situação '".dominioSituacaoDemanda::getDescricao($cdsituacaopublic)."'.");
-            }     
+            } */   
             
             //so levanta aqui se for do tipo excecaoErroPublicacaoTCE, pra ser informado na tela
             //as outras podem passar apenas em caso de ambiente de treinamento
 	    }catch (excecaoErroPublicacaoTCE $ex){
 	        throw $ex;
 	   }catch (Exception $ex){
-	        $validar = acessoPNCP::isServidorProducao();	        
+	        $validar = acessoPNCP::isServidorProducao();
+	        if($ispublicacaoTCE){
+	            $validar = acessoRemessaTCE::isServidorProducao();
+	        }
 	        if(!$validar){
 	            //para ao menos informar o erro ocorrido
 	            echo getTextoHTMLDestaqueAmarelo("SISTEMA TESTE!<BR>");
@@ -3022,59 +3037,82 @@ class dbDemanda extends dbprocesso {
 	    // varDumpAdmin($vo);
 	}	
 		
-	function publicarTCE($vo, $registro, $isRetificacao=false){
-	    if(!isUsuarioAdmin()){
-	        throw new excecaoGenerica("METODO A IMPLEMENTAR");
-	    }
-	    	    
+	function publicarTCE($vo, $registro, $isRetificacao=false){	   
+	    //throw new excecaoGenerica("CAAAAAAAAAAALMA ANDRIELE");
+	    
+	    $isupload = getAtributoHTMLGETouPOST("isupload");
+	    $vodoc = new voDocumento();
+	    $vodoc->getDadosBanco($registro);	    	    	    	    
+	    
 	    $this->validarPublicacaoSistemasExternos(constantes::$CD_FUNCAO_PUBLICAR_TCE, $vo, $registro);
+	    
+	    //garante o upload antes de enviar remessa
+	    if($isupload){
+	        $vodoc->uploadArquivo(true, true);
+	    }	    
 	    
 	    $token = acessoRemessaTCE::getTokenAcesso($registro);
 	    $vocontrato = new vocontrato();
 	    $vocontrato->getDadosBanco($registro);
 	    
-	    $array = consultarProcessoContratacaoTCE(array($token, $registro));
+	    $ismater = isMaterContrato($vocontrato);
+	    
+	    if($ismater){
+	       $array = consultarProcessoContratacaoTCE(array($token, $registro));
+	       $nmatributoretorno_pl = "id";	       
+	    }else{
+	        //presume que os dados do MATER ja possam ser recuperados no proprio remessa da UG responsavel
+	        $array = consultarContratoTCE(array($token, $registro));
+	        $nmatributoretorno_pl = "processoLicitatorioId";
+	    }
+
 	    $dados = $array[2];
-	    //varDumpAdmin($dados["id"]);	    
-	    $registro["id"] = $dados["id"];
+	    $id = $dados[$nmatributoretorno_pl];
+	    //o id eh o identificador do processo licitatorio no remessa
+	    $registro["id"] = $id;
 	    	    
 	    $array = incluirContratoSistemaExterno(array($token, $registro, null, constantes::$CD_FUNCAO_PUBLICAR_TCE));
 	    $dados = $array[2];
-	    
-	    $dbcontrato = new dbcontrato();
-	    $dbcontrato->copiarConexao($this);
-	    
+	    	    
 	   // varDumpAdmin($array);
 	    try{
 	        $idContratoRemessaTCE = $dados["id"];
 	        $vocontrato->idRemessaTCE = $idContratoRemessaTCE;
-	        if(isMaterContrato($vocontrato)){
+	        if($ismater){
 	            $cnpj = acessoRemessaTCE::getCNPJPorContrato($vocontrato);
 	            //so altera pra incluir o contratado quando for mater
     	        //se chegou aqui, eh pq a inclusao do contrato deu certo
 	            $array = acessoRemessaTCE::inserirContratadoTermo($token, $cnpj, $idContratoRemessaTCE, $registro[vopessoa::$nmAtrDoc]);
 	            
-	            $vodoc = new voDocumento();
-	            $vodoc->getDadosBanco($registro);	            
 	            if($vodoc->isDocValido()){
 	                acessoRemessaTCE::inserirDocumentoInstrumentoJuridico($token, $cnpj, $vocontrato, $vodoc, "Mater");
 	            }	            
 	        }
+	        
+	        //inicia a transacao
+	        $this->INICIA_CONTROLE_TRANSACAO();	       
 
 	        $pArrayNmAtributos[vocontrato::$nmAtrIdRemessaTCE] = array("idRemessaTCE", dominioTpDadosSQL::$CD_TP_DADO_NUMERO, $idContratoRemessaTCE);	        
 	        //$vocontrato->idRemessaTCE = $idContratoRemessaTCE;
-	        $dbcontrato->alterarVOAtributosEspecificos($vocontrato, $pArrayNmAtributos);
+	        $dbcontrato = new dbcontrato();
+	        $dbcontrato->copiarConexao($this);
+	        
+	        $dbcontrato->alterarVOAtributosEspecificos($vocontrato, $pArrayNmAtributos, false);
 	        
 	        //$vo = new voDemanda();
-	        $msg = "Publicação 'TCE' com o id $idContratoRemessaTCE registrada no econti na função '".vocontrato::getTituloJSP()."'";
-	        $vo->acrescentarMsgComplementarRetornoTela($msg);
-	        
+	        $msg = "Publicação 'TCE' com o id $idContratoRemessaTCE registrada no econti na função '".vocontrato::getTituloJSP()."'";	        
 	        //observar se aparecem casos em que o contrato foi alterado com o id mas nao houve atualizacao da tramitacao da demanda
 	        //para ver se precisara passar a controlar a transacao
 	        $cdsetor = dominioSetor::$CD_SETOR_GEAC;
-	        incluirTramitacaoDemanda($cdsetor,$cdsetor,$registro, $msg, $this);
+	        $log = incluirTramitacaoDemanda($cdsetor,$cdsetor,$registro, $msg, $this, false);
+	        
+	        $vo->acrescentarMsgComplementarRetornoTela($log);
+	        
+	        // End transaction
+	        $this->FINALIZA_CONTROLE_TRANSACAO();	        
 	        
 	    }catch(Exception $ex){
+	        $this->DESFAZ_TRANSACAO();
 	        $ex->acrescentarMsgExcecao("ATENÇÃO: Termo publicado COM SUCESSO em sistemas externos, mas o erro indicado deve ser observado!");
 	        throw $ex;	        
 	    }

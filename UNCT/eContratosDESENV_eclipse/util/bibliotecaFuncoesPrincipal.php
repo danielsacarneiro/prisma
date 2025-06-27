@@ -286,6 +286,10 @@ function converterCASEArrayStr(&$array, $isUPPERCASE = true){
 	}
 }
 
+function existeStr1NaStr2PHP($str1, $str2){
+    return  str_contains($str2, $str1);
+}
+
 /**
  * se $doinicio = true, Find the position of the first occurrence of a substring in a string
  * @param $str1

@@ -36,6 +36,8 @@ class acessoSistemasExternos {
     static $CD_ENDPOINT_INCLUIR_CONTRATADO = 6;    
     static $CD_ENDPOINT_INCLUIR_DOC_TERMO = 7;
     
+    static $CD_ENDPOINT_CONSULTAR_CONTRATO = 8;
+    
     //METODOS DE ACESSO
     static $CD_METODO_POST = 1;
     static $CD_METODO_PUT = 2;

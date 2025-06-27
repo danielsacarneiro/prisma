@@ -946,14 +946,14 @@ function setarPrioridadeAlta($colecao, &$log){
 						$temmsg = true;						
 					}
 				}
-				$log .= "<br>Monitoramento para o termo finalizado.";
+				$log .= "<br>Busca de dados do termo finalizada.";
 				
 				if(!$jaincluiu && $vodemanda != null){
 					//$vodemanda = new voDemanda();
 					$vodemanda->dbprocesso->copiarConexao($dbdemanda);
 					$prioridade = $vodemanda->prioridade;				
 					if($prioridade != dominioPrioridadeDemanda::$CD_PRIORI_ALTA){
-						$log .= "<br>ALTERAR DEMANDA $msgretorno| mudar prioridade de '".dominioPrioridadeDemanda::getDescricao($prioridade)."' para ALTA.<br>"
+						$log .= "<br>Iniciando ALTERAR DEMANDA $msgretorno| mudar prioridade de '".dominioPrioridadeDemanda::getDescricao($prioridade)."' para ALTA.<br>"
 								. $vodemanda->getMensagemComplementarTelaSucesso();
 						//CONSULTA PARA SINCRONIZAR DATA HORA MARRETA!! corrigir para ja trazer a data hora na consulta anterior por questao de performance
 						//como sao poucos registros, e a rotina eh executada de madrugada, nao traz impactos
@@ -996,6 +996,7 @@ function setarPrioridadeAlta($colecao, &$log){
 						$temmsg = true;
 					}	
 				}
+				$log .= "<br>Monitoramento do termo finalizado.";
 				
 			}catch(Exception $ex){
 				$log .= "<br>ERRO:";

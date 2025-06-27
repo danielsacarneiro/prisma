@@ -170,7 +170,7 @@ function getCampoDadosProcLicitatorioArray($array) {
 
 /**
  * valida se o PL foi feito pela SEFAZ
- * @param unknown $procLicExtenso
+ * @param string $procLicExtenso
  * @return boolean
  */
 function isProcLicSEFAZ($procLicExtenso){
@@ -192,7 +192,7 @@ function isOrgaoSAD($cdOrgao){
 
 /**
  * funcao para identificar os dados do PL considerando o campo por extenso
- * @param unknown $procLic
+ * @param string $procLic
  * @return string
  * TERMINAR: comecou a fazer a normalizacao mas desistiu
  */

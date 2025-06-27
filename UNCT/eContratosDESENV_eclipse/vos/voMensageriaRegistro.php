@@ -153,11 +153,10 @@ class voMensageriaRegistro extends voentidade {
 		
 		$strdestaque = getTextoHTMLDestacado("prorrogação, substituição ou interrupção");
 		$retorno = "Prezado Gestor,";
-		$retorno .= "<br><br>Informamos que está pendente de recebimento, nesta superintendência
-				, o processo que trata da continuidade do contrato abaixo, seja ela $strdestaque:";
+		$retorno .= "<br><br>Informamos que está pendente de recebimento o processo que trata da continuidade do contrato abaixo, seja ela $strdestaque:";
 		$retorno .= "<br><br>$conteudoContratos";
 		
-		$retorno .= "<br><br>Portanto, <b>faz-se necessária a tramitação do respectivo SEI à Diretoria de Contratos (SEFAZ - DILC)</b>, sob pena de interrupção do objeto contratual.";
+		$retorno .= "<br><br>Portanto, <b>faz-se necessária a tramitação do respectivo SEI a esta superintendência</b>, sob pena de interrupção do objeto contratual.";
 		
 		$retorno .= static::getMensagemAtenciosamente($vocontrato);
 	
@@ -360,7 +359,14 @@ class voMensageriaRegistro extends voentidade {
 		$vousuinfo = getUsuarioInfoVO($cdUsuarioAtual);
 		$msgConteudo = "<br>Prezado,<br><br>Informamos a atribuição de seu/sua <b>$dsTipoResponsabilidade</b> à ". $vodemanda->getMensagemRetornoTelaSucesso() . ".";
 		
-		$msgConteudo .= "<br>" . getLinkTextoVO("Link.opcional", $vodemanda);
+		$isDemanda = $vodemanda instanceof voDemanda;
+		$vodemandatemp = clone $vodemanda;
+		if(!$isDemanda){
+		    //$vodemandatemp = new voDemandaTramitacao();
+		    $vodemandatemp = $vodemanda->getVOPai();
+		}
+		
+		$msgConteudo .= "<br>" . getLinkTextoVO("Link.opcional", $vodemandatemp);
 		
 		$msgAux = "<br>".enviarEmail(constantes::$nomeSistema . "-AVISO DE $dsTipoResponsabilidade de demanda.", $msgConteudo, true, array($vousuinfo->email), null, true, true);
 		return $msgAux;		
