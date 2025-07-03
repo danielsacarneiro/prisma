@@ -221,6 +221,8 @@ class dbcontrato extends dbprocesso {
 	    $nmTabelaContratoMATER = "TAB_CONTRATO_MATER";
 	    $nmTabelaContratoInfo = voContratoInfo::getNmTabelaStatic(false);
 	    $nmTabelaPessoa = vopessoa::getNmTabelaStatic ( false );
+	    $nmTabelaOrgaoGestor = vogestor::getNmTabelaStatic ( false );
+	    
 	    $nmTabelaPessoaGestor = filtroManterContrato::$NM_TAB_PESSOA_GESTOR;
 	    $nmTabelaPessoaFiscal = filtroManterContrato::$NM_TAB_PESSOA_FISCAL;
 	    $nmTabDemandaContratoATUAL = "TAB_DEMANDA_TERMO";
@@ -244,6 +246,12 @@ class dbcontrato extends dbprocesso {
 	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrCdContratoPNCP,
 	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrProcLicitatorio,
 	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrInCaracteristicas,
+	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrCdPLOrgaoSetor,
+	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrCdModalidadePLTCE,
+	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrCdRegramentoPL,
+	            "$nmTabelaContratoInfo.".voARP::$nmAtrCd,
+	            "$nmTabelaContratoInfo.".voARP::$nmAtrAno,
+	            "$nmTabelaContratoInfo.".voARP::$nmAtrCdOrgaoGestor,	                        
 	            
 	            getSQLCOALESCE(array("$nmTabelaContratoInfo.".voProcLicitatorio::$nmAtrCdModalidade, vocontrato::$nmAtrCdModalidadeProcessoLicContrato), voProcLicitatorio::$nmAtrCdModalidade),
 	            getSQLCOALESCE($arrayCoalesce, vocontrato::$nmAtrProcessoLicContrato),
@@ -254,12 +262,18 @@ class dbcontrato extends dbprocesso {
 	                    , filtroManterContrato::$NmColTemContratoInfo),
 	            "$nmTabelaContratoMATER.".vocontrato::$nmAtrObjetoContrato . " AS " . filtroManterContrato::$NmColObjetoMATER,
 	            "$nmTabelaContratoMATER.".vocontrato::$nmAtrDtVigenciaInicialContrato . " AS " . filtroManterContrato::$NmColDtVigenciaInicialMATER,
-	    );
-	    
+	            
+	            voARP::$nmAtrInCaracteristicas,
+	            voARP::$nmAtrDtVigenciaFim,
+	            voARP::$nmAtrDtVigenciaInicio,
+	            
+	            vogestor::$nmAtrNumDoc,
+	    );	   	    
 
         $arrayColunasRetornadas[] = "$nmTabelaContratoInfo." . voARP::$nmAtrCdOrgaoGestor;
         $arrayColunasRetornadas[] = "$nmTabelaContratoInfo." . voProcLicitatorio::$nmAtrCd;
         $arrayColunasRetornadas[] = "$nmTabelaContratoInfo." . voProcLicitatorio::$nmAtrAno;
+        $arrayColunasRetornadas[] = "$nmTabelaContratoInfo." . voProcLicitatorio::$nmAtrNumModalidade;
         $arrayColunasRetornadas[] = "$nmTabelaPessoaFiscal." . vopessoa::$nmAtrDoc . " AS " . filtroManterContratoInfo::$NmColDocFiscal;
         
         $arrayColunasRetornadas[] = "$nmTabDemandaContratoATUAL.".voDemandaTramDoc::$nmAtrAnoDemanda;
@@ -287,6 +301,18 @@ class dbcontrato extends dbprocesso {
 	    $queryJoin .= " AND " . $nmTabelaContratoInfo . "." . vocontrato::$nmAtrTipoContrato . "=" . $nmTabela . "." . vocontrato::$nmAtrTipoContrato;
 	    $queryJoin .= " AND $nmTabelaContratoInfo." . vocontrato::$nmAtrInDesativado . "='N'";
 	    	    
+	    $nmTabARP = voARP::getNmTabela();
+	    $queryJoin .= "\n LEFT JOIN " . $nmTabARP;
+	    $queryJoin .= "\n ON ";
+	    $queryJoin .= "$nmTabelaContratoInfo." . voARP::$nmAtrAno . "=$nmTabARP." . voARP::$nmAtrAno;
+	    $queryJoin .= " AND " . "$nmTabelaContratoInfo." . voARP::$nmAtrCd . "=$nmTabARP." . voARP::$nmAtrCd;
+	    $queryJoin .= " AND " . "$nmTabelaContratoInfo." . voARP::$nmAtrCdOrgaoGestor . "=$nmTabARP." . voARP::$nmAtrCdOrgaoGestor;
+	    $queryJoin .= " AND $nmTabARP." . voARP::$nmAtrInDesativado . "='N'";
+	    
+	    $queryJoin .= "\n LEFT JOIN " . $nmTabelaOrgaoGestor;
+	    $queryJoin .= "\n ON ";
+	    $queryJoin .= $nmTabelaOrgaoGestor . "." . vogestor::$nmAtrCd . "=" . $nmTabARP . "." . voARP::$nmAtrCdOrgaoGestor;
+	    
 	    $queryJoin .= "\n LEFT JOIN " . $nmTabelaPessoa;
 	    $queryJoin .= "\n ON ";
 	    $queryJoin .= $nmTabelaPessoa . "." . vopessoa::$nmAtrCd . "=" . $nmTabela . "." . vocontrato::$nmAtrCdPessoaContratada;

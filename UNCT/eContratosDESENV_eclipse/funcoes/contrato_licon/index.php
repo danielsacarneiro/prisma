@@ -359,9 +359,10 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                         $nmUsuario = voUsuarioInfo::$nmAtrName;
                         $nmUsuario = $registroBanco[$nmUsuario];
                         $arrayParam = array(null, $nmUsuario, 15, true, false, "", 2);
-                        $nmUsuario = truncarStringHTMLArray($arrayParam);                        
+                        $nmUsuario = truncarStringHTMLArray($arrayParam);    
+                        
+                    echo getHTMLTRAbreConsulta($voAtual);
                    ?>
-                <TR class="dados">
                     <TD class="tabeladados">
                     <?=getHTMLRadioButtonConsulta("rdb_consulta", "rdb_consulta", $voAtual);?>					
                     </TD>

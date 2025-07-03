@@ -26,6 +26,8 @@ class dbContratoInfo extends dbprocesso {
 				$nmTabela . "." . voContratoInfo::$nmAtrCdAutorizacaoContrato,
 				$nmTabelaContratoAtual . "." . vocontrato::$nmAtrCdAutorizacaoContrato,
 		);
+		
+		$arrayDsORgaoARP = array("$nmTabOrgaoARP.".vogestor::$nmAtrSigla, "$nmTabOrgaoARP.".vogestor::$nmAtrDescricao);
 
 		$arrayColunasRetornadas = array (
 				$nmTabela . ".*",
@@ -55,8 +57,8 @@ class dbContratoInfo extends dbprocesso {
 
 				"$nmTabelaContratoInfoRerra." . voContratoInfo::$NmColNumRerra,
 
-				"$nmTabOrgaoInterveniente." . vogestor::$nmAtrDescricao . " AS " . filtroManterContratoInfo::$NmColDsOrgaoInterveniente,
-				"$nmTabOrgaoARP." . vogestor::$nmAtrDescricao . " AS " . filtroManterContratoInfo::$NmColDsOrgaoARP,
+				"$nmTabOrgaoInterveniente." . vogestor::$nmAtrDescricao . " AS " . filtroManterContratoInfo::$NmColDsOrgaoInterveniente,		        
+		        getSQLCOALESCE($arrayDsORgaoARP, filtroManterContratoInfo::$NmColDsOrgaoARP),
 		        
 		        "$nmTabelaContratoMATER." . vocontrato::$nmAtrIdRemessaTCE . " AS " . filtroManterContrato::$NmColIdRemessaTCEMater,
 		);
@@ -859,14 +861,30 @@ class dbContratoInfo extends dbprocesso {
 		return parent::incluir($vo);
 	}
 
+	/**
+	 * @param vocontratoinfo $vo
+	 * {@inheritDoc}
+	 * @see dbprocesso::alterar()
+	 */
 	function alterar($vo){
-		static::validarGenerico($vo, false);
+	    
+	    /*$vobase = $this->consultarPorChaveVO($vo);
+	    throw new excecaoGenerica("Erro monitorado: informe ao Excelentissimo do sistema. <br>Dados PL: BASE(".$vobase->vopl->toString().") <br>Dados tela: " . $vo->vopl->toString());*/	    
+	    
+		static::validarGenerico($vo, false);		
+		
 		return parent::alterar($vo);
 	}
 
 	function incluirSQL($vo) {
 		return $this->incluirQueryVO ( $vo );
 	}
+	
+	/**
+	 * 
+	 * @param vocontratoinfo $vo
+	 * @return string
+	 */
 	function getSQLValuesInsert($vo) {
 		// $vo = new voContratoInfo();
 		$retorno = "";
@@ -920,6 +938,7 @@ class dbContratoInfo extends dbprocesso {
 		$retorno .= $this->getVarComoNumero($vopl->ano). ",";
 		$retorno .= $this->getVarComoNumero($vopl->cd). ",";
 		$retorno .= $this->getVarComoString ($vopl->cdModalidade). ",";
+		$retorno .= $this->getVarComoNumero($vopl->numModalidade). ",";
 		$retorno .= $this->getVarComoNumero($vopl->cdCPL). ",";
 		$retorno .= $this->getVarComoNumero($vopl->cdDispensaArtigo). ",";
 
@@ -932,6 +951,9 @@ class dbContratoInfo extends dbprocesso {
 		$retorno .= $this->getVarComoNumero($voarp->ano). ",";
 		$retorno .= $this->getVarComoNumero($voarp->cd). ",";
 		$retorno .= $this->getVarComoNumero($voarp->cdOrgaoGestor). ",";
+		
+		$retorno .= $this->getVarComoNumero($vo->cdModalidadePLTCE). ",";
+		$retorno .= $this->getVarComoNumero($vo->cdRegramentoPL). ",";
 
 		$retorno .= $this->getVarComoNumero ( $vo->cdPessoaContratada). ",";
 		$retorno .= $this->getVarComoNumero ( $vo->cdOrgaoInterveniente);
@@ -940,6 +962,12 @@ class dbContratoInfo extends dbprocesso {
 
 		return $retorno;
 	}
+	
+	/**
+	 * 
+	 * @param vocontratoinfo $vo
+	 * @return string
+	 */
 	function getSQLValuesUpdate($vo) {
 		//$vo = new voContratoInfo();
 		$retorno = "";
@@ -1139,11 +1167,15 @@ class dbContratoInfo extends dbprocesso {
 		$retorno .= $sqlConector . voProcLicitatorio::$nmAtrAno . " = " . $this->getVarComoNumero($vopl->ano);
 		$retorno .= $sqlConector . voProcLicitatorio::$nmAtrCd . " = " . $this->getVarComoNumero($vopl->cd);
 		$retorno .= $sqlConector . voProcLicitatorio::$nmAtrCdModalidade . " = " . $this->getVarComoString($vopl->cdModalidade);
+		$retorno .= $sqlConector . voProcLicitatorio::$nmAtrNumModalidade . " = " . $this->getVarComoNumero($vopl->numModalidade);
 		$retorno .= $sqlConector . voProcLicitatorio::$nmAtrCdCPL . " = " . $this->getVarComoNumero($vopl->cdCPL);
 		$retorno .= $sqlConector . voProcLicitatorio::$nmAtrCdDispensaArtigo . " = " . $this->getVarComoNumero($vopl->cdDispensaArtigo);
 
 		$retorno .= $sqlConector . voContratoInfo::$nmAtrPLOrgao . " = " . $this->getVarComoString($vo->orgaoPL);
 		$retorno .= $sqlConector . voContratoInfo::$nmAtrCdPLOrgaoSetor . " = " . $this->getVarComoNumero($vo->cdOrgaoPL);
+		
+		$retorno .= $sqlConector . voContratoInfo::$nmAtrCdModalidadePLTCE . " = " . $this->getVarComoNumero($vo->cdModalidadePLTCE);
+		$retorno .= $sqlConector . voContratoInfo::$nmAtrCdRegramentoPL . " = " . $this->getVarComoNumero($vo->cdRegramentoPL);
 
 		$voarp = $vo->voarp;
 		//$voarp = new voARP();

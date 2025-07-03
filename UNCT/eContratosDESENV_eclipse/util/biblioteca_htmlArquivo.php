@@ -449,8 +449,21 @@ function isArquivoUpLoadSelecionado($idArquivo){
 	return $arquivo != null && isAtributoValido($arquivo[voDocumento::$ID_FILE_UPLOAD_ORIGINAL]);
 }
 
-function isUpLoadValido($idArquivo=null){
-	return getArquivoUpLoadValidoArray($idArquivo)[0];	
+function isUpLoadValido($idArquivo=null, $levantaExcecao = true){
+    $retorno = false;    
+    try{
+        $ref = getArquivoUpLoadValidoArray($idArquivo, $levantaExcecao)[0];
+    }catch (Exception $ex){
+        
+        //throw new excecaoGenerica("CAAAAAAALMA '$levantaExcecao'");
+        if($levantaExcecao){
+            throw $ex;
+        }
+    }        
+    if(!is_null($ref)){
+        $retorno = $ref;
+    }
+    return $retorno;	
 }
 
 function getArquivoUpLoadValidoArray($idArquivo=null, $levantaExcecao = true){

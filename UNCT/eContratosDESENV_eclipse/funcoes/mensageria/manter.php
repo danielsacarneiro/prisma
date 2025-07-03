@@ -261,9 +261,12 @@ function validarInfoSEI(nmdiv, chave){
 	            
 	            echo getTagDivHTML($nmdivprorrog);	            	
 	             
+	            $nmdivseisubs = "div_seisubs";
 	            echo getTextoHTMLTagMouseOver("<b>SEI.Contrato.Substituto</b>", "Indique o SEI da contratação que eventualmente substituirá o presente contrato (se novo processo licitatório, por ex.).")
 	             		. ":" . getInputText(voContratoInfo::$nmAtrSEIContratoSubstituto
-	            		, voContratoInfo::$nmAtrSEIContratoSubstituto, voDemandaTramitacao::getNumeroPRTComMascara($voContratoInfo->SEIContratoSubstituto, false), null, $tamcampoSEI);	             		
+	            		, voContratoInfo::$nmAtrSEIContratoSubstituto, voDemandaTramitacao::getNumeroPRTComMascara($voContratoInfo->SEIContratoSubstituto, false), null, $tamcampoSEI, null
+	             		        , " onChange=\"validarInfoSEI('$nmdivseisubs', this.value)\"");
+	             echo getTagDivHTML($nmdivseisubs);
 	             
 	             //varDumpAdmin($vo);
 	            

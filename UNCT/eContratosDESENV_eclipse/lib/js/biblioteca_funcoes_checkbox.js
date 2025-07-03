@@ -311,6 +311,27 @@ function marcarCheckBoxId(pIdCheckBoxItem, pDesmarcar, pNmCheckBox, pInNaoDesmar
 	}*/
 }
 
+function isCheckBoxNameValorSelecionado(pNmCheckBox, pVlCheckBox) {
+	var i = 0;
+	//checkBox = eval(pNmCheckBox);
+	checkBox = document.getElementsByName(pNmCheckBox);	
+	if (checkBox == null)
+		return false;
+	
+	if(isNaN(checkBox.length)){
+		return checkBox.checked;			
+	}
+	
+	for (i = 0; i < checkBox.length; i++) {
+		var item = checkBox.item(i);
+		if(item.value == pVlCheckBox){
+			return item.checked;
+		}
+	}
+	
+	return false;
+}
+
 function isCheckBoxNameIdSelecionado(pNmCheckBox, pIdCheckBox) {
 	var i = 0;
 	//checkBox = eval(pNmCheckBox);
@@ -332,10 +353,38 @@ function isCheckBoxNameIdSelecionado(pNmCheckBox, pIdCheckBox) {
 	return false;
 }
 
+function marcarCheckBoxNameValor(pNmCheckBox, pValorCheckBox, pMarcar, pDesmarcarTodos=false) {
+	var i = 0;
+	//checkBox = eval(pNmCheckBox);
+	var checkBox = document.getElementsByName(pNmCheckBox);
+	//alert(0);	
+	if (checkBox == null)
+		return;
+	//alert(1);
+	
+	if (pDesmarcarTodos) {
+		desmarcarTodosCheckBoxes(pNmCheckBox);
+	}
+	
+	if(isNaN(checkBox.length)){
+		checkBox.checked = 0;			
+		return;
+	}
+	
+	//alert(2);
+	for (i = 0; i < checkBox.length; i++) {
+		var item = checkBox.item(i);		
+		if(item.value == pValorCheckBox){
+			item.checked = pMarcar;
+			break;
+		}
+	}
+}
+
 function marcarUmCheckBoxNameId(pNmCheckBox, pIdCheckBox, pMarcar, pDesmarcarTodos=false) {
 	var i = 0;
 	//checkBox = eval(pNmCheckBox);
-	checkBox = document.getElementsByName(pNmCheckBox);	
+	var checkBox = document.getElementsByName(pNmCheckBox);	
 	if (checkBox == null)
 		return;
 	
@@ -383,11 +432,37 @@ function marcarHashCheckBoxNameId(pHash, pMarcar) {
 	}
 }
 
+function selecionarRadioOuCheckBox(pNmCampoSelecao, pChaveCampo, pIdTR=null){
+	var campos = document.getElementsByName(pNmCampoSelecao);
+	var tam = campos.length;
+	//alert(tam);
+	var tipo = null;
+	var item = null;
+	//isso pq radio ou checkbox mantem o padrao de possuir itens, ainda que apenas 1
+	item = campos.item(0);
+	
+	tipo = item.type;
+	//alert(tipo);
+		
+	if(tipo == "radio"){
+		selecionarRadio(pNmCampoSelecao, pChaveCampo);	
+	}else {		
+		//marcarTodosCheckBoxes(pNmCampoSelecao);		
+		//var checkBox = document.getElementsByName(pNmCampoSelecao);
+		var vlCheck = getCheckboxValorFromTrId(pIdTR);
+		//alert(vlCheck);
+		if(isAtributoValido(vlCheck)){
+			var marcado = isCheckBoxNameValorSelecionado(pNmCampoSelecao, vlCheck);
+			marcarCheckBoxNameValor(pNmCampoSelecao, vlCheck, !marcado);			
+		}		
+	}
+}
+
 function marcarCheckBoxNameId(pNmCheckBox, pArrayIdItens, pMarcar) {
 
 	var i = 0;
 	//checkBox = eval(pNmCheckBox);
-	checkBox = document.getElementsByName(pNmCheckBox);	
+	var checkBox = document.getElementsByName(pNmCheckBox);	
 	if (checkBox == null)
 		return;
 	
@@ -649,3 +724,51 @@ function marcarCheckBoxNameIdPorColecao(pArrayIdCamposCheckBox){
 		}		
 	}	
 }
+
+/**
+ * Retorna o ID do checkbox dentro de uma linha <tr> dado o ID dessa <tr>.
+ *
+ * @param {string} trId O ID do elemento <tr> que contém o checkbox.
+ * @returns {string|null} O ID do checkbox encontrado, ou null se a <tr> não for encontrada
+ * ou se nenhum checkbox estiver dentro dela.
+ */
+function getCheckboxIdFromTrId(trId) {
+    // 1. Encontra o elemento <tr> usando o ID fornecido.
+    const targetRow = document.getElementById(trId);
+
+    // 2. Verifica se a <tr> com o ID foi encontrada.
+    if (targetRow) {
+		//alert(trId);
+        // 3. Procura por um input do tipo "checkbox" dentro dessa <tr>.
+        const checkbox = targetRow.querySelector('input[type="checkbox"]');
+
+        // 4. Se um checkbox for encontrado, retorna o seu ID.
+        if (checkbox) {
+            return checkbox.id;
+        }
+    }
+
+    // Retorna null se a <tr> não foi encontrada ou se nenhum checkbox está dentro dela.
+    return null;
+}
+
+function getCheckboxValorFromTrId(trId) {
+    // 1. Encontra o elemento <tr> usando o ID fornecido.
+    const targetRow = document.getElementById(trId);
+
+    // 2. Verifica se a <tr> com o ID foi encontrada.
+    if (targetRow) {
+		//alert(trId);
+        // 3. Procura por um input do tipo "checkbox" dentro dessa <tr>.
+        const checkbox = targetRow.querySelector('input[type="checkbox"]');
+
+        // 4. Se um checkbox for encontrado, retorna o seu ID.
+        if (checkbox) {
+            return checkbox.value;
+        }
+    }
+
+    // Retorna null se a <tr> não foi encontrada ou se nenhum checkbox está dentro dela.
+    return null;
+}
+

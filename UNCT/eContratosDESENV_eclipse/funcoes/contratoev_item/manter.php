@@ -376,6 +376,7 @@ function transferirDadosEventoItens(strItensChaves){
 
 function habilitarCamposItem(habilitar=true){
 	var pColecaoNmObjetosFormContrato = new Array(
+			"<?=voContratoEventoItem::$nmAtrSqLote?>",
 			"<?=voContratoEventoItem::$nmAtrCdItem?>",
 			"<?=voContratoEventoItem::$nmAtrQtd?>",
 			"<?=voContratoEventoItem::$nmAtrFator?>",
@@ -493,7 +494,7 @@ function iniciar(){
             <?=getTextoHTMLTagMouseOver("Lote", "Se assim desejar, indique o número do lote.")?>: 
             <INPUT type="text" id="<?=voContratoEventoItem::$nmAtrSqLote?>" name="<?=voContratoEventoItem::$nmAtrSqLote?>"  
             value="<?php echo($vo->sqLote);?>" 
-            class="<?=constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO_DIREITA?>" size="3"
+            class="<?=$strhtmlClass?>" <?=$strhtmlChave?> size="3"
             onkeyup="validarCampoNumericoPositivo(this);"
             onChange="carregaDadosContratoEventoItem();"
             >
@@ -551,7 +552,8 @@ function iniciar(){
                         
             <?php 
             $nmCamposItem = array(
-            		voContratoEventoItem::$nmAtrCdItem,
+                    voContratoEventoItem::$nmAtrSqLote,
+                    voContratoEventoItem::$nmAtrCdItem,
             		voContratoEventoItem::$nmAtrQtd,
             		voContratoEventoItem::$nmAtrVlUnitario,
             		voContratoEventoItem::$nmAtrFator,

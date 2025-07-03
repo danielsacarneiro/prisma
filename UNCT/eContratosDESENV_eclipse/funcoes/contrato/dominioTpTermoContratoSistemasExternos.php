@@ -55,7 +55,7 @@ Class dominioTpTermoContratoSistemasExternos extends dominio{
 	    }else if(in_array($cdespecie, static::getColecaoTermoRescisaoPermitidosPNCP())){
 	        $retorno = self::$CD_RESCISAO;
 	    }else{
-	        throw new excecaoGenerica("Tipo do termo PNCP não reconhecido.");
+	        throw new excecaoGenerica("Tipo do termo de contrato não reconhecido.");
 	    }
 	    
 	    return $retorno;

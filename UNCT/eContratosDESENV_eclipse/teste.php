@@ -95,8 +95,11 @@ try{
 
 	$token = acessoRemessaTCE::getTokenAcesso($registro);
 	
-    $array = consultarProcessoContratacaoTCE(array($token, $registro));
-    varDumpAdmin($array);
+    /*$array = consultarProcessoContratacaoTCE(array($token, $registro));
+    varDumpAdmin($array);*/
+	
+	$array = explode("*", "*****");
+	varDumpAdmin(contemElementoDiferente($array, array("")));
 	
 	?>
 

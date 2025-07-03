@@ -180,6 +180,19 @@ function eventos(){
     abrirJanelaAuxiliar(url, true, false, false);
 }
 
+function transferirDadosARP(ano, cd, cdorgao, dsorgao, dtfimvigencia, anodemanda, cddemanda){
+	var pcampoDsOrgao = getElementByIdValido("<?=voARP::$ID_REQ_DsOrgaoGestor?>");
+	var pcampocdOrgao = getElementByIdValido("<?=voContratoInfo::$nmAtrCdPLOrgaoSetor?>");
+	var pcampoanoarp = getElementByIdValido("<?=voARP::$nmAtrAno?>");
+	var pcampocdarp = getElementByIdValido("<?=voARP::$nmAtrCd?>");
+
+	pcampocdOrgao.value = cdorgao;
+	pcampoanoarp.value = ano;
+	pcampocdarp.value = completarNumeroComZerosEsquerda(cd, <?=TAMANHO_CODIGOS_SAFI?>);
+	//pcampoDsOrgao.value = dsorgao;
+}
+
+
 function iniciar(){
 	<?php
 	submitFormFuncaoListarJS($isFuncaoListar);

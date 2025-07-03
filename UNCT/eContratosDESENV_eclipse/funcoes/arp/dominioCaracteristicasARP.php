@@ -11,12 +11,20 @@ class dominioCaracteristicasARP extends dominio {
 	
 	static $CD_LICITANTE_REMANESCENTE = "05";
 	static $DS_LICITANTE_REMANESCENTE = "Remanescente";
-		
+	
+	static $CD_UG_PARTICIPANTE = "06";
+	static $DS_UG_PARTICIPANTE = "Participante";
+	
+	static $CD_UG_PARTICIPANTE_NAO = "07";
+	static $DS_UG_PARTICIPANTE_NAO = "NÃO.Participante";
+	
 	static function getColecao() {
 		$retorno = array (
 				//static::$CD_CONTRATO_PADRONIZADO_PGE=> self::$DS_CONTRATO_PADRONIZADO_PGE,
 				//static::$CD_POSSUI_INTERVENIENTE => self::$DS_POSSUI_INTERVENIENTE,
 				static::$CD_CONTRATO_ARP_CORPORATIVA=> self::$DS_CONTRATO_ARP_CORPORATIVA,
+		        static::$CD_UG_PARTICIPANTE=> self::$DS_UG_PARTICIPANTE,
+		        static::$CD_UG_PARTICIPANTE_NAO=> self::$DS_UG_PARTICIPANTE_NAO,
 				static::$CD_LICITANTE_REMANESCENTE=> self::$DS_LICITANTE_REMANESCENTE,
 		);
 

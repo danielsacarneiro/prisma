@@ -223,6 +223,10 @@ class voMensageria extends voentidade {
 	static function getMsgTramitacaoIdUserRobo(){
 		return 	"[" . constantes::$NM_USUARIO_ROBO . "]:";
 	}
+
+	static function getMsgTramitacaoIdUserBatch(){
+	    return 	"[" . constantes::$NM_USUARIO_BATCH . "]";
+	}
 	
 	static function getMSGSemIncidenteCadastroPessoaSEI(){
 		return vopessoa::$MSG_INCIDENTE_PADRAO . constantes::$DS_OPCAO_NAO_INFORMADO;

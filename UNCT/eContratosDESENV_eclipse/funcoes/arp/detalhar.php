@@ -133,7 +133,9 @@ function confirmar() {
 		        <TH class="campoformulario" nowrap width="1%">ARP(econti):</TH>
 		        <TD class="campoformulario" colspan=3>
 	            <?php 
-	            echo(getDetalhamentoHTMLCodigoAno($vo->ano, $vo->cd, TAMANHO_CODIGOS_SAFI)) . getDetalhamentoHTML("", "", $colecao[vogestor::$nmAtrDescricao]);
+	            $vogestor = new vogestor();
+	            $vogestor->getDadosBanco($colecao);
+	            echo(getDetalhamentoHTMLCodigoAno($vo->ano, $vo->cd, TAMANHO_CODIGOS_SAFI)) . getDetalhamentoHTML("", "", $vogestor->sigla) . getLinkPesquisaVO($vogestor);
 	            echo getInputHidden(voARP::$nmAtrAno, voARP::$nmAtrAno, $vo->ano);
 	            echo getInputHidden(voARP::$nmAtrCd, voARP::$nmAtrCd, $vo->cd);
 	            echo getInputHidden(voARP::$nmAtrCdOrgaoGestor, voARP::$nmAtrCdOrgaoGestor, $vo->cdOrgaoGestor);

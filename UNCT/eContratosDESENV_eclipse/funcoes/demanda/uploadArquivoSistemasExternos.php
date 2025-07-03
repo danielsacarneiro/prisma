@@ -102,9 +102,9 @@ $funcao = getAtributoHTMLGETouPOST("funcao");
                                 	<TD halign="left" colspan="4">
 <b>Fundamentação legal</b>:<br>
 Art. 9º Os prazos de envio dos dados através do RemessaTCEPE serão os seguintes: 
-[...]
-IV - até a data da publicação do extrato do instrumento jurídico na imprensa oficial ou no Portal Nacional de Contratações Públicas (PNCP), para a alimentação dos dados e documentos do instrumento jurídico;
-V - até a data de envio da remessa para a alimentação dos dados e documentos relativos aos termos aditivos e apostilamentos dos instrumentos jurídicos celebrados no período de competência a que se refere a remessa, considerando para tanto a data de publicação do respectivo extrato;                                	
+<br>[...]
+<br>IV - até a data da publicação do extrato do instrumento jurídico na imprensa oficial ou no Portal Nacional de Contratações Públicas (PNCP), para a alimentação dos dados e documentos do instrumento jurídico;
+<br>V - até a data de envio da remessa para a alimentação dos dados e documentos relativos aos termos aditivos e apostilamentos dos instrumentos jurídicos celebrados no período de competência a que se refere a remessa, considerando para tanto a data de publicação do respectivo extrato;                                	
                                 	</TD>
                                 </TR>        	        	
 			        						                    

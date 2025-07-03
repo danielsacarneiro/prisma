@@ -418,22 +418,31 @@ include_once ("voProcLicitatorio.php");
         return $retorno;    
     }
     
+    function isTermoAutonomo(){
+        return isTermoAutonomo($this);
+    }
+    
     /**
      * utilizada para validar a inclusao dos campos obrigatorios
      * @return string[]
      */
     function getValoresAtributosObrigatorios($vocontratoinfo=null, &$vodemanda = null){    	
     	
-    	$isApost = $this->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO;
+        $isTermoAutonomo = $this->isTermoAutonomo();
+        $isApost = $this->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO;
     	$dtAssinatura = $this->dtAssinatura;
     	
     	$retorno = array(
     			"Dt.Assinatura" => $dtAssinatura,
     			"Características" => $this->inCaracteristicas,
     			"Dt.Vigencia.Inicial" => $this->dtVigenciaInicial,
-    	        "Fundamentação.Legal" => $this->fundamentacaoLegal,
     			//"Proc.Licitatorio"=> $this->procLic,
     	);
+    	
+    	//isso pq os dados da lei ja estao no contratoinfo para o termo mater
+    	if(!$isTermoAutonomo){
+    	    $retorno["Fundamentação.Legal"] = $this->fundamentacaoLegal;
+    	}
     	
     	if(!$isApost){
     		$retorno["Indicador.PGE.Modelo"] = $this->inPGEModeloPadrao;
@@ -547,8 +556,7 @@ include_once ("voProcLicitatorio.php");
 		$this->empenho = $registrobanco[self::$nmAtrNumEmpenhoContrato];		
 		$this->numPrazo = $registrobanco[self::$nmAtrNumPrazo];
 		$this->idRemessaTCE = $registrobanco[self::$nmAtrIdRemessaTCE];
-		$this->fundamentacaoLegal = $registrobanco[self::$nmAtrFundamentacaoLegal];
-		
+		$this->fundamentacaoLegal = $registrobanco[self::$nmAtrFundamentacaoLegal];		
 		
 		$this->tpAutorizacao = $registrobanco[self::$nmAtrTipoAutorizacaoContrato];
 		$this->cdAutorizacao = $registrobanco[self::$nmAtrCdAutorizacaoContrato];

@@ -496,6 +496,8 @@ class dbContratoEventoItem extends dbprocesso {
 		$voitemincluir->getChavePrimariaVOExplodeParam($chave);
 		varDumpAdmin($voitemincluir);*/
 		
+		//throw new excecaoGenerica($chavesItensImportados);
+		
 		//$vo = new voContratoEventoItem();
 		$this->cDb->retiraAutoCommit ();
 		
@@ -532,6 +534,11 @@ class dbContratoEventoItem extends dbprocesso {
 				$voitem->vocontratoevento = $vocontratoevento;
 				$voitem->normalizarValoresHTML();
 				$this->validarInclusao ( $voitem );
+				
+				//$voitem = new voContratoEventoItem();
+				/*if($voitem->cdItem == 5571839){
+				    varDumpAdmin($voitem->toString());  
+				}*/
 				//throw new excecaoGenerica("CONFIRME SE O ITEM É O DESEJADO: " . $voitem->toString());
 				parent::incluir($voitem);				
 			}

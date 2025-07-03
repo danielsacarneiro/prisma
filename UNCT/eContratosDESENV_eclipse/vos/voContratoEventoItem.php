@@ -189,7 +189,8 @@ class voContratoEventoItem extends voentidade {
 	}
 
 	function toString($completo = true) {		
-		$retorno .= "Item:" . $this->cdItem;		
+	    $retorno .= "Item:" . $this->cdItem;
+	    $retorno .= " (".$this->sqLote.")";
 		$retorno .= " | Contrato:" . $this->vocontratoevento->toString($completo);
 		
 		return $retorno;

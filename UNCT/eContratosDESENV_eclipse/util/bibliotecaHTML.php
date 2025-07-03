@@ -1024,12 +1024,19 @@ function getLinkPesquisaArray($pArray) {
 	return getImagemLink ( "javascript:" . $jsOpcional . "abrirJanelaAuxiliar('" . $link . "',true, false, false);\" ",  $imagem);
 }
 
-function getLinkPesquisaJS($link, $jsOpcional=null, $imagem = "lupa.png") {	
-	return getImagemLink ( "javascript:" . $jsOpcional . "abrirJanelaAuxiliar('" . $link . "',true, false, false);\" ",  $imagem);
+function getLinkPesquisaJS($link, $jsOpcional=null, $imagem = "lupa.png", $isLinkServidorCompleto=false, $isJanelaAuxiliar=true) {    
+    
+    if(is_string($isJanelaAuxiliar)){
+        $js = "getChamadaLinkJS('" . $link . "',true, '_blank');";
+    }else if($isJanelaAuxiliar){
+        $js = "abrirJanelaAuxiliar('" . $link . "',true, false, false);";
+    }    
+    //return getImagemLink ( "javascript:" . $jsOpcional . "abrirJanelaAuxiliar('" . $link . "',true, false, false);\" ",  $imagem, 'lnkFramework', null, null, false, $isLinkServidorCompleto);
+    return getImagemLink ( "javascript:" . $jsOpcional . "$js\" ",  $imagem, 'lnkFramework', null, null, false, $isLinkServidorCompleto);
 }
 
-function getLinkPesquisa($link, $imagem = "lupa.png") {
-	return getLinkPesquisaJS($link, null, $imagem);
+function getLinkPesquisa($link, $imagem = "lupa.png", $isLinkServidorCompleto=false, $isJanelaAuxiliar=true) {
+    return getLinkPesquisaJS($link, null, $imagem, $isLinkServidorCompleto, $isJanelaAuxiliar);
 }
 
 /**
@@ -1037,32 +1044,48 @@ function getLinkPesquisa($link, $imagem = "lupa.png") {
  * @param string $voEntidade
  * @return string
  */
-function getURLConsultaVO($voEntidade) {
-	return caminho_funcoesHTML . $voEntidade->getNmTabela();
+function getURLConsultaVO($voEntidade, $caminhoWebCompleto=false) {
+    $retorno = caminho_funcoesHTML . $voEntidade->getNmTabela();
+    if($caminhoWebCompleto){
+        $retorno = getCaminhoServidorFuncoes() . $voEntidade->getNmTabela();
+    }    
+    return $retorno;
 }
 
-function getURLPesquisaVO($voEntidade, $nmPagina=null) {
+function getURLPesquisaVO($voEntidade, $nmPagina=null, $caminhoWebCompleto=false) {
 	$retorno = "";
 	if($voEntidade != null){
 		if($nmPagina == null){
 			$nmPagina = "detalhar.php";
 		}
-		$retorno = "../".$voEntidade->getNmTabela()."/$nmPagina?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&".constantes::$ID_REQ_CD_LUPA."=S&chave=" . $voEntidade->getValorChaveHTML();
+		
+		$url = "../".$voEntidade->getNmTabela();
+		if($caminhoWebCompleto){
+		    $url = getCaminhoServidorFuncoes() . $voEntidade->getNmTabela();
+		}		
+		
+		$retorno = "$url/$nmPagina?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&".constantes::$ID_REQ_CD_LUPA."=S&chave=" . $voEntidade->getValorChaveHTML();
 	}	
 	return $retorno;	
 }
 
 
+/**
+ * 
+ * @param voentidade $voEntidade
+ * @param string $nmPagina
+ * @param string $imagem
+ * @return string
+ */
 function getLinkPesquisaVO($voEntidade, $nmPagina=null, $imagem = "lupa.png") {
 	$retorno = "";
 	if($voEntidade != null){
-		
-		/*if($nmPagina == null){
-			$nmPagina = "detalhar.php";
-		}	
-		$retorno = getLinkPesquisa ( "../".$voEntidade::getNmTabela()."/$nmPagina?funcao=" . constantes::$CD_FUNCAO_DETALHAR 
-				. "&".constantes::$ID_REQ_CD_LUPA."=S&chave=" . $voEntidade->getValorChaveHTML(), $imagem);*/		
-		$retorno = getLinkPesquisa (getURLPesquisaVO($voEntidade,$nmPagina), $imagem);				
+	    $isEntidadeVazia = $voEntidade->isChaveVazia();
+	    if($isEntidadeVazia){
+	        $retorno = getLinkPesquisa (getURLConsultaVO($voEntidade, true), $imagem, true, "_blank");
+	    }else{
+	        $retorno = getLinkPesquisa (getURLPesquisaVO($voEntidade,$nmPagina, true), $imagem, true);
+	    }
 	}
 	
 	return $retorno;
@@ -1143,8 +1166,10 @@ function getLinkPesquisaVOMais(
 	return getLinkPesquisaVOArray(array($voEntidade, $nmPagina, $imagem, $permiteLupaGeral, $isFuncaoListar, $buscarPorChave));
 }
 
-function getImagemLink($href, $nmImagem, $nmLink='lnkFramework', $textomouseover=null, $legenda=null, $isJanelaAuxiliar=false) {
-	return getImagemLinkArray(array($href, $nmImagem, $nmLink, $textomouseover, $legenda, $isJanelaAuxiliar));
+function getImagemLink($href, $nmImagem, $nmLink='lnkFramework', $textomouseover=null, $legenda=null, $isJanelaAuxiliar=false, $isLinkServidorCompleto=false) {
+    $array = array($href, $nmImagem, $nmLink, $textomouseover, $legenda, $isJanelaAuxiliar);
+    $array[7] = $isLinkServidorCompleto;
+    return getImagemLinkArray($array);
 }
 
 function getImagemLinkArray($array) {
@@ -1176,13 +1201,9 @@ function getImagemLinkArray($array) {
 		$pasta = getEnderecoImagens(true);
 	}
 	
-	//varDumpAdmin($isJanelaAuxiliar);
 	if(is_string($isJanelaAuxiliar)){
-		//echo 1;
-		//$novaJanela = " target='$isJanelaAuxiliar' ";
 		$href = "javascript:getChamadaLinkJS('" . $href . "',true, '_blank');";
 	}else if($isJanelaAuxiliar){
-		//echo 2;
 		$href = "javascript:abrirJanelaAuxiliar('" . $href . "',true, false, false);";
 	}
 	
@@ -2481,16 +2502,19 @@ function getDivHtmlExpansivel($nmDiv, $conteudoDiv=null, $visivel=false, $class 
 	//$strjscolecao = "document.getElementsByName('$nmDiv')";
 	$strjscolecao = "document.getElementById('$nmDiv')";
 	$esconderjs = "$strjscolecao.style.display==''";
-	
-	$scriptOnLoad = "esconderDiv($strjscolecao, null, $ocultar);";
+		
 	$scriptOnClick = "esconderDiv($strjscolecao, null, $esconderjs);";
+	$scriptOnClick = getHTMLJSTagTryCatch($scriptOnClick);
 	$pastaimagens = getPastaImagens();	
-	$imagem = "<img  title='Entrar' src='" . $pastaimagens . "sinal_mais.gif' width='15' height='15'>";
+	$imagem = "<img  title='Expandir' src='" . $pastaimagens . "sinal_mais.gif' width='15' height='15'>";
 	if($comImagem){
 		$link = "<a href=\"javascript:$scriptOnClick\" >$imagem</a>\n";
 	}
 	//$html = "$imagem<DIV class='$class' id='$nmDiv' name='$nmDiv' onLoad='ocultarElemento('$nmDiv')'>$conteudoDiv</DIV>";
-	$html = "$link<DIV class='$class' id='$nmDiv' name='$nmDiv'>". getTextoHTMLDestacado($conteudoDiv, $corTexto, false)  . "</DIV>";
+	$html = "$link\n<DIV class='$class' id='$nmDiv' name='$nmDiv'>\n". getTextoHTMLDestacado($conteudoDiv, $corTexto, false)  . "\n</DIV>\n";
+	
+	$scriptOnLoad = "esconderDiv($strjscolecao, null, $ocultar);";
+	$scriptOnLoad = getHTMLJSTagTryCatch($scriptOnLoad); 
 	$html .= getTagHtmlJavaScript($scriptOnLoad);
 	return $html;
 }
@@ -2860,14 +2884,14 @@ function getDescricaoEspecieContrato($chave){
  * @param string $valign
  * @return string
  */
-function getHTMLTABLE($arrayBidimensionalLinhaXCelula, $cellpadding=0, $valign="middle"){	
+function getHTMLTABLE($arrayBidimensionalLinhaXCelula, $cellpadding=0, $valign="middle", $halign="left"){	
 	$html = 
 	"<TABLE cellpadding=$cellpadding cellspacing=$cellpadding>";
 	
 	foreach ($arrayBidimensionalLinhaXCelula as $linha){
 		$html .= "\n<TR>";
 		foreach ($linha as $celula){
-			$html .= "\n<TD valign=$valign>$celula\n</TD>";
+			$html .= "\n<TD valign=$valign align=$halign>$celula\n</TD>";
 		}
 		$html .= "\n</TR>";
 	}	
@@ -3332,15 +3356,29 @@ function getHTMLTextoSpanCaixa($texto){
     return $retorno;
 }
 
-function getJSLinhaSelecionarRegistro($voAtual, $nmradio = "rdb_consulta"){
+function getJSLinhaSelecionarRegistro($voAtual, $nmradio = "rdb_consulta", $comIdTR = false, $vlChaveOpcional=null){
     //bibli.principal
     //formato funcao callback equivale a uma funcao dentro da outra
-    //realizarOperacao(() => somar(20, 8));
+    //realizarOperacao(() => somar(20, 8));    
+    $chaveregistro = $voAtual->getValorChaveHTML ();
+    if(isAtributoValido($vlChaveOpcional)){
+        $chaveregistro = $vlChaveOpcional;
+    }    
     
-    $chaveregistro = $voAtual->getValorChaveHTML ();    
     //$jsselectLinha = "selecionarRadio('$nmradio', '$chaveregistro')";
-    $jsselectLinha = "realizarOperacao(() => selecionarRadio('$nmradio', '$chaveregistro'))";
-    $jsselectLinha = "onClick=\"$jsselectLinha\";";
+    //$jsselectLinha = "realizarOperacao(() => selecionarRadio('$nmradio', '$chaveregistro'))";    
+    if($comIdTR){
+        $idTR = "TR_$chaveregistro";
+        $idTRparametrofuncao = ",'$idTR'";
+        $idTRlinha = " id='$idTR' ";
+    }
+    
+    $jsselectLinhaOpcao1 = "selecionarRadioOuCheckBox('$nmradio', '$chaveregistro' $idTRparametrofuncao);";
+    $jsselectLinhaOpcao2 = "realizarOperacao(() => selecionarRadio('$nmradio', '$chaveregistro'));";
+        
+    $trycatch = "try{" . $jsselectLinhaOpcao1 . "}catch(ex){" . $jsselectLinhaOpcao2 . "}";
+    
+    $jsselectLinha = $idTRlinha . "onClick=\"$trycatch\"";
     return $jsselectLinha;
 }
 
@@ -3354,5 +3392,16 @@ function getJSRedirecionarURL($url){
 
 function isPRTSEI($numPRT){
     return voDemanda::isPRTSEI($numPRT);
+}
+
+function getHTMLAbreTRConsulta($voAtual, $isRadio=true, $classtr = "dados"){
+    return getHTMLTRAbreConsulta($voAtual, $isRadio, $classtr);
+}
+function getHTMLTRAbreConsulta($voAtual, $isRadio=true, $classtr = "dados", $complementohtml = null){
+    return "<TR class=$classtr " . getJSLinhaSelecionarRegistro($voAtual, "rdb_consulta", true). " $complementohtml >";
+}
+
+function getHTMLJSTagTryCatch($jsselectLinhaTRY, $jsselectLinhaCatch=";"){
+    return "try{" . $jsselectLinhaTRY . "}catch(ex){" . $jsselectLinhaCatch . "}";
 }
 

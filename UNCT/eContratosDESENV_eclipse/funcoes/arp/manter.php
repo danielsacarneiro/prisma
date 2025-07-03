@@ -334,7 +334,7 @@ function iniciar(){
 		        Órgão Gestor: <INPUT type="text" id="<?=voARP::$nmAtrCdOrgaoGestor?>" name="<?=voARP::$nmAtrCdOrgaoGestor?>" 
 		        	value="<?=complementarCharAEsquerda($vo->cdOrgaoGestor, "0", TAMANHO_CODIGOS)?>"  class="camporeadonly" size="5" readonly>
 	            <?php 
-	            echo "Descrição: " . getDetalhamentoHTML(vogestor::$nmAtrDescricao, vogestor::$nmAtrDescricao, $colecao[vogestor::$nmAtrDescricao]);	            
+	            echo "Descrição: " . getDetalhamentoHTML(vogestor::$nmAtrDescricao, vogestor::$nmAtrDescricao, $colecao[vogestor::$nmAtrSigla]);	            
 	            if($isInclusao){
 	            	echo getLinkPesquisa("../gestor");
 	            	$nmCampos = array(voARP::$nmAtrCdOrgaoGestor,

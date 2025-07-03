@@ -1025,15 +1025,7 @@ function iniciar(){
 			    </TABLE>
 			   <?php
 				}else{				
-				?>
-				<TABLE id="table_filtro" class="filtro" cellpadding="0" cellspacing="0">
-					<TR>
-				<?php
 				echo $docsAexibir;
-				?>			
-					</TR>
-			    </TABLE>
-				<?php 
 				}
 				?>	
 				</TD>								

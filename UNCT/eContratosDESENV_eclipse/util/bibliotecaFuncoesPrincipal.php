@@ -226,8 +226,46 @@ function isColecaoVazia($recordset) {
 	return $recordset == null || $recordset == "" || (is_array($recordset) && count($recordset)==0);
 }
 
+/**
+ * Verifica se um array de consulta contém pelo menos um elemento
+ * que NÃO está presente em uma coleção de strings permitidas.
+ *
+ * @param array $arrayParaConsultar O array principal a ser verificado.
+ * @param array $colecaoStringsPermitidas Uma coleção de strings que servem como referência.
+ * @return bool Retorna TRUE se houver pelo menos um elemento no $arrayParaConsultar
+ * que NÃO esteja em $colecaoStringsPermitidas.
+ * Retorna FALSE se todos os elementos do $arrayParaConsultar
+ * estiverem contidos em $colecaoStringsPermitidas, ou se $arrayParaConsultar for vazio.
+ */
+function contemElementoDiferente(array $arrayParaConsultar, array $colecaoStringsPermitidas): bool
+{
+    // Se o array a ser consultado estiver vazio, não há elementos "diferentes" para encontrar.
+    if (empty($arrayParaConsultar)) {
+        return false;
+    }
+    
+    // Para otimização, converte a coleção de strings permitidas em um array associativo (hash map).
+    // Isso torna a busca por elementos muito mais rápida (O(1) em vez de O(n) para cada elemento).
+    $colecaoStringsHash = array_flip($colecaoStringsPermitidas);
+    
+    // Itera sobre cada elemento do array a ser consultado
+    foreach ($arrayParaConsultar as $elemento) {
+        // Verifica se o elemento atual NÃO existe na coleção de strings permitidas
+        // Usamos isset() para verificar a existência no hash map.
+        if (!isset($colecaoStringsHash[$elemento])) {
+            // Se encontrarmos qualquer elemento que não está na coleção permitida,
+            // podemos retornar TRUE imediatamente, pois a condição foi satisfeita.
+            return true;
+        }
+    }
+    
+    // Se o loop terminar e nenhum elemento "diferente" for encontrado,
+    // significa que todos os elementos estão na coleção permitida.
+    return false;
+}
+
 function isColecaoSemQualquerValor($recordset) {
-	return $recordset == null || $recordset == "" || (is_array($recordset) && (count($recordset)==0 || !isAtributoValido($recordset[0])));
+    return $recordset == null || $recordset == "" || (is_array($recordset) && (count($recordset)==0 || !isAtributoValido($recordset[0])));
 }
 
 function getColunaEmLinha($recordset, $nmColuna, $pSeparador) {
@@ -1699,5 +1737,4 @@ function normalizarString(string $stringtemp, bool $pRetirarPuloLinha = true): s
     
     return $stringtemp;
 }
-
 

@@ -282,8 +282,8 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                         	echo getInputHidden($chaveLinkSEI, $chaveLinkSEI, $voAtual->linkSEI);
                         }
                         
+                        echo getHTMLTRAbreConsulta($voAtual);
                 ?>
-                <TR class="dados">
                     <TD class="tabeladados">
                     <?=getHTMLRadioButtonConsulta("rdb_consulta", "rdb_consulta", $voAtual);?>					
                     </TD>

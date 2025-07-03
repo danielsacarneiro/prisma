@@ -17,6 +17,11 @@ $vo = $dbprocesso->consultarPorChaveTelaColecaoContrato($vo);
 $vocontrato = $vo->getContrato();
 $db = new dbcontrato();
 $filtro = new filtroManterContrato(false);
+
+if(!isContratoValido($vocontrato)){
+    throw new excecaoAtributoInvalido("Demanda sem contrato deve ser cadastrada manualmente nos Sistemas Externos.");
+}
+
 $filtro->anoContrato = $vocontrato->anoContrato;
 $filtro->cdContrato = $vocontrato->cdContrato;
 $filtro->tipo = $vocontrato->tipo;
@@ -27,41 +32,37 @@ $filtro->inDesativado = "N";
 
     $colecao = $db->consultarDadosContratoSistemasExternos(array($filtro));
     if(isColecaoVazia($colecao)){
-        throw new excecaoConsultaVazia();
+        throw new excecaoConsultaVazia("Consulta envio TCE vazia!");
     }else if(sizeof($colecao)>1){
-        throw  new excecaoMaisDeUmRegistroRetornado(); 
+        throw  new excecaoMaisDeUmRegistroRetornado("Operação não permitida: mais de um contrato encontrado para envio ao TCE!"); 
     }
     
     $registro = $colecao[0];
     $funcao = getAtributoHTMLGETouPOST("funcao");
-    //trazido da pagina uploadArquivoSistemasExternos via GET
-    $isupload = getAtributoHTMLGETouPOST("isupload");
     
     $metodoChamado = "publicar" . $funcao;
         
     $vodoc = new voDocumento();
     $vodoc->getDadosBanco($registro);
-        
-        
-    if($isupload){        
-        //$vodoc->uploadArquivo(true, true);
-    }    
-        
-    if(!$vodoc->isNmArquivoFisicoValido()){
-        throw new excecaoGenerica("Erro publicação: Nome arquivo pdf inválido! Verifique o endereço e nome do documento relacionado à demanda.");        
-    }
     
-    $endereco = $vodoc->getEnderecoFisico();
-    $arraylog = lerConteudoArquivoLocalArray($endereco);    
+    $temarquivofisico = isArquivoUpLoadValidoSistemasExternos($vodoc, false);
+        
+    $idArquivo = voDocumento::$ID_REQ_FILE_UPLOAD;
+    $uploadselecionado = isUpLoadValido($idArquivo, false);
     
-    $conteudoarquivo = $arraylog[0];
+    $temarquivoselecionado = $temarquivofisico || $uploadselecionado;
     
-    if($conteudoarquivo){        
+    if($temarquivoselecionado){        
         //outros parametros do metodo publicarPNCP e mdbdemanda
         $arrayParamComplementar = array($registro);
         putObjetoSessao($vo::$ID_ARRAY_PARAMETROS_COMPLEMENTARES, $arrayParamComplementar);
         
-        redirecionarConfirmarVO($vo, "funcao=$metodoChamado&forcarFechar=S");        
+        $isupload = dominioSimNao::getString($uploadselecionado);
+        if(is_null($isupload)){
+            throw new excecaoAtributoObrigatorio("Indicador de upload de arquivo não pode ser nulo! Booleano = '$uploadselecionado' ");
+        }
+        
+        redirecionarConfirmarVO($vo, "funcao=$metodoChamado&forcarFechar=S&isupload=$isupload");        
     }else{
         $url = "uploadArquivoSistemasExternos.php?chave=$chave&".constantes::$ID_REQ_CD_LUPA."=S&funcao=$funcao";
         redirecionarPagina($url);        

@@ -15,7 +15,10 @@ class dbARP extends dbprocesso {
 				"$nmTabela.*",
 				voProcLicitatorio::$nmAtrNumModalidade,
 				"$nmTabelaPessoaContrato." . vopessoa::$nmAtrNome,
-				vogestor::$nmAtrDescricao,
+		        vogestor::$nmAtrCd,
+		        vogestor::$nmAtrSigla,
+		        vogestor::$nmAtrDescricao,
+		        vogestor::$nmAtrNumDoc,
 				vogestor::$nmAtrInCaracteristicas,
 		);
 		
@@ -70,7 +73,8 @@ class dbARP extends dbprocesso {
 				voProcLicitatorio::$nmAtrObjeto,
 				vopessoa::$nmAtrNome,
 				vopessoa::$nmAtrDoc,
-				vogestor::$nmAtrDescricao,
+				vogestor::$nmAtrSigla,
+		        vogestor::$nmAtrDescricao,
 				//voDemanda::$nmAtrAno,
 				//voDemanda::$nmAtrCd,
 		);		

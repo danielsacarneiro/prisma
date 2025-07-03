@@ -461,8 +461,8 @@ inserirInputsFormConsultar($numTotalRegistros);
                         }
                         $dsCaracteristicasConsumo = dominioCaracteristicasContratoConsumo::getDescricaoColecaoChave($dsCaracteristicasConsumo, false);
                         
+                        echo getHTMLAbreTRConsulta($voAtual);
                 ?>
-                <TR class="dados">
                     <TD class="tabeladados">                    
                     <?php echo getHTMLCheckBoxConsulta("rdb_consulta", "rdb_consulta", $voAtualContratoConsumo);?>					
                     </TD>

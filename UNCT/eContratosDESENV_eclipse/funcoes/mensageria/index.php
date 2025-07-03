@@ -333,9 +333,9 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                         } 
                         
                         $dtUltEnvio = $registroBanco[voMensageria::$nmCOLDhUltimoEnvio];
-                        
-                   ?>
-                <TR class="dados">
+                
+                  echo getHTMLAbreTRConsulta($voAtual);
+                   ?>                
                     <TD class="tabeladados">
                     <?=getHTMLCheckBoxConsulta("rdb_consulta", "rdb_consulta", $voAtual);?>					
                     </TD>

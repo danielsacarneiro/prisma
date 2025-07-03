@@ -298,8 +298,8 @@ inserirInputsFormConsultar($numTotalRegistros);
                         	$strONMouse = getJSTextoHTMLTabelaTagMouseOver(vocontrato::$DS_TERMO_NAO_NUMERADO);
                         }
                         
+                        echo getHTMLTRAbreConsulta($voAtual, false, $classLinha, $strONMouse);
                 ?>
-                <TR class="<?=$classLinha?>" <?=$strONMouse?>>
                     <TD class="tabeladados">                    
                     <?php echo getHTMLCheckBoxConsulta("rdb_consulta", "rdb_consulta", $voAtual);?>					
                     </TD>
@@ -326,12 +326,11 @@ inserirInputsFormConsultar($numTotalRegistros);
 				
 				if($filtro->temColecaoTotalizadores()){
 					$arrayTotalizadores = $filtro->getColecaoTotalizadores();
-					$colspanTotalizador = $colspan - sizeof($arrayTotalizadores)+1;
+					$colspanTotalizador = $colspan - sizeof($arrayTotalizadores)+2;
 					//var_dump($arrayTotalizadores);
 					?>
 	                <TR>
 	                    <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspanTotalizador?>>TOTAL:</TD>
-	                    <TD class="totalizadortabeladadosalinhadodireita"><?php echo getMoeda($arrayTotalizadores[voContratoEventoItem::$nmAtrQtd])?></TD>
 	                    <TD class="totalizadortabeladadosalinhadodireita"><?php echo getMoeda($arrayTotalizadores[voContratoEventoItem::$nmAtrVlItem])?></TD>
 	                </TR>				
                 <?php

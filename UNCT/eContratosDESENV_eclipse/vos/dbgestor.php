@@ -206,9 +206,15 @@ include_once (caminho_util."bibliotecaFuncoesPrincipal.php");
     	return $vo;
     }
     
+    /**
+     * 
+     * @param vogestor $voGestor
+     * @return string
+     */
     function getSQLValuesInsert($voGestor){
 		$retorno = "";
         $retorno.= $this-> getVarComoNumero($voGestor->cd) . ",";
+        $retorno.= $this-> getVarComoString($voGestor->numdoc) . ",";
         $retorno.= $this-> getVarComoNumero($voGestor->cdPai) . ",";
         $retorno.= $this-> getVarComoString(strtoupper($voGestor->sigla)) . ",";
         $retorno.= $this-> getVarComoString($voGestor->descricao) . ",";
@@ -220,6 +226,11 @@ include_once (caminho_util."bibliotecaFuncoesPrincipal.php");
 		return $retorno;                
     }
         
+    /**
+     * 
+     * @param vogestor $vo
+     * @return string
+     */
     function getSQLValuesUpdate($vo){        
         $retorno = "";
         $sqlConector = "";
@@ -252,6 +263,8 @@ include_once (caminho_util."bibliotecaFuncoesPrincipal.php");
         }else{
         	$retorno .= $sqlConector . vogestor::$nmAtrSigla . " = null ";
         }
+        
+        $retorno .= $sqlConector . vogestor::$nmAtrNumDoc . " = " . $this->getVarComoString($vo->numdoc);
         
         $sqlConector = ",";
         

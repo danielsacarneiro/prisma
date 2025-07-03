@@ -166,9 +166,9 @@ function consultarProcessoContratacaoTCE($array, $levantarExcecao=true){
     
     $arrayjson = acessoRemessaTCE::montarArrayJsonPL($registro, $cnpj, acessoRemessaTCE::$CD_ENDPOINT_CONSULTAR_PL);
      
-    try{
+    //try{
         $retornoPL = envioRequisicaoSistemasExternos(array($token, $cnpj, $arrayjson, constantes::$CD_FUNCAO_PUBLICAR_TCE), $levantarExcecao);
-    }catch(Exception $ex){
+    /*}catch(Exception $ex){
         //tenta buscar na SAD        
         try{
             $arrayjson = acessoRemessaTCE::montarArrayJsonPLSAD($registro, acessoRemessaTCE::$CD_ENDPOINT_CONSULTAR_PL);
@@ -177,7 +177,7 @@ function consultarProcessoContratacaoTCE($array, $levantarExcecao=true){
             $ex->acrescentarMsgExcecao("Erro ao buscar processo de contratação na SAD!");
             throw $ex;
         }        
-    }
+    }*/
     
     return $retornoPL;
 }
@@ -779,6 +779,10 @@ function getLinkHTTPResponseContratoPNCP($cnpj, $anoContrato, $sqContrato){
  */
 function getLinkContratoTCE($vocontrato, $idRemessaTCEMater){
     $cdsistema = acessoRemessaTCE::getCdSistemaTelaConsulta($vocontrato);
+    //TAC tem proprio id
+    if(isTAC($vocontrato)){
+        $idRemessaTCEMater = $vocontrato->idRemessaTCE;
+    }
     //EXEMPLO location: https://treina.pncp.gov.br/api/pncp/v1/orgaos/10000000000003/contratos/2021/1
     //$urlbase = acessoRemessaTCE::getLinkServidor();
     $retorno = "https://portal.tcepe.tc.br/remessatcepe/contrato/alterar/$cdsistema/$idRemessaTCEMater";
@@ -796,8 +800,14 @@ function getLinkContratoPNCP($cnpj, $anoContrato, $sqContrato){
 function isAditivoPNCP($vocontrato){
     return isAditivoSistemasExternos($vocontrato);
 }
+/**
+ * AJUSTE DE CONTAS NAO EH UM ADITIVO PARA O REMESSA
+ * @param vocontrato $vocontrato
+ * @return boolean
+ */
 function isAditivoSistemasExternos($vocontrato){
-    $isAditivoPNCP = $vocontrato->cdEspecie != dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER;
+    $isTAC = isTAC($vocontrato);
+    $isAditivoPNCP = !$isTAC && $vocontrato->cdEspecie != dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER;
     return $isAditivoPNCP;
 }
 
@@ -935,5 +945,19 @@ function incluirArrayDocumentoSistemasExternos($arrayjson, $vodoc, $isMater=true
     return $arrayjson;    
 }
 
-
-
+function isArquivoUpLoadValidoSistemasExternos($vodoc, $levantarexcecao =  true){
+    $retorno = true;
+    //validacao do conteudo do arquivo deve ser ultima, porque a partir daqui vai permitir oupload, que nao pode voltar atras
+    $endereco = $vodoc->getEnderecoFisico();
+    $arraylog = lerConteudoArquivoLocalArray($endereco);
+    $conteudoarquivo = $arraylog[0];
+        
+    if(!$conteudoarquivo){
+        $retorno = false;
+        if($levantarexcecao){
+            throw new excecaoGenerica("Erro publicação: Arquivo pdf vazio.");
+        }    
+    }
+    
+    return $retorno;
+}

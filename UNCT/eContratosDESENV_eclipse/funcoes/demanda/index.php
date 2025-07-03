@@ -1199,9 +1199,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                                     
                   $nmDivObjeto = "div".$chavedemanda;
                   $textodemanda = mb_strtolower($textodemanda);
-                  $textodemanda = truncarStringHTMLComDivExpansivel($nmDivObjeto, $textodemanda, 150);
-                  
-                  
+                  $textodemanda = truncarStringHTMLComDivExpansivel($nmDivObjeto, $textodemanda, 150);                  
                   ?>                    
                     <TD class="tabeladadosalinhadodireita"><?php echo $voAtual->ano;?></TD>
                     <TD class="tabeladadosdestacadonegrito"><?php echo complementarCharAEsquerda($voAtual->cd, "0", TAMANHO_CODIGOS)?></TD>
@@ -1276,7 +1274,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 									    echo "</TD>";
 									}
 									    echo "<TD class='botaofuncao'>";
-									    echo getBotaoValidacaoAcesso("bttPublicarTCE", "Publicar.TCE", "botaofuncaop", false, false,true,false
+									    echo getBotaoValidacaoAcesso("bttPublicarTCE", "Enviar.TCE", "botaofuncaop", false, false,true,false
 									            ,"onClick=\"javascript:publicar('".constantes::$CD_FUNCAO_PUBLICAR_TCE."');\" accesskey='t'");
 									    echo "</TD>";									    
 																		

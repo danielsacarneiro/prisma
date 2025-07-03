@@ -74,7 +74,13 @@ Class voContratoInfo extends voentidade{
 	static $nmAtrCdPessoaContratada = "ctinf_cdpessoa_contratada";
 	static $nmAtrProcLicitatorio = "ctinf_processo_lic";
 	static $nmAtrCdOrgaoInterveniente = "ctinf_cd_orgao_interveniente";	
+	
+	static $nmAtrCdModalidadePLTCE = "ctinf_plmodcdtce";	
+	static $nmAtrCdRegramentoPL = "ctinf_plregramentocd";	
 		
+	var $cdModalidadePLTCE = "";
+	var $cdRegramentoPL = "";
+	
 	var $cdContrato = "";
 	var $anoContrato  = "";
 	var $tipo = "";	
@@ -126,7 +132,7 @@ Class voContratoInfo extends voentidade{
 		
 	var $dbprocesso = null;
 	// ...............................................................
-	// Funcoes ( Propriedades e mÃ©todos da classe )
+	// Funcoes ( Propriedades e metodos da classe )
 
 	function __construct() {
 		parent::__construct();
@@ -236,6 +242,7 @@ Class voContratoInfo extends voentidade{
 				voProcLicitatorio::$nmAtrAno,
 				voProcLicitatorio::$nmAtrCd,
 				voProcLicitatorio::$nmAtrCdModalidade,
+		        voProcLicitatorio::$nmAtrNumModalidade,
 				voProcLicitatorio::$nmAtrCdCPL,
 				voProcLicitatorio::$nmAtrCdDispensaArtigo,
 				
@@ -245,6 +252,10 @@ Class voContratoInfo extends voentidade{
 				
 				self::$nmAtrPLOrgao,
 				self::$nmAtrCdPLOrgaoSetor,
+		        
+		        self::$nmAtrCdModalidadePLTCE,
+		        self::$nmAtrCdRegramentoPL,
+		        
 				self::$nmAtrCdPessoaContratada,
 				self::$nmAtrCdOrgaoInterveniente,
 				
@@ -309,6 +320,7 @@ Class voContratoInfo extends voentidade{
 				"Credenciamento" => $this->inCredenciamento,
 				"Tem.Garantia" => $this->inTemGarantia,
 				"Check.Características" => $this->inCaracteristicas,
+		        "Regramento" => $this->cdRegramentoPL,
 		);
 		
 		if($vodemanda != null){
@@ -346,6 +358,7 @@ Class voContratoInfo extends voentidade{
 		
 		if(!$isConvenio){			
 			$retorno["Proc.Licitatório"] = $this->procLicitatorio;
+			$retorno["Órgão.PL"] = $this->cdOrgaoPL;
 			if(!$isSUiGeneres){
 				$retorno["ATA"] = $this->voarp->cdOrgaoGestor;
 				if($this->voarp->cdOrgaoGestor != constantes::$CD_OPCAO_NENHUM_INTEIRO){
@@ -556,6 +569,10 @@ Class voContratoInfo extends voentidade{
 		$this->procLicitatorio = $registrobanco[self::$nmAtrProcLicitatorio];
 		$this->orgaoPL = $registrobanco[self::$nmAtrPLOrgao];
 		$this->cdOrgaoPL = $registrobanco[self::$nmAtrCdPLOrgaoSetor];
+		
+		$this->cdModalidadePLTCE = $registrobanco[self::$nmAtrCdModalidadePLTCE];
+		$this->cdRegramentoPL = $registrobanco[self::$nmAtrCdRegramentoPL];
+		
 		$this->cdPessoaContratada = $registrobanco[self::$nmAtrCdPessoaContratada];
 		$this->cdOrgaoInterveniente = $registrobanco[self::$nmAtrCdOrgaoInterveniente];
 				
@@ -573,7 +590,7 @@ Class voContratoInfo extends voentidade{
 		if($cdorgao == constantes::$CD_OPCAO_NENHUM_INTEIRO){
 			$this->voarp->cd = $this->voarp->ano = $cdorgao; 
 		}
-		
+				
 		$this->cdContrato = @$_POST[self::$nmAtrCdContrato];
 		$this->anoContrato  = @$_POST[self::$nmAtrAnoContrato];
 		$this->tipo  = @$_POST[self::$nmAtrTipoContrato];
@@ -628,9 +645,13 @@ Class voContratoInfo extends voentidade{
 		}else{
 			$isExclusao = getFuncaoOperacaoHTMLGETPOST() == constantes::$CD_FUNCAO_EXCLUIR;
 			if(!$isExclusao){
-				setProcLiciContratoINFOFormatado($this,$validarPL, false);
+				setProcLiciContratoINFOFormatado($this,$validarPL, false);			
 			}
 		}
+				
+		$this->cdModalidadePLTCE = $_POST[self::$nmAtrCdModalidadePLTCE];
+		$this->cdRegramentoPL = $_POST[self::$nmAtrCdRegramentoPL];		
+		
 		$interveniente = $_POST[self::$nmAtrCdOrgaoInterveniente];
 		$this->cdOrgaoInterveniente = $interveniente;
 		if(!isAtributoValido($interveniente)){

@@ -180,4 +180,22 @@ function getHTMLComponenteARP($pArray, $isObrigatorio=false, $isDetalhamento=fal
 	return $html;
 }
 
+/**
+ * 
+ * @param voARP $voARP
+ * @param boolean $permiteInCaracteristicasVazio
+ * @return boolean
+ */
+function isARPValida($voARP, $permiteInCaracteristicasVazio=true, $permitePeriodoVigenciaNulo=true) {
+    $retorno = $voARP != null && isAtributoValido($voARP->cdOrgaoGestor) && isAtributoValido($voARP->cd);
+    if(!$permiteInCaracteristicasVazio){
+        $retorno = $retorno && isAtributoValido($voARP->inCaracteristicas);
+    }    
+    
+    if(!$permitePeriodoVigenciaNulo){
+        $retorno = $retorno && isAtributoValido($voARP->dtVigenciaInicio) && isAtributoValido($voARP->dtVigenciaFim);
+    }
+    return $retorno;
+}
+
 ?>

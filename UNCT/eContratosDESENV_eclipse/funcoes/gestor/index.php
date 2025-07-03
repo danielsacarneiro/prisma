@@ -8,6 +8,7 @@ include_once(caminho_filtros . "filtroManterGestor.php");
 
 //inicia os parametros
 inicio();
+$vo = new vogestor();
 
 $titulo = "CONSULTAR ÓRGÃOS GESTORES";
 setCabecalho($titulo);
@@ -20,6 +21,9 @@ $nome = $filtro->descricao;
 $cdHistorico = $filtro->cdHistorico;
 $cdOrdenacao = $filtro->cdOrdenacao;
 $isHistorico = ("S" == $cdHistorico); 
+
+$isFuncaoListar = $vo->getArrayAtributosFiltroListarVOEntidade($filtro);
+//varDumpAdmin($isFuncaoListar);
 
 $dbprocesso = new dbgestor();
 $voGestor = new vogestor();
@@ -40,6 +44,7 @@ $numTotalRegistros = $filtro->numTotalRegistros;
 
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_principal.js"></SCRIPT>
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_radiobutton.js"></SCRIPT>
+<SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_checkbox.js"></SCRIPT>
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>tooltip.js"></SCRIPT>
 
 <SCRIPT language="JavaScript" type="text/javascript">
@@ -55,10 +60,13 @@ function selecionar() {
 		var cdGestor = array[0];
 		var dsGestor = array[1];
 		var inLicitante = array[2];
-
+		var sigla = array[3];
+		if(!isAtributoValido(sigla)){
+			exibirMensagem("Campo sigla não pode ser vazio!");
+			return false;
+		}
 		//alert(inLicitante + cdGestor);
-
-		window.opener.transferirDadosOrgaoGestor(cdGestor, dsGestor, inLicitante);
+		window.opener.transferirDadosOrgaoGestor(cdGestor, sigla, inLicitante);
 		window.close();
 	}
 }
@@ -134,17 +142,21 @@ function alterar() {
     location.href="<?=getLinkManter("manter.php",constantes::$CD_FUNCAO_ALTERAR)?>&chave=" + chave;
 }
 
+function iniciar(){
+	<?php
+	submitFormFuncaoListarJS($isFuncaoListar);
+	?>
+}
+
 </SCRIPT>
 <?=setTituloPagina(vogestor::getTituloJSP())?>
 </HEAD>
-<BODY class="paginadados" onload="">
+<BODY class="paginadados" onload="iniciar()">
 	  
 <FORM name="frm_principal" method="post" action="index.php?consultar=S">
-    
-<INPUT type="hidden" name="utilizarSessao" value="N">
-<INPUT type="hidden" name="numTotalRegistros" id="numTotalRegistros" value="<?=$numTotalRegistros?>">
-<INPUT type="hidden" name="consultar" id="consultar" value="N">    
-
+<?php
+inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
+?>
 <TABLE id="table_conteiner" class="conteiner" cellpadding="0" cellspacing="0">
     <TBODY>
 		<TR>
@@ -217,6 +229,7 @@ function alterar() {
                 <TR>
                   <TH class="headertabeladados" width="1%">&nbsp;&nbsp;X</TH>
                     <TH class="headertabeladados" width="1%">Código</TH>
+                    <TH class="headertabeladados" width="1%">Sigla</TH>
                     <TH class="headertabeladados" width="98%">Descrição</TH>
                     <TH class="headertabeladados" width="5%" nowrap>Superior</TH>
                     <TH class="headertabeladados" width="1%" nowrap>telefone</TH>
@@ -257,18 +270,14 @@ function alterar() {
                         	$checked = "";
                         
                         $sigla = $registro[vogestor::$nmAtrSigla];
-                        if(isAtributoValido($sigla)){
-                        	$sigla = $sigla."-";
-                        }
-                        
-                       $descricao =  $sigla . $registro[vogestor::$nmAtrDescricao]
-                                        
+                       $descricao =  $registro[vogestor::$nmAtrDescricao];
+                       echo getHTMLTRAbreConsulta($voAtual);                                        
                 ?>
-                <TR class="dados">
                     <TD class="tabeladados">
                     <?=getHTMLRadioButtonConsulta("rdb_consulta", "rdb_consulta", $voAtual);?>					
                     </TD>
                     <TD class="tabeladados"><?php echo complementarCharAEsquerda($colecao[$i][vogestor::$nmAtrCd], "0", TAMANHO_CODIGOS);?></TD>
+                    <TD class="tabeladados"><?=$sigla?></TD>
                     <TD class="tabeladados"><?=$descricao?></TD>                    
                     <TD class="tabeladados"><?=$registro[filtroManterGestor::$NmColDescricaoOrgaoPai]?></TD>
                     <TD class="tabeladados"><?=$voAtual->telefone?></TD>
@@ -278,7 +287,7 @@ function alterar() {
 				}				
                 ?>
                 <TR>
-                    <TD class="tabeladadosalinhadocentro" colspan=12><?=$paginacao->criarLinkPaginacaoGET()?></TD>
+                    <TD class="tabeladadosalinhadocentro" colspan=13><?=$paginacao->criarLinkPaginacaoGET()?></TD>
                 </TR>				
                 <TR>
                     <TD class="totalizadortabeladadosalinhadodireita" colspan=12>Total de registro(s) na página: <?=$i?></TD>

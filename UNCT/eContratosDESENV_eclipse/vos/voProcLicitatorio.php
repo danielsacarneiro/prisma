@@ -8,6 +8,7 @@ include_once (caminho_funcoes . "proc_licitatorio/dominioTipoProcLicitatorio.php
 include_once (caminho_funcoes . "proc_licitatorio/dominioSituacaoPL.php");
 include_once (caminho_funcoes . "proc_licitatorio/dominioComissaoProcLicitatorio.php");
 include_once (caminho_funcoes . "proc_licitatorio/dominioCaracteristicasPL.php");
+include_once (caminho_funcoes . "proc_licitatorio/dominioLeiRegramentoPL.php");
 include_once (caminho_funcoes . "proc_licitatorio/dominioDispensaLicitacao.php");
 include_once (caminho_funcoes . "proc_licitatorio/biblioteca_htmlProcLicitatorio.php");
 
@@ -164,7 +165,7 @@ class voProcLicitatorio extends voentidade {
 		$this->docsLicitantes = $registrobanco [self::$nmAtrDocsLicitantes];
 		$this->valor = $registrobanco [self::$nmAtrValor];
 		
-		$this->dsOrgaoResponsavel = $registrobanco [vogestor::$nmAtrDescricao];
+		$this->dsOrgaoResponsavel = $registrobanco [vogestor::$nmAtrSigla];
 		
 		$this->vosoliccompra = new voSolicCompra();
 		$this->vosoliccompra->getDadosBanco($registrobanco);
@@ -206,6 +207,7 @@ class voProcLicitatorio extends voentidade {
 		$retorno .= "," . $this->cd;
 		$retorno .= "," . $this->cdModalidade;
 		$retorno .= "," . $this->cdCPL;
+		$retorno .= "," . $this->numModalidade;
 		return $retorno;
 	}
 	function getValorChavePrimaria() {

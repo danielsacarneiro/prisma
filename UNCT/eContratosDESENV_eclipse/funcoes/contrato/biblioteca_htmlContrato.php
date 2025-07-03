@@ -16,19 +16,36 @@ require_once (caminho_vos . "voMensageria.php");
  * @throws excecaoAtributoObrigatorio
  * @return boolean
  */
-function isContratoARP($vocontratoInfo){
+function isContratoARP($vocontratoInfo, $comARPValida=true, $levantarExcecao=true){
+    return isContratoARPArray(array($vocontratoInfo, $comARPValida), $levantarExcecao);
+}
+function isContratoARPArray($pArray, $levantarExcecao=true){
+    $vocontratoInfo = $pArray[0];
+    $comARPValida= getAtributoComoBooleano($pArray[1], true);
+    $permiteARPPeriodoVigenciaNulo = getAtributoComoBooleano($pArray[2], true);
+    
 	if(!isContratoValido($vocontratoInfo)){
-		throw new excecaoAtributoObrigatorio("Contrato não pode ser nulo para validação de ARP.");
+	    if($levantarExcecao){
+		  throw new excecaoAtributoObrigatorio("Contrato não pode ser nulo para validação de ARP.");
+	    }
 	}
 	
 	$voarp = $vocontratoInfo->voarp;	
 	//$vocontratoInfo = new voContratoInfo();
 	$cdorgaogestor = $voarp->cdOrgaoGestor;
 	if(!isAtributoValido($cdorgaogestor)){
-		throw new excecaoAtributoObrigatorio("Informação da ARP é obrigatória para o termo em questão.");
-	}	
+	    if($levantarExcecao){
+	        throw new excecaoAtributoObrigatorio("Informação da ARP é obrigatória para o termo em questão.");
+	    }		
+	}
 	
-	return $cdorgaogestor != constantes::$CD_OPCAO_NENHUM_INTEIRO;
+	$retorno = $cdorgaogestor != constantes::$CD_OPCAO_NENHUM_INTEIRO;
+	
+	if($comARPValida){
+	    $retorno = $retorno && isARPValida($voarp, true, $permiteARPPeriodoVigenciaNulo);
+	}
+	
+	return $retorno;
 }
 
 function isContratoValido($voContrato, $permiteInCaracteristicasVazio=true, $isTermoSqEspecie99Valido = true) {
@@ -304,6 +321,10 @@ function getContratoDetalhamentoParam($arrayParametro) {
 					echo " | $linkSEIRegistro";
 				}
 				
+				//$voContrato = new vocontrato();
+				if(isTAC($voContrato)){
+				    $idRemessaTCEMater = $voContrato->idRemessaTCE;
+				} 
 				if(isAtributoValido($idRemessaTCEMater)){
     				$linkRemessaTCE = getLinkTexto("TCE", getLinkContratoTCE($voContrato, $idRemessaTCEMater), null, false, true); 
     				echo " | $linkRemessaTCE";
@@ -3893,6 +3914,14 @@ function getColecaoContratoItens($vocontratoevento,$vocontratoeventoATUALopciona
 	return $colecao;	
 }
 
+/**
+ * 
+ * @param vocontrato $vocontratoTemp
+ * @param voContratoInfo $vocontratoinfo
+ * @param boolean $levantaExcecao
+ * @param boolean $considerarsomenteassinados
+ * @return boolean
+ */
 function validarItensContrato($vocontratoTemp, $vocontratoinfo=null, $levantaExcecao = true, $considerarsomenteassinados=false) {
 	try{
 		if($vocontratoinfo == null){
@@ -3904,6 +3933,7 @@ function validarItensContrato($vocontratoTemp, $vocontratoinfo=null, $levantaExc
 		$isAdesaoSAD = $vocontratoTemp->tipo == dominioTipoContrato::$CD_TIPO_ADESAO_SAD;
 		$isconvenio = dominioTipoContrato::isConvenioEAfins($vocontratoTemp->tipo);
 		$isMater = $vocontratoTemp->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER;
+		$isTermoAutonomo = $vocontratoTemp->isTermoAutonomo();
 		if(!isAtributoValido($vocontratoinfo->inEscopo)){
 			throw new excecaoAtributoObrigatorio("Atributo 'ESCOPO' deve ser informado na função '".voContratoInfo::getTituloJSP()."'");
 		}
@@ -3968,8 +3998,8 @@ function validarItensContrato($vocontratoTemp, $vocontratoinfo=null, $levantaExc
 				throw new excecaoGenerica("Não há '".voContratoEventoItem::getTituloJSP()."' válidos$msgComplementar
 						. Favor regularizar. Sugere-se verificar se todos os campos necessários (como por ex. a Dt.Efeitos/Referência) foram informados.$msgComplementarFim");
 			}
-				
-			if(!$isMater){			
+			
+			if(!$isTermoAutonomo){			
 				//$vocontratoeventotemp = new voContratoEvento();
 				$vlAcomparar = $vocontratoeventotemp->vlGlobal;
 				$vlAtual = $vocontratoTemp->vlGlobalSQL;			
@@ -4491,7 +4521,7 @@ function getColecaoItensContratoDeUmaString($vocontratoevento, $chavesItensImpor
 		$vocontratoeventoitem = new voContratoEventoItem();
 		$vocontratoeventoitem->getChavePrimariaVOExplodeParam($strChave);
 		
-		$arrayCdItens[] = $vocontratoeventoitem->cdItem;		
+		$arrayCdItens[] = array($vocontratoeventoitem->cdItem, $vocontratoeventoitem->sqLote);		
 	}
 	
 	$vocontratoeventoImportado = $vocontratoeventoitem->vocontratoevento;	
@@ -5280,7 +5310,9 @@ function getArrayValorMensalAcumuladoPorContrato($vocontratoeventoTemp, $arrayQt
 
 /**
  * formata processo licitatorio VOCONTRATOINFO
- * @param string $vocontrato
+ *@param voContratoInfo $vocontratoinfo
+ *@param boolean $levantarExcecao
+ *@param boolean $isPLObrigatorio
  * @throws excecaoAtributoInvalido
  */
 function setProcLiciContratoINFOFormatado(&$vocontratoinfo, $levantarExcecao=true, $isPLObrigatorio=true){
@@ -5299,7 +5331,7 @@ function setProcLiciContratoINFOFormatado(&$vocontratoinfo, $levantarExcecao=tru
 		$cdPL = $array[0];
 		$anoPL = $array[1];
 		$dscpl = $array[2];
-		$tipoModalidadeini = $tipoModalidade = $array[3];
+		$tipoModalidade = $array[3];
 		$numModalidade = $array[4];
 		$orgao = $array[5];
 
@@ -5388,6 +5420,12 @@ function setProcLiciContratoINFOFormatado(&$vocontratoinfo, $levantarExcecao=tru
 		}else{
 			$vocontratoinfo->vopl->cdModalidade = null;
 		}
+				
+		if(isAtributoValido($numModalidade)){
+		    $vocontratoinfo->vopl->numModalidade = $numModalidade;
+		}else{
+		    $vocontratoinfo->vopl->numModalidade = null;
+		}
 		
 		if(isAtributoValido($cdCPL)){
 			$vocontratoinfo->vopl->cdCPL = $cdCPL;
@@ -5410,6 +5448,41 @@ function setProcLiciContratoINFOFormatado(&$vocontratoinfo, $levantarExcecao=tru
 			$msg = "Indicação de processo licitatório válido obrigatória.";
 			throw new excecaoAtributoInvalido($msg);
 		}		
+	}
+		
+	if(isContratoARP($vocontratoinfo, true, false)){
+	    $voARP = $vocontratoinfo->voarp;
+	    if(!isAtributoValido($vocontratoinfo->cdOrgaoPL)){
+	        $vocontratoinfo->cdOrgaoPL = $voARP->cdOrgaoGestor;
+	    }
+	    
+	    //ATENCAO VALIDAR SE COPIAR OS DADOS DO VOPL DA ARP ESTA CORRETO AQUI
+	    //01.07.2025 POR DANIEL
+	    $atualizarPLARP = !isProcLicitatorioValido($vocontratoinfo->vopl)
+	    ;
+	    if($atualizarPLARP){
+	        $vocontratoinfo->vopl = $voARP->vopl;
+	        //varDumpAdmin($voARP->vopl);
+	        $msgtemp = "ATENÇÃO: Dados PL da ARP importados ao Contrato.";
+	        $msgVOAtual = $vocontratoinfo->getMsgComplementarRetornoTela();
+	        //so insere se ja nao existe pra nao ficar repetido
+	        if(!existeStr1NaStr2PHP($msgtemp, $msgVOAtual)){
+	            $vocontratoinfo->acrescentarMsgComplementarRetornoTela($msgtemp);
+	        }	        
+	        //throw new excecaoGenerica("Erro monitorado: informe ao Excelentissimo do sistema. Dados PL:" . $vocontratoinfo->vopl->toString());
+	    }	    
+	}
+	
+	//throw new excecaoGenerica("numero '$numModalidade' e modpl " . $vocontratoinfo->vopl->numModalidade);
+	
+	$colecaoModRemessaTCE = dominioModalidadeProcLicitatorio::getColecaoCodigoRemessaTCE();
+	$cdmodPL = $vocontratoinfo->vopl->cdModalidade;
+	if(isAtributoValido($cdmodPL)){
+	    $cdmodPLTCE = $colecaoModRemessaTCE[$cdmodPL];
+	    $vocontratoinfo->cdModalidadePLTCE = $cdmodPLTCE;
+	    if(!isAtributoValido($cdmodPLTCE)){
+	        throw new excecaoAtributoObrigatorio("Código da modalidade Remessa TCE obrigatório.");
+	    }
 	}
 	
 	//$vocontratoinfo = new voContratoInfo();
@@ -5434,7 +5507,7 @@ function setProcLiciContratoINFOFormatado(&$vocontratoinfo, $levantarExcecao=tru
 	    $vocontratoinfo->anoContratoPNCP = $array[3];
 	}
 	
-	//throw new excecaoAtributoInvalido("CALMA");
+	//throw new excecaoGenerica("cd orgao " . $vocontratoinfo->cdOrgaoPL);	
 }
 
 function isAtributoPNCPValido($param){
@@ -7189,11 +7262,14 @@ function getComponenteCamposSisteasExternos($vo, $isDetalhamento=false, $require
     return getHTMLTABLE($arrayBidimensionalLinhaXCelula);    
 }
 
-function isMaterContrato($voContrato){    
-    return isSituacaoContrato($voContrato, dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER);
+function isTermoAutonomo($voContrato){
+    $ismater = isMaterContrato($voContrato);
+    $isInstrumentoJuridicoAutonomo = $ismater || isTAC($voContrato);    
+    return $isInstrumentoJuridicoAutonomo;
 }
-function isSituacaoContrato($voContrato, $situacao){    
-    return $voContrato->cdEspecie == $situacao;    
+
+function isMaterContrato($voContrato){    
+    return isEspecieContrato($voContrato, dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER);
 }
 
 function isEmailAutoridadeAssinante($email){
@@ -7241,12 +7317,14 @@ function getRetornoHTMLAssinaturaTermo($numDoc){
 }
 
 function getRetornoHTMLSetoresSEI($SEI){
+    $retorno = "Nenhum";
     try{
         if(isAtributoValido($SEI)){
             //$isemailautoridade = isEmailAutoridadeAssinante($email);
             $dados = getDadosConsultarSEI($SEI);
             $unidadesAberto = $dados->UnidadesProcedimentoAberto;
             if($unidadesAberto != null){
+                $retorno = "";
                 foreach ($unidadesAberto as $item){
                     //varDumpAdmin($item);
                     $unidade = $item->Unidade;
@@ -7266,6 +7344,15 @@ function getRetornoHTMLSetoresSEI($SEI){
     }catch(Exception $ex){
         $retorno = $ex->getMessage();
     }
+    return $retorno;
+}
+
+function isTAC($vocontrato){
+    $cdespecie = $vocontrato->cdEspecie;
+    $tipo = $vocontrato->tipo;
+    $retorno = false;
+    $retorno = $cdespecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOAJUSTE
+            || $tipo == dominioTipoContrato::$CD_TIPO_TAC;    
     return $retorno;
 }
 

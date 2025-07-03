@@ -211,8 +211,9 @@ inserirInputsFormConsultar($numTotalRegistros);
                         $voAtual->getDadosBanco($colecao[$i]);      
                         
                         $dsCarac = dominioUsuarioCaracteristicas::getDescricaoColecaoChave($voAtual->inCaracteristicas, false);
+                        
+                        echo getHTMLTRAbreConsulta($voAtual);
                 ?>
-                <TR class="dados">
                     <TD class="tabeladados">
                     <?=getHTMLRadioButtonConsulta("rdb_consulta", "rdb_consulta", $voAtual);?>					
                     </TD>

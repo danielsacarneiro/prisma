@@ -524,8 +524,13 @@ class voDemanda extends voentidade {
 	//pq ja tem no voentidade
 	function getValorChaveHTML(){
 		$vocontrato = $this->getContrato();		
-		$empenho = $vocontrato->empenho; 
-		return $this->ano . CAMPO_SEPARADOR . $this->cd . CAMPO_SEPARADOR . $this->sqHist . CAMPO_SEPARADOR . $this->situacao . CAMPO_SEPARADOR . $empenho;
+		$empenho = $vocontrato->empenho;
+		$empenho = str_replace("\n", "", $empenho);
+		$empenho = str_replace("<br>", "", $empenho);
+		
+		$retorno = $this->ano . CAMPO_SEPARADOR . $this->cd . CAMPO_SEPARADOR . $this->sqHist . CAMPO_SEPARADOR . $this->situacao;		
+		$retorno .= CAMPO_SEPARADOR . $empenho;
+		return  $retorno;
 	}
 	
 	function getChavePrimariaVOExplode($array) {

@@ -824,24 +824,25 @@ class voentidade extends multiplosConstrutores {
 		return $retorno;
 	}
 	
-	/**
-	 * a entrada deve ter o formato $valor_atributo_entidade => descricao do atributo
-	 * @param string $array
-	 * @throws excecaoAtributoObrigatorio
-	 * @throws excecaoGenerica
-	 */
-	function validarDadosEntidadeInstancia() {
-		$array = $this->getValoresAtributosObrigatorios();		
+	function validarDadosEntidadeInstancia($array=null) {
 		try{
-			static::validarDadosEntidadeArray($array);
+		    if($array == null){
+		        $array = $this->getValoresAtributosObrigatorios();
+		    }
+		    
+			static::validarDadosEntidadeArray($array);			
 		}catch (excecaoAtributoObrigatorio $ex){
 			$isEntidade = $this->getMensagemRetornoTelaSucesso();
 			$msg = $ex->getMsgEconti();
-			$msg .= "<br>$isEntidade";			
+			$nmpagina = "detalhar.php";
+			if($this instanceof vocontrato){
+			    $nmpagina = "detalharContrato.php";
+			}
+			$msg .= "<br>$isEntidade " . getLinkPesquisaVO($this, $nmpagina);			
 			throw new excecaoAtributoObrigatorio($msg);
 		}
 	}
-	
+		
 	static function validarDadosEntidadeArray($array) {
 		//var_dump($array);
 		$msgcomplementar = null;
@@ -860,15 +861,21 @@ class voentidade extends multiplosConstrutores {
 		}
 			
 		if(!isColecaoVazia($arrayRetorno)){
+		    //$linkPEsquisaVO = getLinkPesquisaVO($this);
 			$msg = getArrayComoStringCampoSeparador($arrayRetorno, ";<br>");
 			$msg = "<br>Verifique o(s) seguinte(s) campo(s) da função relacionada: <br>'$msg' .";
 			if(isAtributoValido($msgcomplementar)){
 				$msg .= "<br>$msgcomplementar";
-			}
+			}			
 			throw new excecaoAtributoObrigatorio($msg);
 		}
 	}
 	
+	/**
+	 * 
+	 * @param voentidade $voentidade
+	 * @return string
+	 */
 	static function validarDadosEntidadeVO($voentidade) {
 		$nmMetodo = "getValoresAtributosObrigatorios";
 		if(method_exists($voentidade, $nmMetodo)){
@@ -878,7 +885,8 @@ class voentidade extends multiplosConstrutores {
 			throw new excecaoMetodoNaoImplementado($nmMetodo, $voentidade);
 		}
 	
-		return 	static::validarDadosEntidadeArray($array);
+		//return 	static::validarDadosEntidadeArray($array);
+		return 	$voentidade->validarDadosEntidadeInstancia($array);
 	}
 	
 	/**
@@ -1084,6 +1092,22 @@ class voentidade extends multiplosConstrutores {
 			}
 		}
 	}	
+	
+	/**
+	 * Serve para indicar na tela de mensagem o link direto para a funcao especifica
+	 * @return string
+	 */
+	function getTituloJSPComLinkPesquisa() {
+	    $retorno = $this->getTituloJSP();
+	    $retorno .= getLinkPesquisaVO($this);
+	    return $retorno;
+	}
+	
+	function isChaveVazia($separator = "*"){
+	    $chave = $this->getValorChaveHTML();
+	    return !contemElementoDiferente(explode($separator, $chave), array(""));
+	}
+	
 	/*function copiarDadosEntidade($voentidade){
 		$voentidade = new vocontrato();
 		$registro = $voentidade->getRegistroGenerico();

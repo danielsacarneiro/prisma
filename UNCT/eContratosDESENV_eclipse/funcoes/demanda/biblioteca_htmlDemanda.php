@@ -2560,7 +2560,7 @@ function getSEIExibicaoPadraoEcontiComDadosUnidade($SEI){
 
     $retorno = getSEIExibicaoPadraoEcontiArray($pArray);
     
-    $temexcecao = existeStr1NaStr2PHP("ex",$retorno);        
+    $temexcecao = existeStr1NaStr2PHP("excecaoUnidadeSemAcessoSEI",$retorno);        
     if($temexcecao){
         $retorno = "Acesso negado para consulta de unidades!";
     }
@@ -2784,7 +2784,7 @@ function incluirTramitacaoDemanda($cdSetorOrigem, $cdSetorDestino, $registroDema
         
     $inEnvioSEIRegistroDoc = getAtributoHTMLGETouPOST(voDemandaTramitacao::$nmAtrInCaracteristicas);
     if(getAtributoComoBooleano($inEnvioSEIRegistroDoc)){
-        throw new excecaoGenerica("Erro monitorado: atencao ao envio do termo ao SEI de registro!");
+        //throw new excecaoGenerica("Erro monitorado: atencao ao envio do termo ao SEI de registro!");
         
         $vodoc = new voDocumento();
         $vodoc->getDadosBanco($registroDemanda);

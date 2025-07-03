@@ -173,9 +173,24 @@ class filtroManterContratoEventoItem extends filtroManter {
 				
 		$colecaoCdItens = $this->colecaoCdItens;
 		if(isAtributoValido($colecaoCdItens)){
-			$strCdsItens = getSQLStringFormatadaColecaoIN($colecaoCdItens);
-			$filtro = $filtro . $conector . $nmTabelaEventoItem . "." . voContratoEventoItem::$nmAtrCdItem . " IN ($strCdsItens)";
-			
+		    $item1 = $colecaoCdItens[0];
+		    $isarraycomlote = is_array($item1); 
+			if(!$isarraycomlote){
+			    //so itens
+			    $strCdsItens = getSQLStringFormatadaColecaoIN($colecaoCdItens);
+			    $filtro = $filtro . $conector . $nmTabelaEventoItem . "." . voContratoEventoItem::$nmAtrCdItem . " IN ($strCdsItens)";
+			}else{
+			    //itens e lote
+			    $sqlcomparacao = "$nmTabelaEventoItem." . voContratoEventoItem::$nmAtrCdItem .",". "$nmTabelaEventoItem." . voContratoEventoItem::$nmAtrSqLote;
+			    foreach ($colecaoCdItens as $arraytem){
+			        $cditemtemp = $arraytem[0];
+			        $sqlote = $arraytem[1];
+			        $sqlVALORES .= "($cditemtemp,$sqlote),";
+			    }
+                $sqlVALORES = removerUltimaString(",", $sqlVALORES);			    
+			    $sqlcomparacao = "($sqlcomparacao) IN ($sqlVALORES)";
+			    $filtro = $filtro . $conector . $sqlcomparacao;
+			}			
 			$conector = "\n AND ";			
 		}
 		

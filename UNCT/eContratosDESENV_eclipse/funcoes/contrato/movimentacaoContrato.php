@@ -102,6 +102,7 @@ $chaveContrato = $voContrato->getValorChaveHTML(); // "hist*" + document.frm_pri
 <HEAD>
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>mensagens_globais.js"></SCRIPT>
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_radiobutton.js"></SCRIPT>
+<SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_checkbox.js"></SCRIPT>
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_principal.js"></SCRIPT>
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_cnpfcnpj.js"></SCRIPT>
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_datahora.js"></SCRIPT>
@@ -267,8 +268,9 @@ function detalhar(isExcluir) {
                             	$prazo .= "<br>$prazoAnos(anos)";
                             	//echoo($prazoMesesTotal);
                             }
+                            
+                            echo getHTMLTRAbreConsulta($voAtual);
                     ?>
-                    <TR class='dados'>
                         <TD class='tabeladados'>
                         <?=getHTMLRadioButtonConsulta("rdb_consulta", "rdb_consulta", $voAtual, false);?>
                         </TD>                        
@@ -288,14 +290,8 @@ function detalhar(isExcluir) {
                         	$prt = getSEIExibicaoPadraoEconti($prt);
                         	
                         }
-                        echo $prt;
-                                                
-                        echo "<br>" . getLinkPesquisaVO($voDemanda);
-                        //$linkdemanda = "../" . voDemanda::getNmTabela()."/index.php?" . constantes::$ID_REQ_PERMITE_BOTAO_GERAL_LUPA . "=S&chave=$chaveTemp"."&funcao=" . constantes::$CD_FUNCAO_LISTAR;
-                        //echo "<br>" . $linkdemanda = getLinkTexto("(e-conti)", $linkdemanda, null, true, false, "linkpretofav" );
-                        
-                       // getLinkTexto($texto, $href, $javascript=null, $isJanelaAuxiliar=false, $isAbrirOutraJanela=false, $class="linkNormal") {
-                        
+                        echo $prt;                                                
+                        echo "<br>" . getLinkPesquisaVO($voDemanda);                        
                         ?>
                         </TD>
                         <TD class='tabeladados'><?=$objeto?></TD>

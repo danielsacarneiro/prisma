@@ -804,7 +804,7 @@ class dbDemandaTramitacao extends dbprocesso {
 					$nmResponsavelAnt = "Responsável alterado.";
 				}
 				
-				$vo->textoTram .= "\n[" . constantes::$NM_USUARIO_BATCH . "]:$nmResponsavelAnt";
+				$vo->textoTram .= "\n" . voMensageria::getMsgTramitacaoIdUserBatch() . ": $nmResponsavelAnt";
 			}
 		}
 			

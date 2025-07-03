@@ -42,6 +42,7 @@ $numTotalRegistros = $filtro->numTotalRegistros;
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_text.js"></SCRIPT>
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_oficio.js"></SCRIPT>
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_radiobutton.js"></SCRIPT>
+<SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_checkbox.js"></SCRIPT>
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_cnpfcnpj.js"></SCRIPT>
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_demanda.js"></SCRIPT>
 <SCRIPT language="JavaScript" type="text/javascript">
@@ -252,18 +253,19 @@ inserirInputsFormConsultar($numTotalRegistros);
                         $doc = $voAtual->cdDocPessoaContratada;
                         //echo $voAtual->vodemanda->cd;
                         //$vocontratoAtual->getDadosBanco($registro);
-                        $empresa = $registro[vopessoa::$nmAtrNome];
+                        $empresa = $registro[vopessoa::$nmAtrNome];                        
                         
                         $arraydoccontratada = explode(constantes::$CD_CAMPO_SEPARADOR, $doc);
                         $tam = sizeof($arraydoccontratada);
                         if($tam > 1){
                         	$empresa = getTextoHTMLDestacado(constantes::$DS_MULTIPLOS_REGISTROS);
-                        }   
+                        } 
                                                 
                         $dsCaracteristicas = $voAtual->inCaracteristicas;
-                        $dsCaracteristicas = dominioCaracteristicasARP::getDescricaoColecaoChave($dsCaracteristicas, false, dominioCaracteristicasARP::getColecaoConsulta());                        
+                        $dsCaracteristicas = dominioCaracteristicasARP::getDescricaoColecaoChave($dsCaracteristicas, false, dominioCaracteristicasARP::getColecaoConsulta());
+                        
+                  echo getHTMLTRAbreConsulta($voAtual);
                 ?>
-                <TR class="dados">
                     <TD class="tabeladados">                    
                     <?php echo getHTMLRadioButtonConsulta("rdb_consulta", "rdb_consulta", $voAtual);?>					
                     </TD>
@@ -276,7 +278,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                   ?>                    
                     <TD class="tabeladados" width="1%" nowrap>
                     <?php 
-                    $dsorgao = $registro[vogestor::$nmAtrDescricao];
+                    $dsorgao = $registro[vogestor::$nmAtrSigla];
                     $dsorgao = vogestor::getDescricaoSigla($dsorgao);
                     echo formatarCodigoAno($voAtual->cd, $voAtual->ano) . "-" . $dsorgao;
                     ?>

@@ -55,6 +55,39 @@ Class dominioRemessaTCETpContrato extends dominio{
 		        self::$CD_TERMO_AJUSTE_CONTAS => "Ajuste.Contas",
 		        self::$CD_OUTROS => "Outros",
 		);
-	}	
+	}
+	
+/**
+ * 
+ * @param vocontrato $vocontrato
+ * @param voARP $voarp
+ * @return number
+ */
+	static function getTpInstrumentoJuridico($vocontrato, $voarp){
+	    if($voarp != null){
+	        //varDumpAdmin($voarp);
+	        if(!isARPValida($voarp, false)){
+	            throw new excecaoAtributoObrigatorio("Dados da ARP para publicação em sistemas externos inválido! Verifique se o campo de Características foi preenchido corretamente.");
+	        }	        
+	        $isARPCorporativa = existeItemNoArrayOuString(dominioCaracteristicasARP::$CD_CONTRATO_ARP_CORPORATIVA, $voarp->inCaracteristicas);
+	        $isUGParticipante = $isARPCorporativa || existeItemNoArrayOuString(dominioCaracteristicasARP::$CD_UG_PARTICIPANTE, $voarp->inCaracteristicas);
+	        $isUGParticipanteNAO = existeItemNoArrayOuString(dominioCaracteristicasARP::$CD_UG_PARTICIPANTE_NAO, $voarp->inCaracteristicas);
+	        
+	        if($isUGParticipante){
+	            $retorno = static::$CD_CONTRATO_ARP_PARTICIPANTE;
+	        }else if($isUGParticipanteNAO){
+	            $retorno = static::$CD_CONTRATO_ARP_ADESAO;
+	        }else{
+	           throw new excecaoGenerica("Características da ARP incompletas. Informe se se trata de UG Participante!");       
+	        }	        
+	    }else{	    
+    	    $retorno = static::$CD_CONTRATO;
+    	    if(isTAC($vocontrato)){
+    	       $retorno = static::$CD_TERMO_AJUSTE_CONTAS;
+    	    }
+	    }
+	    return $retorno;
+	}
+	
 }
 ?>

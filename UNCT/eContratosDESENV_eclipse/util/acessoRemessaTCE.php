@@ -407,6 +407,15 @@ class acessoRemessaTCE extends acessoSistemasExternos{
         $vocontratoinfo = new voContratoInfo();
         $vocontratoinfo->getDadosBanco($registro);
         
+        $temATA = isContratoARP($vocontratoinfo);        
+        if($temATA){
+            $voARP = new voARP();
+            $voARP->getDadosBanco($registro); 
+            
+            $vogestor = new vogestor();
+            $vogestor->getDadosBanco($registro);            
+        }        
+        
         acessoRemessaTCE::normalizaDadosAlternativos($vocontratoinfo, $arrayDadosAlternativosTeste);
                 
         $cdUJ = static::getCdUJPorCNPJ($cnpj);
@@ -414,7 +423,7 @@ class acessoRemessaTCE extends acessoSistemasExternos{
         $retorno["unidadeJurisdicionada"]= $cdUJ;
         
         //PNCP considera aditivo : ADITIVO, TERMO DE RESCISAO OU APOSTILAMENTO
-        $isAditivo = isAditivoSistemasExternos($vocontrato);
+        $isAditivo = isAditivoSistemasExternos($vocontrato); 
         $inCaracteristicas = $vocontrato->inCaracteristicas;
         $isacrecimoOUsupress = existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraQuantidade()), $inCaracteristicas);
         $isModVigencia = existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraVigencia()), $inCaracteristicas);
@@ -422,8 +431,6 @@ class acessoRemessaTCE extends acessoSistemasExternos{
         
         $objeto = $vocontrato->objeto;
         $anoContrato = intval($vocontrato->anoContrato);
-        
-        $temATA = isContratoARP($vocontratoinfo);        
         
         //indica o endpoint que deve ser chamado
         $arrayendpoint = array($cdendpoint);
@@ -469,6 +476,40 @@ class acessoRemessaTCE extends acessoSistemasExternos{
             $retorno["qualificacaoInformativo"]= true; //Identifica se o termo aditivo tem alguma observação ???? QUALQUER TERMOADITIVO TEM OBS ORA!!*/
             
         }else{
+            if($temATA){
+                //varDumpAdmin($vocontratoinfo->voarp->vopl);
+                
+                //throw new excecaoGenerica("ERRO MONITORADO: informar ao Excelentissimo o cadastro no Remessa de MATER de ARP!");
+                $arrayPL["regramentoId"] = $vocontratoinfo->cdRegramentoPL;
+                $arrayPL["cnpjOrgao"] = $vogestor->numdoc;
+                $arrayPL["numeroProcesso"] = $vocontratoinfo->vopl->cd;
+                $arrayPL["anoProcesso"] = $vocontratoinfo->vopl->ano;
+                
+                $arrayPL["modalidadeId"] = $vocontratoinfo->cdModalidadePLTCE;
+                //varDumpAdmin($vocontratoinfo->vopl->numModalidade);
+                $arrayPL["numeroModalidade"] = $vocontratoinfo->vopl->numModalidade;
+                $arrayPL["anoModalidade"] = $vocontratoinfo->vopl->ano;
+                
+                $arrayPL["numeroARP"] = $vocontratoinfo->voarp->cd;
+                $arrayPL["anoARP"] = $vocontratoinfo->voarp->ano;                
+                $arrayPL["dataInicioVigenciaARP"] = $vocontratoinfo->voarp->dtVigenciaInicio;
+                $arrayPL["dataFimVigenciaARP"] = $vocontratoinfo->voarp->dtVigenciaFim;
+                $retorno["processoLicitatorioExterno"]= $arrayPL;
+                
+                /*"processoLicitatorioExterno":{
+                "regramentoId": 1,
+                "modalidadeId": 1,
+                "numeroProcesso": "001",
+                "anoProcesso": 2023,
+                "numeroModalidade": "001",
+                "anoModalidade": 2023,
+                "numeroARP": "001",
+                "anoARP": 2023,
+                "cnpjOrgao": "00414607000118",
+                "dataInicioVigenciaARP": "2023-12-02",
+                "dataFimVigenciaARP": "2024-12-02" }*/
+                        
+            }
             $retorno["objetoContrato"]= $objeto;
             $retorno["numero"]= complementarZerosAEsquerda($vocontrato->cdContrato);
         }
@@ -493,19 +534,6 @@ class acessoRemessaTCE extends acessoSistemasExternos{
   "receita": false,
   "oss": false,
   "objetoContrato": "objeto",
-  "processoLicitatorioExterno":{
-    "regramentoId": 1,
-    "modalidadeId": 1,
-    "numeroProcesso": "001",
-    "anoProcesso": 2023,
-    "numeroModalidade": "001",
-    "anoModalidade": 2023,
-    "numeroARP": "001",
-    "anoARP": 2023,
-    "cnpjOrgao": "00414607000118",
-    "dataInicioVigenciaARP": "2023-12-02",
-    "dataFimVigenciaARP": "2024-12-02"
-
          */
         
         $contratacaoPLPNCP = $vocontratoinfo->plContratacaoPNCP;
@@ -520,11 +548,10 @@ class acessoRemessaTCE extends acessoSistemasExternos{
         }
         
         $retorno["processoLicitatorioId"]= $registro["id"];
-        $tpcontrato = dominioRemessaTCETpContrato::$CD_CONTRATO;
-        if($temATA){
-            $tpcontrato = dominioRemessaTCETpContrato::$CD_CONTRATO;
+        $tpcontrato = dominioRemessaTCETpContrato::getTpInstrumentoJuridico($vocontrato, $voARP);
+        /*if($temATA){
             throw new excecaoGenerica("Ausente indicação de contrato de ARP Participante ou por adesão");
-        }
+        }*/
         $retorno["tipoContratoId"]= intval($tpcontrato);        
         $retorno["ano"]= $anoContrato;
         

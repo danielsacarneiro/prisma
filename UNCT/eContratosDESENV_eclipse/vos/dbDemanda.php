@@ -1393,71 +1393,86 @@ class dbDemanda extends dbprocesso {
 		
 		return $retorno;
 	}
+	
 	static function validarDadosDemanda($voDemanda) {
-		$array = $voDemanda->getValoresAtributosObrigatorios ();
-		static::validarDadosEntidadeArray ( $array );
+		/*$array = $voDemanda->getValoresAtributosObrigatorios ();
+		static::validarDadosEntidadeArray ( $array );*/		
+		$voDemanda->validarDadosEntidadeInstancia();
 	}
+	
+	/**
+	 * 
+	 * @param vocontrato $voContrato
+	 * @param voContratoInfo $vocontratoInfo
+	 * @param voDemanda $vodemanda
+	 */
 	static function validarDadosContrato($voContrato, $vocontratoInfo=null, &$vodemanda = null) {
-		//$voContrato = new vocontrato();
-		$array = $voContrato->getValoresAtributosObrigatorios ( $vocontratoInfo, $vodemanda );
-		// var_dump($array);
-		static::validarDadosEntidadeArray ( $array );
-		
-		validarEmpenhosContrato ( $voContrato );
-		// throw new excecaoAlteracaoEspecificaInvalida("CAAAAAAAAAAAALMA");
-		
-		$isAdesaoSAD = $voContrato->tipo == dominioTipoContrato::$CD_TIPO_ADESAO_SAD;
-		$isconvenio = in_array ( $voContrato->tipo, dominioTipoContrato::getColecaoConvenios () );
-		$inCaracteristicas = $voContrato->inCaracteristicas;
-		if(!isAtributoValido($inCaracteristicas)){
-			throw new excecaoAtributoObrigatorio("As características do termo são de informação obrigatória!");
-		}
-		
-		$cdEspecie = $voContrato->cdEspecie;
-		//NAO CADASTRA TERMO DE QUITACAO POR ENQT
-		$isEspecieCadastrarLicon = $cdEspecie != dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOQUITACAO && (in_array ( $cdEspecie, array_keys ( dominioEspeciesContrato::getColecaoLicon () ) ) 
-				|| existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraValorContrato()), $inCaracteristicas));
-		
-		//conforme art 14 RESOLUÇÃO tricunal de contas pe TC Nº 231, DE 27 DE MARÇO DE 2024
-		//$vocontratoInfo = new voContratoInfo();
-		if($vocontratoInfo != null){
-			$isDispensaValorCadastroRemessaTCE = $vocontratoInfo->vopl->cdDispensaArtigo == dominioDispensaLicitacao::$CD_ART75_IouII_NLC;
-		}
-		$iscadastrarlicon = ! $isAdesaoSAD && ! $isconvenio &&  $isEspecieCadastrarLicon && $voContrato->anoContrato >= 2013;// && !$isDispensaValorCadastroRemessaTCE;
-		// contratos abaixo de 2013 nao cadastramos licon
-		
-		//$voContrato = new vocontrato();
-		$temRemessaTCE = isAtributoValido($voContrato->idRemessaTCE);
-		$iscadastrarlicon = $iscadastrarlicon && !$temRemessaTCE;
-		
-		if($vodemanda != null){
-			//$vodemanda = new voDemanda();
-			if($isAdesaoSAD || $isconvenio){
-				$dstipo = dominioTipoContrato::getDescricao($voContrato->tipo);
-				$vodemanda->acrescentarMsgComplementarRetornoTela("Termo '$dstipo' prescinde de cadastro no Remessa TCE.");
-			}				
-		}
-		
-		if ($iscadastrarlicon) {
-			$volicon = new voContratoLicon ();
-			$filtrolicon = new filtroManterContratoLicon ( false );
-			$filtrolicon->voPrincipal = $volicon;
-			$filtrolicon->anoContrato = $voContrato->anoContrato;
-			$filtrolicon->cdContrato = $voContrato->cdContrato;
-			$filtrolicon->tipoContrato = $voContrato->tipo;
-			$filtrolicon->cdEspecieContrato = $voContrato->cdEspecie;
-			$filtrolicon->sqEspecieContrato = $voContrato->sqEspecie;
-			$filtrolicon->situacao = array_keys ( dominioSituacaoContratoLicon::getColecaoIncluidoSucesso () );
-			$filtrolicon->setCdHistorico ( "N", $volicon );
-			$dbcontratolicon = new dbContratoLicon ();
-			$colecao = $dbcontratolicon->consultarTelaConsulta ( $volicon, $filtrolicon );
-			if (isColecaoVazia ( $colecao )) {
-				throw new excecaoGenerica ( "Fechamento não permitido: regularize o cadastro na função '" . voContratoLicon::getTituloJSP () . "'." );
-			}
-		}
-		
-		// throw new excecaoGenerica("CAAAAAAAAAALMA");
+	    if($voContrato != null){
+	        //$voContrato = new vocontrato();
+	        $array = $voContrato->getValoresAtributosObrigatorios ( $vocontratoInfo, $vodemanda );
+	        // var_dump($array);
+	        //static::validarDadosEntidadeArray ( $array );
+	        
+	        //aqui valida retornando o link para a entidade!
+	        $voContrato->validarDadosEntidadeInstancia($array);
+	        
+	        validarEmpenhosContrato ( $voContrato );
+	        // throw new excecaoAlteracaoEspecificaInvalida("CAAAAAAAAAAAALMA");
+	        
+	        $isAdesaoSAD = $voContrato->tipo == dominioTipoContrato::$CD_TIPO_ADESAO_SAD;
+	        $isconvenio = in_array ( $voContrato->tipo, dominioTipoContrato::getColecaoConvenios () );
+	        $inCaracteristicas = $voContrato->inCaracteristicas;
+	        if(!isAtributoValido($inCaracteristicas)){
+	            throw new excecaoAtributoObrigatorio("As características do termo são de informação obrigatória!");
+	        }
+	        
+	        $cdEspecie = $voContrato->cdEspecie;
+	        //NAO CADASTRA TERMO DE QUITACAO POR ENQT
+	        $isEspecieCadastrarLicon = $cdEspecie != dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOQUITACAO && (in_array ( $cdEspecie, array_keys ( dominioEspeciesContrato::getColecaoLicon () ) )
+	                || existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraValorContrato()), $inCaracteristicas));
+	        
+	        //conforme art 14 RESOLUÇÃO tricunal de contas pe TC Nº 231, DE 27 DE MARÇO DE 2024
+	        //$vocontratoInfo = new voContratoInfo();
+	        if($vocontratoInfo != null){
+	            $isDispensaValorCadastroRemessaTCE = $vocontratoInfo->vopl->cdDispensaArtigo == dominioDispensaLicitacao::$CD_ART75_IouII_NLC;
+	        }
+	        $iscadastrarlicon = ! $isAdesaoSAD && ! $isconvenio &&  $isEspecieCadastrarLicon && $voContrato->anoContrato >= 2013;// && !$isDispensaValorCadastroRemessaTCE;
+	        // contratos abaixo de 2013 nao cadastramos licon
+	        
+	        //$voContrato = new vocontrato();
+	        $temRemessaTCE = isAtributoValido($voContrato->idRemessaTCE);
+	        $iscadastrarlicon = $iscadastrarlicon && !$temRemessaTCE;
+	        
+	        if($vodemanda != null){
+	            //$vodemanda = new voDemanda();
+	            if($isAdesaoSAD || $isconvenio){
+	                $dstipo = dominioTipoContrato::getDescricao($voContrato->tipo);
+	                $vodemanda->acrescentarMsgComplementarRetornoTela("Termo '$dstipo' prescinde de cadastro no Remessa TCE.");
+	            }
+	        }
+	        
+	        if ($iscadastrarlicon) {
+	            $volicon = new voContratoLicon ();
+	            $filtrolicon = new filtroManterContratoLicon ( false );
+	            $filtrolicon->voPrincipal = $volicon;
+	            $filtrolicon->anoContrato = $voContrato->anoContrato;
+	            $filtrolicon->cdContrato = $voContrato->cdContrato;
+	            $filtrolicon->tipoContrato = $voContrato->tipo;
+	            $filtrolicon->cdEspecieContrato = $voContrato->cdEspecie;
+	            $filtrolicon->sqEspecieContrato = $voContrato->sqEspecie;
+	            $filtrolicon->situacao = array_keys ( dominioSituacaoContratoLicon::getColecaoIncluidoSucesso () );
+	            $filtrolicon->setCdHistorico ( "N", $volicon );
+	            $dbcontratolicon = new dbContratoLicon ();
+	            $colecao = $dbcontratolicon->consultarTelaConsulta ( $volicon, $filtrolicon );
+	            if (isColecaoVazia ( $colecao )) {
+	                throw new excecaoGenerica ( "Fechamento não permitido: regularize o cadastro na função '" . voContratoLicon::getTituloJSP () . "'." );
+	            }
+	        }
+	    }else{
+	        throw new excecaoAtributoObrigatorio("Contrato obrigatório para análise dos dados.");
+	    }
 	}
+	
 	static function validarDadosContratada($voDemanda, $vocontratoDemanda) {
 		$vopessoa = getVOPessoaContratadaContrato ( $vocontratoDemanda );
 		
@@ -1708,7 +1723,6 @@ class dbDemanda extends dbprocesso {
 				$arraydem [5] = $vo;
 				getDadosPublicacaoContratoArray ( $arraydem );
 			} catch ( excecaoMaisDeUmRegistroRetornado $ex ) {
-				// excecaoMaisDeUmRegistroRetornado eh a unica excecao permitida levantada pelo metodo acima
 				;
 			}
 		} else {
@@ -1777,7 +1791,8 @@ class dbDemanda extends dbprocesso {
 	/**
 	 * atualmente, $voContratoDemandaAtualizado so eh setado quando da atualizacao automatica das publicacoes
 	 * $vodemandatram eh opcional pro caso de precisar de informacoes da tramitacao atual quando existir
-	 *         	        	
+	 * @param voDemandaTramitacao $vo       	        	
+	 * @param voDemandaContrato $voContratoDemandaAtualizado
 	 * @throws excecaoGenerica
 	 * @throws excecaoChaveRegistroInexistente
 	 * @throws excecaoAtributoInvalido
@@ -2154,7 +2169,7 @@ class dbDemanda extends dbprocesso {
 						//indica que o alterar demanda veio da tramitacao
 						$vodemandavalidacao = clone $vodemandatram;
 					}
-					static::validarDadosContrato ( $vocontratoDemanda, $vocontratoInfo, $vodemandavalidacao );					
+					static::validarDadosContrato ( $vocontratoDemanda, $vocontratoInfo, $vodemandavalidacao ); 
 					static::validarDadosContratada ( $vo, $vocontratoDemanda );
 					
 					$isTipoExcecaoRegistro = $vocontratoDemanda->tipo == dominioTipoContrato::$CD_TIPO_ADESAO_SAD;
@@ -2229,9 +2244,33 @@ class dbDemanda extends dbprocesso {
 						}
 					}
 				}
-					
-				if ($vo->tipo == dominioTipoDemanda::$CD_TIPO_DEMANDA_TAC) {					
-					static::validarDadosContrato ( $vocontratoDemanda, null, $vo );
+				
+				if ($vo->tipo == dominioTipoDemanda::$CD_TIPO_DEMANDA_TAC) {
+				    if(isContratoValido($vocontratoDemanda)){
+				        static::validarDadosContrato ( $vocontratoDemanda, null, $vo ); 
+				    }else{
+				        if($vodemandatram == null){
+				            throw new excecaoGenerica ( "Fechamento permitido apenas através de encaminhamento de demanda!");
+				        }
+				        $textovalidar = $vodemandatram->textoTram;
+				        //$textoAProcurar = "Id.Remessa=60249983";
+				        $textotemp = "'Id.Remessa=XXXX' , onde XXXX é o id.Remessa!";
+				        $arraytemp = explode("Remessa=", $textovalidar);
+				        $validado = !isColecaoVazia($arraytemp) && isAtributoValido($arraytemp[1]);				        
+				        if($validado){
+				            $texto = $arraytemp[1];
+				            $arraytemp = explode(voMensageria::getMsgTramitacaoIdUserBatch(), $texto);
+				            $textovalido = $arraytemp[0];
+				            $textovalido = trim($textovalido);
+				            $textovalido = str_replace("\n", "", $textovalido);				            
+				            
+				            $validado = is_numeric($textovalido);
+				        }
+				        
+				        if(!$validado){
+				            throw new excecaoGenerica ( "Fechamento não permitido: informe no despacho da demanda o seguinte formato $textotemp");
+				        }
+				    }
 				}				
 			}
 							
@@ -2957,15 +2996,15 @@ class dbDemanda extends dbprocesso {
 	        $vocontrato = new vocontrato();
 	        $vocontrato->getDadosBanco($registro);	        
 	        
+	        $voorgao = new vogestor();
+	        $voorgao->getDadosBanco($registro);
+	        
 	        $contratoPNCP = $vocontratoinfo->contratoPNCP;
 	        
 	        if(isAtributoValido($contratoPNCP)){
 	            throw new excecaoGenerica("Publicação PNCP não permitida: termo já publicado '$contratoPNCP' .");
 	        }
 	        
-	        $ispublicacaoTCE = isFuncaoPublicacaoTCE($funcao);
-	        
-
 	        $vodoc = new voDocumento();
 	        $vodoc->getDadosBanco($registro);
 	        if(!$vodoc->isDocValido()){
@@ -2975,6 +3014,7 @@ class dbDemanda extends dbprocesso {
 	            throw new excecaoGenerica("Erro publicação: Nome arquivo pdf inválido! Verifique o endereço e nome do documento relacionado à demanda.");
 	        }
 	        
+	        $ispublicacaoTCE = isFuncaoPublicacaoTCE($funcao);
 	        if($ispublicacaoTCE){
 	            if(!isAtributoValido($vocontrato->fundamentacaoLegal)){
 	                throw new excecaoErroPublicacaoTCE("Informe a fundamentação Legal do termo.");
@@ -2984,8 +3024,7 @@ class dbDemanda extends dbprocesso {
 	                $idRemessaTCEMater = $registro[filtroManterContrato::$NmColIdRemessaTCEMater];
 	                if(!isAtributoValido($idRemessaTCEMater)){
 	                    throw new excecaoErroPublicacaoTCE("Informe o Id.RemessaTCE do contrato MATER.");
-	                }
-	                	                
+	                }	                	                
 	            }
 	            
 	            $fiscaldoc = $registro[filtroManterContratoInfo::$NmColDocFiscal];
@@ -2996,7 +3035,43 @@ class dbDemanda extends dbprocesso {
 	            $idTermoTCE = $vocontrato->idRemessaTCE;
 	            if(isAtributoValido($idTermoTCE)){
 	                    throw new excecaoAtributoInvalido("Inclusão não permitida: código Remessa TCE '$idTermoTCE' existente.");
-	            }	            	            
+	            }	 
+	            
+	            //if(isContratoARP($vocontratoinfo)){
+	            $arrayARP = array($vocontratoinfo);
+	            $arrayARP[2] = false;
+	            if(isContratoARPArray($arrayARP)){
+	                if(!isAtributoValido($voorgao->numdoc)){
+	                    throw new excecaoAtributoInvalido("CNPJ do órgão da ARP na função '".vogestor::getTituloJSP()."' é obrigatório.");
+	                }
+	                if(!isAtributoValido($vocontratoinfo->cdRegramentoPL)){
+	                    throw new excecaoAtributoInvalido("Campo na função '".voContratoInfo::getTituloJSP()."' da LEI/Regramento que fundamento o contrato é obrigatório.");
+	                }
+	                if(!isAtributoValido($vocontratoinfo->cdModalidadePLTCE)){
+	                    throw new excecaoAtributoInvalido("Código modalidade PL Remessa TCE é obrigatório.");
+	                }
+	                
+	                if(!isAtributoValido($vocontratoinfo->vopl->ano)){
+	                    throw new excecaoAtributoInvalido("Ano do PL na função '".voContratoInfo::getTituloJSP()."' é obrigatório.");
+	                }
+	                if(!isAtributoValido($vocontratoinfo->vopl->numModalidade)){
+	                    throw new excecaoAtributoInvalido("Numero modalidade PL Remessa TCE é obrigatório.");
+	                }
+	                
+	                //validar abaixo
+	                /*"processoLicitatorioExterno":{
+	                 "regramentoId": 1,
+	                 "modalidadeId": 1,
+	                 "numeroProcesso": "001",
+	                 "anoProcesso": 2023,
+	                 "numeroModalidade": "001",
+	                 "anoModalidade": 2023,
+	                 "numeroARP": "001",
+	                 "anoARP": 2023,
+	                 "cnpjOrgao": "00414607000118",
+	                 "dataInicioVigenciaARP": "2023-12-02",
+	                 "dataFimVigenciaARP": "2024-12-02" }*/	                
+	            }
 	        }
 	        
     	    //$vo = new voDemanda();
@@ -3006,9 +3081,10 @@ class dbDemanda extends dbprocesso {
     	    $cdsituacaopublic = dominioSituacaoDemanda::$CD_SITUACAO_AGUARDANDO_LICON;    	      	    
     	                
             //varDumpAdmin("tp demanda " . $tpdemandacontrato);
-            if(!existePeloMenosUmItemNoArrayOuString(dominioTipoDemandaContrato::getColecaoDemandaContratoInclusaoPNCP(), $tpdemandacontrato)){                
+            $isTAC = isTAC($vocontrato);
+            if(!$isTAC && !existePeloMenosUmItemNoArrayOuString(dominioTipoDemandaContrato::getColecaoDemandaContratoInclusaoPNCP(), $tpdemandacontrato)){                
                 $msgtemp = dominioTipoDemandaContrato::getDescricaoColecaoChave(dominioTipoDemandaContrato::getColecaoDemandaContratoInclusaoPNCP());
-                throw new excecaoGenerica("Apenas tipos de demanda '$msgtemp' são publicadas.");
+                throw new excecaoGenerica("Apenas TAC e tipos de demanda '$msgtemp' são publicadas.");
             }
             
             /*if($situacao != $cdsituacaopublic){
@@ -3017,6 +3093,7 @@ class dbDemanda extends dbprocesso {
             
             //so levanta aqui se for do tipo excecaoErroPublicacaoTCE, pra ser informado na tela
             //as outras podem passar apenas em caso de ambiente de treinamento
+                        
 	    }catch (excecaoErroPublicacaoTCE $ex){
 	        throw $ex;
 	   }catch (Exception $ex){
@@ -3040,26 +3117,59 @@ class dbDemanda extends dbprocesso {
 	function publicarTCE($vo, $registro, $isRetificacao=false){	   
 	    //throw new excecaoGenerica("CAAAAAAAAAAALMA ANDRIELE");
 	    
-	    $isupload = getAtributoHTMLGETouPOST("isupload");
+	    $isupload = getAtributoComoBooleano(getAtributoHTMLGETouPOST("isupload"));
 	    $vodoc = new voDocumento();
-	    $vodoc->getDadosBanco($registro);	    	    	    	    
-	    
+	    $vodoc->getDadosBanco($registro);
+	    	 
 	    $this->validarPublicacaoSistemasExternos(constantes::$CD_FUNCAO_PUBLICAR_TCE, $vo, $registro);
 	    
+	    //se tudo ta validado, poDE fazer o upload do arquivo
 	    //garante o upload antes de enviar remessa
 	    if($isupload){
 	        $vodoc->uploadArquivo(true, true);
 	    }	    
-	    
+
+	    //validacao do conteudo do arquivo deve ser ultima, porque a partir daqui vai permitir oupload, que nao pode voltar atras
+	    isArquivoUpLoadValidoSistemasExternos($vodoc);
+	    	    	    
 	    $token = acessoRemessaTCE::getTokenAcesso($registro);
 	    $vocontrato = new vocontrato();
 	    $vocontrato->getDadosBanco($registro);
 	    
-	    $ismater = isMaterContrato($vocontrato);
+	    $vocontratoinfo = new voContratoInfo();
+	    $vocontratoinfo->getDadosBanco($registro);	    
 	    
-	    if($ismater){
-	       $array = consultarProcessoContratacaoTCE(array($token, $registro));
-	       $nmatributoretorno_pl = "id";	       
+	    $ismater = isMaterContrato($vocontrato);
+	    $isInstrumentoJuridicoAutonomo = $ismater || isTAC($vocontrato);
+	    
+	    if($isInstrumentoJuridicoAutonomo){
+	       try{
+	           $array = consultarProcessoContratacaoTCE(array($token, $registro));
+	           $nmatributoretorno_pl = "id";
+	       }catch(excecaoGenerica $ex){
+	           $cdorgaopl = $vocontratoinfo->cdOrgaoPL;
+	           if(!isAtributoValido($cdorgaopl)){
+	               throw new excecaoAtributoObrigatorio("Informe o órgão do PL!");
+	           }
+	           if(isOrgaoSEFAZ($cdorgaopl)){
+	               $ex->acrescentarMsgExcecao("PL SEFAZ não encontrado no Remessa TCE!");
+	               throw $ex;	               
+	           }else if(isOrgaoSAD($cdorgaopl)){
+	               THROW NEW excecaoGenerica("CAAAAAAAAALMA SAD!");
+	               
+	               $idProcSad = "XXXX";
+	               $ex->acrescentarMsgExcecao("Erro ao buscar processo de contratação '$idProcSad' na SAD!");
+	               throw $ex;
+	           }else{
+	               $temATA = isContratoARP($vocontratoinfo);
+	               //so levanta a excecao se nao for contrato de ATA
+	               //se for de ATA, o orgao eh externo e nao eh nenhum daqueles acima tratados
+	               if(!$temATA){
+	                   $ex->acrescentarMsgExcecao("Órgão PL '$cdorgaopl' não identificado para o cadastro no Remessa TCE!");
+	                   throw $ex;	                   
+	               }
+	           }
+	       }	       	       
 	    }else{
 	        //presume que os dados do MATER ja possam ser recuperados no proprio remessa da UG responsavel
 	        $array = consultarContratoTCE(array($token, $registro));
@@ -3067,7 +3177,9 @@ class dbDemanda extends dbprocesso {
 	    }
 
 	    $dados = $array[2];
-	    $id = $dados[$nmatributoretorno_pl];
+	    if(isAtributoValido($nmatributoretorno_pl)){
+	        $id = $dados[$nmatributoretorno_pl];
+	    }	    
 	    //o id eh o identificador do processo licitatorio no remessa
 	    $registro["id"] = $id;
 	    	    
@@ -3078,7 +3190,7 @@ class dbDemanda extends dbprocesso {
 	    try{
 	        $idContratoRemessaTCE = $dados["id"];
 	        $vocontrato->idRemessaTCE = $idContratoRemessaTCE;
-	        if($ismater){
+	        if($isInstrumentoJuridicoAutonomo){
 	            $cnpj = acessoRemessaTCE::getCNPJPorContrato($vocontrato);
 	            //so altera pra incluir o contratado quando for mater
     	        //se chegou aqui, eh pq a inclusao do contrato deu certo

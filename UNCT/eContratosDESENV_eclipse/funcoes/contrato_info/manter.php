@@ -472,6 +472,8 @@ function iniciar(){
 				$comboClassificacao = new select(dominioClassificacaoContrato::getColecao());
 				
 	            echo $comboClassificacao->getHtmlCombo(voContratoInfo::$nmAtrCdClassificacao,voContratoInfo::$nmAtrCdClassificacao, $vo->cdClassificacao, true, "camponaoobrigatorio", false, " onChange='formataFormClassificacao();' required ");
+	            	            
+	            echo " |Regramento: " . (new select(dominioLeiRegramentoPL::getColecao()))->getHtmlCombo(voContratoInfo::$nmAtrCdRegramentoPL,voContratoInfo::$nmAtrCdRegramentoPL, $vo->cdRegramentoPL, true, "camponaoobrigatorio", false, " required ");
 	            
 	            echo getTextoHTMLTagMouseOver("Planilha de custos?", "Planilha de custos/formação de preço?") . ":";
 	            echo $comboSimNao->getHtmlCombo(voContratoInfo::$nmAtrInMaoDeObra,voContratoInfo::$nmAtrInMaoDeObra, $vo->inMaoDeObra, true, "camponaoobrigatorio", false,

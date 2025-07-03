@@ -270,7 +270,7 @@ Class voARP extends voentidade{
 		}
 		
 	function getValorChaveHTML(){
-		return $this->getValorChavePrimaria() . CAMPO_SEPARADOR . $this->voorgaogestor->descricao 
+		return $this->getValorChavePrimaria() . CAMPO_SEPARADOR . $this->voorgaogestor->sigla 
 		. CAMPO_SEPARADOR . getData($this->dtVigenciaFim)
 		. CAMPO_SEPARADOR . $this->vodemanda->ano
 		. CAMPO_SEPARADOR . $this->vodemanda->cd

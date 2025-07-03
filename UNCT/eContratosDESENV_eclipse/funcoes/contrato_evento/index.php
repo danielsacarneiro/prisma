@@ -305,8 +305,9 @@ inserirInputsFormConsultar($numTotalRegistros);
                         if($isTermoNaoNumerado){
                         	$strONMouse = getJSTextoHTMLTabelaTagMouseOver(vocontrato::$DS_TERMO_NAO_NUMERADO);
                         }
+                        
+                        echo getHTMLAbreTRConsulta($voAtual, true, $classLinha, $strONMouse);
                 ?>
-                <TR class="<?=$classLinha?>" <?=$strONMouse?>>
                     <TD class="tabeladados">                    
                     <?php echo getHTMLRadioButtonConsulta("rdb_consulta", "rdb_consulta", $voAtual);?>					
                     </TD>

@@ -253,11 +253,11 @@ function getHTMLDocumentoContratoPorDemandaDoc($voContrato, $tpDoc, $isVersaoRes
  * @param vocontrato $voContrato
  * @return string[]|boolean[]
  */
-function getHTMLDocumentosContratoAssinaturaSEI($voContrato){
-    return getHTMLDocumentosContrato($voContrato, false, null, true);
+function getHTMLDocumentosContratoAssinaturaSEI($voContrato, $valign="middle", $halign="left"){
+    return getHTMLDocumentosContrato($voContrato, false, null, true, $valign, $halign);
     
 }
-function getHTMLDocumentosContrato($voContrato, $isVersaoResumida=false, $vodemandatram=null, $mostrarAssinaturaSEIDoc=false){
+function getHTMLDocumentosContrato($voContrato, $isVersaoResumida=false, $vodemandatram=null, $mostrarAssinaturaSEIDoc=false, $valign="middle", $halign="left"){
 	if($vodemandatram != null){
 		$vodoctramaut = getVODocumentoInclusaoTramitacaoDespacho($vodemandatram);
 	}
@@ -265,11 +265,9 @@ function getHTMLDocumentosContrato($voContrato, $isVersaoResumida=false, $vodema
 	//echo $voContrato->linkDoc;
 		$array = getHTMLDocumentoContratoPorDemandaDoc($voContrato, dominioTpDocumento::$CD_TP_DOC_MINUTA, $isVersaoResumida);
 		if(isAtributoValido($array[0])){
-			$retorno .= $array[0];
-			//echo 1;
-			//$conector="<br>";
+			$arrayBidimensionalLinhaXCelula[] = array($array[0]);
 		}		
-		$temDocMinuta = $array[1];		
+		$temDocMinuta = $array[1];
 				
 		$arrayparam = array($voContrato, !$isVersaoResumida);
 		$arrayparam[7] = $mostrarAssinaturaSEIDoc;
@@ -279,9 +277,14 @@ function getHTMLDocumentosContrato($voContrato, $isVersaoResumida=false, $vodema
 				$decricao = getTextoHTMLDestacado("|Formalizado", "red", false) . ": ";
 			}
 			$docHtml = $decricao .$docHtml;
-			$retorno .= $conector. $docHtml;
+
+			$arrayBidimensionalLinhaXCelula[] = array($docHtml);
 			$temDocPDF = true;
-		}				 
+		}
+		
+		if(!isColecaoVazia($arrayBidimensionalLinhaXCelula)){
+		    $retorno = getHTMLTABLE($arrayBidimensionalLinhaXCelula, 0, $valign, $halign);
+		}
 		
 		$temDocsAExibir = $temDocMinuta || $temDocPDF;
 		$temAmbosDocsAExibir = $temDocMinuta && $temDocPDF;
@@ -383,12 +386,12 @@ function getDocumentosDemanda($pArray, $dbconexaoAnterior=null){
 }
 
 function exibirLinksDocumentoTela($votermo){
-	$isContratoPlanilha = $votermo->importacao != constantes::$CD_NAO;
 	$chave = $votermo->getValorChaveHTML();
 	
 	$endereco = null;
-	$arrayRetorno = getHTMLDocumentosContrato($votermo, true);
-	$temDocsAExibir = $arrayRetorno[0];
+	//$arrayRetorno = getHTMLDocumentosContrato($votermo, true);
+	$arrayRetorno = getHTMLDocumentosContrato($votermo, true, null, false, "middle", "center");
+	
 	$docsAexibir = $arrayRetorno[1];
 	$temDocPDF = $arrayRetorno[3];
 	 
