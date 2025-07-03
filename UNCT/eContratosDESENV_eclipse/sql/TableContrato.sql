@@ -251,10 +251,13 @@ CREATE TABLE contrato_info (
     pl_ex INT, 
     pl_cd INT,     
 	pl_mod_cd varchar(4), -- Modalidade/identificacao do certame
+    pl_mod_num INT, -- numero Modalidade/identificacao do certame
     pl_cd_cpl INT,   
     pl_cddispensa_artigo INT,
     ctinf_pl_orgao_responsavel varchar(10) NULL, -- orgao responsavel pelo PL (SAD ou SEFAZ)
    	ctinf_pl_cd_orgao INT, -- orgao responsavel pelo PL (SAD ou SEFAZ)
+	ctinf_plmodcdtce INT, -- VER POSSIBILIDADE FUTURA DE UNIFICAR COM O pl_mod_cd
+    ctinf_plregramentocd INT, 
     
     arp_exercicio INT,
     arp_cd INT,
@@ -288,6 +291,16 @@ ALTER TABLE contrato_info ADD CONSTRAINT fk_interveniente FOREIGN KEY (ctinf_cd_
 -- PNCP    
 ALTER TABLE contrato_info ADD COLUMN ctinf_contrato_PNCP VARCHAR(30) AFTER ctinf_processo_PNCP;
 ALTER TABLE contrato_info_hist ADD COLUMN ctinf_contrato_PNCP VARCHAR(30) AFTER ctinf_processo_PNCP;
+
+ALTER TABLE contrato_info ADD COLUMN pl_mod_num INT AFTER pl_mod_cd;
+ALTER TABLE contrato_info_hist ADD COLUMN pl_mod_num INT AFTER pl_mod_cd;
+ALTER TABLE contrato_info DROP COLUMN ctinf_plmodnumtce;
+ALTER TABLE contrato_info_hist DROP COLUMN ctinf_plmodnumtce;
+
+ALTER TABLE contrato_info ADD COLUMN ctinf_plmodcdtce INT AFTER ctinf_pl_cd_orgao;
+ALTER TABLE contrato_info_hist ADD COLUMN ctinf_plmodcdtce INT AFTER ctinf_pl_cd_orgao;
+ALTER TABLE contrato_info ADD COLUMN ctinf_plregramentocd INT AFTER ctinf_plmodcdtce;
+ALTER TABLE contrato_info_hist ADD COLUMN ctinf_plregramentocd INT AFTER ctinf_plmodcdtce;
 
 
 ALTER TABLE contrato_info ADD COLUMN ctinf_processo_PNCP_cd INT AFTER ctinf_processo_PNCP;
@@ -413,10 +426,13 @@ CREATE TABLE contrato_info_hist (
     pl_ex INT, 
     pl_cd INT,     
 	pl_mod_cd varchar(4), -- Modalidade/identificacao do certame
+    pl_mod_num INT, -- numero Modalidade/identificacao do certame
     pl_cd_cpl INT,
     pl_cddispensa_artigo INT,
     ctinf_pl_orgao_responsavel varchar(10) NULL, -- orgao responsavel pelo PL (SAD ou SEFAZ)
    	ctinf_pl_cd_orgao INT, -- orgao responsavel pelo PL (SAD ou SEFAZ)
+	ctinf_plmodcdtce INT, -- VER POSSIBILIDADE FUTURA DE UNIFICAR COM O pl_mod_cd
+    ctinf_plregramentocd INT, 
     
     arp_exercicio INT,
     arp_cd INT,
