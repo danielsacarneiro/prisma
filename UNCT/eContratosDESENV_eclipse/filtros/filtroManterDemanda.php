@@ -1465,11 +1465,13 @@ class filtroManterDemanda extends filtroManter{
 	 * @return string[]
 	 */
 	static function getDadosContratoColecaoCheckBox($isTabHistorico) {
+	    $nmtabContratoTermo = static::$NM_TABELA_DADOS_CONTRATO_DEMANDA;
 		$retorno = array (
-				dominioFaseDemanda::$CD_ASSINADO => static::$NM_TABELA_DADOS_CONTRATO_DEMANDA . "." . vocontrato::$nmAtrDtAssinaturaContrato,
-				dominioFaseDemanda::$CD_PUBLICADO => static::$NM_TABELA_DADOS_CONTRATO_DEMANDA . "." . vocontrato::$nmAtrDtPublicacaoContrato,
-				dominioFaseDemanda::$CD_TEM_EMPENHO => static::$NM_TABELA_DADOS_CONTRATO_DEMANDA . "." . vocontrato::$nmAtrNumEmpenhoContrato,
+				dominioFaseDemanda::$CD_ASSINADO => "$nmtabContratoTermo." . vocontrato::$nmAtrDtAssinaturaContrato,
+				dominioFaseDemanda::$CD_PUBLICADO => "$nmtabContratoTermo." . vocontrato::$nmAtrDtPublicacaoContrato,
+				dominioFaseDemanda::$CD_TEM_EMPENHO => "$nmtabContratoTermo." . vocontrato::$nmAtrNumEmpenhoContrato,
 				dominioFaseDemanda::$CD_PEINTEGRADO => voContratoInfo::$nmAtrContratoPEIntegrado,
+		        dominioFaseDemanda::$CD_REMESSA_TCE => "$nmtabContratoTermo." . vocontrato::$nmAtrIdRemessaTCE,
 		);
 	
 		return $retorno;

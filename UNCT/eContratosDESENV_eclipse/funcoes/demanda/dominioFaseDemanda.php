@@ -40,6 +40,7 @@ class dominioFaseDemanda extends dominio {
 	static $DS_PEINTEGRADO = "PEIntegrado";
 	static $CD_PNCP = "Pl.PNCP";
 	static $CD_PNCP_Contrato = "Contrato.PNCP";
+	static $CD_REMESSA_TCE = "Remessa.TCE";
 	
 	static function getColecaoConsulta($tpDemanda = null) {
 		$array1 = self::getColecao($tpDemanda);
@@ -91,6 +92,7 @@ class dominioFaseDemanda extends dominio {
 				static::$CD_PEINTEGRADO => self::$DS_PEINTEGRADO,
 		    static::$CD_PNCP => static::$CD_PNCP,
 		    static::$CD_PNCP_Contrato => static::$CD_PNCP_Contrato,
+		        static::$CD_REMESSA_TCE => static::$CD_REMESSA_TCE,  
 		);	
 		return $retorno;
 	}

@@ -636,7 +636,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 			</TR>
             <TR>
 	            <TH class="campoformulario" nowrap width="1%" ROWSPAN=2>Proc.Licitatório:</TH>
-	            <TD class="campoformulario" ROWSPAN=2>
+	            <TD class="campoformulario" ROWSPAN=2 width="1%" nowrap>
 	            <?php 
 	            	//getCampoDadosProcLicitatorioComCPL($filtro->voproclic);
 	            	$arrayPL[] = $filtro->voproclic;
@@ -646,7 +646,8 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	            ?>
 	            </TD>	            
 	            <TH class="campoformulario" >Vl.Contrato:</TH>
-	            <TD class="campoformulario" ><INPUT type="text" id="<?=filtroManterDemanda::$NmAtrVlGlobalInicial?>" name="<?=filtroManterDemanda::$NmAtrVlGlobalInicial?>"  value="<?php echo($filtro->vlGlobalInicial);?>"
+	            <TD class="campoformulario" >
+	            <INPUT type="text" id="<?=filtroManterDemanda::$NmAtrVlGlobalInicial?>" name="<?=filtroManterDemanda::$NmAtrVlGlobalInicial?>"  value="<?php echo($filtro->vlGlobalInicial);?>"
 	            							onkeyup="formatarCampoMoedaComSeparadorMilhar(this, 2, event);" class="camponaoobrigatorioalinhadodireita" size="15" <?=getMsgPlaceHolder("Vl.Global")?>>
 	            							a <INPUT type="text" id="<?=filtroManterDemanda::$NmAtrVlGlobalFinal?>" name="<?=filtroManterDemanda::$NmAtrVlGlobalFinal?>"  value="<?php echo($filtro->vlGlobalFinal);?>"
 	            							onkeyup="formatarCampoMoedaComSeparadorMilhar(this, 2, event);" class="camponaoobrigatorioalinhadodireita" size="15" >
@@ -676,13 +677,12 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	            <?php echo $comboOuE->getHtmlSelect(filtroManterDemanda::$NmAtrInOR_AND,filtroManterDemanda::$NmAtrInOR_AND, $filtro->InOR_AND, false, "camponaoobrigatorio", false);?>					            	            
 	        </TR>
 			<TR>
-				<?php
-				require_once (caminho_funcoes . vocontrato::getNmTabela() . "/dominioClassificacaoContrato.php");
-				$comboClassificacao = new select(dominioClassificacaoContrato::getColecao());
-				?>
 	            <TH class="campoformulario" width="1%" nowrap>Geral:</TH>
-	            <TD class="campoformulario" width="1%" nowrap>
-	            <?php 
+	            <TD class="campoformulario" width="1%" colspan=3>
+	            <?php
+	            require_once (caminho_funcoes . vocontrato::getNmTabela() . "/dominioClassificacaoContrato.php");
+	            $comboClassificacao = new select(dominioClassificacaoContrato::getColecao());
+	            
 	            echo "Classificação: " . $comboClassificacao->getHtmlCombo(voContratoInfo::$nmAtrCdClassificacao,voContratoInfo::$nmAtrCdClassificacao, $filtro->cdClassificacaoContrato, true, "camponaoobrigatorio", false, "");
 	            echo "&nbsp;&nbsp;Planilha.Custos?: ";
 	            echo $comboSimNao->getHtmlCombo(voContratoInfo::$nmAtrInMaoDeObra,voContratoInfo::$nmAtrInMaoDeObra, $filtro->inMaoDeObra, true, "camponaoobrigatorio", false,"");
@@ -699,16 +699,18 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	            		"",
 	            		38
 	            );	             
-	            echo "<br>Prorrog.: " . $comboProrrogacaoContrato->getHtmlComboArray($arrayTemp);
-	            
+	            echo "| Prorrog.: " . $comboProrrogacaoContrato->getHtmlComboArray($arrayTemp);	            
 	            echo "| NLC (14.133/21)? :" . $comboSimNao->getHtmlCombo(
 	            		filtroConsultarContratoConsolidacao::$ID_REQ_InNLC,
 	            		filtroConsultarContratoConsolidacao::$ID_REQ_InNLC,
 	            		$filtro->inNLC, true, "camponaoobrigatorio", false,
 	            		"");
-	            		 
 	            ?>
-				<TD class="campoformulario" colspan=2>	            
+	            </TD>
+			</TR>
+			<TR>
+	            <TH class="campoformulario" width="1%" nowrap>Características:</TH>
+	            <TD class="campoformulario" colspan=3>
 	            <?php 
 	            $pArrayFasePlanilha = array(
 	            		$nmCampoFasePlanilhaHtml,
@@ -747,7 +749,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	            echo dominioFaseDemanda::getHtmlChecksBoxArray($pArrayAtributosContratoInfo);
 	             ?>
 	            </TD>
-	        </TR>
+	        </TR>	        
             <TR>            
 	            <TH class="campoformulario" nowrap width="1%">Contrato:</TH>
 				<TD class="campoformulario" colspan=3> 
