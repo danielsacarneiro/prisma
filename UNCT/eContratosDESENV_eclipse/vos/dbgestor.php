@@ -141,10 +141,10 @@ include_once (caminho_util."bibliotecaFuncoesPrincipal.php");
     	$tam = $ultimoRegistro = sizeof($arraySetores);
     	$i=1;
     	//o formato vai ficar SECRETARIA/SUPERINTENDENCIA/DIRETORIA/GERENCIA/UNIDADE/descricao...
-    	$tamMinimo = 3;//secretaria/super/diretoria e descricao (opcional)...
+    	/*$tamMinimo = 3;//secretaria/super/diretoria e descricao (opcional)...
     	if($tam < $tamMinimo && $levantarExcecao){
     		throw new excecaoAtributoInvalido("Formato inválido. Indique, no mínimo, e no formato a seguir, a secretaria-superintendencia-diretoria$msgcompl.");
-    	}
+    	}*/
     	foreach ($arraySetores as $setor){
     		$setor = trim($setor);
     		if(strlen($setor)>7 && $ultimoRegistro != $i){

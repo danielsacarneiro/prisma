@@ -469,7 +469,7 @@ function salvarArquivoPlanilha($array){
 	
 	if($indicadorABRIR_SALVAR){
 		$datahtml = getDataHoje();
-		$descComplementar = "ABRIR_E_SALVAR";
+		$descComplementar = "ABRIR_SALVAR_E_REMOVER_TRECHO";
 		$descComplementar .= "_" . complementarZerosAEsquerda(getAnoData($datahtml)) . "." . complementarZerosAEsquerda(getMesDataHTML($datahtml),2) . "_";
 	}
 	

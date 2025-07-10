@@ -58,9 +58,9 @@ function executarComandoManual($objWS, $comando){
  * retorna array MULTI setor => unidadeSEI
  * @return number
  */
-function getIdUnidadeSEIUsuarioColecao(){
+function getIdUnidadeSEIUsuarioColecao($isManutencao=true){
 	varDumpAdmin("teste1");
-	$colUnidade = getIdUnidadeSEIUsuarioArray();
+	$colUnidade = getIdUnidadeSEIUsuarioArray($isManutencao);
 	varDumpAdmin("teste2");
 	$unidade = $colUnidade[0];
 	$cdSetorVinculoUsu = $colUnidade[1];
@@ -136,8 +136,8 @@ function getColecaoIdUnidadeSEIUsuario(){
 	return getIdUnidadeSEIUsuario(false);
 }
 
-function getIdUnidadeSEIUsuario($retornarPrimeira=true){
-	$retorno = getIdUnidadeSEIUsuarioArray()[0];
+function getIdUnidadeSEIUsuario($retornarPrimeira=true, $isManutencao =true){
+    $retorno = getIdUnidadeSEIUsuarioArray($isManutencao)[0];
 	
 	if(is_array($retorno)){
 		if($retornarPrimeira){
@@ -147,7 +147,7 @@ function getIdUnidadeSEIUsuario($retornarPrimeira=true){
 	
 	return $retorno;
 }
-function getIdUnidadeSEIUsuarioArray(){
+function getIdUnidadeSEIUsuarioArray($isManutencao=true){    
 	//$unidade = dominioSetor::$CD_SETOR_GEAC;
 	$vousu = getVOUsuarioInfoLogado();
 	$msg = "<br>Certifique-se se houve login regular no ".constantes::$ID_SISTEMA_SEI_ECONTI." e no SEI.";
@@ -157,16 +157,22 @@ function getIdUnidadeSEIUsuarioArray(){
 	if($isUsuarioVinculadoASEtor){
 		//busca pelo vinculo do usuario no econti
 		$setor = $vousu->cdSetorVinculo;
-		//$retorno = getIdUnidadeSEIUsuarioPorUnidadeEConti($setor, $msg);
-		$retorno = getColecaoIdUnidadeSEIUsuarioPorUnidadeEConti($setor, $msg);
+	}
+	
+	if(!$isManutencao){
+	    //throw new excecaoGenerica("ERRO MONITORADO: informe ao Excelentissimo a consulta pela unidade MAXIMA GGAD!");
+	    $retorno = array(dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_AUTORIDADE_ASSINANTE_SEFAZ));
+	    return array($retorno, $setor);
+	}else if(isAtributoValido($setor)){
+	    $retorno = getColecaoIdUnidadeSEIUsuarioPorUnidadeEConti($setor, $msg);
 	}
 	
 	//throw new excecaoGenerica("teste " . getStringDoArrayComSeparador($retorno));
-	//o setor geac sempre sera o setor padrao, considerando que todas as demandas passao por ele
+	//o setor geac sempre sera o setor padrao, considerando que todas as demandas passam por ele
 	if(isColecaoSemQualquerValor($retorno)){
 		$setor = dominioSetor::$CD_SETOR_GEAC;		 
 		//$retorno = array(dominioTabelas::getColecaoUnidades()[dominioTabelas::$CD_UNID_GEAC]);		
-		$retorno = dominioTabelas::getIDUnidadeSEIColecaoPorSetor($setor);		
+		$retorno = dominioTabelas::getIDUnidadeSEIColecaoPorSetor($setor);
 	}	
 	
 	return array($retorno, $setor);
@@ -261,9 +267,8 @@ function consultarProcessoSEI($objWS, $SEI, $idUnd = null){
 function consultarProcessoSEIVariasUnidades($objWS, $SEI){
 	if(dominioTabelas::isServicoSEIDisponivel()){
 		try{
-			$arrayret =  getIdUnidadeSEIUsuarioArray();
+			$arrayret =  getIdUnidadeSEIUsuarioArray(false);
 			$arrayidund = $arrayret[0]; 
-			$cdSetorUsu = $arrayret[1];
 					
 			foreach ($arrayidund as $idUnid){
 				try{

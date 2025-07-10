@@ -627,8 +627,11 @@ class dbDemandaTramitacao extends dbprocesso {
 				$vocontratodocinfo = voContratoInfo::getVOContratoInfoDeUmVoContrato($vocontratodoc);
 				if(!$vocontratodocinfo->isChavePrimariaIgual($vocontratodemandainfo)){
 					$msg = "Documento não pertence ao contrato da demanda. Contrato do documento: " 
-							. $vocontratodocinfo->getMensagemComplementarTelaSucesso() 
-							. "| Contrato da demanda: " . $vocontratodemandainfo->getMensagemComplementarTelaSucesso();
+							. $vocontratodocinfo->getMensagemComplementarTelaSucesso();
+					if($vocontratodemandainfo != null){
+					    $msg .= "| Contrato da demanda: " . $vocontratodemandainfo->getMensagemComplementarTelaSucesso();
+					}
+					
 					throw new excecaoGenerica($msg );
 				}	
 			}

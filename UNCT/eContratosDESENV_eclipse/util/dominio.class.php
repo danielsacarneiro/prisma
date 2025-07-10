@@ -281,41 +281,6 @@ class dominio extends multiplosConstrutores {
 		return $retorno;
 	}
 	
-	/**
-	 * parametro $pStrChaveCodificada cria um codigo para chaves de dominios diferentes, mas que podem ter valores iguais
-	 * por ex.: dominio01 = (01 => 'daniel') e dominio02 = (01=>'alice') . Usados no HTML contendo o id como chave, serao sobrescritos, 
-	 * causando problemas no request e nas validacoes html
-	 * @param string $chaves
-	 * @param string $colecao
-	 * @param string $pChaveCodificada
-	 * @return string|string[]
-	 */
-	/*static function getColecaoApenasComElementos($chaves, $colecao = null, $pStrChaveCodificada=null) {
-		// usado para o caso de um dominio que tenha a colecao chamar sem o 2 argumento
-		if ($colecao == null) {
-			$colecao = static::getColecao ();
-		}
-		
-		if($chaves!=null && !is_array($chaves)){
-			$chaves = array($chaves);
-		}
-		
-		// var_dump($colecao);
-		$retorno = array();
-		if ($chaves != null) {
-			
-			foreach ( $chaves as $chave ) {
-				$chaveTemp = $pStrChaveCodificada!=null?$pStrChaveCodificada.constantes::$CD_CAMPO_SEPARADOR. $chave:$chave;
-				//echoo($chave);
-				$retorno = array_merge_keys($retorno, array($chaveTemp=>$colecao[$chave]));
-			}
-			//var_dump($retorno);
-			//echo ("chave codi" . $pStrChaveCodificada);
-			// echo "remove";
-		}
-		return $retorno;
-	}*/
-	
 	function getArrayHTMLChaves($nmVariavelHtml) {
 		$retorno = getStrComPuloLinha ( "$nmVariavelHtml = new Array();" );
 		$colecao = $this->colecao;
@@ -644,6 +609,11 @@ class dominio extends multiplosConstrutores {
 		return $cd . constantes::$CD_CAMPO_SEPARADOR . $simnao;
 	}
 	
+	static function getChaveComIdentificador($chave, $id){
+	    return $id . constantes::$CD_CAMPO_SEPARADOR . $chave;
+	}
+	
+	
 	/**
 	 * permite ao html reconhecer a existencia dos checks simnao e seleciona-los corretamente
 	 * @param string $colecaoDominio
@@ -826,7 +796,8 @@ class dominio extends multiplosConstrutores {
 			}
 			
 			if(isAtributoValido($nmCampoHTMLOpcional)){
-				$chave = $nmCampoHTMLOpcional . constantes::$CD_CAMPO_SEPARADOR . $chave;
+				//$chave = $nmCampoHTMLOpcional . constantes::$CD_CAMPO_SEPARADOR . $chave;
+			    $chave = static::getChaveComIdentificador($chave, $nmCampoHTMLOpcional);
 			}
 			
 			$retorno .= $aspas. $chave . $aspas . $separador;
@@ -837,6 +808,26 @@ class dominio extends multiplosConstrutores {
 		} 
 		return $retorno;
 	}
+	
+	static function getColecaoCdsComoArray($colecao = null, $identificadorOpcional = null, $isArrayUnidimensional=false) {
+	    if($colecao == null){
+	        $colecao = static::getColecao();
+	    }	    
+	    foreach($colecao as $chave => $descricao) {
+	        if($isArrayUnidimensional){
+	            $chave = $descricao;
+	        }
+	        
+	        if(isAtributoValido($identificadorOpcional)){
+	            //$chave = $nmCampoHTMLOpcional . constantes::$CD_CAMPO_SEPARADOR . $chave;
+	            $chave = static::getChaveComIdentificador($chave, $identificadorOpcional);
+	        }
+	        
+	        $retorno[] = $chave;
+	    }
+	    return $retorno;
+	}
+	
 	
 	function getColecaocomDescricaoSequenciada($colecao = null){
 		if($colecao == null){

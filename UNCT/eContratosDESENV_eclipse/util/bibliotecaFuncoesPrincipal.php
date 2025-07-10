@@ -328,6 +328,28 @@ function existeStr1NaStr2PHP($str1, $str2){
     return  str_contains($str2, $str1);
 }
 
+function existecontemAlgumaOcorrencia(string $textoAExaminar, array $stringsParaPesquisar): bool
+{
+    // Se o array de pesquisa estiver vazio, não há nada para procurar.
+    if (empty($stringsParaPesquisar)) {
+        return false;
+    }
+    
+    // Itera sobre cada string no array de pesquisa
+    foreach ($stringsParaPesquisar as $termo) {
+        // Usa strpos para verificar se o termo existe na string principal.
+        // strpos retorna a posição da primeira ocorrência ou FALSE se não encontrar.
+        // É importante usar '===' FALSE para distinguir 0 (primeira posição) de FALSE.
+        if (strpos($textoAExaminar, $termo) !== false) {
+            // Se encontrar qualquer ocorrência, retorna TRUE imediatamente.
+            return true;
+        }
+    }
+    
+    // Se o loop terminar sem encontrar nenhuma ocorrência, retorna FALSE.
+    return false;
+}
+
 /**
  * se $doinicio = true, Find the position of the first occurrence of a substring in a string
  * @param $str1

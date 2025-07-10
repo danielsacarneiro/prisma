@@ -620,7 +620,7 @@ inserirInputsFormConsultar($numTotalRegistros);
 	            		$nmCampoCaractInfoAdicionaisHtml,
 	            		$filtro->inCaracteristicasCtInfo,
 	            		null,
-	            		1,
+	            		2,
 	            		true,
 	            		"",
 	            		true,

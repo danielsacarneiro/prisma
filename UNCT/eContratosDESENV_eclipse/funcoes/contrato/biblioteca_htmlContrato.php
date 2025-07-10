@@ -1782,7 +1782,23 @@ function getContratoMaterVO($vocontrato, $levantarexcecao= true){
 	return $retorno;
 }
 
+/**
+ * @deprecated
+ * usar o getRegistroContratoMater
+ * @param vocontrato $vocontrato
+ * @return string[]
+ */
 function getContratoMater($vocontrato){
+    return getColecaoContratoMater($vocontrato);
+}
+function getRegistroContratoMater($vocontrato){
+    $array = getColecaoContratoMater($vocontrato);
+    if(!isColecaoVazia($array)){
+        $retorno = $array[0];
+    }
+    return $retorno;
+}
+function getColecaoContratoMater($vocontrato){
 	$db = new dbcontrato();	
 	$vocontratoTemp = clone $vocontrato;
 	$vocontratoTemp->cdEspecie = dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER;
@@ -2582,7 +2598,8 @@ function getArrayContratoDemandaPorSEI($SEI, $formatadoemcores=true){
 			$temcontrato = true;
 			$retorno .= getTextoContratoSubstituto($vocontrato);
 		}else{
-			$retorno = "SEI " . voDemandaTramitacao::getNumeroPRTComMascara($seiSubstituto, false);
+		    $SEI = getSEIExibicaoPadraoEconti($SEI);
+		    $retorno = "SEI $SEI";
 			//$retorno = "Contrato MATER inexistente para o SEI informado.";
 		}
 	}else{
@@ -4183,7 +4200,7 @@ function getContratoEventoTermoAnterior($vocontratoevento, $levantarExcecao = tr
 /**
  * retorna em formato de array os percentuais por item
  * PASSOU A USAR VALOR PQ O QUANTITATIVO NEM SEMPRE EH EXATO
- * @param $vocontratoinfo
+ * @param voContratoInfo $vocontratoinfo
  * @return number[]
  */
 function getArrayPercentuaisExecucaoContrato($vocontratoinfo, $vlMaterAtualizadoTela, $trazerSomenteAssinados=true){
@@ -4201,7 +4218,13 @@ function getArrayPercentuaisExecucaoContrato($vocontratoinfo, $vlMaterAtualizado
 		$qtdEventosPorItemInicial = sizeof($arrayEventosPorItemInicial); 
 		for ($iqtd=0; $iqtd < sizeof($colecao);$iqtd++){
 			$chaveitem = $arrayChaveQTD[$iqtd];
+			//array de vocontratoeventoitem do item especifico
 			$arrayEvolucao = $colecao[$chaveitem];
+			/*varDumpAdmin($chaveitem);
+			foreach ($arrayEvolucao as $value) {
+			    varDumpAdmin($value);
+			}*/
+			
 			$arrayEvolucaoItemTermo = $colecaoItemTermo[$chaveitem];
 			
 			$qtdEventosPorItemAtual = sizeof($arrayEvolucao);
@@ -4209,37 +4232,38 @@ function getArrayPercentuaisExecucaoContrato($vocontratoinfo, $vlMaterAtualizado
 			$tam = sizeof($arrayEvolucao);
 			$voitemMater = $arrayEvolucao[$tam-1];
 			$voitemAtualizado = $arrayEvolucao[0];
-			
-			//$voitemAtualizado = new voContratoEventoItem();					
+								
 			$voitemMaterAtualizado =  clone $voitemMater;
 			$voitemMaterAtualizado->setVlItemAtualizado($voitemAtualizado->vlUnitario, $voitemAtualizado->fator);
-			//varDumpAdmin($voitemMaterAtualizado);
-			//$voitemMaterAtualizado->setVlItemAtualizado($voitemAtualizado->vlUnitario);
-			//$arrayEvolucao[$tam-1] = $voitemMaterAtualizado; 
-			//$colecao[$chaveitem] = $arrayEvolucao; 
 			
 			$vlItemMATERTemp = $voitemMater->vlItem;
 			$vlItemMATERAtualizado = $voitemMaterAtualizado->vlItem;
 			
-			$vlMATERORIGINAL += $vlItemMATERTemp;
 			$vlMATERAtualizado += $vlItemMATERAtualizado;
-			//varDumpAdmin($vlItemMATERAtualizado);
 			
 			//varDumpAdmin(array_diff_key($array1, $arrayEvolucao));
+			//varDumpAdmin("$qtdEventosPorItemAtual < $qtdEventosPorItemInicial");
+			//LOGICA ERRADA: aqui diz que se o qtd de eventos de 1 item for menor que o de outro (qq q seja), sera SUPRESSAO
+			//mas esquece de analisar a sequencia, pq mesmo com 1 evento a menos, esse item pode ter sido acrescido de forma qualitativa - ENTAO NAO FUNCIONA
+			$isAcrescimoQualitativo = false;
 			if($qtdEventosPorItemAtual < $qtdEventosPorItemInicial){
-				$arrayTermoEventoQueExcluiu = array_diff($arrayEventosPorItemInicial,$arrayEvolucaoItemTermo); 
-				$arrayItemExcluido[$chaveitem] = $arrayTermoEventoQueExcluiu;
-				//varDumpAdmin($arrayItemExcluido);
+			    $voiteminicialtemp = new voContratoEventoItem();			     
+			    $voiteminicialtemp = $arrayEvolucao[0];
+			    $isAcrescimoQualitativo = existeItemNoArrayOuString(dominioCaracteristicasContratoEvento::$CD_QUALITATIVO, $voiteminicialtemp->vocontratoevento->inCaracteristicas);
+			    //varDumpAdmin($isAcrescimoQualitativo);
+				$arrayTermoEventoExclusao = array_diff($arrayEventosPorItemInicial,$arrayEvolucaoItemTermo);
+				if(!$isAcrescimoQualitativo){
+				    $arrayItemExclusao[$chaveitem] = $arrayTermoEventoExclusao;
+				}else{
+				    echo "Confirmar se o item '$chaveitem' de fato foi acrescido qualitativamente!";
+				}
+				//varDumpAdmin($arrayTermoEventoExclusao);
 			}
 			
 			$qtdEventosPorItemInicial = $qtdEventosPorItemAtual;
 			$arrayEventosPorItemInicial = $arrayEvolucaoItemTermo;
 		}
-		
-		//varDumpAdmin($arrayItemExcluido);	
-		$numitens = sizeof($colecao);
-		//$numEventosPorItemItensMATER =
-				
+					
 		//varDumpAdmin($colecao[$arrayChaveQTD[0]]);
 		foreach ($colecao as $chaveitem => $arrayEvolucao){
 			//echooAdmin($chaveitem);
@@ -4253,7 +4277,7 @@ function getArrayPercentuaisExecucaoContrato($vocontratoinfo, $vlMaterAtualizado
 			$voitemATUALIZADO = $arrayEvolucao[0];
 			 
 			$vlItemMATERTemp = $voitemMater->vlItem;
-			$vlUnitAtual = $vlUNIT_ItemATUALIZADOTemp = $voitemATUALIZADO->vlUnitario;			
+			$vlUnitAtual = $voitemATUALIZADO->vlUnitario;			
 			
 			//atualiza o valor do MATER			
 			$vlItemMATER = $vlItemANTERIOR = $voitemMater->getQTDRelativaPercentual();
@@ -4261,7 +4285,7 @@ function getArrayPercentuaisExecucaoContrato($vocontratoinfo, $vlMaterAtualizado
 			
 			//novo entendimento PGe = pode compensar apenas em caso de restabelecimento
 			$isrestabelecimento = false;
-			$vlreferenciaRestabelecimentoATUAL = $vlreferenciaMATERRestabelecimento = $vlItemMATER;
+			$vlreferenciaRestabelecimentoATUAL = $vlItemMATER;
 						
 			for ($i=$tam-1; $i >= 0; $i--){
 				//$voitem = new voContratoEventoItem();				
@@ -4276,8 +4300,8 @@ function getArrayPercentuaisExecucaoContrato($vocontratoinfo, $vlMaterAtualizado
 					//atualiza o valor do item
 					//echoo($voitem->toString());
 					$vlAtualizado = $voitem->getQTDRelativaPercentual();
-					$vlItemEventoAtual = $voitem->qtd;
 					
+					//$vlItemEventoAtual = $voitem->qtd;					
 					//varDumpAdmin($voitem->cdItem . " Loop: $vlItemEventoAtual ATUAL: $vlAtualizado");
 					//restabelecimento so ocorre quando ha acrescimo
 					$vlDiferencaRestabelecimento = floatval($vlAtualizado) - floatval($vlreferenciaRestabelecimentoATUAL);
@@ -4288,7 +4312,6 @@ function getArrayPercentuaisExecucaoContrato($vocontratoinfo, $vlMaterAtualizado
 					//varDumpAdmin($isrestabelecimento);
 					
 					if($isrestabelecimento){
-						$temValorAcimaRestabelecimento = $vlDiferencaRestabelecimento;
 						//compensa do que ja foi suprimido
 						$vlTotalSuprimidoItem -= $vlAtualizado - $vlItemANTERIOR;
 						$vlTotalSuprimidoItemContrato -= ($vlTotalSuprimidoItem * $voitem->fator * $vlUnitAtual);
@@ -4310,8 +4333,8 @@ function getArrayPercentuaisExecucaoContrato($vocontratoinfo, $vlMaterAtualizado
 							$vlTotalSuprimidoItem += $vlDiferenca;
 							//varDumpAdmin("$indice || SUPRESSAO $vlItemANTERIOR - ATUAL $vlAtualizado = $vlTotalSuprimidoItem" );						
 							
-							/*varDumpAdmin("suprimido atualizado:" . $vlTotalSuprimidoItem);						
-							$vlTotalSuprimidoItemoriginal += $vlItemMATERTemp - $voitem->vlItem;
+							//varDumpAdmin("suprimido atualizado:" . $vlTotalSuprimidoItem);						
+							/*$vlTotalSuprimidoItemoriginal += $vlItemMATERTemp - $voitem->vlItem;
 							varDumpAdmin("suprimido original:" . $vlTotalSuprimidoItemoriginal);*/
 							//varDumpAdmin($voitem);
 							$vlTotalSuprimidoItemContrato += ($vlTotalSuprimidoItem * $voitem->fator * $vlUnitAtual);
@@ -4348,8 +4371,8 @@ function getArrayPercentuaisExecucaoContrato($vocontratoinfo, $vlMaterAtualizado
 			//varDumpAdmin("item $vlTotalSuprimidoItemContrato ct.atualiz: $vlMATERAtualizado");
 			
 			//verifica se o item teve supressao 100%
-			if($arrayItemExcluido != null){
-				$isItemExcluido = array_key_exists($chaveitem, $arrayItemExcluido);
+			if($arrayItemExclusao != null){
+				$isItemExcluido = array_key_exists($chaveitem, $arrayItemExclusao);
 			}
 			if($isItemExcluido){
 				$percSupressao = 100;
@@ -5337,7 +5360,7 @@ function setProcLiciContratoINFOFormatado(&$vocontratoinfo, $levantarExcecao=tru
 
 		$anoPL = removerNaoNumericos($anoPL);
 		//faz com que o ano tenha 4 digitos
-		$anoPL = $anoPL + 0;
+		$anoPL = intval($anoPL);
 
 		if(99 < $anoPL && $anoPL < 1000){
 			//ano com 3 digitos nao sera aceito
@@ -7290,11 +7313,9 @@ function getRetornoHTMLAssinaturaTermo($numDoc){
             if(is_array($arrayassinaturas)){
                 $arrayassinaturas = ordenarPorDataHoraDecrescente($arrayassinaturas);            
                 $dtUltima = $arrayassinaturas[0]->DataHora;
-                $email = $arrayassinaturas[0]->Sigla;                 
-                               
+                $email = $arrayassinaturas[0]->Sigla;
                 
-                $isemailautoridade = true;
-                     
+                $isemailautoridade = true;                     
                 //pega a ultima assinatura se for da autoridade assinante encontrada na base econti na funcao usuarios                      
                 if(isAtributoValido($dtUltima) && $isemailautoridade){
                     $dtUltima = explode(" ", $dtUltima)[0];
@@ -7322,6 +7343,7 @@ function getRetornoHTMLSetoresSEI($SEI){
         if(isAtributoValido($SEI)){
             //$isemailautoridade = isEmailAutoridadeAssinante($email);
             $dados = getDadosConsultarSEI($SEI);
+            //varDumpAdmin($dados);
             $unidadesAberto = $dados->UnidadesProcedimentoAberto;
             if($unidadesAberto != null){
                 $retorno = "";

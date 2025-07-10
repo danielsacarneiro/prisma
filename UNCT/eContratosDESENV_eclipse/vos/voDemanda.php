@@ -582,6 +582,10 @@ class voDemanda extends voentidade {
 		return $retorno;
 	}
 	
+	static function isPRTSEIComMascara($numPRT) {
+	    return existePeloMenosUmItemNoArrayOuString(array(".", "-", "/"), $numPRT);
+	}	
+	
 	/**
 	 * verifica se eh numero SEI padrao ou outro formado SEI, como os SEIs de termo de adesao da SAD no formato 003.2020.011.SEFAZ.001
 	 * @param string $numPRT
@@ -599,8 +603,12 @@ class voDemanda extends voentidade {
 	
 	static function getNumeroPRTComMascara($numPRT, $levantarExcecao=true){
 		$formatadoRetorno = $numPRT;
-		if($numPRT != null){
-			$formatado = static::formataPRTParaApenasNumero($numPRT);
+		$isSEIComMascara = static::isPRTSEIComMascara($numPRT);
+		
+		if($numPRT != null && !$isSEIComMascara){
+		    $formatado = $numPRT;		    
+		    //varDumpAdmin($numPRT); varDumpAdmin($isSEIComMascara);
+	        $formatado = static::formataPRTParaApenasNumero($numPRT);		
 			$tamanho = strlen($formatado);
 			
 			$isSEI = static::isPRTSEI($numPRT);

@@ -248,7 +248,19 @@ function alterarContratoSistemasExternos($array, $levantarExcecao=true){
     return manterContratoSistemasExternos($endpoint, $array, $levantarExcecao);    
 }
 
-/**
+function getStatusRequisicao($arraylog){
+    return $arraylog[0];
+}
+
+function getDadosRequisicao($arraylog){
+    return $arraylog[2];
+}
+
+function getLogRequisicao($arraylog){
+    return $arraylog[1][0];
+}
+
+    /**
  * funcao oficial para enviar requisicao pncp
  * @return string
  */
@@ -957,7 +969,32 @@ function isArquivoUpLoadValidoSistemasExternos($vodoc, $levantarexcecao =  true)
         if($levantarexcecao){
             throw new excecaoGenerica("Erro publicação: Arquivo pdf vazio.");
         }    
+    }    
+    return $retorno;
+}
+
+/** 
+ * @param vocontrato $vocontratoMATER
+ * @param string $token
+ */
+function consultarDadosContratoTCE($vocontratoMATER=null, $idremessa=null, $token=null){
+    if(!isAtributoValido($idremessa) && !isContratoValido($vocontratoMATER)){
+        throw new excecaoAtributoObrigatorio("Contrato ou idremessa obrigatorios!");
+    }
+    if(!isContratoValido($vocontratoMATER)){
+        $registro = array();
     }
     
-    return $retorno;
+    if(!isAtributoValido($idremessa)){
+        $idremessa = $vocontratoMATER->idRemessaTCE;
+    }
+    
+    if(!isAtributoValido($token)){
+        $registro = $vocontratoMATER->getRegistroGenerico();
+        $token = acessoRemessaTCE::getTokenAcesso($registro);
+    }
+    $registro[filtroManterContrato::$NmColIdRemessaTCEMater] = $idremessa;
+    $array = consultarContratoTCE(array($token, $registro));
+    
+    return getDadosRequisicao($array);
 }

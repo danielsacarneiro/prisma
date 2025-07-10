@@ -91,6 +91,7 @@ try{
 	
 	$colecao = $db->consultarTelaConsulta(array($filtro));
 	$registro = $colecao[0];	
+	$vocontrato->getDadosBanco($registro);
 	
 
 	$token = acessoRemessaTCE::getTokenAcesso($registro);
@@ -98,9 +99,8 @@ try{
     /*$array = consultarProcessoContratacaoTCE(array($token, $registro));
     varDumpAdmin($array);*/
 	
-	$array = explode("*", "*****");
-	varDumpAdmin(contemElementoDiferente($array, array("")));
-	
+	$ret = consultarDadosContratoTCE($vocontrato);
+	varDumpAdmin($ret);
 	?>
 
 <HTML>

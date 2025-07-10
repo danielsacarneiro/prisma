@@ -2649,14 +2649,24 @@ function montarHashJS($pArrayAtributos, $nmVariavelJS,$isChaveString=false, $isV
 	return $retorno;
 }
 
-function getInputCampoCheckResponsabilidade($pArrayCamposResponsabilidade, $nmVariavelJS="varJSCamposResponsabilidade"){
+function getInputCampoCheckResponsabilidade($pArrayCamposResponsabilidade, $nmVariavelJS="varJSCamposResponsabilidade", $isChaveString=false, $isValorString=true){
 	$nmCheckBox = constantes::$ID_REQ_CHECK_RESPONSABILIDADE;
 
+	$onClickCheck="validaFormRequiredCheckBox(this, $nmVariavelJS);";
+	$onClick="validaFormRequiredCheckBox(checkresp, $nmVariavelJS);";
+		        
 	$retorno = "\n<SCRIPT language='JavaScript' type='text/javascript'>\n";
-	$retorno .= getColecaoComoVariavelJS($pArrayCamposResponsabilidade, $nmVariavelJS);
+	$retorno .= getColecaoComoVariavelJS($pArrayCamposResponsabilidade, $nmVariavelJS, $isChaveString, $isValorString); 
 	$retorno .= "\n</SCRIPT>";
-	$retorno .= "\n<INPUT type='checkbox' id='$nmCheckBox' name='$nmCheckBox' value='' onClick='validaFormRequiredCheckBox(this, $nmVariavelJS);'>". voMensageria::$DS_RESPONSABILIDADE_CAMPO_OBR;
+	$dsresponsa = voMensageria::$DS_RESPONSABILIDADE_CAMPO_OBR;
+	//if(isUsuarioAdmin()){
+	    $classcores = "destaque-borda-arredondada";//getCorClassDestaqueBordaRedonda("_azul");
+	    $jsclick = "onClick=\"javascript:var checkresp=getElementById('$nmCheckBox');checkresp.checked=!checkresp.checked;$onClick\"";
+	    $dsresponsa = "<span class='$classcores' $jsclick> $dsresponsa</span>";	    
+	//}
 	
+	$retorno .= "\n<INPUT type='checkbox' id='$nmCheckBox' name='$nmCheckBox' value='' onClick='$onClickCheck'>"
+	   . "&nbsp;$dsresponsa";	
 	return $retorno;
 }
 

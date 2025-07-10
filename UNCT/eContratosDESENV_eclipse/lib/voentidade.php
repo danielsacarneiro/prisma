@@ -824,6 +824,14 @@ class voentidade extends multiplosConstrutores {
 		return $retorno;
 	}
 	
+	function getNmPaginaEntidade(){
+	    $nmpagina = "detalhar.php";
+	    if($this instanceof vocontrato){
+	        $nmpagina = "detalharContrato.php";
+	    }
+	    return $nmpagina;
+	}
+	
 	function validarDadosEntidadeInstancia($array=null) {
 		try{
 		    if($array == null){
@@ -834,10 +842,7 @@ class voentidade extends multiplosConstrutores {
 		}catch (excecaoAtributoObrigatorio $ex){
 			$isEntidade = $this->getMensagemRetornoTelaSucesso();
 			$msg = $ex->getMsgEconti();
-			$nmpagina = "detalhar.php";
-			if($this instanceof vocontrato){
-			    $nmpagina = "detalharContrato.php";
-			}
+			$nmpagina = $this->getNmPaginaEntidade();
 			$msg .= "<br>$isEntidade " . getLinkPesquisaVO($this, $nmpagina);			
 			throw new excecaoAtributoObrigatorio($msg);
 		}

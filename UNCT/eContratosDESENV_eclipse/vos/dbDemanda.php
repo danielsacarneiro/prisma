@@ -1406,7 +1406,7 @@ class dbDemanda extends dbprocesso {
 	 * @param voContratoInfo $vocontratoInfo
 	 * @param voDemanda $vodemanda
 	 */
-	static function validarDadosContrato($voContrato, $vocontratoInfo=null, &$vodemanda = null) {
+	static function validarDadosContrato($voContrato, $vocontratoInfo=null, &$vodemanda = null, $voContratoMATER=null) {
 	    if($voContrato != null){
 	        //$voContrato = new vocontrato();
 	        $array = $voContrato->getValoresAtributosObrigatorios ( $vocontratoInfo, $vodemanda );
@@ -1465,9 +1465,23 @@ class dbDemanda extends dbprocesso {
 	            $dbcontratolicon = new dbContratoLicon ();
 	            $colecao = $dbcontratolicon->consultarTelaConsulta ( $volicon, $filtrolicon );
 	            if (isColecaoVazia ( $colecao )) {
-	                throw new excecaoGenerica ( "Fechamento não permitido: regularize o cadastro na função '" . voContratoLicon::getTituloJSP () . "'." );
+	                throw new excecaoGenerica ( "Fechamento não permitido: regularize o cadastro na função '" . $volicon->getTituloJSPComLinkPesquisa() . "'." );
 	            }
 	        }
+	        
+	        //varDumpAdmin($voContratoMATER);
+	        if(isContratoValido($voContratoMATER)){
+	            $array = consultarDadosContratoTCE($voContratoMATER);	            
+	            $idEstagio = $array["estagioContratoId"];
+	            //melhorar o trecho abaixo para identificar corretamente quais situacoes no remessa serao consideradas validas
+	            $isestagiovalido = $array != null && in_array($idEstagio, dominioEstagioRemessaTCE::getColecaoEstagioRemessaValida()); 
+	            if(!$isestagiovalido){
+	                throw new excecaoGenerica("ERRO MONITORADO: verifique o estágio '" . dominioEstagioRemessaTCE::getDescricao($idEstagio) . "' do termo na remessa TCE!");
+	            }
+	        }else{
+	            throw new excecaoGenerica("ERRO MONITORADO: contrato MATER obrigatorio para validacao do estagio do termo no Remessa TCE!");
+	        }
+	        
 	    }else{
 	        throw new excecaoAtributoObrigatorio("Contrato obrigatório para análise dos dados.");
 	    }
@@ -1842,6 +1856,7 @@ class dbDemanda extends dbprocesso {
 		//$naoValidarFechamento = $situacaoDemandaBase == dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_FECHADA;
 		$naoValidarFechamento = isSituacaoDemandaFechada ($situacaoDemandaBase);
 		
+		$isTriagem = dominioFaseDemanda::existeItemArrayOuStrCampoSeparador ( dominioFaseDemanda::$CD_TRIAGEM, $vo->fase, true );
 		$isDemandaBaseNaoRevisada = ! dominioFaseDemanda::existeItemArrayOuStrCampoSeparador ( dominioFaseDemanda::$CD_REVISAO_UNCT, $voDemandaBase->fase, true );
 		$isDemandaNOVARevisada = dominioFaseDemanda::existeItemArrayOuStrCampoSeparador ( dominioFaseDemanda::$CD_REVISAO_UNCT, $vo->fase, true );
 		$permiteRevisao = existePeloMenosUmaCaracteristicaUsuario (dominioFaseDemanda::getColecaoPermissaoCaracteristicasUsuario ()[dominioFaseDemanda::$CD_REVISAO_UNCT]);
@@ -1875,8 +1890,8 @@ class dbDemanda extends dbprocesso {
 					throw new excecaoAtributoObrigatorio ( "Necessário indicar as características do termo relacionado." );
 				}
 				$isApostGestorFiscal = existeItemNoArrayOuString ( dominioCaracteristicasContrato::$CD_TIPO_GESTOR_FISCAL, $inCaracteristicaContrato );
-			}catch (excecaoChaveRegistroInexistente $extemp){
-				$naolevantarExtecao = $isSituacaoArquivar || $isAlteracaoTelaDemanda || $isTramMesmoSetor;
+			}catch (excecaoChaveRegistroInexistente $extemp){ 
+			    $naolevantarExtecao = $isSituacaoArquivar || $isAlteracaoTelaDemanda || $isTramMesmoSetor || $isTriagem;
 				//varDumpAdmin("$isSituacaoArquivar || $isAlteracaoTelaDemanda || $isTramMesmoSetor");
 				if(!$naolevantarExtecao){
 					throw $extemp;					
@@ -2138,7 +2153,11 @@ class dbDemanda extends dbprocesso {
 					    }
 					}
 					
-					$voContratoMater = getContratoMater ( $vocontratoDemanda );
+					$registroContratoMater = getRegistroContratoMater ( $vocontratoDemanda );
+					$voContratoMater = new vocontrato();
+					$voContratoMater->getDadosBanco($registroContratoMater);
+					$voPessoaContratada = new vopessoa();
+					$voPessoaContratada->getDadosBanco($registroContratoMater);
 					
 					$temPendenciaContratoEnvioSAD = isAtributoValido ( $vocontratoInfo->inPendencias ) && existeItemNoArrayOuString ( dominioAutorizacao::$CD_AUTORIZ_SAD, $vocontratoInfo->inPendencias );
 					$temPendenciaContratoEnvioPGE = isAtributoValido ( $vocontratoInfo->inPendencias ) && existeItemNoArrayOuString ( dominioAutorizacao::$CD_AUTORIZ_PGE, $vocontratoInfo->inPendencias );
@@ -2147,10 +2166,10 @@ class dbDemanda extends dbprocesso {
 					// $isContratoParecerReferencialPGE = existeItemNoArrayOuString(dominioCaracteristicasContratoInfo::$CD_CONTRATO_PADRONIZADO_PGE, $vocontratoInfo->inCaracteristicas);
 					$isContratoParecerReferencialPGE = getAtributoComoBooleano ( $vocontratoDemanda->inPGEModeloPadrao );
 					
-					$arraySAD = getInfoContratoEnvioSADPGEArray ( $vocontratoDemanda, dominioSetor::$CD_SETOR_SAD, $vocontratoInfo, $voContratoMater );
+					$arraySAD = getInfoContratoEnvioSADPGEArray ( $vocontratoDemanda, dominioSetor::$CD_SETOR_SAD, $vocontratoInfo, $voPessoaContratada );
 					$isContratoEnvioSAD = ! $temPendenciaContratoEnvioSAD && $arraySAD [0];
 					
-					$arrayPGE = getInfoContratoEnvioSADPGEArray ( $vocontratoDemanda, dominioSetor::$CD_SETOR_PGE, $vocontratoInfo, $voContratoMater );
+					$arrayPGE = getInfoContratoEnvioSADPGEArray ( $vocontratoDemanda, dominioSetor::$CD_SETOR_PGE, $vocontratoInfo, $voPessoaContratada );
 					$isContratoEnvioPGE = ! $isContratoParecerReferencialPGE && ! $temPendenciaContratoEnvioPGE && $arrayPGE [0];
 					// $vo = new voDemandaTramitacao();
 					$isAnaliseSADOK = ! $isContratoEnvioSAD || (isAtributoValido ( $vo->fase ) && existeItemNoArrayOuString ( dominioFaseDemanda::$CD_VISTO_SAD, $vo->fase ));
@@ -2169,7 +2188,9 @@ class dbDemanda extends dbprocesso {
 						//indica que o alterar demanda veio da tramitacao
 						$vodemandavalidacao = clone $vodemandatram;
 					}
-					static::validarDadosContrato ( $vocontratoDemanda, $vocontratoInfo, $vodemandavalidacao ); 
+					
+					//varDumpAdmin($registroContratoMater);
+					static::validarDadosContrato ( $vocontratoDemanda, $vocontratoInfo, $vodemandavalidacao, $voContratoMater); 
 					static::validarDadosContratada ( $vo, $vocontratoDemanda );
 					
 					$isTipoExcecaoRegistro = $vocontratoDemanda->tipo == dominioTipoContrato::$CD_TIPO_ADESAO_SAD;
@@ -2247,7 +2268,7 @@ class dbDemanda extends dbprocesso {
 				
 				if ($vo->tipo == dominioTipoDemanda::$CD_TIPO_DEMANDA_TAC) {
 				    if(isContratoValido($vocontratoDemanda)){
-				        static::validarDadosContrato ( $vocontratoDemanda, null, $vo ); 
+				        static::validarDadosContrato ( $vocontratoDemanda, null, $vo , $voContratoMater); 
 				    }else{
 				        if($vodemandatram == null){
 				            throw new excecaoGenerica ( "Fechamento permitido apenas através de encaminhamento de demanda!");
@@ -3042,17 +3063,17 @@ class dbDemanda extends dbprocesso {
 	            $arrayARP[2] = false;
 	            if(isContratoARPArray($arrayARP)){
 	                if(!isAtributoValido($voorgao->numdoc)){
-	                    throw new excecaoAtributoInvalido("CNPJ do órgão da ARP na função '".vogestor::getTituloJSP()."' é obrigatório.");
+	                    throw new excecaoAtributoInvalido("CNPJ do órgão da ARP na função '". $voorgao->getTituloJSPComLinkPesquisa() ."' é obrigatório.");
 	                }
 	                if(!isAtributoValido($vocontratoinfo->cdRegramentoPL)){
-	                    throw new excecaoAtributoInvalido("Campo na função '".voContratoInfo::getTituloJSP()."' da LEI/Regramento que fundamento o contrato é obrigatório.");
+	                    throw new excecaoAtributoInvalido("Campo na função '".$vocontratoinfo->getTituloJSPComLinkPesquisa()."' da LEI/Regramento que fundamento o contrato é obrigatório.");
 	                }
 	                if(!isAtributoValido($vocontratoinfo->cdModalidadePLTCE)){
 	                    throw new excecaoAtributoInvalido("Código modalidade PL Remessa TCE é obrigatório.");
 	                }
 	                
 	                if(!isAtributoValido($vocontratoinfo->vopl->ano)){
-	                    throw new excecaoAtributoInvalido("Ano do PL na função '".voContratoInfo::getTituloJSP()."' é obrigatório.");
+	                    throw new excecaoAtributoInvalido("Ano do PL na função '".$vocontratoinfo->getTituloJSPComLinkPesquisa()."' é obrigatório.");
 	                }
 	                if(!isAtributoValido($vocontratoinfo->vopl->numModalidade)){
 	                    throw new excecaoAtributoInvalido("Numero modalidade PL Remessa TCE é obrigatório.");

@@ -44,6 +44,7 @@ Class dominioTabelas extends dominio{
 	static $CD_UNID_DILC_SEC = 4;
 	static $CD_UNID_GCOMP = 5;
 	static $CD_UNID_ATJ = 6;
+	static $CD_UNID_AUTORIDADE_ASSINANTE_SEFAZ = 7;
 	
 	
 	static function getColecaoNmSetorSEI(){
@@ -129,6 +130,7 @@ Class dominioTabelas extends dominio{
 		$retorno[STATIC::$CD_UNID_DILC] = "110007648";
 		$retorno[STATIC::$CD_UNID_DILC_SEC] = "110018680";	
 		$retorno[STATIC::$CD_UNID_GCOMP] = "110014839";		
+		$retorno[STATIC::$CD_UNID_AUTORIDADE_ASSINANTE_SEFAZ] = "110007642";
 		//$retorno[STATIC::$CD_UNID_ATJ] = "110014839";
 		//tambem usa o identificador do setor do usuario
 		//$retorno[dominioSetor::$CD_SETOR_GEAC] = "110007702";

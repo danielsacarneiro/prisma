@@ -2591,6 +2591,7 @@ function getSEIExibicaoPadraoEcontiArray($pArray){
 			$arrayimagemlink[6] = false;
 			$retorno = getImagemLinkArray($arrayimagemlink);				
 		}else{
+		    $SEI = voDemandaTramitacao::getNumeroPRTComMascara($SEI,false);
 			$retorno = getTextoLink($SEI, $href, null, false, true, $classlink, $textomouseover);
 		}			
 		

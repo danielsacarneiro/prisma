@@ -327,8 +327,8 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                         $contrato = formatarCodigoAnoComplemento($voAtual->cdContrato,
                         		$voAtual->anoContrato,
                         		$dominioTipoContrato->getDescricao($voAtual->tipo));
+                    echo getHTMLTRAbreConsulta($voAtual);
                    ?>
-                <TR class="dados">
                     <TD class="tabeladados">
                     <?=getHTMLRadioButtonConsulta("rdb_consulta", "rdb_consulta", $voAtual, true, getAtributoComoBooleano(getAtributoHTMLGETouPOST("funcao_listar")) && $tamanho == 1);?>                    					
                     </TD>

@@ -6,9 +6,14 @@ function isProcLicitatorioValido($voProcLicitatorio) {
 	return $voProcLicitatorio != null && $voProcLicitatorio->cd;
 }
 
+/**
+ * 
+ * @param voProcLicitatorio $voProcLicitatorio
+ * @return string
+ */
 function getCodigoPLFormatado($voProcLicitatorio) {
 	//$voProcLicitatorio = new voProcLicitatorio();
-	$dsorgao = $voProcLicitatorio->dsOrgaoResponsavel;
+	$dsorgao = $voProcLicitatorio->dsOrgaoResponsavel;	
 	$dsorgao = vogestor::getDescricaoSigla($dsorgao);
 	//0044.2020.CPL-II.PE.0024.SEFAZ-PE
 	//$voProcLicitatorio = new voProcLicitatorio();
@@ -22,7 +27,9 @@ function getCodigoPLFormatado($voProcLicitatorio) {
 	else{
 		$retorno .= ".XXX";
 	}
-	$retorno .= "." . $dsorgao;
+
+	//a principio apenas PL´s sefaz sao cadastrdos no econti
+    $retorno .= ".SEFAZ";	
 
 	return $retorno;
 }
@@ -73,9 +80,10 @@ function getProcLicitatorioDetalhamento($voProcLicitatorio,$temLupa=true, $vocon
 	if($temCPL){
 		echo "-". dominioComissaoProcLicitatorio::getDescricaoStatic($voProcLicitatorio->cdCPL);
 		
+		/*$idpregoeiro = "idpregoeiro";
 		if($voProcLicitatorio->cdPregoeiro != null){
-			echo getInputText("", "", dominioComissaoProcLicitatorio::getNmPregoeiroPorCPL($voProcLicitatorio->cdCPL), constantes::$CD_CLASS_CAMPO_READONLY);
-		}		
+		    echo getInputText($idpregoeiro, $idpregoeiro, dominioComissaoProcLicitatorio::getNmPregoeiroPorCPL($voProcLicitatorio->cdCPL), constantes::$CD_CLASS_CAMPO_READONLY);
+		}*/		
 	}
 	
 	if($voProcLicitatorio->objeto != null){

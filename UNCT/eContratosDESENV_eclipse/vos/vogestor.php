@@ -39,6 +39,9 @@ include_once(caminho_funcoes."gestor/dominioCaracteristicasGestor.php");
    }
    
    public static function getTituloJSP(){
+       /*$nmpagina = $this->getNmPaginaEntidade();
+       $msg .= "<br>$isEntidade " . getLinkPesquisaVO($this, $nmpagina);*/
+       
    	return  "ORGÃOS GESTORES/Unidades Administrativas";
    }
     

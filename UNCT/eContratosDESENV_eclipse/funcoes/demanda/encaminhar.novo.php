@@ -961,12 +961,6 @@ echo getInputHidden(voDemanda::$ID_REQ_InExibirDemandasAConsolidar, voDemanda::$
 	            	            
 				</TD>
 	        </TR>
-	        <TR>
-	            <TH class="campoformulario" nowrap width="1%">Título:</TH>
-	            <TD class="campoformulario" colspan=3>				
-	            <INPUT type="text" value="<?=$vo->texto?>"  class="camporeadonly" size="80" readonly>
-				</TD>
-	        </TR>	        
 			<TR>
 	            <TH class="campoformulario" nowrap width="1%">Situação:</TH>
 	            <TD class="campoformulario" width="1%">
@@ -1312,20 +1306,20 @@ echo getInputHidden(voDemanda::$ID_REQ_InExibirDemandasAConsolidar, voDemanda::$
 	            			class="campoobrigatorio" 
 	            			size="10" 
 	            			maxlength="10" required>
-	
-	            <SCRIPT language="JavaScript" type="text/javascript">
-	            	colecaoIDCamposRequiredTramitacao = [
-	            		"<?=voDemanda::$nmAtrInTpDemandaReajusteComMontanteA?>",
-	            		"<?=voDemanda::$nmAtrCdPessoaRespUNCT?>",
-	            		"<?=voDemanda::$nmAtrCdPessoaRespApoio?>",
-	            		"<?=voDemanda::$nmAtrCdPessoaRespATJA?>",
-	            		"<?=voDemandaTramitacao::$nmAtrProtocolo?>",
-	            		<?=dominioFaseDemanda::getColecaoCdsSeparadorHTML($nmCampoFaseHtml, dominioFaseDemanda::getColecao($vo->tipo))?>,
-	            		<?=getColecaoItensSeparador(voProcLicitatorio::getAtributosChavePrimaria())?>	            		
-	            		];
-	            </SCRIPT>
-	            <INPUT type="checkbox" id="checkResponsabilidade" name="checkResponsabilidade" value="" onClick="validaFormRequiredCheckBox(this, colecaoIDCamposRequiredTramitacao);"> 
-	            <?=getTextoHTMLNegrito(voMensageria::$DS_RESPONSABILIDADE_CAMPO_OBR)?>	            	
+	            			
+	           	<?php
+	           	$pArrayCamposResponsabilidade = array(
+	           	        voDemanda::$nmAtrInTpDemandaReajusteComMontanteA,
+	           	        voDemanda::$nmAtrCdPessoaRespUNCT,
+	           	        voDemanda::$nmAtrCdPessoaRespApoio,
+	           	        voDemanda::$nmAtrCdPessoaRespATJA,
+	           	        voDemandaTramitacao::$nmAtrProtocolo,	            		
+	            		);
+	           	$arraytemp1 = dominio::getColecaoCdsComoArray(dominioFaseDemanda::getColecao($vo->tipo), $nmCampoFaseHtml);
+	           	$arraytemp2 = dominio::getColecaoCdsComoArray(voProcLicitatorio::getAtributosChavePrimaria(), null, true);
+	           	$pArrayCamposResponsabilidade = array_merge($pArrayCamposResponsabilidade, $arraytemp1, $arraytemp2);
+	           	echo getInputCampoCheckResponsabilidade($pArrayCamposResponsabilidade);	           	
+	           	?>	           	
 				</TD>
         	</TR>
         		<?php 

@@ -1726,8 +1726,8 @@ function getQtMesesAuxiliarArray(pArray){
 	}
 	
 	if(!pSemMensagem){
-		//exibirMensagem("O per�odo aproximado � de "+mesesExatos + " mese(s), ou "+ anos +" ano(s). Confirme se est� correto.");
-		exibirMensagem("O intervalo aproximado das datas informadas � de "+mesesExatos + " m�s(es). Confirme se est� correto.");
+		//exibirMensagem("O per�odo aproximado � de "+mesesExatos + " mese(s), ou "+ anos +" ano(s). Confirme se está correto.");
+		exibirMensagem("O intervalo aproximado das datas informadas é de "+mesesExatos + " mês(es). Confirme se está correto.");
 	}
 	
 	return mesesExatos ;
