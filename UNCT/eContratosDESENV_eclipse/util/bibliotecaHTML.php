@@ -418,7 +418,7 @@ function setCabecalhoPorNivel($titulo, $qtdNiveisAcimaEmSeEncontraPagina, $mail 
                         </TBODY>
                     </TABLE>";
 	
-	if(dominioTabelas::$IS_SERVIDOR_TREIN && isUsuarioAdmin()){
+	if(dominioTabelas::$IS_SERVIDOR_SEI_TREIN && isUsuarioAdmin()){
 		$cabecalho .= getTextoHTMLDestaqueAmarelo("AMBIENTE TREINAMENTO - SEI");
 	}
 	
@@ -1055,8 +1055,8 @@ function getURLConsultaVO($voEntidade, $caminhoWebCompleto=false) {
 function getURLPesquisaVO($voEntidade, $nmPagina=null, $caminhoWebCompleto=false) {
 	$retorno = "";
 	if($voEntidade != null){
-		if($nmPagina == null){
-			$nmPagina = "detalhar.php";
+		if($nmPagina == null){		    
+		    $nmPagina = getNmPaginaLinkVO($voEntidade);
 		}
 		
 		$url = "../".$voEntidade->getNmTabela();

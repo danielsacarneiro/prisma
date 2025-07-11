@@ -1454,6 +1454,7 @@ class dbDemanda extends dbprocesso {
 	        if ($iscadastrarlicon) {
 	            $volicon = new voContratoLicon ();
 	            $filtrolicon = new filtroManterContratoLicon ( false );
+	            $volicon->vodemandacontrato->voContrato = $voContrato;
 	            $filtrolicon->voPrincipal = $volicon;
 	            $filtrolicon->anoContrato = $voContrato->anoContrato;
 	            $filtrolicon->cdContrato = $voContrato->cdContrato;
@@ -3043,14 +3044,15 @@ class dbDemanda extends dbprocesso {
 	            
 	            if(isAditivoSistemasExternos($vocontrato)){
 	                $idRemessaTCEMater = $registro[filtroManterContrato::$NmColIdRemessaTCEMater];
+	                $vocontratoMATER = getContratoMaterVO($vocontrato, true, false);
 	                if(!isAtributoValido($idRemessaTCEMater)){
-	                    throw new excecaoErroPublicacaoTCE("Informe o Id.RemessaTCE do contrato MATER.");
+	                    throw new excecaoErroPublicacaoTCE("Informe o Id.RemessaTCE do contrato MATER " . $vocontratoMATER->getTituloJSPComLinkPesquisa());
 	                }	                	                
 	            }
 	            
 	            $fiscaldoc = $registro[filtroManterContratoInfo::$NmColDocFiscal];
 	            if(!isAtributoValido($fiscaldoc)){
-	                throw new excecaoErroPublicacaoTCE("Informe os CPF´s do fiscal.");
+	                throw new excecaoErroPublicacaoTCE("Informe os CPF´s do fiscal " . $vocontratoinfo->getTituloJSPComLinkPesquisa());
 	            }	            
 	            
 	            $idTermoTCE = $vocontrato->idRemessaTCE;
@@ -3318,10 +3320,17 @@ class dbDemanda extends dbprocesso {
 	    $pArrayNmAtributos[voContratoInfo::$nmAtrCdContratoPNCP] = array("cdContratoPNCP", dominioTpDadosSQL::$CD_TP_DADO_NUMERO);
 	    $pArrayNmAtributos[voContratoInfo::$nmAtrCdUsuarioUltAlteracao] = array("cdUsuarioUltAlteracao", dominioTpDadosSQL::$CD_TP_DADO_DECIMAL);
 	    
-	    //$vocontratoinfo = $dbcontratoinfo->alterarVOAtributosEspecificos($vocontratoinfo, $pArrayNmAtributos, true, true, true);
-	    $dbcontratoinfo->alterarVOAtributosEspecificos($vocontratoinfo, $pArrayNmAtributos);
+	    //OUTRA FORMA DE REGISTRAR ALTERACAO ESPECIFICA
+	    //$pArrayNmAtributos[vocontrato::$nmAtrIdRemessaTCE] = array("idRemessaTCE", dominioTpDadosSQL::$CD_TP_DADO_NUMERO, $idContratoRemessaTCE);
 	    
-	    $vo->acrescentarMsgComplementarRetornoTela("Operação concluída com sucesso: $contratoPNCP");
+	    $msg = "Operação concluída com sucesso: $contratoPNCP";
+	    if(acessoPNCP::isServidorProducao()){
+	        $dbcontratoinfo->alterarVOAtributosEspecificos($vocontratoinfo, $pArrayNmAtributos);
+	    }else{
+	        $msg .= "<br>SERVIDOR TREINAMENTO: dados não foram atualizados no ".constantes::$nomeSistema."!";
+	    }
+	    
+	    $vo->acrescentarMsgComplementarRetornoTela($msg);
 
 	    
 	    // Start transaction

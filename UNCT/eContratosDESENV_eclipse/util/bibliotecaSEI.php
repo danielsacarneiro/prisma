@@ -3,7 +3,7 @@ include_once (caminho_util . "bibliotecaFuncoesPrincipal.php");
 include_once (caminho_util . "dominioTabelas.php");
 
 function getServidorAPISEI(){	
-	if(dominioTabelas::$IS_SERVIDOR_TREIN){
+    if(dominioTabelas::$IS_SERVIDOR_SEI_TREIN){
 		$servidor = constantes::$SERVIDOR_ACESSO_SEI_TREINAMENTO;
 	}else{
 		$servidor = constantes::$SERVIDOR_ACESSO_SEI;

@@ -1764,15 +1764,28 @@ function getDadosContratoLicon($chave) {
 	return $retorno;
 }
 
-function getContratoMaterVO($vocontrato, $levantarexcecao= true){
+/**
+ * 
+ * @param vocontrato $vocontrato
+ * @param boolean $levantarexcecao
+ * @param boolean $consultaBase
+ * @return vocontrato
+ */
+function getContratoMaterVO($vocontrato, $levantarexcecao= true, $consultaBase = true){
 	//echo $vocontrato->toString();
 	try{
-		$registro = getContratoMater($vocontrato);	
-		if($registro != null){
-			$retorno = new vocontrato();
-			$retorno->getDadosBanco($registro[0]);
-			//varDumpAdmin($registro[0]);
-		}
+	    if($consultaBase){
+    		$registro = getContratoMater($vocontrato);	
+    		if($registro != null){
+    			$retorno = new vocontrato();
+    			$retorno->getDadosBanco($registro[0]);
+    			//varDumpAdmin($registro[0]);
+		     }
+	    }else{
+	        $retorno = clone $vocontrato;
+	        $retorno->cdEspecie = dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER;
+	        $retorno->sqEspecie = 1;
+	    }
 	}catch(Exception $ex){
 		if($levantarexcecao){
 			throw $ex;

@@ -529,7 +529,7 @@ class voDemanda extends voentidade {
 		$empenho = str_replace("<br>", "", $empenho);
 		
 		$retorno = $this->ano . CAMPO_SEPARADOR . $this->cd . CAMPO_SEPARADOR . $this->sqHist . CAMPO_SEPARADOR . $this->situacao;		
-		$retorno .= CAMPO_SEPARADOR . $empenho;
+		$retorno .= CAMPO_SEPARADOR . $empenho . CAMPO_SEPARADOR . $vocontrato->tipo;
 		return  $retorno;
 	}
 	

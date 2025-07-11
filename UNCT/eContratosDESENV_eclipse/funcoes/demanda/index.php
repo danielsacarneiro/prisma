@@ -173,12 +173,14 @@ async function publicar(funcao){
 	var chave = document.frm_principal.rdb_consulta.value;
 
 	var isTCE = funcao == "<?=constantes::$CD_FUNCAO_PUBLICAR_TCE?>";
+	var isPNCP = !isTCE;
 	var isProdPNCP = <?=getJSExpressaoBoolean(acessoPNCP::isServidorProducao())?>;
 	var isProdTCE = <?=getJSExpressaoBoolean(acessoRemessaTCE::isServidorProducao())?>;
 
 	var alertarTreinamento = (isTCE && !isProdTCE) || (!isTCE && !isProdPNCP);
+	var resultconfirm = false;
 	if(alertarTreinamento){  
-    	var resultconfirm = await meuConfirmPersonalizado("A publicação está direcionada para o servidor de TREINAMENTO. Deseja continuar?");
+    	resultconfirm = await meuConfirmPersonalizado("A publicação está direcionada para o servidor de TREINAMENTO. Deseja continuar?");
     	if(!resultconfirm){
     		return false;	 
     	}
@@ -192,14 +194,34 @@ async function publicar(funcao){
 		//return false;
 	} */
 
+	var isProfisco = "<?=dominioTipoContrato::$CD_TIPO_PROFISCO?>" == getTpContratoChave(chave);
+	if(isProfisco){
+		if(isPNCP){
+			resultconfirm = await meuConfirmPersonalizado("Para contratos PROFISCO, apenas PL´s na modalidade 'PREGÃO' são registrados no PEINTEGRADO, e, portanto, no PNCP. Deseja continuar?");
+			if(!resultconfirm){
+				return false;	 
+			}				
+		}
+	}
+
 	resultconfirm = await meuConfirmPersonalizado("A confirmação efetivará a publicação do termo no portal '"+funcao+"'. Deseja continuar?");
 	if(!resultconfirm){
 		return false;	 
 	} 
-
 	//return false;
     var url = "publicarSistemasExternos.php?funcao=" + funcao + "&chave=" + chave + "&lupa=S";	
     abrirJanelaAuxiliar(url, true, false, false);	 
+}
+
+function getArrayChave(chave, pseparador="*") {
+	var arrayChave = chave.split(pseparador);
+	return arrayChave;
+}
+
+function getTpContratoChave(chave) {
+	var array = getArrayChave(chave);
+	var retorno = array[5];
+	return retorno;
 }
 
 function setFormTermoPrioritario(){

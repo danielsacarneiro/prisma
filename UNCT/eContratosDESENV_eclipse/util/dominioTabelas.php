@@ -3,7 +3,7 @@ include_once(caminho_util. "dominio.class.php");
 
 Class dominioTabelas extends dominio{ 
 	static $IS_CONEXAO_SEI_ATIVA = true;
-	static $IS_SERVIDOR_TREIN = false;
+	static $IS_SERVIDOR_SEI_TREIN = false;
 	
 	static $IS_SERVIDOR_PNCP_TREIN = true;
 	static $IS_SERVIDOR_REMESA_TCE_TREIN = false;
@@ -78,7 +78,7 @@ Class dominioTabelas extends dominio{
 	}
 
 	static function getDsAmbienteSEI(){
-		if(static::$IS_SERVIDOR_TREIN){
+		if(static::$IS_SERVIDOR_SEI_TREIN){
 			$retorno = "TREINAMENTO";
 		}else{
 			$retorno = "PRODUCAO";
@@ -87,7 +87,7 @@ Class dominioTabelas extends dominio{
 	}
 	
 	static function getColecaoUnidades(){
-		if(static::$IS_SERVIDOR_TREIN){
+		if(static::$IS_SERVIDOR_SEI_TREIN){
 			$retorno = static::getColecaoCdUnidadesTreinamento();
 		}else{
 			$retorno = static::getColecaoCdUnidadesProducao();
@@ -143,7 +143,7 @@ Class dominioTabelas extends dominio{
 		$retorno[STATIC::$CD_SERIE_ANEXO_INTERNO] = "705";
 		$retorno[STATIC::$CD_SERIE_PUBLICACAO] = "328";
 		
-		if(static::$IS_SERVIDOR_TREIN){
+		if(static::$IS_SERVIDOR_SEI_TREIN){
 			//para o caso de haver diferenca nos valores
 			//$retorno[STATIC::$CD_SERIE_PUBLICACAO] = "328";
 		}
@@ -158,7 +158,7 @@ Class dominioTabelas extends dominio{
 	
 	static function getColecaoTpConferenciaDocumento(){
 		$retorno[STATIC::$TP_CONFERENCIA_ORIGINAL] = 1;
-		if(static::$IS_SERVIDOR_TREIN){
+		if(static::$IS_SERVIDOR_SEI_TREIN){
 			//$retorno[STATIC::$TP_CONFERENCIA_ORIGINAL] = 1;
 		}else{
 			$retorno[STATIC::$TP_CONFERENCIA_AUTENT_ADM] = 3;
@@ -168,7 +168,7 @@ Class dominioTabelas extends dominio{
 	}	
 	
 	static function isServicoSEIDisponivel(){
-		return STATIC::$IS_CONEXAO_SEI_ATIVA && (isUsuarioAdmin() || !static::$IS_SERVIDOR_TREIN);
+		return STATIC::$IS_CONEXAO_SEI_ATIVA && (isUsuarioAdmin() || !static::$IS_SERVIDOR_SEI_TREIN);
 	} 
 
 }
