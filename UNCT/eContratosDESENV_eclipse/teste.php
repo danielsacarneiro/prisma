@@ -99,8 +99,21 @@ try{
     /*$array = consultarProcessoContratacaoTCE(array($token, $registro));
     varDumpAdmin($array);*/
 	
-	$ret = consultarDadosContratoTCE($vocontrato);
-	varDumpAdmin($ret);
+	//$ret = listarUsuarioSEIPorLogin("daniel.ribeiro");
+	$ret = getDadosConsultarSEI("1500000229.000208/2024-34");
+	//$ret = consultarDadosContratoTCE($vocontrato);
+	if(isAtributoSEIValido($ret)){
+	    $arrayunidades = $ret->UnidadesProcedimentoAberto;
+	    if(isAtributoSEIValido($arrayunidades)){
+	        $objetoUnidade = getRegistroPorIdUnidade($arrayunidades, dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC));
+	        if(isAtributoSEIValido($objetoUnidade)){
+	            $usuAtribuicao = $objetoUnidade->UsuarioAtribuicao;
+	            varDumpAdmin($usuAtribuicao);	            
+	        }
+	    }	    
+	}
+	
+	
 	?>
 
 <HTML>

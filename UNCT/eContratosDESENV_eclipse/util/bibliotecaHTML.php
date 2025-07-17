@@ -1084,7 +1084,7 @@ function getLinkPesquisaVO($voEntidade, $nmPagina=null, $imagem = "lupa.png") {
 	    if($isEntidadeVazia){
 	        $retorno = getLinkPesquisa (getURLConsultaVO($voEntidade, true), $imagem, true, "_blank");
 	    }else{
-	        $retorno = getLinkPesquisa (getURLPesquisaVO($voEntidade,$nmPagina, true), $imagem, true);
+	        $retorno = $voEntidade->getMsgComplementarRetornoTela() . getLinkPesquisa (getURLPesquisaVO($voEntidade,$nmPagina, true), $imagem, true); 
 	    }
 	}
 	

@@ -21,6 +21,15 @@ Class dominioClassificacaoContratoRemessaTCE extends dominioClassificacaoContrat
     (id=24) Empréstimo/Financiamento
     */    
     
+    static function getIdNatureza($vocontratoinfo, $levantarExcecao=true) {
+        $valida = static::validarChave($vocontratoinfo->cdClassificacao, $levantarExcecao);
+        $retorno = intval($vocontratoinfo->cdClassificacao);
+        /*if(isConvenioEAFins($vocontratoinfo)){
+            $retorno = intval($vocontratoinfo->cdClassificacao);
+        }*/
+        return $retorno;
+    }
+    
     static function validarChave($chave, $levantarExcecao=true) {
         $retorno = parent::getDescricaoStatic($chave);
         if($retorno == $chave){

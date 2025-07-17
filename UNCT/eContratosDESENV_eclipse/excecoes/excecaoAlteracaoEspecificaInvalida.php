@@ -8,7 +8,7 @@ class excecaoAlteracaoEspecificaInvalida extends excecaoGenerica {
 	public function __construct($message = "<br>Alteração específica inválida.", Exception $previous = null, $voentidade=null) {
 		// código
 		// garante que tudo está corretamente inicializado
-		parent::__construct($message, excecaoGenerica::$CD_EXCECAO_ALTERACAO_ESPECIFICA_INVALIDA, $previous);
+	    parent::__construct($message, excecaoGenerica::$CD_EXCECAO_ALTERACAO_ESPECIFICA_INVALIDA, $previous, $voentidade);
 		$this->voentidade = $voentidade;
 	}
 

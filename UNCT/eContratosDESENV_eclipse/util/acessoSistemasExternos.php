@@ -34,9 +34,9 @@ class acessoSistemasExternos {
     
     static $CD_ENDPOINT_CONSULTAR_PL = 5;
     static $CD_ENDPOINT_INCLUIR_CONTRATADO = 6;    
-    static $CD_ENDPOINT_INCLUIR_DOC_TERMO = 7;
-    
+    static $CD_ENDPOINT_INCLUIR_DOC_TERMO = 7;    
     static $CD_ENDPOINT_CONSULTAR_CONTRATO = 8;
+    static $CD_ENDPOINT_ALTERAR_ESTAGIO = 9;
     
     //METODOS DE ACESSO
     static $CD_METODO_POST = 1;
@@ -131,6 +131,7 @@ class acessoSistemasExternos {
         return array (
                 dominioTipoFonteRecurso::$CD_PROFISCO => static::$CNPJ_SEFAZ_PROFISCO,
                 dominioTipoFonteRecurso::$CD_TESOURO => static::$CNPJ_SEFAZ_TESOURO,
+                constantes::$CD_OPCAO_NENHUM => static::$CNPJ_SEFAZ_TESOURO,                 
         );
     }
         

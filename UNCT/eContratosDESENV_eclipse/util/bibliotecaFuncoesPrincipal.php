@@ -1407,6 +1407,16 @@ function getColecaoAtributoDeUMAColecaoRegistro($colecaoRegistro, $nmAtributo, $
  * @return string
  */
 function getColecaoVOEntidadeDeUMAColecaoRegistro($colecaoRegistro, $voEntidadeDesejada, $chaveAVerificar=null, $atribValorEntidadeDesejado=null, $atribValorEntidadeRegistroDesejado=null){
+    return getColecaoVOEntidadeDeUMAColecaoRegistroArray(array($colecaoRegistro, $voEntidadeDesejada, $chaveAVerificar, $atribValorEntidadeDesejado, $atribValorEntidadeRegistroDesejado));
+}
+function getColecaoVOEntidadeDeUMAColecaoRegistroArray($pArray){
+    $colecaoRegistro=$pArray[0];
+    $voEntidadeDesejada=$pArray[1];
+    $chaveAVerificar=$pArray[2];
+    $atribValorEntidadeDesejado=$pArray[3];
+    $atribValorEntidadeRegistroDesejado=$pArray[4];
+    $chaveOpcaoSelecionada=$pArray[5];
+    
 	if(!isColecaoVazia($colecaoRegistro) && $voEntidadeDesejada != null){
 		foreach ($colecaoRegistro as $registrobanco){
 			//echoo(X);
@@ -1440,7 +1450,16 @@ function getColecaoVOEntidadeDeUMAColecaoRegistro($colecaoRegistro, $voEntidadeD
 				
 			//echoo ($voatual->toString());
 			//echoo($chave);
-			$retorno[$chave] = $voatual;
+			if(isAtributoValido($chaveOpcaoSelecionada)){
+			    //se selecionado, retorna array do elemento selecionado
+			    if($chaveOpcaoSelecionada == $chave){
+			        $retorno[$chave] = $voatual;
+			        break;
+			    }
+			}else{
+			    //se nao selecionada a chave, retornara a colecao toda convertida em array de voentidade
+			     $retorno[$chave] = $voatual;
+			}
 		}
 	}
 	//varDumpAdmin($retorno);
@@ -1749,14 +1768,20 @@ function normalizarString(string $stringtemp, bool $pRetirarPuloLinha = true): s
     
     // 2. Remover o caractere '' (Start of Text - U+0002)
     // str_replace é mais eficiente para substituições simples de strings
-    $stringtemp = str_replace("\x02", '', $stringtemp); // \x02 é a representação hexadecimal de U+0002
-    
+    $stringtemp = str_replace("\x02", '', $stringtemp); // \x02 é a representação hexadecimal de U+0002    
+    $stringtemp = str_replace('','', $stringtemp);
     // 3. Remover quebras de linha, se solicitado
     if ($pRetirarPuloLinha) {
         // str_replace para remover tanto \n (Unix) quanto \r (Macintosh antigo) e \r\n (Windows)
         $stringtemp = str_replace(["\n", "\r"], '', $stringtemp);
+        $stringtemp = str_replace('\n','', $stringtemp);
     }
     
     return $stringtemp;
+}
+
+function organizarLogTrace($str, $organizador="#"){
+    $str = str_replace($organizador, "<br>$organizador", $str);
+    return $str;
 }
 

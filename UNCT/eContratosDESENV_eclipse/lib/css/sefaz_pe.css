@@ -1024,6 +1024,7 @@ TABLE.tabeladadosmenu {
 	 border-color: darkgreen; 
   	*/
   	filter: brightness(0.9);
+  	font-weight: bold;
   }
 
   .destaque-borda-arredondada_azul0a4b75:hover, .destaque-borda-arredondada_azul1e6495:hover {

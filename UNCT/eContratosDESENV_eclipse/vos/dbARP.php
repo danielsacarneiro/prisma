@@ -128,7 +128,7 @@ class dbARP extends dbprocesso {
 			$isSAD = isOrgaoSAD($cdOrgao);
 			$array = explode(".", $arp);
 
-			$tamanhoValidoARP = sizeof($array) == 7 || sizeof($array) == 3;
+			$tamanhoValidoARP = sizeof($array) == 7 || sizeof($array) == 6 || sizeof($array) == 3;
 			//exemplos 
 			//ARPC-PE.0405.2023-SAD
 			//ou ARPC.0030.00.2023.GOV.SAD.PE

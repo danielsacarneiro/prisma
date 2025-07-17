@@ -82,10 +82,19 @@ Class dominioRemessaTCETpContrato extends dominio{
 	        }	        
 	    }else{	    
     	    $retorno = static::$CD_CONTRATO;
-    	    if(isTAC($vocontrato)){
+    	    $isconvenio = isConvenioEAFins($vocontrato);
+    	    if($isconvenio){
+    	        $retorno = static::$CD_ACT;
+    	        $temvalor = isAtributoValido($vocontrato->vlGlobalSQL) && $vocontrato->vlGlobalSQL > 0;
+    	        if($temvalor){
+    	            $retorno = static::$CD_CONVENIO;
+    	        }    	        
+    	    }else if(isTAC($vocontrato)){
     	       $retorno = static::$CD_TERMO_AJUSTE_CONTAS;
     	    }
 	    }
+	    
+	    //varDumpAdmin($retorno);
 	    return $retorno;
 	}
 	

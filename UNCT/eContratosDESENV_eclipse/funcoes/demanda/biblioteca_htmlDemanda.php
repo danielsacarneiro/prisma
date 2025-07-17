@@ -77,16 +77,15 @@ function getDemandaDetalhamentoComLupa($voDemanda, $temLupaDet, $exibeTipoDemand
 	}
 }
 
-function getTpDemandaContrato($nmCampoTpDemandaContrato, $nmCampoTpDemandaReajuste, $nmDivInformacoesComplementares, $pCdOpcaoSelecionadaTpDemandaContrato=null, $pCdOpcaoSelecionadaReajuste=null){
-	$comboTpReajuste = new select(dominioTipoReajuste::getColecao());
-	
+function getTpDemandaContrato($nmCampoTpDemandaContrato, $nmCampoTpDemandaReajuste, $nmDivInformacoesComplementares, $pCdOpcaoSelecionadaTpDemandaContrato=null, $pCdOpcaoSelecionadaReajuste=null){	
 	$html = "<div id='$nmDivInformacoesComplementares'> <b>Informações complementares</b>";	
-	$html .= dominioTipoDemandaContrato::getHtmlChecksBox($nmCampoTpDemandaContrato, $pCdOpcaoSelecionadaTpDemandaContrato, dominioTipoDemandaContrato::getColecao(), 2, true, "formataFormTpDemandaContrato();");
-	
+	$arrayTipoDemandaContrato = array($nmCampoTpDemandaContrato, $pCdOpcaoSelecionadaTpDemandaContrato, dominioTipoDemandaContrato::getColecao(), 2, true, "formataFormTpDemandaContrato();");
+	$arrayTipoDemandaContrato[18] = dominioTipoDemandaContrato::getColecaoCores();
+	$html .= dominioTipoDemandaContrato::getHtmlChecksBoxArray($arrayTipoDemandaContrato);
+
 	//MARRETA: tipo de reajuste removido da demanda e transferido ao cadastro dos eventos do contrato
 	//$html .= "Reajuste: " . $comboTpReajuste->getHtmlComObrigatorio($nmCampoTpDemandaReajuste,$nmCampoTpDemandaReajuste, $pCdOpcaoSelecionadaReajuste, false,false);
 	$html .= getInputHidden($nmCampoTpDemandaReajuste, $nmCampoTpDemandaReajuste, $pCdOpcaoSelecionadaReajuste);
-
 	$html .= "</div>";	
 	return $html; 		
 }
@@ -2106,7 +2105,7 @@ function atualizarArquivoPublicacaoContratoTexto($datahtmlpublicacao, $arquivopu
         
         $texto = normalizarString($texto);
         
-        //throw new excecaoGenerica($texto);
+        throw new excecaoGenerica("PARA VALIDAR SE O TEXTO ESTA CORRETO:<BR>$texto");
     }else{
         $log .= "Publicação se dará por leitura do texto inserido!";        
         if(!isAtributoValido($texto)){
@@ -2764,6 +2763,11 @@ function incluirTramitacaoDemanda($cdSetorOrigem, $cdSetorDestino, $registroDema
     $vodemanda = new voDemanda();
     $vodemanda->getDadosBanco($registroDemanda);
     
+    $vocontrato = $vodemanda->getContrato();
+    if(!isContratoValido($vocontrato)){
+        throw new excecaoGenerica("Verifique o contrato da demanda para para determinar SEI de registro.");
+    }    
+    
     if(!isAtributoValido($cdSetorOrigem)){
         throw new excecaoAtributoObrigatorio("Setor origem é obrigatório.");
     }
@@ -2782,6 +2786,7 @@ function incluirTramitacaoDemanda($cdSetorOrigem, $cdSetorDestino, $registroDema
     $vodemandaaux->cdSetorDestino = $cdSetorDestino;
     $vodemandaaux->cdSetorOrigem = $cdSetorOrigem;
     $vodemandaaux->dtReferencia = getDataHoje();
+    $vodemandaaux->setContrato($vocontrato);
         
     $inEnvioSEIRegistroDoc = getAtributoHTMLGETouPOST(voDemandaTramitacao::$nmAtrInCaracteristicas);
     if(getAtributoComoBooleano($inEnvioSEIRegistroDoc)){

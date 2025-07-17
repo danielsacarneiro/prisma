@@ -333,6 +333,15 @@ class dominioTpDocConsumo extends dominio {
 
 		return $retorno;
 	}
+	
+	static function getColecaoComposicaoSaldoFinanceiro() {
+	    $retorno = array (
+	            self::$CD_DOC_FATURA,
+	            self::$CD_DOC_NAO_FATURADO,
+	    );	    
+	    return $retorno;
+	}
+	
 
 }
 	class dominioProjetosCentralIT extends dominio {

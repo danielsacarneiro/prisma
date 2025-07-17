@@ -36,7 +36,14 @@ class excecaoGenerica extends Exception
 	var $semAcumularLog;
 	
     // Redefine a exceção de forma que a mensagem não seja opcional
-    public function __construct($message, $code = 0, Exception $previous = null) {
+    /**
+     * 
+     * @param string $message
+     * @param number $code
+     * @param Exception $previous
+     * @param voentidade $voentidade
+     */
+	public function __construct($message, $code = 0, Exception $previous = null, $voentidade=null) {
     	if($message == null || $message == ""){
     		$message = "Exceção Genérica.";
     	}
@@ -46,6 +53,10 @@ class excecaoGenerica extends Exception
     	}
     	$message .= $msgExcecaoAnterior;
     	$this->mensagemSozinha = $message;
+    	
+    	if($voentidade != null){
+    	    $message .= $voentidade->getTituloJSPComLinkPesquisa();
+    	}
     	    
         // garante que tudo está corretamente inicializado
         parent::__construct(get_class($this). "->". $message, $code, $previous);

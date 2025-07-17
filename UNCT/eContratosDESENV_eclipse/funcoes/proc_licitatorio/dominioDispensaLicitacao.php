@@ -20,6 +20,7 @@ class dominioDispensaLicitacao extends dominio {
 	static $CD_ART24_II = 9;
 	
 	static $CD_ART75_III_NLC = 10;
+	static $CD_ART74 = 11;
 	
 	static $CD_OUTROS = 99;
 	
@@ -35,7 +36,7 @@ class dominioDispensaLicitacao extends dominio {
 	
 	static $DS_ART24_I = "Art.24_I.Lei8666/93";
 	static $DS_ART24_II = "Art.24_II.Lei8666/93";
-	
+	static $DS_ART74 = "Art.74-Lei14133/21-Inexigibilidade";	
 	
 	static function getColecao() {
 		$array1 = static::getColecaoDispensaValor();
@@ -45,6 +46,7 @@ class dominioDispensaLicitacao extends dominio {
 		$array2 = array_merge_keys($array1, $array2);
 		$retorno = array_merge_keys($array2, $array3);
 		//$retorno[static::$CD_ART75_IouII_NLC] = self::$DS_ART75_IouII_NLC;
+		$retorno[static::$CD_ART74] = self::$DS_ART74;
 		$retorno[static::$CD_OUTROS] = self::$DS_OUTROS;
 		
 		//varDumpAdmin($retorno);

@@ -39,13 +39,18 @@ function getObjetoComunicacaoSEI(){
 	return $objWS;
 }
 
-function executarComandoManual($objWS, $comando){
+/**
+ * o uso do operador splat operator permite passar para uma funcao os parametros na forma de array
+ * @param string $objWS
+ * @param string $comando
+ * @param array $parametrosComandoAdicionais
+ * @return string
+ */
+function executarComandoManual($objWS, $comando, $parametrosComandoAdicionais){
 	try{
-	$retorno = $objWS->$comando(
-			constantes::$ID_SISTEMA_SEI_ECONTI
-			, constantes::$ID_SERVICO_SEI
-			//, dominioTabelas::getColecaoUnidades()[dominioTabelas::$CD_UNID_GEAC]
-			);
+	    $paraminiciais = array(constantes::$ID_SISTEMA_SEI_ECONTI, constantes::$ID_SERVICO_SEI);
+	    $paraminiciais = array_merge($paraminiciais, $parametrosComandoAdicionais);
+	    $retorno = $objWS->$comando(...$paraminiciais);
 	}catch(Exception $ex){		
 		throw new excecaoServicoSEIIndisponivel('Erro acessando serviço.' . "<br>AMBIENTE: " . dominioTabelas::getDsAmbienteSEI(), $ex);
 	}
@@ -159,11 +164,7 @@ function getIdUnidadeSEIUsuarioArray($isManutencao=true){
 		$setor = $vousu->cdSetorVinculo;
 	}
 	
-	if(!$isManutencao){
-	    //throw new excecaoGenerica("ERRO MONITORADO: informe ao Excelentissimo a consulta pela unidade MAXIMA GGAD!");
-	    $retorno = array(dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_AUTORIDADE_ASSINANTE_SEFAZ));
-	    return array($retorno, $setor);
-	}else if(isAtributoValido($setor)){
+	if(isAtributoValido($setor)){
 	    $retorno = getColecaoIdUnidadeSEIUsuarioPorUnidadeEConti($setor, $msg);
 	}
 	
@@ -173,7 +174,13 @@ function getIdUnidadeSEIUsuarioArray($isManutencao=true){
 		$setor = dominioSetor::$CD_SETOR_GEAC;		 
 		//$retorno = array(dominioTabelas::getColecaoUnidades()[dominioTabelas::$CD_UNID_GEAC]);		
 		$retorno = dominioTabelas::getIDUnidadeSEIColecaoPorSetor($setor);
-	}	
+	}
+	
+	//se for consulta, acrescenta tambem o setor mais alto
+	if(!$isManutencao){
+	    //throw new excecaoGenerica("ERRO MONITORADO: informe ao Excelentissimo a consulta pela unidade MAXIMA GGAD!");
+	    $retorno[] = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_AUTORIDADE_ASSINANTE_SEFAZ);
+	}	    
 	
 	return array($retorno, $setor);
 }
@@ -203,6 +210,37 @@ function tratarExcecaoSEI($ex){
 	}
 	
 	throw $exnova;
+}
+
+function listarUsuarioSEIPorLogin($login, $objWS=null){
+    $ret = listarUsuarioSEI($objWS);
+    foreach ($ret as $stdClass){
+        $loginSEI = $stdClass->Sigla;
+        if($login == $loginSEI){
+            $retorno = $stdClass;
+            break;
+        }        
+    }    
+    return $retorno;
+}
+
+function listarUsuarioSEI($objWS=null, $idusu=null){    
+    try{
+        if($objWS == null){
+            $objWS = getObjetoComunicacaoSEI();
+        }
+        $array = array(dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC));
+        if(isAtributoValido($idusu)){
+            $array[] = $idusu;
+        }
+        
+        $ret = executarComandoManual($objWS, "listarUsuarios", $array);
+        
+    }catch(Exception $ex){
+        tratarExcecaoSEI($ex);
+    }
+    
+    return $ret;
 }
 
 function consultarProcedimentoPorUnidade($objWS, $SEI, $unidSEI){
@@ -607,8 +645,9 @@ function gerarDocumento($SEI, $nomearvore, $enderecoarquivofisico = null, $docum
  * @param string $serieDocSEI
  * @return string
  */
-function uploadDocumentoSEI($objWS, $seiupload, $nmarquivo, $numDocSEIAcopiar=null,$enderecofile=null, $serieDocSEI=null, $numDocumentoOpcional = null){ 
-	if(isAtributoValido($numDocSEIAcopiar)){
+function uploadDocumentoSEI($objWS, $seiupload, $nmarquivo, $numDocSEIAcopiar=null,$enderecofile=null, $serieDocSEI=null, $numDocumentoOpcional = null){
+    $temArquivoFisico = file_exists($enderecofile);
+    if(!$temArquivoFisico && isAtributoValido($numDocSEIAcopiar)){
 		$ret = copiarDocumento($objWS, $numDocSEIAcopiar, $seiupload, $nmarquivo, $numDocumentoOpcional);
 		$flag = dominioTabelas::$IN_DOC_GERADO; 
 	}else{
@@ -959,4 +998,34 @@ function ordenarPorDataHoraDecrescente(array $data): array
     });
         
         return $data;
+}
+
+function isAtributoSEIValido($param){
+    return isAtributoValido($param) && $param !== false;
+}
+
+/**
+ * Encontra e retorna o único objeto do array que corresponde ao IdUnidade fornecido.
+ *
+ * @param array  $arrayDeItens O array contendo os objetos stdClass aninhados.
+ * @param string $idUnidadeProcurado O IdUnidade a ser procurado dentro dos objetos 'Unidade'.
+ * @return stdClass|null Retorna o objeto completo (stdClass) que contém o IdUnidade correspondente,
+ * ou null se nenhum for encontrado.
+ */
+function getRegistroPorIdUnidade(array $arrayDeItens, string $idUnidadeProcurado): ?stdClass {
+    foreach ($arrayDeItens as $item) {
+        // Verifica se 'Unidade' existe e é um objeto
+        if (isset($item->Unidade) && is_object($item->Unidade)) {
+            // Verifica se 'IdUnidade' existe dentro do objeto 'Unidade'
+            if (isset($item->Unidade->IdUnidade)) {
+                // Compara o IdUnidade do item com o IdUnidade procurado
+                // Usamos === para comparação rigorosa (tipo e valor)
+                if ($item->Unidade->IdUnidade === $idUnidadeProcurado) {
+                    return $item; // Retorna o objeto completo assim que encontrar
+                }
+            }
+        }
+    }
+    
+    return null; // Retorna null se nenhum item correspondente for encontrado após a iteração
 }

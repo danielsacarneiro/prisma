@@ -177,24 +177,23 @@ function getColecaoOrgaoLicitante($levantarExcecao=true){
 
 /**
  * artifico para buscar um orgao do econti dentro da string do PL
- * @param unknown $orgaods
- * @return unknown
+ * @param string $orgaods
+ * @return string
  */
 function getCdOrgaoLicitante($orgaods){
 	//MARRETA PRA PLS´S PROFISCO
-	if(existeStr1NaStr2ComSeparador($orgaods, "PROFISC*PROFIS", FALSE)){
+    if(existeStr1NaStr2ComSeparador($orgaods, "PROFISC*PROFIS", FALSE) || $orgaods == "SEFAZ-PE"){
+        //situacoes bem especificas que, acaso nao forem satisfeitas, tenta-se com a busca abaixo na base
 		$retorno = voorgao::$CD_ORGAO_SEFAZ;		
 	}else{
 		$recordset = getColecaoOrgaoLicitante();
 		if(!isColecaoVazia($recordset)){
 			foreach ($recordset as $registro){
-				$voorgao = voorgao::getVODeRegistroBanco($registro);
-				//$voorgao = new voorgao();
+			    $voorgao = new voorgao();
+				$voorgao->getDadosBanco($registro);
 				$cdorgao = $voorgao->cd;
-				$dsorgao = $voorgao->descricao;
-				$strorgao = explode("-", $orgaods);
-				$strorgao = $strorgao[0];
-				if(existeStr1NaStr2($strorgao, $dsorgao)){
+				$dsorgao = $voorgao->sigla;
+				if(existeStr1NaStr2($orgaods, $dsorgao)){
 					$retorno = $cdorgao;
 					break;
 				}			

@@ -669,7 +669,7 @@ class voentidade extends multiplosConstrutores {
 		
 		$nmEntidade = "";
 		try{
-			$nmEntidade = $this->getTituloJSP();
+			$nmEntidade = $this->getTituloJSPComLinkPesquisa();
 			$nmEntidade .= ": ";
 		}catch(Exception $ex){
 			$nmEntidade = "";
@@ -773,6 +773,11 @@ class voentidade extends multiplosConstrutores {
 			}	
 		}
 	}*/
+	
+	
+	function acrescentarMsgComplementarDeUmVO($voComplementar){
+	    $this->setMsgComplementarRetornoTelaDeUmVO($voComplementar);
+	}
 	
 	function setMsgComplementarRetornoTelaDeUmVO($voComplementar){
 		if($voComplementar != null){

@@ -18,7 +18,7 @@ class excecaoErroPublicacaoSistemasExternos extends excecaoGenerica
     var $erroPNCP;
     
 	// Redefine a exceção de forma que a mensagem não seja opcional
-    public function __construct(String $funcao, $message = null, Exception $previous = null) {		
+    public function __construct(String $funcao, $message = null, Exception $previous = null, $voentidade=null) {		
 		// código
 		// garante que tudo está corretamente inicializado
 		$messagetemp = "Erro de publicação no '$funcao'.";
@@ -27,7 +27,7 @@ class excecaoErroPublicacaoSistemasExternos extends excecaoGenerica
 		}
 		$message .= $conector . $messagetemp;		
 		
-		parent::__construct($message, excecaoGenerica::$CD_EXCECAO_ERRO_PUBLICACAO_PNCP, $previous);
+		parent::__construct($message, excecaoGenerica::$CD_EXCECAO_ERRO_PUBLICACAO_PNCP, $previous, $voentidade);
 	}
 	
 	static function getColecaoStatusSucesso(){

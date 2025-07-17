@@ -115,6 +115,12 @@ include_once(caminho_util."dominio.class.php");
 		);
 	}
 	
+	static function getColecaoNaoInclusaoRemessa(){
+	    return array(
+	            static::$CD_TIPO_ADESAO_SAD,
+	    );
+	}
+	
 	static function getColecaoConvenios(){
 		return array(
 				static::$CD_TIPO_CONVENIO,

@@ -20,7 +20,7 @@ class excecaoAtributoObrigatorio extends excecaoGenerica
     	$str = $this->getFile() . " $str";
     
         // garante que tudo está corretamente inicializado
-        parent::__construct($str, $code , $previous);
+    	parent::__construct($str, $code , $previous, $vo);
     }
 
 }

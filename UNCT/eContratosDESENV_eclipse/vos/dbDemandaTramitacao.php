@@ -554,6 +554,8 @@ class dbDemandaTramitacao extends dbprocesso {
 			$this->cDb->commit ();
 			
 			$this->confirmarEnvioEmailTramitacao($vo);
+			$this->atualizarSEIDistribuicao($vo);
+			
 		} catch ( Exception $e ) {
 			$this->cDb->rollback ();
 			throw new Exception ( get_class($this)." | ". $e->getMessage () );
@@ -848,6 +850,48 @@ class dbDemandaTramitacao extends dbprocesso {
 		}
 	}
 	
+	/**
+	 * 
+	 * @param voDemandaTramitacao $vo
+	 */
+	function atualizarSEIDistribuicao($vo){
+	    try{
+    	    $cdrespdemanda = $vo->cdPessoaRespUNCT;
+    	    $isResponsavelSelecionado = isAtributoValido($cdrespdemanda);
+    	    if($isResponsavelSelecionado){
+    	        $sei = $vo->prt;
+    	        if(isAtributoValido($sei)){
+    	            $idloginusu = getIdComponenteHTMLPorChave(voDemanda::$nmAtrCdPessoaRespUNCT, voUsuarioInfo::$nmAtrLogin);
+    	            $loginusu = getAtributoHTMLGETouPOST($idloginusu);
+    	            
+    	            if(isAtributoValido($loginusu)){	                
+    	                $ret = getDadosConsultarSEI($sei);
+    	                if(isAtributoSEIValido($ret)){
+    	                    $arrayunidades = $ret->UnidadesProcedimentoAberto;
+    	                    if(isAtributoSEIValido($arrayunidades)){
+    	                        $idGEAC = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC);
+    	                        //$idGEAC = "110007702"
+    	                        $objetoUnidade = getRegistroPorIdUnidade($arrayunidades, $idGEAC);
+    	                        if(isAtributoSEIValido($objetoUnidade)){
+    	                            $usuAtribuicao = $objetoUnidade->UsuarioAtribuicao;
+    	                            $isSEIAtribuido = isAtributoSEIValido($usuAtribuicao);
+    	                            if(!$isSEIAtribuido){
+    	                                $vo->acrescentarMsgComplementarRetornoTela("Possível atribuição automática do SEI '$sei' para '$loginusu'.");
+    	                            }else{
+    	                                $nome = $usuAtribuicao->Nome;
+    	                                $vo->acrescentarMsgComplementarRetornoTela("SEI '$sei' atribuído ao usuário '$nome' na unidade.");
+    	                            }
+    	                        }
+    	                    }
+    	                }	                
+    	            }
+    	        }	        
+    	    }
+	    }catch (Exception $ex){
+	        $vo->acrescentarMsgComplementarRetornoTela("Erro atribuindo automaticamente usuário ao SEI: <br> " . $ex->getMessage());
+	    }
+	}
+	
 	function isVODocUploadSEIPermitido($vodoc){
 		//return $vodoc != null && dominioTpDocumento::$CD_TP_DOC_PUBLICACAO == $vodoc->tp;
 		return $vodoc != null;
@@ -856,7 +900,8 @@ class dbDemandaTramitacao extends dbprocesso {
 	/**
 	 * envia vodoc para o SEI
 	 * @param string $objWS
-	 * @param string $vo
+	 * @param voDemanda $voPrincipal
+	 * @param voDocumento $vodoc
 	 * @param string $SEI
 	 * @param string $serieDocSEI
 	 * @return string
@@ -890,13 +935,18 @@ class dbDemandaTramitacao extends dbprocesso {
 		$numDocSEI = $retorno[0];
 		$flag = $retorno[1];
 		$linkSEI = $retorno[2]; 
- 
-		$numDocSEIUpload = "'doc.".$numDocSEI."'";
-		$isDocPrecisaAssinar = isDocNaoAssinado($flag);
-		if($isDocPrecisaAssinar){
-			$numDocSEIUpload = getLinkTextoSEI($numDocSEIUpload, $linkSEI);
-			$msgcompl = getTextoHTMLDestacado("<br><br>ATENÇÃO: É IMPRESCINDÍVEL a assinatura do $numDocSEIUpload para que se permita a visualização pública!", "red", false, "yellow");
-		}
+ 		
+		$isDocExterno = $flag == dominioTabelas::$IN_DOC_EXTERNO;
+		if(!$isDocExterno){
+		    $numDocSEIUpload = "'doc.".$numDocSEI."'";
+		    $isDocPrecisaAssinar = isDocNaoAssinado($flag);
+		    if($isDocPrecisaAssinar){
+		        $numDocSEIUpload = getLinkTextoSEI($numDocSEIUpload, $linkSEI);
+		        $msgcompl = getTextoHTMLDestacado("<br><br>ATENÇÃO: É IMPRESCINDÍVEL a assinatura do $numDocSEIUpload para que se permita a visualização pública!", "red", false, "yellow");
+		    }
+		}else{
+		    $msgcompl = "Selecionado para envio documento físico '$nmarquivo'";
+		}		
 		
 		$voPrincipal->acrescentarMsgComplementarRetornoTela($msgcompl);		
 
@@ -961,10 +1011,15 @@ class dbDemandaTramitacao extends dbprocesso {
 		$numDocSEIUpload = "'doc.".$numDocSEIUpload."'";
 		$numDocSEIUpload = getLinkTextoSEI($numDocSEIUpload, $linkSEI);
 		
-		$isDocPrecisaAssinar = isDocNaoAssinado($flag);
-		if($isDocPrecisaAssinar){						
-			$msgcompl = getTextoHTMLDestacado("<br><br>ATENÇÃO: É IMPRESCINDÍVEL a assinatura do $numDocSEIUpload para que se permita a visualização pública!", "red", false, "yellow");
-		}		
+		$isDocExterno = $flag == dominioTabelas::$IN_DOC_EXTERNO;
+		if(!$isDocExterno){
+		    $isDocPrecisaAssinar = isDocNaoAssinado($flag);
+		    if($isDocPrecisaAssinar){
+		        $msgcompl = getTextoHTMLDestacado("<br><br>ATENÇÃO: É IMPRESCINDÍVEL a assinatura do $numDocSEIUpload para que se permita a visualização pública!", "red", false, "yellow");
+		    }		    
+		}else{
+		    $msgcompl = getTextoHTMLDestacado("<br>Documento físico '$nmarquivo' selecionado para envio.", "red", false, "yellow");
+		}
 
 		$vo->acrescentarMsgComplementarRetornoTela("Upload ". $numDocSEIUpload ."ao SEI '$seiupload' realizado com sucesso!$msgcompl");
 		
@@ -1044,7 +1099,7 @@ class dbDemandaTramitacao extends dbprocesso {
 
 					$vocontrato = $vo->getContrato();
 					if($isenvioSEIRegistro && !isContratoValido($vocontrato)){
-						throw new excecaoGenerica("Contrato inválido para determinar SEI de registro.");
+						throw new excecaoGenerica("Contrato inválido para determinar envio automático ao SEI de registro.");
 					}						
 					//$dscontrato = $vocontrato->getCodigoContratoFormatado(true, true);
 					$enderecofile = $vodoc->getEnderecoFisico();
@@ -1211,35 +1266,11 @@ class dbDemandaTramitacao extends dbprocesso {
 				$this->confirmarEnvioEmailTramitacao($vo);				
 			}
 			
-			
 		} catch ( Exception $e ) {
-			if($controlarTRANSACAO){
-				$this->cDb->rollback ();
-			}
-			
-			if(isAtributoValido($log)){
-				$log = "<br>$log";
-			}
-			
-			$isusuLogTrace = false;
-			if($vousuinfo != null ){
-				//$vousuinfo = new voUsuarioInfo();
-				$isusuLogTrace = $vousuinfo->isUsuarioBatch()
-					|| existePeloMenosUmaCaracteristicaUsuario(array(dominioUsuarioCaracteristicas::$CD_CHEFE), "*", $vousuinfo->inCaracteristicas);				
-			}else{
-				$isusuLogTrace = isUsuarioAdmin();
-			}
-			
-			$msgexc = $log . $e->getMessage();						
-			if($isusuLogTrace){				
-				$msgexc .= $log . "<br>TRACE COMPLETO: " . $e->getTraceAsString();
-			}
-			
-			$exnova = new excecaoGenerica($msgexc);			
-			throw $exnova;
+		    $this->tratarExcecaoTramitacao($e, $controlarTRANSACAO, $vo, $log);  
 		}
-		
-		return $vo;		
+
+		return $vo;
 	}
 	
 	/**
@@ -1670,6 +1701,11 @@ class dbDemandaTramitacao extends dbprocesso {
 		return $retorno;
 	}
 	
+	/**
+	 * 
+	 * @param voDemandaTramitacao $vodemtramparam
+	 * @return voDocumento
+	 */
 	function incluiERetornaDocumentoAutomatico($vodemtramparam){
 		$incluirDocAut = temDocAutomaticoDemanda($vodemtramparam);		
 		if($incluirDocAut){
@@ -1679,6 +1715,8 @@ class dbDemandaTramitacao extends dbprocesso {
 			    $vocontrato = $vodemtramparam->getContrato();
 				$vodoc->dbprocesso->cDb = $this->cDb;
 				$vodoc->dbprocesso->incluir ( $vodoc,$vocontrato );
+				
+				$vodemtramparam->acrescentarMsgComplementarDeUmVO($vodoc);
 			}
 		}		
 		return $vodoc;		
@@ -1781,6 +1819,57 @@ class dbDemandaTramitacao extends dbprocesso {
 		}
 	
 		return $retorno;
-	}	
+	}
+	
+	/**
+	 * 
+	 * @param excecaoGenerica $ex
+	 * @param boolean $controlarTRANSACAO
+	 * @param string $log
+	 */
+	function tratarExcecaoTramitacao($ex, $controlarTRANSACAO, $voentidade = null, $log=null){	    
+	    /*----------------
+	    if($controlarTRANSACAO){
+	        $this->cDb->rollback ();
+	    }
+	    
+	    if(isAtributoValido($log)){
+	        $log = "<br>$log";
+	    }
+	    
+	    $isusuLogTrace = false;
+	     if($vousuinfo != null ){
+	     //$vousuinfo = new voUsuarioInfo();
+	     $isusuLogTrace = $vousuinfo->isUsuarioBatch()
+	     || existePeloMenosUmaCaracteristicaUsuario(array(dominioUsuarioCaracteristicas::$CD_CHEFE), "*", $vousuinfo->inCaracteristicas);
+	     }else{
+	     $isusuLogTrace = isUsuarioAdmin();
+	     }
+	    
+	    $msgexc = $log . $e->getMessage();
+	    $isusuLogTrace = true;
+	    if($isusuLogTrace){
+	        $trace = $e->getTraceAsString();
+	        $msgexc .= $log . "<br>TRACE COMPLETO: " . organizarLogTrace($trace);
+	    }
+	    
+	    $exnova = new excecaoGenerica($msgexc);
+	    throw $exnova;
+	    ----------------*/
+	    
+	    if($controlarTRANSACAO){
+	        $this->cDb->rollback ();
+	    }
+	    	    
+	    if(!($ex instanceof excecaoGenerica)){
+	        $ex = new excecaoGenerica(null, 0, $ex, $voentidade);
+	    }	    
+	    
+	    if(isAtributoValido($log)){
+	        $ex->acrescentarMsgExcecao($log);
+	    }	    
+	    
+	    throw $ex;
+	}
 }
 ?>

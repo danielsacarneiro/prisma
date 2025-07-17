@@ -71,6 +71,13 @@ function saldoConsumo(isSCI) {
 	abrirJanelaAuxiliar(link,true, false, false);
 }
 
+function saldoFinanceiro() {
+	var funcao = "<?=constantes::$CD_FUNCAO_LISTAR?>";	
+	var link ="<?=getLinkManter("indexSaldoFinanceiro.php")?>?funcao=" + funcao;
+	link = link + "&lupa=S"
+	abrirJanelaAuxiliar(link,true, false, false);
+}
+
 function detalhar(isExcluir) {
 
 	if(!isApenasUmCheckBoxSelecionado("rdb_consulta"))
@@ -572,6 +579,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                             ?>
 							<!-- <TD class="botaofuncao"><?=getBotao("bttSaldo", "Saldo.Total", 'botaofuncaog', false, "onClick='javascript:saldoConsumo();' accesskey='s'")?></TD>-->
 							<TD class="botaofuncao"><?=getBotao("bttSaldoSCI", "Saldo", 'botaofuncaog', false, "onClick='javascript:saldoConsumo(true);' accesskey='s'")?></TD>
+							<TD class="botaofuncao"><?=getBotao("bttSaldoFinanceiro", "Saldo.Fin", 'botaofuncaog', false, "onClick='javascript:saldoFinanceiro();' accesskey='f'")?></TD>
                          </TR>
                          </TABLE>
 	                   </TD>

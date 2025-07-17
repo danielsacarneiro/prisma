@@ -132,7 +132,10 @@ try{
     $corTexto = $pArray[5];
     $semTagDIVFinal = $pArray[6];  */  
     
-    $arraytrace = array("div_trace", $e->getTraceAsString(), "Log.Trace", false);
+    $trace = $e->getTraceAsString();
+    $msgexc = "<br>TRACE COMPLETO: " . organizarLogTrace($trace);    
+    
+    $arraytrace = array("div_trace", $msgexc, "Log.Trace", false);
     $msgtrace = getDivHtmlExpansivelArray($arraytrace);
     $msg .= "<br>$msgtrace";
 }

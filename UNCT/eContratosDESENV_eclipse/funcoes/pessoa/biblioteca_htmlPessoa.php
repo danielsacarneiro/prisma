@@ -167,7 +167,7 @@ function converteRecordSetEmColecaoVOsContrato($colecao) {
 
 /**
  * passa a usar o ID usuario no lugar do cd pessoa 
- * @param unknown $arrayParam
+ * @param array $arrayParam
  * @param string $isTrazerHistoricoATJ
  * @return string
  */
@@ -195,11 +195,11 @@ function getComboPessoaRespATJAArray($arrayParam, $isTrazerHistoricoATJ=false){
 /**
  * metodo criado para exibir os servidores que instruiram PAAP, mesmo para aqueles que ja perderam essa funcao
  * eh uma marreta para o nao funcionamento correto de vigencia
- * @param unknown $idCampo
- * @param unknown $nmCampo
- * @param unknown $cdOpcaoSelecionada
- * @param unknown $classCampo
- * @param unknown $tagHtml
+ * @param string $idCampo
+ * @param string $nmCampo
+ * @param string $cdOpcaoSelecionada
+ * @param string $classCampo
+ * @param string $tagHtml
  * @return string
  */
 function getComboPessoaRespPAConsulta($idCampo, $nmCampo, $cdOpcaoSelecionada, $classCampo, $tagHtml, $comCampoHiddenACompararBanco = false){
@@ -294,13 +294,23 @@ function getComponenteHTMLUsuarioPorSetor($array, $cdSetor){
 		if(isAtributoValido($cdSelecionado)){
 			//$filtro->id = $cdSelecionado;
 			$vousu = new voUsuarioInfo();
-			$arrayVOUSU = getColecaoVOEntidadeDeUMAColecaoRegistro($colecao, $vousu, "id", "name");
+			//$arrayVOUSU = getColecaoVOEntidadeDeUMAColecaoRegistro($colecao, $vousu, "id", "name");
+			$arraytemp = array($colecao, $vousu, "id");
+			$arraytemp[5] = $cdSelecionado;
+			$arrayVOUSU = getColecaoVOEntidadeDeUMAColecaoRegistroArray($arraytemp);
+			
+			$voususelecionado = $arrayVOUSU[$cdSelecionado];
 			//varDumpAdmin($arrayVOUSU);
-			$nomeRegistro = $arrayVOUSU[$cdSelecionado];
-			//echo "$nomeRegistro NOME";
+			//$nomeRegistro = $arrayVOUSU[$cdSelecionado];
+			//$voususelecionado = new voUsuarioInfo();
+			$nomeRegistro = $voususelecionado->name;
+			$loginregistro = $voususelecionado->login;
+			//varDumpAdmin($loginregistro);
 		}
 
-		$html .= getInputHidden($idIDUsu, $idIDUsu, $cdSelecionado);
+		$idlogin = getIdComponenteHTMLPorChave($idIDUsu, voUsuarioInfo::$nmAtrLogin);
+		$html .= getInputHidden($idIDUsu, $idIDUsu, $cdSelecionado);  
+		$html .= getInputHidden($idlogin, $idlogin, $loginregistro);		
 		$html .= getInputText($idName, $idName, $nomeRegistro, constantes::$CD_CLASS_CAMPO_READONLY, 20);
 
 		$arrayLupa = array(
@@ -314,7 +324,7 @@ function getComponenteHTMLUsuarioPorSetor($array, $cdSetor){
 		);
 
 		$html .= getLinkPesquisaVOArray($arrayLupa);
-		$nmCamposBorracha = array($idIDUsu,$idName);
+		$nmCamposBorracha = array($idIDUsu,$idName, $idlogin);
 		$html .= getBorracha($nmCamposBorracha);
 		//bibli*.demanda.js
 

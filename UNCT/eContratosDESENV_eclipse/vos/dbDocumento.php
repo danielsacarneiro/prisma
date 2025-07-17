@@ -85,6 +85,12 @@ include_once 'voDocumento.php';
   		}*/
   	}
   	
+  	/**
+  	 * @param voDocumento $vo
+  	 * @param vocontrato $vocontrato
+  	 * {@inheritDoc}
+  	 * @see dbprocesso::incluir()
+  	 */
   	function incluir($vo, $vocontrato=null) {
   		$this->validar($vo);
   		//$vo = new voDocumento();  		
@@ -102,9 +108,10 @@ include_once 'voDocumento.php';
   		
   		$link = $vo->link;
   		//acontece para os casos de docs criados exclusivamente para o SEI, sem doc fisico
-  		if($vocontrato != null && !isAtributoValido($link)){
+  		if($vocontrato != null && $vo->isDocSEI()){
   		    $link = $vo->getNmArquivoFisico($vocontrato, null, ".pdf");
   		    $vo->link = $link;
+  		    $vo->acrescentarMsgComplementarRetornoTela("Nome do documento '$link' inserido com sucesso automaticamente!");
   		    //throw new excecaoGenerica("ERRO CONTROLADO: calma!! INFORME ESSA MSG ao excelentissimo com o texto '$link'");
   		}  		
   			 

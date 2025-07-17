@@ -160,6 +160,27 @@ class dominio extends multiplosConstrutores {
 		
 		return $retorno;
 	}
+
+	static function existeApenasUMItemArrayOuStrCampoSeparador($chave, $colecao, $isArrayUnidimensional = false) {
+	    $retorno = false;
+	    if($colecao==null){
+	        return false;
+	    }
+	    //var_dump($colecao);
+	    if(!is_array($colecao)){
+	        $colecao = voentidade::getStringCampoSeparadorComoArray($colecao);
+	    }
+	    
+	    //echooAdmin("aqui2");
+	    if($isArrayUnidimensional){
+	        $retorno = in_array($chave, $colecao);
+	     }else{
+	       $retorno = array_key_exists($chave, $colecao);
+	    }	    
+	    
+	    $retorno = $retorno && sizeof($colecao) == 1;
+	    return $retorno;
+	}
 	
 	/**
 	 * verifica se existe qualquer item em $chaveColecao UNIDIMENSIONAL dentro de $arrayOuStringSeparador (que pode ser array ou string com camposeparador)

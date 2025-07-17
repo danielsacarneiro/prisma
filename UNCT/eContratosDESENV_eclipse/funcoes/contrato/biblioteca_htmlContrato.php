@@ -5435,8 +5435,10 @@ function setProcLiciContratoINFOFormatado(&$vocontratoinfo, $levantarExcecao=tru
 				throw new excecaoAtributoInvalido("Informação do Órgão Licitante obrigatória para PL SEFAZ.");
 			}				
 		}
-		
-		//throw new excecaoAtributoInvalido($cdOrgao);
+				
+		if(!isAtributoValido($cdOrgao) && ($isPLObrigatorio || $levantarExcecao)){
+		  throw new excecaoAtributoInvalido("Código do órgão licitante usado pelo sistema é obrigatório. Verifique se não se trata apenas de uma atualização do registro " . $vocontratoinfo->getTituloJSPComLinkPesquisa());
+		}
 		
 		//$vocontratoinfo = new voContratoInfo();
 		if(isAtributoValido($anoPL)){
@@ -7389,6 +7391,15 @@ function isTAC($vocontrato){
     $retorno = $cdespecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOAJUSTE
             || $tipo == dominioTipoContrato::$CD_TIPO_TAC;    
     return $retorno;
+}
+
+/**
+ * 
+ * @param vocontrato $vocontrato
+ * @return boolean
+ */
+function isConvenioEAFins($vocontrato){
+    return dominioTipoContrato::isConvenioEAfins($vocontrato->tipo);
 }
 
 ?>

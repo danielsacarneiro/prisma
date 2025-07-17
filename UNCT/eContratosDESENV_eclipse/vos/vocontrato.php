@@ -440,6 +440,13 @@ include_once ("voProcLicitatorio.php");
     			//"Proc.Licitatorio"=> $this->procLic,
     	);
     	
+    	//a validacao do remessa se dá com o fechamento da demanda
+    	//para verificar se o id eh obrigatorio ou nao
+    	/*$incluiRemessa = !in_array($this->tipo, dominioTipoContrato::getColecaoNaoInclusaoRemessa());
+    	if($incluiRemessa){
+    	    $retorno["Id.Remessa.TCE"] = $this->idRemessaTCE;
+    	} */   	
+    	
     	//isso pq os dados da lei ja estao no contratoinfo para o termo mater
     	if(!$isTermoAutonomo){
     	    $retorno["Fundamentação.Legal"] = $this->fundamentacaoLegal;

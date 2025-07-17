@@ -29,6 +29,7 @@ class acessoRemessaTCE extends acessoSistemasExternos{
         return array (
                 dominioTipoFonteRecurso::$CD_PROFISCO => 1413,
                 dominioTipoFonteRecurso::$CD_TESOURO => 994,
+                constantes::$CD_OPCAO_NENHUM => 994,
         );
     }
     
@@ -53,6 +54,7 @@ class acessoRemessaTCE extends acessoSistemasExternos{
                 static::$CD_ENDPOINT_INCLUIR_CONTRATADO => array("/webservice/contratados", static::$CD_METODO_POST),
                 static::$CD_ENDPOINT_INCLUIR_DOC_TERMO => array("/webservice/documentos-contratos", static::$CD_METODO_POST),
                 static::$CD_ENDPOINT_CONSULTAR_CONTRATO => array("/webservice/contratos", static::$CD_METODO_GET),
+                static::$CD_ENDPOINT_ALTERAR_ESTAGIO => array("/webservice/contratos/alterar-estagio", static::$CD_METODO_PUT),
         );
     }
     
@@ -555,8 +557,8 @@ class acessoRemessaTCE extends acessoSistemasExternos{
         $retorno["tipoContratoId"]= intval($tpcontrato);        
         $retorno["ano"]= $anoContrato;
         
-        dominioClassificacaoContratoRemessaTCE::validarChave($vocontratoinfo->cdClassificacao);        
-        $retorno["naturezaId"]= intval($vocontratoinfo->cdClassificacao);
+        //dominioClassificacaoContratoRemessaTCE::validarChave($vocontratoinfo->cdClassificacao);        
+        $retorno["naturezaId"]= dominioClassificacaoContratoRemessaTCE::getIdNatureza($vocontratoinfo);
         //classificacao apenas para obras ver manual de integracao pagina 8 dominio classificacao do objeto
         $retorno["classificacaoId"]= "";
         $retorno["dataAssinatura"]= $vocontrato->dtAssinaturaSQL;//"2024-07-28";
@@ -570,9 +572,14 @@ class acessoRemessaTCE extends acessoSistemasExternos{
         $retorno["prazoIndeterminado"]= $prazoindeterminado; 
         $fiscaldoc = $registro[filtroManterContratoInfo::$NmColDocFiscal];
         
+        $vlglobal = $vocontrato->vlGlobalSQL;
+        if(!isAtributoValido($vlglobal)){
+            $vlglobal = 0;
+        }
         $retorno["fiscaisContratos"]= array($fiscaldoc); 
         $retorno["urlTransparencia"]= "https://www.sefaz.pe.gov.br/Transparencia/transparencia%20ativa/licitacoes-contratos-e-fornecedores/Paginas/Mapa-de-Contratos.aspx";
-        $retorno["valorGlobal"]= $vocontrato->vlGlobalSQL;//10000.0000;
+        $retorno["valorGlobal"]= $vlglobal;//10000.0000;
+        $retorno["valorRepassado"]= $vlglobal;//10000.0000;
         $retorno["receita"]= false;
         $retorno["oss"]= false;
         
@@ -682,6 +689,48 @@ class acessoRemessaTCE extends acessoSistemasExternos{
         return $retorno;
     } 
      
+    /**
+     * 
+     * @param string $token
+     * @param string $cnpj
+     * @param vocontrato $vocontrato
+     * @param string $estagioId
+     * @param string $justificativa
+     * @param boolean $levantarExcecao
+     * @return string
+     */
+    static function alterarEstagioInstrumentoJuridico($token, $cnpj, $vocontrato, $estagioId, $justificativa, $levantarExcecao=true){
+        /*
+        Endpoint ${BASE_URL}/api/webservice/contratos/alterar-estagio        
+        Método HTTP PUT
+        Exemplo de payload
+        {
+          "id": 456,
+          "unidadeJurisdicionada": "999004",
+          "estagioContratoId": 3,
+          "justificativa": "Instrumento jurídico suspenso por decisão…"
+        }
+        */
+        
+        $contratoId = $vocontrato->idRemessaTCE;
+        $array = acessoRemessaTCE::getArrayUrlEndPoint($cnpj, array(static::$CD_ENDPOINT_ALTERAR_ESTAGIO));
+        
+        $url = $array[0];
+        $metodo = $array[1];
+        
+        $retorno = static::getJSONBasico($cnpj);
+        $retorno["metodo"]= $metodo;
+        $retorno["url"]= $url;
+        $retorno["id"] = $contratoId;
+        $retorno["contratoId"] = $contratoId; 
+        $retorno["unidadeJurisdicionada"] = static::getCdUJPorCNPJ($cnpj);
+        $retorno["estagioContratoId"] = $estagioId;
+        $retorno["justificativa"] = $justificativa;
+        
+        $retorno = envioRequisicaoSistemasExternos(array($token, $cnpj, $retorno, static::getFuncao()), $levantarExcecao);        
+        return $retorno;
+    }
+    
     /**
      * 
      * @param string $token

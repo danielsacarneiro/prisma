@@ -664,29 +664,30 @@ function iniciar(){
 	        </TR>	        
 			<TR>
 	            <TH class="campoformulario" nowrap width="1%">Observação:</TH>
-	            <TD class="campoformulario" colspan="3"><textarea rows="5" cols="80" id="<?=voContratoInfo::$nmAtrObs?>" name="<?=voContratoInfo::$nmAtrObs?>" class="camponaoobrigatorio"><?=$vo->obs?></textarea>
-	            <SCRIPT language="JavaScript" type="text/javascript">
-	            	colecaoIDCamposRequired = [
-	            		"<?=voContratoInfo::$nmAtrProcLicitatorio?>",
-	            		"<?=voContratoInfo::$nmAtrInEstudoTecnicoSAD?>",
-	            		"<?=voContratoInfo::$nmAtrInEscopo?>",
-	            		"<?=voContratoInfo::$nmAtrInSeraProrrogado?>",
-		            	"<?=voContratoInfo::$nmAtrCdClassificacao?>",
-		            	"<?=voContratoInfo::$nmAtrInMaoDeObra?>",
-		            	"<?=voContratoInfo::$nmAtrDtProposta?>",
-		            	"<?=voContratoInfo::$nmAtrDtLimiteContratacao?>",
-		            	"<?=voContratoInfo::$nmAtrCdContratoEfisco?>",
-		            	"<?=voContratoInfo::$nmAtrContratoPEIntegrado?>",
-		            	"<?=voContratoInfo::$nmAtrInPrazoProrrogacao?>",
-		            	"<?=voContratoInfo::$nmAtrIndiceReajuste?>",
-		            	"<?=voContratoInfo::$nmAtrEmailsAlternativosGestao?>",
-		            	"<?=voContratoInfo::$nmAtrPlContratacaoPNCP?>",
-		            	"<?=getIdTelaCampoHiddenComCheckBox(voContratoInfo::$nmAtrPlContratacaoPNCP)?>",		            	
-		            	"<?=voContratoInfo::$nmAtrContratoPNCP?>"
-		            	];
-	            </SCRIPT>
-	            <br>
-	            <INPUT type="checkbox" id="checkResponsabilidade" name="checkResponsabilidade" value="" onClick="validaFormRequiredCheckBox(this, colecaoIDCamposRequired);"> <?=voMensageria::$DS_RESPONSABILIDADE_CAMPO_OBR?>
+	            <TD class="campoformulario" colspan="3">
+	            <textarea rows="5" cols="80" id="<?=voContratoInfo::$nmAtrObs?>" name="<?=voContratoInfo::$nmAtrObs?>" class="camponaoobrigatorio"><?=$vo->obs?>
+	            </textarea><br>
+	            <?php
+	           	$pArrayCamposResponsabilidade = array(
+	           	        voContratoInfo::$nmAtrProcLicitatorio,
+	           	        voContratoInfo::$nmAtrInEstudoTecnicoSAD,
+	           	        voContratoInfo::$nmAtrInEscopo,
+	           	        voContratoInfo::$nmAtrInSeraProrrogado,
+	           	        voContratoInfo::$nmAtrCdClassificacao,
+	           	        voContratoInfo::$nmAtrInMaoDeObra,
+	           	        voContratoInfo::$nmAtrDtProposta,
+	           	        voContratoInfo::$nmAtrDtLimiteContratacao,
+	           	        voContratoInfo::$nmAtrCdContratoEfisco,
+	           	        voContratoInfo::$nmAtrContratoPEIntegrado,
+	           	        voContratoInfo::$nmAtrInPrazoProrrogacao,
+	           	        voContratoInfo::$nmAtrIndiceReajuste,
+	           	        voContratoInfo::$nmAtrEmailsAlternativosGestao,
+	           	        voContratoInfo::$nmAtrPlContratacaoPNCP,
+	           	        getIdTelaCampoHiddenComCheckBox(voContratoInfo::$nmAtrPlContratacaoPNCP),
+	           	        voContratoInfo::$nmAtrContratoPNCP
+	           	);
+	           	echo getInputCampoCheckResponsabilidade($pArrayCamposResponsabilidade);	           	
+	           	?>	            
 				</TD>
 	        </TR>	        
 <TR>
