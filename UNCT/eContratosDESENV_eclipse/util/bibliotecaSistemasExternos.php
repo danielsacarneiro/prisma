@@ -101,6 +101,13 @@ function validarRegistroContratoPortais($array, $arrayDadosAlternativosTeste=nul
     }
 }
 
+function getVOContratoInfoSistemasExternos($array){
+    $registro = $array[1];
+    $vocontratoinfo = new voContratoInfo();
+    $vocontratoinfo->getDadosBanco($registro);    
+    return $vocontratoinfo;
+}
+
 function getVOContratoPNCP($array){
     $registro = $array[1];
     $vocontrato = $array[2];
@@ -113,10 +120,17 @@ function getVOContratoPNCP($array){
 }
 
 function getCNPJSistemasExternos($array){
-    $vocontrato = getVOContratoPNCP($array);        
-    $tpcontrato = $vocontrato->tipo;
-    $fonte = dominioTipoFonteRecurso::getTpFontePorTpContrato($tpcontrato);    
-    $cnpj = acessoPNCP::getCNPJPorFonte($fonte);
+    $cdOrgao = $array[acessoRemessaTCE::$NmParametroCdOrgaoPL];
+    if(isAtributoValido($cdOrgao) && isOrgaoSAD($cdOrgao)){
+        $cnpj = acessoSistemasExternos::$CNPJ_SAD;
+    }else{
+        $vocontratoinfo = getVOContratoInfoSistemasExternos($array);
+        $vocontrato = getVOContratoPNCP($array);
+        $tpcontrato = $vocontrato->tipo;
+        $fonte = dominioTipoFonteRecurso::getTpFontePorTpContrato($tpcontrato);
+        $cnpj = acessoPNCP::getCNPJPorFonte($fonte);
+    }
+    
     return $cnpj;    
 }
 
@@ -190,7 +204,8 @@ function manterContratoSistemasExternos($endpoint, $array, $levantarExcecao=true
     try{
         $token = $array[0];
         $registro = $array[1];
-        $vocontrato = getVOContratoPNCP($array);    
+        $vocontratoinfo = getVOContratoInfoSistemasExternos($array);    
+        $vocontrato = getVOContratoPNCP($array);
         $funcao = $array[3];
         $arrayDadosAlternativosTeste = $array[4];
         

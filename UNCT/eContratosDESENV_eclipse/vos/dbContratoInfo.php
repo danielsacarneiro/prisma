@@ -322,14 +322,12 @@ class dbContratoInfo extends dbprocesso {
 		$nmTabelaOrgaoGestor = vogestor::getNmTabela();
 		$nmTabelaOrgaoInterveniente = "TAB_INTERVENIENTE";
 		$nmTabelaWPUsers = vousuario::getNmTabela();
-		//$nmTabDadosOrdemParalisacao = filtroConsultarContratoConsolidacao::$NmTABDadosOrdemParalisacao;
-		//echo "tabela vo: $nmTabela | tabela contrato_info: $nmTabelaContratoInfo";
 	
 		$nmTabContratoDemandaSubstituto = filtroConsultarContratoConsolidacao::$NmTabDemandaContratoSubstituto;
 		$nmTabContratoSubstituto = filtroConsultarContratoConsolidacao::$NmTabContratoSubstituto;
 		$nmTabContratoATUAL = $nmTabContratoMater = filtroConsultarContratoConsolidacao::$NmTabContratoConsolidado;
 	
-		$nmTabDemandaContrato = voDemandaContrato::getNmTabelaStatic ( false );		
+		//$nmTabDemandaContrato = voDemandaContrato::getNmTabelaStatic ( false );		
 
 		$inAtributoSeraProrrogado = "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrInSeraProrrogado;
 		$inPrazoProrrogacao = voContratoInfo::$nmAtrInPrazoProrrogacao;
@@ -374,6 +372,7 @@ class dbContratoInfo extends dbprocesso {
 				$nmatribuloValorContrato,
 				
 				$nmTabContratoATUAL . "." . vocontrato::$nmAtrNumEmpenhoContrato,
+		        $nmTabContratoATUAL . "." . vocontrato::$nmAtrCdPessoaContratada,
 				filtroConsultarContratoConsolidacao::$NmColCdEspecieContratoAtual,
 				filtroConsultarContratoConsolidacao::$NmColSqEspecieContratoAtual,
 	
@@ -771,9 +770,40 @@ class dbContratoInfo extends dbprocesso {
 
 	}
 
+	/**
+	 *
+	 * @param voContratoInfo $vo
+	 * @param boolean $isPLObrigatorio
+	 */
+	static function validarModalidadePL($vo) {
+	    $cdmodalidade = $vo->vopl->cdModalidade;
+	    if(!isAtributoValido($cdmodalidade)){
+	        $cdmodalidade = $vo->cdModalidadePLTCE;
+	    }
+	    
+	    if(isAtributoValido($cdmodalidade)){
+	        $ismodalidadePROFISCO = existeItemNoArrayOuString($cdmodalidade, array_keys(dominioModalidadeProcLicitatorio::getColecaoPROFISCO()));
+	        if($ismodalidadePROFISCO){
+	            $cdRegramento = $vo->cdRegramentoPL;
+	            if($cdRegramento != dominioLeiRegramentoPL::$CD_LEI_BID_BIRD){
+	                $dsmodalidade = dominioModalidadeProcLicitatorio::getDescricao($cdmodalidade);
+	                $regramento = dominioLeiRegramentoPL::getDescricao($cdRegramento);
+	                throw new excecaoAtributoInvalido("A modalidade da contratação '$dsmodalidade' não está de acordo com o regramento '$regramento' selecionado.", null, $vo);
+	            }	             
+	        }
+	    }	    
+	}
+
+	/**
+	 * 
+	 * @param voContratoInfo $vo
+	 * @param boolean $isPLObrigatorio
+	 */
 	static function validarGenerico(&$vo, $isPLObrigatorio=true) {
 		//$vo = new voContratoInfo();
 		setProcLiciContratoINFOFormatado($vo, true, $isPLObrigatorio);
+		
+		static::validarModalidadePL($vo);
 		//varDumpAdmin($vo->vopl);
 		static::validarAutorizacaoBIDProfisco($vo);
 
@@ -925,6 +955,7 @@ class dbContratoInfo extends dbprocesso {
 		//$vo = new voContratoInfo();
 		$retorno .= $this->getVarComoString ( $vo->emailsAlternativosGestao). ",";
 
+		$retorno .= $this->getVarComoString ( $vo->cdPlContratacaoRemessaTCE). ",";
 		$retorno .= $this->getVarComoString ( $vo->plContratacaoPNCP). ",";
 		$retorno .= $this->getVarComoString ( $vo->contratoPNCP). ",";
 		$retorno .= $this->getVarComoNumero($vo->cdPlContratacaoPNCP). ",";
@@ -1120,6 +1151,7 @@ class dbContratoInfo extends dbprocesso {
 		}
 		$sqlConector = ",";
 		
+		$retorno .= $sqlConector . voContratoInfo::$nmAtrCdPlContratacaoRemessaTCE . " = " . $this->getVarComoString($vo->cdPlContratacaoRemessaTCE);
 		$retorno .= $sqlConector . voContratoInfo::$nmAtrPlContratacaoPNCP . " = " . $this->getVarComoString($vo->plContratacaoPNCP);
 		$retorno .= $sqlConector . voContratoInfo::$nmAtrContratoPNCP . " = " . $this->getVarComoString($vo->contratoPNCP);
 		$retorno .= $sqlConector . voContratoInfo::$nmAtrCdPlContratacaoPNCP . " = " . $this->getVarComoNumero($vo->cdPlContratacaoPNCP);

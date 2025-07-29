@@ -240,6 +240,7 @@ CREATE TABLE contrato_info (
     ctinf_contratopeintegrado VARCHAR(30) NULL,    
     ctinf_emails_alter VARCHAR(100) NULL,
     
+    ctinf_processo_remessaTCE_cd VARCHAR(30),
     ctinf_processo_PNCP VARCHAR(30),
     ctinf_contrato_PNCP VARCHAR(30),
     ctinf_processo_PNCP_cd INT, 
@@ -291,6 +292,9 @@ ALTER TABLE contrato_info ADD CONSTRAINT fk_interveniente FOREIGN KEY (ctinf_cd_
 -- PNCP    
 ALTER TABLE contrato_info ADD COLUMN ctinf_contrato_PNCP VARCHAR(30) AFTER ctinf_processo_PNCP;
 ALTER TABLE contrato_info_hist ADD COLUMN ctinf_contrato_PNCP VARCHAR(30) AFTER ctinf_processo_PNCP;
+
+ALTER TABLE contrato_info ADD COLUMN ctinf_processo_remessaTCE_cd VARCHAR(30) AFTER ctinf_emails_alter;
+ALTER TABLE contrato_info_hist ADD COLUMN ctinf_processo_remessaTCE_cd VARCHAR(30) AFTER ctinf_emails_alter;
 
 ALTER TABLE contrato_info ADD COLUMN pl_mod_num INT AFTER pl_mod_cd;
 ALTER TABLE contrato_info_hist ADD COLUMN pl_mod_num INT AFTER pl_mod_cd;
@@ -415,6 +419,7 @@ CREATE TABLE contrato_info_hist (
     ctinf_contratopeintegrado VARCHAR(30) NULL,    
     ctinf_emails_alter VARCHAR(100) NULL,
     
+    ctinf_processo_remessaTCE_cd VARCHAR(30),
     ctinf_processo_PNCP VARCHAR(30),
     ctinf_contrato_PNCP VARCHAR(30),
     ctinf_processo_PNCP_cd INT, 

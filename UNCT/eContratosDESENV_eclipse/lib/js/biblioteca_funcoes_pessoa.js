@@ -28,7 +28,7 @@ function carregaDadosContratada(pNmCampoAnoContrato, pNmCampoTipoContrato, pNmCa
 		if(sqEspecieContrato != null){
 			if(cdEspecieContrato == cdEspecieContratoMater && sqEspecieContrato != 1){
 				if(sqEspecieContrato != ""){
-					exibirMensagem("AlteraÁ„o n„o permitida para Contrato Mater.");
+					exibirMensagem("Altera√ß√£o n√£o permitida para Contrato Mater.");
 				}
 				sqEspecieContrato = 1;
 				campoSqEspecieContrato.value = sqEspecieContrato; 
@@ -116,7 +116,7 @@ function getNomePessoaContratada(pNmCampoPessoa){
 		nmContrata = nmContrata.normalize('NFD').replace(/[\u0300-\u036f]/g, "");
 		nmContrata = truncarTexto(nmContrata, 20, "");
 	}catch(ex){
-		nmContrata = "N√O.ENCONTRADO";
+		nmContrata = "N√ÉO.ENCONTRADO";
 	}
 	
 	nmContrata = nmContrata.replace('&', 'E');

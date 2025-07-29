@@ -503,12 +503,15 @@ function getDadosPublicacaoContratoArray($array) {
 
 /**
  * valida inclusao em sistemas externos
+ * @param vocontrato $vocontratotemp
  * @return boolean
  */
 function isRegistroSistemasExternosValido($vocontratotemp){
+    $idremessaTCE = $vocontratotemp->idRemessaTCE;
+    
 	$isconvenio = in_array($vocontratotemp->tipo, dominioTipoContrato::getColecaoConvenios());
 	$isMater = $vocontratotemp->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER;
-	$retorno = $isMater && !$isconvenio; 
+	$retorno = $isMater && !$isconvenio && !isAtributoValido($idremessaTCE); 
 	return $retorno;	
 }
 

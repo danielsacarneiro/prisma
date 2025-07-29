@@ -467,13 +467,19 @@ function salvarArquivoPlanilha($array){
 	$sufixohora = str_replace(":", "", $sufixohora);
 	$sufixohora = str_replace(" ", "_", $sufixohora);
 	
+	$conector = "";
+	
 	if($indicadorABRIR_SALVAR){
 		$datahtml = getDataHoje();
 		$descComplementar = "ABRIR_SALVAR_E_REMOVER_TRECHO";
-		$descComplementar .= "_" . complementarZerosAEsquerda(getAnoData($datahtml)) . "." . complementarZerosAEsquerda(getMesDataHTML($datahtml),2) . "_";
+		$descComplementar .= "_" . complementarZerosAEsquerda(getAnoData($datahtml)) . "." . complementarZerosAEsquerda(getMesDataHTML($datahtml),2) . $conector;
+		
+		//limpa os textos a seguir
+		$nmarquivoentrada = $sufixohora = "";
+		$conector = "_";
 	}
 	
-	$nmArquivoSaida = $descComplementar . $nmarquivoentrada . $sufixohora . $msgcomplementar . $extensaosaida;
+	$nmArquivoSaida = $descComplementar . $conector . $nmarquivoentrada . $sufixohora . $msgcomplementar . $extensaosaida;
 	$objWriter->save($pastaSaida . "//$nmArquivoSaida");
 	
 	// $objPHPExcel->disconnectCells();
@@ -529,6 +535,8 @@ function getObjetoManipuladorPlanilhaArray($pArray){
  * @param string $colecaoPlanilha
  */
 function gerarPlanilhaContratosLAI($filtro, $colecaoPlanilha) {
+    throw new excecaoGenerica("CAAAAAAAAAAALMA: alterar o nome dos arquivos gerados conforme pedido do controle interno 'AAAA.MM' exemplo '2025.01'.");
+    
 	try{
 		
 	//$filtro = new filtroManterContrato();
@@ -549,7 +557,7 @@ function gerarPlanilhaContratosLAI($filtro, $colecaoPlanilha) {
 	
 	$objPHPExcel= $arraymanipulador[0];
     $sheetDataOriginal = $arraymanipulador[1];
-	$sheetData = $arraymanipulador[2];
+	$sheetData = $arraymanipulador[2];	
 	
 	echoo ( "EXPORTACAO DADOS CONTRATO-CONTROLE INTERNO SEFAZ INICIADA." );
 	echo 'Lendo planilha ', pathinfo ( $nmarquivoentrada, PATHINFO_BASENAME ), '<br />';
@@ -617,7 +625,6 @@ function gerarPlanilhaContratosLAI($filtro, $colecaoPlanilha) {
 			$indiceatual++;
 		}
 	}
-	
 	
 	$array = array($objPHPExcel, $nmarquivoentrada, $msgcomplementar, $extensaosaida);
 	salvarArquivoPlanilha($array);	

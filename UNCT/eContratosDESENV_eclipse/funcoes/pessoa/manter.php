@@ -295,16 +295,15 @@ function transferirDadosPessoa(cd, nm) {
                 				$idRadioCheck = "Sem.incidente";
                 				echo getCheckBoxBoolean($idRadioCheck, $idRadioCheck, voMensageria::getMSGSemIncidenteCadastroPessoaSEI(), null,
                 						"onClick=\"var campoobs = getElementByIdValido('$idobs');if(this.checked){campoobs.value += this.value;}else{campoobs.value = campoobs.value.replaceAll(this.value,'');}\"",
-                						$idRadioCheck);                				
+                						$idRadioCheck); 
+                				
+                				                				
+                				$pArrayCamposResponsabilidade = array(
+                				        vopessoa::$nmAtrEmail,
+                				        vopessoa::$nmAtrDoc,
+                				);
+                				echo "<br>".getInputCampoCheckResponsabilidade($pArrayCamposResponsabilidade);
                 				?>
-                				
-	            <SCRIPT language="JavaScript" type="text/javascript">
-	            	colecaoIDCamposRequired = ["<?=vopessoa::$nmAtrEmail?>",
-	            							"<?=vopessoa::$nmAtrDoc?>"];
-	            </SCRIPT>
-	            <br><INPUT type="checkbox" id="checkResponsabilidade" name="checkResponsabilidade" value="" onClick="validaFormRequiredCheckBox(this, colecaoIDCamposRequired);">
-	            <?=voMensageria::$DS_RESPONSABILIDADE_CAMPO_OBR?>
-                				
 				</TD>
             </TR>     
             <TR>

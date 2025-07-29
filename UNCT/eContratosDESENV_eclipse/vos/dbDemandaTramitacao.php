@@ -554,7 +554,12 @@ class dbDemandaTramitacao extends dbprocesso {
 			$this->cDb->commit ();
 			
 			$this->confirmarEnvioEmailTramitacao($vo);
-			$this->atualizarSEIDistribuicao($vo);
+			
+			try{
+			    $this->atualizarSEIDistribuicao($voDemanda, $vo);
+			}catch ( Exception $ex ){
+			    $voDemanda->acrescentarMsgComplementarRetornoTela("Erro de inclusão ao atribuir Usuário SEI: " . $ex->getMessage());
+			}
 			
 		} catch ( Exception $e ) {
 			$this->cDb->rollback ();
@@ -852,20 +857,35 @@ class dbDemandaTramitacao extends dbprocesso {
 	
 	/**
 	 * 
-	 * @param voDemandaTramitacao $vo
+	 * @param vodemanda $vo
+	 * @param voDemandaTramitacao $voDemandaTramitacao
 	 */
-	function atualizarSEIDistribuicao($vo){
+	function atualizarSEIDistribuicao($vo, $voDemandaTramitacao=null){
 	    try{
+	        if($voDemandaTramitacao != null){
+	            $cdSetorDestino = $voDemandaTramitacao->cdSetorDestino;
+	        }	
+	        
+	        if($cdSetorDestino != dominioSetor::$CD_SETOR_GEAC){
+	            throw new excecaoGenerica("Atribuição automática de usuário do SEI permitada temporariamente apenas para o setor " . dominioSetor::$DS_SETOR_GEAC);
+	        }
+	         
     	    $cdrespdemanda = $vo->cdPessoaRespUNCT;
     	    $isResponsavelSelecionado = isAtributoValido($cdrespdemanda);
     	    if($isResponsavelSelecionado){
     	        $sei = $vo->prt;
+    	        if(!isAtributoValido($sei)){
+    	            $sei = getAtributoHTMLGETouPOST(voDemanda::$ID_REQ_PRTPrincipal);
+    	        }
     	        if(isAtributoValido($sei)){
-    	            $idloginusu = getIdComponenteHTMLPorChave(voDemanda::$nmAtrCdPessoaRespUNCT, voUsuarioInfo::$nmAtrLogin);
-    	            $loginusu = getAtributoHTMLGETouPOST($idloginusu);
+    	            $iddadosUsu = getIdComponenteHTMLPorChave(voDemanda::$nmAtrCdPessoaRespUNCT, voDemanda::$ID_REQ_ChaveDadosProxUsuarioFila);
+    	            $dadosUsu = getAtributoHTMLGETouPOST($iddadosUsu);
+    	            $vousuarioinfo = voUsuarioInfo::getVOUsuarioInfoDeChaveDadosDistribuicao($dadosUsu);
+    	            $loginusu = getLoginDeEmail($vousuarioinfo->email);
     	            
-    	            if(isAtributoValido($loginusu)){	                
-    	                $ret = getDadosConsultarSEI($sei);
+    	            if(isAtributoValido($loginusu)){
+    	                $objWS = getObjetoComunicacaoSEI();
+    	                $ret = getDadosConsultarSEI($sei, $objWS);
     	                if(isAtributoSEIValido($ret)){
     	                    $arrayunidades = $ret->UnidadesProcedimentoAberto;
     	                    if(isAtributoSEIValido($arrayunidades)){
@@ -876,20 +896,47 @@ class dbDemandaTramitacao extends dbprocesso {
     	                            $usuAtribuicao = $objetoUnidade->UsuarioAtribuicao;
     	                            $isSEIAtribuido = isAtributoSEIValido($usuAtribuicao);
     	                            if(!$isSEIAtribuido){
-    	                                $vo->acrescentarMsgComplementarRetornoTela("Possível atribuição automática do SEI '$sei' para '$loginusu'.");
+    	                                $parrayatrib[0] = $objWS;
+    	                                $parrayatrib[3] = $loginusu;    	                                
+    	                                $stClassUsu = consultarStdClassUsuarioSEI($parrayatrib);
+    	                                $idusu = $stClassUsu->IdUsuario;
+    	                                $nome = $stClassUsu->Nome;
+    	                                $login = $stClassUsu->Sigla;
+    	                                
+    	                                if(isAtributoValido($idusu)){
+    	                                    $arrayatribuicao = array($objWS, $idusu, $sei, $idGEAC);
+    	                                    $arrayatribuicao[4] = "Processo atribuído ao usuário '$login'.";
+    	                                    $status = atribuirProcessoUsuarioSEI($arrayatribuicao);
+    	                                    if($status){
+    	                                        $vo->acrescentarMsgComplementarRetornoTela("SEI atribuído ao usuário '$nome($loginusu)'.");
+    	                                    }else{
+    	                                        $vo->acrescentarMsgComplementarRetornoTela("Falha ao atribuir SEI ao usuário '$nome($loginusu)'.");
+    	                                    }
+    	                                }else{
+    	                                    $vo->acrescentarMsgComplementarRetornoTela("Possível atribuição automática do SEI '$sei' para '$loginusu'.");
+    	                                }    	                                
     	                            }else{
     	                                $nome = $usuAtribuicao->Nome;
+    	                                $idusu = $usuAtribuicao->IdUsuario;
+    	                                $sigla = $usuAtribuicao->Sigla;
+    	                                
     	                                $vo->acrescentarMsgComplementarRetornoTela("SEI '$sei' atribuído ao usuário '$nome' na unidade.");
     	                            }
     	                        }
     	                    }
     	                }	                
+    	            }else{    	                
+    	                $vo->acrescentarMsgComplementarRetornoTela("Não identificado usuário para atribuição automática no SEI.");
     	            }
-    	        }	        
+    	        }else{
+    	            $vo->acrescentarMsgComplementarRetornoTela("SEI não informado para atribuição automática.");
+    	        }
+    	    }else{
+    	        $vo->acrescentarMsgComplementarRetornoTela("Responsável não selecionado para atribuição automática no SEI.");
     	    }
 	    }catch (Exception $ex){
 	        $vo->acrescentarMsgComplementarRetornoTela("Erro atribuindo automaticamente usuário ao SEI: <br> " . $ex->getMessage());
-	    }
+	    }	    
 	}
 	
 	function isVODocUploadSEIPermitido($vodoc){
@@ -1166,9 +1213,9 @@ class dbDemandaTramitacao extends dbprocesso {
 	
 	/**
 	 * MUITO CUIDADO COM O $isTramitacaoPrincipal = FALSE
-	 * @param string $vo
+	 * @param voDemandaTramitacao $vo
 	 * @param string $comControleTransacao
-	 * @param string $vocontratoatualizado
+	 * @param vocontrato $vocontratoatualizado
 	 * @param string $alterarDemandaPAI
 	 * 
 	 * $forcarNAOalterarVOPAI INCLUIDO PARA IMPEDIR QUE O VODEMANDAPAI SEJA ALTERADO NA TRAMITACAO, POSTO ISSO SER O PADRAO DA TRAMITACAO PELA PAGINA
@@ -1264,6 +1311,12 @@ class dbDemandaTramitacao extends dbprocesso {
 				}
 								
 				$this->confirmarEnvioEmailTramitacao($vo);				
+				
+				try{
+				        $this->atualizarSEIDistribuicao($vo->getVOPai(), $vo);
+				}catch ( Exception $ex ){
+				        $vo->acrescentarMsgComplementarRetornoTela("Erro ao atribuir Usuário SEI: " . $ex->getMessage());
+				}				
 			}
 			
 		} catch ( Exception $e ) {

@@ -78,7 +78,7 @@ Class dominioRemessaTCETpContrato extends dominio{
 	        }else if($isUGParticipanteNAO){
 	            $retorno = static::$CD_CONTRATO_ARP_ADESAO;
 	        }else{
-	           throw new excecaoGenerica("Características da ARP incompletas. Informe se se trata de UG Participante!");       
+	           throw new excecaoGenerica("Características da ARP incompletas. Informe se se trata de UG Participante!", null, null, $voarp);       
 	        }	        
 	    }else{	    
     	    $retorno = static::$CD_CONTRATO;

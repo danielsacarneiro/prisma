@@ -456,7 +456,7 @@ include_once ("voProcLicitatorio.php");
     		$retorno["Indicador.PGE.Modelo"] = $this->inPGEModeloPadrao;
     	}
     	    	
-    	if($this->tipo != dominioTipoContrato::$CD_TIPO_CONVENIO){
+    	if(!in_array($this->tipo, dominioTipoContrato::getColecaoConvenios())){
     		$retorno["Vl.Mensal"] = $this->vlMensal;
     		$retorno["Vl.Global"] = $this->vlGlobal;    		
     	}

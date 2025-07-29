@@ -16,10 +16,11 @@ class dbUsuarioInfo extends dbprocesso {
 				$nmTabelaWPUsers . "." . vousuario::$nmAtrLogin,
 				$nmTabelaWPUsers . "." . vousuario::$nmAtrName,
 				$nmTabelaWPUsers . "." . vousuario::$nmAtrEmail,
-				"$nmTabelaUsuInfo." . voUsuarioInfo::$nmAtrInCaracteristicas,
+				/*"$nmTabelaUsuInfo." . voUsuarioInfo::$nmAtrInCaracteristicas,
 				"$nmTabelaUsuInfo." . voUsuarioInfo::$nmAtrSetor,
 				"$nmTabelaUsuInfo." . voUsuarioInfo::$nmAtrCdSetorVinculo,
-				"$nmTabelaUsuInfo." . voUsuarioInfo::$nmAtrInDesativado,
+				"$nmTabelaUsuInfo." . voUsuarioInfo::$nmAtrInDesativado,*/
+		        "$nmTabelaUsuInfo.*",
 		)
 		;
 
@@ -264,6 +265,11 @@ class dbUsuarioInfo extends dbprocesso {
 		}
 	}
 
+	/**
+	 * 
+	 * @param voUsuarioInfo $vo
+	 * @return string
+	 */
 	function getSQLValuesInsert($vo){
 		//throw new excecaoGenerica ( "método não implementado" );
 
@@ -272,6 +278,7 @@ class dbUsuarioInfo extends dbprocesso {
 				$this-> getVarComoString($vo->setor),
 				$this-> getVarComoNumero($vo->cdSetorVinculo),
 				$this-> getVarComoString($vo->inCaracteristicas),
+		        $this-> getVarComoString($vo->idSEI),
 		);
 
 		$retorno = getSQLStringFormatadaColecaoIN($colecaoAtributos);
@@ -280,6 +287,11 @@ class dbUsuarioInfo extends dbprocesso {
 		return $retorno;
 	}
 
+	/**
+	 *
+	 * @param voUsuarioInfo $vo
+	 * @return string
+	 */	
 	function getSQLValuesUpdate($vo) {
 		$retorno = "";
 		$sqlConector = "";
@@ -297,6 +309,9 @@ class dbUsuarioInfo extends dbprocesso {
 		$retorno .= $sqlConector . voUsuarioInfo::$nmAtrInCaracteristicas . " = " . $this->getVarComoString ( $vo->inCaracteristicas );
 		$sqlConector = ",";
 
+		$retorno .= $sqlConector . voUsuarioInfo::$nmAtrIdSEI . " = " . $this->getVarComoString ( $vo->idSEI);
+		$sqlConector = ",";
+		
 		$retorno .= $sqlConector . voUsuarioInfo::$nmAtrInDesativado . " = " . $this->getVarComoString ( $vo->inDesativado);
 		$sqlConector = ",";
 		

@@ -16,6 +16,7 @@ Class voUsuarioInfo extends vousuario{
 	static $nmAtrCdSetorVinculo = "user_setorvinculo";
 	static $nmAtrSetor = "user_setor";
 	static $nmAtrInCaracteristicas = "user_in_caracteristicas";	
+	static $nmAtrIdSEI = "user_id_SEI";
 	
 	var $colecaoSetor = null;
 	 
@@ -23,6 +24,7 @@ Class voUsuarioInfo extends vousuario{
 	var $setor = null;
 	var $cdSetorVinculo = null;
 	var $inCaracteristicas = null;
+	var $idSEI = null;
 	// ...............................................................
 	// Funcoes ( Propriedades e mÃ©todos da classe )
 
@@ -75,6 +77,7 @@ Class voUsuarioInfo extends vousuario{
 				self::$nmAtrSetor,
 				self::$nmAtrCdSetorVinculo,
 				self::$nmAtrInCaracteristicas,
+		        self::$nmAtrIdSEI,
 		);
 		$retorno = array_merge($array1, $array2);
 		
@@ -90,6 +93,7 @@ Class voUsuarioInfo extends vousuario{
 		$this->email = $registrobanco[self::$nmAtrEmail];
 		$this->inCaracteristicas = $registrobanco[self::$nmAtrInCaracteristicas];
 		$this->cdSetorVinculo = $registrobanco[self::$nmAtrCdSetorVinculo];
+		$this->idSEI = $registrobanco[self::$nmAtrIdSEI];
 		
 		$this->setColecaoSetorRegistroBanco();
 	}
@@ -102,6 +106,7 @@ Class voUsuarioInfo extends vousuario{
 		
 		$this->setor = $this->getColecaoSetorFormulario();		
 		$this->inCaracteristicas = static::getAtributoFormularioMultiplosValores($this->inCaracteristicas, self::$nmAtrInCaracteristicas);		
+		$this->idSEI = @$_POST [self::$nmAtrIdSEI];
 		
 		$this->inDesativado = @$_POST [self::$nmAtrInDesativado];
 		
@@ -111,7 +116,7 @@ Class voUsuarioInfo extends vousuario{
 	
 	/**
 	 * Pega os setores da tela e formata para incluir na base
-	 * @param unknown $colecao
+	 * @param array $colecao
 	 */
 	function getColecaoSetorFormulario() {
 		$retorno = null;
@@ -140,12 +145,41 @@ Class voUsuarioInfo extends vousuario{
 		return $this->id;
 	}
 	
+	/**
+	 * 
+	 * @param string $dadoscomseparador
+	 * @return voUsuarioInfo
+	 */
+	static function getVOUsuarioInfoDeChaveDadosDistribuicao($dadoscomseparador){
+	    $array = explode("*", $dadoscomseparador);
+	    $retorno = new voUsuarioInfo();
+	    $retorno->id = $array[0];
+	    $retorno->name = $array[1];
+	    $retorno->email = $array[2];
+	    return $retorno;
+	}
+	
+	function getValorChaveDadosUsuarioDistribuicao(){
+	    $chave = $this->id
+	    . "*"
+	    . $this->name
+	    . "*"
+	    . $this->email
+	    ;	                                    
+	    return $chave;
+	}
+	
 	function getValorChaveHTML(){
 		$chave = $this->id
 		. "*"
 		. $this->name
 		. "*"
-		. $this->cdSetorVinculo;
+		. $this->cdSetorVinculo
+		. "*"
+        . $this->email
+        . "*"
+        . $this->idSEI                
+		;		        
 			
 		return $chave;
 	}	

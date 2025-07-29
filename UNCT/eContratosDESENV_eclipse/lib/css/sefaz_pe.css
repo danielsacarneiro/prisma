@@ -1534,7 +1534,7 @@ TH.campoformulario,TH.campoformularioalinhadocentro,TH.campoformularioalinhadodi
 }
 
 TH.campomensagemvermelho, TH.campomensagemverde	{
-	background-color: red;
+	background-color:#B22222; /* ou #DC143C ou #A52A2A ou red*/;
 	font-size: 15px;
 	font-weight: bold;
 	color: white;
@@ -2372,7 +2372,8 @@ HR.protocolosmenu {
 .situacaodadosdestacadovermelho,
 .situacaodadosdestacadomarrom,
 .situacaodadosdestacadolaranja,
-.situacaodadosdestacadocinza {
+.situacaodadosdestacadocinza,
+.situacaodadosdestacadocinzaclaro {
       background-color: #28a745;
       color: white;
       padding: 1px 5px; /* distancia vertical e distancia horizontal*/
@@ -2411,10 +2412,16 @@ HR.protocolosmenu {
     background-color: #B5B5B5;
 	color: black;
  }
+ .situacaodadosdestacadocinzaclaro {
+    background-color: #cccccc;
+	color: black;
+ }
  .dadosresponsavel{
     background-color: #B5B5B5;
 	color: black;
  } 
+ /*ATENCAO: OS ESTILOS DA CELULA DE SITUACAO DE DEMANDA SO FUNCIONAM POR CONTA DO ESTILO NA TELA DE CONSULTA
+ RESOLVER ISSO!!*/
  
  .dadosresponsavel:hover,
  .situacaodadosdestacadoverde:hover,
@@ -2425,7 +2432,7 @@ HR.protocolosmenu {
 .situacaodadosdestacadovermelho:hover,
 .situacaodadosdestacadomarrom:hover,
 .situacaodadosdestacadolaranja:hover,
-.situacaodadosdestacadocinza:hover {
+.situacaodadosdestacadocinza:hover{
     background-color: #cccccc !important;
 }
  

@@ -32,7 +32,7 @@ if ($enviarEmailAlerta){
 
 	$arrayAlertasASinalizar = array();
 	try{
-		$log .= getLogComFlagImpressao("<br> NOVOS PARÂMETROS DE GESTÃO___________________________");
+		$log .= getLogComFlagImpressao("<br> PARÂMETROS DE GESTÃO___________________________");
 		$arrayRetornoAlertas = criarAlertasEmailGestor(); 	
 		$log .= $arrayRetornoAlertas[0];
 		$alertasVerificados = $arrayRetornoAlertas[1];

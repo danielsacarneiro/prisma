@@ -47,7 +47,11 @@ try{
 	$ID_REQ_CDSETOR_DESTINO = voUsuarioInfo::$nmAtrSetor;
 	
 	$idCampoCarac = voUsuarioInfo::$nmAtrInCaracteristicas;
-	$nmCampoCarac = $idCampoCarac ."[]";	
+	$nmCampoCarac = $idCampoCarac ."[]";
+	
+	$nmdivSEI = "div_SEI";
+	$isCarregarUsuarios = !isAtributoValido($vo->idSEI);
+	$login = $vo->login;
 	?>
 <!DOCTYPE html>
 <HEAD>
@@ -57,6 +61,7 @@ try{
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_datahora.js"></SCRIPT>
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_radiobutton.js"></SCRIPT>
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_checkbox.js"></SCRIPT>
+<SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_ajax.js"></SCRIPT>
 <SCRIPT language="JavaScript" type="text/javascript">
 // Verifica se o formulario esta valido para alteracao, exclusao ou detalhamento
 function isFormularioValido() {
@@ -80,11 +85,17 @@ function formatarFormNovoUsuarioPadrao() {
 	//inicialmente o usuario padrao pode tramitar  DE TODOS OS SETORES;
 }
 
+function listarUsuariosSEI(nmdiv, chave){	
+    var link = "<?=getCaminhoServidorFuncoes()?>" + "usuario_info/campoDadosListarUsuarioSEI.php";
+    //varDumpAdmin($link);
+    realizarOperacao(() => getDadosAJAXPorChaveGenerica(nmdiv, chave, link, true));	
+}
+
 </SCRIPT>
 
 <?=setTituloPagina($vo->getTituloJSP())?>
 </HEAD>
-<BODY class="paginadados" onload="">
+<BODY class="paginadados" onload="if(<?=getJSExpressaoBoolean($isCarregarUsuarios)?>){listarUsuariosSEI('<?=$nmdivSEI?>', '<?=$login?>');}">
 	  
 <FORM name="frm_principal" method="post" action="confirmar.php" onSubmit="return confirmar();">
 
@@ -137,9 +148,16 @@ function formatarFormNovoUsuarioPadrao() {
         </TR>	        
 			<TR>
 	            <TH class="campoformulario" nowrap width="1%">Setor:</TH>
-	            <TD class="campoformulario" colspan=3>
+	            <TD class="campoformulario">
 	            <?php
-	            echo $comboSetor->getHtmlComboMultiplo($ID_REQ_CDSETOR_ORIGEM, $ID_REQ_CDSETOR_DESTINO, $vo->colecaoSetor, "camponaoobrigatorio", 10, " ");	             
+	            echo $comboSetor->getHtmlComboMultiplo($ID_REQ_CDSETOR_ORIGEM, $ID_REQ_CDSETOR_DESTINO, $vo->colecaoSetor, "camponaoobrigatorio", 10, " ");
+	            ?>
+			    </TD>
+	            <TD class="campoformulario" colspan=2>
+	            <?php
+	            $idUsuSEI = voUsuarioInfo::$nmAtrIdSEI;
+	            echo "Id.SEI: " . getInputText($idUsuSEI, $idUsuSEI, $vo->idSEI, constantes::$CD_CLASS_CAMPO_OBRIGATORIO);
+	            echo getTagDivHTML($nmdivSEI);	            
 	            ?>
 			    </TD>
 	        </TR>
@@ -155,14 +173,14 @@ function formatarFormNovoUsuarioPadrao() {
             	//varDumpAdmin($vo);
             	echo $comboSimNao->getHtmlCombo(voContratoInfo::$nmAtrInDesativado,voContratoInfo::$nmAtrInDesativado, $vo->inDesativado, true, "campoobrigatorio", false,
 	            			" required ");
+            	
+            	$pArrayCamposResponsabilidade = array(
+            	        voUsuarioInfo::$nmAtrCdSetorVinculo,
+            	        voUsuarioInfo::$nmAtrIdSEI,
+            	);
+            	echo getInputCampoCheckResponsabilidade($pArrayCamposResponsabilidade);
+            	
 	            ?>
-	            	            <SCRIPT language="JavaScript" type="text/javascript">
-	            	colecaoIDCamposRequired = [
-	            		"<?=voUsuarioInfo::$nmAtrCdSetorVinculo?>",		            	
-		            	];
-	            </SCRIPT>
-	            
-	            <INPUT type="checkbox" id="checkResponsabilidade" name="checkResponsabilidade" value="" onClick="validaFormRequiredCheckBox(this, colecaoIDCamposRequired);"> <?=voMensageria::$DS_RESPONSABILIDADE_CAMPO_OBR?>
 			    </TD>
 	        </TR>	        
 	        <?php

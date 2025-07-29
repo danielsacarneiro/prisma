@@ -102,8 +102,10 @@ function selecionar() {
 				
 		var id = array[0];
 		var nome = array[1];
+		var cdSetorVinculo = array[2];
+		var mail = array[3];
 		
-		window.opener.transferirDadosUsuario(id, nome);
+		window.opener.transferirDadosUsuario(id, nome, mail);
 		window.close();
 	}
 }

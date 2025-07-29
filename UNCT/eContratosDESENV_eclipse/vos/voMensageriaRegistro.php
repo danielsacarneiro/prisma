@@ -277,7 +277,7 @@ class voMensageriaRegistro extends voentidade {
 			$strMsgData = "cujo monitoramento se encerrará em " . getData($dtFimVigencia);
 		}*/
 		
-		$strMsgData = "cujo monitoramento se encerrará em " . voMensageria::getNumDiasAlertaGestorContratosAVencer() . " dias";
+		//$strMsgData = ", cujo monitoramento se encerrará em " . voMensageria::getNumDiasAlertaGestorContratosAVencer() . " dias";
 		
 		$indicacaoGestorFiscal = static::getMensagemIndicacaoGestorFiscal($registro);
 		if(isAtributoValido($indicacaoGestorFiscal)){
@@ -285,7 +285,7 @@ class voMensageriaRegistro extends voentidade {
 		}			
 
 		$retorno .= "<br>Prezado gestor/fiscal,
-				<br><br><br>Solicitamos informações referentes à <b>continuidade</b> do $dsContrato <b>$codigoContrato</b>, $strMsgData.";
+				<br><br><br>Solicitamos informações referentes à <b>continuidade</b> do $dsContrato <b>$codigoContrato</b>$strMsgData.";
 				
 		return $retorno;
 	}

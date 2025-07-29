@@ -11,16 +11,16 @@ function getDadosPorChaveGenerica(chave, linkRelativoPHPBusca, idDivResultado, f
      imprimeResultado(result, linkRelativoPHPBusca + "?chave=" + chave,funcaoExecucaoAlternativa);    
  }
  
- function getDadosAJAXPorChaveGenerica(pNmCampoDiv, chave, url){
-     if(isAtributoValido(chave)){
+ function getDadosAJAXPorChaveGenerica(pNmCampoDiv, chave, url, consultaUnica=false){
+     if(isAtributoValido(chave) || consultaUnica){
          //biblio ajax
          getDadosPorChaveGenerica(chave, url, pNmCampoDiv);
      }else{
          //limpa o campodiv da contratada
          limpaCampoDiv(pNmCampoDiv);
      }
- } 
-
+ }
+ 
 /**
   * Função abrirPasta
   */

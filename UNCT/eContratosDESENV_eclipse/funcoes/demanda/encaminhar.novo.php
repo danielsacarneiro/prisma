@@ -69,6 +69,8 @@ try{
 		$idCdUsuarioRespRevisor = voDemanda::$nmAtrCdPessoaRespRevisor;
 		$idCdUsuarioRespApoio = voDemanda::$nmAtrCdPessoaRespApoio;
 
+		$idChaveDadosUsuResp = voDemanda::$ID_REQ_ChaveDadosProxUsuarioFila;
+		
 		$idNomeusuResp = voDemanda::$ID_REQ_NmResponsavel;
 		$idNomeusuRespRevisor = voDemanda::$ID_REQ_NmRevisor;
 		$idNomeusuRespApoio = voDemanda::$ID_REQ_NmApoio;
@@ -104,7 +106,16 @@ function atualizaResponsavelProximaDemanda(){
 	var campoTpUsuario = getElementByIdValido("<?=voDemanda::$ID_REQ_TpProxUsuarioFila?>");
 	if(campoTpUsuario != null){
 		var tpUsuario = campoTpUsuario.value;
-		selecionaResponsavelDistribuicao(tpUsuario,"<?=$idNomeusuResp?>", "<?=dominioFilaUsuarioDistribuicao::$ID_REQ_CRITERIO_FILA?>");
+		//selecionaResponsavelDistribuicao(tpUsuario,"<?=$idNomeusuResp?>", "<?=dominioFilaUsuarioDistribuicao::$ID_REQ_CRITERIO_FILA?>");
+		/*var pArray = [tpUsuario,"<?=$idNomeusuResp?>", null, "<?=dominioFilaUsuarioDistribuicao::$ID_REQ_CRITERIO_FILA?>"];
+		selecionaResponsavelDistribuicaoArray(pArray);*/
+
+		//os campos especificos para cada dado permanece ate que se utilize o unico campo com todos os dados
+		var idCampoCdUsuRespTela = tpUsuario;
+		var idCampoNomeUsuRespTela = "<?=$idNomeusuResp?>";
+		var idCampoChaveDadosUsu = "<?=$idChaveDadosUsuResp?>";			
+		var pArrayCampos = [idCampoCdUsuRespTela, idCampoNomeUsuRespTela, idCampoChaveDadosUsu];
+		realizarOperacao(() => selecionaUsuarioRespDistribuicao(pArrayCampos, "<?=dominioFilaUsuarioDistribuicao::$ID_REQ_CRITERIO_FILA?>"));
 	}else{
 		exibirMensagem("Verifique o tipo de usuário para selecionar.");
 	}
@@ -449,12 +460,13 @@ async function isFormularioValido() {
 			}else if(trocarResp){
 				var campoNmResp = getElementByIdValido("<?=$idNomeusuResp?>");
 				var nmresp = "do responsável da demanda";
-				var msgDesejaAlterarResp = "alterá-lo";
+				var msgDesejaAlterarResp = "ALTERÁ-LO";
 				if(campoNmResp != null){
 					nmresp = "de " + campoNmResp.value;
-					msgDesejaAlterarResp = "alterar o responsável da demanda";
+					msgDesejaAlterarResp = "ALTERAR o responsável da demanda";
 				}
-				var confirmacao = confirm("ATENÇÃO: considerando a prioridade da demanda e a situação atual "+nmresp+", deseja "+msgDesejaAlterarResp+"?");
+				//var confirmacao = confirm("ATENÇÃO: considerando a prioridade da demanda e a situação atual "+nmresp+", deseja "+msgDesejaAlterarResp+"?");
+				var confirmacao = await meuConfirmPersonalizado("ATENÇÃO: considerando a prioridade da demanda e a situação atual "+nmresp+", deseja "+msgDesejaAlterarResp+"?");
 				if(confirmacao){				
 					carregaDadosProximoResponsavel("<?=voDemanda::$nmAtrCdPessoaRespUNCT?>");						
 					return false;
@@ -1199,7 +1211,8 @@ echo getInputHidden(voDemanda::$ID_REQ_InExibirDemandasAConsolidar, voDemanda::$
 	            <TD class="campoformulario" colspan=3>				
 	            <INPUT type="hidden" value="<?=$vo->prt?>">
 	            <?php
-	            $seilink = $vo->prt;
+	            echo getInputHidden(voDemanda::$ID_REQ_PRTPrincipal, voDemanda::$ID_REQ_PRTPrincipal, $vo->prt);
+	            $seilink = $vo->prt;	            
 	            //echo getSEIExibicaoPadraoEconti($seilink);	     
 	            $arraySEI = array($seilink);
 	            $arraySEI[8]=true;

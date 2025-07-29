@@ -36,6 +36,7 @@ class voDemanda extends voentidade {
 	static $ID_REQ_CdProxUsuarioFila = "ID_REQ_CdProxUsuarioFila";
 	static $ID_REQ_NmProxUsuarioFila = "ID_REQ_NmProxUsuarioFila";
 	static $ID_REQ_EmailProxUsuarioFila = "ID_REQ_EmailProxUsuarioFila";
+	static $ID_REQ_ChaveDadosProxUsuarioFila = "ID_REQ_ChaveDadosProxUsuarioFila";
 	
 	static $ID_REQ_NmResponsavel = "ID_REQ_NmResponsavel";
 	static $ID_REQ_NmRevisor = "ID_REQ_NmRevisor";
@@ -72,6 +73,7 @@ class voDemanda extends voentidade {
 	static $nmAtrDtMonitoramento =  "dem_dtmonitoramento";
 	//lembrar que o PRT foi migrado do demandatramitacao para ca
 	static $nmAtrProtocolo = "dtm_prt";
+	static $ID_REQ_PRTPrincipal = "ID_REQ_PRTPrincipal";
 	
 	private $voDemandaTramitacaoAux = null;
 	

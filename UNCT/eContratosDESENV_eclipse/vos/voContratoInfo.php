@@ -62,7 +62,9 @@ Class voContratoInfo extends voentidade{
 	
 	static $nmAtrEmailsAlternativosGestao = "ctinf_emails_alter";	
 	
+	static $nmAtrCdPlContratacaoRemessaTCE = "ctinf_processo_remessaTCE_cd";
 	static $nmAtrPlContratacaoPNCP = "ctinf_processo_PNCP";	
+	
 	static $nmAtrContratoPNCP = "ctinf_contrato_PNCP";
 	static $nmAtrCdPlContratacaoPNCP = "ctinf_processo_PNCP_cd";
 	static $nmAtrAnoPlContratacaoPNCP = "ctinf_processo_PNCP_ano";
@@ -116,6 +118,7 @@ Class voContratoInfo extends voentidade{
 	var $plContratacaoPNCP;
 	var $contratoPNCP;
 	var $cdPlContratacaoPNCP;
+	var $cdPlContratacaoRemessaTCE;
 	var $anoPlContratacaoPNCP;
 	var $cdContratoPNCP;
 	var $anoContratoPNCP;
@@ -231,6 +234,7 @@ Class voContratoInfo extends voentidade{
 				self::$nmAtrContratoPEIntegrado,
 				self::$nmAtrEmailsAlternativosGestao,
 				
+		        self::$nmAtrCdPlContratacaoRemessaTCE,
 		        self::$nmAtrPlContratacaoPNCP,
 		    self::$nmAtrContratoPNCP,
 		    self::$nmAtrCdPlContratacaoPNCP,
@@ -409,8 +413,8 @@ Class voContratoInfo extends voentidade{
 			
 			$retorno["Indice.Reajuste"] = $this->indiceReajuste;
 				
-			if($this->vopl->cdModalidade == dominioModalidadeProcLicitatorio::$CD_MODALIDADE_DISPENSA){
-				$retorno["Dispensa"] = $this->vopl->cdDispensaArtigo;
+			if(in_array($this->vopl->cdModalidade, dominioModalidadeProcLicitatorio::getColecaoDispensa())){
+				$retorno["Art.Dispensa"] = $this->vopl->cdDispensaArtigo;
 			}
 		}
 		
@@ -562,6 +566,8 @@ Class voContratoInfo extends voentidade{
 		$this->plContratacaoPNCP = $registrobanco[self::$nmAtrPlContratacaoPNCP];
 		$this->contratoPNCP = $registrobanco[self::$nmAtrContratoPNCP]; 
 		$this->cdPlContratacaoPNCP = $registrobanco[self::$nmAtrCdPlContratacaoPNCP];
+		$this->cdPlContratacaoRemessaTCE = $registrobanco[self::$nmAtrCdPlContratacaoRemessaTCE];
+		
 		$this->anoPlContratacaoPNCP = $registrobanco[self::$nmAtrAnoPlContratacaoPNCP];
 		$this->cdContratoPNCP = $registrobanco[self::$nmAtrCdContratoPNCP];
 		$this->anoContratoPNCP = $registrobanco[self::$nmAtrAnoContratoPNCP];
@@ -633,6 +639,7 @@ Class voContratoInfo extends voentidade{
 		$this->plContratacaoPNCP = $_POST[self::$nmAtrPlContratacaoPNCP];
 		$this->contratoPNCP = $_POST[self::$nmAtrContratoPNCP];
 		$this->cdPlContratacaoPNCP = $_POST[self::$nmAtrCdPlContratacaoPNCP];
+		$this->cdPlContratacaoRemessaTCE = $_POST[self::$nmAtrCdPlContratacaoRemessaTCE];
 		$this->anoPlContratacaoPNCP = $_POST[self::$nmAtrAnoPlContratacaoPNCP];
 		$this->cdContratoPNCP = $_POST[self::$nmAtrCdContratoPNCP];
 		$this->anoContratoPNCP = $_POST[self::$nmAtrAnoContratoPNCP];
@@ -891,7 +898,7 @@ Class voContratoInfo extends voentidade{
 	    $contratoPNCP = $this->contratoPNCP;
 	    if(isAtributoValido($contratoPNCP)){
 	        $fonte = dominioTipoFonteRecurso::getTpFontePorTpContrato($this->tipo);
-	        $cnpjTermo = acessoPNCP::getCNPJPorFonte($fonte);
+	        $cnpjTermo = acessoSistemasExternos::getCNPJPorFonte($fonte);
 	        $cnpjPNCP = getCNPJPorNumeroContratoPNCP($contratoPNCP);
 	        if($cnpjTermo != $cnpjPNCP){
 	            $cnpjTermoForm = documentoPessoa::getNumeroDocFormatado($cnpjTermo, true);
@@ -901,6 +908,10 @@ Class voContratoInfo extends voentidade{
 	            throw new excecaoGenerica($message);
 	        }
 	    }
+	}
+	
+	function getNmImagemLogoSuperior(){
+	    return constantes::$NM_IMAGEM_LOGO_SISTEMA_VERMELHO;
 	}
 	
 }

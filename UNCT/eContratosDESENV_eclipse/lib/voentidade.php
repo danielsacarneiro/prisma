@@ -1118,6 +1118,20 @@ class voentidade extends multiplosConstrutores {
 	    return !contemElementoDiferente(explode($separator, $chave), array(""));
 	}
 	
+	function getNmImagemLogo($chaveopcional=null){
+	    if(!isAtributoValido($chaveopcional)){
+	        $chaveopcional = $this->getNmClassVO();
+	    }
+	    
+	    if (method_exists ( $this, "getNmImagemLogoSuperior" )) {
+	        return $this->getNmImagemLogoSuperior();
+	    }
+	    
+	   $array[voContratoInfo::getNmClassVO()] = constantes::$NM_IMAGEM_LOGO_SISTEMA_LARANJA;	   
+	   $array[voContratoInfo::getTituloJSPConsolidacao()] = constantes::$NM_IMAGEM_LOGO_SISTEMA_VERMELHO;
+	   return $array[$chaveopcional];
+	}
+	
 	/*function copiarDadosEntidade($voentidade){
 		$voentidade = new vocontrato();
 		$registro = $voentidade->getRegistroGenerico();

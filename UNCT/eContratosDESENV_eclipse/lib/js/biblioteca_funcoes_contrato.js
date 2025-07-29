@@ -1717,3 +1717,19 @@ function criarNovoComponenteContratada(nmdiv, arrayInfoCampoOriginal) {
 	    //inputBorracha.addEventListener('click', limparCamposColecaoDeCamposFormulario([inputDoc,inputDs]));
 	    //var input = criarCampoClonadoHTML(nmdiv, nmCampoLupaOriginal);    
  }
+ 
+ function copiarFiltroTermoContrato(chave, pArray) {
+ 	var campoAno = getElementByIdValido(pArray[0]);
+ 	var campoCd = getElementByIdValido(pArray[1]);
+ 	var campoTipo = getElementByIdValido(pArray[2]);
+ 	var campoCdEspecie = getElementByIdValido(pArray[3]);
+ 	var campoSqEspecie = getElementByIdValido(pArray[4]);
+ 	
+ 	var arrayChave = chave.split("*");
+ 	campoAno.value = arrayChave[1];
+ 	campoCd.value = arrayChave[2];
+ 	campoTipo.value = arrayChave[3];
+ 	//campoCdEspecie.value = arrayChave[1];
+ 	//campoSqEspecie.value = arrayChave[1];
+ }
+

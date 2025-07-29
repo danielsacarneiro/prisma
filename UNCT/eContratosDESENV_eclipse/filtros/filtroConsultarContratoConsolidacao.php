@@ -1149,9 +1149,11 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 		$retorno = array (
 				dominioFaseDemanda::$CD_ASSINADO =>  "$nmTab." . vocontrato::$nmAtrDtAssinaturaContrato,
 				dominioFaseDemanda::$CD_PUBLICADO => "$nmTab." . vocontrato::$nmAtrDtPublicacaoContrato,
+		        dominioFaseDemanda::$CD_REMESSA_TCE => "$nmTab." .vocontrato::$nmAtrIdRemessaTCE,
 				dominioFaseDemanda::$CD_PEINTEGRADO => voContratoInfo::$nmAtrContratoPEIntegrado,
 		      dominioFaseDemanda::$CD_PNCP => voContratoInfo::$nmAtrPlContratacaoPNCP,
 		      dominioFaseDemanda::$CD_PNCP_Contrato => voContratoInfo::$nmAtrContratoPNCP,
+
 		);
 	
 		return $retorno;
@@ -1748,7 +1750,6 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 		$nmTabelaContratoDemandaContrato = vocontrato::getNmTabela();
 		$nmTabelaDemandaContratoTA = voDemandaContrato::getNmTabela();
 		$nmTabelaDemanda = voDemanda::getNmTabela();		
-		$nmTabelaDemandaTramitacao = voDemandaTramitacao::getNmTabela();
 		$nmTabelaDemandaTramMax = STATIC::$NM_TABELA_DEMANDA_TRAM_MAXIMA;
 		
 		if($isFiltroExists){
@@ -1843,15 +1844,14 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 			$faseDemanda[$existeConsultaPorFaseNaoPublicado] = $cdPublicadoSIM;
 		}
 			
-		$nmTabelaDemandaContratoTA = voDemandaContrato::getNmTabela();
-		$retornoX = "$nmTabelaDemanda." . voDemanda::$nmAtrAno . ",$nmTabelaDemanda." . voDemanda::$nmAtrCd . ",$nmTabelaDemanda." . voDemanda::$nmAtrInDesativado;
+		//$nmTabelaDemandaContratoTA = voDemandaContrato::getNmTabela();
+		//$retornoX = "$nmTabelaDemanda." . voDemanda::$nmAtrAno . ",$nmTabelaDemanda." . voDemanda::$nmAtrCd . ",$nmTabelaDemanda." . voDemanda::$nmAtrInDesativado;
 		
 		$queryExists = static::getSQLTabelaEventualDemandaProrrogacao($nmTabContratoATUAL, $nmTabDemandaContratoATUAL);
 	
 		$operadorTemp = "EXISTS";
 		if($inTemDemandaProrrogacao == 'N'){
 			$operadorTemp = "NOT EXISTS";
-			//echooAdmin( "TESTE");
 		}
 	
 		$sql = " $operadorTemp ($queryExists)\n";

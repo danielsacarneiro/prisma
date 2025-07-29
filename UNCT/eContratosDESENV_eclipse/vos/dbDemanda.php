@@ -1559,6 +1559,7 @@ class dbDemanda extends dbprocesso {
 		$isDemandaTACSemContrato = $tipo == dominioTipoDemanda::$CD_TIPO_DEMANDA_TAC;
 		$temcontrato = isContratoValido ( $vocontrato );
 		
+		//throw new excecaoGenerica("caaaaaaaaaaalma " . $vo->cdPessoaRespUNCT);
 		if($temcontrato){
 			$cdEspecie = $vocontrato->cdEspecie;
 			$tipo = $vocontrato->tipo;
@@ -3035,6 +3036,9 @@ class dbDemanda extends dbprocesso {
 	        if(!$vodoc->isNmArquivoFisicoValido()){
 	            throw new excecaoGenerica("Erro publicação: Nome arquivo pdf inválido! Verifique o endereço e nome do documento relacionado à demanda " . $vodoc->getTituloJSPComLinkPesquisa());
 	        }
+	        
+	        $dbcontrato = new dbcontrato();
+	        $dbcontrato->validarObjeto($vocontrato);
 	        	        
 	        if($ispublicacaoTCE){
 	            if(!isAtributoValido($vocontrato->fundamentacaoLegal)){
@@ -3143,6 +3147,12 @@ class dbDemanda extends dbprocesso {
 	    // varDumpAdmin($vo);
 	}	
 		
+	/**
+	 * 
+	 * @param vodemanda $vo
+	 * @param array $registro
+	 * @param boolean $isRetificacao
+	 */
 	function publicarTCE($vo, $registro, $isRetificacao=false){	   
 	    //throw new excecaoGenerica("CAAAAAAAAAAALMA ANDRIELE");
 	    
@@ -3186,11 +3196,14 @@ class dbDemanda extends dbprocesso {
     	               $ex->acrescentarMsgExcecao("PL SEFAZ não encontrado no Remessa TCE!");
     	               throw $ex;	               
     	           }else if(isOrgaoSAD($cdorgaopl)){
-    	               THROW NEW excecaoGenerica("CAAAAAAAAALMA SAD!");
-    	               
-    	               $idProcSad = "XXXX";
-    	               $ex->acrescentarMsgExcecao("Erro ao buscar processo de contratação '$idProcSad' na SAD!");
-    	               throw $ex;
+    	               //THROW NEW excecaoGenerica("CAAAAAAAAALMA SAD!");
+    	               $arrayProcSAD = array($token, $registro);
+    	               $arrayProcSAD[acessoRemessaTCE::$NmParametroCdOrgaoPL] = $cdorgaopl;
+    	               //$array = consultarProcessoContratacaoTCE($arrayProcSAD);
+    	               $idpl = $vocontratoinfo->cdPlContratacaoRemessaTCE;
+    	               if(!isAtributoValido($idpl )){
+    	                   throw new excecaoAtributoObrigatorio("Informe o id. do processo de contratação da SAD!", null, $vocontratoinfo);
+    	               }    	               
     	           }else{
     	               $temATA = isContratoARP($vocontratoinfo);
     	               //so levanta a excecao se nao for contrato de ATA
@@ -3210,7 +3223,9 @@ class dbDemanda extends dbprocesso {
     	    $dados = $array[2];
     	    if(isAtributoValido($nmatributoretorno_pl)){
     	        $id = $dados[$nmatributoretorno_pl];
-    	    }	    
+    	    }else{
+    	        $id = $idpl;
+    	    }
     	    //o id eh o identificador do processo licitatorio no remessa
     	    $registro["id"] = $id;
     	}
@@ -3232,19 +3247,23 @@ class dbDemanda extends dbprocesso {
 	                acessoRemessaTCE::inserirDocumentoInstrumentoJuridico($token, $cnpj, $vocontrato, $vodoc, "Mater");
 	            }	            
 	            
-	            try {
+	            /*try {
 	                acessoRemessaTCE::alterarEstagioInstrumentoJuridico($token, $cnpj, $vocontrato, dominioEstagioRemessaTCE::$CD_EM_EXECUCAO, "Em execução");
 	            } catch (Exception $e) {
 	               $vo->acrescentarMsgComplementarRetornoTela(getTextoHTMLDestaqueAmarelo("Erro ao alterar estágio do termo: " . $e->getMessage()));
-	            }	            
+	            }*/	            
 	        }
 	        
 	        $pArrayNmAtributos[vocontrato::$nmAtrIdRemessaTCE] = array("idRemessaTCE", dominioTpDadosSQL::$CD_TP_DADO_NUMERO, $idContratoRemessaTCE);	        
 	        //$vocontrato->idRemessaTCE = $idContratoRemessaTCE;
 	        $dbcontrato = new dbcontrato();
-	        $dbcontrato->copiarConexao($this);
-	        
+	        $dbcontrato->copiarConexao($this);	        
 	        $dbcontrato->alterarVOAtributosEspecificos($vocontrato, $pArrayNmAtributos, false);
+	        
+	        //altera situacao demanda
+	        $pArrayNmAtributosDemanda[voDemanda::$nmAtrSituacao] = array("situacao", dominioTpDadosSQL::$CD_TP_DADO_NUMERO, dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_EM_ANDAMENTO);
+	        $this->alterarVOAtributosEspecificos($vo, $pArrayNmAtributosDemanda, false);
+	        $vo->acrescentarMsgComplementarRetornoTela("Alterando situacao demanda.");
 	        
 	        //$vo = new voDemanda();
 	        $msg = "Publicação 'TCE' com o id $idContratoRemessaTCE registrada no econti na função '".vocontrato::getTituloJSP()."'";
@@ -3348,36 +3367,7 @@ class dbDemanda extends dbprocesso {
 	    }
 	    
 	    $vo->acrescentarMsgComplementarRetornoTela($msg);
-
-	    
-	    // Start transaction
-	    /*$this->cDb->retiraAutoCommit ();
-	    try {
-	        $conexao = $this->cDb;
-	        
-	        $voDemanda = new voDemanda ();
-	        $voDemanda = $vo->getVOPai ();
-	        $voDemanda->dbprocesso->cDb = $conexao;
-	        
-	        $voDemanda->alterarsituacaodemanda;
-	        
-	        // a transacao ja eh controlada acima
-	        $this->incluirDemandaTramitacaoSEMControleTransacao ( $vo, null, true );
-	        
-	        //enviarEmailResponsavel($vo, $voDemanda);
-	        
-	        //$vo = new voDemandaTramitacao();
-	        $voDemanda->acrescentarMsgComplementarRetornoTela($vo->getMsgComplementarRetornoTela());
-	        
-	        // End transaction
-	        $this->cDb->commit ();
-	        
-	        //$this->confirmarEnvioEmailTramitacao($vo);
-	    } catch ( Exception $e ) {
-	        $this->cDb->rollback ();
-	        throw $e;
-	    }*/
-	    
+	    	    
 	    return $voDemanda;
 	}
 	

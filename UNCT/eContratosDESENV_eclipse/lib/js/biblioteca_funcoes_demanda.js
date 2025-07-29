@@ -233,10 +233,41 @@ function setFiltroDemandaPorUsuario(pArrayIdCampos){
 }
 
 function selecionaResponsavelDistribuicao(idcampousuresp,nmcampousuresp, pIdCriterioFila){
+	var parametrosArray = [idcampousuresp, nmcampousuresp, null, pIdCriterioFila];
+	selecionaResponsavelDistribuicaoArray(parametrosArray);
+}
+
+/**
+ * usar selecionaUsuarioRespDistribuicao
+ * @deprecated
+ */
+function selecionaResponsavelDistribuicaoArray(pArray){
+	//alert(pArray);
+	/*for(o=0;o<pArray.length;o++){
+		alert(pArray[o]);		
+	}*/
+	var idcampousuresp = pArray[0];
+	var nmcampousuresp = pArray[1];
+	var idcampousuresplogin = pArray[2];
+	var pIdCriterioFila  = pArray[3];
+		
+	var idcampoCdusurespprox = pArray[4];
+	var idcampoNmusurespprox = pArray[5];
+	var idcampoLoginUsurespprox = pArray[6];	
+	
+	if(!isAtributoValido(idcampoCdusurespprox)){
+		idcampoCdusurespprox = "ID_REQ_CdProxUsuarioFila";
+	}
+	
+	if(!isAtributoValido(idcampoNmusurespprox)){
+		idcampoNmusurespprox = "ID_REQ_NmProxUsuarioFila";
+	}
+	
 	var campoCdusuresp = getElementByIdValido(idcampousuresp);
 	var campoNmusuresp = getElementByIdValido(nmcampousuresp);
-	var campoCdusurespprox = getElementByIdValido("ID_REQ_CdProxUsuarioFila");
-	var campoNmusurespprox = getElementByIdValido("ID_REQ_NmProxUsuarioFila");
+	var campoCdusurespprox = getElementByIdValido(idcampoCdusurespprox);
+	var campoNmusurespprox = getElementByIdValido(idcampoNmusurespprox);
+	var campoLoginUsurespprox = getElementByIdValido(idcampoLoginUsurespprox);
 	var campoCriterioFila = getElementByIdValido(pIdCriterioFila);
 	
 	/*alert(campoCdusuresp.id);
@@ -254,6 +285,12 @@ function selecionaResponsavelDistribuicao(idcampousuresp,nmcampousuresp, pIdCrit
 	/*alert(campoCdusuresp[1].value);
 	alert(campoCdusurespprox.value);*/
 
+	var campoidcampousuresplogin = null;
+	var temlogin = false; 
+	if(isAtributoValido(idcampousuresplogin)){
+		campoidcampousuresplogin = getElementByIdValido(idcampousuresplogin);
+		temlogin = campoidcampousuresplogin != null && campoLoginUsurespprox != null;
+	}
 	//se for select-one, nao precisa selecionar o nome
 	if(campoCdusuresp.type != "select-one"){
 		var desresponsavel = "responsável";
@@ -263,9 +300,59 @@ function selecionaResponsavelDistribuicao(idcampousuresp,nmcampousuresp, pIdCrit
 			exibirMensagem("Não há "+desresponsavel+" a indicar. Verifique com a gestão.");
 		}
 	}
+	
+	if(temlogin){
+		campoLoginUsurespprox.value = campoidcampousuresplogin.value;
+	}
+	
 	if(campoCriterioFila != null){
 		exibirMensagem("Critério: " + campoCriterioFila.value);
 	}
+}
+
+function selecionaUsuarioRespDistribuicao(pArrayCampos, pIdCriterioFila){
+	//alert(pArray);
+	/*for(o=0;o<pArray.length;o++){
+		alert(pArray[o]);		
+	}*/		
+	var idCampoCdUsuRespTela = pArrayCampos[0];
+	var idCampoNomeUsuRespTela = pArrayCampos[1];
+	var idCampoChaveDadosProxFila = pArrayCampos[2];
+	
+	var idChaveDadosUsuTela = getIdComponenteHTMLPorChave(idCampoCdUsuRespTela, idCampoChaveDadosProxFila);  
+	var campoDadosProxFila = getElementByIdValido(idCampoChaveDadosProxFila);
+	var campoDadosUsuTela = getElementByIdValido(idChaveDadosUsuTela);
+	var campoCdUsuRespTela = getElementByIdValido(idCampoCdUsuRespTela);
+	var campoNomeUsuRespTela = getElementByIdValido(idCampoNomeUsuRespTela);
+	var campoCriterioFila = getElementByIdValido(pIdCriterioFila);
+	
+	var chave = campoDadosProxFila.value;
+	var arrayDados = chave.split("*");
+	//ver vocontratoinfo->getValorChaveDadosUsuarioDistribuicao
+	var cdUsu = arrayDados[0];	
+	var nomeUsu = arrayDados[1];
+	var emailUsu = arrayDados[2];
+	var msgExibir = "Usuário selecionado: " + nomeUsu;	
+	
+	if(isAtributoValido(cdUsu)){
+		campoCdUsuRespTela.value = cdUsu;
+		//se for select-one, nao precisa selecionar o nome
+		if(campoCdUsuRespTela.type != "select-one"){
+			campoNomeUsuRespTela.value = nomeUsu;
+		}
+	}else{
+		exibirMensagem("Não há usuário para selecionar!");
+	}
+	
+	//campoDadosUsuTela serve para guardar os dados a serem usados do usuario de forma compilada
+	if(campoDadosUsuTela != null){
+		campoDadosUsuTela.value = campoDadosProxFila.value;
+	}
+	
+	if(campoCriterioFila != null){
+		msgExibir += "\nCritério: " + campoCriterioFila.value;		
+	}
+	exibirMensagem(msgExibir);
 }
 
 function getSituacaoDemanda(chave){
@@ -417,4 +504,12 @@ function formataCampoEnvioEmailAuxiliar(msgDespachoAProcurar, pNmCampoTextoDespa
 	}	
 	return true;
 }
+
+function getIdComponenteHTMLPorChave(chave, id, separador=null){
+	if(!isAtributoValido(separador)){
+		separador = "*"; 
+	}
+	return chave + separador + id;
+}
+
 

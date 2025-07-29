@@ -244,7 +244,24 @@ function setCabecalho($titulo) {
 function setCabecalhoEmail($titulo, $mail) {
 	return setCabecalhoPorNivel ( $titulo, null , $mail);
 }
-function setTituloPaginaPorNivel($titulo, $qtdNiveisAcimaEmSeEncontraPagina) {
+
+/** 
+ * @param voentidade $voentidade
+ * @param string $tituloopcional
+ * @return string
+ */
+function setTituloPaginaVO($voentidade, $tituloopcional=null) {
+    if(!isAtributoValido($tituloopcional)){
+        $tituloopcional = $voentidade::getNomeObjetoJSP();
+    }
+    $nmimagemlogosuperior = $voentidade->getNmImagemLogo();    
+    return setTituloPaginaPorNivel($tituloopcional, null, $nmimagemlogosuperior);    
+}
+
+function setTituloPaginaPorNivel($titulo, $qtdNiveisAcimaEmSeEncontraPagina, $nmimagemlogosuperior=null) {
+    if(!isAtributoValido($nmimagemlogosuperior)){
+        $nmimagemlogosuperior = constantes::$NM_IMAGEM_LOGO_SISTEMA_LARANJA;
+    }
 	$pastaCSS = caminho_css;
 	$pastaCSS = subirNivelPasta ( $pastaCSS, $qtdNiveisAcimaEmSeEncontraPagina );
 	
@@ -266,7 +283,7 @@ function setTituloPaginaPorNivel($titulo, $qtdNiveisAcimaEmSeEncontraPagina) {
 	$html .= "\n<LINK href='" . $pastaCSS . "econti3_bundle.css' rel='stylesheet' type='text/css'>\n";
 	
 	$pastaImagens = getPastaImagensPorNivel ( $qtdNiveisAcimaEmSeEncontraPagina );
-	$html .= "<link rel='icon' href='" . $pastaImagens . constantes::$NM_IMAGEM_LOGO_SISTEMA_LARANJA . "' type='image/x-icon'>";
+	$html .= "<link rel='icon' href='" . $pastaImagens .  $nmimagemlogosuperior . "' type='image/x-icon'>";
 			
 	$html .= "\n<SCRIPT language='JavaScript' type='text/javascript' src='" . $pastaJS . "mensagens_globais.js'></SCRIPT>\n";		
 	

@@ -9,6 +9,8 @@ include_once 'normativos.php';
   	static $URL_PAGINA_INICIAL_SISTEMA = "/wordpress/UNCT/eContratosDESENV_eclipse/index.php";
   	static $NM_IMAGEM_LOGO_SISTEMA= "logo_bola.png";
   	static $NM_IMAGEM_LOGO_SISTEMA_LARANJA= "logo_bola.laranja.png";
+  	static $NM_IMAGEM_LOGO_SISTEMA_VERDE = "logo_bola_verde.png";
+  	static $NM_IMAGEM_LOGO_SISTEMA_VERMELHO = "logo_bola_vermelho.png";
   	
   	//static $SERVIDOR_strWSDL = 'http://10.8.201.70/sei/controlador_ws.php?servico=sei';
   	static $IP_SERVIDOR_ACESSO_SEI = '200.238.74.179';

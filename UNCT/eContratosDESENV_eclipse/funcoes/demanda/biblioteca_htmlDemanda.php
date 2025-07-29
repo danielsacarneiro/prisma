@@ -1710,9 +1710,6 @@ function enviarEmailResponsavel($vo, $voDemandaInclusao=null){
 	if(isAtributoValido($msgAux)){
 		//$msgComple = $vo->getMsgComplementarRetornoTela();
 		$vo->setMsgComplementarRetornoTela("$msgAux", false);
-		if($voDemandaInclusao != null){
-			$voDemandaInclusao->setMsgComplementarRetornoTela("$msgAux", false);
-		}
 	}	
 }
 
@@ -1818,6 +1815,13 @@ function getVOUsuarioProxDemanda($vodemanda=null, $inTipoUsuario=null, $cdRespon
 	return voUsuarioInfo::getVODeRegistroBanco($colecao[0]);
 }
 
+/**
+ * 
+ * @param vodemanda $vodemanda
+ * @param string $inTipoUsuario
+ * @param string $cdResponsavelDemanda
+ * @return NULL[]|void[]|string[]|array[voUsuarioInfo, array]
+ */
 function getVOUsuarioProxDemandaArray($vodemanda=null, $inTipoUsuario=null, $cdResponsavelDemanda = null){
 	$dbprocesso = new dbFilaDistribuicao();
 	
@@ -1969,12 +1973,14 @@ function getRetornoHTMLProximoResponsavelDemanda($chave){
 		//$vousu = getVOUsuarioProxDemanda($vo,$tpUsuario, $cdResponsavelDemanda);
 		
 		$arrayproxfila = getVOUsuarioProxDemandaArray($vo,$tpUsuario, $cdResponsavelDemanda);
-		$vousu = $arrayproxfila[0];
+		$vousu = $arrayproxfila[0];		
 		
-		$idUsuProximo = $vousu->id;
+		$idUsuProximo = $vousu->id;		
 		$nmUsuProximo = $vousu->name;
 		$emailUsuProximo = $vousu->email;
-				
+			
+		//TRANSFORMAR NO FUTURO TODOS OS COMPOENTES DE DADOS DO USU EM 1 SO
+		$idInputChaveDadosUsu = voDemanda::$ID_REQ_ChaveDadosProxUsuarioFila;
 		$idinputCd = voDemanda::$ID_REQ_CdProxUsuarioFila;
 		$idinputNm = voDemanda::$ID_REQ_NmProxUsuarioFila;		
 		$idinputEmail = voDemanda::$ID_REQ_EmailProxUsuarioFila;
@@ -1985,6 +1991,7 @@ function getRetornoHTMLProximoResponsavelDemanda($chave){
 		$retorno .= getInputHidden($idinputNm, $idinputNm, $nmUsuProximo);
 		$retorno .= getInputHidden($idinputEmail, $idinputEmail, $emailUsuProximo);
 		$retorno .= getInputHidden($idinputtp, $idinputtp, $tpUsuario);
+		$retorno .= getInputHidden($idInputChaveDadosUsu, $idInputChaveDadosUsu, $vousu->getValorChaveDadosUsuarioDistribuicao());
 				
 		$criterio = dominioFilaUsuarioDistribuicao::getCdFilaDistribuicaoGeral($vo, $idChaveResp);
 		//varDumpAdmin($criterio);
@@ -2019,6 +2026,8 @@ function getCampoDadosDemanda($vo=null, $nmClass = "camponaoobrigatorio", $array
 function formataTextoImportacaoPublicacao($texto){
 	$retorno = str_replace("-", "", $texto);
 	$retorno = str_replace(" ", "", $retorno);
+	//as vezes o Ó minusculo se confunde com o grau
+	$retorno = str_replace("o", "º", $retorno);
 	return $retorno;
 }
 
@@ -2105,7 +2114,7 @@ function atualizarArquivoPublicacaoContratoTexto($datahtmlpublicacao, $arquivopu
         
         $texto = normalizarString($texto);
         
-        throw new excecaoGenerica("PARA VALIDAR SE O TEXTO ESTA CORRETO:<BR>$texto");
+       // throw new excecaoGenerica("PARA VALIDAR SE O TEXTO ESTA CORRETO:<BR>$texto");
     }else{
         $log .= "Publicação se dará por leitura do texto inserido!";        
         if(!isAtributoValido($texto)){
@@ -2576,6 +2585,8 @@ function getSEIExibicaoPadraoEcontiArray($pArray){
     $comLinkCopiar=$pArray[6];
     $textomouseover=$pArray[7];
     $comDadosSetoresSEI=getAtributoComoBooleano($pArray[8]);
+    $arrayDimensoesImagem = $pArray[9];
+    $atualizarResponsavelNoSEI = getAtributoComoBooleano($pArray[10]);
         
 	if(isAtributoValido($SEI)){
 	    //$SEI = voDemanda::formataPRTParaApenasNumero($SEI);
@@ -2586,8 +2597,9 @@ function getSEIExibicaoPadraoEcontiArray($pArray){
 		$href .= "redirecionamento.php?chave=$SEI";
 		
 		if(isAtributoValido($imagem)){			
-			$arrayimagemlink = array($href, $imagem, null, null, $labelOpcional, "_blank");
+		    $arrayimagemlink = array($href, $imagem, null, $textomouseover, $labelOpcional, "_blank");
 			$arrayimagemlink[6] = false;
+			$arrayimagemlink[8] = $arrayDimensoesImagem;
 			$retorno = getImagemLinkArray($arrayimagemlink);				
 		}else{
 		    $SEI = voDemandaTramitacao::getNumeroPRTComMascara($SEI,false);
@@ -2683,7 +2695,7 @@ function validaFechamentoDemandaSEI($voDemanda, $dbconexaoDemandaOpcional = null
 		$objWS = getObjetoComunicacaoSEI();
 		$ret = consultarProcessoSEIVariasUnidades($objWS, $SEI);
 			
-		$array = getUnidadesRetornoSEIConsulta($ret);		
+		$array = getIdUnidadesRetornoSEIConsulta($ret);		
 		//varDumpAdmin($array);
 		if(!isColecaoVazia($array)){
 		    

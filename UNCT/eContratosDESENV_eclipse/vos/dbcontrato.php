@@ -240,6 +240,7 @@ class dbcontrato extends dbprocesso {
 	            $nmTabelaPessoa . "." . vopessoa::$nmAtrDoc,
 	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrInEscopo,
 	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrCdClassificacao,
+	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrCdPlContratacaoRemessaTCE,
 	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrAnoPlContratacaoPNCP,
 	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrCdPlContratacaoPNCP,
 	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrPlContratacaoPNCP,
@@ -860,9 +861,15 @@ class dbcontrato extends dbprocesso {
 		return $colecao[0][$nmColunaSq];
 	}
 			
+	/**
+	 * 
+	 * @param vocontrato $vo
+	 */
 	function validarObjeto($vo){
 		//$vo = new vocontrato();
-		$isReajuste = $vo->temAtributo(dominioTipoDemandaContrato::$CD_TIPO_REAJUSTE, $vo->inCaracteristicas);
+	    $caracteristicas = $vo->inCaracteristicas;
+	    $isReajuste = $vo->temAtributo(dominioTipoDemandaContrato::$CD_TIPO_REAJUSTE, $caracteristicas);
+	    $isProrrog = $vo->temAtributo(dominioTipoDemandaContrato::$CD_TIPO_PRORROGACAO, $caracteristicas);
 		$objeto = $vo->objeto;		
 		$objeto = ltrim($objeto);
 		$vo->objeto = $objeto;
@@ -883,11 +890,15 @@ class dbcontrato extends dbprocesso {
 			throw new excecaoAtributoInvalido("Verifique a descrição correta para o objeto do termo, considerando tratar-se de alteração de valor. Inclua palavras tais como '".implode(",", $arraystrValidar)."'");
 		}
 		
+		$arraystrValidar = array("prorrog");
+		if($isProrrog && !existePeloMenosUmItemNoArrayOuString($arraystrValidar, $objeto, false)){
+		    throw new excecaoAtributoInvalido("Verifique a descrição correta para o objeto do termo, considerando tratar-se de prorrogação de prazo. Inclua palavras tais como '".implode(",", $arraystrValidar)."'");
+		}		
 	}
 	
 	/**
 	 * valida o contrato
-	 * @param string $vo
+	 * @param vocontrato $vo
 	 * @throws excecaoAtributoInvalido
 	 * @throws excecaoAtributoObrigatorio
 	 * @throws excecaoGenerica
@@ -946,7 +957,7 @@ class dbcontrato extends dbprocesso {
 		}*/
 		$tratarComoApost = $isApost && !$isApostComoTA; 
 		if($tratarComoApost && !isAtributoValido($dtfimvigencia)){ 
-			throw new excecaoAtributoObrigatorio("Indique a data de fim de vigência para o apostilamento.");
+			throw new excecaoAtributoObrigatorio("Indique a data de fim de vigência para o apostilamento.", null, null, $vo);
 		}
 		
 		try{
@@ -960,27 +971,33 @@ class dbcontrato extends dbprocesso {
 		    $vocontratobase = null;
 		}			
 		
-		if(!$isMater && !$naovalidadata){
-			//quando for inclusao, procura o ultimo termo mesmo que em data futura pra validar
-			//CONFIRMAR SE O USO DO $isAlteracao ESTÁ CORRETO
-			//COMENTÁRIO INSERIDO EM 19/11/2024 quando andrielle tentava fechar a demanda do 6 TA ao CSAFI 39/19			
-			try{
-				$registrotemp =  getColecaoUltimoContratoDaExecucaoAssinado($vo, $vo->dtAssinatura, true, true, !$isAlteracao);
-			}catch (excecaoChaveRegistroInexistente $ex){
-				$naovalidadata = $naovalidadata || validaApostilamentoEmpenhoSemVigencia($vo);
-			}						  
-			//varDumpAdmin($registrotemp);
-			//$registrotemp = getRegistroContratoVigenteValido($vo, $vo->dtAssinatura, true, FALSE, true);
-			$registrocontrato = $registrotemp[0];			  
-			$vocontratotemp = vocontrato::getVODeRegistroBanco($registrocontrato);
-			//varDumpAdmin($registrotemp);
-			//$vocontratotemp = new vocontrato();
-			$isEscopo = getAtributoComoBooleano($vocontratoinfotemp->inEscopo);
-			$dsTermoUltProrrog = $vocontratotemp->getMensagemRetornoTelaSucesso();
-			$dsTermoUltProrrog = "($dsTermoUltProrrog)";
-			$dtfimvigenciaAtualValida = $vocontratotemp->dtVigenciaFinal;
-		}
-		
+		if(!$isMater){
+		    $fundamentacaolegal = $vo->fundamentacaoLegal;
+		    if(!existeStr1NaStr2PHP("art", $fundamentacaolegal)){
+		        //quando nao eh mater, eh necessario indicar os artivos que fundamentam o termo
+		        throw new excecaoAtributoObrigatorio("Para 'aditivos', indique o dispositivo legal da fundamentação legal.", null, null, $vo);		        
+		    }
+		    if(!$naovalidadata){
+		        //quando for inclusao, procura o ultimo termo mesmo que em data futura pra validar
+		        //CONFIRMAR SE O USO DO $isAlteracao ESTÁ CORRETO
+		        //COMENTÁRIO INSERIDO EM 19/11/2024 quando andrielle tentava fechar a demanda do 6 TA ao CSAFI 39/19
+		        try{
+		            $registrotemp =  getColecaoUltimoContratoDaExecucaoAssinado($vo, $vo->dtAssinatura, true, true, !$isAlteracao);
+		        }catch (excecaoChaveRegistroInexistente $ex){
+		            $naovalidadata = $naovalidadata || validaApostilamentoEmpenhoSemVigencia($vo);
+		        }
+		        //varDumpAdmin($registrotemp);
+		        //$registrotemp = getRegistroContratoVigenteValido($vo, $vo->dtAssinatura, true, FALSE, true);
+		        $registrocontrato = $registrotemp[0];
+		        $vocontratotemp = vocontrato::getVODeRegistroBanco($registrocontrato);
+		        //varDumpAdmin($registrotemp);
+		        //$vocontratotemp = new vocontrato();
+		        $isEscopo = getAtributoComoBooleano($vocontratoinfotemp->inEscopo);
+		        $dsTermoUltProrrog = $vocontratotemp->getMensagemRetornoTelaSucesso();
+		        $dsTermoUltProrrog = "($dsTermoUltProrrog)";
+		        $dtfimvigenciaAtualValida = $vocontratotemp->dtVigenciaFinal;
+		    }
+		}		
 		if($isProrrog){
 			if(!$naovalidadata && isAtributoValido($dtiniciovigencia)){				
 				$dtiniciocorreta = getData($vocontratotemp->dtVigenciaFinal);

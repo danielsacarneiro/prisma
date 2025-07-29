@@ -303,7 +303,8 @@ function exportarPlanilha(){
 .situacaodadosdestacadovermelho,
 .situacaodadosdestacadomarrom,
 .situacaodadosdestacadolaranja,
-.situacaodadosdestacadocinza {
+.situacaodadosdestacadocinza,
+.situacaodadosdestacadocinzaclaro {
       background-color: #28a745;
       color: white;
       padding: 1px 5px; /* distancia vertical e distancia horizontal*/
@@ -341,7 +342,11 @@ function exportarPlanilha(){
  .situacaodadosdestacadocinza {
     background-color: #B5B5B5;
 	color: black;
- }   
+ }  
+  .situacaodadosdestacadocinzaclaro {
+    background-color: #cccccc;
+	color: black;
+ } 
  .dadosresponsavel {
     background-color: B5B5B5;
 	color: black;
@@ -1197,8 +1202,8 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                     <TD class="tabeladados" <?=$msgAlertaSq?>>
                     <?php 
                     echo getHTMLRadioButtonConsulta($nmradio, $nmradio, $voAtual);
-                    if(isContratoValido($voContratoDadosDemandaAtual)){
-                    	$chavedemanda = $voAtual->getValorChaveHTML();
+                    $chavedemanda = $voAtual->getValorChaveHTML();
+                    if(isContratoValido($voContratoDadosDemandaAtual)){                    	
                     	$idchavehtlcontratohid = $chavedemanda;
                     	echo "\n" . getInputHidden($idchavehtlcontratohid, $idchavehtlcontratohid, $voContratoDadosDemandaAtual->getChaveHTMLIdHiddenContrato());
                     }
@@ -1220,7 +1225,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                   
                  /* $textodemanda = truncarStringHTML(strtolower($textodemanda), 100, true);
                   $textodemanda = truncarStringHTML(getStringMinuscula($textodemanda), 100, true);*/    
-                                    
+                              
                   $nmDivObjeto = "div".$chavedemanda;
                   $textodemanda = mb_strtolower($textodemanda);
                   $textodemanda = truncarStringHTMLComDivExpansivel($nmDivObjeto, $textodemanda, 150);                  

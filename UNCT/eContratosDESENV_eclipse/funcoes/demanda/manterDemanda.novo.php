@@ -442,17 +442,20 @@ echo getInputHidden(voDemanda::$ID_REQ_InNumeracaoTermo, voDemanda::$ID_REQ_InNu
 	            <TH class="campoformulario" nowrap width="1%">PRT/SEI(principal):</TH>
 	            <TD class="campoformulario" colspan=3>				
 	            <INPUT type="text" onkeyup="formatarCampoPRT(this, event);" id="<?=voDemanda::$nmAtrProtocolo?>" name="<?=voDemanda::$nmAtrProtocolo?>" value="<?=$vo->prt?>"  class="camponaoobrigatorio" size="30" required>
-							<SCRIPT language="JavaScript" type="text/javascript">
-				            	colecaoIDCdNaoObrigatorio = 
-					            	["<?=$nmCampoTpDemandaReajuste?>",
-					            	"<?=voDemanda::$nmAtrCdPessoaRespUNCT?>",
-					            	"<?=voDemanda::$nmAtrCdPessoaRespATJA?>",
-					            	"<?=voDemanda::$nmAtrCdPessoaRespApoio?>",
-					            	"<?=voDemanda::$nmAtrFase?>",
-					            	"<?=voDemanda::$nmAtrProtocolo?>",
-					            	<?=dominioFaseDemanda::getColecaoCdsSeparadorHTML($nmCampoFaseHtml, dominioFaseDemanda::getColecao($vo->tipo))?>];
-				            </SCRIPT>
-				            <INPUT type="checkbox" id="checkCdNaoObrigatorio" name="checkCdNaoObrigatorio" value="" onClick="validaFormRequiredCheckBox(this, colecaoIDCdNaoObrigatorio);"> <?=voMensageria::$DS_RESPONSABILIDADE_CAMPO_OBR?>	            
+	           	<?php
+	           	$pArrayCamposResponsabilidade = array(
+	           	        $nmCampoTpDemandaReajuste,
+	           	        voDemanda::$nmAtrCdPessoaRespUNCT,
+	           	        voDemanda::$nmAtrCdPessoaRespApoio,
+	           	        voDemanda::$nmAtrCdPessoaRespATJA,
+	           	        voDemanda::$nmAtrFase,
+	           	        voDemandaTramitacao::$nmAtrProtocolo,	            		
+	            		);
+	           	$arraytemp1 = dominio::getColecaoCdsComoArray(dominioFaseDemanda::getColecao($vo->tipo), $nmCampoFaseHtml);
+	           	$pArrayCamposResponsabilidade = array_merge($pArrayCamposResponsabilidade, $arraytemp1);
+	           	echo getInputCampoCheckResponsabilidade($pArrayCamposResponsabilidade);	           	
+	           	?>				            
+				</TD>	            
 	        </TR>	        
 			<?php 
 				include_once 'biblioteca_htmlDemanda.php';

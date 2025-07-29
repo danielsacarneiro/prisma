@@ -217,10 +217,11 @@ Class dominioSituacaoDemanda extends dominio{
 			$classColunaSituacao = "situacaodadosdestacadomarrom";
 		} else if($cdSituacao == dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_A_REVISAR){
 			$classColunaSituacao = "situacaodadosdestacadolaranja";
-		} else if($cdSituacao == dominioSituacaoDemanda::$CD_SITUACAO_PARA_FECHAMENTO
-				|| $cdSituacao == dominioSituacaoDemanda::$CD_SITUACAO_AGUARDANDO_LICON){
+		} else if($cdSituacao == dominioSituacaoDemanda::$CD_SITUACAO_AGUARDANDO_LICON){
 				$classColunaSituacao = "situacaodadosdestacadocinza";
-		}			
+		} else if($cdSituacao == dominioSituacaoDemanda::$CD_SITUACAO_PARA_FECHAMENTO){
+		        $classColunaSituacao = "situacaodadosdestacadocinzaclaro";
+		}
 		
 		return $classColunaSituacao;		
 	}	

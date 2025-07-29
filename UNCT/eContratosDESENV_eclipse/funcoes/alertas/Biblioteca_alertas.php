@@ -1025,10 +1025,14 @@ function getFiltroContratosAVencerImprorrog($inTemDemandaProrrogEmTratamento = n
 	return $filtro;	
 }
 
+/**
+ * 
+ * @param boolean $inTemDemandaProrrogEmTratamento
+ * @return filtroConsultarContratoConsolidacao
+ */
 function getFiltroContratosAVencer($inTemDemandaProrrogEmTratamento = null){
 	$filtro = new filtroConsultarContratoConsolidacao ( false );
 	$vo = new voContratoInfo();
-	$dbprocesso = new dbContratoInfo();
 
 	//$filtro->voPrincipal = $vo;
 	$filtro->setCdHistorico("N", $vo);
@@ -1104,6 +1108,24 @@ function criarAlertasEmailGestorColecaoContratosImprorrog(){
 	return criarAlertasEmailGestorColecaoContratos($filtro, $log, dominioTipoMensageria::$CD_CONTRATO_IMPRORROGAVEL);
 }
 
+function consultarContratosAlerta($filtro=null){
+    if($filtro == null){
+        $filtro = getFiltroContratosAVencer(constantes::$CD_NAO);
+    }
+    
+    $dbprocesso = new dbContratoInfo();
+    $nmTabelaContratoInfo = voContratoInfo::getNmTabela();
+    $filtro->cdAtrOrdenacao =
+    "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrTipoContrato
+    . ",".filtroConsultarContratoConsolidacao::$NmColQtdDiasParaVencimento
+    . ",$nmTabelaContratoInfo." . voContratoInfo::$nmAtrAnoContrato
+    . ",$nmTabelaContratoInfo." . voContratoInfo::$nmAtrCdContrato
+    ;
+    
+    $colecao = $dbprocesso->consultarTelaConsultaConsolidacao ($filtro);
+    return $colecao;
+}
+
 /**
  * cria os alertas (se nao existirem) a partir de uma colecao de contratos
  */
@@ -1112,18 +1134,19 @@ function criarAlertasEmailGestorColecaoContratos($filtro=null, $log=null, $tipoM
 		$filtro = getFiltroContratosAVencer(constantes::$CD_NAO);
 	}
 	$log .= $msgtemp = "<br>Início de verificação dos contratos a vencer que gerarão alertas - (". $filtro->qtdDiasParaVencimento . ") dias para o vencimento.";
-
-	$dbprocesso = new dbContratoInfo();
+	echoo($msgtemp);
+	
+	/*$dbprocesso = new dbContratoInfo();
 	$nmTabelaContratoInfo = voContratoInfo::getNmTabela();
 	$filtro->cdAtrOrdenacao =	
 	"$nmTabelaContratoInfo." . voContratoInfo::$nmAtrTipoContrato
 	. ",".filtroConsultarContratoConsolidacao::$NmColQtdDiasParaVencimento
 	. ",$nmTabelaContratoInfo." . voContratoInfo::$nmAtrAnoContrato
 	. ",$nmTabelaContratoInfo." . voContratoInfo::$nmAtrCdContrato
-	;
+	;	
+	$colecao = $dbprocesso->consultarTelaConsultaConsolidacao ($filtro);*/
 	
-	echoo($msgtemp);
-	$colecao = $dbprocesso->consultarTelaConsultaConsolidacao ($filtro);
+	$colecao = consultarContratosAlerta($filtro);
 	
 	if(!isColecaoVazia($colecao)){
 		//$colecao = array($colecao[0]);

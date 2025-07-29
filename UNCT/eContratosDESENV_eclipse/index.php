@@ -89,6 +89,9 @@ try{
         
         static $CD_EMAIL = 23;
         
+        static $CD_SULOG_PATRIMONIO = 24;
+        static $DS_SULOG_PATRIMONIO = "Patrimônio";
+        
         // DESCRICOES
         static $DS_DOCUMENTO = "Documentos";
         static $DS_ORGAO = "Órgâos";
@@ -148,6 +151,7 @@ try{
                     voMensageriaRegistro::getNomeClasse()=> "Msg.Registros",
                     static::$CD_PAINEL=> static::$DS_PAINEL ,
                     static::$CD_EMAIL=> static::$DS_EMAIL ,
+                    static::$CD_SULOG_PATRIMONIO => static::$DS_SULOG_PATRIMONIO,
             );
         }
         
@@ -156,6 +160,10 @@ try{
          * @return string[][]|NULL[][][]|string[][][]
          */
         static function getColecaoBotoes() {
+            $link = "http://sf013800/SULOG/patrimonio/login.php";
+            $link = getLinkJanelaAuxiliar($link, true, static::getDescricao(static::$CD_SULOG_PATRIMONIO));            
+            $colecaoSulog[static::$CD_SULOG_PATRIMONIO] = array(dominioIcones::$ID_ICONE => dominioIcones::$pasta, dominioMenu::$LINK => $link) ;
+            
             $colecaoTabelas[voDocumento::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$pasta) ;
             $colecaoTabelas[voorgao::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$tabela) ;
             $colecaoTabelas[vopessoa::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$usuarios) ;
@@ -165,6 +173,7 @@ try{
             $colecaoContratos[vocontrato::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$maos) ;
             $colecaoContratos[voContratoInfo::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$tabela) ;
             $colecaoContratos[static::$CD_CONTRATO_CONSOLIDADO] = array(dominioIcones::$ID_ICONE => dominioIcones::$camadas, dominioMenu::$LINK => caminho_funcoesHTML . "contrato_consolidacao") ;
+             
             $colecaoContratos[voContratoEvento::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$calendario) ;
             $colecaoContratos[voContratoEventoItem::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$caixas) ;
             $colecaoContratos[voContratoLicon::getNomeClasse() ] = array(dominioIcones::$ID_ICONE => dominioIcones::$balao) ;
@@ -183,7 +192,6 @@ try{
             }
             
             $link = "agendamento.php?".constantes::$ID_REQ_IN_ENVIAR_EMAIL ."=N";
-            //$link =  "javascript:var confirmatela=confirm( \"Confirma Operação?\" );if(confirmatela){abrirJanelaAuxiliar( \"$link\",true,false,false);}";
             $link = getLinkJanelaAuxiliar($link, true, static::getDescricao(static::$CD_PAINEL));
             $colecaoGeral[static::$CD_PAINEL] = array(dominioIcones::$ID_ICONE => dominioIcones::$calendario, dominioMenu::$LINK => $link) ;
             
@@ -198,6 +206,7 @@ try{
                     dominioMenu::$CD_SESSAO_CONTRATOS => $colecaoContratos,
                     dominioMenu::$CD_SESSAO_DEMANDAS  => $colecaoDemandas,
                     dominioMenu::$CD_SESSAO_GERAL => $colecaoGeral,
+                    dominioMenu::$CD_SESSAO_SULOG => $colecaoSulog,
             );
         }
     }
@@ -220,12 +229,16 @@ try{
         static $CD_SESSAO_GERAL = 5;
         static $DS_SESSAO_GERAL = "Administração";
         
+        static $CD_SESSAO_SULOG = 6;
+        static $DS_SESSAO_SULOG = "SULOG";
+        
         static function getColecao() {
             return array(
                     static::$CD_SESSAO_TABELAS => static::$DS_SESSAO_TABELAS,
                     static::$CD_SESSAO_CONTRATOS => static::$DS_SESSAO_CONTRATOS,
                     static::$CD_SESSAO_DEMANDAS => static::$DS_SESSAO_DEMANDAS,
                     static::$CD_SESSAO_GERAL => static::$DS_SESSAO_GERAL,
+                    static::$CD_SESSAO_SULOG => static::$DS_SESSAO_SULOG,
             );
         }
         
@@ -235,6 +248,7 @@ try{
                     static::$CD_SESSAO_CONTRATOS => array(dominioIcones::$ID_ICONE => dominioIcones::$maos),
                     static::$CD_SESSAO_DEMANDAS  => array(dominioIcones::$ID_ICONE => dominioIcones::$engrenagem),
                     static::$CD_SESSAO_GERAL => array(dominioIcones::$ID_ICONE => dominioIcones::$administrador),
+                    static::$CD_SESSAO_SULOG => array(dominioIcones::$ID_ICONE => dominioIcones::$pasta),
             );
         }
         
@@ -667,7 +681,7 @@ function getSecao($array){
     	$colecaoMenuLateralDemanda[voDemandaTramitacao::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$engrenagem);
     	$colecaoMenuLateralTabelas[voMensageriaRegistro::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$carta);
     }
-    
+        
     $colecaoMenuLateralDemanda["Demanda por Usuário"] = array(dominioIcones::$ID_ICONE => dominioIcones::$usuarios
             , dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"".caminho_funcoesHTML."demanda_gestao/detalharDemandaUsuario.php\",true,false,false);");    
     
@@ -707,11 +721,15 @@ function getSecao($array){
     $colecaoMenuAdm['Menu.Antigo'] = array(dominioIcones::$ID_ICONE => dominioIcones::$engrenagem 
     		, dominioMenu::$LINK => getLinkJanelaAuxiliar("/wordpress/UNCT/eContratosDESENV_eclipse/index_novo.php"));
        
-           
+    
+    //$colecaoMenuLateralSULOG["Patrimônio"] = array(dominioIcones::$ID_ICONE => dominioIcones::$prancheta);    
+    
     echo getSecao(array(dominioMenu::$CD_SESSAO_TABELAS, $colecaoIcones, $colecaoMenuLateralTabelas));   
     echo getSecao(array(dominioMenu::$CD_SESSAO_CONTRATOS, $colecaoIcones,$colecaoMenuLateral));
     echo getSecao(array(dominioMenu::$CD_SESSAO_DEMANDAS, $colecaoIcones, $colecaoMenuLateralDemanda));
-    echo getSecao(array(dominioMenu::$CD_SESSAO_GERAL, $colecaoIcones, $colecaoMenuAdm));    
+    echo getSecao(array(dominioMenu::$CD_SESSAO_GERAL, $colecaoIcones, $colecaoMenuAdm));   
+    echo getSecao(array(dominioMenu::$CD_SESSAO_SULOG, $colecaoIcones, $colecaoMenuLateralSULOG));
+        
     
     $idcookiemenu = constantes::$COOKIE_MENU;
     echo getInputHidden($idcookiemenu, $idcookiemenu);        

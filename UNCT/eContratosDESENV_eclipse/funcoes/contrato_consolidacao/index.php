@@ -199,8 +199,13 @@ function iniciar(){
 	?>
 }
 
+<?php
+$nmvartermocontratojs = "varcolecaotermocontratojs";
+echo getJSColecaoComoVariavel(vocontrato::getAtributosChaveLogica(), $nmvartermocontratojs);
+?>
+
 </SCRIPT>
-<?=setTituloPagina(voContratoInfo::getTituloJSPConsolidacao())?>
+<?=setTituloPaginaVO($vo, voContratoInfo::getTituloJSPConsolidacao())?>
 </HEAD>
 <BODY class="paginadados" onload="iniciar();">
 	  
@@ -835,7 +840,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                 </TR>
                 
                 
-                <?php								
+                <?php                
                 if (is_array($colecao))
                         $tamanho = sizeof($colecao);
                 else 
@@ -953,9 +958,34 @@ inserirInputsFormConsultar($numTotalRegistros);
                          	$mensagemAlerta = "onMouseOver=toolTip('".$qtDiasFimVigencia."dias') onMouseOut=toolTip()";
                          }
                          
-                         $tagCelula = "class='$classColuna' " . $mensagemAlerta;
+                         $tagCelula = "class='$classColuna' " . $mensagemAlerta;                         
+                         
+                         
+                         $contratocodigo = $voContratoAtual->getCodigoContratoFormatado(true,true, false, false);
+                         $votermoatual = new vocontrato();
+                         $votermoatual = clone $voContratoAtual;
+                         $votermoatual->cdEspecie = $cdEspeciaAtual;
+                         $votermoatual->sqEspecie = $sqEspeciaAtual;
                                                   
-                         $contrato = getCdContratoLinkSEIRegistro($voContratoAtual);
+                         $chavecontrato = $votermoatual->getValorChaveHTML();                         
+                         $arraylinkcontrato = array("../contrato/detalharContrato.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&chave=" . $chavecontrato
+                                 , "lupa.png"
+                                 , null
+                                 , "Detalhar"
+                                 , null
+                                 , true);
+                         $arraylinkcontrato[8] = array(17,17);
+                         //$linkdetalhar = getLinkPesquisa ( "../contrato/detalharContrato.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&chave=" . $chavecontrato);
+                         $linkdetalhar = getImagemLinkArray ($arraylinkcontrato);
+                         
+                         //$voContratoAtual->cdPessoaContratada = $registro[];                         
+                         $contratolink = getLinkMovimentacoesContrato($voContratoAtual, true, true, "", '15', false);
+                         //getLinkMovimentacoesContrato($voContrato, $comcontratada=true,$semdescricao=false, $separador="|", $dimensaoquadrada = 17, $comConsolidacao=true){
+                         $contratolink .= $linkdetalhar;
+                         
+                         //$contrato = getCdContratoLinkSEIRegistro($voContratoAtual);                         
+                         $contratolink .= getTextoLink($contratocodigo, "#","onClick=\"copiarFiltroTermoContrato('$chavecontrato', $nmvartermocontratojs);\"", false, false, "linkContrato", "Seta.filtro");
+                         $contrato = $contratolink;
                          
                          $objeto = $registro[vocontrato::$nmAtrObjetoContrato];
                          $chaveContratoTemp = $voAtual->getValorChaveHTML();

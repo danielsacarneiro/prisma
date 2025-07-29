@@ -279,7 +279,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                     <TD class="tabeladados" width="1%" nowrap>
                     <?php 
                     $dsorgao = $registro[vogestor::$nmAtrSigla];
-                    $dsorgao = vogestor::getDescricaoSigla($dsorgao);
+                    //$dsorgao = vogestor::getDescricaoSigla($dsorgao);
                     echo formatarCodigoAno($voAtual->cd, $voAtual->ano) . "-" . $dsorgao;
                     ?>
                     </TD>

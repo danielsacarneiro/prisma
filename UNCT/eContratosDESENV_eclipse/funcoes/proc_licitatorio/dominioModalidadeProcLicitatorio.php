@@ -120,7 +120,6 @@ class dominioModalidadeProcLicitatorio extends dominio {
 				self::$CD_MODALIDADE_CONSULTOR_INDIV => SELF::$DS_PROFISCO . "-" . self::$CD_MODALIDADE_CONSULTOR_INDIV,
 				self::$CD_MODALIDADE_LPI => SELF::$DS_PROFISCO . "-" . self::$CD_MODALIDADE_LPI,
 				self::$CD_MODALIDADE_LPN => SELF::$DS_PROFISCO . "-" . self::$CD_MODALIDADE_LPN,
-				self::$CD_MODALIDADE_CONTRATACAO_DIRETA => SELF::$DS_PROFISCO . "-" . self::$CD_MODALIDADE_CONTRATACAO_DIRETA,
 				self::$CD_MODALIDADE_COMPARACAO_PRECOS => SELF::$DS_PROFISCO . "-" . self::$CD_MODALIDADE_COMPARACAO_PRECOS,
 				self::$CD_MODALIDADE_SB_MENOR_CUSTO => SELF::$DS_PROFISCO . "-" . self::$CD_MODALIDADE_SB_MENOR_CUSTO,				
 				self::$CD_MODALIDADE_SB_QUALIDADE_CUSTO => SELF::$DS_PROFISCO . "-" . self::$CD_MODALIDADE_SB_QUALIDADE_CUSTO,
@@ -159,7 +158,8 @@ class dominioModalidadeProcLicitatorio extends dominio {
 				self::$CD_MODALIDADE_CONVITE => self::$DS_MODALIDADE_CONVITE,
 				self::$CD_MODALIDADE_TOMADA_PRECOS => self::$DS_MODALIDADE_TOMADA_PRECOS,
 				self::$CD_MODALIDADE_DISPENSA => self::$DS_MODALIDADE_DISPENSA,
-				self::$CD_MODALIDADE_INEXIGIBILIDADE => self::$DS_MODALIDADE_INEXIGIBILIDADE,				
+				self::$CD_MODALIDADE_INEXIGIBILIDADE => self::$DS_MODALIDADE_INEXIGIBILIDADE,
+		        self::$CD_MODALIDADE_CONTRATACAO_DIRETA => self::$DS_MODALIDADE_CONTRATACAO_DIRETA,
 		);
 		
 		$retorno = array_merge_keys($retorno, self::getColecaoPROFISCO());
@@ -197,7 +197,8 @@ class dominioModalidadeProcLicitatorio extends dominio {
 	
 	static function getColecaoDispensa(){
 		return array(
-				self::$CD_MODALIDADE_DISPENSA,
+		        self::$CD_MODALIDADE_CONTRATACAO_DIRETA,
+		        self::$CD_MODALIDADE_DISPENSA,
 				self::$CD_MODALIDADE_INEXIGIBILIDADE,
 		);
 	}

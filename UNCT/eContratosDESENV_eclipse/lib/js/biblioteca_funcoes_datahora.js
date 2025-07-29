@@ -1937,8 +1937,10 @@ function isTpContagemPrazoAno(pTpPrazo){
 }
 
 function formataCampoPeriodoDatasPorPrazo(pCampoChamada, pNmCampoDtInicio, pNmCampoDtFim, pNmCampoVlPrazo, pNmCampoRadioPrazo, pNmCampoDtInicioVigenciaOpcional=null, pNmCampoDtFimVigenciaOpcional=null){
-	
+	var naoCalcular = false;	 
 	if(pCampoChamada == null){
+		//quer dizer que nao houve chamada em execucao, apenas no onload da pagina	
+		naoCalcular = true;	
 		pCampoChamada = getElementByIdValido(pNmCampoRadioPrazo);
 	}
 	
@@ -1978,7 +1980,9 @@ function formataCampoPeriodoDatasPorPrazo(pCampoChamada, pNmCampoDtInicio, pNmCa
 	
 	//var isCalcularData = pCampoChamada.name == pNmCampoVlPrazo || isAtributoValido(pVlPrazo); 
 	var prazoValor = parseFloat(pVlPrazo);
-	var isCalcularData = isAtributoValido(pVlPrazo) && prazoValor > 0;
+	var isAlteracaoPrazo = pCampoChamada.id == campoVlPrazo.id;  
+	var isAlteracaoTpPrazo = pCampoChamada.name == pNmCampoRadioPrazo;
+	var isCalcularData = !naoCalcular && isAtributoValido(pVlPrazo) && prazoValor > 0;
 	var periodoAlterado = false;
 	if(isCalcularData){
 		var dtbasetemp = pDataFinal;

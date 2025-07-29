@@ -325,7 +325,7 @@ function converterCASEArrayStr(&$array, $isUPPERCASE = true){
 }
 
 function existeStr1NaStr2PHP($str1, $str2){
-    return  str_contains($str2, $str1);
+    return  stripos($str2, $str1) !== false;
 }
 
 function existecontemAlgumaOcorrencia(string $textoAExaminar, array $stringsParaPesquisar): bool
@@ -1783,5 +1783,10 @@ function normalizarString(string $stringtemp, bool $pRetirarPuloLinha = true): s
 function organizarLogTrace($str, $organizador="#"){
     $str = str_replace($organizador, "<br>$organizador", $str);
     return $str;
+}
+
+function getLoginDeEmail($email){
+    $array = explode("@", $email);
+    return $array[0];
 }
 

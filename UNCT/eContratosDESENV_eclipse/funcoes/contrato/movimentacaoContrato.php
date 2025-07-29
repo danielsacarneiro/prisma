@@ -130,7 +130,7 @@ function detalhar(isExcluir) {
 }
 
 </SCRIPT>
-<?=setTituloPagina($titulo)?>
+<?=setTituloPaginaPorNivel($titulo, null, constantes::$NM_IMAGEM_LOGO_SISTEMA_VERDE)?>
 </HEAD>
 <BODY class="paginadados" onload="">
 	  

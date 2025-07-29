@@ -233,120 +233,217 @@ function getIdAtributoUsuarioProximaDemanda($id){
 	return 	$id . "_proxdem";
 }
 
-function getComponenteHTMLUsuarioPorSetorArray($array, $cdSetor){
-	$dbprocesso = new dbUsuarioInfo();
-	$idIDUsu = $array[0];
-	$nmIDUsu = $array[1];
-	$cdSelecionado = $array[2];
-	$class = $array[5];
-	$XXX = $array[6];
-	$jsEtags = $array[7];
-	$nmCampoNomeUsu = $array[8];
-	$jsclickantes = $array[9];
-	$arrayParamJSTransferirDados = $array[10];
-	$strOuArrayCaracteristicasUsu = $array[11];
-	$isDetalhamento = getAtributoComoBooleano($array[12]);
-	$isConsultarComHistorico = getAtributoComoBooleano($array[14]);
+function getComponenteHTMLUsuarioPorSetor($array, $cdSetor){
+    $dbprocesso = new dbUsuarioInfo();
+    $idIDUsu = $array[0];
+    $nmIDUsu = $array[1];
+    $cdSelecionado = $array[2];
+    $class = $array[5];
+    $XXX = $array[6];
+    $jsEtags = $array[7];
+    $nmCampoNomeUsu = $array[8];
+    $jsclickantes = $array[9];
+    $arrayParamJSTransferirDados = $array[10];
+    $strOuArrayCaracteristicasUsu = $array[11];
+    $isDetalhamento = getAtributoComoBooleano($array[12]);
+    $isConsultarComHistorico = getAtributoComoBooleano($array[14]);
+    $nmVarJSArrayCaracteristicasUsu = $array[15];
+    
+    //varDumpAdmin($array);
+    if($strOuArrayCaracteristicasUsu != null){
+        $arrayCaracteristicasUsu = $strOuArrayCaracteristicasUsu;
+        if(!is_array($strOuArrayCaracteristicasUsu)){
+            $arrayCaracteristicasUsu = explode(constantes::$CD_CAMPO_SEPARADOR, $strOuArrayCaracteristicasUsu);
+        }
+    }
+    //$voDemanda = $array[9];
+    
+    $filtro = new filtroManterUsuario(false);
+    //$filtro->cdSetorVinculo = $cdSetor;
+    $filtro->cdAtrOrdenacao = voUsuarioInfo::$nmAtrName;
+    $filtro->inCaracteristicas = $arrayCaracteristicasUsu;
+    
+    if($isConsultarComHistorico){
+        $filtro->isConsultarComHistorico = true;
+        $filtro->voConsultarComHistorico = new voUsuarioInfo();
+        $nmtabelausu = vousuario::getNmTabela();
+        $colecaoAtributosUsu[] = "$nmtabelausu.".voUsuarioInfo::$nmAtrID;
+        $colecaoAtributosUsu[] = "$nmtabelausu.".voUsuarioInfo::$nmAtrName;
+        
+        $filtro->colecaoAtributosRetornoComHistorico = $colecaoAtributosUsu;
+        
+        //$filtro->isRetornarQueryCompleta = true;
+        //$colecao = $dbprocesso->consultarSetorUsuario($filtro);
+        //varDumpAdmin($querycompleta);
+    }
+    
+    //$filtro->isRetornarQueryCompleta = false;
+    $colecao = $dbprocesso->consultarSetorUsuario($filtro);
+    
+    $idName = $nmCampoNomeUsu;
+    if(!isAtributoValido($nmCampoNomeUsu)){
+        $idName = voUsuarioInfo::$nmAtrName;
+    }
+    
+    if(sizeof($colecao) <= 10){
+        $select = new select(array());
+        $select->getRecordSetComoColecaoSelect(voUsuarioInfo::$nmAtrID, voUsuarioInfo::$nmAtrName, $colecao);
+        //como vira um select, alguns campos do array precisam mudar
+        $tamanhoMaximoDescricao = 20;
+        $array[8] = $tamanhoMaximoDescricao;
+        $array[11] = false;
+        if(!$isDetalhamento){
+            $html .= $select->getHtmlComboArray ( $array );
+        }else{
+            $html .= $select->getHTMLDetalhamento($idIDUsu, $nmIDUsu, $cdSelecionado);
+        }
+    }else{
+        //echo $cdSelecionado;
+        if(isAtributoValido($cdSelecionado)){
+            //$filtro->id = $cdSelecionado;
+            $vousu = new voUsuarioInfo();
+            //$arrayVOUSU = getColecaoVOEntidadeDeUMAColecaoRegistro($colecao, $vousu, "id", "name");
+            $arraytemp = array($colecao, $vousu, "id");
+            $arraytemp[5] = $cdSelecionado;
+            $arrayVOUSU = getColecaoVOEntidadeDeUMAColecaoRegistroArray($arraytemp);
+            
+            $voususelecionado = $arrayVOUSU[$cdSelecionado];
+            //varDumpAdmin($arrayVOUSU);
+            //$nomeRegistro = $arrayVOUSU[$cdSelecionado];
+            //$voususelecionado = new voUsuarioInfo();
+            
+            $dadosUsu = $voususelecionado->getValorChaveDadosUsuarioDistribuicao();
+            $nomeRegistro = $voususelecionado->name;
+            $emailregistro = $voususelecionado->email;            
+        }
+        
+        $idDados = voDemanda::$ID_REQ_ChaveDadosProxUsuarioFila;
+        $idChaveDadosUsu = getIdComponenteHTMLPorChave($idIDUsu, $idDados);
+        $idemailchave = voUsuarioInfo::$nmAtrEmail;
+        $idemail = getIdComponenteHTMLPorChave($idIDUsu, $idemailchave);
+        $html .= getInputHidden($idIDUsu, $idIDUsu, $cdSelecionado);
+        $html .= getInputHidden($idemail, $idemail, $emailregistro);
+        
+        $html .= getInputHidden($idChaveDadosUsu, $idChaveDadosUsu, $dadosUsu);
+        $html .= getInputText($idName, $idName, $nomeRegistro, constantes::$CD_CLASS_CAMPO_READONLY, 20);
+        
+        $arrayLupa = array(
+                new voUsuarioInfo(),
+                "index.php",
+                "lupa.png",
+                "S",
+                false,
+                true,
+                $jsclickantes
+        );
+        
+        $html .= getLinkPesquisaVOArray($arrayLupa);
+        $nmCamposBorracha = array($idIDUsu,$idName, $idemail, $idChaveDadosUsu);
+        $html .= getBorracha($nmCamposBorracha);
+        //bibli*.demanda.js                
+        if(!isColecaoVazia($arrayParamJSTransferirDados)){
+            $temJSTransferirDados = getAtributoComoBooleano($arrayParamJSTransferirDados[0], true);
+            $idChaveLupaAuxiliar = $arrayParamJSTransferirDados[1];
+            $idCampoHTMLChaveLupaAuxiliar = $arrayParamJSTransferirDados[2];
+            $idAuxiliar = $arrayParamJSTransferirDados[3];
+            $dsAuxiliar = $arrayParamJSTransferirDados[4];
+            $idAuxiliaremail = getIdComponenteHTMLPorChave($idAuxiliar, $idemailchave);
+            $idAuxiliarDados = getIdComponenteHTMLPorChave($idAuxiliar, $idDados);
+            
+            $scriptTemp .= "\nvar pcampoindados = getElementByIdValido('$idCampoHTMLChaveLupaAuxiliar');";
+            //o if abaixo indica que a chave eh distinta daquela usada pelo componente que chamou a funcao, por isso deve mudar o id lupa
+            //ocorre quando no lugar de selecionar o responsavel da demanda, esta chamando o revisor '$idChaveLupaAuxiliar'
+            $scriptTemp .= "\nif(pcampoindados != null && pcampoindados.value != '$idChaveLupaAuxiliar'){";
+            $scriptTemp .= "\ncampoId = getElementByIdValido('$idAuxiliar');";
+            $scriptTemp .= "\ncampoNome = getElementByIdValido('$dsAuxiliar');";
+            $scriptTemp .= "\ncampoemail = getElementByIdValido('$idAuxiliaremail');";
+            $scriptTemp .= "\ncampoDados = getElementByIdValido('$idAuxiliarDados');";
+            $scriptTemp .= "\n}";
+        }else{
+            //padrao eh escrever o js
+            $temJSTransferirDados = true;
+        }
+        
+        $script .= "\n\nfunction transferirDadosUsuario(id, nome, email){";
+        $script .= "\nvar idIDUsu = \"$idIDUsu\";";
+        $script .= "\nvar idName = \"$idName\";";
+        $script .= "\nvar idemail = \"$idemail\";"
+        . "\nvar idDados = \"$idChaveDadosUsu\";"
+        . "\nvar campoId = getElementByIdValido(idIDUsu);"
+        . "\nvar campoNome = getElementByIdValido(idName);"
+        . "\nvar campoemail = getElementByIdValido(idemail);"
+        . "\nvar campoDados = getElementByIdValido(idDados);"
+        
+        . $scriptTemp
+        //. "\nalert(id + ' ' + nome);"
+        . "\ncampoId.value = id;"
+        . "\ncampoNome.value = nome;"
+        . "\nif(campoemail!=null){campoemail.value=email;}"
+        . "\nif(campoDados!=null){var arraychave=[id,nome,email];campoDados.value=arraychave.join('*');}else{alert('dados nao encontrados');}"
+        . "\n}";
+                                
+        if($temJSTransferirDados){
+            $html .= "\n".getTagHtmlJavaScript($script) ."\n";
+        }                                
+    }
+    
+    if(isAtributoValido($nmVarJSArrayCaracteristicasUsu) && !isColecaoVazia($colecao)){
+        //varDumpAdmin($colecao);
+        $arrayVOUSUCaracteristicas = getColecaoVOEntidadeDeUMAColecaoRegistro($colecao, $vousu, "id", null, voUsuarioInfo::$nmAtrInCaracteristicas);
+        $script = getJSColecaoComoVariavel($arrayVOUSUCaracteristicas, $nmVarJSArrayCaracteristicasUsu);
+        //inclui a variavel com as caracteristicas dos usu no html retornado para ser acessada via js
+        $html .= getTagHtmlJavaScript($script);
+    }
+    
+    return $html;
+}
 
-	if($strOuArrayCaracteristicasUsu != null){
-		$arrayCaracteristicasUsu = $strOuArrayCaracteristicasUsu;
-		if(!is_array($strOuArrayCaracteristicasUsu)){
-			$arrayCaracteristicasUsu = explode(constantes::$CD_CAMPO_SEPARADOR, $strOuArrayCaracteristicasUsu);
-		}
-	}
-	//$voDemanda = $array[9];
-		
-	$filtro = new filtroManterUsuario(false);
-	$filtro->cdSetorVinculo = $cdSetor;
-	$filtro->cdAtrOrdenacao = voUsuarioInfo::$nmAtrName;
-	$filtro->inCaracteristicas = $arrayCaracteristicasUsu;
-	$colecao = $dbprocesso->consultarSetorUsuario($filtro);
 
-	$idName = $nmCampoNomeUsu;
-	if(!isAtributoValido($nmCampoNomeUsu)){
-		$idName = voUsuarioInfo::$nmAtrName;
-	}
+function getComboUsuarioResponsavelDemanda($pArray, $cdSetor=null, $nmColunaRespDemanda = null){
+    if(!isAtributoValido($nmColunaRespDemanda)){
+        $nmColunaRespDemanda = voDemanda::$nmAtrCdPessoaRespUNCT;
+    }
+    $dbprocesso = new dbUsuarioInfo();
+    $filtro = new filtroManterUsuario(false);
+    $filtro->cdSetor = $cdSetor;
+    $filtro->cdColunaUsuarioDemanda = $nmColunaRespDemanda;
+    $filtro->trazerSomenteUsuariosDemanda = true;
+    $filtro->cdAtrOrdenacao = voUsuarioInfo::$nmAtrName;
+    $colecao = $dbprocesso->consultarFiltroConsultaUsuarioDemanda($filtro);
+    //varDumpAdmin(sizeof($colecao));
+    
+    $select = new select(array());
+    $select->getRecordSetComoColecaoSelect(voUsuarioInfo::$nmAtrID, voUsuarioInfo::$nmAtrName, $colecao);
+    
+    return $select->getHtmlComboArray ( $pArray );
+}
 
-	if(sizeof($colecao) <= 10){
-		$select = new select(array());
-		$select->getRecordSetComoColecaoSelect(voUsuarioInfo::$nmAtrID, voUsuarioInfo::$nmAtrName, $colecao);
-		//como vira um select, alguns campos do array precisam mudar
-		$tamanhoMaximoDescricao = 20;
-		$array[8] = $tamanhoMaximoDescricao;
-		$array[11] = false;
-		if(!$isDetalhamento){
-			$html .= $select->getHtmlComboArray ( $array );
-		}else{
-			$html .= $select->getHTMLDetalhamento($idIDUsu, $nmIDUsu, $cdSelecionado);
-		}
-	}else{
-		//echo $cdSelecionado;
-		if(isAtributoValido($cdSelecionado)){
-			//$filtro->id = $cdSelecionado;
-			$vousu = new voUsuarioInfo();
-			$arrayVOUSU = getColecaoVOEntidadeDeUMAColecaoRegistro($colecao, $vousu, "id", "name");
-			//varDumpAdmin($arrayVOUSU);
-			$nomeRegistro = $arrayVOUSU[$cdSelecionado];
-			//echo "$nomeRegistro NOME";
-		}
-
-		$html .= getInputHidden($idIDUsu, $idIDUsu, $cdSelecionado);
-		$html .= getInputText($idName, $idName, $nomeRegistro, constantes::$CD_CLASS_CAMPO_READONLY, 20);
-
-		$arrayLupa = array(
-				new voUsuarioInfo(),
-				"index.php",
-				"lupa.png",
-				"S",
-				false,
-				true,
-				$jsclickantes
-		);
-
-		$html .= getLinkPesquisaVOArray($arrayLupa);
-		$nmCamposBorracha = array($idIDUsu,$idName);
-		$html .= getBorracha($nmCamposBorracha);
-		//bibli*.demanda.js
-
-		if(!isColecaoVazia($arrayParamJSTransferirDados)){
-			$temJSTransferirDados = getAtributoComoBooleano($arrayParamJSTransferirDados[0], true);
-			$idChaveLupaAuxiliar = $arrayParamJSTransferirDados[1];
-			$idCampoHTMLChaveLupaAuxiliar = $arrayParamJSTransferirDados[2];
-			$idAuxiliar = $arrayParamJSTransferirDados[3];
-			$dsAuxiliar = $arrayParamJSTransferirDados[4];
-
-			$nmvarJSParamAuxiliarTransferirDados = "varJSParamAuxiliarTransferirDados";
-			$strJSPAram = getColecaoComoVariavelJS(array($temJSTransferirDados, "'$idAuxiliar'", "'$dsAuxiliar'"), $nmvarJSParamAuxiliarTransferirDados);
-
-			$scriptTemp .= "\nvar pcampoindados = getElementByIdValido('$idCampoHTMLChaveLupaAuxiliar');";
-			//o if abaixo indica que a chave eh distinta daquela usada pelo componente que chamou a funcao, por isso deve mudar o id lupa
-			$scriptTemp .= "\nif(pcampoindados != null && pcampoindados.value != '$idChaveLupaAuxiliar'){";
-			$scriptTemp .= "\ncampoId = getElementByIdValido('$idAuxiliar');";
-			$scriptTemp .= "\ncampoNome = getElementByIdValido('$dsAuxiliar');";
-			$scriptTemp .= "\n}";
-		}else{
-			//padrao eh escrever o js
-			$temJSTransferirDados = true;
-		}
-
-		$script .= "\n\nfunction transferirDadosUsuario(id, nome){";
-		$script .= "\nvar idIDUsu = \"$idIDUsu\";";
-		$script .= "\nvar idName = \"$idName\";"
-		. "\nvar campoId = getElementByIdValido(idIDUsu);"
-				. "\nvar campoNome = getElementByIdValido(idName);"
-						. $scriptTemp
-						//. "\nalert(id + ' ' + campoId.id);"
-		. "\ncampoId.value = id;"
-								. "\ncampoNome.value = nome;"
-										. "\n}";
-
-										if($temJSTransferirDados){
-											$html .= "\n".getTagHtmlJavaScript($script) ."\n";
-										}
-
-	}
-
-	return $html;
+function getComboUsuarioPorSetor($pArray, $cdSetor=null, $incaracteristicas=null){
+    $dbprocesso = new dbUsuarioInfo();
+    $filtro = new filtroManterUsuario(false);
+    $filtro->cdSetor = $cdSetor;
+    $filtro->inCaracteristicas = $incaracteristicas;
+    $filtro->cdAtrOrdenacao = voUsuarioInfo::$nmAtrName;
+    
+    $isconsultacomhistorico = getAtributoComoBooleano($pArray[14]);
+    if($isconsultacomhistorico){
+        $filtro->isConsultarComHistorico = $isconsultacomhistorico;
+        $filtro->voConsultarComHistorico = new voUsuarioInfo();
+        $nmtabela = vousuario::getNmTabela();
+        $filtro->colecaoAtributosRetornoComHistorico = array("$nmtabela.".voUsuarioInfo::$nmAtrID, "$nmtabela.".voUsuarioInfo::$nmAtrName);
+    }
+    
+    /*$filtro->isRetornarQueryCompleta = true;
+     $colecao = $dbprocesso->consultarSetorUsuario($filtro);
+     $filtro->imprimeQueryCompleta();*/
+    
+    $filtro->isRetornarQueryCompleta = false;
+    $colecao = $dbprocesso->consultarSetorUsuario($filtro);
+    
+    $select = new select(array());
+    $select->getRecordSetComoColecaoSelect(voUsuarioInfo::$nmAtrID, voUsuarioInfo::$nmAtrName, $colecao);
+    
+    return $select->getHtmlComboArray ( $pArray );
 }
 
 function getArrayPessoaResponsavelDemanda($vodemanda, $idTiporesp, $vousuinfo=null) {
@@ -389,6 +486,13 @@ function getArrayPessoaResponsavelDemanda($vodemanda, $idTiporesp, $vousuinfo=nu
 	return array($retorno, $cdSetor);
 }
 
+/**
+ * 
+ * @param vodemanda $vodemanda
+ * @param string $idTiporesp
+ * @param voUsuarioInfo $vousuinfo
+ * @return voFilaDistribuicao
+ */
 function getVOFilaDistribuicaoUsuResp($vodemanda, $idTiporesp, $vousuinfo=null) {
 	if($vousuinfo == null){
 		$vousuinfo = getVOUsuarioInfoLogado();
@@ -413,7 +517,7 @@ function getVOFilaDistribuicaoUsuResp($vodemanda, $idTiporesp, $vousuinfo=null) 
 		$vofila->cdSetor =  $cdSetor;
 		$vofila->obs =  $texto;
 	}else{
-		$vodemanda->acrescentarMsgComplementarRetornoTela("Usuário de distribuição '$idTiporesp' não informado.");
+		//$vodemanda->acrescentarMsgComplementarRetornoTela("Usuário de distribuição '$idTiporesp' não informado.");
 	}
 	return $vofila;
 }

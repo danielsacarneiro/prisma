@@ -263,7 +263,7 @@ function confirmar() {
 	            </TD>	            
 	        </TR>
 	        <TR>
-	            <TH class="campoformulario" nowrap width="1%">PRT/SEI(principal):</TH>
+	            <TH class="campoformulario" nowrap width="1%">SEI(principal):</TH>
 	            <TD class="campoformulario" colspan=3>				
 	            <INPUT type="hidden" id="<?=voDemanda::$nmAtrProtocolo?>" name="<?=voDemanda::$nmAtrProtocolo?>" value="<?=$vo->prt?>" >
 	            <?php

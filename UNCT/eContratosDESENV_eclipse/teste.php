@@ -74,11 +74,11 @@ try{
 	
 
 	$vocontrato = new vocontrato();
-	$vocontrato->anoContrato = 2025;
-	$vocontrato->cdContrato = 4;
-	$vocontrato->tipo = 'T';
+	$vocontrato->anoContrato = 2024;
+	$vocontrato->cdContrato = 9;
+	/*$vocontrato->tipo = 'T';
 	$vocontrato->cdEspecie = "CM";
-	$vocontrato->sqEspecie = 1;
+	$vocontrato->sqEspecie = 1;*/
 	
 	$db = new dbcontrato();
 	$filtro = new filtroManterContrato(false);
@@ -99,19 +99,26 @@ try{
     /*$array = consultarProcessoContratacaoTCE(array($token, $registro));
     varDumpAdmin($array);*/
 	
-	//$ret = listarUsuarioSEIPorLogin("daniel.ribeiro");
-	$ret = getDadosConsultarSEI("1500000229.000208/2024-34");
-	//$ret = consultarDadosContratoTCE($vocontrato);
-	if(isAtributoSEIValido($ret)){
-	    $arrayunidades = $ret->UnidadesProcedimentoAberto;
-	    if(isAtributoSEIValido($arrayunidades)){
-	        $objetoUnidade = getRegistroPorIdUnidade($arrayunidades, dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC));
-	        if(isAtributoSEIValido($objetoUnidade)){
-	            $usuAtribuicao = $objetoUnidade->UsuarioAtribuicao;
-	            varDumpAdmin($usuAtribuicao);	            
-	        }
-	    }	    
-	}
+
+	$SEI = "1500000349.000001/2025-84";
+	
+	dominioTabelas::$IS_SERVIDOR_SEI_TREIN = true;
+	
+	$filtro = getFiltroContratosAVencer(constantes::$CD_NAO);	
+	$filtro->anoContrato = 2024;
+	$filtro->cdContrato = 9;
+	$colecao = consultarContratosAlerta($filtro);	
+
+	    /*$objWS = $parray[0];
+	    $idusuSEI=$parray[1];
+	    $SEI = $parray[2];
+	    $idUnidade = $parray[3];
+	    $andamento = $parray[4];
+	    $loginusu =$parray[5];
+	    $retDadosSEIExistente = $parray[6];
+	    
+	//$ret = getDadosConsultarSEI("1500000229.000208/2024-34");
+	//$ret = consultarDadosContratoTCE($vocontrato);*/
 	
 	
 	?>

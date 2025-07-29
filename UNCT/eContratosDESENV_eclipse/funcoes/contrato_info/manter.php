@@ -681,6 +681,7 @@ function iniciar(){
 	           	        voContratoInfo::$nmAtrContratoPEIntegrado,
 	           	        voContratoInfo::$nmAtrInPrazoProrrogacao,
 	           	        voContratoInfo::$nmAtrIndiceReajuste,
+	           	        voContratoInfo::$nmAtrCdPlContratacaoRemessaTCE,
 	           	        voContratoInfo::$nmAtrEmailsAlternativosGestao,
 	           	        voContratoInfo::$nmAtrPlContratacaoPNCP,
 	           	        getIdTelaCampoHiddenComCheckBox(voContratoInfo::$nmAtrPlContratacaoPNCP),

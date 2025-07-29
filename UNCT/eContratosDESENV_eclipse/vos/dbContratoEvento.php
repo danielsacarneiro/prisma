@@ -51,7 +51,7 @@ class dbContratoEvento extends dbprocesso {
 
 	/**
 	 * 
-	 * @param unknown $filtro
+	 * @param filtroManterContratoEvento $filtro
 	 * @return string
 	 */
 	function consultarTelaConsultaFiltro($filtro) {
@@ -330,6 +330,11 @@ class dbContratoEvento extends dbprocesso {
 		return true;
 	}
 	
+	/**
+	 * 
+	 * @param voContratoEvento $vo
+	 * @return boolean
+	 */
 	function validarGenerico($vo) {
 		//$vo = new voContratoEvento();
 		$vocontrato = clone $vo->vocontrato;
@@ -385,7 +390,7 @@ class dbContratoEvento extends dbprocesso {
 			throw new excecaoAtributoInvalido("Para reajustamentos que não forem CCT, o índice aplicado deve ser informado!");
 		}
 		
-		validarEventoContratoEscopo($inCaracteristicasTermo, $vocontratoinfo);
+		validarEventoContratoEscopo($vo, $vocontratoinfo, $inCaracteristicasTermo);
 				
 		return true;
 	}
@@ -422,8 +427,8 @@ class dbContratoEvento extends dbprocesso {
 	
 	/**
 	 * recebe o novo contrato evento e transfere as informacoes do contratobase antigo
-	 * @param unknown $voevento
-	 * @param unknown $vocontratoBase
+	 * @param voContratoEvento $voevento
+	 * @param voContratoEvento $vocontratoBase
 	 */
 	function alterarChaveTermoEvento($voevento, $vocontratoBase) {
 		$voeventofinal = new voContratoEvento();

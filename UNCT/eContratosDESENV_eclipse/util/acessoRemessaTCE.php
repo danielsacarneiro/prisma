@@ -59,16 +59,14 @@ class acessoRemessaTCE extends acessoSistemasExternos{
     }
     
     static function getCdUJPorCNPJ($cnpj, $vocontratoinfo = null) {        
-        if($vocontratoinfo != null){
+        /*if($vocontratoinfo != null){
             $ismater = isMaterContrato($vocontratoinfo);
             if($ismater){
                 //so consulta pelo PL quando for MATER
                 $procLicExtenso = $vocontratoinfo->procLicitatorio;
             }
-        }
-        
-        if(isAtributoValido($procLicExtenso) && !isProcLicSEFAZ($procLicExtenso)){
-            //tenta consultar na SAD, unico setor que faz as contratacoes alem da SEFAZ
+        } */       
+        if($cnpj == parent::$CNPJ_SAD){
             return acessoRemessaTCE::$CD_UJ_SAD;
         }else if($cnpj == parent::$CNPJ_SEFAZ_PROFISCO){
             return acessoRemessaTCE::$CD_UJ_PROFISCO;
@@ -96,6 +94,10 @@ class acessoRemessaTCE extends acessoSistemasExternos{
         }
         $vocontrato = new vocontrato();
         $vocontrato->getDadosBanco($registrobanco);
+        
+        $vocontratoinfo = new voContratoInfo();
+        $vocontratoinfo->getDadosBanco($registrobanco);
+        
         $tpcontrato = $vocontrato->tipo;
         $fonte = dominioTipoFonteRecurso::getTpFontePorTpContrato($tpcontrato);        
         $cnpj = parent::getCNPJPorFonte($fonte);

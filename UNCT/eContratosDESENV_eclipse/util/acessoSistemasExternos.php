@@ -2,6 +2,9 @@
 include_once (caminho_util . "bibliotecaSistemasExternos.php");
 
 class acessoSistemasExternos {
+    static $NmParametroCdOrgaoPL = "NmParametroCdOrgaoPL";
+    static $NmParametroUsarCdOrgaoPL = "NmParametroUsarCdOrgaoPL";
+    
     static $ID_SISTEMA = 2276;
     static $ID_SISTEMA_PROFISCO = 2569;
     static $FLAG_PRINT_LOG = false;
@@ -10,6 +13,7 @@ class acessoSistemasExternos {
     static $FLAG_EXECUTAR = true;
     static $CNPJ_SEFAZ_TESOURO = "10572014000133";
     static $CNPJ_SEFAZ_PROFISCO = "10572014001024";
+    static $CNPJ_SAD = "10572022000180";
     
     static $CD_UNIDADE_DILC = "2202";
     
@@ -101,13 +105,18 @@ class acessoSistemasExternos {
     
     static function getCNPJPorFonte($fonte) {
         $array = static::getColecaoCNPJPorTipoContrato();
-        return  $array[$fonte];
+        $retorno = $array[$fonte];        
+        return  $retorno;
     }
     
     static function getCNPJPorContrato($vocontrato){
-        $tpcontrato = $vocontrato->tipo;
-        $fonte = dominioTipoFonteRecurso::getTpFontePorTpContrato($tpcontrato);        
-        $cnpj = acessoPNCP::getCNPJPorFonte($fonte);        
+        /*if(isAtributoValido($cdOrgaoPL) && isOrgaoSAD($cdOrgaoPL)){
+            $cnpj = static::$CNPJ_SAD;
+        }else{*/
+            $tpcontrato = $vocontrato->tipo;
+            $fonte = dominioTipoFonteRecurso::getTpFontePorTpContrato($tpcontrato);
+            $cnpj = acessoPNCP::getCNPJPorFonte($fonte);
+        //}
         return $cnpj;        
     }
     

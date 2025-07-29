@@ -207,7 +207,7 @@ include_once("voDemandaContrato.php");
 		
 		if($isConsultarBase){
 			$dbprocesso = new dbDemanda();
-			$voDemanda = clone $dbprocesso->consultarPorChaveTelaColecaoContrato($voDemanda, false);
+			$voDemanda = $dbprocesso->consultarPorChaveTelaColecaoContrato($voDemanda, false);
 		}
 		
 		$voDemanda->voUsuarioInfo = $this->voUsuarioInfo;

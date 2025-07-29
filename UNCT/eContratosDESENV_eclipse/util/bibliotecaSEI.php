@@ -1,4 +1,6 @@
 <?php
+use MongoDB\BSON\ObjectId;
+
 include_once (caminho_util . "bibliotecaFuncoesPrincipal.php");
 include_once (caminho_util . "dominioTabelas.php");
 
@@ -12,6 +14,10 @@ function getServidorAPISEI(){
 	return "http://$servidor/sei/controlador_ws.php?servico=sei";
 }
 
+/**
+ * 
+ * @return SoapClient
+ */
 function getObjetoComunicacaoSEI(){
 	if(dominioTabelas::isServicoSEIDisponivel()){
 		try{
@@ -40,17 +46,18 @@ function getObjetoComunicacaoSEI(){
 }
 
 /**
+ * stdClass eh o retorno de uma chamada ao SoapClient
  * o uso do operador splat operator permite passar para uma funcao os parametros na forma de array
- * @param string $objWS
+ * @param SoapClient $objWS
  * @param string $comando
  * @param array $parametrosComandoAdicionais
- * @return string
+ * @return stdClass
  */
 function executarComandoManual($objWS, $comando, $parametrosComandoAdicionais){
 	try{
 	    $paraminiciais = array(constantes::$ID_SISTEMA_SEI_ECONTI, constantes::$ID_SERVICO_SEI);
 	    $paraminiciais = array_merge($paraminiciais, $parametrosComandoAdicionais);
-	    $retorno = $objWS->$comando(...$paraminiciais);
+	    $retorno = $objWS->$comando(...$paraminiciais); 
 	}catch(Exception $ex){		
 		throw new excecaoServicoSEIIndisponivel('Erro acessando serviço.' . "<br>AMBIENTE: " . dominioTabelas::getDsAmbienteSEI(), $ex);
 	}
@@ -224,12 +231,23 @@ function listarUsuarioSEIPorLogin($login, $objWS=null){
     return $retorno;
 }
 
-function listarUsuarioSEI($objWS=null, $idusu=null){    
+/**
+ * 
+ * @param SoapClient $objWS
+ * @param string $idusu
+ * @param string $idunidadeSEI
+ * @return array stdClass
+ */
+function listarUsuarioSEI($objWS=null, $idusu=null, $idunidadeSEI=null){    
     try{
         if($objWS == null){
             $objWS = getObjetoComunicacaoSEI();
         }
-        $array = array(dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC));
+        if(!isAtributoValido($idunidadeSEI)){
+            $idunidadeSEI = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC);
+        }
+        
+        $array = array($idunidadeSEI);
         if(isAtributoValido($idusu)){
             $array[] = $idusu;
         }
@@ -241,6 +259,84 @@ function listarUsuarioSEI($objWS=null, $idusu=null){
     }
     
     return $ret;
+}
+
+/**
+ * 
+ * @param array $pArray
+ * @return string|array
+ */
+function imprimelistarUsuarioSEI($pArray=null){
+    if(!isColecaoVazia($pArray)){
+        $objWS=$pArray[0];
+        $idusu=$pArray[1];
+        $idunidadeSEI=$pArray[2];        
+        $loginEconti =$pArray[3];
+    }
+    
+    //dominioTabelas::$IS_SERVIDOR_SEI_TREIN = true;
+    $array = listarUsuarioSEI($objWS, $idusu, $idunidadeSEI);
+    foreach ($array as $stClass){
+        $idusu = $stClass->IdUsuario;
+        $nome = $stClass->Nome;
+        $login = $stClass->Sigla;
+        $nome = getTextoHTMLDestacado($nome, "blue", false);
+        
+        if(isAtributoValido($loginEconti)){
+            //varDumpAdmin("$loginEconti, $login");
+            $achou = existeStr1NaStr2PHP($loginEconti, $login);
+            if($achou){
+                $retorno = "$nome | Login: $login | Id: $idusu";
+                $retorno .= "<br>";
+                break;
+            }
+        }        
+                
+        $strusu = "$nome | Login: $login | Id: $idusu"; 
+        $retorno .= "$strusu<br>";
+    }
+    
+    if(isAtributoValido($retorno)){
+        $retorno = "<b>Usuários SEI</b>:<br> $retorno";
+        if(!$achou){
+            $retorno .= "Exibindo TODOS os usuários existentes";
+        }else{
+            $retorno = removerUltimaString("<br>", $retorno);
+        }        
+    }
+
+    return $retorno;    
+}
+
+/**
+ * 
+ * @param array $pArray
+ * @return stdClass
+ */
+function consultarStdClassUsuarioSEI($pArray){
+    $objWS=$pArray[0];
+    $idusu=$pArray[1];
+    $idunidadeSEI=$pArray[2];
+    $loginEconti =$pArray[3];
+    if(!isAtributoValido($loginEconti)){
+        throw new excecaoAtributoObrigatorio("Login econti é obrigatório para consulta do usuário SEI.");
+    }
+    
+    $array = listarUsuarioSEI($objWS, $idusu, $idunidadeSEI);
+    foreach ($array as $stClass){
+        $idusu = $stClass->IdUsuario;
+        $nome = $stClass->Nome;
+        $login = $stClass->Sigla;
+        
+        $achou = existeStr1NaStr2PHP($loginEconti, $login);
+        //varDumpAdmin("$loginEconti, $login");
+        if($achou){
+          $retorno = $stClass;
+          break;
+        }        
+    }
+        
+    return $retorno;
 }
 
 function consultarProcedimentoPorUnidade($objWS, $SEI, $unidSEI){
@@ -742,10 +838,18 @@ function getDadosDocumentoSEI($numDoc, $objWS = null){
 	return $ret;
 }
 
-function getDadosConsultarSEI($SEI){
+/**
+ * funcao que consulta os dados de um SEI de forma generica
+ * @param string $SEI
+ * @param string $objWS
+ * @return string
+ */
+function getDadosConsultarSEI($SEI, $objWS=null){
     try{
         if(isAtributoValido($SEI)){
-            $objWS = getObjetoComunicacaoSEI();            
+            if($objWS == null){
+                $objWS = getObjetoComunicacaoSEI();
+            }                        
             $ret = consultarProcessoSEIVariasUnidades($objWS, $SEI);
         }
     }catch(Exception $ex){
@@ -879,6 +983,35 @@ function isSEINaoEncontrado($ex){
 	//existeStr1NaStr2Mais($str1, $str2, $casesensitive = false, $procurarTODASOcorrenciasST1ComSeparador=false, $camposeparador=null) {
 }
 
+/**
+ * retorna array de ids unidades
+ * @param string $ret
+ * @return array
+ */
+function getIdUnidadesRetornoSEIConsulta($ret){
+    /*UnidadeProcedimentoAberto
+     Unidade
+        IdUnidade
+        Sigla
+     UsuarioAtribuicao
+        IdUsuario
+     */
+    $array = getUnidadesRetornoSEIConsulta($ret);
+    if(!isColecaoVazia($array)){
+        foreach ($array as $UnidadeProcedimentoAberto){
+            $unidade = $UnidadeProcedimentoAberto->Unidade;
+            $idunid = $unidade->IdUnidade;
+            $retorno[] = $idunid;
+        }
+    }
+    return $retorno;
+}
+
+/**
+ * retorna array de UnidadeProcedimentoAberto
+ * @param string $ret
+ * @return array
+ */
 function getUnidadesRetornoSEIConsulta($ret){
 	/*UnidadeProcedimentoAberto
 		Unidade
@@ -887,14 +1020,7 @@ function getUnidadesRetornoSEIConsulta($ret){
 		UsuarioAtribuicao
 			IdUsuario
 			*/
-	$array = $ret->UnidadesProcedimentoAberto;
-	if(!isColecaoVazia($array)){
-		foreach ($array as $UnidadeProcedimentoAberto){
-			$unidade = $UnidadeProcedimentoAberto->Unidade;
-			$idunid = $unidade->IdUnidade;
-			$retorno[] = $idunid;
-		}
-	}
+	$retorno = $ret->UnidadesProcedimentoAberto;
 	return $retorno;	
 }
 
@@ -1028,4 +1154,125 @@ function getRegistroPorIdUnidade(array $arrayDeItens, string $idUnidadeProcurado
     }
     
     return null; // Retorna null se nenhum item correspondente for encontrado após a iteração
+}
+
+/**
+ * recuperar o $ret = getDadosConsultarSEI($SEI);
+ * @param SoapClient $ret
+ * @return array
+ */
+function getArrayIdUnidadeUsuarioRetornoSEIConsulta($ret){
+    /*UnidadeProcedimentoAberto
+     Unidade
+        IdUnidade
+        Sigla
+     UsuarioAtribuicao
+        IdUsuario
+     */
+    $array = getUnidadesRetornoSEIConsulta($ret);
+    if(!isColecaoVazia($array)){
+        foreach ($array as $UnidadeProcedimentoAberto){
+            $unidade = $UnidadeProcedimentoAberto->Unidade;
+            $usuAtrib = $UnidadeProcedimentoAberto->UsuarioAtribuicao;
+            $idusu = $usuAtrib->IdUsuario;
+            $idunid = $unidade->IdUnidade;
+            $retorno[$idunid] = $idusu;
+        }
+    }
+    return $retorno;
+}
+
+/**
+ * 
+ * @param string $SEI
+ * @param string $andamento
+ * @param array $parray
+ * @return stdClass
+ */
+function lancarAndamentoSEI($SEI, $andamento, $parray=null){
+    if($parray != null){
+        $objWS = $parray[0];
+        $idUnidade = $parray[1];        
+    }
+        
+    if(!isAtributoValido($andamento)){
+        throw new excecaoGenerica("Texto do andamento obrigatório!");
+    }    
+    
+    try{
+        if($objWS == null){
+            $objWS = getObjetoComunicacaoSEI();
+        }        
+        
+        if(!isAtributoValido($idUnidade)){
+            $idUnidade = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC);
+        }        
+        
+        $array = array($idUnidade);
+        $array[] = $SEI;
+        $idTarefa = 65; //tarefa que indica atualizar andamento ver MANUAL SEI
+        $array[] = $idTarefa;
+        $array[] = null;
+
+        $atributoandamento = new stdClass();
+        $atributoandamento->Nome = "DESCRICAO";
+        $atributoandamento->Valor = $andamento;
+        $atributoandamento->IdOrigem = "";        
+        $array[] = array($atributoandamento);
+        
+        $ret = executarComandoManual($objWS, "lancarAndamento", $array);
+        
+    }catch(Exception $ex){
+        tratarExcecaoSEI($ex);
+    }
+    
+    return $ret;
+}
+    
+/**
+ * 
+ * @param array $parray
+ * @return string
+ */
+function atribuirProcessoUsuarioSEI($parray){
+    $objWS = $parray[0];
+    $idusuSEI=$parray[1];
+    $SEI = $parray[2];
+    $idUnidade = $parray[3];
+    $andamento = $parray[4];
+    $loginusu =$parray[5];
+    $retDadosSEIExistente = $parray[6];
+    
+    
+    if(!isAtributoValido($idusuSEI) && !isAtributoValido($loginusu)){
+        throw new excecaoGenerica("Obrigatória indicação do usuário SEI ou usuário do sistema para atribuição de responsabilidade ao processo.");
+    }
+    
+    if(!isAtributoValido($SEI) && $retDadosSEIExistente == null){
+        throw new excecaoGenerica("Obrigatória indicação do SEI ou dos dados anteriormente consultados para atribuição do usuário '$idusuSEI' ao processo.");
+    }
+    
+    if(!isAtributoValido($idUnidade)){
+        throw new excecaoGenerica("Obrigatória indicação da Unidade para atribuição do usuário '$idusuSEI' ao processo.");
+    }
+    
+    try{
+        if($objWS == null){
+            $objWS = getObjetoComunicacaoSEI();
+        }
+                
+        //acrescenta o andamento indicando a atribuicao
+        lancarAndamentoSEI($SEI, $andamento);
+        
+        $array = array($idUnidade);
+        $array[] = $SEI;
+        $array[] = $idusuSEI;
+        
+        $ret = executarComandoManual($objWS, "atribuirProcesso", $array);
+        
+    }catch(Exception $ex){
+        tratarExcecaoSEI($ex);
+    }
+    
+    return $ret;
 }

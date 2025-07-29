@@ -1,7 +1,7 @@
 <?php
 /***
  * 
- * @param unknown $assunto
+ * @param string $assunto
  * @param number $count //tem um & na frente pra indicar que eh passagem por referencia
  * @return string
  */
