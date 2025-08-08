@@ -1150,13 +1150,7 @@ class dbDemandaTramitacao extends dbprocesso {
 					}						
 					//$dscontrato = $vocontrato->getCodigoContratoFormatado(true, true);
 					$enderecofile = $vodoc->getEnderecoFisico();
-					//$isDocFisico = isAtributoValido($enderecofile);
-					$isDocFisico = !$vodoc->isDocSEI();
 					
-					/*if(!isUsuarioAdmin()){
-						throw new excecaoGenerica("CALMA BEBÊ - valide a descricao do arquivo na arvore SEI primeiro: $nmarquivo e<br> Endereco do arquivo: $enderecofile <br> SEI: " .  $vo->prt);
-					}	*/				
-					//$vodoc = new voDocumento();					
 					//chama a conexao com o SEI
 					$objWS = getObjetoComunicacaoSEI();
 					//$vo = new voDemandaTramitacao();
@@ -1175,14 +1169,17 @@ class dbDemandaTramitacao extends dbprocesso {
 					//para envio do SEI de Registro
 					if($isenvioSEIRegistro && $seiregistro != $seiupload){
 						try{
-							//$vocontrato = new vocontrato();
-							//nao conclui o SEI de registro ao final porque o doc ainda tera que ser assinado
-							$concluirSEI = $isDocFisico;
 							//$vodoc = new voDocumento();
 							//apenas para o arquivo de publicacao em pdf, há o upload do pdf para o SEI de registro, sem usar a referencia
 							$isFazerReferenciaDocSEI = dominioTpDocumento::$CD_TP_DOC_PUBLICACAO != $vodoc->tp;
 							$criarSEISENaoExistir = true;
-							if($isFazerReferenciaDocSEI && isAtributoValido($numDocSEIUpload)){
+							$uploadcomreferencia = $isFazerReferenciaDocSEI && isAtributoValido($numDocSEIUpload);
+							
+							//nao conclui o SEI de registro ao final porque o doc ainda tera que ser assinado
+							//o uso do !$uploadcomreferencia eh uma indicacao de seguranca apenas para dizer que nao precisa deixar o SEI aberto para assinar porque nao havera assinatura de doc por referencia
+							$concluirSEI = !$uploadcomreferencia;
+							
+							if($uploadcomreferencia){
 								//quer dizer q foi feito upload e o novo doc so vai fazer referencia a esse novo upload
 								$arraytemp = $this->enviarDocSEI($objWS, $vo, $nmarquivoupload, $seiregistro, $numDocSEIUpload,$enderecofile, $serieDocSEI, $vodoc->sq,$concluirSEI, $criarSEISENaoExistir);
 								//$vo = new voDemandaTramitacao();

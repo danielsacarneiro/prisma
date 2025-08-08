@@ -5,6 +5,7 @@
 class excecaoErroPublicacaoSistemasExternos extends excecaoGenerica
 {		
     
+    static $CD_STATUS_SEM_RESPOSTA = -1;
     static $CD_STATUS_SUCESSO = 200;
     static $CD_STATUS_SUCESSO_CRIACAO = 201;
     static $CD_STATUS_UNAUTHORIZED = 401;
@@ -25,9 +26,9 @@ class excecaoErroPublicacaoSistemasExternos extends excecaoGenerica
 		if(isAtributoValido($message)){
 			$conector = "<br>";
 		}
-		$message .= $conector . $messagetemp;		
+		$messagetemp .= $conector . $message;		
 		
-		parent::__construct($message, excecaoGenerica::$CD_EXCECAO_ERRO_PUBLICACAO_PNCP, $previous, $voentidade);
+		parent::__construct($messagetemp, excecaoGenerica::$CD_EXCECAO_ERRO_PUBLICACAO_PNCP, $previous, $voentidade);
 	}
 	
 	static function getColecaoStatusSucesso(){

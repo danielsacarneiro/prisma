@@ -13,8 +13,9 @@ include_once(caminho_funcoes."gestor/dominioCaracteristicasGestor.php");
 		static $nmAtrCdPai  = "gt_cdpai";
 		static $nmAtrSigla = "gt_sigla";
 		static $nmAtrDescricao= "gt_descricao";
-		static $nmAtrInCaracteristicas = "gt_in_caracteristicas";		
+		static $nmAtrInCaracteristicas = "gt_in_caracteristicas";
 		static $nmAtrTelefone = "gt_telefone";
+		static $nmAtrEmail = "gt_email";
 
 		var $cd  = "";
 		var $numdoc = "";
@@ -22,6 +23,7 @@ include_once(caminho_funcoes."gestor/dominioCaracteristicasGestor.php");
 		var $sigla = "";
 		var $descricao= "";		
 		var $telefone = "";
+		var $email = "";
 		var $inCaracteristicas = "";
 
 // ...............................................................
@@ -72,6 +74,7 @@ include_once(caminho_funcoes."gestor/dominioCaracteristicasGestor.php");
     			vogestor::$nmAtrDescricao,
     			vogestor::$nmAtrInCaracteristicas,
     			vogestor::$nmAtrTelefone,
+    	        vogestor::$nmAtrEmail,
     	);    
     	$retorno = array_merge($array1, $array2);
     	return $retorno;
@@ -98,6 +101,7 @@ include_once(caminho_funcoes."gestor/dominioCaracteristicasGestor.php");
 		$this->descricao = $registrobanco[vogestor::$nmAtrDescricao];
 		$this->inCaracteristicas = $registrobanco[vogestor::$nmAtrInCaracteristicas];
 		$this->telefone = $registrobanco[vogestor::$nmAtrTelefone];
+		$this->email = $registrobanco[vogestor::$nmAtrEmail];
 	}   
 	
 	function getDadosFormulario(){
@@ -120,6 +124,7 @@ include_once(caminho_funcoes."gestor/dominioCaracteristicasGestor.php");
 		}		
 		
 		$this->telefone = @$_POST[vogestor::$nmAtrTelefone];
+		$this->email = @$_POST[vogestor::$nmAtrEmail];
 
         $this->dhUltAlteracao = @$_POST[vogestor::$nmAtrDhUltAlteracao];
         $this->sqHist = @$_POST[vogestor::$nmAtrSqHist];

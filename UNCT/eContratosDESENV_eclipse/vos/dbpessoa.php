@@ -58,8 +58,8 @@ class dbpessoa extends dbprocesso {
 	
 	/**
 	 *
-	 * @param unknown $voentidade        	
-	 * @param unknown $filtro        	
+	 * @param vopessoa $voentidade        	
+	 * @param filtroManterPessoa $filtro        	
 	 * @return string
 	 * @deprecated
 	 *
@@ -119,8 +119,8 @@ class dbpessoa extends dbprocesso {
 	
 	/**
 	 * 
-	 * @param unknown $filtro
-	 * @param unknown $validarConsulta
+	 * @param filtroManterPessoa $filtro
+	 * @param boolean $validarConsulta
 	 * @return void|string
 	 * @deprecated
 	 */

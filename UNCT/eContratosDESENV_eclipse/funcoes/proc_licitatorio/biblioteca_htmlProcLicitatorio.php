@@ -115,6 +115,10 @@ function getCampoDadosProcLicitatorioArray($array) {
 	$nmDivDados=$array[4];
 	$comCampoDispensaArtigo = getAtributoComoBooleano($array[5]);
 	$comCampoOrgaoLicitante = getAtributoComoBooleano($array[6]);
+	$naoExibirEmLinha = getAtributoComoBooleano($array[7]);
+	if($naoExibirEmLinha){
+	    $conectorhtml = "<br>";
+	}
 	
 	if($nmClass == null){
 		$nmClass = "camponaoobrigatorio";
@@ -135,7 +139,7 @@ function getCampoDadosProcLicitatorioArray($array) {
 	$comboModalidade = new select(dominioModalidadeProcLicitatorio::getColecao());
 	$pIDCampoCdModalidade = $pNmCampoCdModalidade = voProcLicitatorio::$nmAtrCdModalidade;
 	$htmlCdModalidade = $arraycomplementoHTML [2];
-	echo " Mod.: " . $comboModalidade->getHtmlCombo ( $pIDCampoCdModalidade , $pNmCampoCdModalidade , $voProcLicitatorio->cdModalidade , true, $nmClass , false, $htmlCdModalidade);
+	echo " Mod.: " . $comboModalidade->getHtmlCombo ( $pIDCampoCdModalidade , $pNmCampoCdModalidade , $voProcLicitatorio->cdModalidade , true, $nmClass , false, $htmlCdModalidade) . $conectorhtml;
 	
 	$arrayNmCampos = array(voProcLicitatorio::$nmAtrAno, voProcLicitatorio::$nmAtrCd, voProcLicitatorio::$nmAtrCdModalidade);
 	if($comCampoCPL){

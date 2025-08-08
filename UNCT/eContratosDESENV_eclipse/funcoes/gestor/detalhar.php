@@ -116,6 +116,10 @@ function confirmar() {
                 </TD>
             </TR>
 			<TR>
+                <TH class="campoformulario" nowrap width=1%>Email:</TH>
+                <TD class="campoformulario" colspan=3><INPUT type="text" id="<?=vogestor::$nmAtrEmail?>" name="<?=vogestor::$nmAtrEmail?>"  value="<?php echo($vo->email);?>"  class="camporeadonly" size="100" readonly></TD>
+            </TR>            
+			<TR>
                 <TH class="campoformulario" nowrap width=1%>Telefone:</TH>
                 <TD class="campoformulario" colspan=3><INPUT type="text" id="<?=vogestor::$nmAtrTelefone?>" name="<?=vogestor::$nmAtrTelefone?>"  value="<?php echo($vo->telefone);?>"  class="camporeadonly" size="50" readonly></TD>
             </TR>            

@@ -89,12 +89,12 @@ try{
 	$filtro->sqEspecie = 1;
 	$filtro->inDesativado = "N";
 	
-	$colecao = $db->consultarTelaConsulta(array($filtro));
+	/*$colecao = $db->consultarTelaConsulta(array($filtro));
 	$registro = $colecao[0];	
-	$vocontrato->getDadosBanco($registro);
+	$vocontrato->getDadosBanco($registro);*/
 	
 
-	$token = acessoRemessaTCE::getTokenAcesso($registro);
+	//$token = acessoRemessaTCE::getTokenAcesso($registro);
 	
     /*$array = consultarProcessoContratacaoTCE(array($token, $registro));
     varDumpAdmin($array);*/
@@ -104,22 +104,26 @@ try{
 	
 	dominioTabelas::$IS_SERVIDOR_SEI_TREIN = true;
 	
-	$filtro = getFiltroContratosAVencer(constantes::$CD_NAO);	
+	$filtro = getFiltroMensageriaAEnviarEmail();
+	$filtro->anoContrato = 2023;
+	$filtro->cdContrato = 1;
+	$filtro->inHabilitado = null;
+	$filtro->inVerificarPeriodoVigente = null;
+	$filtro->inTrazerDadosOrgaoGestorSuperior = true;
+	//pega somente os alertas para os contratos que serao prorrogados
+	$filtro->inSeraProrrogado = constantes::$CD_SIM;
+	
+	$dbMensageria = new dbMensageria ();
+	/*$colecao = $dbMensageria->consultarTelaConsulta ( new voMensageria (), $filtro );
+	imprimeColecao($colecao);*/
+	
+	include_once 'acessoQlikSense.php';
+	
+	/*$filtro = getFiltroContratosAVencer(constantes::$CD_NAO);	
 	$filtro->anoContrato = 2024;
 	$filtro->cdContrato = 9;
-	$colecao = consultarContratosAlerta($filtro);	
+	$colecao = consultarContratosAlerta($filtro);*/	
 
-	    /*$objWS = $parray[0];
-	    $idusuSEI=$parray[1];
-	    $SEI = $parray[2];
-	    $idUnidade = $parray[3];
-	    $andamento = $parray[4];
-	    $loginusu =$parray[5];
-	    $retDadosSEIExistente = $parray[6];
-	    
-	//$ret = getDadosConsultarSEI("1500000229.000208/2024-34");
-	//$ret = consultarDadosContratoTCE($vocontrato);*/
-	
 	
 	?>
 

@@ -9,6 +9,7 @@ CREATE TABLE gestor (
     gt_descricao VARCHAR(300),
     gt_in_caracteristicas VARCHAR(150),
     gt_telefone VARCHAR(80),
+    gt_email VARCHAR(100),
     dh_inclusao TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
     dh_ultima_alt TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP NOT NULL,
     cd_usuario_incl INT,
@@ -20,6 +21,7 @@ ALTER TABLE gestor ADD COLUMN gt_in_caracteristicas VARCHAR(150) NULL AFTER gt_d
 ALTER TABLE gestor ADD COLUMN gt_telefone VARCHAR(80) NULL AFTER gt_in_caracteristicas;
 ALTER TABLE gestor ADD COLUMN gt_cdpai INT NOT NULL AFTER gt_cd;
 ALTER TABLE gestor ADD COLUMN gt_sigla VARCHAR(20) NULL AFTER gt_cdpai;
+ALTER TABLE gestor ADD COLUMN gt_email VARCHAR(100) NULL AFTER gt_telefone;
 
 INSERT INTO gestor 
 	SELECT (SELECT MAX(gt_sq)+1 FROM gestor), (SELECT MAX(gt_sq)+1 FROM gestor), ct_gestor, now(), null,null,null

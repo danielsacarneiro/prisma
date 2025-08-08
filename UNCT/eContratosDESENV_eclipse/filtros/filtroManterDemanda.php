@@ -79,6 +79,7 @@ class filtroManterDemanda extends filtroManter{
 	var $tpDocumento;
 	var $sqDocumento;
 	var $anoDocumento;
+	var $cdDocSEI;
 	
 	var $dtUltMovimentacaoInicial;
 	var $dtUltMovimentacaoFinal;
@@ -228,6 +229,7 @@ class filtroManterDemanda extends filtroManter{
 		$this->cdSetorDocumento = @$_POST[voDocumento::$nmAtrCdSetor];
 		$this->tpDocumento = @$_POST[voDocumento::$nmAtrTp];
 		$this->sqDocumento = @$_POST[voDocumento::$nmAtrSq];
+		$this->cdDocSEI = @$_POST[voDocumento::$nmAtrCdDocSEI];
 		$this->anoDocumento = @$_POST[voDocumento::$nmAtrAno];
 		$this->cdDemandaInicial = @$_POST[self::$NmAtrCdDemandaInicial];
 		$this->cdDemandaFinal = @$_POST[self::$NmAtrCdDemandaFinal];
@@ -307,7 +309,8 @@ class filtroManterDemanda extends filtroManter{
 			$conector  = "\n AND ";
 		}
 		
-		$consultaDocumento = $this->temDocumentoAnexo == constantes::$CD_SIM || $this->tpDocumento != null || $this->cdSetorDocumento != null || $this->sqDocumento != null || $this->anoDocumento != null;
+		$consultaDocumento = $this->temDocumentoAnexo == constantes::$CD_SIM || $this->tpDocumento != null || $this->cdSetorDocumento != null 
+		  || $this->sqDocumento != null || $this->anoDocumento != null || $this->cdDocSEI != null;
 		if($consultaDocumento){
 					
 			if($this->tpDocumento != null){							
@@ -338,6 +341,10 @@ class filtroManterDemanda extends filtroManter{
 						. getVarComoNumero($this->sqDocumento);						
 			}
 			
+			if($this->cdDocSEI != null){
+			    $filtroDocumento .= " AND " . voDocumento::$nmAtrCdDocSEI  . "=" . getVarComoNumero($this->cdDocSEI);
+			}
+			
 			if($this->anoDocumento != null){
 				$filtroDocumento .= " AND " . $nmTabelaTramitacaoDoc. "." . voDemandaTramDoc::$nmAtrAnoDoc . "="
 						. getVarComoNumero($this->anoDocumento);
@@ -353,7 +360,14 @@ class filtroManterDemanda extends filtroManter{
 				$conector  = "\n AND ";
 			}			
 			
-			$filtro .= $conector . " $operadorNOTExists EXISTS (SELECT 'X' FROM " . $nmTabelaTramitacaoDoc
+			$nmtabeladoc = voDocumento::getNmTabela();
+			$filtro .= $conector . " $operadorNOTExists EXISTS (
+            SELECT 'X' FROM $nmTabelaTramitacaoDoc
+            LEFT JOIN $nmtabeladoc
+            ON $nmtabeladoc." . voDocumento::$nmAtrAno . "=" . $nmTabelaTramitacaoDoc. "." . voDemandaTramDoc::$nmAtrAnoDoc
+            . " AND $nmtabeladoc." . voDocumento::$nmAtrTp . "=" . $nmTabelaTramitacaoDoc. "." . voDemandaTramDoc::$nmAtrTpDoc
+            . " AND $nmtabeladoc." . voDocumento::$nmAtrSq . "=" . $nmTabelaTramitacaoDoc. "." . voDemandaTramDoc::$nmAtrSqDoc
+            . " AND $nmtabeladoc." . voDocumento::$nmAtrCdSetor . "=" . $nmTabelaTramitacaoDoc. "." . voDemandaTramDoc::$nmAtrCdSetorDoc
 			. " WHERE "
 					. $nmTabela . "." . voDemanda::$nmAtrAno . "=" . $nmTabelaTramitacaoDoc. "." . voDemandaTramDoc::$nmAtrAnoDemanda
 					. " AND " . $nmTabela . "." . voDemanda::$nmAtrCd . "=" . $nmTabelaTramitacaoDoc. "." . voDemandaTramDoc::$nmAtrCdDemanda
@@ -1285,8 +1299,16 @@ class filtroManterDemanda extends filtroManter{
 		}
 		
 		if($this->voproclic->cd != null){
+		    //$coalesceatrib = getSQLCOALESCE(array("$nmTabelaDemandaPL." . voDemandaPL::$nmAtrCdProcLic, "$nmTabelaDadosDemandaContrato.".vocontrato::$nmAtrCdProcessoLicContrato));
+		    $coalesceatrib = getSQLCOALESCE(
+		            array(
+		                    "$nmTabelaContratoInfo.".voProcLicitatorio::$nmAtrCd
+		                    , "$nmTabelaDemandaPL." . voDemandaPL::$nmAtrCdProcLic
+		                    , "$nmTabelaDadosDemandaContrato.".vocontrato::$nmAtrCdProcessoLicContrato
+		            )
+		            );
 			$filtro = $filtro . $conector
-			. getSQLCOALESCE(array("$nmTabelaDemandaPL." . voDemandaPL::$nmAtrCdProcLic, "$nmTabelaDadosDemandaContrato.".vocontrato::$nmAtrCdProcessoLicContrato))
+			. $coalesceatrib
 			. " = "
 					. $this->voproclic->cd
 					;
@@ -1295,8 +1317,17 @@ class filtroManterDemanda extends filtroManter{
 		}
 		
 		if($this->voproclic->ano != null){
+		    //$coalesceatrib = getSQLCOALESCE(array("$nmTabelaDemandaPL." . voDemandaPL::$nmAtrAnoProcLic, "$nmTabelaDadosDemandaContrato.".vocontrato::$nmAtrAnoProcessoLicContrato));
+		    $coalesceatrib = getSQLCOALESCE(
+		            array(
+		                    "$nmTabelaContratoInfo.".voProcLicitatorio::$nmAtrAno
+		                    , "$nmTabelaDemandaPL." . voDemandaPL::$nmAtrAnoProcLic
+		                    , "$nmTabelaDadosDemandaContrato.".vocontrato::$nmAtrAnoProcessoLicContrato
+		            )
+		            );
+		    
 			$filtro = $filtro . $conector
-			. getSQLCOALESCE(array("$nmTabelaDemandaPL." . voDemandaPL::$nmAtrAnoProcLic, "$nmTabelaDadosDemandaContrato.".vocontrato::$nmAtrAnoProcessoLicContrato))
+			. $coalesceatrib
 			. " = "
 					. $this->voproclic->ano
 					;
@@ -1305,11 +1336,18 @@ class filtroManterDemanda extends filtroManter{
 		}
 		
 		if($this->voproclic->cdModalidade != null){
-			//echooAdmin($this->voproclic->cdModalidade);
+		    //$coalesceatrib = getSQLCOALESCE(array("$nmTabelaDemandaPL." . voDemandaPL::$nmAtrCdModalidadeProcLic , "$nmTabelaDadosDemandaContrato.".vocontrato::$nmAtrCdModalidadeProcessoLicContrato));
+		    $coalesceatrib = getSQLCOALESCE(
+		            array(
+		                    "$nmTabelaContratoInfo.".voProcLicitatorio::$nmAtrCdModalidade
+		                    , "$nmTabelaDemandaPL." . voDemandaPL::$nmAtrCdModalidadeProcLic 
+		                    , "$nmTabelaDadosDemandaContrato.".vocontrato::$nmAtrCdModalidadeProcessoLicContrato
+		            )
+		            );
+		    
 			$filtro = $filtro . $conector
-			. getSQLCOALESCE(array("$nmTabelaDemandaPL." . voDemandaPL::$nmAtrCdModalidadeProcLic
-					, "$nmTabelaDadosDemandaContrato.".vocontrato::$nmAtrCdModalidadeProcessoLicContrato))
-				. " = "
+			. $coalesceatrib
+			. " = "
 					. getVarComoString($this->voproclic->cdModalidade)
 					;
 		

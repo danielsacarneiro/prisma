@@ -10,13 +10,14 @@ include_once (caminho_funcoes . "usuario_info/biblioteca_htmlUsuario.php");
 include_once (caminho_funcoes . "usuario_info/dominioFilaUsuarioDistribuicao.php");
 
  
-Class voUsuarioInfo extends vousuario{	
+class voUsuarioInfo extends vousuario{	
 	 
 	static $ID_USUARIOINFO_SESSAO = "ID_USUARIOINFO_SESSAO";
 	static $nmAtrCdSetorVinculo = "user_setorvinculo";
 	static $nmAtrSetor = "user_setor";
 	static $nmAtrInCaracteristicas = "user_in_caracteristicas";	
 	static $nmAtrIdSEI = "user_id_SEI";
+	static $nmAtrIdFilaDistribuicao = "user_idfila";
 	
 	var $colecaoSetor = null;
 	 
@@ -24,6 +25,7 @@ Class voUsuarioInfo extends vousuario{
 	var $setor = null;
 	var $cdSetorVinculo = null;
 	var $inCaracteristicas = null;
+	var $idFilaDistribuicao = null;
 	var $idSEI = null;
 	// ...............................................................
 	// Funcoes ( Propriedades e mÃ©todos da classe )
@@ -78,6 +80,7 @@ Class voUsuarioInfo extends vousuario{
 				self::$nmAtrCdSetorVinculo,
 				self::$nmAtrInCaracteristicas,
 		        self::$nmAtrIdSEI,
+		        self::$nmAtrIdFilaDistribuicao,
 		);
 		$retorno = array_merge($array1, $array2);
 		
@@ -94,6 +97,7 @@ Class voUsuarioInfo extends vousuario{
 		$this->inCaracteristicas = $registrobanco[self::$nmAtrInCaracteristicas];
 		$this->cdSetorVinculo = $registrobanco[self::$nmAtrCdSetorVinculo];
 		$this->idSEI = $registrobanco[self::$nmAtrIdSEI];
+		$this->idFilaDistribuicao = $registrobanco[self::$nmAtrIdFilaDistribuicao];
 		
 		$this->setColecaoSetorRegistroBanco();
 	}
@@ -105,8 +109,9 @@ Class voUsuarioInfo extends vousuario{
 		$this->cdSetorVinculo = $_POST[self::$nmAtrCdSetorVinculo];
 		
 		$this->setor = $this->getColecaoSetorFormulario();		
-		$this->inCaracteristicas = static::getAtributoFormularioMultiplosValores($this->inCaracteristicas, self::$nmAtrInCaracteristicas);		
+		$this->inCaracteristicas = static::getAtributoFormularioMultiplosValores(self::$nmAtrInCaracteristicas);		
 		$this->idSEI = @$_POST [self::$nmAtrIdSEI];
+		$this->idFilaDistribuicao = $this->getAtributoFormularioMultiplosValores(self::$nmAtrIdFilaDistribuicao);
 		
 		$this->inDesativado = @$_POST [self::$nmAtrInDesativado];
 		

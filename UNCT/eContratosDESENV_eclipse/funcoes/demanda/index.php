@@ -308,7 +308,8 @@ function exportarPlanilha(){
       background-color: #28a745;
       color: white;
       padding: 1px 5px; /* distancia vertical e distancia horizontal*/
-      border-radius: 5px;
+      border-radius: 10px;
+      text-align: center; /* Adiciona o alinhamento central ao conteúdo */
     }
 
 .situacaodadosdestacadoverde {
@@ -407,226 +408,197 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 			  Número:<INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voDemanda::$nmAtrCd?>" name="<?=voDemanda::$nmAtrCd?>"  value="<?php echo(complementarCharAEsquerda($filtro->vodemanda->cd, "0", TAMANHO_CODIGOS));?>"  class="camponaoobrigatorio" size="6" maxlength="5">
 			  Título:<INPUT type="text" id="<?=voDemanda::$nmAtrTexto?>" name="<?=voDemanda::$nmAtrTexto?>" value="<?=$filtro->vodemanda->texto?>"  class="camponaoobrigatorio" size="15">
 			  </TD>			  
-	            <!-- <TH class="campoformulario" nowrap width="1%">Intervalo.Demanda:</TH>
-	            <TD class="campoformulario" >
-				  Inicial: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=filtroManterDemanda::$NmAtrCdDemandaInicial?>" name="<?=filtroManterDemanda::$NmAtrCdDemandaInicial?>"  value="<?php echo(complementarCharAEsquerda($filtro->cdDemandaInicial, "0", TAMANHO_CODIGOS));?>"  class="camponaoobrigatorio" size="6" maxlength="5">
-				  Final: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=filtroManterDemanda::$NmAtrCdDemandaFinal?>" name="<?=filtroManterDemanda::$NmAtrCdDemandaFinal?>"  value="<?php echo(complementarCharAEsquerda($filtro->cdDemandaFinal, "0", TAMANHO_CODIGOS));?>"  class="camponaoobrigatorio" size="6" maxlength="5">
-			  </TD>-->
 	            <TH class="campoformulario" nowrap width="1%">PRT/SEI :</TH>
 	            <TD class="campoformulario">				
 	            <INPUT type="text" onkeyup="formatarCampoPRT(this, event);" id="<?=voDemandaTramitacao::$nmAtrProtocolo?>" name="<?=voDemandaTramitacao::$nmAtrProtocolo?>" value="<?php echo($filtro->vodemanda->prt);?>" class="camponaoobrigatorio" size="25">
 	            <?php	            								
 				 $comboPrioridade = new select(dominioPrioridadeDemanda::getColecao());
 				 echo " |Prioridade:" . $comboPrioridade->getHtmlCombo(voDemanda::$nmAtrPrioridade,voDemanda::$nmAtrPrioridade, $filtro->vodemanda->prioridade, true, "camponaoobrigatorio", false, "");
-				 echo "|".getTextoHTMLDestacado("Monitorar", "red", false).": " . $comboSimNao->getHtmlCombo(filtroManterDemanda::$ID_REQ_InMonitorar,
-				 		filtroManterDemanda::$ID_REQ_InMonitorar,
-				 		$filtro->inMonitorar, true, "camponaoobrigatorio", false,"");
-				 	
+				 
+				 $combomonitorar = $comboSimNao->getHtmlCombo(filtroManterDemanda::$ID_REQ_InMonitorar,
+				         filtroManterDemanda::$ID_REQ_InMonitorar,
+				         $filtro->inMonitorar, true, "camponaoobrigatorio", false,"");
+				 
+				 echo " |".getTextoHTMLDestacado("Monitorar", "red", false).": " . $combomonitorar;				 
 				  ?>
 	            </TD>	            	                        	                        
 			</TR>			            
             <TR>
-                <TH class="campoformulario" nowrap width="1%">Setor:</TH>
-                <TD class="campoformulario" width="1%" colspan=3>
-                Resp.: <?php echo $comboSetor->getHtmlCombo(voDemanda::$nmAtrCdSetor,voDemanda::$nmAtrCdSetor, $filtro->vodemanda->cdSetor, true, "camponaoobrigatorio", false, "");?>                
-				<font color=red><b>Setor.Atual</b>:</font> <?php echo $comboSetor->getHtmlCombo(voDemandaTramitacao::$nmAtrCdSetorDestino,voDemandaTramitacao::$nmAtrCdSetorDestino, $filtro->vodemanda->cdSetorDestino, true, "camponaoobrigatorio", false, "");?>
-				A partir da implementação em: <?php echo $comboSetorImplantacaoEconti->getHtmlCombo(filtroManterDemanda::$NmAtrCdSetorImplementacaoEConti,filtroManterDemanda::$NmAtrCdSetorImplementacaoEConti, $filtro->cdSetorImplementacaoEconti, true, "camponaoobrigatorio", false, "");?>
-				</TD>				
-            </TR>           
-            <TR>
-                <TH class="campoformulario" nowrap width="1%">Situação:</TH>
-                <TD class="campoformularioalinhadomeio" width="1%">
+                <TH class="campoformulario" nowrap width="1%">Contrato:</TH>
+                <TD class="campoformulario" width="1%">
 	                <TABLE class="filtro" cellpadding="0" cellspacing="0">
 	                <TR>
-	                	<TD class="campoformulario" width="1%" nowrap>
-						<?php 
-						echo $comboSituacao->getHtmlCombo(voDemanda::$nmAtrSituacao,voDemanda::$nmAtrSituacao."[]", $filtro->vodemanda->situacao, true, "camponaoobrigatorio", false, " multiple ");
-						echo getCheckboxSelecionaTodos("teste", voDemanda::$nmAtrSituacao);?>
-	                	<TD class="campoformulario" width="1%">Passou.por</TD>
-	                	<TD class="campoformulario" >
-						<?php 
-						echo $comboSetor->getHtmlCombo(filtroManterDemanda::$NmAtrCdSetorPassagem,filtroManterDemanda::$NmAtrCdSetorPassagem."[]", $filtro->cdSetorPassagem, true, "camponaoobrigatorio", false, " multiple ");
-						?>	                	
-						</TD>
+        	            <TD class="campoformulario" colspan=3 rowspan=1>
+        	            <?php
+        	            require_once (caminho_funcoes . voProcLicitatorio::getNmTabela() . "/biblioteca_htmlProcLicitatorio.php");
+        	            require_once (caminho_funcoes . voPA::getNmTabela() . "/biblioteca_htmlPA.php");
+        	            require_once (caminho_funcoes . vocontrato::getNmTabela() . "/biblioteca_htmlContrato.php");
+        	            
+        	            $voContratoFiltro = new vocontrato();
+        	            $voContratoFiltro->tipo = $filtro->vocontrato->tipo;
+        	            $voContratoFiltro->cdContrato = $filtro->vocontrato->cdContrato;
+        	            $voContratoFiltro->anoContrato = $filtro->vocontrato->anoContrato;
+        	            $voContratoFiltro->cdEspecie = $filtro->vocontrato->cdEspecie;
+        	            $voContratoFiltro->sqEspecie = $filtro->vocontrato->sqEspecie;
+        	             
+        	            $pArray = array($voContratoFiltro,
+        	            		constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO,
+        	            		false,
+        	            		true,
+        	            		false,
+        	            		null,	            		
+        	            		null);
+        	             
+        	            $pArray[12] = filtroManterContratoInfo::$ID_REQ_InFonteRecurso . "[]";
+        	            $pArray[13] = $filtro->inFonteRecurso;
+        	            //$pArray[15] = true;
+        	            //$pArray[14] = true;
+        	            getContratoEntradaArrayGenerico($pArray);
+        	            
+        	            $comboVigencia = new select(dominioTpVigencia::getColecaoSimples());
+        				echo "<br>Vigência:" . $comboVigencia->getHtmlOpcao(filtroManterDemanda::$nmAtrTpVigencia,filtroManterDemanda::$nmAtrTpVigencia, $filtro->tpVigencia, false) . "| Vencimento:";				 
+        				?>
+        				<INPUT type="text" id="<?=filtroConsultarContratoConsolidacao::$nmAtrQtdDiasParaVencimento?>" name="<?=filtroConsultarContratoConsolidacao::$nmAtrQtdDiasParaVencimento?>"
+        				value="<?php echo($filtro->qtdDiasParaVencimento);?>"  class="camponaoobrigatorio" size="3">
+        				(dias)
+        				<?php 
+        				$nmCamposDoc = array(
+        						filtroManterDemanda::$nmAtrTpVigencia,
+        						filtroConsultarContratoConsolidacao::$nmAtrQtdDiasParaVencimento,
+        				);
+        				echo getBorracha($nmCamposDoc, "");
+        				?>
+        	            </TD>
 	                </TR>
 	                </TABLE>
                 </TD>
                 <TH class="campoformulario" nowrap width="1%" rowspan=2>Tipo:</TH>
-                <TD class="campoformulario" rowspan=2>
+                <TD rowspan=2>
 	                <TABLE class="filtro" cellpadding="0" cellspacing="0">
 	                <TR>
-	                	<TD class="campoformulario" width="1%">Incluindo:</TD>
 	                	<TD class="campoformulario" width="1%">
 		                <?php 
 	                	  echo $comboTipo->getHtmlCombo(voDemanda::$nmAtrTipo, voDemanda::$nmAtrTipo."[]", $filtro->vodemanda->tipo, true, "camponaoobrigatorio", false, " multiple ");
 	                	  $nmCampoTpDemandaContrato = voDemanda::$nmAtrTpDemandaContrato."[]";
 		               	?>
-	                	<TD class="campoformulario" width="1%">Excluindo</TD>
+	                	<TD class="campoformulario" width="1%"><b>Situação</b>: </TD>
 	                	<TD class="campoformulario" >
-						<?php echo $comboTipo->getHtmlCombo(filtroManterDemanda::$NmAtrTipoExcludente, filtroManterDemanda::$NmAtrTipoExcludente."[]", $filtro->tipoExcludente, true, "camponaoobrigatorio", false, " multiple ");?>	                	
+						<?php
+						$camposituacao = $comboSituacao->getHtmlCombo(voDemanda::$nmAtrSituacao,voDemanda::$nmAtrSituacao."[]", $filtro->vodemanda->situacao, true, "camponaoobrigatorio", false, " multiple ")
+						. getCheckboxSelecionaTodos("teste", voDemanda::$nmAtrSituacao);
+						echo $camposituacao;
+						?>	                	
 						</TD>
 	                </TR>
 	                <TR>
 	                	<TD class="campoformulario" colspan=4>
 	                	<?php
 	                		$arrayTipoDemandaContrato = array($nmCampoTpDemandaContrato, $filtro->vodemanda->tpDemandaContrato
-	                				, dominioTipoDemandaContrato::getColecaoConsulta(), 2, true, "", true);	                		
+	                				, dominioTipoDemandaContrato::getColecaoConsulta(), 3, true, "", true);	                		
 	                		//echo dominioTipoDemandaContrato::getHtmlChecksBox($nmCampoTpDemandaContrato, $filtro->vodemanda->tpDemandaContrato, dominioTipoDemandaContrato::getColecaoConsulta(), 2, true, "", true);
 	                		$arrayTipoDemandaContrato[16] = true;
 	                		$arrayTipoDemandaContrato[18] = dominioTipoDemandaContrato::getColecaoCores();	                		
 	                		echo dominioTipoDemandaContrato::getHtmlChecksBoxArray($arrayTipoDemandaContrato);
-	                		
-	                		$comboTpReajuste = new select(dominioTipoReajuste::getColecao());
-	                		echo "Reajuste: " . $comboTpReajuste->getHtmlComObrigatorio(
-	                		        voDemanda::$nmAtrInTpDemandaReajusteComMontanteA
-	                		        ,voDemanda::$nmAtrInTpDemandaReajusteComMontanteA
-	                		        , $filtro->vodemanda->inTpDemandaReajusteComMontanteA
-	                		        , false
-	                		        ,false);	                		 
 	                	?>
 	                	</TD>
 	                </TR>
 	                </TABLE>
                 </TD>                                
             </TR>
-	        <?php	        
-	        require_once (caminho_funcoes . voProcLicitatorio::getNmTabela() . "/biblioteca_htmlProcLicitatorio.php");
-	        require_once (caminho_funcoes . voPA::getNmTabela() . "/biblioteca_htmlPA.php");
-	        ?>
-            <TR>
-	        <?php	        
-	        require_once (caminho_funcoes . vocontrato::getNmTabela() . "/biblioteca_htmlContrato.php");
-	        ?>            
-	            <TH class="campoformulario" nowrap width="1%" rowspan=2>Contrato:</TH>
-	            <TD class="campoformulario" rowspan=2>
-	            <?php
-	            $voContratoFiltro = new vocontrato();
-	            $voContratoFiltro->tipo = $filtro->vocontrato->tipo;
-	            $voContratoFiltro->cdContrato = $filtro->vocontrato->cdContrato;
-	            $voContratoFiltro->anoContrato = $filtro->vocontrato->anoContrato;
-	            $voContratoFiltro->cdEspecie = $filtro->vocontrato->cdEspecie;
-	            $voContratoFiltro->sqEspecie = $filtro->vocontrato->sqEspecie;
-	             
-	            $pArray = array($voContratoFiltro,
-	            		constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO,
-	            		false,
-	            		true,
-	            		false,
-	            		null,	            		
-	            		null);
-	             
-	            $pArray[12] = filtroManterContratoInfo::$ID_REQ_InFonteRecurso . "[]";
-	            $pArray[13] = $filtro->inFonteRecurso;	            
-	            //$pArray[14] = true;
-	            getContratoEntradaArrayGenerico($pArray);
-	            
-	            $comboVigencia = new select(dominioTpVigencia::getColecaoSimples());
-				echo "<br>Vigência:" . $comboVigencia->getHtmlOpcao(filtroManterDemanda::$nmAtrTpVigencia,filtroManterDemanda::$nmAtrTpVigencia, $filtro->tpVigencia, false) . "| Vencimento:";				 
-				?>
-				<INPUT type="text" id="<?=filtroConsultarContratoConsolidacao::$nmAtrQtdDiasParaVencimento?>" name="<?=filtroConsultarContratoConsolidacao::$nmAtrQtdDiasParaVencimento?>"
-				value="<?php echo($filtro->qtdDiasParaVencimento);?>"  class="camponaoobrigatorio" size="3">
-				(dias)
-				<?php 
-				$nmCamposDoc = array(
-						filtroManterDemanda::$nmAtrTpVigencia,
-						filtroConsultarContratoConsolidacao::$nmAtrQtdDiasParaVencimento,
-				);
-				echo getBorracha($nmCamposDoc, "");
-				?>
-	            </TD>
-			</TR>
 			<TR>
-                <TH class="campoformulario" nowrap>Contratada:&nbsp;</TH>
-                <TD class="campoformulario" width="1%" colspan=3>
-                Nome: <INPUT type="text" id="<?=vopessoa::$nmAtrNome?>" name="<?=vopessoa::$nmAtrNome?>"  value="<?php echo($filtro->nmContratada);?>"  class="camponaoobrigatorio" size="25">                
+                <TH class="campoformulario" nowrap>Contratada:&nbsp;&nbsp;</TH>
+                <TD class="campoformulario" width="1%" nowrap>
+                Nome: <INPUT type="text" id="<?=vopessoa::$nmAtrNome?>" name="<?=vopessoa::$nmAtrNome?>"  value="<?php echo($filtro->nmContratada);?>"  class="camponaoobrigatorio" size="15">                
                 CNPJ/CPF: <INPUT type="text" id="<?=vopessoa::$nmAtrDoc?>" name="<?=vopessoa::$nmAtrDoc?>" onkeyup="formatarCampoCNPFouCNPJ(this, event);" value="<?php echo($filtro->docContratada);?>" class="camponaoobrigatorio" size="20" maxlength="18">
                 </TD>
             </TR>
-
-            <TR>            
-	            <TH class="campoformulario" nowrap width="1%">Atores:</TH>
-				<TD class="campoformulario" width="1%" colspan=3>
-				<?php			
-				$voUsuario = new voUsuarioInfo();
-				$filtroUsu = new filtroManterUsuario(false);
-				$filtroUsu->cdAtrOrdenacao = voUsuarioInfo::$nmAtrName;
-				$dbusuario = new dbUsuarioInfo();
-				//$colecaoUsu = $voUsuario->dbprocesso->consultarTelaConsulta($voUsuario, $filtroUsu);
-				$colecaoUsu = $dbusuario->consultarTelaConsulta($voUsuario, $filtroUsu);
-				
-				$comboUsuTramitacao = new select($colecaoUsu, voUsuarioInfo::$nmAtrID, voUsuarioInfo::$nmAtrName);
-				
-				$arrayParamUsuario = array(
-						voDemanda::$nmAtrCdPessoaRespUNCT,
-						voDemanda::$nmAtrCdPessoaRespUNCT,
-						$filtro->vodemanda->cdPessoaRespUNCT,
-						true,
-						true,
-						"camponaoobrigatorio",
-						false,
-						"",
-						20
-				);								
-				$arrayParamUsuario[13] = true;
-				//$htmldemanda = "Demanda:&nbsp;".getComboUsuarioPorSetor($arrayParamUsuario) . "&nbsp";
-				$htmldemanda = "Demanda:&nbsp;".getComboUsuarioResponsavelDemanda($arrayParamUsuario) . "&nbsp";
-				
-				$arrayParamUsuario[0] = voDemanda::$nmAtrCdPessoaRespRevisor;
-				$arrayParamUsuario[1] = voDemanda::$nmAtrCdPessoaRespRevisor;
-				$arrayParamUsuario[2] = $filtro->vodemanda->cdPessoaRespRevisor;
-				$arrayParamUsuario[14] = true;
-				$htmlrevisor = "Revisor:&nbsp;".getComboUsuarioPorSetor($arrayParamUsuario, null, dominioUsuarioCaracteristicas::$CD_REVISAO_DEMANDA) . "&nbsp";
-				$arrayParamUsuario[14] = false;
-				
-				$arrayATJAResp = array(
-						voDemanda::$nmAtrCdPessoaRespATJA,
-						voDemanda::$nmAtrCdPessoaRespATJA,
-						$filtro->vodemanda->cdPessoaRespATJA,
-						true,
-						true,
-						"camponaoobrigatorio",
-						false,
-						"",
-						20
-				);
-				
-				$htmlatja = dominioSetor::$DS_SETOR_ATJA . ":&nbsp;".getComboPessoaRespATJAArray($arrayATJAResp, true);
-				
-				$arrayParamUsuarioTram = array(
-						filtroManterDemanda::$NmAtrCdUsuarioTramitacao,
-						filtroManterDemanda::$NmAtrCdUsuarioTramitacao,
-						$filtro->cdUsuarioTramitacao,
-						true,
-						true,
-						"camponaoobrigatorio",
-						false,
-						"",
-						20
-				);
-				$htmltram = "Tram.:&nbsp;".$comboUsuTramitacao->getHtmlComboArray($arrayParamUsuarioTram);
-				
-				/*$arrayParamUsuario[0] = voDemanda::$nmAtrCdPessoaRespApoio;
-				$arrayParamUsuario[1] = voDemanda::$nmAtrCdPessoaRespApoio;
-				$arrayParamUsuario[2] = $filtro->vodemanda->cdPessoaRespApoio;
-				$htmlapoio = "Apoio:&nbsp;".getComboUsuarioPorSetor($arrayParamUsuario) . "&nbsp";*/	
-				$arraySetor = getSetorArrayUsuario();
-				$idCdUsuarioRespApoio = voDemanda::$nmAtrCdPessoaRespApoio;
-				$idNomeusuRespApoio = voDemanda::$ID_REQ_NmApoio;
-				$arrayParamUsuario[0] = $idCdUsuarioRespApoio;
-				$arrayParamUsuario[1] = $idCdUsuarioRespApoio;
-				$arrayParamUsuario[2] = $filtro->vodemanda->cdPessoaRespApoio;
-				$arrayParamUsuario[8] = $idNomeusuRespApoio;
-				//$arrayParamUsuario[9] = "setDadosResponsavelAConsultar('".voDemanda::$nmAtrCdPessoaRespApoio."','$idcampoSeletorResp');";
-				$arrayParamUsuario[11] = dominioUsuarioCaracteristicas::$CD_ADMINISTRATIVO;
-				$arrayParamUsuario[14] = true;
-				$htmlapoio = "Apoio:&nbsp;" . getComponenteHTMLUsuarioPorSetor($arrayParamUsuario, $arraySetor);
-				$arrayParamUsuario[14] = false;
-				
-				$arrayBidimensionalLinhaXCelula[] = array($htmldemanda, $htmlrevisor, $htmltram);
-				$arrayBidimensionalLinhaXCelula[] = array($htmlapoio, $htmlatja);
-				echo getHTMLTABLE($arrayBidimensionalLinhaXCelula);				
-				?>				
-				</TD>			
+            <TR>
+            		<TH class="campoformulario" nowrap width="1%">Atores:</TH>
+            		<TD class="campoformulario" colspan=3>
+					<?php 
+						$campoSetorAtual = $comboSetor->getHtmlCombo(voDemandaTramitacao::$nmAtrCdSetorDestino,voDemandaTramitacao::$nmAtrCdSetorDestino, $filtro->vodemanda->cdSetorDestino, true, "camponaoobrigatorio", false, "");
+						
+						$voUsuario = new voUsuarioInfo();
+						$filtroUsu = new filtroManterUsuario(false);
+						$filtroUsu->cdAtrOrdenacao = voUsuarioInfo::$nmAtrName;
+						$dbusuario = new dbUsuarioInfo();
+						//$colecaoUsu = $voUsuario->dbprocesso->consultarTelaConsulta($voUsuario, $filtroUsu);
+						$colecaoUsu = $dbusuario->consultarTelaConsulta($voUsuario, $filtroUsu);
+						
+						$comboUsuTramitacao = new select($colecaoUsu, voUsuarioInfo::$nmAtrID, voUsuarioInfo::$nmAtrName);
+						
+						$arrayParamUsuario = array(
+						        voDemanda::$nmAtrCdPessoaRespUNCT,
+						        voDemanda::$nmAtrCdPessoaRespUNCT,
+						        $filtro->vodemanda->cdPessoaRespUNCT,
+						        true,
+						        true,
+						        "camponaoobrigatorio",
+						        false,
+						        "",
+						        20
+						);
+						$arrayParamUsuario[13] = true;
+						$htmldemanda = getComboUsuarioResponsavelDemanda($arrayParamUsuario) . "&nbsp";
+						
+						$arrayParamUsuario[0] = voDemanda::$nmAtrCdPessoaRespRevisor;
+						$arrayParamUsuario[1] = voDemanda::$nmAtrCdPessoaRespRevisor;
+						$arrayParamUsuario[2] = $filtro->vodemanda->cdPessoaRespRevisor;
+						$arrayParamUsuario[14] = true;
+						$htmlrevisor = getComboUsuarioPorSetor($arrayParamUsuario, null, dominioUsuarioCaracteristicas::$CD_REVISAO_DEMANDA) . "&nbsp";
+						$arrayParamUsuario[14] = false;
+						
+						$arrayATJAResp = array(
+						        voDemanda::$nmAtrCdPessoaRespATJA,
+						        voDemanda::$nmAtrCdPessoaRespATJA,
+						        $filtro->vodemanda->cdPessoaRespATJA,
+						        true,
+						        true,
+						        "camponaoobrigatorio",
+						        false,
+						        "",
+						        20
+						);
+						
+						$htmlatja = getComboPessoaRespATJAArray($arrayATJAResp, true);
+						
+						$arrayParamUsuarioTram = array(
+						        filtroManterDemanda::$NmAtrCdUsuarioTramitacao,
+						        filtroManterDemanda::$NmAtrCdUsuarioTramitacao,
+						        $filtro->cdUsuarioTramitacao,
+						        true,
+						        true,
+						        "camponaoobrigatorio",
+						        false,
+						        "",
+						        20
+						);
+						$htmltram = $comboUsuTramitacao->getHtmlComboArray($arrayParamUsuarioTram);
+						
+						/*$arrayParamUsuario[0] = voDemanda::$nmAtrCdPessoaRespApoio;
+						 $arrayParamUsuario[1] = voDemanda::$nmAtrCdPessoaRespApoio;
+						 $arrayParamUsuario[2] = $filtro->vodemanda->cdPessoaRespApoio;
+						 $htmlapoio = "Apoio:&nbsp;".getComboUsuarioPorSetor($arrayParamUsuario) . "&nbsp";*/
+						$arraySetor = getSetorArrayUsuario();
+						$idCdUsuarioRespApoio = voDemanda::$nmAtrCdPessoaRespApoio;
+						$idNomeusuRespApoio = voDemanda::$ID_REQ_NmApoio;
+						$arrayParamUsuario[0] = $idCdUsuarioRespApoio;
+						$arrayParamUsuario[1] = $idCdUsuarioRespApoio;
+						$arrayParamUsuario[2] = $filtro->vodemanda->cdPessoaRespApoio;
+						$arrayParamUsuario[8] = $idNomeusuRespApoio;
+						//$arrayParamUsuario[9] = "setDadosResponsavelAConsultar('".voDemanda::$nmAtrCdPessoaRespApoio."','$idcampoSeletorResp');";
+						$arrayParamUsuario[11] = dominioUsuarioCaracteristicas::$CD_ADMINISTRATIVO;
+						$arrayParamUsuario[14] = true;
+						$htmlapoio = getComponenteHTMLUsuarioPorSetor($arrayParamUsuario, $arraySetor);
+						$arrayParamUsuario[14] = false;
+																
+						/*$arrayAtores[] = array("<font color=red><b>Setor.Atual</b>:</font>", $campoSetorAtual);
+						$arrayAtores[] = array("Demanda:", $htmldemanda);
+						$arrayAtores[] = array("Apoio:", $htmlapoio);						
+						echo getHTMLTABLE($arrayAtores);*/						
+						echo " |Demanda:" . $htmldemanda . " |Apoio:" . $htmlapoio . " |<font color=red><b>Setor.Atual</b>:</font> $campoSetorAtual";
+						?>	                	
+                </TD>
 			</TR>
 	        <TR>
 	            <TD class="headertabeladados" colspan=4>
@@ -635,6 +607,40 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	            echo getTagHTMlAbreLDivFiltroExpansivel($pArray);
 	            ?>
 	            </TD>
+            <TR>            
+	            <TH class="campoformulario" nowrap width="1%">Atores(Aux.):</TH>
+				<TD class="campoformulario" width="1%" colspan=3>
+				<?php				
+				$arrayBidimensionalLinhaXCelula = array(array("Tram.:", $htmltram, "Revisor:", $htmlrevisor, "Jurídico:", $htmlatja));
+				echo getHTMLTABLE($arrayBidimensionalLinhaXCelula);				
+				?>				
+				</TD>			
+			</TR>         
+            <TR>
+                <TH class="campoformulario" nowrap width="1%">Setor:</TH>
+                <TD class="campoformulario" width="1%" >
+                <?php 
+                
+                $camporesp =  $comboSetor->getHtmlCombo(voDemanda::$nmAtrCdSetor,voDemanda::$nmAtrCdSetor, $filtro->vodemanda->cdSetor, true, "camponaoobrigatorio", false, "");                
+                $campoapartirde = $comboSetorImplantacaoEconti->getHtmlCombo(filtroManterDemanda::$NmAtrCdSetorImplementacaoEConti,filtroManterDemanda::$NmAtrCdSetorImplementacaoEConti, $filtro->cdSetorImplementacaoEconti, true, "camponaoobrigatorio", false, "");;
+                			
+				
+				$arraySetor[] = array("Originário:", $camporesp);
+				$arraySetor[] = array("A partir da implementação em:", $campoapartirde);
+				
+				echo getHTMLTABLE($arraySetor);
+				?>				
+				<TD class="campoformulario" width="1%" colspan=2>
+				<?php 
+						echo "Passou.por.Setor: " . $comboSetor->getHtmlCombo(filtroManterDemanda::$NmAtrCdSetorPassagem,filtroManterDemanda::$NmAtrCdSetorPassagem."[]", $filtro->cdSetorPassagem
+						        , true, "camponaoobrigatorio", false, " multiple size=3 ");
+						
+						echo "| Tp.Demanda.Exceto: " . $comboTipo->getHtmlCombo(filtroManterDemanda::$NmAtrTipoExcludente, filtroManterDemanda::$NmAtrTipoExcludente."[]", $filtro->tipoExcludente
+						        , true, "camponaoobrigatorio", false, " multiple size=3");
+				?>				
+				
+				</TD>				
+            </TR>	            
             <TR>            
 	            <TH class="campoformulario" nowrap width="1%">Tp.Compra:</TH>
 				<TD class="campoformulario" colspan=3> 
@@ -668,7 +674,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	            	//getCampoDadosProcLicitatorioComCPL($filtro->voproclic);
 	            	$arrayPL[] = $filtro->voproclic;
 	            	$arrayPL[3] = true;
-	            	$arrayPL[6] = true;	            	
+	            	$arrayPL[6] = $arrayPL[7] = true;	            	
 	            	getCampoDadosProcLicitatorioArray($arrayPL);	            		            	
 	            ?>
 	            </TD>	            
@@ -707,10 +713,20 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	            <TH class="campoformulario" width="1%" nowrap>Geral:</TH>
 	            <TD class="campoformulario" width="1%" colspan=3>
 	            <?php
+	            
+	            $comboTpReajuste = new select(dominioTipoReajuste::getColecao());
+	            echo "Reajuste: " . $comboTpReajuste->getHtmlComObrigatorio(
+	                    voDemanda::$nmAtrInTpDemandaReajusteComMontanteA
+	                    ,voDemanda::$nmAtrInTpDemandaReajusteComMontanteA
+	                    , $filtro->vodemanda->inTpDemandaReajusteComMontanteA
+	                    , false
+	                    ,false);
+	            
+	            
 	            require_once (caminho_funcoes . vocontrato::getNmTabela() . "/dominioClassificacaoContrato.php");
 	            $comboClassificacao = new select(dominioClassificacaoContrato::getColecao());
 	            
-	            echo "Classificação: " . $comboClassificacao->getHtmlCombo(voContratoInfo::$nmAtrCdClassificacao,voContratoInfo::$nmAtrCdClassificacao, $filtro->cdClassificacaoContrato, true, "camponaoobrigatorio", false, "");
+	            echo " |Classificação: " . $comboClassificacao->getHtmlCombo(voContratoInfo::$nmAtrCdClassificacao,voContratoInfo::$nmAtrCdClassificacao, $filtro->cdClassificacaoContrato, true, "camponaoobrigatorio", false, "");
 	            echo "&nbsp;&nbsp;Planilha.Custos?: ";
 	            echo $comboSimNao->getHtmlCombo(voContratoInfo::$nmAtrInMaoDeObra,voContratoInfo::$nmAtrInMaoDeObra, $filtro->inMaoDeObra, true, "camponaoobrigatorio", false,"");
 	            
@@ -885,7 +901,9 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 				echo "Tipo: ". $comboTpDoc->getHtmlSelect(voDocumento::$nmAtrTp,voDocumento::$nmAtrTp, $filtro->tpDocumento, true, "camponaoobrigatorio", true);
 				?>
 				Número: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voDocumento::$nmAtrSq?>" name="<?=voDocumento::$nmAtrSq?>"  value="<?php echo(complementarCharAEsquerda($filtro->sqDocumento, "0", TAMANHO_CODIGOS));?>"  class="camponaoobrigatorio" size="6" maxlength="5">
-				
+				Doc.SEI: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" 
+					id="<?=voDocumento::$nmAtrCdDocSEI?>" 
+					name="<?=voDocumento::$nmAtrCdDocSEI?>"  value="<?php echo(complementarCharAEsquerda($filtro->cdDocSEI, "0", TAMANHO_CODIGOS));?>"  class="camponaoobrigatorio" size="9">
 				| Período:
                 	     <INPUT type="text" 
 	            	       id="<?=filtroManterDemanda::$ID_REQ_DtDocInicial?>" 

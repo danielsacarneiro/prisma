@@ -87,10 +87,10 @@ class NumberFormat extends Supervisor
 
     const FORMAT_CURRENCY_USD_INTEGER = '$#,##0_-';
     const FORMAT_CURRENCY_USD = '$#,##0.00_-';
-    const FORMAT_CURRENCY_EUR_INTEGER = '#,##0_-[$â¬]';
-    const FORMAT_CURRENCY_EUR = '#,##0.00_-[$â¬]';
+    const FORMAT_CURRENCY_EUR_INTEGER = '#,##0_-[$€]';
+    const FORMAT_CURRENCY_EUR = '#,##0.00_-[$€]';
     const FORMAT_ACCOUNTING_USD = '_("$"* #,##0.00_);_("$"* \(#,##0.00\);_("$"* "-"??_);_(@_)';
-    const FORMAT_ACCOUNTING_EUR = '_("â¬"* #,##0.00_);_("â¬"* \(#,##0.00\);_("â¬"* "-"??_);_(@_)';
+    const FORMAT_ACCOUNTING_EUR = '_("€"* #,##0.00_);_("€"* \(#,##0.00\);_("€"* "-"??_);_(@_)';
 
     const SHORT_DATE_INDEX = 14;
     const DATE_TIME_INDEX = 22;
@@ -109,11 +109,15 @@ class NumberFormat extends Supervisor
 
     /**
      * Excel built-in number formats.
+     *
+     * @var string[]
      */
     protected static array $builtInFormats;
 
     /**
      * Excel built-in number formats (flipped, for faster lookups).
+     *
+     * @var int[]
      */
     protected static array $flippedBuiltInFormats;
 
@@ -164,6 +168,10 @@ class NumberFormat extends Supervisor
 
     /**
      * Build style array from subcomponents.
+     *
+     * @param mixed[] $array
+     *
+     * @return array{numberFormat: mixed[]}
      */
     public function getStyleArray(array $array): array
     {
@@ -181,7 +189,7 @@ class NumberFormat extends Supervisor
      * );
      * </code>
      *
-     * @param array $styleArray Array containing style information
+     * @param string[] $styleArray Array containing style information
      *
      * @return $this
      */
@@ -377,20 +385,20 @@ class NumberFormat extends Supervisor
             self::$builtInFormats[70] = 't# ??/??';
 
             // JPN
-            self::$builtInFormats[28] = '[$-411]ggge"å¹´"m"æ"d"æ¥"';
-            self::$builtInFormats[29] = '[$-411]ggge"å¹´"m"æ"d"æ¥"';
-            self::$builtInFormats[31] = 'yyyy"å¹´"m"æ"d"æ¥"';
-            self::$builtInFormats[32] = 'h"æ"mm"å"';
-            self::$builtInFormats[33] = 'h"æ"mm"å"ss"ç§"';
-            self::$builtInFormats[34] = 'yyyy"å¹´"m"æ"';
-            self::$builtInFormats[35] = 'm"æ"d"æ¥"';
-            self::$builtInFormats[51] = '[$-411]ggge"å¹´"m"æ"d"æ¥"';
-            self::$builtInFormats[52] = 'yyyy"å¹´"m"æ"';
-            self::$builtInFormats[53] = 'm"æ"d"æ¥"';
-            self::$builtInFormats[54] = '[$-411]ggge"å¹´"m"æ"d"æ¥"';
-            self::$builtInFormats[55] = 'yyyy"å¹´"m"æ"';
-            self::$builtInFormats[56] = 'm"æ"d"æ¥"';
-            self::$builtInFormats[58] = '[$-411]ggge"å¹´"m"æ"d"æ¥"';
+            self::$builtInFormats[28] = '[$-411]ggge"年"m"月"d"日"';
+            self::$builtInFormats[29] = '[$-411]ggge"年"m"月"d"日"';
+            self::$builtInFormats[31] = 'yyyy"年"m"月"d"日"';
+            self::$builtInFormats[32] = 'h"時"mm"分"';
+            self::$builtInFormats[33] = 'h"時"mm"分"ss"秒"';
+            self::$builtInFormats[34] = 'yyyy"年"m"月"';
+            self::$builtInFormats[35] = 'm"月"d"日"';
+            self::$builtInFormats[51] = '[$-411]ggge"年"m"月"d"日"';
+            self::$builtInFormats[52] = 'yyyy"年"m"月"';
+            self::$builtInFormats[53] = 'm"月"d"日"';
+            self::$builtInFormats[54] = '[$-411]ggge"年"m"月"d"日"';
+            self::$builtInFormats[55] = 'yyyy"年"m"月"';
+            self::$builtInFormats[56] = 'm"月"d"日"';
+            self::$builtInFormats[58] = '[$-411]ggge"年"m"月"d"日"';
 
             // Flip array (for faster lookups)
             self::$flippedBuiltInFormats = array_flip(self::$builtInFormats);
@@ -458,7 +466,7 @@ class NumberFormat extends Supervisor
      * @param null|bool|float|int|RichText|string $value Value to format
      * @param string $format Format code: see = self::FORMAT_* for predefined values;
      *                          or can be any valid MS Excel custom format string
-     * @param ?array $callBack Callback function for additional formatting of string
+     * @param ?mixed[] $callBack Callback function for additional formatting of string
      *
      * @return string Formatted string
      */
@@ -467,6 +475,7 @@ class NumberFormat extends Supervisor
         return NumberFormat\Formatter::toFormattedString($value, $format, $callBack);
     }
 
+    /** @return mixed[] */
     protected function exportArray1(): array
     {
         $exportedArray = [];

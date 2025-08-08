@@ -62,6 +62,7 @@ try{
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_radiobutton.js"></SCRIPT>
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_checkbox.js"></SCRIPT>
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_ajax.js"></SCRIPT>
+<SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_select.js"></SCRIPT>
 <SCRIPT language="JavaScript" type="text/javascript">
 // Verifica se o formulario esta valido para alteracao, exclusao ou detalhamento
 function isFormularioValido() {
@@ -155,9 +156,17 @@ function listarUsuariosSEI(nmdiv, chave){
 			    </TD>
 	            <TD class="campoformulario" colspan=2>
 	            <?php
+	            
+	            $comboIdFila = new select(dominioFilaUsuarioDistribuicao::getColecao());
+	            $idFila = voUsuarioInfo::$nmAtrIdFilaDistribuicao;
+	            $nmFila = $idFila . "[]";
+	            $arrayfila = array($idFila,$nmFila, $vo->idFilaDistribuicao, true, false, "camponaoobrigatorio", false, "", null, false);
+	            $arrayfila[10] = "multiple size=10";
+	            echo " |" . getTextoHTMLDestacado("ID.EXCEÇÃO.Fila") . ":". $comboIdFila->getHtmlComboArray($arrayfila). getCheckboxSelecionaTodos("teste", $idFila);
+	           	            
 	            $idUsuSEI = voUsuarioInfo::$nmAtrIdSEI;
 	            echo "Id.SEI: " . getInputText($idUsuSEI, $idUsuSEI, $vo->idSEI, constantes::$CD_CLASS_CAMPO_OBRIGATORIO);
-	            echo getTagDivHTML($nmdivSEI);	            
+	            echo getTagDivHTML($nmdivSEI);
 	            ?>
 			    </TD>
 	        </TR>

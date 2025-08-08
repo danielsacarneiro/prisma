@@ -29,8 +29,8 @@ $filtro->cdEspecie = $vocontrato->cdEspecie;
 $filtro->sqEspecie = $vocontrato->sqEspecie;
 $filtro->inDesativado = "N";
 
-
     $colecao = $db->consultarDadosContratoSistemasExternos(array($filtro));
+    
     if(isColecaoVazia($colecao)){
         throw new excecaoConsultaVazia("Consulta envio TCE vazia!");
     }else if(sizeof($colecao)>1){

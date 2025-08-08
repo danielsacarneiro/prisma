@@ -7,6 +7,7 @@ CREATE TABLE usuario_info (
     user_setorvinculo INT NULL,
     user_in_caracteristicas VARCHAR(100),    
     user_id_SEI VARCHAR(15),
+    user_idfila VARCHAR(100),
 
     dh_inclusao TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
     dh_ultima_alt TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP NOT NULL,
@@ -22,6 +23,9 @@ ALTER TABLE usuario_info ADD COLUMN user_setorvinculo int null AFTER user_setor;
 ALTER TABLE usuario_info ADD COLUMN user_id_SEI VARCHAR(15) AFTER user_in_caracteristicas;
 ALTER TABLE usuario_info_hist ADD COLUMN user_id_SEI VARCHAR(15) AFTER user_in_caracteristicas;
 
+ALTER TABLE usuario_info ADD COLUMN user_idfila VARCHAR(100) AFTER user_id_SEI;
+ALTER TABLE usuario_info_hist ADD COLUMN user_idfila VARCHAR(100) AFTER user_id_SEI;
+
 CREATE TABLE usuario_info_hist (
 	hist INT NOT NULL AUTO_INCREMENT,
     
@@ -30,6 +34,7 @@ CREATE TABLE usuario_info_hist (
     user_setorvinculo INT NULL,
     user_in_caracteristicas VARCHAR(100),
     user_id_SEI VARCHAR(15),
+    user_idfila VARCHAR(100),
     
     dh_inclusao TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
     dh_ultima_alt TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP NOT NULL,

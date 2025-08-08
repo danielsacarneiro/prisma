@@ -35,16 +35,19 @@ function retornarValorSelectComoArray(pCampoSelect) {
 	return valorSelect.split(CD_CAMPO_SEPARADOR);
 }
 
-function selecionaSelectMultiple(pCampoSelect, pArrayItens, pSelecionaTodos=false, pSelected=true) {
+function selecionaSelectMultiple(pCampoSelect, pArrayItens, pSelecionaTodos=false, pSelected=true, pNaoSelecionarBranco=true) {
 	var colecao = pCampoSelect.options;
 	var i=0;
 	if(colecao != null){
 		for(i=0;i<colecao.length;i++){			
 			var option = colecao[i];
 			var valor = option.value;
-			//alert(i);
+			//alert(i);			
 			if(pSelecionaTodos || (valor != null && valor != "" && pArrayItens.indexOf(valor) != -1)){
-				option.selected = pSelected;				
+				var pSelecionar = valor != "" || (valor == "" && !pNaoSelecionarBranco);				
+				if(pSelecionar){
+					option.selected = pSelected;	
+				}
 			}
 			//alert(option.value + "|" + pArrayItens);
 		}

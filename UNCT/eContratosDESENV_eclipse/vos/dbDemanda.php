@@ -1471,12 +1471,21 @@ class dbDemanda extends dbprocesso {
 	        }else{
 	            //varDumpAdmin($voContratoMATER);
 	            if(isContratoValido($voContratoMATER)){
-	                $array = consultarDadosContratoTCE($voContratoMATER);
-	                $idEstagio = $array["estagioContratoId"];
-	                //melhorar o trecho abaixo para identificar corretamente quais situacoes no remessa serao consideradas validas
-	                $isestagiovalido = $array != null && in_array($idEstagio, dominioEstagioRemessaTCE::getColecaoEstagioRemessaValida());
-	                if(!$isestagiovalido){
-	                    throw new excecaoGenerica("ERRO MONITORADO: verifique o estágio '" . dominioEstagioRemessaTCE::getDescricao($idEstagio) . "' do termo na remessa TCE!");
+	                try {
+	                    $array = consultarDadosContratoTCE($voContratoMATER);
+	                    $idEstagio = $array["estagioContratoId"];
+	                    //melhorar o trecho abaixo para identificar corretamente quais situacoes no remessa serao consideradas validas
+	                    $isestagiovalido = $array != null && in_array($idEstagio, dominioEstagioRemessaTCE::getColecaoEstagioRemessaValida());
+	                    if(!$isestagiovalido){
+	                        throw new excecaoGenerica("ERRO MONITORADO: verifique o estágio '" . dominioEstagioRemessaTCE::getDescricao($idEstagio) . "' do termo na remessa TCE!");
+	                    }
+	                } catch (excecaoErroPublicacaoSistemasExternos $e) {
+	                    $status = $e->statusPCNP;
+	                    if($status != excecaoErroPublicacaoSistemasExternos::$CD_STATUS_SEM_RESPOSTA){
+	                        throw $e;
+	                    }else{
+	                        $vodemanda->acrescentarMsgComplementarRetornoTela("Remessa TCE sem resposta. Prudente validar se o instrumento jurídico está EM EXECUÇÃO no TCE.");
+	                    }
 	                }
 	            }else{
 	                throw new excecaoGenerica("ERRO MONITORADO: contrato MATER obrigatorio para validacao do estagio do termo no Remessa TCE!");
@@ -2149,12 +2158,19 @@ class dbDemanda extends dbprocesso {
 					    if(!$garantiaSinalizada){
     						 throw new excecaoGenerica ( "Fechamento não permitido: informe a fase de prestação da garantia na demanda/contrato. |" . $vocontratoDemanda->getCodigoContratoFormatado ( true ) );
 					    }else{
-					        $existeDocAutomTermoGarantia = temDocAutomaticoDemandaPorTipoValido($vodocautdem, dominioTpDocumento::$CD_TP_DOC_GARANTIA);
-					        $existeDocTermoGarantia = $existeDocAutomTermoGarantia || getDocumentoContrato ( $vocontratoDemanda, dominioTpDocumento::$CD_TP_DOC_GARANTIA) != null;
-					        if (! $existeDocTermoGarantia) {
-					            throw new excecaoGenerica ( "Fechamento não permitido: inclua o documento '".dominioTpDocumento::getDescricao(dominioTpDocumento::$CD_TP_DOC_GARANTIA)
-					                ."' na demanda. |" . $vocontratoDemanda->getCodigoContratoFormatado ( true ) ); 
-					        }					        
+					        if($garantiaNAOOkSinalizada){
+					            //if(!existeStr1NaStr2PHP("perda", $vodemandatram->textoTram)){
+					            if(!existeStr1ComSeparadorNaStr2("perda*decorrido*prazo", $vodemandatram->textoTram)){					                
+					               throw new excecaoGenerica ( "Fechamento não permitido: indique no despacho a motivação da NÃO-PRESTAÇÃO da garantia!");
+					            }
+					        }else{
+					            $existeDocAutomTermoGarantia = temDocAutomaticoDemandaPorTipoValido($vodocautdem, dominioTpDocumento::$CD_TP_DOC_GARANTIA);
+					            $existeDocTermoGarantia = $existeDocAutomTermoGarantia || getDocumentoContrato ( $vocontratoDemanda, dominioTpDocumento::$CD_TP_DOC_GARANTIA) != null;
+					            if (! $existeDocTermoGarantia) {
+					                throw new excecaoGenerica ( "Fechamento não permitido: inclua o documento '".dominioTpDocumento::getDescricao(dominioTpDocumento::$CD_TP_DOC_GARANTIA)
+					                        ."' na demanda. |" . $vocontratoDemanda->getCodigoContratoFormatado ( true ) );
+					            }
+					        }
 					    }
 					}
 					
@@ -2196,15 +2212,9 @@ class dbDemanda extends dbprocesso {
 					
 					//varDumpAdmin($registroContratoMater);
 					static::validarDadosContrato ( $vocontratoDemanda, $vocontratoInfo, $vodemandavalidacao, $voContratoMater); 
+					$vo->acrescentarMsgComplementarDeUmVO($vodemandavalidacao); 
 					static::validarDadosContratada ( $vo, $vocontratoDemanda );
-					
-					$isTipoExcecaoRegistro = $vocontratoDemanda->tipo == dominioTipoContrato::$CD_TIPO_ADESAO_SAD;
-					$isContratoRegistradoSEI = $isTipoExcecaoRegistro || (isAtributoValido ( $vo->fase ) && existeItemNoArrayOuString ( dominioFaseDemanda::$CD_REGISTRADO, $vo->fase ));
-					if (! $isContratoRegistradoSEI) {
-						throw new excecaoGenerica ( "Fechamento não permitido: inclua os documentos no SEI de registro, conforme item 'Como REGISTRAR um termo' no manual ECONTI.
-									<br>Após, indique na demanda que o termo foi '" . dominioFaseDemanda::$DS_REGISTRADO . "', fechando-a em seguida. |" . $vocontratoDemanda->getCodigoContratoFormatado ( true ) );
-					}
-					
+										
 					$isContratoAssinadoSEI = (isAtributoValido ( $vo->fase ) && existeItemNoArrayOuString ( dominioFaseDemanda::$CD_ASSINADO_SEI, $vo->fase ));
 					if ($isContratoAssinadoSEI && ! isAtributoValido ( $vo->prt )) {
 						throw new excecaoGenerica ( "Inclua o SEI Principal na demanda." );
@@ -2252,7 +2262,8 @@ class dbDemanda extends dbprocesso {
 					}
 					
 					//valida se o SEI deve permanecer aberto na GEAC ou encerrado
-					validaFechamentoDemandaSEI($voDemandaBase, $this);
+					//validaFechamentoDemandaSEI($voDemandaBase, $this);
+					validaFechamentoDemandaSEI($vo, $this);
 					
 				} else if ($isDemandaATA) {
 					$this->validarDadosATA ( $vo );
@@ -3045,6 +3056,16 @@ class dbDemanda extends dbprocesso {
 	                throw new excecaoErroPublicacaoTCE("Informe a fundamentação Legal do termo.", null, $vocontrato);
 	            }
 	            
+	            $classificacaoinfo = $vocontratoinfo->cdClassificacao;
+	            if(!isAtributoValido($classificacaoinfo)){
+	                throw new excecaoErroPublicacaoTCE("Informe a classificação do contrato.", null, $vocontratoinfo);
+	            }
+	            
+	            $isClasseObjetoObrigatorio = in_array($classificacaoinfo, array_keys(dominioClassificacaoContratoRemessaTCE::getColecaoClassificacaoObjeto()));
+	            if($isClasseObjetoObrigatorio && !isAtributoValido($vocontratoinfo->cdClasseObjeto)){
+	                throw new excecaoErroPublicacaoTCE("Informe a classe do objeto do contrato.", null, $vocontratoinfo);
+	            }
+	            
 	            if(isAditivoSistemasExternos($vocontrato)){
 	                $idRemessaTCEMater = $registro[filtroManterContrato::$NmColIdRemessaTCEMater];
 	                $vocontratoMATER = getContratoMaterVO($vocontrato, true, false);
@@ -3197,12 +3218,17 @@ class dbDemanda extends dbprocesso {
     	               throw $ex;	               
     	           }else if(isOrgaoSAD($cdorgaopl)){
     	               //THROW NEW excecaoGenerica("CAAAAAAAAALMA SAD!");
-    	               $arrayProcSAD = array($token, $registro);
+    	               /*$arrayProcSAD = array($token, $registro);
     	               $arrayProcSAD[acessoRemessaTCE::$NmParametroCdOrgaoPL] = $cdorgaopl;
-    	               //$array = consultarProcessoContratacaoTCE($arrayProcSAD);
+    	               $array = consultarProcessoContratacaoTCE($arrayProcSAD);*/
     	               $idpl = $vocontratoinfo->cdPlContratacaoRemessaTCE;
-    	               if(!isAtributoValido($idpl )){
-    	                   throw new excecaoAtributoObrigatorio("Informe o id. do processo de contratação da SAD!", null, $vocontratoinfo);
+    	               if(!isAtributoValido($idpl ) || !is_numeric($idpl)){
+    	                   $msg = "Id.TCE do processo de contratação obrigatório.";
+    	                   $msg .= "<br>Acaso desconheça o id., simule a inclusão de um instrumento jurídico COMUM no Remessa.TCE, quando poderá recuperar o id. ao selecionar, na inclusão
+                                , o processo de contratação da SAD. 
+                                <br>ATENÇÃO: Não esqueça de cancelar a inclusão.";
+    	                   $msg .= "<br>Informe-o, na sequência, em ";
+    	                   throw new excecaoAtributoObrigatorio($msg, null, $vocontratoinfo);
     	               }    	               
     	           }else{
     	               $temATA = isContratoARP($vocontratoinfo);
@@ -3260,14 +3286,16 @@ class dbDemanda extends dbprocesso {
 	        $dbcontrato->copiarConexao($this);	        
 	        $dbcontrato->alterarVOAtributosEspecificos($vocontrato, $pArrayNmAtributos, false);
 	        
-	        //altera situacao demanda
-	        $pArrayNmAtributosDemanda[voDemanda::$nmAtrSituacao] = array("situacao", dominioTpDadosSQL::$CD_TP_DADO_NUMERO, dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_EM_ANDAMENTO);
-	        $this->alterarVOAtributosEspecificos($vo, $pArrayNmAtributosDemanda, false);
-	        $vo->acrescentarMsgComplementarRetornoTela("Alterando situacao demanda.");
+	        //altera situacao demanda para em andamento
+	        if($vo->situacao == dominioSituacaoDemanda::$CD_SITUACAO_AGUARDANDO_LICON){
+	            $pArrayNmAtributosDemanda[voDemanda::$nmAtrSituacao] = array("situacao", dominioTpDadosSQL::$CD_TP_DADO_NUMERO, dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_EM_ANDAMENTO);
+	            $this->alterarVOAtributosEspecificos($vo, $pArrayNmAtributosDemanda, false);
+	            $vo->acrescentarMsgComplementarRetornoTela("Alterando situacao demanda.");
+	        }
 	        
 	        //$vo = new voDemanda();
 	        $msg = "Publicação 'TCE' com o id $idContratoRemessaTCE registrada no econti na função '".vocontrato::getTituloJSP()."'";
-	        $vo->acrescentarMsgComplementarRetornoTela($msg);
+	        //$vo->acrescentarMsgComplementarRetornoTela($msg);
 	        
 	        //inicia a transacao
 	        $this->INICIA_CONTROLE_TRANSACAO();

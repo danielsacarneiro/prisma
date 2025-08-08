@@ -240,6 +240,7 @@ class dbcontrato extends dbprocesso {
 	            $nmTabelaPessoa . "." . vopessoa::$nmAtrDoc,
 	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrInEscopo,
 	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrCdClassificacao,
+	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrCdClasseObjeto,
 	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrCdPlContratacaoRemessaTCE,
 	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrAnoPlContratacaoPNCP,
 	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrCdPlContratacaoPNCP,
@@ -631,7 +632,6 @@ class dbcontrato extends dbprocesso {
 		
 		$nmTabela = $voContrato->getNmTabelaEntidade ( $isHistorico );
 		$nmTabelaContratoInfo = voContratoInfo::getNmTabelaStatic ( $isHistorico );
-		$nmTabDemandaContrato = voDemandaContrato::getNmTabela();
 		$nmTramitacaoDemanda = voDemandaTramitacao::getNmTabela();
 		//$nmTabDemanda = filtroManterContrato::$NM_TAB_DEMANDA_CONTRATO;
 		
@@ -645,10 +645,11 @@ class dbcontrato extends dbprocesso {
 				getSQLCOALESCE($arraycoalesceDtBase, voContratoInfo::$nmAtrDtBaseReajuste),
 				voDemandaContrato::$nmAtrAnoDemanda,
 				voDemandaContrato::$nmAtrCdDemanda,
+		        voDemanda::$nmAtrSituacao,
 		);
 		$arrayColunasRetornadas[] =  filtroConsultarContratoConsolidacao::$NmColSEIDemTramitacao;
 
-		$queryJoin .= "\n LEFT JOIN " . $nmTabelaContratoInfo;
+		$queryJoin = "\n LEFT JOIN " . $nmTabelaContratoInfo;
 		$queryJoin .= "\n ON ";
 		$queryJoin .= $nmTabelaContratoInfo . "." . voContratoInfo::$nmAtrCdContrato . "=" . $nmTabela . "." . vocontrato::$nmAtrCdContrato;
 		$queryJoin .= "\n AND ";
@@ -657,8 +658,11 @@ class dbcontrato extends dbprocesso {
 		$queryJoin .= $nmTabelaContratoInfo . "." . voContratoInfo::$nmAtrTipoContrato . "=" . $nmTabela . "." . vocontrato::$nmAtrTipoContrato;
 		$queryJoin .= "\n AND ";
 		$queryJoin .= $nmTabelaContratoInfo . "." . voContratoInfo::$nmAtrInDesativado . "='N'";
-				
-		$queryJoin .= dbContratoInfo::getJoinTabelaContratoJoinDemandaSEI($nmTabDemandaContratoATUAL, true, false);
+		
+		$selectJoinDemandaSEI = dbContratoInfo::getJoinTabelaContratoJoinDemandaSEI($nmTabDemandaContratoATUAL, true, false);
+		//varDumpAdmin($selectJoinDemandaSEI);
+		
+		$queryJoin .= $selectJoinDemandaSEI;
 		$queryJoin .= "\n ON ";
 		$queryJoin .= $nmTabDemandaContratoATUAL . "." . voDemandaContrato::$nmAtrAnoContrato . "=" . $nmTabela . "." . vocontrato::$nmAtrAnoContrato;
 		$queryJoin .= "\n AND ";
@@ -716,7 +720,7 @@ class dbcontrato extends dbprocesso {
 		/*$nmAtrInDemandaAtivada = "$nmTabDemanda." . voDemanda::$nmAtrInDesativado; 
 		$queryWhere .= " AND ($nmAtrInDemandaAtivada='N' OR $nmTabDemandaContrato.". voDemanda::$nmAtrAno ." IS NULL)";*/ 
 				
-		$orderby .= "\n GROUP BY " . vocontrato::$nmAtrSqContrato;
+		$orderby = "\n GROUP BY " . vocontrato::$nmAtrSqContrato;
 		$orderby .= "\n ORDER BY " . vocontrato::$nmAtrDtAssinaturaContrato . " " . constantes::$CD_ORDEM_CRESCENTE 
 			. ",". vocontrato::$nmAtrCdEspecieContrato . " " . constantes::$CD_ORDEM_CRESCENTE
 			. ",". vocontrato::$nmAtrSqEspecieContrato . " " . constantes::$CD_ORDEM_CRESCENTE;
@@ -975,7 +979,7 @@ class dbcontrato extends dbprocesso {
 		    $fundamentacaolegal = $vo->fundamentacaoLegal;
 		    if(!existeStr1NaStr2PHP("art", $fundamentacaolegal)){
 		        //quando nao eh mater, eh necessario indicar os artivos que fundamentam o termo
-		        throw new excecaoAtributoObrigatorio("Para 'aditivos', indique o dispositivo legal da fundamentação legal.", null, null, $vo);		        
+		        throw new excecaoAtributoObrigatorio("Para 'aditivos', indique o dispositivo legal(artigo) da fundamentação legal.", null, $vo);		        
 		    }
 		    if(!$naovalidadata){
 		        //quando for inclusao, procura o ultimo termo mesmo que em data futura pra validar
@@ -1010,7 +1014,7 @@ class dbcontrato extends dbprocesso {
 					$msg = "A data inicial do termo deve ter como referência o fim de vigência do último período válido do contrato, dado pelo ('$dsContratoUltimaProrrog'), 
 					registrada na função '$msgFuncao'. Data: '$dtiniciocorreta'.";					
 					$msg .= "<br>" . getTextoHTMLSublinhado("Verifique se os termos do contrato foram corretamente incluídos.") . "<br>";					
-					throw new excecaoGenerica($msg);
+					throw new excecaoGenerica($msg, null, null, $vocontratotemp);
 				}
 			}
 		}else if($isOrdemParalisacao){
@@ -1019,7 +1023,7 @@ class dbcontrato extends dbprocesso {
 			$permitemudarData = $isProrrog || $isModVigencia || $isMater || $isTermoQuitacao || $isRerra;			
 			if(!$naovalidadata && !$permitemudarData && $dtfimvigenciaAtualValida != $dtfimvigencia){
 				throw new excecaoGenerica("Data de fim de vigência '$dtfimvigencia' diverge de '$dtfimvigenciaAtualValida'$dsTermoUltProrrog. 
-						Para mudança da data de fim de vigência, verifique se o termo não se trata de uma 'PRORROGAÇÃO' ou 'MOD.VIGÊNCIA'.");
+						Para mudança da data de fim de vigência, verifique se o termo não se trata de uma 'PRORROGAÇÃO' ou 'MOD.VIGÊNCIA'.", null, null, $vocontratotemp);
 			}
 		}
 		
@@ -1213,7 +1217,7 @@ class dbcontrato extends dbprocesso {
 				    $msgexce = "Data de início de vigência do contrato '$dtInicioVigenciaTermoHTML' não condiz com a data de fim de vigência + 1 de seu substituído '$dtFimVigenciaSubstituidoHTML'
 							|Substituído: " . $vocontratosubstituido->getMensagemRetornoTelaSucesso();
 				    $msgexce .= "<br>Sugere-se, inclusive, confirmar se não se trata de contrato descontinuo, devendo tal informação ser registrada na função '".voContratoInfo::getTituloJSP()."'.";
-				    throw new excecaoAtributoInvalido($msgexce);
+				    throw new excecaoAtributoInvalido($msgexce, null, $vocontratoinfotemp);
 				}
 			}else{
 				$strCompl = " NÃO";

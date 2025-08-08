@@ -266,38 +266,112 @@ inserirInputsFormConsultar($numTotalRegistros);
                 |CNPJ/CPF: <INPUT type="text" id="<?=vopessoa::$nmAtrDoc?>" name="<?=vopessoa::$nmAtrDoc?>" onkeyup="formatarCampoCNPFouCNPJ(this, event);" value="<?php echo($filtro->docContratada);?>" class="camponaoobrigatorio" size="20" maxlength="18">
                 </TD>
 			</TR>
+
 			<TR>
-	            <?php 
-	            $comboProrrogacaoContrato = new select(dominioProrrogacaoContrato::getColecao());
-	            $comboFiltroProrrogacaoConsolidacao= new select(dominioProrrogacaoFiltroConsolidacao::getColecao());
-	            ?>			
-               <TH class="campoformulario" nowrap>Prorrogação:</TH>
-               <TD class="campoformulario" colspan=3>
-				<?php 
-				$arrayTemp = array(
-						voContratoInfo::$nmAtrInPrazoProrrogacao,
-						voContratoInfo::$nmAtrInPrazoProrrogacao,
-						$filtro->inPrazoProrrogacao,
-						true,
-						true,
-						"camponaoobrigatorio",
-						false,
-						"",
-						select::$TAM_PADRAO
-				);
-				echo $comboProrrogacaoContrato->getHtmlComboArray($arrayTemp);
-				echo "| Situação: ". $comboFiltroProrrogacaoConsolidacao->getHtmlCombo(filtroConsultarContratoConsolidacao::$nmAtrInProrrogacao,filtroConsultarContratoConsolidacao::$nmAtrInProrrogacao, $filtro->inProrrogacao, true, "camponaoobrigatorio", false,"");
-				echo "| Será prorrogado?:";
-				echo $comboSimNao->getHtmlCombo(voContratoInfo::$nmAtrInSeraProrrogado,
-						voContratoInfo::$nmAtrInSeraProrrogado,
-						$filtro->inSeraProrrogado, true, "camponaoobrigatorio", false, " ");
-				echo "|" .  getTextoHTMLNegrito("Em.andamento?") . ":";
-				echo $comboSimNao->getHtmlCombo(filtroConsultarContratoConsolidacao::$ID_REQ_InTemDemandaProrrogacao,
-						filtroConsultarContratoConsolidacao::$ID_REQ_InTemDemandaProrrogacao,
-						$filtro->inTemDemandaProrrogacao, true, "camponaoobrigatorio", false, " ") . getTextoHTMLItalico("(*o uso desse filtro obriga a consulta por contratos que provocam efeitos.)");
-				?>                        			
+       			<TH class="campoformulario" ><?=getTextoHTMLDestacado("Efeitos", "red", false)?>:</TH>
+                <TD class="campoformulario" colspan=3>
+                <?php 
+                $pArrayFaseDemanda = array(
+                		$nmCampoFaseDemandaHtml,
+                		$filtro->faseDemanda,
+                		dominioFaseDemanda::getColecaoFaseContrato(),
+                		1,
+                		true,
+                		"",
+                		true,
+                		"",
+                		false,
+                		"", //filtroManterDemanda::$NmAtrInOR_AND_Fase,
+                		"", //$filtro->inOR_AND_Fase,
+                		false,
+                		true,
+                		true
+                );
+                echo dominio::getHtmlChecksBoxArray($pArrayFaseDemanda);                
+                ?>                        			
                 </TD>
             </TR>
+            <TR>
+               <TH class="campoformulario" nowrap>Vigência:</TH>
+               <TD class="campoformulario" colspan=3>
+	            <?php
+	            include_once(caminho_util."dominioTpVigencia.php");
+	            $comboVigencia = new select(dominioTpVigencia::getColecaoSimples());
+	             
+	            echo $comboVigencia->getHtmlOpcao($filtro::$nmAtrTpVigencia,$filtro::$nmAtrTpVigencia, $filtro->tpVigencia, false);	            
+	            echo " |Vigente na data: "	             
+	            ?>
+                        	<INPUT type="text" 
+                        	       id="<?=filtroConsultarContratoConsolidacao::$nmAtrDtVigencia?>" 
+                        	       name="<?=filtroConsultarContratoConsolidacao::$nmAtrDtVigencia?>" 
+                        			value="<?php echo($filtro->dtVigencia);?>" 
+                        			onkeyup="formatarCampoData(this, event, false);" 
+                        			class="camponaoobrigatorio" 
+                        			size="10" 
+                        			maxlength="10" >
+                <?php
+                $nmCamposVigencia = array(
+                		filtroConsultarContratoConsolidacao::$nmAtrTpVigencia,
+                		filtroConsultarContratoConsolidacao::$nmAtrDtVigencia,
+                		//filtroConsultarContratoConsolidacao::$ID_REQ_InProduzindoEfeitos,
+                );                
+                echo getBorracha($nmCamposVigencia, "");
+
+                echo " |Dias.Vencimento:" . getInputText(filtroConsultarContratoConsolidacao::$nmAtrQtdDiasParaVencimento, filtroConsultarContratoConsolidacao::$nmAtrQtdDiasParaVencimento, $filtro->qtdDiasParaVencimento,
+                        null, 3);
+                
+		        $comboMeses = new select(dominioMeses::getColecao());
+                        	echo getTextoHTMLNegrito(" |Fim.Vigência:") . "Mês " . $comboMeses->getHtmlCombo(filtroConsultarContratoConsolidacao::$ID_REQ_MesIntervaloFimVigencia
+                        			,filtroConsultarContratoConsolidacao::$ID_REQ_MesIntervaloFimVigencia, 
+                        			$filtro->mesIntervaloFimVigencia
+                        			, true
+                        			, "camponaoobrigatorio"
+                        			, true
+                        			, "");
+                        	$selectExercicio = new selectExercicio ();
+                        	echo " Ano ". $selectExercicio->getHtmlCombo ( filtroConsultarContratoConsolidacao::$ID_REQ_AnoIntervaloFimVigencia, 
+                        			filtroConsultarContratoConsolidacao::$ID_REQ_AnoIntervaloFimVigencia, 
+                        			$filtro->anoIntervaloFimVigencia, 
+                        			true
+                        			, "camponaoobrigatorio"
+                        			, false
+                        			, "");
+                        	?>               
+               				ou
+               				Período: 
+               				<INPUT type="text" 
+                        	       id="<?=filtroConsultarContratoConsolidacao::$ID_REQ_DtFimVigenciaInicial?>" 
+                        	       name="<?=filtroConsultarContratoConsolidacao::$ID_REQ_DtFimVigenciaInicial?>" 
+                        			value="<?php echo($filtro->dtFimVigenciaInicial);?>" 
+                        			onkeyup="formatarCampoData(this, event, false);" 
+                        			class="camponaoobrigatorio" 
+                        			size="10" 
+                        			maxlength="10" > a               
+                        	<INPUT type="text" 
+                        	       id="<?=filtroConsultarContratoConsolidacao::$ID_REQ_DtFimVigenciaFinal?>" 
+                        	       name="<?=filtroConsultarContratoConsolidacao::$ID_REQ_DtFimVigenciaFinal?>" 
+                        			value="<?php echo($filtro->dtFimVigenciaFinal);?>" 
+                        			onkeyup="formatarCampoData(this, event, false);" 
+                        			class="camponaoobrigatorio" 
+                        			size="10" 
+                        			maxlength="10" >
+                        <?php 
+                        $nmCamposDtFimVigencia = array(
+                        		filtroConsultarContratoConsolidacao::$ID_REQ_MesIntervaloFimVigencia,
+                        		filtroConsultarContratoConsolidacao::$ID_REQ_AnoIntervaloFimVigencia,
+                        		filtroConsultarContratoConsolidacao::$ID_REQ_DtFimVigenciaInicial,
+                        		filtroConsultarContratoConsolidacao::$ID_REQ_DtFimVigenciaFinal,
+                        );
+                        echo getBorracha($nmCamposDtFimVigencia, "");
+                        ?>                                                			                        			                	 
+                </TD>
+            </TR>	
+			<TR>
+	            <TD class="headertabeladados" colspan=4>
+	            <?php
+	            $pArray= array($filtro);
+	            echo getTagHTMlAbreLDivFiltroExpansivel($pArray);
+	            ?>
 			<TR>
 				<TH class="campoformulario" nowrap>Objeto:</TH>
 				<TD class="campoformulario" width="1%">
@@ -344,29 +418,36 @@ inserirInputsFormConsultar($numTotalRegistros);
                         							, getTextoHTMLNegrito("Retorno.Valor.Anual?"));                        			
                         			?>
                 </TD>				
-			</TR>
+			</TR>	            
 			<TR>
-       			<TH class="campoformulario" ><?=getTextoHTMLDestacado("Efeitos", "red", false)?>:</TH>
-                <TD class="campoformulario" colspan=3>
-                <?php 
-                $pArrayFaseDemanda = array(
-                		$nmCampoFaseDemandaHtml,
-                		$filtro->faseDemanda,
-                		dominioFaseDemanda::getColecaoFaseContrato(),
-                		1,
-                		true,
-                		"",
-                		true,
-                		"",
-                		false,
-                		"", //filtroManterDemanda::$NmAtrInOR_AND_Fase,
-                		"", //$filtro->inOR_AND_Fase,
-                		false,
-                		true,
-                		true
-                );
-                echo dominio::getHtmlChecksBoxArray($pArrayFaseDemanda);                
-                ?>                        			
+               <TH class="campoformulario" nowrap>Prorrogação:</TH>
+               <TD class="campoformulario" colspan=3>
+				<?php
+				$comboProrrogacaoContrato = new select(dominioProrrogacaoContrato::getColecao());
+				$comboFiltroProrrogacaoConsolidacao= new select(dominioProrrogacaoFiltroConsolidacao::getColecao());
+				
+				$arrayTemp = array(
+						voContratoInfo::$nmAtrInPrazoProrrogacao,
+						voContratoInfo::$nmAtrInPrazoProrrogacao,
+						$filtro->inPrazoProrrogacao,
+						true,
+						true,
+						"camponaoobrigatorio",
+						false,
+						"",
+						select::$TAM_PADRAO
+				);
+				echo $comboProrrogacaoContrato->getHtmlComboArray($arrayTemp);
+				echo "| Situação: ". $comboFiltroProrrogacaoConsolidacao->getHtmlCombo(filtroConsultarContratoConsolidacao::$nmAtrInProrrogacao,filtroConsultarContratoConsolidacao::$nmAtrInProrrogacao, $filtro->inProrrogacao, true, "camponaoobrigatorio", false,"");
+				echo "| Será prorrogado?:";
+				echo $comboSimNao->getHtmlCombo(voContratoInfo::$nmAtrInSeraProrrogado,
+						voContratoInfo::$nmAtrInSeraProrrogado,
+						$filtro->inSeraProrrogado, true, "camponaoobrigatorio", false, " ");
+				echo "|" .  getTextoHTMLNegrito("Em.andamento?") . ":";
+				echo $comboSimNao->getHtmlCombo(filtroConsultarContratoConsolidacao::$ID_REQ_InTemDemandaProrrogacao,
+						filtroConsultarContratoConsolidacao::$ID_REQ_InTemDemandaProrrogacao,
+						$filtro->inTemDemandaProrrogacao, true, "camponaoobrigatorio", false, " ") . getTextoHTMLItalico("(*o uso desse filtro obriga a consulta por contratos que provocam efeitos.)");
+				?>                        			
                 </TD>
             </TR>
 			<TR>
@@ -391,9 +472,6 @@ inserirInputsFormConsultar($numTotalRegistros);
                         			class="camponaoobrigatorio" 
                         			size="3" 
                         			maxlength="3" >
-               | Dias.Vencimento:
-	            <INPUT type="text" id="<?=filtroConsultarContratoConsolidacao::$nmAtrQtdDiasParaVencimento?>" name="<?=filtroConsultarContratoConsolidacao::$nmAtrQtdDiasParaVencimento?>"  
-								value="<?php echo($filtro->qtdDiasParaVencimento);?>"  class="camponaoobrigatorio" size="3">
 				<?php				
 					$idSeiSubstituto = voContratoInfo::$nmAtrSEIContratoSubstituto;
                   	echo " |Sei.Substituto: " . getInputText($idSeiSubstituto, $idSeiSubstituto, $filtro->seiSubstituto, null, 25, null, " onkeyup='formatarCampoPRT(this, event);' ");
@@ -405,102 +483,22 @@ inserirInputsFormConsultar($numTotalRegistros);
                   	echo $comboSimNao->getHtmlCombo(filtroConsultarContratoConsolidacao::$ID_REQ_InTemMensageria,
                   			filtroConsultarContratoConsolidacao::$ID_REQ_InTemMensageria,
                   			$filtro->inTemMensageria, true, "camponaoobrigatorio", false, " ");
-                  	 
+                  	
+                  	$selectExercicioLicon = new selectExercicio (2019);
+                  	$array = array(
+                  	        filtroManterContrato::$ID_REQ_AnoMapaContratosLicon,
+                  	        filtroManterContrato::$ID_REQ_AnoMapaContratosLicon,
+                  	        $filtro->anoMapaContratosLicon,
+                  	        true,
+                  	        null,
+                  	        constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO,
+                  	        false,
+                  	);
+                  	echo " |Ano.Mapa.Licon: " . $selectExercicioLicon->getHtmlComboArray($array);                  	 
                   ?>
 	            </TD>
-		    </TR>
-            <TR>
-               <TH class="campoformulario" nowrap>Vigência:</TH>
-               <TD class="campoformulario" colspan=3>
-	            <?php
-	            include_once(caminho_util."dominioTpVigencia.php");
-	            $comboVigencia = new select(dominioTpVigencia::getColecaoSimples());
-	             
-	            echo $comboVigencia->getHtmlOpcao($filtro::$nmAtrTpVigencia,$filtro::$nmAtrTpVigencia, $filtro->tpVigencia, false);	            
-	            echo "| Vigente na data: "	             
-	            ?>
-                        	<INPUT type="text" 
-                        	       id="<?=filtroConsultarContratoConsolidacao::$nmAtrDtVigencia?>" 
-                        	       name="<?=filtroConsultarContratoConsolidacao::$nmAtrDtVigencia?>" 
-                        			value="<?php echo($filtro->dtVigencia);?>" 
-                        			onkeyup="formatarCampoData(this, event, false);" 
-                        			class="camponaoobrigatorio" 
-                        			size="10" 
-                        			maxlength="10" >
-                <?php
-                $nmCamposVigencia = array(
-                		filtroConsultarContratoConsolidacao::$nmAtrTpVigencia,
-                		filtroConsultarContratoConsolidacao::$nmAtrDtVigencia,
-                		//filtroConsultarContratoConsolidacao::$ID_REQ_InProduzindoEfeitos,
-                );                
-                echo getBorracha($nmCamposVigencia, "");
-
-		$comboMeses = new select(dominioMeses::getColecao());
-                        	echo getTextoHTMLNegrito("Fim.Vigência:") . "Mês " . $comboMeses->getHtmlCombo(filtroConsultarContratoConsolidacao::$ID_REQ_MesIntervaloFimVigencia
-                        			,filtroConsultarContratoConsolidacao::$ID_REQ_MesIntervaloFimVigencia, 
-                        			$filtro->mesIntervaloFimVigencia
-                        			, true
-                        			, "camponaoobrigatorio"
-                        			, true
-                        			, "");
-                        	$selectExercicio = new selectExercicio ();
-                        	echo " Ano ". $selectExercicio->getHtmlCombo ( filtroConsultarContratoConsolidacao::$ID_REQ_AnoIntervaloFimVigencia, 
-                        			filtroConsultarContratoConsolidacao::$ID_REQ_AnoIntervaloFimVigencia, 
-                        			$filtro->anoIntervaloFimVigencia, 
-                        			true
-                        			, "camponaoobrigatorio"
-                        			, false
-                        			, "");
-                        	?>               
-               				ou
-               				Período: 
-               				<INPUT type="text" 
-                        	       id="<?=filtroConsultarContratoConsolidacao::$ID_REQ_DtFimVigenciaInicial?>" 
-                        	       name="<?=filtroConsultarContratoConsolidacao::$ID_REQ_DtFimVigenciaInicial?>" 
-                        			value="<?php echo($filtro->dtFimVigenciaInicial);?>" 
-                        			onkeyup="formatarCampoData(this, event, false);" 
-                        			class="camponaoobrigatorio" 
-                        			size="10" 
-                        			maxlength="10" > a               
-                        	<INPUT type="text" 
-                        	       id="<?=filtroConsultarContratoConsolidacao::$ID_REQ_DtFimVigenciaFinal?>" 
-                        	       name="<?=filtroConsultarContratoConsolidacao::$ID_REQ_DtFimVigenciaFinal?>" 
-                        			value="<?php echo($filtro->dtFimVigenciaFinal);?>" 
-                        			onkeyup="formatarCampoData(this, event, false);" 
-                        			class="camponaoobrigatorio" 
-                        			size="10" 
-                        			maxlength="10" >
-                        <?php 
-                        $nmCamposDtFimVigencia = array(
-                        		filtroConsultarContratoConsolidacao::$ID_REQ_MesIntervaloFimVigencia,
-                        		filtroConsultarContratoConsolidacao::$ID_REQ_AnoIntervaloFimVigencia,
-                        		filtroConsultarContratoConsolidacao::$ID_REQ_DtFimVigenciaInicial,
-                        		filtroConsultarContratoConsolidacao::$ID_REQ_DtFimVigenciaFinal,
-                        );
-                        echo getBorracha($nmCamposDtFimVigencia, "");
-                        
-                        $selectExercicioLicon = new selectExercicio (2019);                        	
-                        $array = array(
-                        		filtroManterContrato::$ID_REQ_AnoMapaContratosLicon,
-                        		filtroManterContrato::$ID_REQ_AnoMapaContratosLicon,
-                        		$filtro->anoMapaContratosLicon,
-                        		true,
-                        		null,
-                        		constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO,
-                        		false,
-                        );
-                        echo "Ano.Mapa.Licon: " . $selectExercicioLicon->getHtmlComboArray($array);
-                        
-                        ?>                        			                        			                	 
-                </TD>
-            </TR>	
-			<TR>
-	            <TD class="headertabeladados" colspan=4>
-	            <?php
-	            $pArray= array($filtro);
-	            echo getTagHTMlAbreLDivFiltroExpansivel($pArray);	            
-	            ?>
-	        <TR>
+		    </TR>            	            
+	        <TR>	        
 	            <TH class="campoformulario" nowrap >Licitação:</TH>
 		        <TD class="campoformulario" colspan=3>
 	            <?php
@@ -638,7 +636,53 @@ inserirInputsFormConsultar($numTotalRegistros);
 	            );
 	            $pArrayCaracteristica[16]=true;
 	            echo dominioCaracteristicasContratoInfo::getHtmlChecksBoxArray($pArrayCaracteristica);
+	            //require_once (caminho_funcoes . vocontrato::getNmTabela() . "/dominioAutorizacao.php");
+	            //include_once(caminho_funcoes. "contrato/dominioTpGarantiaContrato.php");
+	            $nmCheckAutorizacaoArray = voContratoInfo::$nmAtrCdAutorizacaoContrato . "[]";
+	            $colecaoAutorizacao = $filtro->cdAutorizacao;
+	            
+	            require_once (caminho_util . "/selectOR_AND.php");
+	            $comboOuE = new selectOR_AND();
 	            ?>
+	            <b>Autorização</b>: <INPUT type="checkbox" id="<?=vocontrato::$nmAtrCdAutorizacaoContrato.dominioAutorizacao::$CD_AUTORIZ_SAD?>" name="<?=$nmCheckAutorizacaoArray?>" value="<?=dominioAutorizacao::$CD_AUTORIZ_SAD?>>" <?=dominioAutorizacao::checkedTemAutorizacao(dominioAutorizacao::$CD_AUTORIZ_SAD, $colecaoAutorizacao)?> >SAD
+	            <INPUT type="checkbox" id="<?=vocontrato::$nmAtrCdAutorizacaoContrato.dominioAutorizacao::$CD_AUTORIZ_PGE?>" name="<?=$nmCheckAutorizacaoArray?>" value="<?=dominioAutorizacao::$CD_AUTORIZ_PGE?>>" <?=dominioAutorizacao::checkedTemAutorizacao(dominioAutorizacao::$CD_AUTORIZ_PGE, $colecaoAutorizacao)?>>PGE
+	            <INPUT type="checkbox" id="<?=vocontrato::$nmAtrCdAutorizacaoContrato.dominioAutorizacao::$CD_AUTORIZ_GOV?>" name="<?=$nmCheckAutorizacaoArray?>" value="<?=dominioAutorizacao::$CD_AUTORIZ_GOV?>>" <?=dominioAutorizacao::checkedTemAutorizacao(dominioAutorizacao::$CD_AUTORIZ_GOV, $colecaoAutorizacao)?>>GOV
+	            <INPUT type="checkbox" id="<?=vocontrato::$nmAtrCdAutorizacaoContrato.dominioAutorizacao::$CD_AUTORIZ_NENHUM?>" name="<?=$nmCheckAutorizacaoArray?>" value="<?=dominioAutorizacao::$CD_AUTORIZ_NENHUM?>>" <?=dominioAutorizacao::checkedTemAutorizacao(dominioAutorizacao::$CD_AUTORIZ_NENHUM, $colecaoAutorizacao)?>>Nenhum
+	            <?php 
+	            echo $comboOuE->getHtmlSelect(filtroConsultarContratoConsolidacao::$NmAtrInOR_AND,filtroConsultarContratoConsolidacao::$NmAtrInOR_AND, $filtro->InOR_AND, false, "camponaoobrigatorio", false);	            
+                echo "<br><b>Assinatura</b>:  Ano ". $selectExercicio->getHtmlCombo ( filtroConsultarContratoConsolidacao::$ID_REQ_AnoAssinatura,
+               		filtroConsultarContratoConsolidacao::$ID_REQ_AnoAssinatura,
+               		$filtro->anoAssinatura,
+               		true
+               		, "camponaoobrigatorio"
+               		, false
+               		, "");
+                
+               ?>  ou Período:
+               				<INPUT type="text" 
+                        	       id="<?=filtroConsultarContratoConsolidacao::$ID_REQ_DtAssinaturaInicial?>" 
+                        	       name="<?=filtroConsultarContratoConsolidacao::$ID_REQ_DtAssinaturaInicial?>" 
+                        			value="<?php echo($filtro->dtAssinaturaInicial);?>" 
+                        			onkeyup="formatarCampoData(this, event, false);" 
+                        			class="camponaoobrigatorio" 
+                        			size="10" 
+                        			maxlength="10" > a               
+                        	<INPUT type="text" 
+                        	       id="<?=filtroConsultarContratoConsolidacao::$ID_REQ_DtAssinaturaFinal?>" 
+                        	       name="<?=filtroConsultarContratoConsolidacao::$ID_REQ_DtAssinaturaFinal?>" 
+                        			value="<?php echo($filtro->dtAssinaturaFinal);?>" 
+                        			onkeyup="formatarCampoData(this, event, false);" 
+                        			class="camponaoobrigatorio" 
+                        			size="10" 
+                        			maxlength="10" >
+                        <?php 
+                        $nmCamposDtAssinatura = array(
+                        		filtroConsultarContratoConsolidacao::$ID_REQ_DtAssinaturaFinal,
+                        		filtroConsultarContratoConsolidacao::$ID_REQ_DtAssinaturaInicial,
+                        		filtroConsultarContratoConsolidacao::$ID_REQ_AnoAssinatura,
+                        );
+                        echo getBorracha($nmCamposDtAssinatura, "");
+                        ?>                                                                                               				
 	            <TH class="campoformulario" nowrap width="1%">Sis.Externos:</TH>
                 <TD class="campoformulario">		        
                 <?php 
@@ -677,67 +721,7 @@ inserirInputsFormConsultar($numTotalRegistros);
 	            echo dominio::getHtmlChecksBoxArray($pArrayEstudo);	            
 	            ?>
 	            </TD>
-				<?php
-				//require_once (caminho_funcoes . vocontrato::getNmTabela() . "/dominioAutorizacao.php");
-				//include_once(caminho_funcoes. "contrato/dominioTpGarantiaContrato.php");
-				$comboGarantia = new select(dominioTpGarantiaContrato::getColecao());
-				$comboAutorizacao = new select(dominioAutorizacao::getColecao());				
-				$nmCheckAutorizacaoArray = voContratoInfo::$nmAtrCdAutorizacaoContrato . "[]";
-				$colecaoAutorizacao = $filtro->cdAutorizacao;
-								
-				require_once (caminho_util . "/selectOR_AND.php");
-				$comboOuE = new selectOR_AND();
-				?>
-	            <TH class="campoformulario" width="1%" nowrap >Autorização:</TH>
-	            <TD class="campoformulario" nowrap>
-	            <INPUT type="checkbox" id="<?=vocontrato::$nmAtrCdAutorizacaoContrato.dominioAutorizacao::$CD_AUTORIZ_SAD?>" name="<?=$nmCheckAutorizacaoArray?>" value="<?=dominioAutorizacao::$CD_AUTORIZ_SAD?>>" <?=dominioAutorizacao::checkedTemAutorizacao(dominioAutorizacao::$CD_AUTORIZ_SAD, $colecaoAutorizacao)?> >SAD
-	            <INPUT type="checkbox" id="<?=vocontrato::$nmAtrCdAutorizacaoContrato.dominioAutorizacao::$CD_AUTORIZ_PGE?>" name="<?=$nmCheckAutorizacaoArray?>" value="<?=dominioAutorizacao::$CD_AUTORIZ_PGE?>>" <?=dominioAutorizacao::checkedTemAutorizacao(dominioAutorizacao::$CD_AUTORIZ_PGE, $colecaoAutorizacao)?>>PGE
-	            <INPUT type="checkbox" id="<?=vocontrato::$nmAtrCdAutorizacaoContrato.dominioAutorizacao::$CD_AUTORIZ_GOV?>" name="<?=$nmCheckAutorizacaoArray?>" value="<?=dominioAutorizacao::$CD_AUTORIZ_GOV?>>" <?=dominioAutorizacao::checkedTemAutorizacao(dominioAutorizacao::$CD_AUTORIZ_GOV, $colecaoAutorizacao)?>>GOV
-	            <INPUT type="checkbox" id="<?=vocontrato::$nmAtrCdAutorizacaoContrato.dominioAutorizacao::$CD_AUTORIZ_NENHUM?>" name="<?=$nmCheckAutorizacaoArray?>" value="<?=dominioAutorizacao::$CD_AUTORIZ_NENHUM?>>" <?=dominioAutorizacao::checkedTemAutorizacao(dominioAutorizacao::$CD_AUTORIZ_NENHUM, $colecaoAutorizacao)?>>Nenhum
-	            <?php 
-	            echo $comboOuE->getHtmlSelect(filtroConsultarContratoConsolidacao::$NmAtrInOR_AND,filtroConsultarContratoConsolidacao::$NmAtrInOR_AND, $filtro->InOR_AND, false, "camponaoobrigatorio", false);	            
-	            ?>	            
-	            </TD>
-			</TR>
-			<TR>
-               <TH class="campoformulario" nowrap  width=1%>Assinatura:</TH>
-               <TD class="campoformulario">
-               <?php
-               echo " Ano ". $selectExercicio->getHtmlCombo ( filtroConsultarContratoConsolidacao::$ID_REQ_AnoAssinatura,
-               		filtroConsultarContratoConsolidacao::$ID_REQ_AnoAssinatura,
-               		$filtro->anoAssinatura,
-               		true
-               		, "camponaoobrigatorio"
-               		, false
-               		, "");
-                
-               ?>  ou Período:
-               				<INPUT type="text" 
-                        	       id="<?=filtroConsultarContratoConsolidacao::$ID_REQ_DtAssinaturaInicial?>" 
-                        	       name="<?=filtroConsultarContratoConsolidacao::$ID_REQ_DtAssinaturaInicial?>" 
-                        			value="<?php echo($filtro->dtAssinaturaInicial);?>" 
-                        			onkeyup="formatarCampoData(this, event, false);" 
-                        			class="camponaoobrigatorio" 
-                        			size="10" 
-                        			maxlength="10" > a               
-                        	<INPUT type="text" 
-                        	       id="<?=filtroConsultarContratoConsolidacao::$ID_REQ_DtAssinaturaFinal?>" 
-                        	       name="<?=filtroConsultarContratoConsolidacao::$ID_REQ_DtAssinaturaFinal?>" 
-                        			value="<?php echo($filtro->dtAssinaturaFinal);?>" 
-                        			onkeyup="formatarCampoData(this, event, false);" 
-                        			class="camponaoobrigatorio" 
-                        			size="10" 
-                        			maxlength="10" >
-                        <?php 
-                        $nmCamposDtAssinatura = array(
-                        		filtroConsultarContratoConsolidacao::$ID_REQ_DtAssinaturaFinal,
-                        		filtroConsultarContratoConsolidacao::$ID_REQ_DtAssinaturaInicial,
-                        		filtroConsultarContratoConsolidacao::$ID_REQ_AnoAssinatura,
-                        );
-                        echo getBorracha($nmCamposDtAssinatura, "");
-                        ?>                                                                                               				
-                </TD>
-            </TR>            
+			</TR>          
             <TR>
 	            <TH class="campoformulario" nowrap width="1%">Mais:</TH>
 				<TD class="campoformulario" colspan=3>	            
@@ -819,7 +803,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                   ?>
                     <TH class="headertabeladados" width="1%" <?=$rowspan?>>Contrato</TH>
                     <TH class="headertabeladados" width="1%" <?=$rowspan?>>Atual</TH>
-                    <TH class="headertabeladados" width="15%" <?=$rowspan?>>Contratada</TH>
+                    <TH class="headertabeladados" width="25%" <?=$rowspan?>>Contratada</TH>
                     <TH class="headertabeladados" width="60%" <?=$rowspan?>>Objeto</TH>
                     <TH class="headertabeladados" width="1%" <?=$rowspan?>>Gestor</TH>                    
                     <TH class="headertabeladadosalinhadocentro" width="1%" colspan="3">Prorrogação</TH>
@@ -984,7 +968,8 @@ inserirInputsFormConsultar($numTotalRegistros);
                          $contratolink .= $linkdetalhar;
                          
                          //$contrato = getCdContratoLinkSEIRegistro($voContratoAtual);                         
-                         $contratolink .= getTextoLink($contratocodigo, "#","onClick=\"copiarFiltroTermoContrato('$chavecontrato', $nmvartermocontratojs);\"", false, false, "linkContrato", "Seta.filtro");
+                         $contratolink = getTextoLink($contratocodigo, "#","onClick=\"copiarFiltroTermoContrato('$chavecontrato', $nmvartermocontratojs);\"", false, false, "linkContrato", "Seta.filtro")
+                         . "<br>$contratolink";
                          $contrato = $contratolink;
                          
                          $objeto = $registro[vocontrato::$nmAtrObjetoContrato];

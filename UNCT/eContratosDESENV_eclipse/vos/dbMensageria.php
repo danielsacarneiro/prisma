@@ -60,10 +60,11 @@ include_once(caminho_lib. "dbprocesso.obj.php");
   		
   		return $this->consultarPorChaveMontandoQuery ( $vo, $arrayColunasRetornadas, $queryJoin, $isHistorico );
   	}
-  	
+
   	/**
   	 * metodo tambem usado para pegar os dados a serem enviados como alerta ao gestor
-  	 * {@inheritDoc}
+  	 * @param voMensageria $vo
+  	 * @param filtroManterMensageria $filtro 
   	 * @see dbprocesso::consultarTelaConsulta()
   	 */
   	function consultarTelaConsulta($vo, $filtro, $ignorar1=null) {
@@ -78,6 +79,9 @@ include_once(caminho_lib. "dbprocesso.obj.php");
   		$nmTabelaPessoaFiscal = filtroManterMensageria::$NM_TAB_FISCAL;
   		$nmTabelaMsgRegistro = voMensageriaRegistro::getNmTabelaStatic ( false );
   		$nmTabMsgRegistroMAXSq = filtroManterMensageria::$NM_TAB_MSGREGISTRO_MAX_SQ;
+  		
+  		$nmTabOrgaoGestor = vogestor::getNmTabela();
+  		$consultarOrgaoSuperior = $filtro->inTrazerDadosOrgaoGestorSuperior;
   	
   		$colecaoAtributoCoalesceNmPessoa = array(
   				$nmTabelaPessoaContrato . "." . vopessoa::$nmAtrNome,
@@ -108,7 +112,12 @@ include_once(caminho_lib. "dbprocesso.obj.php");
   							, getSQLCASEBooleano($sqlDataFimMensageriaVigente, getVarComoString(constantes::$CD_SIM), getVarComoString(constantes::$CD_NAO))
   							, filtroManterMensageria::$NmColInAtivo
   						),
-  		); 			
+  		);
+  		
+  		if($consultarOrgaoSuperior){
+  		    $arrayColunasRetornadas[] = filtroManterGestor::$NmColCdOrgaoPai;
+  		    $arrayColunasRetornadas[] = filtroManterGestor::$NmColEmailOrgaoPai;
+  		}
   	  	  		
   		$queryJoin .= "\n left JOIN " . $nmTabelaContratoInfo;
   		$queryJoin .= "\n ON ";
@@ -137,11 +146,13 @@ include_once(caminho_lib. "dbprocesso.obj.php");
   		$queryJoin .= "\n LEFT JOIN " . $nmTabelaPessoaContrato;
   		$queryJoin .= "\n ON ";
   		$queryJoin .= $nmTabelaPessoaContrato . "." . vopessoa::$nmAtrCd . "=" . $nmTabelaContrato . "." . vocontrato::$nmAtrCdPessoaContratada;
-  		$queryJoin .= " AND $nmTabelaPessoaContrato." . vopessoa::$nmAtrInDesativado . "='N'";
+  		$queryJoin .= " AND $nmTabelaPessoaContrato." . vopessoa::$nmAtrInDesativado . "='N'";  	
+  		
+  		$queryJoin .= dbContratoInfo::getJoinTabelaPessoaGestao($nmTabelaContratoInfo, $nmTabelaPessoaGestor, voContratoInfo::$nmAtrCdPessoaGestor);
   		  		 
-  		$queryJoin .= "\n LEFT JOIN $nmTabelaPessoaContrato $nmTabelaPessoaGestor";
+  		/*$queryJoin .= "\n LEFT JOIN $nmTabelaPessoaContrato $nmTabelaPessoaGestor";
   		$queryJoin .= "\n ON ";
-  		$queryJoin .= $nmTabelaPessoaGestor . "." . vopessoa::$nmAtrCd . "=" . $nmTabelaContratoInfo . "." . voContratoInfo::$nmAtrCdPessoaGestor;
+  		$queryJoin .= $nmTabelaPessoaGestor . "." . vopessoa::$nmAtrCd . "=" . $nmTabelaContratoInfo . "." . voContratoInfo::$nmAtrCdPessoaGestor;*/
   		
   		$queryJoin .= "\n LEFT JOIN $nmTabelaPessoaContrato $nmTabelaPessoaFiscal";
   		$queryJoin .= "\n ON ";
@@ -224,7 +235,7 @@ include_once(caminho_lib. "dbprocesso.obj.php");
   	  	
   	/**
   	 * indica quais atributos especificos tiveram alteracao solicitada
-  	 * @param unknown $vo
+  	 * @param voMensageria $vo
   	 */
   	function setVOContratoInfoAAlterar($vo){
   		try{

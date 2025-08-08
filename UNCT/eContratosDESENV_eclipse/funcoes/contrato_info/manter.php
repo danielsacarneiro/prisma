@@ -234,7 +234,9 @@ function formataFormEscopo() {
 }
 
 function formataFormClassificacao(pCampoChamada) {
+	var idCampoClasseObjeto = "<?=voContratoInfo::$nmAtrCdClasseObjeto?>";
 	var campoClassificacao = document.frm_principal.<?=voContratoInfo::$nmAtrCdClassificacao?>;
+	var campoClasseObjeto = getElementByIdValido(idCampoClasseObjeto);
 	var campoMaodeObra = document.frm_principal.<?=voContratoInfo::$nmAtrInMaoDeObra?>;
 	var campoTipoContrato = document.frm_principal.<?=voContratoInfo::$nmAtrTipoContrato?>;
 	//var campoAutorizacao = document.frm_principal.<?=voContratoInfo::$nmAtrCdAutorizacaoContrato?>;	
@@ -254,16 +256,17 @@ function formataFormClassificacao(pCampoChamada) {
 		campoMaodeObra.value = "";
 	}
 
-	/*campoProrrogacao = document.frm_principal.<?=voContratoInfo::$nmAtrInPrazoProrrogacao?>;	
-	if(classificacao == "<?=dominioClassificacaoContrato::$CD_LOCACAO_IMOVEL?>"){
-		exibirMensagem("<?=voContratoInfo::getTextoAlertaContratoLocação()?>");
-		campoProrrogacao.value = "<?=dominioProrrogacaoContrato::$CD_NAO_SEAPLICA?>";			
+	<?php	
+	$nmvarColecaoClassObjeto = "colecaoClassObjeto";
+	echo getJSColecaoComoVariavel(array_keys(dominioClassificacaoContratoRemessaTCE::getColecaoClassificacaoObjeto()), $nmvarColecaoClassObjeto);
+	?>
+	if(campoClasseObjeto != null){
+		var habilitarcampoclasse = false;
+		if(colecaoClassObjeto != null && colecaoClassObjeto.indexOf(classificacao) != -1){
+			habilitarcampoclasse = true;
+		}
+		habilitarElementoMais(idCampoClasseObjeto, habilitarcampoclasse, classificacao.required);			
 	}
-
-	if(tipoContrato == "<?=dominioTipoContrato::$CD_TIPO_CONVENIO?>"){
-		//exibirMensagem("<?=voContratoInfo::getTextoAlertaContratoLocação()?>");
-		campoProrrogacao.value = "<?=dominioProrrogacaoContrato::$CD_NAO_SEAPLICA?>";			
-	}*/
 
 	if(pCampoChamada != null 
 			&& pCampoChamada.name == "<?=voContratoInfo::$nmAtrInCredenciamento?>"
@@ -366,10 +369,24 @@ function formataCampoDispensa(){
 	return obrigatorio;
 }
 
+function atualizarComboClasseObjeto(){
+	<?php 
+	$nmfuncaoLoadClasseObjeto = "carregaComboClasseObjeto";
+	$nmDivClasseObjeto = "divClasseObjeto";
+	$cdClassificacao = $vo->cdClassificacao;
+	$chaveajax = getChaveAjaxClasseObjetoContrato($vo);
+	$jsLoadClasseObjeto = "$nmfuncaoLoadClasseObjeto('$nmDivClasseObjeto','$chaveajax');";	
+	?>
+	var campoclassificacao = getElementByIdValido("<?=voContratoInfo::$nmAtrCdClassificacao?>");
+
+	var chave = campoclassificacao.value + "&funcao=getHTMLComboClasseObjetoContrato";
+	<?=$nmfuncaoLoadClasseObjeto. "('$nmDivClasseObjeto',"?>chave); 
+}
+
 function iniciar(){
 	formataCampoDispensa();
 	getContratoSubstitutoLocal();
-	//formataFormTpGarantia('<?=voContratoInfo::$nmAtrInTemGarantia?>', '<?=voContratoInfo::$nmAtrTpGarantia?>');
+	//formataFormClassificacao();
 }
 
 </SCRIPT>
@@ -416,7 +433,7 @@ function iniciar(){
             $arrayARP = array($voarp, voARP::$nmAtrCdOrgaoGestor, voARP::$ID_REQ_DsOrgaoGestor, voARP::$nmAtrCd, voARP::$nmAtrAno, $dsorgaoarp);
             $arrayARP[6] = true;
             $arrayARP[7] = true;
-            echo "<br>ARP:".getHTMLComponenteARPLupa($arrayARP);
+            echo "<br><b>ARP</b>:".getHTMLComponenteARPLupa($arrayARP);
             
             echo getInputHidden(voDemanda::$nmAtrAno, voDemanda::$nmAtrAno);
             echo getInputHidden(voDemanda::$nmAtrCd, voDemanda::$nmAtrCd);
@@ -470,16 +487,21 @@ function iniciar(){
 	             
 				require_once (caminho_funcoes . vocontrato::getNmTabela() . "/dominioClassificacaoContrato.php");
 				$comboClassificacao = new select(dominioClassificacaoContrato::getColecao());
+				$cdClassificacao = $vo->cdClassificacao;
+				$jsLoadClasseObjeto = "atualizarComboClasseObjeto();";
 				
-	            echo $comboClassificacao->getHtmlCombo(voContratoInfo::$nmAtrCdClassificacao,voContratoInfo::$nmAtrCdClassificacao, $vo->cdClassificacao, true, "camponaoobrigatorio", false, " onChange='formataFormClassificacao();' required ");
-	            	            
+	            echo $comboClassificacao->getHtmlCombo(voContratoInfo::$nmAtrCdClassificacao,voContratoInfo::$nmAtrCdClassificacao, 
+	                    $cdClassificacao , true, "camponaoobrigatorio", false, " onChange=\"formataFormClassificacao();$jsLoadClasseObjeto\" required ");
+	            
 	            echo " |Regramento: " . (new select(dominioLeiRegramentoPL::getColecao()))->getHtmlCombo(voContratoInfo::$nmAtrCdRegramentoPL,voContratoInfo::$nmAtrCdRegramentoPL, $vo->cdRegramentoPL, true, "camponaoobrigatorio", false, " required ");
 	            
-	            echo getTextoHTMLTagMouseOver("Planilha de custos?", "Planilha de custos/formação de preço?") . ":";
+	            echo " |Estudo Técnico: " . $comboEstudoTecnico->getHtmlCombo(voContratoInfo::$nmAtrInEstudoTecnicoSAD,voContratoInfo::$nmAtrInEstudoTecnicoSAD, $vo->inEstudoTecnicoSAD, true, "camponaoobrigatorio", false, " onChange='' required ");
+	            echo " |".getTextoHTMLTagMouseOver("Planilha de custos?", "Planilha de custos/formação de preço?") . ":";
 	            echo $comboSimNao->getHtmlCombo(voContratoInfo::$nmAtrInMaoDeObra,voContratoInfo::$nmAtrInMaoDeObra, $vo->inMaoDeObra, true, "camponaoobrigatorio", false,
-	            		" onChange='formataFormClassificacao(this);' required ");
+	                    " onChange='formataFormClassificacao(this);' required ");
 	            
-	            echo "Estudo Técnico: " . $comboEstudoTecnico->getHtmlCombo(voContratoInfo::$nmAtrInEstudoTecnicoSAD,voContratoInfo::$nmAtrInEstudoTecnicoSAD, $vo->inEstudoTecnicoSAD, true, "camponaoobrigatorio", false, " onChange='' required ");
+	            echo exibirHTMLComboClasseObjetoContrato($vo, $nmfuncaoLoadClasseObjeto, $nmDivClasseObjeto);
+	            	            	            
 	            ?>				
 				</TD>
 	        </TR>
@@ -685,7 +707,8 @@ function iniciar(){
 	           	        voContratoInfo::$nmAtrEmailsAlternativosGestao,
 	           	        voContratoInfo::$nmAtrPlContratacaoPNCP,
 	           	        getIdTelaCampoHiddenComCheckBox(voContratoInfo::$nmAtrPlContratacaoPNCP),
-	           	        voContratoInfo::$nmAtrContratoPNCP
+	           	        voContratoInfo::$nmAtrContratoPNCP,
+	           	        voContratoInfo::$nmAtrCdClasseObjeto
 	           	);
 	           	echo getInputCampoCheckResponsabilidade($pArrayCamposResponsabilidade);	           	
 	           	?>	            

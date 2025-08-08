@@ -324,7 +324,11 @@ function converterCASEArrayStr(&$array, $isUPPERCASE = true){
 	}
 }
 
-function existeStr1NaStr2PHP($str1, $str2){
+function existeStr1NaStr2PHP($str1, $str2, $casesensitive =false){
+    if(!$casesensitive){
+        $str2 = mb_strtoupper($str2);
+        $str1 = mb_strtoupper($str1);
+    }
     return  stripos($str2, $str1) !== false;
 }
 
@@ -449,6 +453,10 @@ function existeStr1NaStr2Mais($str1, $str2, $casesensitive = false, $procurarTOD
 	}
 
 	return $retorno;
+}
+
+function existeStr1ComSeparadorNaStr2($str1comseparador, $str2, $camposeparador="*", $procurarTODASOcorrenciasST1ComSeparador=false){
+    return existeStr1NaStr2Mais($str1comseparador, $str2, false, $procurarTODASOcorrenciasST1ComSeparador, $camposeparador);
 }
 
 /**

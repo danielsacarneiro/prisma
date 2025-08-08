@@ -143,9 +143,21 @@ function confirmar() {
                 <TD class="campoformulario" colspan=3>
                 |Sigla: <INPUT type="text" id="<?=vogestor::$nmAtrSigla?>" name="<?=vogestor::$nmAtrSigla?>"  value="<?php echo(str_replace("/", "-", $vo->sigla));?>" class="camponaoobrigatorio" size="9" required>
                 |Descrição: <INPUT type="text" id="<?=vogestor::$nmAtrDescricao?>" name="<?=vogestor::$nmAtrDescricao?>"  value="<?php echo(str_replace("/", "-", $nome));?>" onKeyUp='validarCampoTextoHierarquia(this);' class="camponaoobrigatorio" size="50" required>
-                |CNPJ <INPUT type="text" id="<?=vogestor::$nmAtrNumDoc?>" name="<?=vogestor::$nmAtrNumDoc?>" onkeyup="formatarCampoCNPFouCNPJ(this, event);" value="<?php echo(documentoPessoa::getNumeroDocFormatado($vo->numdoc));?>" class="camponaoobrigatorio" size="20" maxlength="18" required>
+                |CNPJ: <INPUT type="text" id="<?=vogestor::$nmAtrNumDoc?>" name="<?=vogestor::$nmAtrNumDoc?>" onkeyup="formatarCampoCNPFouCNPJ(this, event);" value="<?php echo(documentoPessoa::getNumeroDocFormatado($vo->numdoc));?>" class="camponaoobrigatorio" size="20" maxlength="18" required>
+                </TD>                
+            </TR>
+			<TR>
+                <TH class="campoformulario" nowrap width=1%>Email(s):</TH>
+                <?php
+                $msgVariosEmails = voMensageria::$MSG_INCLUSAO_VARIOS_EMAILS;
+                ?>
+                <TD class="campoformulario" width="1%" colspan=3>
+                <INPUT type="text" onKeyUp="validarCampoTexto(this,100);" id="<?=vogestor::$nmAtrEmail?>" name="<?=vogestor::$nmAtrEmail?>"  value="<?php echo($vo->email);?>" <?=getMsgPadraoInputText($msgVariosEmails);?> class="camponaoobrigatorio" size="100" required>                
+                <?php
+                echo getTextoHTMLTagMouseOver("", $msgVariosEmails);
+                echo getDivHtmlAreaTransferencia("copiar.lista.email", vopessoa::$nmAtrEmail);
+                ?>
                 </TD>
-                
             </TR>
 			<TR>
                 <TH class="campoformulario" nowrap width=1%>Telefone:</TH>
@@ -161,7 +173,7 @@ function confirmar() {
 	            
 	            echo getInputHiddenACompararBanco($idCampoCarac, $idCampoCarac, $vo->inCaracteristicas);
 	            	            
-	            echo getInputCampoCheckResponsabilidade(array(vogestor::$nmAtrNumDoc, vogestor::$nmAtrTelefone));	            	            
+	            echo getInputCampoCheckResponsabilidade(array(vogestor::$nmAtrNumDoc, vogestor::$nmAtrTelefone, vogestor::$nmAtrEmail));	            	            
 	          	?>
 				</TD>
 	        </TR>

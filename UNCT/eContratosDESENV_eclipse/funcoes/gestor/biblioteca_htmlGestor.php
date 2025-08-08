@@ -98,7 +98,7 @@ function getComponenteHTMLOrgao($pArray){
 			$classLupa = constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO;
 		}
 		if($exibirCodigo){
-			$html = getInputText($idIDUsu, $idIDUsu, complementarZerosAEsquerda($cdSelecionado),$classLupa, 6);
+			$html = getInputText($idIDUsu, $idIDUsu, complementarZerosAEsquerda($cdSelecionado),$classLupa, 6, 10, " onkeyup='validarCampoNumerico(this, event, false);'");
 		}else{
 			$html = getInputHidden($idIDUsu, $idIDUsu, $cdSelecionado);
 		}

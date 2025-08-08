@@ -121,62 +121,72 @@ include_once (caminho_util."bibliotecaFuncoesPrincipal.php");
     	return $retorno;
     }
     
+    function validarOLD_PRAEXCLUIR($vo){
+        $levantarExcecao=true;
+        $msgcompl = ", ou solicite a inclusão à chefia";
+        if(existePeloMenosUmaCaracteristicaUsuario(dominioUsuarioCaracteristicas::getColecaoPermiteCriarOrgaoDemandante())){
+            $levantarExcecao=false;
+            $msgcompl = "";
+        }
+        
+        //varDumpAdmin($vo);
+        
+        if(isAtributoValido($vo->cd) && intval($vo->cdPai) == intval($vo->cd)){
+            throw new excecaoAtributoInvalido("Órgão superior inválido.");
+        }
+        
+        $ds = $vo->descricao;
+        $delimiter = "-";
+        $arraySetores = explode($delimiter, $ds);
+        $tam = $ultimoRegistro = sizeof($arraySetores);
+        $i=1;
+        //o formato vai ficar SECRETARIA/SUPERINTENDENCIA/DIRETORIA/GERENCIA/UNIDADE/descricao...
+        /*$tamMinimo = 3;//secretaria/super/diretoria e descricao (opcional)...
+         if($tam < $tamMinimo && $levantarExcecao){
+         throw new excecaoAtributoInvalido("Formato inválido. Indique, no mínimo, e no formato a seguir, a secretaria-superintendencia-diretoria$msgcompl.");
+         }*/
+        foreach ($arraySetores as $setor){
+            $setor = trim($setor);
+            if(strlen($setor)>7 && $ultimoRegistro != $i){
+                //se NAO for ultimo registro, deve ser uma sigla, nao tendo mais que 7 caracteres
+                throw new excecaoAtributoInvalido("Formato inválido. Informe primeiro a sigla, para depois, se desejar, descrever o setor.");
+            }
+            
+            $arrayExisteSetor = $this->existeSetor($setor);
+            $existeSetor = $arrayExisteSetor[0];
+            //if($existeSetor && strtoupper($arrayExisteSetor[1]) == strtoupper($ds)){
+            if($existeSetor && $levantarExcecao){
+                throw new excecaoAtributoInvalido("Setor '$setor' existente. Verifique o motivo de não utilizá-lo: '$ds'. Na dúvida, consulta a gestão.");
+            }
+            
+            $i++;
+        }
+        
+        //$vo = new vogestor();
+        
+        $incaractbase = getAtributoTelaACompararBanco(vogestor::$nmAtrInCaracteristicas);
+        $incaracnovo = $vo->inCaracteristicas;
+        $isAlteracaoCarac = $incaractbase != $incaracnovo;
+        
+        /*$islicitanteBase =  isAtributoValido($incaractbase) && existeItemNoArrayOuString(dominioCaracteristicasGestor::$CD_ORGAO_LICITANTE, $incaractbase);
+         $cdOrgao = $vo->cd;
+         $islicitante = isOrgaoLicitante($cdOrgao, false);
+         $isAlteracaoParaLicitante = !$islicitanteBase && $islicitante;*/
+        if($isAlteracaoCarac && !isUsuarioChefia()){
+            throw new excecaoGenerica("Usuário não tem permissão para determinar órgão licitante. Verifique com a gestão.");
+        }
+        
+        //static::levantarSuspensao();
+    }
+    
+    /**
+     * 
+     * @param vogestor $vo
+     */
     function validar($vo){
-    	$levantarExcecao=true;
-    	$msgcompl = ", ou solicite a inclusão à chefia";
-    	if(existePeloMenosUmaCaracteristicaUsuario(dominioUsuarioCaracteristicas::getColecaoPermiteCriarOrgaoDemandante())){
-    		$levantarExcecao=false;
-    		$msgcompl = "";
-    	}
-    	
-    	//varDumpAdmin($vo);
-    	 
     	if(isAtributoValido($vo->cd) && intval($vo->cdPai) == intval($vo->cd)){
     		throw new excecaoAtributoInvalido("Órgão superior inválido.");
     	}
-    	    	
-    	$ds = $vo->descricao;
-    	$delimiter = "-";
-    	$arraySetores = explode($delimiter, $ds);
-    	$tam = $ultimoRegistro = sizeof($arraySetores);
-    	$i=1;
-    	//o formato vai ficar SECRETARIA/SUPERINTENDENCIA/DIRETORIA/GERENCIA/UNIDADE/descricao...
-    	/*$tamMinimo = 3;//secretaria/super/diretoria e descricao (opcional)...
-    	if($tam < $tamMinimo && $levantarExcecao){
-    		throw new excecaoAtributoInvalido("Formato inválido. Indique, no mínimo, e no formato a seguir, a secretaria-superintendencia-diretoria$msgcompl.");
-    	}*/
-    	foreach ($arraySetores as $setor){
-    		$setor = trim($setor);
-    		if(strlen($setor)>7 && $ultimoRegistro != $i){
-    			//se NAO for ultimo registro, deve ser uma sigla, nao tendo mais que 7 caracteres
-    			throw new excecaoAtributoInvalido("Formato inválido. Informe primeiro a sigla, para depois, se desejar, descrever o setor.");
-    		}
-    		
-    		$arrayExisteSetor = $this->existeSetor($setor);
-    		$existeSetor = $arrayExisteSetor[0];
-    		//if($existeSetor && strtoupper($arrayExisteSetor[1]) == strtoupper($ds)){
-    		if($existeSetor && $levantarExcecao){    			
-    			throw new excecaoAtributoInvalido("Setor '$setor' existente. Verifique o motivo de não utilizá-lo: '$ds'. Na dúvida, consulta a gestão.");
-    		}
-    		
-    		$i++;
-    	}
-    	
-    	//$vo = new vogestor();
-    	
-    	$incaractbase = getAtributoTelaACompararBanco(vogestor::$nmAtrInCaracteristicas);
-    	$incaracnovo = $vo->inCaracteristicas;
-    	$isAlteracaoCarac = $incaractbase != $incaracnovo;
-    	
-    	/*$islicitanteBase =  isAtributoValido($incaractbase) && existeItemNoArrayOuString(dominioCaracteristicasGestor::$CD_ORGAO_LICITANTE, $incaractbase);    	
-    	$cdOrgao = $vo->cd;    	
-    	$islicitante = isOrgaoLicitante($cdOrgao, false);
-    	$isAlteracaoParaLicitante = !$islicitanteBase && $islicitante;*/ 
-    	if($isAlteracaoCarac && !isUsuarioChefia()){
-    		throw new excecaoGenerica("Usuário não tem permissão para determinar órgão licitante. Verifique com a gestão.");
-    	}
-    	    	
-    	//static::levantarSuspensao();
     }
     
     function excluir($vo){
@@ -219,7 +229,8 @@ include_once (caminho_util."bibliotecaFuncoesPrincipal.php");
         $retorno.= $this-> getVarComoString(strtoupper($voGestor->sigla)) . ",";
         $retorno.= $this-> getVarComoString($voGestor->descricao) . ",";
         $retorno.= $this-> getVarComoString($voGestor->inCaracteristicas) . ",";
-        $retorno.= $this-> getVarComoString($voGestor->telefone);
+        $retorno.= $this-> getVarComoString($voGestor->telefone). ",";
+        $retorno.= $this-> getVarComoString($voGestor->email);
         
         $retorno.= $voGestor->getSQLValuesInsertEntidade();
 		        
@@ -265,6 +276,7 @@ include_once (caminho_util."bibliotecaFuncoesPrincipal.php");
         }
         
         $retorno .= $sqlConector . vogestor::$nmAtrNumDoc . " = " . $this->getVarComoString($vo->numdoc);
+        $retorno .= $sqlConector . vogestor::$nmAtrEmail . " = " . $this->getVarComoString($vo->email);
         
         $sqlConector = ",";
         

@@ -95,6 +95,7 @@ include_once(caminho_lib. "dbprocesso.obj.php");
   		$assunto = "SOLICITAÇÃO($sqMensageria):";
   		$emailFiscal = $registro[filtroManterMensageria::$NmColEmailFiscal];
   		$emailGestor = $registro[vopessoa::$nmAtrEmail];
+  		$emailOrgaoGestorSuperiorOpcional = $registro[filtroManterGestor::$NmColEmailOrgaoPai];
   		$emailGestorAlternativo = $registro[voContratoInfo::$nmAtrEmailsAlternativosGestao];
   		//para o caso de ser mais de um email cadastrado
   		//$arrayEmailGestor = explode(";", $emailGestor);
@@ -103,13 +104,15 @@ include_once(caminho_lib. "dbprocesso.obj.php");
   			$arrayEmailFiscal = getEmailArrayFormatado($emailFiscal);
   			$arrayEmailGestor = array_merge($arrayEmailGestor, $arrayEmailFiscal);
   		}
+  		if(isAtributoValido($emailOrgaoGestorSuperiorOpcional)){
+  		    $arrayEmailORgaoSuperior = getEmailArrayFormatado($emailOrgaoGestorSuperiorOpcional);
+  		    $arrayEmailGestor = array_merge($arrayEmailGestor, $arrayEmailORgaoSuperior);
+  		    $log = "Email orgao superior selecionado '$arrayEmailORgaoSuperior'<br>";
+  		}
+  		
   		$arrayEmailGestorAlter = getEmailArrayFormatado($emailGestorAlternativo);
   		$isEmailGestorValidoAlter = isAtributoValido($arrayEmailGestorAlter) && !isColecaoVazia($arrayEmailGestorAlter);
   		$isEmailGestorValido = isAtributoValido($emailGestor) && !isColecaoVazia($arrayEmailGestor);
-  		
-  		/*if(!$isEmailGestorValido){  			
-  			throw new excecaoGenerica("Gestor não possui email cadastrado.");
-  		}*/
   		
   		if($isEmailGestorValidoAlter){
   			$arrayEmailGestor = array_merge($arrayEmailGestor, $arrayEmailGestorAlter);
@@ -164,7 +167,7 @@ include_once(caminho_lib. "dbprocesso.obj.php");
   	
   	/**
   	 * 
-  	 * @param unknown $voDemandaTram
+  	 * @param voDemandaTramitacao $voDemandaTram
   	 * @throws excecaoGenerica
   	 * @throws excecaoChaveRegistroInexistente
   	 * @return boolean[]|boolean[]|string[] 

@@ -39,7 +39,7 @@ class dbARPItem extends dbprocesso {
 	
 	/**
 	 *
-	 * @param unknown $filtro
+	 * @param filtroManterARPItem $filtro
 	 * @return string
 	 */
 	function consultarTelaConsultaFiltro($filtro) {

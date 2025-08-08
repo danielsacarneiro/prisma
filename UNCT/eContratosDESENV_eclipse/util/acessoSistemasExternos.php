@@ -86,7 +86,7 @@ class acessoSistemasExternos {
         
         return $retorno;
     }
-    
+        
     static function getTokenAcesso() {
         $url = acessoPNCP::getServidorAPI(array(true));
         $retorno = enviarRequisicaoComToken(acessoPNCP::getArrayUserESenha(), "access_token", $url, true, true);
@@ -144,14 +144,6 @@ class acessoSistemasExternos {
         );
     }
         
-    static function getLinkServidorPNCP(){
-        $baseurl = acessoPNCP::$BASE_URL_TREINA;
-        $isPRODUCAO = !dominioTabelas::$IS_SERVIDOR_PNCP_TREIN;
-        if($isPRODUCAO){
-            $baseurl = acessoPNCP::$BASE_URL_PRODUCAO;
-        }
-        return $baseurl;
-    }
     static function getServidorAPI($arrayparam, $url=null){
         $islogin = $arrayparam[0];
         $cnpj = $arrayparam[1];

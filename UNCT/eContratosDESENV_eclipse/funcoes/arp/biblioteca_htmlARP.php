@@ -55,12 +55,16 @@ function getHTMLComponenteARPLupa($pArray, $isObrigatorio=false, $isDetalhamento
 		
 	//$vo = NEW voARP();
 	$valueCD = $vo->cdOrgaoGestor;
+	$isNenhumSelecionado = $valueCD == constantes::$CD_OPCAO_NENHUM_INTEIRO;
 	//echo "ANO" . $vo->ano;
-	$ano = $vo->ano;
-	$cd = $vo->cd;
-	if($ano == 0){
-		$ano = "";
+	if(!$isNenhumSelecionado){
+	    $ano = $vo->ano;
+	    $cd = $vo->cd;
+	    if($ano == 0){
+	        $ano = "";
+	    }
 	}
+	
 	$html .= getInputDadosHTMLCodigoAno($NmCampoAnoARP, $NmCampoCdARP, $ano, $cd, null, $isPermiteEdicao);
 	if($comdescricaoorgao){
 		$html .= getInputText($NmCampoDSOrgao, $NmCampoDSOrgao, $pValorDsOrgao, $class, null, null, $required);
@@ -82,6 +86,7 @@ function getHTMLComponenteARPLupa($pArray, $isObrigatorio=false, $isDetalhamento
 	}*/	
 	
 	$idCheck = select::getIDCheckExceto($NmCampoCdOrgao);
+	
 	if(!$isDetalhamento){
 		if($permiteInclusaoLupa){
 			$complem = "?" . constantes::$ID_REQ_PERMITE_BOTAO_GERAL_LUPA . "=S&funcao=" . constantes::$CD_FUNCAO_LISTAR; 	
@@ -107,7 +112,7 @@ function getHTMLComponenteARPLupa($pArray, $isObrigatorio=false, $isDetalhamento
 		$html .= getBorracha($nmCampos);
 		
 	}else{
-		if($valueCD == constantes::$CD_OPCAO_NENHUM_INTEIRO){
+	    if($isNenhumSelecionado){
 			$html = getInputCampoCheckBox($idCheck, $idCheck, constantes::$CD_OPCAO_NENHUM_INTEIRO, $valueCD, "Nenhum", "disabled");
 		}else if(is_null($valueCD)){
 			$html = getDetalhamentoHTML($idCheck, $idCheck, constantes::$DS_OPCAO_NENHUM);

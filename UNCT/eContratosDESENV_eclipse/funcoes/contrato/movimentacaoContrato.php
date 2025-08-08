@@ -274,7 +274,7 @@ function detalhar(isExcluir) {
                         <TD class='tabeladados'>
                         <?=getHTMLRadioButtonConsulta("rdb_consulta", "rdb_consulta", $voAtual, false);?>
                         </TD>                        
-                        <TD class='tabeladados'>                        
+                        <TD class='tabeladados'>                       
                         <?php echo $especie?>
                         </TD>
                         <TD class="tabeladados" ><?php echo $dsCaracteristicas;?></TD>
@@ -290,8 +290,11 @@ function detalhar(isExcluir) {
                         	$prt = getSEIExibicaoPadraoEconti($prt);
                         	
                         }
-                        echo $prt;                                                
-                        echo "<br>" . getLinkPesquisaVO($voDemanda);                        
+                        $textodemanda = "Sem demanda registrada";
+                        if(isAtributoValido($voDemanda->cd)){
+                            $textodemanda = $voDemanda->getLinkPesquisa(array(null, true, true));
+                        }
+                        echo $textodemanda;
                         ?>
                         </TD>
                         <TD class='tabeladados'><?=$objeto?></TD>

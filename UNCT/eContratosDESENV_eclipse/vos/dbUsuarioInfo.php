@@ -62,6 +62,7 @@ class dbUsuarioInfo extends dbprocesso {
 				$nmTabelaWPUsers . ".*",
 				"$nmTabelaUsuInfo." . voUsuarioInfo::$nmAtrCdSetorVinculo,
 				"$nmTabelaUsuInfo." . voUsuarioInfo::$nmAtrInCaracteristicas,
+		        "$nmTabelaUsuInfo." . voUsuarioInfo::$nmAtrIdFilaDistribuicao,
 				"$nmTabelaUsuInfo." . voUsuarioInfo::$nmAtrInDesativado,
 				
 				//"$nmTabFilaMAXSq." . voFilaDistribuicao::$nmAtrDhUltDistribuicao,
@@ -239,11 +240,12 @@ class dbUsuarioInfo extends dbprocesso {
 	 * porque os usuarios sao mantidos pelo wordpress
 	 * o econti apenas inclui novas informacoes ao usuario ja incluido, no caso apenas os setores
 	 * permite incluir novas informacoes no futuro, mas NAO EXCLUI USUARIO, apenas mantem as novas informacoes do econti
-	 * {@inheritDoc}
+	 * @param voUsuarioInfo $vo
 	 * @see dbprocesso::alterar()
 	 */
 	function alterar($vo) {
 		// Start transaction
+		//throw new excecaoGenerica("fila usu: " . $vo->idFilaDistribuicao);
 		$this->cDb->retiraAutoCommit ();
 		try {
 			try {
@@ -279,6 +281,7 @@ class dbUsuarioInfo extends dbprocesso {
 				$this-> getVarComoNumero($vo->cdSetorVinculo),
 				$this-> getVarComoString($vo->inCaracteristicas),
 		        $this-> getVarComoString($vo->idSEI),
+		        $this-> getVarComoString($vo->idFilaDistribuicao),
 		);
 
 		$retorno = getSQLStringFormatadaColecaoIN($colecaoAtributos);
@@ -310,6 +313,9 @@ class dbUsuarioInfo extends dbprocesso {
 		$sqlConector = ",";
 
 		$retorno .= $sqlConector . voUsuarioInfo::$nmAtrIdSEI . " = " . $this->getVarComoString ( $vo->idSEI);
+		$sqlConector = ",";
+				
+		$retorno .= $sqlConector . voUsuarioInfo::$nmAtrIdFilaDistribuicao . " = " . $this->getVarComoString ( $vo->idFilaDistribuicao);
 		$sqlConector = ",";
 		
 		$retorno .= $sqlConector . voUsuarioInfo::$nmAtrInDesativado . " = " . $this->getVarComoString ( $vo->inDesativado);

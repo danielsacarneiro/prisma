@@ -1865,8 +1865,9 @@ function getVOUsuarioProxDemandaArray($vodemanda=null, $inTipoUsuario=null, $cdR
 	$filtro->setCdHistorico(constantes::$CD_NAO, $vo);
 	
 	//$colecao = $dbprocesso->consultarTelaConsulta($filtro);
-	$colecao = $dbprocesso->consultarProxUsuFila($filtro);		
-	//varDumpAdmin($colecao);
+	$colecao = $dbprocesso->consultarProxUsuFila($filtro);
+	/*$arraytemp = getColecaoAtributoDeUMAColecaoRegistro($colecao, vousuario::$nmAtrName);
+	varDumpAdmin($arraytemp);*/
 
 	if(isColecaoVazia($colecao)){
 		throw new excecaoConsultaVazia("Não há analistas disponíveis. Verifique com a gestão.");
@@ -1973,7 +1974,8 @@ function getRetornoHTMLProximoResponsavelDemanda($chave){
 		//$vousu = getVOUsuarioProxDemanda($vo,$tpUsuario, $cdResponsavelDemanda);
 		
 		$arrayproxfila = getVOUsuarioProxDemandaArray($vo,$tpUsuario, $cdResponsavelDemanda);
-		$vousu = $arrayproxfila[0];		
+		$vousu = $arrayproxfila[0];
+		//varDumpAdmin($vousu);
 		
 		$idUsuProximo = $vousu->id;		
 		$nmUsuProximo = $vousu->name;
@@ -2661,6 +2663,11 @@ function getDespachoPadraoDemandaUsuarioAut($texto, $ishtml=true){
 	return $pulolinha."[" . constantes::$NM_USUARIO_BATCH . "]:$texto";
 }
 
+/**
+ * 
+ * @param vodemanda $voDemanda
+ * @param dbDemanda $dbconexaoDemandaOpcional
+ */
 function validaFechamentoDemandaSEI($voDemanda, $dbconexaoDemandaOpcional = null){
 	//varDumpAdmin($voDemanda);
 	//$voDemanda = new voDemanda();
@@ -2685,16 +2692,34 @@ function validaFechamentoDemandaSEI($voDemanda, $dbconexaoDemandaOpcional = null
 	
 	$consulta = $dbconexaoDemanda->consultarTelaConsultaFiltro($filtro);	
 	$permiteSEIAberto = !isColecaoVazia($consulta);
-
-	if(!isAtributoValido($SEI)){
-		throw new excecaoGenerica("ERRO MONITORADO: SEI NAO ENCONTRADO - INFORME AO " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR);
+	
+	$vocontratoDemanda = $voDemanda->getContrato();
+	$isTipoExcecaoRegistro = $vocontratoDemanda->tipo == dominioTipoContrato::$CD_TIPO_ADESAO_SAD;
+	
+	$seiregistro = $vocontratoDemanda->getSEIRegistro();
+	if(!isAtributoValido($seiregistro)){
+	    throw new excecaoAtributoInvalido("Erro ao determinar SEI de registro!", null, $vocontratoDemanda);
 	}
+	
+	$objWS = getObjetoComunicacaoSEI();
+	$retRegistro = getDadosConsultarSEI($seiregistro, $objWS);
+	$temSEIDeRegistro = $retRegistro !== false;
+	
+	$isContratoRegistradoSEI = (isAtributoValido ( $voDemanda->fase ) && existeItemNoArrayOuString ( dominioFaseDemanda::$CD_REGISTRADO, $voDemanda->fase ));
+	$isContratoRegistradoSEI = $isContratoRegistradoSEI && $temSEIDeRegistro;
+	$isContratoRegistradoSEI = $isTipoExcecaoRegistro || $isContratoRegistradoSEI;
+	
+	if (! $isContratoRegistradoSEI) {
+	    if($temSEIDeRegistro){
+	        $msgtemp = "existente";
+	    }
+	    throw new excecaoGenerica ( "Fechamento não permitido: inclua os documentos no SEI de registro $msgtemp '$seiregistro', conforme item 'Como REGISTRAR um termo' no manual ECONTI.
+									<br>Após, indique na demanda que o termo foi '" . dominioFaseDemanda::$DS_REGISTRADO . "', fechando-a em seguida | Fase demanda: '".$voDemanda->fase."' .", null, null, $voDemanda);
+	}	
 		
 	if(!$permiteSEIAberto && isAtributoValido($SEI)){
 		//o SEI deve ser fechado tambem, porque eh a unica demanda relacionada a ele, entao ele nao pode ficar aberto
-		$objWS = getObjetoComunicacaoSEI();
-		$ret = consultarProcessoSEIVariasUnidades($objWS, $SEI);
-			
+	    $ret = getDadosConsultarSEI($SEI, $objWS);
 		$array = getIdUnidadesRetornoSEIConsulta($ret);		
 		//varDumpAdmin($array);
 		if(!isColecaoVazia($array)){

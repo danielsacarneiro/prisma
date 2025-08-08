@@ -61,7 +61,7 @@ class acessoPNCP extends acessoSistemasExternos{
         return !dominioTabelas::$IS_SERVIDOR_PNCP_TREIN;
     }
         
-    static function getLinkServidorPNCP(){
+    static function getLinkServidor(){
         $baseurl = acessoPNCP::$BASE_URL_TREINA;
         $isPRODUCAO = !dominioTabelas::$IS_SERVIDOR_PNCP_TREIN;
         if($isPRODUCAO){

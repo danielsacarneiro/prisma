@@ -502,12 +502,18 @@ class voentidade extends multiplosConstrutores {
 		return "";
 	}
 	
-	/**
-	 * Mensagem usada na tela de sucesso, posto que permite o uso de uma mensagem complementar
-	 * @return string
-	 */
-	function getMensagemRetornoTelaSucesso() {
+    /**
+     * Mensagem usada na tela de sucesso, posto que permite o uso de uma mensagem complementar
+     * @param array $parray
+     * @return string
+     */
+	function getMensagemRetornoTelaSucesso($parray=null) {
+	    
 		$retorno = $this->getMensagemComplementarTelaSucesso();
+		if($parray != null && is_array($parray)){
+		   $retorno = call_user_func_array([$this, 'getMensagemComplementarTelaSucesso'], $parray);
+		}
+		
 		if(isAtributoValido($this->getMsgComplementarRetornoTela())){
 			$retorno .= "<br>".getTextoHTMLDestacado("Mensagem Complementar: " . $this->getMsgComplementarRetornoTela(), "black", false, "yellow"); 
 		}
@@ -691,15 +697,14 @@ class voentidade extends multiplosConstrutores {
 	 * @param string $IDAtributo
 	 * @return string|string
 	 */	
-	static function getAtributoFormularioMultiplosValores($atributo, $IDAtributo){
+	static function getAtributoFormularioMultiplosValores($IDAtributo){
 		$atributo = $_POST[$IDAtributo];
 		if(is_array($atributo)){
 			$atributo = static::getArrayComoStringCampoSeparador($atributo);
 		}
-		
-		return $atributo;		
+		return $atributo;
 	}
-	
+		
 	/**
 	 * retorna um array com os atributos e valores a serem setados no filtro para listar os dados desejados
 	 * @return NULL|string
@@ -1102,6 +1107,19 @@ class voentidade extends multiplosConstrutores {
 			}
 		}
 	}	
+		
+	/**
+	 * 
+	 * @param array $parray
+	 * @return string
+	 */
+	function getLinkPesquisa($parray=null){
+	    $retorno = getLinkPesquisaVO($this);
+	    if($parray != null){
+	        $info = $this->getMensagemRetornoTelaSucesso($parray);
+	    }
+	    return $retorno.$info;
+	}
 	
 	/**
 	 * Serve para indicar na tela de mensagem o link direto para a funcao especifica
@@ -1132,10 +1150,16 @@ class voentidade extends multiplosConstrutores {
 	   return $array[$chaveopcional];
 	}
 	
-	/*function copiarDadosEntidade($voentidade){
-		$voentidade = new vocontrato();
-		$registro = $voentidade->getRegistroGenerico();
-		$this		
-	}*/
+	/*function getColecaoSetorFormulario() {
+	    $retorno = null;
+	    $colecao = @$_POST [voUsuarioInfo::$nmAtrSetor];
+	    
+	    if ($colecao != null) {
+	        $colecao = getArrayComItemTamanhoFormatado($colecao);
+	        $retorno = self::getArrayComoStringCampoSeparador($colecao);
+	    }
+	    
+	    return $retorno;
+	}*/	
 }
 ?>

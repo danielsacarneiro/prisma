@@ -1,7 +1,9 @@
 <?php
 include_once (caminho_util . "multiplosConstrutores.php");
 class dominio extends multiplosConstrutores {
-	var $colecao;
+    public static $DS_OPCAO_SEPARADOR = "----------------";
+    public static $CD_OPCAO_SEPARADOR = "-";
+	public $colecao;	
 	
 	// ...............................................................
 	// Construtor
@@ -929,6 +931,25 @@ class dominio extends multiplosConstrutores {
 		return $colecao;
 	}
 	
+	static function getComboSelect($colecaoopcional=null){
+	    if($colecaoopcional == null){
+	        $colecaoopcional = static::getColecao();
+	    }	    
+	    $combo = new select($colecaoopcional);
+	    return $combo;
+	}
+	
+	static function getDsOpcaoSeparador($descricao, $tammaximo=15){
+	    $tamdescricao = strlen($descricao);
+	    if($tamdescricao >= $tammaximo){
+	        $retorno = $descricao;
+	    }else{
+	        $diferenca = $tammaximo - $tamdescricao;
+	        $str = complementarCharAEsquerda("-", "-", intval($diferenca/2));
+	        $retorno = $str . $descricao . $str;
+	    }
+	    return $retorno;
+	}
 	
 }
 ?>

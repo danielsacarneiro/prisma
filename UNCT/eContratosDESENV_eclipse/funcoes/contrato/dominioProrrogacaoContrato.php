@@ -25,15 +25,15 @@ Class dominioProrrogacaoContrato extends dominio{
 	static $DS_ART57_V = "Art.57,V-Emergências/segurança nacional";
 	static $DS_ART57_PAR_1 = "Art.57,§1-Justificadas";
 	static $DS_NAO_SEAPLICA = "Outros...";
-	
+		
 	static $DS_COVID = "LC.425/2020-Covid.PrazoIndeterminado(Lei.8666/93)";
 	static $DS_ART57_I_PPA = "Art.57,I - PPA";
-	static $DS_NOVA_LEI_LICITACOES = "Nova Lei licitações (art. 105)-Geral";
-	static $DS_NOVA_LEI_LICITACOES_SERV_CONTINUOS = "Nova Lei licitações (art. 106)-Serv.Contínuos (5anos)";
-	static $DS_NOVA_LEI_LICITACOES_SERV_CONTINUOS_ART107 = "Nova Lei licitações (art. 107)-Serv.Contínuos(10anos)";
+	static $DS_NOVA_LEI_LICITACOES = "NLLC (art. 105)-Geral";
+	static $DS_NOVA_LEI_LICITACOES_SERV_CONTINUOS = "NLLC (art. 106)-Serv.Contínuos (5anos)";
+	static $DS_NOVA_LEI_LICITACOES_SERV_CONTINUOS_ART107 = "NLLC (art. 107)-Serv.Contínuos(10anos)";
 	static $DS_IMPRORROGAVEL = "Lei.8666/93(Não.Prorrog.)";
-	static $DS_IMPRORROGAVEL_NLC = "Nova Lei licitações(Não.Prorrog.)";
-	static $DS_NOVA_LEI_LICITACOES_ESCOPO_ART111 = "Nova Lei licitações (art. 111)-Escopo";
+	static $DS_IMPRORROGAVEL_NLC = "NLLC(Não.Prorrog.)";
+	static $DS_NOVA_LEI_LICITACOES_ESCOPO_ART111 = "NLLC (art. 111)-Escopo";
 	
 	
 	// ...............................................................

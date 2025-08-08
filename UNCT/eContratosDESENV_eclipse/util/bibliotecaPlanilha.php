@@ -12,7 +12,8 @@ include_once caminho_funcoes . '../vendor/autoload.php'; // Se você instalou vi
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Settings;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Writer\Xls; // Importe o writer específico se desejar
+use PhpOffice\PhpSpreadsheet\Writer\Xls; 
+// Importe o writer específico se desejar
 
 //use PhpOffice\PhpWord\PhpWord; //usando a classe PhpWord
 //use caminho_wordpress . "PhpOffice\PhpWord\IOFactory; //usando a classe IOFactory*/
@@ -137,7 +138,7 @@ function importarItensContratoConsumo($vocontratoevento, $dbContratoConsumoItem,
 	$inputFileName = $arquivo[voDocumento::$ID_FILE_UPLOAD_TEMP];
 
 
-	$objPHPExcel = PHPExcel_IOFactory::load ( $inputFileName );
+	$objPHPExcel = IOFactory::load ( $inputFileName );
 	$sheetData = $objPHPExcel->getActiveSheet ()->toArray ( null, true, true, true );
 
 	$totalResultado = count ( $sheetData );
@@ -200,7 +201,7 @@ function atualizarContratoEfisco() {
 	$pasta = caminho_documentos . "\Importacao\importar.xlsx";
 	$inputFileName = $pasta;
 		//$inputFileName = dbcontrato::getCaminhoArquivoPlanilha ( dominioTipoContrato::$CD_TIPO_CONTRATO );
-		$objPHPExcel = PHPExcel_IOFactory::load ( $inputFileName );
+	   $objPHPExcel = IOFactory::load ( $inputFileName );
 		$objPHPExcel->setActiveSheetIndexByName ("Planilha1");
 		$sheetData = $objPHPExcel->getActiveSheet ()->toArray ( null, true, true, true );
 
@@ -283,7 +284,7 @@ function exportarDadosContratoSCI() {
 	$inputFileName = $pasta;	
 
 	//$inputFileName = dbcontrato::getCaminhoArquivoPlanilha ( dominioTipoContrato::$CD_TIPO_CONTRATO );
-	$objPHPExcel = PHPExcel_IOFactory::load ( $inputFileName );
+	$objPHPExcel = IOFactory::load ( $inputFileName );
 	//$objPHPExcel->setActiveSheetIndexByName ( dbcontrato::getNomePlanilhaAtiva ( dominioTipoContrato::$CD_TIPO_CONTRATO ) );
 	$sheetData = $objPHPExcel->getActiveSheet ()->toArray ( null, true, true, true );
 
@@ -465,8 +466,9 @@ function salvarArquivoPlanilha($array){
 	$sufixohora = getDataHoraAtual();
 	$sufixohora = str_replace("/", "", $sufixohora);
 	$sufixohora = str_replace(":", "", $sufixohora);
-	$sufixohora = str_replace(" ", "_", $sufixohora);
+	$sufixohora = "_".str_replace(" ", "_", $sufixohora);
 	
+	$nmarquivoentrada = $nmarquivoentrada . "_";
 	$conector = "";
 	
 	if($indicadorABRIR_SALVAR){
@@ -475,11 +477,12 @@ function salvarArquivoPlanilha($array){
 		$descComplementar .= "_" . complementarZerosAEsquerda(getAnoData($datahtml)) . "." . complementarZerosAEsquerda(getMesDataHTML($datahtml),2) . $conector;
 		
 		//limpa os textos a seguir
-		$nmarquivoentrada = $sufixohora = "";
-		$conector = "_";
+		//$nmarquivoentrada = "";
+		//$sufixohora = "";
+		//$conector = "_";
 	}
 	
-	$nmArquivoSaida = $descComplementar . $conector . $nmarquivoentrada . $sufixohora . $msgcomplementar . $extensaosaida;
+	$nmArquivoSaida = $descComplementar . $conector . $sufixohora . $msgcomplementar . $nmarquivoentrada . $extensaosaida;
 	$objWriter->save($pastaSaida . "//$nmArquivoSaida");
 	
 	// $objPHPExcel->disconnectCells();
@@ -535,8 +538,7 @@ function getObjetoManipuladorPlanilhaArray($pArray){
  * @param string $colecaoPlanilha
  */
 function gerarPlanilhaContratosLAI($filtro, $colecaoPlanilha) {
-    throw new excecaoGenerica("CAAAAAAAAAAALMA: alterar o nome dos arquivos gerados conforme pedido do controle interno 'AAAA.MM' exemplo '2025.01'.");
-    
+   //throw new excecaoGenerica("CAAAAAAAAAAALMA: alterar o nome dos arquivos gerados conforme pedido do controle interno 'AAAA.MM' exemplo '2025.01'.");
 	try{
 		
 	//$filtro = new filtroManterContrato();
@@ -1211,7 +1213,7 @@ function getPlanilhaImportacao($nmplanilha, $caminhoarquivo=null) {
 	}
 	$inputFileName = $pasta;
 	
-	$objPHPExcel = PHPExcel_IOFactory::load ( $inputFileName );
+	$objPHPExcel = IOFactory::load ( $inputFileName );
 	$sheetData = $objPHPExcel->getActiveSheet ()->toArray ( null, true, true, true );
 	
 	echoo ( "IMPORTAÇÃO INICIADA." );

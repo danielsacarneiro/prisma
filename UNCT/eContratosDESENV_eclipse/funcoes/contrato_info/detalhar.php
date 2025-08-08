@@ -195,10 +195,11 @@ function iniciar(){
 				<TH class="campoformulario" nowrap width="1%">Classificação:</TH>
 				<TD class="campoformulario" colspan=3>	            
 	            <?php
+	            echo " |Tipo: ".dominioClassificacaoContrato::getHtmlDetalhamento(voContratoInfo::$nmAtrCdClassificacao, voContratoInfo::$nmAtrCdClassificacao, $vo->cdClassificacao);
+	            echo  "|Classe.Objeto(Obra): ". dominioClassificacaoObjetoObras_Engenharia::getHtmlDetalhamento(voContratoInfo::$nmAtrCdClasseObjeto, voContratoInfo::$nmAtrCdClasseObjeto, $vo->cdClasseObjeto);
+	            $radioMaodeObra = new radiobutton ( dominioSimNao::getColecao());
 	            echo " |Regramento" . dominioLeiRegramentoPL::getHtmlDetalhamento(voContratoInfo::$nmAtrCdRegramentoPL, voContratoInfo::$nmAtrCdRegramentoPL, $vo->cdRegramentoPL);
-	            echo " |Prorrogação: " . dominioProrrogacaoContrato::getHtmlDetalhamento(voContratoInfo::$nmAtrInPrazoProrrogacao,voContratoInfo::$nmAtrInPrazoProrrogacao, $vo->inPrazoProrrogacao);
-	            echo "<br> |Tipo: ".dominioClassificacaoContrato::getHtmlDetalhamento(voContratoInfo::$nmAtrCdClassificacao, voContratoInfo::$nmAtrCdClassificacao, $vo->cdClassificacao);	            	            
-	            $radioMaodeObra = new radiobutton ( dominioSimNao::getColecao());	             
+	            echo "<br> |Prorrogação: " . dominioProrrogacaoContrato::getHtmlDetalhamento(voContratoInfo::$nmAtrInPrazoProrrogacao,voContratoInfo::$nmAtrInPrazoProrrogacao, $vo->inPrazoProrrogacao);
 	            echo "&nbsp;&nbsp; |Planilha de custos?: " 
 						. $radioMaodeObra->getHTMLDetalhamento( 
 						voContratoInfo::$nmAtrInMaoDeObra 

@@ -1244,6 +1244,11 @@ function getArrayRetornoMensagem($msg, $colecao, $retornarColecao=false){
 	return $retorno;
 }
 
+/**
+ * 
+ * @param boolean $verificarFrequencia
+ * @return filtroManterMensageria
+ */
 function getFiltroMensageriaAEnviarEmail($verificarFrequencia=true){
 	$filtro = new filtroManterMensageria ( false );
 	$filtro->isValidarConsulta = false;

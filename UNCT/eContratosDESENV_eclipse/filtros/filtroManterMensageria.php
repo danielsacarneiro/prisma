@@ -36,6 +36,8 @@ class filtroManterMensageria extends filtroManter {
 	
 	var $obs = "";
 	
+	var $inTrazerDadosOrgaoGestorSuperior = false;
+	
 	function getFiltroFormulario() {
 		
 		$this->cdContrato = @$_POST [voMensageria::$nmAtrCdContrato];

@@ -278,9 +278,20 @@ class voContratoQTDCentralIT extends voentidade {
 		return $retorno;		
 	}
 		
-	private static function getVlFonteTesouroUnificado(){
-		return 905760;
+	static function getVlFonteTesouroUnificado(){
+		//return 905760;
+	    $vlInicialDadoporArthur = 919845.04;
+	    $vlDDODocSEI_70405185 = 221848.92;
+	    $retorno = $vlInicialDadoporArthur + $vlDDODocSEI_70405185;
+	    return $retorno;
 	}
+	static function getVlFonteProfiscoPorArea($area){
+	    if($area == dominioAreaSEFAZ::$IN_AREA_FIM){
+	        return 772653.29;
+	    }else{
+	        return 943529.86;
+	    }
+	}	
 	
 	static function getSaldoPorFonteRecurso($cdFonte, $inarea, $dadosObrigatorios=true){
 		$array = static::getColecaoSaldoRecurso();

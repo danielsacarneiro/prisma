@@ -662,7 +662,7 @@ class voDemanda extends voentidade {
 		return $retorno;
 	}
 	
-	function getMensagemComplementarTelaSucesso($registroBanco=null, $comSEIHTML=true) {
+	function getMensagemComplementarTelaSucesso($registroBanco=null, $comSEIHTML=true, $cominforeduzida=false) {
 		$retorno = "Demanda: " . formatarCodigoAnoComplementoArgs ( $this->cd, $this->ano, TAMANHO_CODIGOS, null );
 		$vocontrato = $this->getContrato();
 		$tipoDemanda = $this->tipo;
@@ -675,28 +675,31 @@ class voDemanda extends voentidade {
 				
 		//$vocontrato = $this->colecaoContrato[0];
 		//var_dump($vocontrato);
-		if(isContratoValido($vocontrato)){
-			//$vocontrato = new vocontrato();
-			$tpDemandaContrato = $this->tpDemandaContrato;
-			$isTpDemandaContratoMater = isAtributoValido($tpDemandaContrato) && existeItemNoArrayOuString(dominioTipoDemandaContrato::$CD_TIPO_MATER, $tpDemandaContrato);
-			//se for demanda mater, esta informacao ja vai na especie do contrato 
-			if(!$isTpDemandaContratoMater){
-				$tipoDemandaContrato = dominioTipoDemandaContrato::getDescricaoColecaoChave($tpDemandaContrato, false, dominioTipoDemandaContrato::getColecaoAntiga());
-			}
-			//$vocontrato = new vocontrato();
-			$retorno .= "|". $vocontrato->getMensagemRetornoTelaSucesso(true);			
-			//function getMensagemComplementarTelaSucesso($isDescricaoSimples=false, $html=false, $comCaracteristicas=false){
-
-			if($tipoDemandaContrato != null){
-				$retorno .= "|$tipoDemandaContrato";
-			}
-			if(isAtributoValido($this->situacao)){
-				$dsSituacao = dominioSituacaoDemanda::getDescricao($this->situacao);
-				$retorno .= "|$dsSituacao";
-			}
-		}else{			
-			$retorno .= "|$dsTipo";			
+		if(!$cominforeduzida){
+		    if(isContratoValido($vocontrato)){
+		        //$vocontrato = new vocontrato();
+		        $tpDemandaContrato = $this->tpDemandaContrato;
+		        $isTpDemandaContratoMater = isAtributoValido($tpDemandaContrato) && existeItemNoArrayOuString(dominioTipoDemandaContrato::$CD_TIPO_MATER, $tpDemandaContrato);
+		        //se for demanda mater, esta informacao ja vai na especie do contrato
+		        if(!$isTpDemandaContratoMater){
+		            $tipoDemandaContrato = dominioTipoDemandaContrato::getDescricaoColecaoChave($tpDemandaContrato, false, dominioTipoDemandaContrato::getColecaoAntiga());
+		        }
+		        //$vocontrato = new vocontrato();
+		        $retorno .= "|". $vocontrato->getMensagemRetornoTelaSucesso(true);
+		        //function getMensagemComplementarTelaSucesso($isDescricaoSimples=false, $html=false, $comCaracteristicas=false){
+		        
+		        if($tipoDemandaContrato != null){
+		            $retorno .= "|$tipoDemandaContrato";
+		        }
+		    }else{
+		        $retorno .= "|$dsTipo";
+		    }
 		}
+		
+		if(isAtributoValido($this->situacao)){
+		    $dsSituacao = dominioSituacaoDemanda::getDescricao($this->situacao);
+		    $retorno .= "|$dsSituacao";
+		}		
 		
 		if ($this->sqHist != null) {
 			$retorno .= "<br>Núm. Histórico: " . complementarCharAEsquerda ( $this->sqHist, "0", TAMANHO_CODIGOS );
@@ -707,9 +710,12 @@ class voDemanda extends voentidade {
 			//$sei = getSEIExibicaoPadraoEconti($sei, false, "", "", "linkSEI");
 			if($comSEIHTML){
 				$sei = getTextoHTMLDestaqueAmarelo(getSEIExibicaoPadraoEconti($sei, true, "", "", "linkNormal"));
-			}
-			//getSEIExibicaoPadraoEconti($SEI, $linkExterno=false, $imagem="", $labelOpcional = "",$classlink="linkNormal", $voDemanda=null){
-			$retorno .= "-SEI: " .$sei;
+			}			
+			$textocompl = "-SEI: ";
+			if($cominforeduzida){
+			    $textocompl = "<br>";
+			}			
+			$retorno .= $textocompl.$sei;
 		}
 		
 		return $retorno;

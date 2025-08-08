@@ -9,12 +9,14 @@ class filtroManterGestor extends filtroManter{
     
     static $NM_TABELA_ORGAOPAI = "NM_TABELA_ORGAOPAI";
     
-    static $NmColCdOrgaoPai = "NmColCdOrgaoPai";
+    static $NmColCdOrgaoPai = "NmColCdOrgaoPai";    
     static $NmColDescricaoOrgaoPai = "NmColDescricaoOrgaoPai";
+    static $NmColEmailOrgaoPai = "NmColEmailOrgaoPai";
    
     var $cd = "";
     var $cdPai = "";
     var $descricao = "";
+    var $sigla = "";
     var $descricaoPai = "";
     var $inCaracteristicas = "";
 	var $inIsInterveniente = "";
@@ -26,6 +28,7 @@ class filtroManterGestor extends filtroManter{
 		$this->cd = @$_POST[vogestor::$nmAtrCd];
 		$this->cdPai = @$_POST[vogestor::$nmAtrCdPai];
 		$this->descricao = @$_POST[vogestor::$nmAtrDescricao];
+		$this->sigla = @$_POST[vogestor::$nmAtrSigla];
 		$this->descricaoPai = @$_POST[filtroManterGestor::$NmColDescricaoOrgaoPai];
 		$this->inCaracteristicas = @$_POST[vogestor::$nmAtrInCaracteristicas];
 		//var_dump($this->inCaracteristicas);
@@ -56,6 +59,14 @@ class filtroManterGestor extends filtroManter{
 			$filtro = $filtro . $conector . "$nmTabelaOrgaoPAI." .vogestor::$nmAtrCd . "=" . $this->cdPai
 			;
 			$conector  = "\n AND ";
+		}
+		
+		if($this->sigla != null){
+		    $nmcampods1 = vogestor::$nmAtrSigla;
+		    $filtrotem = "$nmTabela." .$nmcampods1 . " LIKE '%" . $this->sigla. "%'";		    
+		    $filtro = $filtro . $conector . $filtrotem;
+		    
+		    $conector  = "\n AND ";
 		}
 		
 		if($this->descricao != null){

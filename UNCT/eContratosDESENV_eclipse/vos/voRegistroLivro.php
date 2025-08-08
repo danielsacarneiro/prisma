@@ -88,7 +88,7 @@ class voRegistroLivro extends voentidade {
 	/**
 	 *  Chave primaria
 	 */
-	function getAtributosChavePrimaria() {
+	static function getAtributosChavePrimaria() {
 		$retorno = array (
 				vocontrato::$nmAtrAnoContrato,
 				vocontrato::$nmAtrCdContrato,

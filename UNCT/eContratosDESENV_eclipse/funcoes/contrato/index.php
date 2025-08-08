@@ -257,8 +257,13 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
     <TABLE id="table_filtro" class="filtro" cellpadding="0" cellspacing="0">
         <TBODY>
 	        <?php	        
-	        require_once (caminho_funcoes . vocontrato::getNmTabela() . "/biblioteca_htmlContrato.php");
-	        $arrayCssClass = array("camponaoobrigatorio","camponaoobrigatorio", "camponaoobrigatorio");
+	        include_once (caminho_funcoes . vocontrato::getNmTabela() . "/biblioteca_htmlContrato.php");
+	        include_once(caminho_util. "dominioSimNao.php");	        
+	        include_once (caminho_util . "/selectOR_AND.php");
+	        
+	        $comboOuE = new selectOR_AND();	        
+	        $comboSimNao = new select(dominioSimNao::getColecao());
+	        $arrayCssClass = array("camponaoobrigatorio","camponaoobrigatorio", "camponaoobrigatorio");	        
 	        
 	        ?>
             <TR>
@@ -320,45 +325,6 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	                <TABLE class="filtro" cellpadding="0" cellspacing="0">
         			<TBODY>
 						<TR>
-			                 <TH class="campoformulario" nowrap>Gestor:</TH>
-			                 <TD class="campoformulario">				                 
-				            <?php 
-				            include_once(caminho_util. "dominioSimNao.php");
-				            $comboSimNao = new select(dominioSimNao::getColecao());
-				             
-				            echo "E-mail? " . $comboSimNao->getHtmlCombo(
-				            		filtroManterContratoInfo::$ID_REQ_InGestor,
-				            		filtroManterContratoInfo::$ID_REQ_InGestor, 
-				            		$filtro->inGestor, true, "camponaoobrigatorio", false,
-				            	"");
-				            ?>
-							|Nome: <INPUT type="text" id="<?=vocontrato::$nmAtrGestorContrato?>" name="<?=vocontrato::$nmAtrGestorContrato?>"  value="<?php echo($nmGestor);?>"  class="camponaoobrigatorio" size="20" >	            
-							</TD>
-						</TR>
-						<TR>
-							<?php
-							require_once (caminho_funcoes . vocontrato::getNmTabela() . "/dominioAutorizacao.php");				
-							$nmCheckAutorizacaoArray = vocontrato::$nmAtrCdAutorizacaoContrato . "[]";
-							$colecaoAutorizacao = $filtro->cdAutorizacao;
-											
-							require_once (caminho_util . "/selectOR_AND.php");
-							$comboOuE = new selectOR_AND();
-							?>
-				            <TH class="campoformulario" width="1%" nowrap>Autorização:</TH>
-				            <TD class="campoformulario">
-				            <INPUT type="checkbox" id="<?=vocontrato::$nmAtrCdAutorizacaoContrato.dominioAutorizacao::$CD_AUTORIZ_SAD?>" name="<?=$nmCheckAutorizacaoArray?>" value="<?=dominioAutorizacao::$CD_AUTORIZ_SAD?>>" <?=dominioAutorizacao::checkedTemAutorizacao(dominioAutorizacao::$CD_AUTORIZ_SAD, $colecaoAutorizacao)?> >SAD
-				            <INPUT type="checkbox" id="<?=vocontrato::$nmAtrCdAutorizacaoContrato.dominioAutorizacao::$CD_AUTORIZ_PGE?>" name="<?=$nmCheckAutorizacaoArray?>" value="<?=dominioAutorizacao::$CD_AUTORIZ_PGE?>>" <?=dominioAutorizacao::checkedTemAutorizacao(dominioAutorizacao::$CD_AUTORIZ_PGE, $colecaoAutorizacao)?>>PGE
-				            <INPUT type="checkbox" id="<?=vocontrato::$nmAtrCdAutorizacaoContrato.dominioAutorizacao::$CD_AUTORIZ_GOV?>" name="<?=$nmCheckAutorizacaoArray?>" value="<?=dominioAutorizacao::$CD_AUTORIZ_GOV?>>" <?=dominioAutorizacao::checkedTemAutorizacao(dominioAutorizacao::$CD_AUTORIZ_GOV, $colecaoAutorizacao)?>>GOV
-				            <INPUT type="checkbox" id="<?=vocontrato::$nmAtrCdAutorizacaoContrato.dominioAutorizacao::$CD_AUTORIZ_NENHUM?>" name="<?=$nmCheckAutorizacaoArray?>" value="<?=dominioAutorizacao::$CD_AUTORIZ_NENHUM?>>" <?=dominioAutorizacao::checkedTemAutorizacao(dominioAutorizacao::$CD_AUTORIZ_NENHUM, $colecaoAutorizacao)?>>Nenhum
-				            <?php echo $comboOuE->getHtmlSelect(filtroManterContrato::$NmAtrInOR_AND,filtroManterContrato::$NmAtrInOR_AND, $filtro->InOR_AND, false, "camponaoobrigatorio", false);?>
-							</TD>
-						</TR>
-						<TR>
-			               <TH class="campoformulario" width="1%" nowrap>Empenho:</TH>
-			               <TD class="campoformulario"><?=getInputText(vocontrato::$nmAtrNumEmpenhoContrato, vocontrato::$nmAtrNumEmpenhoContrato, $filtro->empenho, null, 14)?>
-			               </TD>	            
-			            </TR>
-						<TR>
 				            <TH class="campoformulario" width="1%" nowrap>TCE:</TH>
 				            <TD class="campoformulario">
 				            <?php 	            
@@ -383,7 +349,53 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 							);
 							echo "Ano.Mapa: " . $selectExercicio->getHtmlComboArray($array);
 				            ?>
-						</TR>        			
+						</TR>
+            			<TR>
+            				<TH class="campoformulario" nowrap>Datas:&nbsp;&nbsp;</TH>
+            				<TD class="campoformulario" colspan=3>
+            				            <?php
+                                    	echo "<b> |Assinatura</b>: Tem? " . $comboSimNao->getHtmlCombo(filtroManterContrato::$ID_REQ_InAssinado,
+                                    			filtroManterContrato::$ID_REQ_InAssinado, 
+                                    			$filtro->inAssinado, true, "camponaoobrigatorio", false,"");
+                                    	?>
+                                      	De <INPUT type="text" 
+                                    	       id="<?=filtroManterContrato::$ID_REQ_DtAssinaturaInicial?>" 
+                                    	       name="<?=filtroManterContrato::$ID_REQ_DtAssinaturaInicial?>" 
+                                    			value="<?php echo($filtro->dtAssinaturaInicial);?>" 
+                                    			onkeyup="formatarCampoData(this, event, false);" 
+                                    			class="camponaoobrigatorio" 
+                                    			size="10" 
+                                    			maxlength="10" > a
+                                    	<INPUT type="text" 
+                                    	       id="<?=filtroManterContrato::$ID_REQ_DtAssinaturaFinal?>" 
+                                    	       name="<?=filtroManterContrato::$ID_REQ_DtAssinaturaFinal?>"
+                                    			value="<?php echo($filtro->dtAssinaturaFinal);?>" 
+                                    			onkeyup="formatarCampoData(this, event, false);" 
+                                    			class="camponaoobrigatorio" 
+                                    			size="10" 
+                                    			maxlength="10" >                        	 
+                                    	<?php
+                                    	echo "<br> <b>|Publicação</b>: Tem? " . $comboSimNao->getHtmlCombo(filtroManterContrato::$ID_REQ_InPublicado,
+                                    			filtroManterContrato::$ID_REQ_InPublicado, 
+                                    			$filtro->inPublicado, true, "camponaoobrigatorio", false,"");
+                                    	
+                                    	$idDtPublicacaoInicial = filtroManterContrato::$ID_REQ_DtPublicacaoInicial;
+                                    	$idDtPublicacaoFinal = filtroManterContrato::$ID_REQ_DtPublicacaoFinal;
+                                    	echo " De "
+                                    			. getInputTextData($idDtPublicacaoInicial, $idDtPublicacaoInicial, $filtro->dtPublicacaoInicial)
+                                    			. " a "
+                                    			. getInputTextData($idDtPublicacaoFinal, $idDtPublicacaoFinal, $filtro->dtPublicacaoFinal);
+                                    					 
+                                    	
+                                    	$idDtRegistroInicial = filtroManterContrato::$ID_REQ_DtRegistroInicial;
+                                    	$idDtRegistroFinal = filtroManterContrato::$ID_REQ_DtRegistroFinal;
+                                    	echo "<br> <b>|Registro</b>: de "
+            								. getInputTextData($idDtRegistroInicial, $idDtRegistroInicial, $filtro->dtRegistroInicial)
+            								. " a "
+            								. getInputTextData($idDtRegistroFinal, $idDtRegistroFinal, $filtro->dtRegistroFinal);
+                                    	?>
+            				</TD>
+                     </TR>						        			
         			</TBODY>
         			</TABLE>	            
 	            </TD>	            	        	
@@ -392,112 +404,8 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	        	</TABLE>
             </TD>	            
  	        </TR>
-	        <?php	        
-	        require_once (caminho_funcoes . voProcLicitatorio::getNmTabela() . "/biblioteca_htmlProcLicitatorio.php");	         
-	        ?>
-	        <TR>
-	            <TH class="campoformulario" nowrap width="1%">Características:</TH>
-	            <TD class="campoformulario" colspan=3>
-	            <?php
-	            $idCaracteristicas = vocontrato::$nmAtrInCaracteristicas;
-	            $nmCaracteristicas = $idCaracteristicas."[]";
-	            //$filtro = new filtroManterContrato();
-	            $pArrayCaracContrato = array(
-	            		$nmCaracteristicas,
-	            		$filtro->inCaracteristicas,
-	            		dominioTipoDemandaContrato::getColecaoCaracteristicasContrato(),
-	            		1,
-	            		true,
-	            		"",
-	            		true,
-	            		"",
-	            		false,
-	            		filtroManterContrato::$NmAtrInOR_AND_InCaracteristicas,
-	            		$filtro->InOR_AND_InCaracteristicas,
-	            		false,
-	            		true,
-	            );
-	            $pArrayCaracContrato[16] = true;
-	            echo dominioTipoDemandaContrato::getHtmlChecksBoxArray($pArrayCaracContrato);
-	            ?>
-	            </TD>
-	        </TR>
-	        <TR>
-	            <TH class="campoformulario" nowrap width="1%">Proc.Licitatório:</TH>
-	            <TD class="campoformulario" colspan=3><?php getCampoDadosProcLicitatorio($filtro->voproclic);?>
-	            |Extenso: 
-	            <INPUT type="text" id="<?=vocontrato::$nmAtrProcessoLicContrato?>" name="<?=vocontrato::$nmAtrProcessoLicContrato?>"  value="<?php echo($filtro->dsproclic);?>"  class="camponaoobrigatorio" size="15" >
-	            <?php 
-	            	echo "NLC (14.133/21)? :" . $comboSimNao->getHtmlCombo(
-				            		filtroManterContratoInfo::$ID_REQ_InNLC,
-	            					filtroManterContratoInfo::$ID_REQ_InNLC,
-				            		$filtro->inNLC, true, "camponaoobrigatorio", false,
-				            	"");
-				?>
-	            </TD>
-	        </TR>
-			<TR>
-                <TH class="campoformulario" nowrap >Contratada:</TH>
-                <TD class="campoformulario" nowrap width="1%">
-                Nome: 
-                <INPUT type="text" id="<?=vocontrato::$nmAtrContratadaContrato?>" name="<?=vocontrato::$nmAtrContratadaContrato?>"  value="<?php echo($nmContratada);?>"  class="camponaoobrigatorio" size="20" <?=$requiredArquivo?>>
-                |CPF/CNPJ: 
-                <INPUT type="text" id="<?=vocontrato::$nmAtrDocContratadaContrato?>" name="<?=vocontrato::$nmAtrDocContratadaContrato?>" onkeyup="formatarCampoCNPFouCNPJ(this, event);" value="<?php echo($docContratada);?>" class="camponaoobrigatorio" size="20" maxlength="18">
-                </TD>
-				<TH class="campoformulario" width="1%" nowrap>Objeto:&nbsp;</TH>
-				<TD class="campoformulario" >
-				<INPUT type="text" id="<?=vocontrato::$nmAtrObjetoContrato?>" name="<?=vocontrato::$nmAtrObjetoContrato?>"  value="<?php echo($dsObjeto);?>"  class="camponaoobrigatorio" size="30">
-				</TD>
-            </TR>    		
-			<TR>
-				<TH class="campoformulario" nowrap>Assinatura:</TH>
-				<TD class="campoformulario" colspan=3>
-				            <?php
-                        	echo "Tem? " . $comboSimNao->getHtmlCombo(filtroManterContrato::$ID_REQ_InAssinado,
-                        			filtroManterContrato::$ID_REQ_InAssinado, 
-                        			$filtro->inAssinado, true, "camponaoobrigatorio", false,"");
-                        	?>
-				
-                          	De <INPUT type="text" 
-                        	       id="<?=filtroManterContrato::$ID_REQ_DtAssinaturaInicial?>" 
-                        	       name="<?=filtroManterContrato::$ID_REQ_DtAssinaturaInicial?>" 
-                        			value="<?php echo($filtro->dtAssinaturaInicial);?>" 
-                        			onkeyup="formatarCampoData(this, event, false);" 
-                        			class="camponaoobrigatorio" 
-                        			size="10" 
-                        			maxlength="10" > a
-                        	<INPUT type="text" 
-                        	       id="<?=filtroManterContrato::$ID_REQ_DtAssinaturaFinal?>" 
-                        	       name="<?=filtroManterContrato::$ID_REQ_DtAssinaturaFinal?>"
-                        			value="<?php echo($filtro->dtAssinaturaFinal);?>" 
-                        			onkeyup="formatarCampoData(this, event, false);" 
-                        			class="camponaoobrigatorio" 
-                        			size="10" 
-                        			maxlength="10" >                        	 
-                        	<?php
-                        	echo "| ".getTextoHTMLNegrito("Publicação").": Tem? " . $comboSimNao->getHtmlCombo(filtroManterContrato::$ID_REQ_InPublicado,
-                        			filtroManterContrato::$ID_REQ_InPublicado, 
-                        			$filtro->inPublicado, true, "camponaoobrigatorio", false,"");
-                        	
-                        	$idDtPublicacaoInicial = filtroManterContrato::$ID_REQ_DtPublicacaoInicial;
-                        	$idDtPublicacaoFinal = filtroManterContrato::$ID_REQ_DtPublicacaoFinal;
-                        	echo " De "
-                        			. getInputTextData($idDtPublicacaoInicial, $idDtPublicacaoInicial, $filtro->dtPublicacaoInicial)
-                        			. " a "
-                        			. getInputTextData($idDtPublicacaoFinal, $idDtPublicacaoFinal, $filtro->dtPublicacaoFinal);
-                        					 
-                        	
-                        	$idDtRegistroInicial = filtroManterContrato::$ID_REQ_DtRegistroInicial;
-                        	$idDtRegistroFinal = filtroManterContrato::$ID_REQ_DtRegistroFinal;
-                        	echo "| Registro: de "
-								. getInputTextData($idDtRegistroInicial, $idDtRegistroInicial, $filtro->dtRegistroInicial)
-								. " a "
-								. getInputTextData($idDtRegistroFinal, $idDtRegistroFinal, $filtro->dtRegistroFinal);
-                        	?>
-				</TD>
-         </TR>
 		 <TR>
-				<TH class="campoformulario" nowrap>Intervalo.Vigência:&nbsp;</TH>
+				<TH class="campoformulario" nowrap>Vigência:&nbsp;</TH>
 				<TD class="campoformulario" colspan=3>
                           	Data Inicial: <INPUT type="text" 
                         	       id="<?=filtroManterContrato::$ID_REQ_DtInicio1?>" 
@@ -556,6 +464,108 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                         			class="camponaoobrigatorio" 
                         			size="10" 
                         			maxlength="10" >
+                        	| Sq.Max? 
+                        	<?php
+                        	//$filtro->isTpVigenciaMAxSq = true;
+                        	echo $comboSimNao->getHtmlCombo(filtroManterContrato::$nmAtrIsTpVigenciaMAxSq,
+                        			filtroManterContrato::$nmAtrIsTpVigenciaMAxSq, 
+                        			dominioSimNao::getString($filtro->isTpVigenciaMAxSq), true, "camponaoobrigatorio", false,"");
+                        	?>                        			           
+            </TD>
+	    </TR>
+	    <TR>
+	    	<TD class="headertabeladados" colspan=4>
+	            <?php
+	            $pArray= array($filtro);
+	            echo getTagHTMlAbreLDivFiltroExpansivel($pArray);
+	            ?>
+	        <TR>
+	            <TH class="campoformulario" nowrap width="1%">Características:</TH>
+	            <TD class="campoformulario" colspan=3>
+	            <?php
+	            $idCaracteristicas = vocontrato::$nmAtrInCaracteristicas;
+	            $nmCaracteristicas = $idCaracteristicas."[]";
+	            //$filtro = new filtroManterContrato();
+	            $pArrayCaracContrato = array(
+	            		$nmCaracteristicas,
+	            		$filtro->inCaracteristicas,
+	            		dominioTipoDemandaContrato::getColecaoCaracteristicasContrato(),
+	            		1,
+	            		true,
+	            		"",
+	            		true,
+	            		"",
+	            		false,
+	            		filtroManterContrato::$NmAtrInOR_AND_InCaracteristicas,
+	            		$filtro->InOR_AND_InCaracteristicas,
+	            		false,
+	            		true,
+	            );
+	            $pArrayCaracContrato[16] = true;
+	            echo dominioTipoDemandaContrato::getHtmlChecksBoxArray($pArrayCaracContrato);
+	            ?>
+	            </TD>
+	        </TR>	
+	        <?php	        
+	        require_once (caminho_funcoes . voProcLicitatorio::getNmTabela() . "/biblioteca_htmlProcLicitatorio.php");	         
+	        ?>
+	        <TR>
+	            <TH class="campoformulario" nowrap width="1%">Proc.Licitatório:</TH>
+	            <TD class="campoformulario" colspan=3><?php getCampoDadosProcLicitatorio($filtro->voproclic);?>
+	            |Extenso: 
+	            <INPUT type="text" id="<?=vocontrato::$nmAtrProcessoLicContrato?>" name="<?=vocontrato::$nmAtrProcessoLicContrato?>"  value="<?php echo($filtro->dsproclic);?>"  class="camponaoobrigatorio" size="15" >
+	            <?php 
+	            	echo "NLC (14.133/21)? :" . $comboSimNao->getHtmlCombo(
+				            		filtroManterContratoInfo::$ID_REQ_InNLC,
+	            					filtroManterContratoInfo::$ID_REQ_InNLC,
+				            		$filtro->inNLC, true, "camponaoobrigatorio", false,
+				            	"");
+				?>
+	            </TD>
+	        </TR>
+			<TR>
+                <TH class="campoformulario" nowrap >Contratada:</TH>
+                <TD class="campoformulario" nowrap width="1%">
+                Nome: 
+                <INPUT type="text" id="<?=vocontrato::$nmAtrContratadaContrato?>" name="<?=vocontrato::$nmAtrContratadaContrato?>"  value="<?php echo($nmContratada);?>"  class="camponaoobrigatorio" size="20" <?=$requiredArquivo?>>
+                |CPF/CNPJ: 
+                <INPUT type="text" id="<?=vocontrato::$nmAtrDocContratadaContrato?>" name="<?=vocontrato::$nmAtrDocContratadaContrato?>" onkeyup="formatarCampoCNPFouCNPJ(this, event);" value="<?php echo($docContratada);?>" class="camponaoobrigatorio" size="20" maxlength="18">
+                </TD>
+				<TH class="campoformulario" width="1%" nowrap>Objeto:&nbsp;</TH>
+				<TD class="campoformulario" >
+				<INPUT type="text" id="<?=vocontrato::$nmAtrObjetoContrato?>" name="<?=vocontrato::$nmAtrObjetoContrato?>"  value="<?php echo($dsObjeto);?>"  class="camponaoobrigatorio" size="30">
+				</TD>
+            </TR>
+                        
+            <TR>
+				<TH class="campoformulario" nowrap>Geral:</TH>
+				<TD class="campoformulario" colspan=3>				                 
+				            <?php				             
+				            echo "<b>Gestor</b> |E-mail:" . $comboSimNao->getHtmlCombo(
+				            		filtroManterContratoInfo::$ID_REQ_InGestor,
+				            		filtroManterContratoInfo::$ID_REQ_InGestor, 
+				            		$filtro->inGestor, true, "camponaoobrigatorio", false,
+				            	"");				            
+				            echo "|Nome:" . getInputText(vocontrato::$nmAtrGestorContrato, vocontrato::$nmAtrGestorContrato, $nmGestor, null, 20); 
+
+				            require_once (caminho_funcoes . vocontrato::getNmTabela() . "/dominioAutorizacao.php");
+				            $nmCheckAutorizacaoArray = vocontrato::$nmAtrCdAutorizacaoContrato . "[]";
+				            $colecaoAutorizacao = $filtro->cdAutorizacao;				            
+				            echo "<b> |Autorização</b>:";
+				            ?>							
+				            <INPUT type="checkbox" id="<?=vocontrato::$nmAtrCdAutorizacaoContrato.dominioAutorizacao::$CD_AUTORIZ_SAD?>" name="<?=$nmCheckAutorizacaoArray?>" value="<?=dominioAutorizacao::$CD_AUTORIZ_SAD?>>" <?=dominioAutorizacao::checkedTemAutorizacao(dominioAutorizacao::$CD_AUTORIZ_SAD, $colecaoAutorizacao)?> >SAD
+				            <INPUT type="checkbox" id="<?=vocontrato::$nmAtrCdAutorizacaoContrato.dominioAutorizacao::$CD_AUTORIZ_PGE?>" name="<?=$nmCheckAutorizacaoArray?>" value="<?=dominioAutorizacao::$CD_AUTORIZ_PGE?>>" <?=dominioAutorizacao::checkedTemAutorizacao(dominioAutorizacao::$CD_AUTORIZ_PGE, $colecaoAutorizacao)?>>PGE
+				            <INPUT type="checkbox" id="<?=vocontrato::$nmAtrCdAutorizacaoContrato.dominioAutorizacao::$CD_AUTORIZ_GOV?>" name="<?=$nmCheckAutorizacaoArray?>" value="<?=dominioAutorizacao::$CD_AUTORIZ_GOV?>>" <?=dominioAutorizacao::checkedTemAutorizacao(dominioAutorizacao::$CD_AUTORIZ_GOV, $colecaoAutorizacao)?>>GOV
+				            <INPUT type="checkbox" id="<?=vocontrato::$nmAtrCdAutorizacaoContrato.dominioAutorizacao::$CD_AUTORIZ_NENHUM?>" name="<?=$nmCheckAutorizacaoArray?>" value="<?=dominioAutorizacao::$CD_AUTORIZ_NENHUM?>>" <?=dominioAutorizacao::checkedTemAutorizacao(dominioAutorizacao::$CD_AUTORIZ_NENHUM, $colecaoAutorizacao)?>>Nenhum
+				            <?php				            
+				            echo $comboOuE->getHtmlSelect(filtroManterContrato::$NmAtrInOR_AND,filtroManterContrato::$NmAtrInOR_AND, $filtro->InOR_AND, false, "camponaoobrigatorio", false);
+				            echo "|Empenho:" . getInputText(vocontrato::$nmAtrNumEmpenhoContrato, vocontrato::$nmAtrNumEmpenhoContrato, $filtro->empenho, null, 14);
+				            ?>				            								            
+				</TD>
+			</TR>  
+         <TR>
+			<TH class="campoformulario" nowrap>(+)Vigência:</TH>
+            <TD class="campoformulario" nowrap colspan=3>
 			| <?=getTextoHTMLMouseOverTag("Intervalo de vigência", "Consulta por início e fim de vigência.")?>: 
 			<INPUT type="text" 
                         	       id="<?=vocontrato::$nmAtrDtVigenciaInicialContrato?>" 
@@ -589,16 +599,15 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                         			onkeyup="formatarCampoData(this, event, false);"
                         			class="camponaoobrigatorio" 
                         			size="10" 
-                        			maxlength="10" > 
-                        	| Sq.Max? 
-                        	<?php
-                        	//$filtro->isTpVigenciaMAxSq = true;
-                        	echo $comboSimNao->getHtmlCombo(filtroManterContrato::$nmAtrIsTpVigenciaMAxSq,
-                        			filtroManterContrato::$nmAtrIsTpVigenciaMAxSq, 
-                        			dominioSimNao::getString($filtro->isTpVigenciaMAxSq), true, "camponaoobrigatorio", false,"");
-                        	?>                        			           
+                        			maxlength="10" >  
             </TD>
-	    </TR>	
+	    </TR>			          	            
+	            <?php
+	            echo getTagHTMlFechaDivFiltroExpansivelMais();
+	            ?>
+			</TD>
+	    </TR>	    
+	    	
 	    <script>
 	    <?php 
 	    $colecaoespecieLAI = dominioEspeciesContrato::getColecaoTermosQuePodemAlterarVigencia();

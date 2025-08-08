@@ -847,6 +847,7 @@ function getContratoEntradaArrayGenerico($pArray) {
 	$arrayparam[12] = $pArray[12];
 	$arrayparam[13] = $pArray[13];
 	$arrayparam[14] = $pArray[14];
+	$arrayparam[15] = $pArray[15];
 	
 	return getContratoEntradaDeDadosVOGenericoArray($arrayparam);
 	
@@ -983,6 +984,7 @@ function getContratoEntradaDeDadosVOGenericoArray($pArray){
 		$opcaoCheckInFonteRecurso = $pArray[13];
 		$comInFonteRecurso = isAtributoValido($nmCheckInFonteRecurso);
 		$marcarNenhumAoSelecionarTodos = getAtributoComoBooleano($pArray[14], true);
+		$semPuloLinhaEspecie = getAtributoComoBooleano($pArray[15]);
 		//$htmlInternoOpcional = $pArray[12];
 					
 		if($arrayNmCamposFormularioContrato == null){
@@ -1125,9 +1127,13 @@ function getContratoEntradaDeDadosVOGenericoArray($pArray){
 	}
 		
 	//echo !$pcomChaveCompleta?"chave completa false":"true";
+	$conectorLinha = "<br>";
+	if($semPuloLinhaEspecie){
+	    $conectorLinha = "";
+	}
 	if($pcomChaveCompleta){
+	    echo $conectorLinha;
 	?>
-		<br>
 		<INPUT type="text" id="<?=$pIDCampoSqEspecieContrato?>" name="<?=vocontrato::$nmAtrSqEspecieContrato?>" value="<?=$sqEspecie;?>"  class="<?=$cssSqEspecieContrato?>" size="3" maxlength=2 <?=$htmlSqEspecieContrato?>> º
 		<?php				
 		//cria o combo
@@ -3235,12 +3241,11 @@ function getTextoLembreteContrato($colecao){
 				$DSativo = "INATIVO-";
 			}			
 
-			$texto .= getTextoHTMLDestacado("**[$DSativo" . $voMensageria->toString(false) . "]", $cor) . ": " . $voMensageria->obs. $conector;
-
+			$texto .= getTextoHTMLDestacado("[$DSativo" . $voMensageria->toString(false) . "]" . $voMensageria->getLinkPesquisa(), $cor) . ": " . $voMensageria->obs. $conector;
 		}
 		
-		if($texto != null){
-			$texto = removerUltimaString($conector, $texto);
+		if(isAtributoValido($texto)){
+		    $texto = removerUltimaString($conector, $texto);
 			//$retorno = getDivHtmlExpansivel("divLembrete", $texto);			
 			$retorno = getDivHtmlExpansivel("divLembrete", $texto, false, 'campoformulario', constantes::$CD_OPCAO_SEM_COR);
 		}
@@ -5431,7 +5436,10 @@ function setProcLiciContratoINFOFormatado(&$vocontratoinfo, $levantarExcecao=tru
 			if(!$isCPLValido && $levantarExcecao){
 				$msg = "Comissão de licitação '$dscpl' inexistente.";
 				$msg .= "<br>" . voMensageria::$MSG_SOLICITACAO_CADASTRO_NO_SISTEMA;
-				throw new excecaoAtributoInvalido($msg.$msgcomplemento);
+				//SUSPEITO QUE A PREVISAO DESSA EXCECAO ERA APENAS PARA GARANTIR IDENTIFICAR O PREGOEIRO
+				///VAMOS VER O IMPACTO DE COMENTAR A LINHA ABAIXO 05/08/2025
+				//throw new excecaoAtributoInvalido($msg.$msgcomplemento);				
+				$vocontratoinfo->acrescentarMsgComplementarRetornoTela("Comissão licitação não registrada no sistema. Verifique o impacto da falta dessa informação.");
 			}
 			
 			if($levantarExcecao && !isAtributoValido($cdOrgao)){
@@ -5681,8 +5689,8 @@ function getArraySaldoOSItem($vocontratoconsumoitem, $levantarExcecao=true, $isE
 	$qtdFaturado = $arraytotal[voContratoConsumoItem::$nmAtrQtd];
 	$vlFaturado = $arraytotal[voContratoConsumoItem::$nmAtrVlConsumo];
 	//$registro = $colecao[0]; 
-	$msgAuxiliarSaldo = "<br>QTD. FATURADO: " . getMoeda($qtdFaturado) . "<br>";
-	$msgAuxiliarSaldo .= "VALOR FATURADO: " . getMoeda($vlFaturado) . "<br><br>";
+//	$msgAuxiliarSaldo = "<br>QTD. FATURADO: " . getMoeda($qtdFaturado) . "<br>";
+	//$msgAuxiliarSaldo .= "VALOR FATURADO: " . getMoeda($vlFaturado) . "<br><br>";
 	
 	$filtromanter->tpDocConsumo = dominioTpDocConsumo::$CD_DOC_NAO_FATURADO;
 	$colecao = $dbconsumo->consultarTelaConsultaFiltro($filtromanter);
@@ -5691,8 +5699,8 @@ function getArraySaldoOSItem($vocontratoconsumoitem, $levantarExcecao=true, $isE
 	$vlNAOFaturado = $arraytotal[voContratoConsumoItem::$nmAtrVlConsumo];
 	
 	//$registro = $colecao[0];
-	$msgAuxiliarSaldo .= "QTD. NAO FATURADO: " . getMoeda($qtdNAOFaturado) . "<br>";
-	$msgAuxiliarSaldo .= "VALOR NAO FATURADO: " . getMoeda($vlNAOFaturado) . "<br><br>";
+	//$msgAuxiliarSaldo .= "QTD. NAO FATURADO: " . getMoeda($qtdNAOFaturado) . "<br>";
+	//$msgAuxiliarSaldo .= "VALOR NAO FATURADO: " . getMoeda($vlNAOFaturado) . "<br><br>";
 
 	$qtdConsumoAConsiderar = $qtdFaturado + $qtdNAOFaturado;
 	$vlConsumoAConsiderar = $vlFaturado + $vlNAOFaturado;
@@ -5806,8 +5814,7 @@ function getArraySaldoOSItem($vocontratoconsumoitem, $levantarExcecao=true, $isE
 			$tpfonterecurso = dominioCaracteristicasContratoConsumo::$CD_SALDO_TESOURO;
 			$strfontecomplementar = " [COMPARTILHADO]";
 		}		
-		$saldofonteinicial = $saldofontearea = voContratoQTDCentralIT::getSaldoPorFonteRecurso($tpfonterecurso, $inArea);		
-		//varDumpAdmin(getMoeda($saldofontearea));		
+		$saldofonteinicial = $saldofontearea = voContratoQTDCentralIT::getSaldoPorFonteRecurso($tpfonterecurso, $inArea);				
 		//varDumpAdmin($filtroFonte);
 		 
 		//varDumpAdmin($saldofontearea);		
@@ -5826,8 +5833,8 @@ function getArraySaldoOSItem($vocontratoconsumoitem, $levantarExcecao=true, $isE
 		//consumo da fonte sera o que foi faturado SOMADO com o que se tem de OS nao faturada
 		$qtdConsumoFonte = $colecaoSaldoRegistro[0];
 		$vlConsumoFonte = $colecaoSaldoRegistro[1];
-		$msgOrientacaoFonteItem = "VALOR NÃO FATURADO: <br>" . $colecaoSaldoRegistro[3];
-		//varDumpAdmin($qtdConsumoFonte);		
+				
+		$msgOrientacaoFonteItem = "VALOR NÃO FATURADO: <br>" . $colecaoSaldoRegistro[3];		
 		
 		//PEGA AGORA OS FATURADOS
 		$filtroFonte->tpDocConsumo = dominioTpDocConsumo::$CD_DOC_FATURA;
@@ -5840,18 +5847,20 @@ function getArraySaldoOSItem($vocontratoconsumoitem, $levantarExcecao=true, $isE
 		//consumo da fonte sera o que foi faturado SOMADO com o que se tem de OS nao faturada
 		$qtdConsumoFonteFaturado = $colecaoSaldoRegistroFaturado[0];
 		$vlConsumoFonteFaturado = $colecaoSaldoRegistroFaturado[1];
-		$msgOrientacaoFonteItem .= "<BR>FATURADO: <br>" . $colecaoSaldoRegistroFaturado[3];
+		$msgOrientacaoFonteItem .= "<BR>VALOR FATURADO: <br>" . $colecaoSaldoRegistroFaturado[3];
 		
 		$qtdAbertoEFaturado = $qtdConsumoFonte + $qtdConsumoFonteFaturado;
-		$vlAbertoEFaturado = $vlConsumoFonte + $vlConsumoFonteFaturado;
+		/*varDumpAdmin("OS NAO FATURADAS $vlConsumoFonte");
+		varDumpAdmin("OS FATURADAS $vlConsumoFonteFaturado");*/
+		
+        $vlAbertoEFaturado = $vlConsumoFonte + $vlConsumoFonteFaturado;
 		
 		$saldofontearea = $saldofontearea - $vlAbertoEFaturado;
-		/*varDumpAdmin("qtd aberto + faturado $qtdAbertoEFaturado");
-		varDumpAdmin("valor aberto + faturado $vlAbertoEFaturado");		
-		varDumpAdmin("SALDO $saldofontearea");*/
+		/*$msgOrientacaoFonteItem .= "<BR>SALDO FONTE SELECIONADA: " . getMoeda($saldofontearea);
+		$msgOrientacaoFonteItem .= "<BR>";*/
 				
 		if(floatval($saldofontearea) <= 0){
-			throw new excecaoAtributoInvalido("Não há saldo disponível para a FONTE RECURSO selecionada.");
+		    throw new excecaoAtributoInvalido("Não há saldo disponível para a FONTE RECURSO selecionada. Valor '".getMoeda($saldofontearea)."'");
 		}
 		
 		/*$numEmpenho = "2024NE000036";
@@ -5877,10 +5886,15 @@ function getArraySaldoOSItem($vocontratoconsumoitem, $levantarExcecao=true, $isE
 		if(isAtributoValido($msgOrientacaoFonteItem)){
 			$msgOrientacaoFonteItem = getTextoHTMLDestacado($msgOrientacaoFonteItem);
 		}
+		
+		$saldofontedestaque = getTextoHTMLDestaqueAmarelo("Saldo.Vl: " . getMoeda($saldofontearea));
 		$msgcompl .= getTextoHTMLNegrito("Dados empenho selecionado $numEmpenho<br>");		
-		$msgcompl .= getTextoHTMLNegrito("Dados Fonte Recurso Selecionada [PARA TODOS OS ITENS]$strfontecomplementar: Qtd.Consumo: " . getMoeda($qtdAbertoEFaturado) . " e Vl.Consumo: " . getMoeda($vlAbertoEFaturado) 
-				." |Saldo.Vl: " . getMoeda($saldofontearea))." sobre o valor disponibilizado de ". getTextoHTMLNegrito(getMoeda($saldofonteinicial)) ." <br> "
-				. $msgOrientacaoFonteItem;		
+		$msgcompl .= getTextoHTMLNegrito("Dados Fonte Recurso Selecionada [PARA TODOS OS ITENS]$strfontecomplementar: Qtd.Consumo: " 
+		        . getMoeda($qtdAbertoEFaturado) . " e Vl.Consumo: " 
+		        . getMoeda($vlAbertoEFaturado) 
+		        . " | $saldofontedestaque sobre o valor disponibilizado de "
+		        . getTextoHTMLNegrito(getMoeda($saldofonteinicial)) ." <br> "
+				. $msgOrientacaoFonteItem);		
 		
 		//varDumpAdmin("caracteristicas consumo: $incaracter");
 		if($qdtSaldoLivre > 0 || $vlSaldoLivre > 0){
@@ -7433,5 +7447,98 @@ function isTAC($vocontrato){
 function isConvenioEAFins($vocontrato){
     return dominioTipoContrato::isConvenioEAfins($vocontrato->tipo);
 }
+
+/**
+ * 
+ * @param vocontratoinfo|string $chave
+ * @return string
+ */
+function getHTMLComboClasseObjetoContrato($chavehtmlajax){
+    $array = explode("*", $chavehtmlajax);
+    $cdClassificacaoContrato = $array[0];
+    $cdClasseObjeto = $array[1];
+    
+    $colecao = array();
+    //if(isAtributoValido($cdClassificacaoContrato) && in_array($cdClassificacaoContrato, array_keys(dominioClassificacaoContratoRemessaTCE::getColecaoClassificacaoObjeto()))){
+    if(isAtributoValido($cdClassificacaoContrato)){
+        $colecao = dominioClassificacaoObjetoObras_Engenharia::getColecaoPorClassificacao($cdClassificacaoContrato);
+        $idclassobjeto = voContratoInfo::$nmAtrCdClasseObjeto;
+        $arrayCombo = array(
+                $idclassobjeto,
+                $idclassobjeto,
+                $cdClasseObjeto,
+                true,
+                null,
+                "camponaoobrigatorio",
+                false,
+                ""
+        );
+        $arrayCombo[14] = dominioClassificacaoObjetoObras_Engenharia::getColecaoOpcaoDesabilitadas();
+    }
+    //$descricaoDiv="teste", $nmDiv="div_generico", $nmfuncaojs=""){
+    $html = "|Classe.Objeto(Obra): ". dominioClassificacaoObjetoObras_Engenharia::getComboSelect($colecao)->getHtmlComboArray($arrayCombo);    
+    
+    return $html;
+}
+
+/**
+ * 
+ * @param voContratoInfo $vocontratoinfo
+ * @return string
+ */
+function exibirHTMLComboClasseObjetoContrato($vocontratoinfo, $nmfuncaojsonchange="", $nmDiv="div_generico"){
+    $CHAVEQUERYparam = getChaveAjaxClasseObjetoContrato($vocontratoinfo);
+    $retorno .= exibirHTMLAjaxJSDivGenerico($CHAVEQUERYparam, $nmfuncaojsonchange, $nmDiv);    
+    return $retorno;
+}
+
+function getChaveAjaxClasseObjetoContrato($vocontratoinfo){
+    $paramajax = implode("*", array($vocontratoinfo->cdClassificacao, $vocontratoinfo->cdClasseObjeto));
+    //pega o nome da funcao atual para ser chamada pelo ajax quando necessario
+    $nmfuncao = "getHTMLComboClasseObjetoContrato";
+    $FUNCAOQUERY = "&funcao=$nmfuncao";
+    $CHAVEQUERYparam = $paramajax . $FUNCAOQUERY;    
+    return $CHAVEQUERYparam;
+}
+
+function exibirHTMLAjaxJSDivGenerico($chave, $nmfuncaojs="", $nmDiv="div_generico", $descricaoDiv=null, $visivel=true, $comImagem=false){
+    //varDumpAdmin($chave);
+    $link = getCaminhoServidorFuncoes() . "campoDadosGenerico.php";
+    //varDumpAdmin($link);
+    if(!isAtributoValido($nmfuncaojs)){
+        $nmfuncaojs = "getDadosGenerico_" . $nmDiv;
+    }    
+    $script = "\n\n
+        			function $nmfuncaojs(pNmCampoDiv, chave){
+        			    if(isAtributoValido(chave)){
+        			        var link = '$link';
+                            //alert(chave);
+        			        //biblio ajax
+        			        getDadosPorChaveGenerica(chave, link, pNmCampoDiv);
+        			    }else{
+        			        //limpa o campodiv da contratada
+        			        limpaCampoDiv(pNmCampoDiv);
+        			    }
+        			}";
+    
+    //so chama o ajax se chave for valida
+    if(isAtributoValido($chave)){
+        $script .= "\n$nmfuncaojs('$nmDiv', '$chave');";
+    }    
+    
+    $script = getTagHtmlJavaScript($script);
+    
+    if(isAtributoValido($descricaoDiv)){
+        $descricaoDiv = "<b>$descricaoDiv</b>:"; 
+    }
+    
+    //getDivHtmlExpansivel($nmDiv, $conteudoDiv=null, $visivel=false, $class = 'campoformulario', $corTexto="red", $comImagem=true){        
+    
+    $html .= "<br> ".getDivHtmlExpansivel($nmDiv, "", $visivel, null, null, $comImagem). "\n";
+    $html .= $script;
+    
+    return $html;
+}
+
 
 ?>

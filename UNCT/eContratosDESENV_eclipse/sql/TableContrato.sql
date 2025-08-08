@@ -80,10 +80,9 @@ ALTER TABLE contrato ADD COLUMN ct_in_pge_padronizado CHAR(1) NOT NULL AFTER ct_
 ALTER TABLE contrato ADD COLUMN ct_dt_execucao_inicio DATE NULL AFTER ct_dt_vigencia_fim;
 ALTER TABLE contrato ADD COLUMN ct_dt_execucao_fim DATE NULL AFTER ct_dt_execucao_inicio;
 ALTER TABLE contrato ADD COLUMN ct_idremessatce INT AFTER ct_numprazo;
+
 ALTER TABLE contrato ADD COLUMN ct_fundamentacaolegal VARCHAR(250) AFTER ct_idremessatce ;
 ALTER TABLE contrato_hist ADD COLUMN ct_fundamentacaolegal VARCHAR(250) AFTER ct_idremessatce ;
-
-
 
 alter table contrato modify ct_cdmod_processo_lic VARCHAR(4) NULL;
 alter table contrato modify ct_in_pge_padronizado CHAR(1) NULL;
@@ -202,7 +201,6 @@ ALTER TABLE contrato_hist ADD COLUMN ct_tpcontagem_prazo CHAR(1) NULL AFTER ct_d
 ALTER TABLE contrato_hist ADD COLUMN ct_numprazo DECIMAL (10,2) NULL AFTER ct_tpcontagem_prazo;
 ALTER TABLE contrato_hist ADD COLUMN ct_idremessatce INT AFTER ct_numprazo;
 
-
 drop table contrato_info;
 CREATE TABLE contrato_info (	
     ct_exercicio INT NOT NULL,
@@ -220,6 +218,7 @@ CREATE TABLE contrato_info (
     
     ctinf_in_mao_obra CHAR(1) NULL,
     ctinf_cd_classificacao INT,
+    ctinf_cd_classeobjeto INT,
 	ctinf_in_credenciamento CHAR(1) NULL,
 	ctinf_in_seraprorrogado CHAR(1) NOT NULL DEFAULT 'S', -- PRESUME-SE QUE TERA PRORROGACAO
     
@@ -288,6 +287,9 @@ CREATE TABLE contrato_info (
 ALTER TABLE contrato_info ADD CONSTRAINT fk_interveniente FOREIGN KEY (ctinf_cd_orgao_interveniente) REFERENCES gestor (gt_cd) 
 	ON DELETE RESTRICT
 	ON UPDATE RESTRICT; 
+
+ALTER TABLE contrato_info ADD COLUMN ctinf_cd_classeobjeto INT AFTER ctinf_cd_classificacao ;
+ALTER TABLE contrato_info_hist ADD COLUMN ctinf_cd_classeobjeto INT AFTER ctinf_cd_classificacao ;
 
 -- PNCP    
 ALTER TABLE contrato_info ADD COLUMN ctinf_contrato_PNCP VARCHAR(30) AFTER ctinf_processo_PNCP;
@@ -399,6 +401,8 @@ CREATE TABLE contrato_info_hist (
     
     ctinf_in_mao_obra CHAR(1) NULL,
     ctinf_cd_classificacao INT,
+    ctinf_cd_classeobjeto INT,
+    
     ctinf_in_credenciamento CHAR(1) NULL,
     ctinf_in_seraprorrogado CHAR(1) NULL,  
     

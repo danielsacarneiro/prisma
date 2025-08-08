@@ -438,11 +438,9 @@ inserirInputsFormConsultar($numTotalRegistros);
                 $vlSaldoProfiscoSCI = 795618.74;
                 $vlSaldoTesouro = 919845.04;*/
                 
-                $vlSaldoProfiscoDFA = 772653.29;
-                $vlSaldoProfiscoSCI = 943529.86;
-                $vlSaldoTesouro = 919845.04;
-                
-                
+                $vlSaldoProfiscoDFA = voContratoQTDCentralIT::getVlFonteProfiscoPorArea(dominioAreaSEFAZ::$IN_AREA_FIM);
+                $vlSaldoProfiscoSCI = voContratoQTDCentralIT::getVlFonteProfiscoPorArea(dominioAreaSEFAZ::$IN_AREA_MEIO);
+                $vlSaldoTesouro = voContratoQTDCentralIT::getVlFonteTesouroUnificado();                
                 $vlSaldoProfisco = $vlSaldoProfiscoDFA + $vlSaldoProfiscoSCI;
                                         
                 $caracteristicas = $filtro->inCaracteristicas;
@@ -473,7 +471,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                     $arrayBidimensionalLinhaXCelula[] = array("Saldo:", $espaco. getMoeda($SaldoTotal));
                 }else{
                     if($isTesouro){
-                        $arrayBidimensionalLinhaXCelula[] = array("Total Tesouro:",  $espaco. getMoeda($vlSaldoTesouro));;
+                        $arrayBidimensionalLinhaXCelula[] = array("Total Tesouro:",  $espaco. getMoeda($vlSaldoTesouro));
                         $arrayBidimensionalLinhaXCelula[] = array("SALDO TESOURO", "-");
                         $SaldoTesouro = $vlSaldoTesouro - $vlAreaFIM - $vlAreaMEIO;
                         $arrayBidimensionalLinhaXCelula[] = array("Saldo:", $espaco. getMoeda($SaldoTesouro));
@@ -482,7 +480,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                     if($isProfisco){
                         $arrayBidimensionalLinhaXCelula[] = array("Profisco DFA:", $espaco. getMoeda($vlSaldoProfiscoDFA));
                         $arrayBidimensionalLinhaXCelula[] = array("Profisco SCI:", $espaco. getMoeda($vlSaldoProfiscoSCI));
-                        $arrayBidimensionalLinhaXCelula[] = array("Total Profisco:",  $espaco. getMoeda($vlSaldoProfisco));;
+                        $arrayBidimensionalLinhaXCelula[] = array("Total Profisco:",  $espaco. getMoeda($vlSaldoProfisco));
                         
                         $arrayBidimensionalLinhaXCelula[] = array("SALDO PROFISCO", "-");
                         $SaldoProfiscoDFA = $vlSaldoProfiscoDFA - $vlAreaFIM;

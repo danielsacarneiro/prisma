@@ -58,7 +58,7 @@ Class dominioClassificacaoContrato extends dominio{
 	static $DS_MAO_OBRA = "Terc. Mão de Obra";
 	static $DS_LOCACAO_IMOVEL = "Locação imóvel";
 	static $DS_LOCACAO_VEICULO = "Locação veículo";
-	static $DS_SERV_REFORMA_EDIFICIO = "Reforma/Obra Edf/Equip.";
+	static $DS_SERV_REFORMA_EDIFICIO = "Reforma/Obra/Equip.";
 	static $DS_SERVICOS_MANUTENCAO_VEICULOS = "Man.Veículos";
 	
 	static $DS_A_CLASSIFICAR = "*A classificar*";
@@ -116,4 +116,5 @@ Class dominioClassificacaoContrato extends dominio{
 	}
 	
 }
+
 ?>

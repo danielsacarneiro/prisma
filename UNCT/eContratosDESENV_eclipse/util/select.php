@@ -91,6 +91,7 @@ class select extends multiplosConstrutores {
 		$temCheckExceto = $array[11];		
 		$cdOpcaoSelecionadCheckExceto = $array[12];
 		$comOpcaoTem = getAtributoComoBooleano($array[13]);
+		$colecaoOpcoesDesabilitadas = $array[14];
 		
 		$comCampoHiddenACompararBanco = $comCampoHiddenACompararBanco == null?false:$comCampoHiddenACompararBanco;
 		
@@ -101,9 +102,15 @@ class select extends multiplosConstrutores {
 		if(constantes::isClassCampoObrigatorio($class)){
 			$required = constantes::$IN_TAGHTML_CAMPO_OBRIGATORIO; 
 		}
-		
+				
 		if($inMultiplo == constantes::$CD_SIM){
 			$multiplo = "multiple";
+		}elseif(is_string($inMultiplo)){
+		    $multiplo = $inMultiplo;
+		}
+		$ismultiple = existeStr1NaStr2PHP("multiple", $multiplo);
+		if($ismultiple && !is_array($opcaoSelecionada)){
+		    $opcaoSelecionada = explode("*", $opcaoSelecionada);
 		}
 		
 		$html = "<select id='$idSelect' name='$nmSelect' class='$class' $TagEJavaScript $required $multiplo>\n";
@@ -128,6 +135,7 @@ class select extends multiplosConstrutores {
 		$totalResultado = count ( $this->colecao );
 		$chaves = array_keys ( $this->colecao );
 		
+		$temOpcaoDesabilitada = is_array($colecaoOpcoesDesabilitadas) && !isColecaoVazia($colecaoOpcoesDesabilitadas);
 		for($i = 0; $i < $totalResultado; $i ++) {
 			$cd = $chaves [$i];
 			$ds = $this->colecao [$cd];
@@ -137,7 +145,13 @@ class select extends multiplosConstrutores {
 				$ds = truncarStringHTML($ds, $tamMaximoDescricao, true,false);
 			}
 			
-			$html .= $this->getOpcaoValue ( $cd, $ds, $opcaoSelecionada, $isTrazerValuenoOption );
+			$isDesabilitado = $temOpcaoDesabilitada && in_array($cd, $colecaoOpcoesDesabilitadas);
+			$js = "";
+			if($isDesabilitado){
+			    $js = "disabled";
+			}
+			
+			$html .= $this->getOpcaoValue ( $cd, $ds, $opcaoSelecionada, $isTrazerValuenoOption, $js );
 		}
 		
 		$html .= "</select>";
@@ -160,21 +174,18 @@ class select extends multiplosConstrutores {
 	function getOpcao($cd, $ds, $opcaoSelecionada) {
 		return $this->getOpcaoValue ( $cd, $ds, $opcaoSelecionada, false );
 	}
-	function getOpcaoValue($cd, $ds, $opcaoSelecionada, $isTrazerValuenoOption) {
+	function getOpcaoValue($cd, $ds, $opcaoSelecionada, $isTrazerValuenoOption, $jsopcional=null) {
 		$selected = "";
-		if ($cd!="" && $this->selected ( $cd, $opcaoSelecionada )){
-			$selected = "selected";
-			
+		if ($cd!="" && $this->selected ( $cd, $opcaoSelecionada)){
+			$selected = "selected";			
 			//echo "selecionado:".$cd;
-		}
-		
+		}		
 		$descricao = $ds;
 		if ($isTrazerValuenoOption){
 			$descricao = $this->getDescricaoComValueNoOption($cd, $ds);
 			//$descricao = $cd . " - " . $ds;
-		}
-		
-		return "<option value='" . $cd . "' " . $selected . ">" . $descricao . "</option>\n";
+		}		
+		return "<option value='" . $cd . "' " . $selected . " $jsopcional>" . $descricao . "</option>\n";
 	}
 	function selected($cd, $opcaoSelecionada) {
 		if (! is_array ( $opcaoSelecionada )) {

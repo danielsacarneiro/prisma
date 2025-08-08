@@ -194,6 +194,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                     <TH class="headertabeladados">Nome</TH>
                     <TH class="headertabeladados">Vínculo</TH>
                     <TH class="headertabeladados">Carac.</TH>
+                    <TH class="headertabeladados"><b>Exceção</b>.Fila</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Login</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Email</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Desativado</TH>
@@ -203,7 +204,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                         $tamanho = sizeof($colecao);
                 else 
                         $tamanho = 0;
-                $colspan=6;
+                $colspan=7;
                 if($isHistorico){
                 	$colspan++;
                 }
@@ -213,6 +214,10 @@ inserirInputsFormConsultar($numTotalRegistros);
                         $voAtual->getDadosBanco($colecao[$i]);      
                         
                         $dsCarac = dominioUsuarioCaracteristicas::getDescricaoColecaoChave($voAtual->inCaracteristicas, false);
+                        $dsFila = dominioFilaUsuarioDistribuicao::getDescricaoColecaoChave($voAtual->idFilaDistribuicao, false);
+                        
+                        $nmDivFila = "div".$voAtual->getValorChaveHTML();
+                        $dsFila = truncarStringHTMLComDivExpansivel($nmDivFila, $dsFila, 15);                        
                         
                         echo getHTMLTRAbreConsulta($voAtual);
                 ?>
@@ -223,6 +228,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                     <TD class="tabeladados"><?php echo $voAtual->name;?></TD>
                     <TD class="tabeladados"><?php echo dominioSetor::getDescricao($voAtual->cdSetorVinculo, true);?></TD>
                     <TD class="tabeladados"><?=$dsCarac;?></TD>
+                    <TD class="tabeladados"><?=$dsFila;?></TD>
                     <TD class="tabeladados" width="1%" nowrap><?php echo $colecao[$i][voUsuarioInfo::$nmAtrLogin];?></TD>
                     <TD class="tabeladados" width="1%" nowrap><?php echo $colecao[$i][voUsuarioInfo::$nmAtrEmail];?></TD>
                     <TD class="tabeladados" width="1%" nowrap><?php echo dominioSimNao::getDescricao($colecao[$i][voUsuarioInfo::$nmAtrInDesativado]);?></TD>

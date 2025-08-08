@@ -349,7 +349,10 @@ async function isFormularioValido() {
 		var isConvenio = campoTpContrato != null && campoTpContrato.value == "<?=dominioTipoContrato::$CD_TIPO_CONVENIO?>";
 		var isApostilamentoSelecionado = campoEspecieContrato != null && campoEspecieContrato.value == "<?=dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO?>";
 		var isRERRA = campoEspecieContrato != null && campoEspecieContrato.value == "<?=dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_RERRATIFICACAO?>";
-		var isProrrog = isTpDemandaContratoPorChave('<?=dominioTipoDemandaContrato::$CD_TIPO_PRORROGACAO?>');		
+		var isProrrog = isTpDemandaContratoPorChave('<?=dominioTipoDemandaContrato::$CD_TIPO_PRORROGACAO?>');	
+
+		var campoDtAssinatura = getElementByIdValido('<?=vocontrato::$nmAtrDtAssinaturaContrato?>');
+		var isTermoAssinado = campoDtAssinatura != null && isAtributoValido(campoDtAssinatura.value);			
 		
 		var isInclusao = "<?=$isInclusao?>"=="1";
 		var isUsuarioATJA = "<?=$isUsuATJA?>"=="1"; 
@@ -444,8 +447,10 @@ async function isFormularioValido() {
 			var cdRespUNCT = campoRespUNCT.value;
 			var isUsuRespAnalista = cdRespUNCT != "" && colecaoCaracUsuInfo != null && colecaoCaracUsuInfo[cdRespUNCT].indexOf("<?=dominioUsuarioCaracteristicas::$CD_ASSESSOR_GEAC?>") != -1;			
 			var isUsuRespDesativado = isUsuRespAnalista && colecaoCaracUsuInfo[cdRespUNCT].indexOf("<?=dominioUsuarioCaracteristicas::$CD_DISTRIBUICAO_DEMANDA?>") == -1;
-						
-			var trocarResp = isPrioridadeAlta && isUsuRespDesativado && <?=getJSExpressaoBoolean(isUsuarioVinculoSetor(dominioSetor::$CD_SETOR_GEAC, $vousuariologado))?>;	
+				
+			var isPermiteTrocaResponsavel = isUsuRespDesativado && (isTpDemandaContrato && !isTermoAssinado) && (isMater || isProrrog || isPrioridadeAlta);			
+			var trocarResp = isPermiteTrocaResponsavel && <?=getJSExpressaoBoolean(isUsuarioVinculoSetor(dominioSetor::$CD_SETOR_GEAC, $vousuariologado))?>;	
+			
 			if(selecionarRespAutom){		
 				//var confirmacao = confirm("Deseja selecionar o responsável automaticamente?");
 				var confirmacao = await meuConfirmPersonalizado("Deseja selecionar o responsável automaticamente?");
@@ -603,9 +608,6 @@ async function isFormularioValido() {
 			
 		var nmCampoVlMensalContrato = '<?=vocontrato::$nmAtrVlMensalContrato?>';
 		var nmCampoDtInicioVigencia = '<?=vocontrato::$nmAtrDtVigenciaInicialContrato?>';
-		
-		var campoDtAssinatura = getElementByIdValido('<?=vocontrato::$nmAtrDtAssinaturaContrato?>');
-		var isTermoAssinado = campoDtAssinatura != null && isAtributoValido(campoDtAssinatura.value);		 
 		 
 		//alert(isTpDemandaContrato + " " + isSituacaoAndamento + " " + !isContratoEmpenhoValido('<?=vocontrato::$nmAtrNumEmpenhoContrato?>'));		
 		var sugestaoAltSituacaoEmpenho = isTpDemandaContrato 

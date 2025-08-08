@@ -32,7 +32,7 @@ class acessoRemessaTCE extends acessoSistemasExternos{
                 constantes::$CD_OPCAO_NENHUM => 994,
         );
     }
-    
+        
     static function getCdSistemaTelaConsulta($vocontrato){
         $tpcontrato = $vocontrato->tipo;
         $fonte = dominioTipoFonteRecurso::getTpFontePorTpContrato($tpcontrato);
@@ -215,7 +215,7 @@ class acessoRemessaTCE extends acessoSistemasExternos{
     }
     
     static function isServidorProducao(){
-        return !dominioTabelas::$IS_SERVIDOR_REMESA_TCE_TREIN;
+        return static::isServidorRemessaTCEProducao();//!dominioTabelas::$IS_SERVIDOR_REMESA_TCE_TREIN;
     }
     
     static function getLinkServidor(){
@@ -562,7 +562,7 @@ class acessoRemessaTCE extends acessoSistemasExternos{
         //dominioClassificacaoContratoRemessaTCE::validarChave($vocontratoinfo->cdClassificacao);        
         $retorno["naturezaId"]= dominioClassificacaoContratoRemessaTCE::getIdNatureza($vocontratoinfo);
         //classificacao apenas para obras ver manual de integracao pagina 8 dominio classificacao do objeto
-        $retorno["classificacaoId"]= "";
+        $retorno["classificacaoId"]= $vocontratoinfo->cdClasseObjeto;
         $retorno["dataAssinatura"]= $vocontrato->dtAssinaturaSQL;//"2024-07-28";
         $retorno["dataInicioVigencia"]= $vocontrato->dtVigenciaInicialSQL;//"2024-07-28";
         $retorno["dataFimVigencia"]= $vocontrato->dtVigenciaFinalSQL;//"2024-07-29";
@@ -589,7 +589,6 @@ class acessoRemessaTCE extends acessoSistemasExternos{
                 "numeroProcesso" => "001",
                 "anoProcesso"=> 2023,                
         );*/
-
         
         $doc = $registro[vopessoa::$nmAtrDoc];
         $nomepessoa = $registro[vopessoa::$nmAtrNome];

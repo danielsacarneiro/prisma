@@ -38,6 +38,16 @@ function isFuncaoPublicacaoValida($funcao){
     return $retorno;
 }
 
+function getLinkServidorPorFuncao($funcao){
+    $retorno = "SEM LINK";
+    if(isFuncaoPublicacaoTCE($funcao)){
+        $retorno = acessoRemessaTCE::getLinkServidor();
+    }elseif(isFuncaoPublicacaoPNCP($funcao)){
+        $retorno = acessoPNCP::getLinkServidor();
+    }
+    return $retorno;
+}
+
 function validarRegistroContratoPortais($array, $arrayDadosAlternativosTeste=null){
     $registro = $array[1];    
     $funcao = $array[3];
@@ -300,7 +310,6 @@ function envioRequisicaoSistemasExternos($arrayparam, $levantarExcecao=true){
     $booleano = $arraylog[0];
     $arraydados = $arraylog[1];
     $log = $arraydados[0];   
-    //varDumpAdmin($retorno);
     // location: https://treina.pncp.gov.br/pncp-api/v1/orgaos/10572014000133/contratos/2024/2
     //$location = $retorno[location];   
     
@@ -689,91 +698,103 @@ function tratarExcecaoPNCP($responsePNCP, $funcao, $levantarExcecao=true){
     $array = array();
     
     // Processa o response
-    $parsedData = parseHttpResponse($responsePNCP);
-    if($parsedData != null){
-        //array($retorno,$statusCode,$log);
-        $array = getArrayRetornoHTTPResponse($parsedData);        
-        $executouSucesso = $array[0];
-        //status recuperado em caso de sucesso
-        $status = $array[1];
-        $log = $array[2];
-        
-        /*varDumpAdmin("executou $executouSucesso");
-        varDumpAdmin("status $status");
-        varDumpAdmin("LOG $log");*/
-        
-        $arrayJSON_BODY = $parsedData['json_decoded_body']; //ARRAY 5
-        $arrayHeader = $parsedData['headers'];//ARRAY 15
-        $status_line = $parsedData['status_line'];//string
-        $body = $parsedData['body'];//string
-        $error_parse = $parsedData['error'];//string que indica erro na leitura do retorno - difere de erro tratado: "de nao inclusao por ja existir registro, por ex"
-                        
-        if(!isAtributoValido($status)){
-            //aqui so havera informacao em caso de erro tratado
-            //quando da erro tratado, o codigo do erro vem no campo abaixo
-            $status = $arrayJSON_BODY['status'];
-        }
-        
-        $erro = $arrayJSON_BODY['error'];
-        $erros = $arrayJSON_BODY['erros'];
-        
-        if(isAtributoValido($erros)){
-            $conectorErro = "<br>";
-            if(is_array($erros)){
-                foreach ($erros as $arrayJSON_BODY){
-                    //varDumpAdmin($arrayJSON_BODY);
-                    $nmatributo = $arrayJSON_BODY["nomeCampo"];
-                    $messagetemp = $arrayJSON_BODY["mensagem"];
-                    $erro .= $conectorErro . "[$nmatributo] => $messagetemp";
-                }                
-            }else{
-                $erro .= $conectorErro . $erros;
-            }            
-        }
-        
-        $INT_status = intval($status);         
-        $executouSucesso = !isAtributoValido($erro) && !excecaoErroPublicacaoSistemasExternos::isErro($INT_status);
-                
-        if($executouSucesso){
-            $logsucesso = $conector . "<h2>Operação realizada com sucesso!</h2>";
-            $location = $arrayHeader['location'];            
-            $conector="<br>";
+    if($responsePNCP !== false){
+        $parsedData = parseHttpResponse($responsePNCP);
+        if($parsedData != null){
+            //array($retorno,$statusCode,$log);
+            $array = getArrayRetornoHTTPResponse($parsedData);        
+            $executouSucesso = $array[0];
+            //status recuperado em caso de sucesso
+            $status = $array[1];
+            $log = $array[2];
             
-            //$array = jsonParaArrayAssociativo($arrayJSON_BODY);
-            $array = $arrayJSON_BODY;
+            /*varDumpAdmin("executou $executouSucesso");
+            varDumpAdmin("status $status");
+            varDumpAdmin("LOG $log");*/
             
-           // $logsucesso .= $conector . "LOCATION CONTRATO INSERIDO '$location'";
-        }else{ 
-            if($INT_status == excecaoErroPublicacaoSistemasExternos::$CD_STATUS_ACESSO_NEGADO){
-                $erro .= "ACESSO NEGADO!";
-                $conectorErro = "<br>";
-            }else if($INT_status == excecaoErroPublicacaoSistemasExternos::$CD_STATUS_ERRO_REGISTRO_EXISTENTE){
-                $erro .= "REGISTRO EXISTENTE!";
-                $conectorErro = "<br>";
-            }                
-            
-            $msg = $arrayJSON_BODY['message'];
-            if(is_string($body)){
-                $arraytemp = explode("JSON parse error", $body);
-                //$arraytemp = explode("JSON parse error", $arraytemp[1]);
-                //varDumpAdmin($arraytemp[1]);
-                $erro .= $conectorErro . $arraytemp[1];
-                $msg .= $body;
+            $arrayJSON_BODY = $parsedData['json_decoded_body']; //ARRAY 5
+            $arrayHeader = $parsedData['headers'];//ARRAY 15
+            $status_line = $parsedData['status_line'];//string
+            $body = $parsedData['body'];//string
+            $error_parse = $parsedData['error'];//string que indica erro na leitura do retorno - difere de erro tratado: "de nao inclusao por ja existir registro, por ex"
+                            
+            if(!isAtributoValido($status)){
+                //aqui so havera informacao em caso de erro tratado
+                //quando da erro tratado, o codigo do erro vem no campo abaixo
+                $status = $arrayJSON_BODY['status'];
             }
-            // Exemplo de como acessar os dados:        
-            $log.= $conector . "<h2>ERRO => dados do Corpo JSON:</h2>";
-          $log .= "Status: $status<br>";
-          $log .= "Erro: " . $erro . "<br>";
-          $log .= "Mensagem: $msg<br>";
-          $conector="<br>";          
+            
+            $erro = $arrayJSON_BODY['error'];
+            $erros = $arrayJSON_BODY['erros'];
+            
+            if(isAtributoValido($erros)){
+                $conectorErro = "<br>";
+                if(is_array($erros)){
+                    foreach ($erros as $arrayJSON_BODY){
+                        //varDumpAdmin($arrayJSON_BODY);
+                        $nmatributo = $arrayJSON_BODY["nomeCampo"];
+                        $messagetemp = $arrayJSON_BODY["mensagem"];
+                        $erro .= $conectorErro . "[$nmatributo] => $messagetemp";
+                    }                
+                }else{
+                    $erro .= $conectorErro . $erros;
+                }            
+            }
+            
+            $INT_status = intval($status);         
+            $executouSucesso = !isAtributoValido($erro) && !excecaoErroPublicacaoSistemasExternos::isErro($INT_status);
+                    
+            if($executouSucesso){
+                $logsucesso = $conector . "<h2>Operação realizada com sucesso!</h2>";
+                $location = $arrayHeader['location'];            
+                $conector="<br>";
+                
+                //$array = jsonParaArrayAssociativo($arrayJSON_BODY);
+                $array = $arrayJSON_BODY;
+                
+               // $logsucesso .= $conector . "LOCATION CONTRATO INSERIDO '$location'";
+            }else{ 
+                if($INT_status == excecaoErroPublicacaoSistemasExternos::$CD_STATUS_ACESSO_NEGADO){
+                    $erro .= "ACESSO NEGADO!";
+                    $conectorErro = "<br>";
+                }else if($INT_status == excecaoErroPublicacaoSistemasExternos::$CD_STATUS_ERRO_REGISTRO_EXISTENTE){
+                    $erro .= "REGISTRO EXISTENTE!";
+                    $conectorErro = "<br>";
+                }                
+                
+                $msg = $arrayJSON_BODY['message'];
+                if(is_string($body)){
+                    $arraytemp = explode("JSON parse error", $body);
+                    //$arraytemp = explode("JSON parse error", $arraytemp[1]);
+                    //varDumpAdmin($arraytemp[1]);
+                    $erro .= $conectorErro . $arraytemp[1];
+                    $msg .= $body;
+                }
+                // Exemplo de como acessar os dados:        
+                $log.= $conector . "<h2>ERRO => dados do Corpo JSON:</h2>";
+              $log .= "Status: $status<br>";
+              $log .= "Erro: " . $erro . "<br>";
+              $log .= "Mensagem: $msg<br>";
+              $conector="<br>";          
+            }        
+            /*$log .="<h2>Status da Requisição:</h2>";
+            $log .=$parsedData['status_line'] . "<br>";*/
+        }else {
+            $log .= $conector . "Nenhum corpo JSON válido.";
         }        
-        /*$log .="<h2>Status da Requisição:</h2>";
-        $log .=$parsedData['status_line'] . "<br>";*/
-    }else {
-        $log .= $conector . "Nenhum corpo JSON válido.";
+        $mensagem = $arrayJSON_BODY['message'];
+        $erroresposta = $arrayJSON_BODY['error'];        
+    }else{
+        $link = getLinkServidorPorFuncao($funcao);
+        //varDumpAdmin($responsePNCP);
+        $log = $mensagem = "Servidor Sistermas Externos indisponível.";
+        $erroresposta = "Verifique com a equipe de redes se o link '$link' do servidor está sem bloqueio.";
+        $status = excecaoErroPublicacaoSistemasExternos::$CD_STATUS_SEM_RESPOSTA;
     }
     
-    if(acessoPNCP::$FLAG_PRINT_LOG){
+    if(acessoSistemasExternos::$FLAG_PRINT_LOG){
+        echoo("RESPOSTA");
+        varDumpAdmin($responsePNCP);        
         echoo("PARSE");
         varDumpAdmin($parsedData);
         echoo("HEADER");
@@ -782,9 +803,9 @@ function tratarExcecaoPNCP($responsePNCP, $funcao, $levantarExcecao=true){
     
     if(!$executouSucesso && $levantarExcecao){        
         $ex = new excecaoErroPublicacaoSistemasExternos($funcao, $log);
-        $ex->messagePNCP = $arrayJSON_BODY['message'];
+        $ex->messagePNCP = $mensagem;
         $ex->statusPCNP = $status;
-        $ex->erroPNCP = $arrayJSON_BODY['error'];
+        $ex->erroPNCP = $erroresposta;
         $ex->retornoBooleanPNCP = $executouSucesso;        
         throw $ex;
     }    
@@ -819,7 +840,7 @@ function getLinkContratoTCE($vocontrato, $idRemessaTCEMater){
 
 function getLinkContratoPNCP($cnpj, $anoContrato, $sqContrato){
     //EXEMPLO location: https://treina.pncp.gov.br/api/pncp/v1/orgaos/10000000000003/contratos/2021/1
-    $urlbase = acessoPNCP::getLinkServidorPNCP();    
+    $urlbase = acessoPNCP::getLinkServidor();    
     //https://treina.pncp.gov.br/app/contratos/10572014000133/2024/14    
     $retorno = $urlbase . "/app/contratos/$cnpj/$anoContrato/" . intval($sqContrato);
     return $retorno;

@@ -20,7 +20,7 @@ include_once(caminho_util."dominio.class.php");
   	 
   	static $DS_CHEFE = "Chefe";
   	static $DS_ATJA = "Juridico";
-  	static $DS_ASSESSOR_GEAC = "Assessor.GEAC";
+  	static $DS_ASSESSOR_GEAC = "Analista";
   	static $DS_AUTORIZACAO_NIVEL1 = "Supervisor";
   	static $DS_ADMINISTRATIVO = "Lista.Apoio";
   	static $DS_DISTRIBUICAO_DEMANDA = "Lista.Distribuição";

@@ -134,6 +134,7 @@ class dbContratoInfo extends dbprocesso {
 				"$nmTabela.". voContratoInfo::$nmAtrInPrazoProrrogacao,
 				"$nmTabela.". voContratoInfo::$nmAtrProcLicitatorio,
 		        "$nmTabela.". voContratoInfo::$nmAtrCdClassificacao,
+		        "$nmTabela.". voContratoInfo::$nmAtrCdRegramentoPL,
 		    
 				$filtro->getSqlAtributoCoalesceAutorizacao() . " AS " . filtroManterContratoInfo::$NmColAutorizacao,
 				getSQLNmContratada(),
@@ -877,8 +878,35 @@ class dbContratoInfo extends dbprocesso {
 				}
 			}
 		}
-
-		//throw new excecaoAtributoObrigatorio("CALMA");
+		
+		$classificacao = $vo->cdClassificacao;
+		$classeObjeto = $vo->cdClasseObjeto;
+		if(isAtributoValido($classificacao)){
+		    $isClassificacaoObjetoObrigatorio = in_array($classificacao, array_keys(dominioClassificacaoContratoRemessaTCE::getColecaoClassificacaoObjeto()));
+		    $temobjetoclasse = isAtributoValido($classeObjeto);
+		    
+		    if($isClassificacaoObjetoObrigatorio){		        
+		        $dsclasse = dominioClassificacaoObjetoObras_Engenharia::getDescricao($classeObjeto);
+		        $dsclassificacao = dominioClassificacaoContrato::getDescricao($classificacao);		        
+		        if(!$temobjetoclasse){
+		            $msg = "A classificação '$dsclassificacao' exige inclusão da Classe/Natureza do objeto contratado.";
+		            throw new excecaoAtributoObrigatorio($msg);
+		        }else{
+		            $colecaoValidarClassificacao = dominioClassificacaoObjetoObras_Engenharia::getColecaoPorClassificacao($classificacao);
+		            
+		            $isClasseObjetoValida = in_array($classeObjeto, array_keys($colecaoValidarClassificacao));
+		            $levantarExcecao = !$isClasseObjetoValida;
+		            if($levantarExcecao){
+		                $msg = "A Classe/Natureza '$dsclasse' do Objeto de Obra não condiz com a classificação '$dsclassificacao' do contrato.";
+		                throw new excecaoAtributoInvalido($msg);
+		            }
+		        }		        
+		    }elseif($temobjetoclasse){
+		        $msg = "Remova a Classe/Natureza do Objeto de Obra informada ao contrato.";
+		        throw new excecaoAtributoInvalido($msg);		        
+		    }
+		}
+		//throw new excecaoAtributoObrigatorio("CALMA valor booleano " . $levantarExcecao);
 	}
 
 	function incluir($vo){
@@ -935,6 +963,7 @@ class dbContratoInfo extends dbprocesso {
 		$retorno .= $this->getVarComoNumero ( $vo->tpGarantia ) . ",";
 
 		$retorno .= $this->getVarComoNumero($vo->cdClassificacao) . ",";
+		$retorno .= $this->getVarComoNumero($vo->cdClasseObjeto) . ",";
 		$retorno .= $this->getVarComoString($vo->inCredenciamento) . ",";
 		$retorno .= $this->getVarComoString($vo->inSeraProrrogado) . ",";
 		$retorno .= $this->getVarComoString( $vo->inMaoDeObra ) . ",";
@@ -1064,6 +1093,8 @@ class dbContratoInfo extends dbprocesso {
 			$sqlConector = ",";
 		}
 
+		$retorno .= $sqlConector . voContratoInfo::$nmAtrCdClasseObjeto . " = " . $this->getVarComoNumero ( $vo->cdClasseObjeto);		
+		
 		if ($vo->inCredenciamento != null) {
 			$retorno .= $sqlConector . voContratoInfo::$nmAtrInCredenciamento . " = " . $this->getVarComoString($vo->inCredenciamento );
 			$sqlConector = ",";
@@ -1278,6 +1309,7 @@ class dbContratoInfo extends dbprocesso {
 		$nmTabelaPessoa = vopessoa::getNmTabela();
 		$nmTabelaPessoaRepresentante = $nmTabelaPessoa . "_REPRESENTANTE";
 		$nmTabelaPessoaVinculo = vopessoavinculo::getNmTabela();
+		$nmTabOrgaoSuperior = "TAB_ORGAO_SUPERIOR_INTERNA";
 
 		$arrayRetorno[] = "$nmTabelaPessoa.".vopessoa::$nmAtrCd;
 		$arrayRetorno[] = "$nmTabelaPessoa.".vopessoa::$nmAtrNome;
@@ -1285,6 +1317,8 @@ class dbContratoInfo extends dbprocesso {
 		$arrayRetorno[] = "$nmTabelaPessoa.".vopessoa::$nmAtrDoc;
 		$arrayRetorno[] = "$nmTabelaOrgaoGestor.".vogestor::$nmAtrCd;
 		$arrayRetorno[] = "$nmTabelaOrgaoGestor.".vogestor::$nmAtrDescricao;
+		$arrayRetorno[] = "$nmTabOrgaoSuperior.".vogestor::$nmAtrCd . " AS " . filtroManterGestor::$NmColCdOrgaoPai;
+		$arrayRetorno[] = "$nmTabOrgaoSuperior.".vogestor::$nmAtrEmail . " AS " . filtroManterGestor::$NmColEmailOrgaoPai;
 		if($comVinculoERepresentante){
 			$arrayRetorno[] = "$nmTabelaPessoaVinculo.".vopessoavinculo::$nmAtrCd;
 			$arrayRetorno[] = "$nmTabelaPessoaVinculo.".vopessoavinculo::$nmAtrCdPessoaRepresentante;
@@ -1310,6 +1344,11 @@ class dbContratoInfo extends dbprocesso {
 		$querysecundaria .= " LEFT JOIN $nmTabelaOrgaoGestor ";
 		$querysecundaria .= "\n ON ";
 		$querysecundaria .= "$nmTabelaOrgaoGestor." . vogestor::$nmAtrCd. "=" . $nmTabelaPessoaOrgaoGestor . "." . vopessoagestor::$nmAtrCdGestor;
+				
+		$querysecundaria .= " LEFT JOIN $nmTabelaOrgaoGestor $nmTabOrgaoSuperior";
+		$querysecundaria .= "\n ON ";
+		$querysecundaria .= "$nmTabOrgaoSuperior." . vogestor::$nmAtrCd. "=" . $nmTabelaOrgaoGestor . "." . vogestor::$nmAtrCdPai;		
+		
 		$querysecundaria .= "\n WHERE ";
 		$querysecundaria .= "$nmTabelaPessoa." . vopessoa::$nmAtrInDesativado . "='N'";
 

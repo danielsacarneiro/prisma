@@ -288,6 +288,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                     <TH class="headertabeladados" width="80%">Contratada</TH>
                     <TH class="headertabeladados" width="1%">CNPJ/CNPF</TH>
                     <TH class="headertabeladados" width="1%">Prog.</TH>
+                    <TH class="headertabeladados" width="1%">Prazo.</TH>
                     <TH class="headertabeladados" width="1%">Fund.legal</TH>
                     <TH class="headertabeladados" width="1%">Classe</TH>
                     <TH class="headertabeladados" width="1%">Proposta</TH>
@@ -301,7 +302,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                 
                 //echoo($tamanho);               
                                 
-                $colspan=10;
+                $colspan=11;
                 if($isHistorico){
                 	$colspan++;
                 }
@@ -345,6 +346,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 					<TD class="tabeladados" nowrap><?php echo documentoPessoa::getNumeroDocFormatado($voPessoa->doc)?></TD>
                     <TD class="tabeladados" nowrap><?php echo dominioSimNao::getDescricao($voAtual->inSeraProrrogado)?></TD>
                     <TD class="tabeladados" nowrap><?php echo dominioProrrogacaoContrato::getDescricao($voAtual->inPrazoProrrogacao)?></TD>
+                    <TD class="tabeladados" nowrap><?php echo dominioLeiRegramentoPL::getDescricao($voAtual->cdRegramentoPL)?></TD>
                     <TD class="tabeladados" nowrap><?php echo dominioClassificacaoContrato::getDescricao($voAtual->cdClassificacao)?></TD>
                     <TD class="tabeladados" nowrap><?php echo getData($voAtual->dtProposta)?></TD>
                     <TD class="tabeladados" nowrap><?php echo $dominioAutorizacao->getDescricao($autorizacaoAtual)?></TD>

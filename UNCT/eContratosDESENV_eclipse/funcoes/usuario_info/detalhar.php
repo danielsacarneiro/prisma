@@ -122,12 +122,22 @@ function confirmar() {
 	        </TR>
 			<TR>
 	            <TH class="campoformulario" nowrap width="1%">Setor:</TH>
-	            <TD class="campoformulario" colspan=3>
-
-			            <?php echo $comboVazio->getHtmlCombo($ID_REQ_CDSETOR_DESTINO,$ID_REQ_CDSETOR_DESTINO."[]", $vo->colecaoSetor, false, "camporeadonly", false,
-			            	" size=10 multiple ");?>	            	
-
+	            <TD class="campoformulario">
+			            <?php 
+			            echo $comboVazio->getHtmlCombo($ID_REQ_CDSETOR_DESTINO,$ID_REQ_CDSETOR_DESTINO."[]", $vo->colecaoSetor, false, "camporeadonly", false,
+			            	" size=10 multiple ");
+			            ?>
 			    </TD>
+			    <TH class="campoformulario" nowrap width="1%"><?=getTextoHTMLDestacado("ID.EXCEÇÃO.Fila")?>:</TH>
+			    <TD class="campoformulario">
+			            <?php 
+			            $dsFila = dominioFilaUsuarioDistribuicao::getDescricaoColecaoChave($vo->idFilaDistribuicao, false);
+			            echo $dsFila;			            			            
+			            /*$nmDivFila = "div".$voAtual->getValorChaveHTML();
+			            $dsFila = truncarStringHTMLComDivExpansivel($nmDivFila, $dsFila, 15);*/			            
+			            ?>
+			    </TD>
+			    
 	        </TR>	        
 <TR>
 	<TD halign="left" colspan="4">

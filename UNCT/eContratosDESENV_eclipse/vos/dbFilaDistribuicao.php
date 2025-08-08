@@ -46,6 +46,7 @@ class dbFilaDistribuicao extends dbprocesso {
 				"$nmTabelaWPUsers." . vousuario::$nmAtrID,
 				"$nmTabelaWPUsers." . vousuario::$nmAtrName,
 				"$nmTabelaWPUsers." . vousuario::$nmAtrEmail,
+		        voUsuarioInfo::$nmAtrIdFilaDistribuicao,
 				"MAX($nmTabelafila." . voFilaDistribuicao::$nmAtrDhUltDistribuicao . ") AS " .voFilaDistribuicao::$nmAtrDhUltDistribuicao,
 		);
 	
@@ -65,7 +66,13 @@ class dbFilaDistribuicao extends dbprocesso {
 		$queryJoin .= "\n LEFT JOIN " . $nmTabelaUsuInfo;
 		$queryJoin .= "\n ON ";
 		$queryJoin .= $nmTabelaWPUsers . "." . vousuario::$nmAtrID . "=" . $nmTabelaUsuInfo . "." . voUsuarioInfo::$nmAtrID;
-		$queryJoin .= " AND $nmTabelaUsuInfo." . voUsuarioInfo::$nmAtrInDesativado . " = 'N'";	
+		$queryJoin .= " AND $nmTabelaUsuInfo." . voUsuarioInfo::$nmAtrInDesativado . " = 'N'";				
+		
+		$condicaoUSUFila = " NOT LOCATE("."$nmTabelafila." . voFilaDistribuicao::$nmAtrIdFila.",".voUsuarioInfo::$nmAtrIdFilaDistribuicao.") ";
+		$joinUsuPorFila = getSQLCASEIsNULL(voUsuarioInfo::$nmAtrIdFilaDistribuicao, 'TRUE', $condicaoUSUFila);
+		
+		$queryJoin .= " AND " . $joinUsuPorFila;
+		
 	
 		$filtro->groupby = array("$nmTabelaWPUsers." . vousuario::$nmAtrID, "$nmTabelaWPUsers." . vousuario::$nmAtrName, "$nmTabelaWPUsers." . vousuario::$nmAtrEmail);
 	

@@ -2079,7 +2079,7 @@ function getCampoDadosVOAnoCd($vo, $arrayParametroXNmAtributo, $nmClass = "campo
 <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)"
 	id="<?=$pIDCampoCd?>" name="<?=$pNmCampoCd?>"
 	value="<?php echo(complementarCharAEsquerda($cd, "0", TAMANHO_CODIGOS_SAFI));?>"
-	class="<?=$cssCd?>" size="4" maxlength="4" <?=$htmlCd?>>
+	class="<?=$cssCd?>" size="5" maxlength="5" <?=$htmlCd?>>
 <?php
 	echo "Ano: " . $selectExercicio->getHtmlCombo ( $pIDCampoAno, $pNmCampoAno, $ano, true, $cssAno, false, $htmlAno );	
 }
@@ -2570,9 +2570,21 @@ function getTagHTMlAbreLDivFiltroExpansivel($pArrayParam){
 	return  $html ;
 }
 
+/**
+ * @deprecated
+ * CONFIRMAR QUE O HTML EH DE FECHAR TABELA...E NAO DE FECHAR DIV
+ * USAR O getTagHTMlFechaDivFiltroExpansivelMais
+ * @return string
+ */
 function getTagHTMlFechaDivFiltroExpansivel(){
 	$html .= getTagHTMLFechaTabela();
 	return  $html ;
+}
+
+function getTagHTMlFechaDivFiltroExpansivelMais(){
+    $html .= getTagHTMLFechaTabela();
+    $html .= getTagHTMLFechaDIV();    
+    return  $html ;
 }
 
 function setarInFiltroOculto(){

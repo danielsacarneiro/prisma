@@ -33,6 +33,7 @@ Class voContratoInfo extends voentidade{
 	static $nmAtrInTemGarantia = "ctinf_in_garantia";
 	static $nmAtrTpGarantia = "ctinf_tp_garantia";
 	 
+	static $nmAtrCdClasseObjeto = "ctinf_cd_classeobjeto";
 	static $nmAtrCdClassificacao = "ctinf_cd_classificacao";
 	static $nmAtrInCredenciamento = "ctinf_in_credenciamento";
 	static $nmAtrInSeraProrrogado = "ctinf_in_seraprorrogado";	
@@ -98,6 +99,7 @@ Class voContratoInfo extends voentidade{
 	 
 	var $inMaoDeObra = "";
 	var $cdClassificacao = "";
+	var $cdClasseObjeto = "";
 	var $inCredenciamento = "";
 	var $inSeraProrrogado = "";
 	var $cdPessoaGestor = "";
@@ -215,6 +217,7 @@ Class voContratoInfo extends voentidade{
 				self::$nmAtrInTemGarantia,
 				self::$nmAtrTpGarantia,
 				self::$nmAtrCdClassificacao,
+		        self::$nmAtrCdClasseObjeto,
 				self::$nmAtrInCredenciamento,
 				self::$nmAtrInSeraProrrogado,
 				self::$nmAtrInMaoDeObra,
@@ -545,6 +548,7 @@ Class voContratoInfo extends voentidade{
 		$this->tpGarantia = $registrobanco[self::$nmAtrTpGarantia];
 		
 		$this->cdClassificacao = $registrobanco[self::$nmAtrCdClassificacao];
+		$this->cdClasseObjeto = $registrobanco[self::$nmAtrCdClasseObjeto];
 		$this->inCredenciamento = $registrobanco[self::$nmAtrInCredenciamento];
 		$this->inSeraProrrogado = $registrobanco[self::$nmAtrInSeraProrrogado];
 		$this->inMaoDeObra = $registrobanco[self::$nmAtrInMaoDeObra];
@@ -611,6 +615,7 @@ Class voContratoInfo extends voentidade{
 		$this->tpGarantia = $_POST[self::$nmAtrTpGarantia];
 		
 		$this->cdClassificacao = $_POST[self::$nmAtrCdClassificacao];
+		$this->cdClasseObjeto = $_POST[self::$nmAtrCdClasseObjeto];
 		$this->inCredenciamento = $_POST[self::$nmAtrInCredenciamento];
 		$this->inSeraProrrogado = $_POST[self::$nmAtrInSeraProrrogado];
 		$this->inMaoDeObra = $_POST[self::$nmAtrInMaoDeObra];		

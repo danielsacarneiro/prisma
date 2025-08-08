@@ -1,6 +1,8 @@
 {
     "require": {
         "phpoffice/phpspreadsheet": "^4.2",
-        "smalot/pdfparser": "^2.12"
+        "smalot/pdfparser": "^2.12",
+        "textalk/websocket": "^1.5",
+		"guzzlehttp/guzzle": "^7.0"
     }
 }

@@ -43,6 +43,7 @@ $numTotalRegistros = $filtro->numTotalRegistros;
 <HEAD>
 
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_principal.js"></SCRIPT>
+<SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_text.js"></SCRIPT>
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_radiobutton.js"></SCRIPT>
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_checkbox.js"></SCRIPT>
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>tooltip.js"></SCRIPT>
@@ -172,8 +173,10 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 			<TR>
                 <TH class="campoformulario" width="1%" nowrap>Cd.Descrição:</TH>
                 <TD class="campoformulario"  colspan=3>
-                <INPUT type="text" id="<?=vogestor::$nmAtrCd?>" name="<?=vogestor::$nmAtrCd?>" value="<?php echo(complementarCharAEsquerda($filtro->cd, "0", TAMANHO_CODIGOS));?>"  class="camponaoobrigatorio" size="5">
+                <INPUT type="text" id="<?=vogestor::$nmAtrCd?>" name="<?=vogestor::$nmAtrCd?>" value="<?php echo(complementarCharAEsquerda($filtro->cd, "0", TAMANHO_CODIGOS));?>"  
+                	onkeyup='validarCampoNumerico(this, event, false);' class="camponaoobrigatorio" size="5">
                 <INPUT type="text" id="<?=vogestor::$nmAtrDescricao?>" name="<?=vogestor::$nmAtrDescricao?>"  value="<?php echo($nome);?>"  class="camponaoobrigatorio" size="50" >
+                |Sigla: <INPUT type="text" id="<?=vogestor::$nmAtrSigla?>" name="<?=vogestor::$nmAtrSigla?>"  value="<?php echo($filtro->sigla);?>" class="camponaoobrigatorio" size="9">
                 </TD>
             </TR>
             <?php
@@ -277,9 +280,9 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                     <?=getHTMLRadioButtonConsulta("rdb_consulta", "rdb_consulta", $voAtual);?>					
                     </TD>
                     <TD class="tabeladados"><?php echo complementarCharAEsquerda($colecao[$i][vogestor::$nmAtrCd], "0", TAMANHO_CODIGOS);?></TD>
-                    <TD class="tabeladados"><?=$sigla?></TD>
+                    <TD class="tabeladados" nowrap><?=$sigla?></TD>
                     <TD class="tabeladados"><?=$descricao?></TD>                    
-                    <TD class="tabeladados"><?=$registro[filtroManterGestor::$NmColDescricaoOrgaoPai]?></TD>
+                    <TD class="tabeladados" nowrap><?=$registro[filtroManterGestor::$NmColDescricaoOrgaoPai]?></TD>
                     <TD class="tabeladados"><?=$voAtual->telefone?></TD>
                     <TD class="tabeladados"><?=dominioCaracteristicasOrgao::getDescricaoColecaoChave($voAtual->inCaracteristicas);?></TD>
                 </TR>					

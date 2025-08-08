@@ -236,52 +236,55 @@ function validarInfoSEI(nmdiv, chave){
 	            <TD class="campoformulario">
 	            <?php
 	            echo $comboSimNao->getHtmlCombo(voMensageria::$nmAtrInHabilitado,voMensageria::$nmAtrInHabilitado, $vo->inHabilitado, true, "camponaoobrigatorio", false,
-	            		"required");	            
+	            		"required");
+	            
+	            if(!$isInclusao){
+	                echo " |" . getTextoHTMLNegrito("Contrato.será.prorrogado?:")
+	                . $comboSimNao->getHtmlCombo(voContratoInfo::$nmAtrInSeraProrrogado,voContratoInfo::$nmAtrInSeraProrrogado,
+	                        $voContratoInfo->inSeraProrrogado, true, "camponaoobrigatorio", false, "onChange=\"formatarForm();\"");
+	            }
+	            
 	            ?></TD>	            
 	        </TR>
 	        <TR>
 	            <TH class="campoformulario" nowrap width="1%">SEI:</TH>
 	            <TD class="campoformulario" colspan=3>
-	            <?php	            
-	            if(!$isInclusao){
-	            	echo getTextoHTMLNegrito("Contrato.será.prorrogado?:")
-	            	. $comboSimNao->getHtmlCombo(voContratoInfo::$nmAtrInSeraProrrogado,voContratoInfo::$nmAtrInSeraProrrogado, 
-	            	        $voContratoInfo->inSeraProrrogado, true, "camponaoobrigatorio", false, "onChange=\"formatarForm();\"");	            		            	
-	            	$conectorHTML = "<br>";
-	            }	             
-	            //getInputText($idText, $nmText, $value, $class = null, $size = null, $maxlength = null, $complementoHTML = null) {
-	            	
+	            <?php	  
 	            $tamcampoSEI = 25;
 	            $nmdivprorrog = "div_prorrog";
-	            echo getTextoHTMLNegrito("$conectorHTML SEI.Prorrogação: ")
-	            	. getInputText(
+	            
+	            $htmlSEIProrrog = getInputText(
 	            		voMensageria::$nmAtrSEIProrrogacao
 	            		, voMensageria::$nmAtrSEIProrrogacao, 
 	            			voDemandaTramitacao::getNumeroPRTComMascara($vo->SEIProrrogacao, false), null, $tamcampoSEI, null, " onChange=\"validarInfoSEI('$nmdivprorrog', this.value)\"");
 	            
-	            echo getTagDivHTML($nmdivprorrog);	            	
+	            $htmlSEIProrrog .= getTagDivHTML($nmdivprorrog);	            	
 	             
 	            $nmdivseisubs = "div_seisubs";
-	            echo getTextoHTMLTagMouseOver("<b>SEI.Contrato.Substituto</b>", "Indique o SEI da contratação que eventualmente substituirá o presente contrato (se novo processo licitatório, por ex.).")
-	             		. ":" . getInputText(voContratoInfo::$nmAtrSEIContratoSubstituto
+	            $htmlSEISubst = getInputText(voContratoInfo::$nmAtrSEIContratoSubstituto
 	            		, voContratoInfo::$nmAtrSEIContratoSubstituto, voDemandaTramitacao::getNumeroPRTComMascara($voContratoInfo->SEIContratoSubstituto, false), null, $tamcampoSEI, null
 	             		        , " onChange=\"validarInfoSEI('$nmdivseisubs', this.value)\"");
-	             echo getTagDivHTML($nmdivseisubs);
+	            $htmlSEISubst .= getTagDivHTML($nmdivseisubs);
 	             
 	             //varDumpAdmin($vo);
 	            
 	             //echo $voContratoInfo->inPrazoProrrogacao;
 	            if(in_array($voContratoInfo->inPrazoProrrogacao, array_keys(dominioProrrogacaoContrato::getColecaoPermiteProrrogacaoSQL()))){
-	            	echo " *" . getTextoHTMLDestacado("Confirmar se o SEI é de contrato substituto ou apenas prorrogação.");
+	                $htmlSEISubst .= " *" . getTextoHTMLDestacado("Confirmar se o SEI é de contrato substituto ou apenas prorrogação.");
 	            }
 	            
+	            $arrayBidimensionalLinhaXCelula[] = array(getTextoHTMLNegrito("SEI.Prorrogação: "), $htmlSEIProrrog);
+	            $arrayBidimensionalLinhaXCelula[] = array(getTextoHTMLTagMouseOver("<b>SEI.Contrato.Substituto:</b>", "Indique o SEI da contratação que eventualmente substituirá o presente contrato (se novo processo licitatório, por ex.).")
+	                    ,$htmlSEISubst);
+	            echo getHTMLTABLE($arrayBidimensionalLinhaXCelula);	            
 	            ?></TD>	            
 	        </TR>	        	       
 			<TR>
 	            <TH class="campoformulario" nowrap width="1%">Frequência:</TH>
 	            <TD class="campoformulario" colspan="3">
 				<?php				                        
-				echo getInputText(voMensageria::$nmAtrNumDiasFrequencia, voMensageria::$nmAtrNumDiasFrequencia, $vo->numDiasFrequencia, constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 3, 3, " onkeyup='validarCampoNumerico(this, event, false);'");
+				echo getInputText(voMensageria::$nmAtrNumDiasFrequencia, voMensageria::$nmAtrNumDiasFrequencia, $vo->numDiasFrequencia
+				        , constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 3, 3, " onkeyup='validarCampoNumerico(this, event, false);'");
 				?>(dias)
 				</TD>
 	        </TR>	        
