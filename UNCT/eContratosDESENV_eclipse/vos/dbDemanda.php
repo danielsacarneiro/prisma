@@ -1357,36 +1357,6 @@ class dbDemanda extends dbprocesso {
 				throw new excecaoGenerica("Usuário não tem permissão para a operação.");
 			}
 				
-			/*if (isUsuarioAdmin () || isUsuarioPorCaracteristica ( dominioUsuarioCaracteristicas::$CD_CHEFE )) {
-				$retorno = true;
-			} else {
-				$setorAtual = $colecao [0] [voDemandaTramitacao::$nmAtrCdSetorDestino];
-				$usuInclusaoDemanda = $colecao [0] [voDemanda::$nmAtrCdUsuarioInclusao];
-				// echo "setor atual:" . $setorAtual;
-				if (! $naoValidar) {
-					// a ordem das opcoes eh da mais ampla pra mais restrita
-					if ($setorAtual == null || $vo->cdSetor == $setorAtual) {
-						$retorno = true;
-					} else {
-						$msg .= "A demanda deve estar encaminhada ao setor responsável para '$textoFuncao'";
-						$conector = " ou ";
-					}
-					
-					if (! $retorno && $usuInclusaoDemanda != null && getIdUsuarioLogado () == $usuInclusaoDemanda) {
-						// valida tambem se o usuario logado for o mesmo que incluiu a demanda, permite excluir
-						$retorno = true;
-					} else {
-						$msg .= $conector . "'$textoFuncao' permitido/a para o usuário que incluiu a demanda";
-						$conector = " ou ";
-					}
-					
-					$msg .= ".";
-					
-					if (! $retorno) {
-						throw new Exception ( $msg );
-					}
-				}
-			}*/
 		} else {
 			throw new excecaoGenerica ( "Demanda não encontrada. Verifique com o " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR );
 		} // else echo "COLECAO VAZIA";
@@ -1560,18 +1530,19 @@ class dbDemanda extends dbprocesso {
 	function validarGenerico(&$vo, $vocontratoInfo = null, $voContratoDemandaAtualizado = null) {
 		// $vo = new voDemandaTramitacao();
 		$vocontrato = $vo->getContrato ();
-		
-		$tipo = $vo->tipo;
+				
+		$tipoDemanda = $vo->tipo;
 		$tpDemandaContrato = $vo->tpDemandaContrato;
-		$isDemandaTpContrato = $tipo == dominioTipoDemanda::$CD_TIPO_DEMANDA_CONTRATO;
-		$isTipoDemandaMinuta = $tipo == dominioTipoDemanda::$CD_TIPO_DEMANDA_MINUTA;
-		$isDemandaTACSemContrato = $tipo == dominioTipoDemanda::$CD_TIPO_DEMANDA_TAC;
+		$isDemandaTpContrato = $tipoDemanda == dominioTipoDemanda::$CD_TIPO_DEMANDA_CONTRATO;
+		$isTipoDemandaMinuta = $tipoDemanda == dominioTipoDemanda::$CD_TIPO_DEMANDA_MINUTA;
+		$isDemandaTACSemContrato = $tipoDemanda == dominioTipoDemanda::$CD_TIPO_DEMANDA_TAC;
 		$temcontrato = isContratoValido ( $vocontrato );
 		
 		//throw new excecaoGenerica("caaaaaaaaaaalma " . $vo->cdPessoaRespUNCT);
 		if($temcontrato){
 			$cdEspecie = $vocontrato->cdEspecie;
-			$tipo = $vocontrato->tipo;
+			$tipoContrato = $vocontrato->tipo;
+			$isTpTermoTAC = $tipoContrato == dominioTipoContrato::$CD_TIPO_TAC;
 		}
 		
 		if ($isDemandaTpContrato) {
@@ -1651,47 +1622,26 @@ class dbDemanda extends dbprocesso {
 				}
 			}
 		}else if($isDemandaTACSemContrato){
-			//varDumpAdmin($tipo);
-			if($tipo != dominioTipoDemanda::$CD_TIPO_DEMANDA_TAC){
+		    //garante que o tp da demanda sempre sera mater
+		    $vo->tpDemandaContrato = dominioTipoDemandaContrato::$CD_TIPO_MATER;
+		    //varDumpAdmin($tipoDemanda); 
+		    if(!$isTpTermoTAC){
 				throw new excecaoGenerica ("Demanda desta natureza exige numeração específica do tipo '".dominioTipoDemanda::getDescricao(dominioTipoDemanda::$CD_TIPO_DEMANDA_TAC)."'.");
 			}
 			if(isAtributoValido($cdEspecie) && $cdEspecie != dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER){
 				throw new excecaoGenerica ("Demanda desta natureza só é permitida para termos '".dominioEspeciesContrato::getDescricao(dominioEspeciesContrato::$DS_ESPECIE_CONTRATO_MATER)."'.");
 			}			
 		}
-		
-		$tpReajuste = $vo->inTpDemandaReajusteComMontanteA;
-		
-		//$isSituacaoFechada = $vo->situacao == dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_FECHADA;		
-		$isSituacaoFechada = isSituacaoDemandaFechada ($vo->situacao);		
-		
-		$isTipoDemandaTAC = $tipo == dominioTipoDemanda::$CD_TIPO_DEMANDA_TAC;
-		$isEspecieTAC = isContratoValido ( $vocontrato ) && $vocontrato->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOAJUSTE;
-		
-		/*if (dominioTipoDemanda::isContratoObrigatorio ( $tipo ) && ! $vo->temContratoParaIncluir ()) {
-			$msg = "Selecione ao menos um contrato.";
-			throw new excecaoGenerica ( $msg );
-		}
-		
-		/*
-		 * if ($isTipoDemandaTAC xor $isEspecieTAC) {
-		 * $msg = "Para a demanda selecionada, é necessário utilizar o TIPO DEMANDA '".dominioTipoDemanda::$DS_TIPO_DEMANDA_TAC."' e
-		 * a espécie do termo '".dominioEspeciesContrato::$DS_ESPECIE_CONTRATO_TERMOAJUSTE."' simultaneamente.";
-		 * throw new excecaoGenerica ( $msg );
-		 * }
-		 */
-		
+						
 		if($temcontrato){
-			if ($isTipoDemandaMinuta || $isTipoDemandaTAC) {
-				$msg = "Demandas do tipo '" . dominioTipoDemanda::getDescricao($tipo) . "' devem ser cadastradas quando NÃO houver contrato relacionado.";
+			if ($isTipoDemandaMinuta) {
+			    $msg = "Demandas do tipo '" . dominioTipoDemanda::getDescricao($tipoDemanda) . "' devem ser cadastradas quando NÃO houver contrato relacionado.";
 				throw new excecaoGenerica ( $msg );
 			}
-		}else if(dominioTipoDemanda::isContratoObrigatorio ( $tipo )){
+		}else if(dominioTipoDemanda::isContratoObrigatorio ( $tipoDemanda )){
 			$msg = "Selecione ao menos um contrato.";
-			throw new excecaoGenerica ( $msg );				
-			
+			throw new excecaoGenerica ( $msg );			
 		}
-				
 		// throw new excecaoAlteracaoEspecificaInvalida("CAAAAAAAAAAAALMA");
 	}
 	
@@ -1827,11 +1777,14 @@ class dbDemanda extends dbprocesso {
 	function validarAlteracaoMais($vo, $voContratoDemandaAtualizado = null, $vodemandatram = null, $isAlteracaoTelaDemanda = true) {
 		$this->validarGenerico ( $vo, null, $voContratoDemandaAtualizado );
 		
-		$isDemandaTipoContrato = $vo->tipo == dominioTipoDemanda::$CD_TIPO_DEMANDA_CONTRATO;
+		$tpDemanda = $vo->tipo;
+		
+		$isDemandaTipoContrato = $tpDemanda == dominioTipoDemanda::$CD_TIPO_DEMANDA_CONTRATO;
+		$isDemandaValidarContrato = $isDemandaTipoContrato || $tpDemanda == dominioTipoDemanda::$CD_TIPO_DEMANDA_TAC;
 		
 		// $vo = new voDemanda();
 		$tpDemandaContrato = $vo->tpDemandaContrato;
-		$tpDemanda = $vo->tipo;
+		
 		//$isSituacaoNovaFechada = $vo->situacao == dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_FECHADA;		
 		$isSituacaoNovaFechada = isSituacaoDemandaFechada ($vo->situacao);
 		
@@ -1955,7 +1908,7 @@ class dbDemanda extends dbprocesso {
 			// verifica se o contrato foi incluido em contratoinfo
 			$vocontratoInfo = new voContratoInfo ();
 			// $vo = new voDemanda();
-			if ($isDemandaTipoContrato && $vocontratoDemanda != null) {
+			if ($isDemandaValidarContrato && $vocontratoDemanda != null) {
 				// $vocontratoDemanda = new vocontrato();
 				$cdEspecieContrato = $vocontratoDemanda->cdEspecie;
 				$arrayTpDemandaMaterPossivel = array_keys ( dominioTipoDemandaContrato::getColecaoReajustamento () );
@@ -2100,7 +2053,7 @@ class dbDemanda extends dbprocesso {
 				// echooAdmin("entrou3");
 				// $this->isExclusaoPermitida ( $vo, "fechamento" );
 				$isDemandaATA = $vo->tipo == dominioTipoDemanda::$CD_TIPO_DEMANDA_ARP;
-				if ($isDemandaTipoContrato && isContratoValido ( $vocontratoDemanda )) {
+				if ($isDemandaValidarContrato && isContratoValido ( $vocontratoDemanda )) {
 					// echooAdmin("entrou4");
 					// throw new excecaoGenerica("Aguardem....");
 					if (! isDemandaContratoAssinado ( $vo )) {
@@ -3213,24 +3166,24 @@ class dbDemanda extends dbprocesso {
     	           if(!isAtributoValido($cdorgaopl)){
     	               throw new excecaoAtributoObrigatorio("Informe o órgão do PL!", null, $vocontratoinfo);
     	           }
-    	           if(isOrgaoSEFAZ($cdorgaopl)){
-    	               $ex->acrescentarMsgExcecao("PL SEFAZ não encontrado no Remessa TCE!");
-    	               throw $ex;	               
-    	           }else if(isOrgaoSAD($cdorgaopl)){
-    	               //THROW NEW excecaoGenerica("CAAAAAAAAALMA SAD!");
-    	               /*$arrayProcSAD = array($token, $registro);
-    	               $arrayProcSAD[acessoRemessaTCE::$NmParametroCdOrgaoPL] = $cdorgaopl;
-    	               $array = consultarProcessoContratacaoTCE($arrayProcSAD);*/
+    	           
+    	           $isOrgaoSEFAZ = isOrgaoSEFAZ($cdorgaopl);
+    	           $isOrgaosEstaduaisPermitidos = $isOrgaoSEFAZ || isOrgaoSAD($cdorgaopl);
+    	           if($isOrgaosEstaduaisPermitidos){
     	               $idpl = $vocontratoinfo->cdPlContratacaoRemessaTCE;
-    	               if(!isAtributoValido($idpl ) || !is_numeric($idpl)){
+    	               $isIdPLInvalido = !isAtributoValido($idpl ) || !is_numeric($idpl);    	               
+    	               if($isIdPLInvalido){
     	                   $msg = "Id.TCE do processo de contratação obrigatório.";
-    	                   $msg .= "<br>Acaso desconheça o id., simule a inclusão de um instrumento jurídico COMUM no Remessa.TCE, quando poderá recuperar o id. ao selecionar, na inclusão
-                                , o processo de contratação da SAD. 
-                                <br>ATENÇÃO: Não esqueça de cancelar a inclusão.";
-    	                   $msg .= "<br>Informe-o, na sequência, em ";
-    	                   throw new excecaoAtributoObrigatorio($msg, null, $vocontratoinfo);
-    	               }    	               
-    	           }else{
+    	                   $msg .= "<br>Acaso desconheça o id., consulte-o através do RemessaTCE, informando-o na sequência em " . $vocontratoinfo->getTituloJSPComLinkPesquisa();
+    	                   
+    	                   if($isOrgaoSEFAZ){
+    	                       $ex->acrescentarMsgExcecao("Processo de contratação SEFAZ não encontrado no Remessa TCE!");    	                       
+    	                   }    	                   
+    	                   
+    	                   $ex->acrescentarMsgExcecao($msg);
+    	                   throw $ex;
+    	               }
+    	           }else {
     	               $temATA = isContratoARP($vocontratoinfo);
     	               //so levanta a excecao se nao for contrato de ATA
     	               //se for de ATA, o orgao eh externo e nao eh nenhum daqueles acima tratados
@@ -3264,7 +3217,7 @@ class dbDemanda extends dbprocesso {
 	        $idContratoRemessaTCE = $dados["id"];
 	        $vocontrato->idRemessaTCE = $idContratoRemessaTCE;
 	        if($isInstrumentoJuridicoAutonomo){
-	            $cnpj = acessoRemessaTCE::getCNPJPorContrato($vocontrato);
+	            $cnpj = acessoSistemasExternos::getCNPJPorContrato($vocontrato);
 	            //so altera pra incluir o contratado quando for mater
     	        //se chegou aqui, eh pq a inclusao do contrato deu certo
 	            $array = acessoRemessaTCE::inserirContratadoTermo($token, $cnpj, $idContratoRemessaTCE, $registro[vopessoa::$nmAtrDoc]);

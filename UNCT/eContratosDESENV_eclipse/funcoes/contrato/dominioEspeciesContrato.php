@@ -180,6 +180,7 @@ include_once(caminho_util. "dominio.class.php");
 	static function getColecaoTermosPermitemRetroativo(){		
 		$retorno = static::getColecaoTermosEncerramento();		
 		$retorno[] = self::$CD_ESPECIE_CONTRATO_RERRATIFICACAO; 
+		$retorno[] = self::$CD_ESPECIE_CONTRATO_TERMOAJUSTE;
 		
 		return $retorno;
 	}

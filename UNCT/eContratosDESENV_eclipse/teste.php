@@ -117,7 +117,10 @@ try{
 	/*$colecao = $dbMensageria->consultarTelaConsulta ( new voMensageria (), $filtro );
 	imprimeColecao($colecao);*/
 	
-	include_once 'acessoQlikSense.php';
+	//include_once 'acessoQlikSense.php';
+	
+	$ret = listarUnidadesSEI();
+	varDumpAdmin($ret);
 	
 	/*$filtro = getFiltroContratosAVencer(constantes::$CD_NAO);	
 	$filtro->anoContrato = 2024;

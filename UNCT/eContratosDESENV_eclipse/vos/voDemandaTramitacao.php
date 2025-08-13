@@ -10,6 +10,7 @@ include_once("voDemandaContrato.php");
   	static $nmAtrInResponsabilidadePRT = "nmAtrInResponsabilidadePRT";
   	static $nmAtrFaseRegistroBanco = "nmAtrFaseRegistroBanco";
   	static $ID_REQ_InPassouFornecedor = "ID_REQ_InPassouFornecedor";
+  	static $ID_REQ_DsUnidadesSEI = "ID_REQ_DsUnidadesSEI";  	
   	
   	static $nmAtrSq = "dtm_sq";
   	static $nmAtrTexto = "dtm_texto";
@@ -18,6 +19,7 @@ include_once("voDemandaContrato.php");
   	static $nmAtrCdSetorOrigem = "dtm_cd_setor_origem";
   	static $nmAtrCdSetorDestino = "dtm_cd_setor_destino";
   	static $nmAtrDtReferencia = "dtm_dtreferencia";
+  	static $nmAtrIdUnidadeSEIEnvio = "dtm_XXXXX";
   	
   	static $ID_REQ_INFO_DOCAUTOMATICO = "ID_REQ_INFO_DOCAUTOMATICO";
   	   	    

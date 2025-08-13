@@ -571,25 +571,7 @@ async function isFormularioValido() {
 				exibirMensagem(msg);
 			}
 		}
-		
-		/*var msgDespachoApoio = "<?=constantes::getMSGPadraoDespachoDemandaDirecionadaApoio()?>";
-		var msgDespachoAComparar = campoTextoDespacho.value;
-		var isPerguntarEnvioApoio = existeString1EmString2(msgDespachoApoio,msgDespachoAComparar,false,true);
-		//alert(msgDespachoApoio + " || " + msgDespachoAComparar + " " + isPerguntarEnvioApoio);
-		if(isPerguntarEnvioApoio){
-			var enviaremailapoio = confirm("Confirma envio de email de aviso ao apoio/analista?");
-			var campoInEnvioEmailApoio = getElementByIdValido("<?=voDemanda::$ID_REQ_InEnvioEmailApoio?>");
-			if(enviaremailapoio){
-				if(!isAtributoValido(campoCdPessoaAPOIO.value)){ 
-					carregaDadosProximoResponsavel("<?=voDemanda::$nmAtrCdPessoaRespApoio?>");
-				}								
-				campoInEnvioEmailApoio.value = "S";
-			}else{
-				campoInEnvioEmailApoio.value = "N";
-			}			
-		}*/ 
-
-		//if(<?=getJSExpressaoBoolean(isUsuarioAdmin())?>){
+				
 		var msgDespachoAProcurar = new Array("ao apoio", "ao analista");
 		var pNmCampoTextoDespacho = "<?=voDemandaTramitacao::$nmAtrTexto?>";
 		var pNmCampoInEnvioEmailAux = "<?=voDemanda::$ID_REQ_InEnvioEmailApoio?>";
@@ -597,8 +579,7 @@ async function isFormularioValido() {
 		if(!formataCampoEnvioEmailAuxiliar(msgDespachoAProcurar, pNmCampoTextoDespacho, pNmCampoInEnvioEmailAux, pNmCampoCdPessoaDestino)){
 			return false;
 		}
-		//}
-
+		
 		var nmCampoEmpenho = '<?=vocontrato::$nmAtrNumEmpenhoContrato?>';
 		var isEmpenhoValido = isContratoEmpenhoValido(nmCampoEmpenho);
 		if(isMater && isSituacaoEmAssinatura && !isEmpenhoValido){
@@ -661,7 +642,17 @@ async function isFormularioValido() {
 				return false;
 			}
 		}	
-			
+
+		var nmcampoUnidadeSeiEnvio = "<?=voDemandaTramitacao::$nmAtrIdUnidadeSEIEnvio?>";
+		var campoUnidadeSeiEnvio = getElementByIdValido(nmcampoUnidadeSeiEnvio);
+		var temEnvioSEI = campoUnidadeSeiEnvio != null && isAtributoValido(campoUnidadeSeiEnvio.value); 
+		if(temEnvioSEI){
+			var unidades = campoUnidadeSeiEnvio.value;
+			var resultconfirm = await meuConfirmPersonalizado("Confirma envio do SEI para as unidades '"+unidades+"' ?"); 
+			if(!resultconfirm){
+					return false;	 
+			}	 
+		}
 		
 	}catch(exfim){
 		//exibirMensagem (exfim.error);
@@ -1226,8 +1217,7 @@ echo getInputHidden(voDemanda::$ID_REQ_InExibirDemandasAConsolidar, voDemanda::$
 				<DIV class="campoformulario" id="div_tramitacao">&nbsp;&nbsp;Novo Encaminhamento
 				</DIV>
 				</TH>
-			</TR>
-			
+			</TR>			
 			<TR>
 	            <TH class="campoformulario" nowrap width="1%">Setor Destino:</TH>
 	            <TD class="campoformulario" colspan=3>
@@ -1253,7 +1243,11 @@ echo getInputHidden(voDemanda::$ID_REQ_InExibirDemandasAConsolidar, voDemanda::$
 	             	$arrayimagem[5] = true;
 	             	echo getImagemLinkArray($arrayimagem);
 	             	echo getInputHidden($idInfoDocAutomatico, $idInfoDocAutomatico);
-	             }	             	             
+	             }	  
+	             
+	             if(isUsuarioAdmin()){
+	                 echo "<br>".exibirHTMLConsultaUnidadesSEI();
+	             }
 	             ?>
 				</TD>
 	        </TR>	        

@@ -13,6 +13,7 @@ class acessoSistemasExternos {
     static $FLAG_EXECUTAR = true;
     static $CNPJ_SEFAZ_TESOURO = "10572014000133";
     static $CNPJ_SEFAZ_PROFISCO = "10572014001024";
+    //static $CNPJ_SEFAZ_PROFISCO = "10572014001105";
     static $CNPJ_SAD = "10572022000180";
     
     static $CD_UNIDADE_DILC = "2202";
@@ -103,20 +104,41 @@ class acessoSistemasExternos {
         return array("login"=> static::$LOGIN, "senha"=> static::$SENHA, "metodo"=> static::$CD_METODO_POST);
     }
     
-    static function getCNPJPorFonte($fonte) {
+    /**
+     * @deprecated
+     * @param string $fonte
+     * @return NULL|string
+     */
+    private static function getCNPJPorFonte($fonte) {
         $array = static::getColecaoCNPJPorTipoContrato();
         $retorno = $array[$fonte];        
         return  $retorno;
     }
     
     static function getCNPJPorContrato($vocontrato){
-        /*if(isAtributoValido($cdOrgaoPL) && isOrgaoSAD($cdOrgaoPL)){
-            $cnpj = static::$CNPJ_SAD;
-        }else{*/
             $tpcontrato = $vocontrato->tipo;
-            $fonte = dominioTipoFonteRecurso::getTpFontePorTpContrato($tpcontrato);
-            $cnpj = acessoPNCP::getCNPJPorFonte($fonte);
-        //}
+            if(!isTAC($vocontrato)){
+                $fonte = dominioTipoFonteRecurso::getTpFontePorTpContrato($tpcontrato);
+            }else{
+                $arrayret = existeEmpenhosContrato($vocontrato);
+                $temEmpenho = $arrayret[0];
+                $colecaoEmpenho = $arrayret[1];
+                //aqui dependerá de achar o empenho pra saber a fonte
+                if(!$temEmpenho){
+                    throw new excecaoAtributoObrigatorio("Indique a fonte do recurso!");
+                }
+                
+                foreach ($colecaoEmpenho as $registrobanco){
+                    $vocontratoempenho = new voContratoEmpenho();
+                    $vocontratoempenho->getDadosBanco($registrobanco);
+                    break;
+                }
+                $cdug = $vocontratoempenho->cdUG;
+                $fonte = dominioTipoFonteRecurso::getTpFontePorUG($cdug);
+            }
+            
+            $cnpj = acessoSistemasExternos::getCNPJPorFonte($fonte);
+            
         return $cnpj;        
     }
     
@@ -238,7 +260,7 @@ class acessoSistemasExternos {
             //$url = static::getUrlEndPoint($cnpj, acessoPNCP::$CD_ENDPOINT_INCLUIR_TERMO, array($anoContrato, $sequencialContrato));
             //$url = "/v1/orgaos/$cnpj/contratos/$anoContrato/$sequencialContrato/termos";
             
-            $retorno["tipoTermoContratoId"]= dominioTpTermoContratoSistemasExternos::getTipoTermoPNCP($vocontrato); //Código da tabela de domínio Tipo de termo de contrato
+            $retorno["tipoTermoContratoId"]= dominioTpTermoContratoSistemasExternos::getTipoTermo($vocontrato); //Código da tabela de domínio Tipo de termo de contrato
             $retorno["numeroTermoContrato"]= complementarZerosAEsquerda($vocontrato->sqEspecie);
             $retorno["objetoTermoContrato"]= $objeto;
             $retorno["qualificacaoAcrescimoSupressao"]= $isacrecimoOUsupress;

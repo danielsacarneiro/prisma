@@ -27,7 +27,7 @@ class dbFilaDistribuicao extends dbprocesso {
 	}
 			
 	function consultarProxUsuFila($filtro) {
-		//static::$FLAG_PRINTAR_SQL = true;
+		static::$FLAG_PRINTAR_SQL = true;
 		$vo = new voFilaDistribuicao();
 		$isHistorico = $filtro->isHistorico ();
 		$nmTabelaWPUsers = vousuario::getNmTabelaStatic(false);
@@ -68,9 +68,8 @@ class dbFilaDistribuicao extends dbprocesso {
 		$queryJoin .= $nmTabelaWPUsers . "." . vousuario::$nmAtrID . "=" . $nmTabelaUsuInfo . "." . voUsuarioInfo::$nmAtrID;
 		$queryJoin .= " AND $nmTabelaUsuInfo." . voUsuarioInfo::$nmAtrInDesativado . " = 'N'";				
 		
-		$condicaoUSUFila = " NOT LOCATE("."$nmTabelafila." . voFilaDistribuicao::$nmAtrIdFila.",".voUsuarioInfo::$nmAtrIdFilaDistribuicao.") ";
-		$joinUsuPorFila = getSQLCASEIsNULL(voUsuarioInfo::$nmAtrIdFilaDistribuicao, 'TRUE', $condicaoUSUFila);
-		
+		$condicaoUSUFila = " NOT LOCATE(". voUsuarioInfo::$nmAtrIdFilaDistribuicao . ",$nmTabelafila." . voFilaDistribuicao::$nmAtrIdFila. ") ";
+		$joinUsuPorFila = getSQLCASEIsNULL(voUsuarioInfo::$nmAtrIdFilaDistribuicao, 'TRUE', $condicaoUSUFila);		
 		$queryJoin .= " AND " . $joinUsuPorFila;
 		
 	

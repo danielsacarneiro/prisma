@@ -27,7 +27,8 @@ function getObjetoComunicacaoSEI(){
 			if(!file_get_contents($strWSDL)) {
 			    //throw new excecaoServicoSEIIndisponivel("Arquivo WSDL '$strWSDL' não encontrado.<br>Tente novamente mais tarde.");
 				throw new excecaoServicoSEIIndisponivel("O arquivo manipulador WSDL '$strWSDL' não encontrado.<br>Tente novamente mais tarde.
-                    <br>Em permanecendo o erro, abrir incidente fazendo referencia ao incidente anterior 25 011885, de natureza semelhante.");
+                    <br>Em permanecendo o erro, abrir incidente fazendo referencia ao incidente anterior 25 011885, de natureza semelhante.
+                    <br>Detalhes mais técnicos também podem ser encontrados no incidente mais recente <b>25 018204</b>.");
 			}
 			//varDumpAdmin("CONECTADO");
 			$objWS = new SoapClient($strWSDL, array('encoding'=>constantes::$CD_CODIFICACAO_PADRAO_ECONTI));
@@ -53,10 +54,12 @@ function getObjetoComunicacaoSEI(){
  * @param array $parametrosComandoAdicionais
  * @return stdClass
  */
-function executarComandoManual($objWS, $comando, $parametrosComandoAdicionais){
+function executarComandoManual($objWS, $comando, $parametrosComandoAdicionais=null){
 	try{
 	    $paraminiciais = array(constantes::$ID_SISTEMA_SEI_ECONTI, constantes::$ID_SERVICO_SEI);
-	    $paraminiciais = array_merge($paraminiciais, $parametrosComandoAdicionais);
+	    if($parametrosComandoAdicionais != null){
+	        $paraminiciais = array_merge($paraminiciais, $parametrosComandoAdicionais);
+	    }	    
 	    $retorno = $objWS->$comando(...$paraminiciais); 
 	}catch(Exception $ex){		
 		throw new excecaoServicoSEIIndisponivel('Erro acessando serviço.' . "<br>AMBIENTE: " . dominioTabelas::getDsAmbienteSEI(), $ex);
@@ -190,6 +193,20 @@ function getIdUnidadeSEIUsuarioArray($isManutencao=true){
 	}	    
 	
 	return array($retorno, $setor);
+}
+
+/**
+ * 
+ * @param Exception $ex
+ * @param string $message
+ */
+function tratarExcecaoComMensagem($ex, $message){
+    if(!($ex instanceof excecaoGenerica)){
+        $ex = new excecaoGenerica($message, 0, $ex);
+        //__construct($message, $code = 0, Exception $previous = null, $voentidade=null) {
+    }        
+    $ex->acrescentarMsgExcecao($message);
+    tratarExcecaoSEI($ex);
 }
 
 function levantarExcecaoSEI($message){
@@ -1243,7 +1260,6 @@ function atribuirProcessoUsuarioSEI($parray){
     $loginusu =$parray[5];
     $retDadosSEIExistente = $parray[6];
     
-    
     if(!isAtributoValido($idusuSEI) && !isAtributoValido($loginusu)){
         throw new excecaoGenerica("Obrigatória indicação do usuário SEI ou usuário do sistema para atribuição de responsabilidade ao processo.");
     }
@@ -1260,15 +1276,17 @@ function atribuirProcessoUsuarioSEI($parray){
         if($objWS == null){
             $objWS = getObjetoComunicacaoSEI();
         }
-                
-        //acrescenta o andamento indicando a atribuicao
-        lancarAndamentoSEI($SEI, $andamento);
-        
+                        
         $array = array($idUnidade);
         $array[] = $SEI;
         $array[] = $idusuSEI;
         
         $ret = executarComandoManual($objWS, "atribuirProcesso", $array);
+        
+        if($ret !== false){
+            //acrescenta o andamento indicando a atribuicao
+            lancarAndamentoSEI($SEI, $andamento);
+        }        
         
     }catch(Exception $ex){
         tratarExcecaoSEI($ex);
@@ -1276,3 +1294,119 @@ function atribuirProcessoUsuarioSEI($parray){
     
     return $ret;
 }
+
+/**
+ *
+ * @param string $SEI
+ * @param string|array $unidadedestino
+ * @param string $andamento
+ * @param array $parray
+ * @return stdClass
+ */
+function enviarProcessoSEI($SEI, $unidadedestino, $andamento=null, $parray=null){
+/**
+SiglaSistema Valor informado no cadastro do sistema realizado no SEI
+IdentificacaoServico Valor informado no cadastro do serviço realizado no SEI
+----------- OS DOIS ACIMA JA SAO PASSADOS PELO BIBLIOTECA
+IdUnidade Valor informado no cadastro do serviço realizado no SEI
+ProtocoloProcedimento Número do processo visível para o usuário, ex: 12.1.000000077-4
+UnidadesDestino Conjunto de unidades destinatárias (ver estrutura Unidade)
+SinManterAbertoUnidade S/N - sinalizador indica se o processo deve ser mantido aberto na unidade de origem (valor padrão N)
+SinRemoverAnotacao S/N - sinalizador indicando se deve ser removida anotação do processo (valor padrão N)
+SinEnviarEmailNotificacao S/N - sinalizador indicando se deve ser enviado email de aviso para as unidades destinatárias (valor padrão N)
+DataRetornoProgramado Data para definição de Retorno Programado (passar nulo se não for desejado)
+DiasRetornoProgramado Número de dias para o Retorno Programado (valor padrão nulo)
+SinDiasUteisRetornoProgramado S/N - sinalizador indica se o valor passado no parâmetro DiasRetornoProgramado corresponde a dias úteis ou não (valor padrão N) 
+SinReabrir S/N - sinalizador indicando se o processo deve ser reaberto automaticamente caso esteja concluído na unidade. 
+    Para realizar a reabertura o serviço deverá ter também a operação "Reabrir Processo" liberada no SEI.
+     */
+    $indicadorManterAberto = "";
+    $indicadorEnviarEmailDestino = "S";
+    
+    if($parray != null){
+        $objWS = $parray[0];                
+        $idUnidade = $parray[1];        
+    }
+    //TRATA-SE DA UNIDADE RESPONSAVEL PELA OPERACAO
+    if(!isAtributoValido($idUnidade)){
+        $idUnidade = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC);
+    }
+    
+    $temandamento = isAtributoValido($andamento);
+    
+    try{
+        if($objWS == null){
+            $objWS = getObjetoComunicacaoSEI();
+        }
+        if(!is_array($unidadedestino)){
+            $unidadedestino = array($unidadedestino);
+        }
+        
+        foreach ($unidadedestino as $cdunidade){
+            $atributoUnidade= new stdClass();
+            $atributoUnidade->IdUnidade = $cdunidade;
+            $arrayunidades[] = array($atributoUnidade);            
+        }        
+        
+        //ordem de acordo com o manual SEI
+        $array = array($idUnidade);
+        $array[] = $SEI;
+        $array[] = $arrayunidades;
+        $array[] = $indicadorManterAberto;
+        $array[] = null;
+        $array[] = $indicadorEnviarEmailDestino;
+        
+        try {
+            $ret = executarComandoManual($objWS, "enviarProcesso", $array);            
+        } catch (Exception $erroenvio) {   
+            tratarExcecaoComMensagem($erroenvio, "Erro ao enviar processo à(s) unidade(s) destino.");
+        }        
+        
+        if($ret !== false){
+            //lanca andamento qd for o caso
+            if($temandamento){                
+                try {
+                    $retlancamento = lancarAndamentoSEI($SEI, $andamento);
+                } catch (Exception $errolancamento) {
+                    tratarExcecaoComMensagem($errolancamento, "Erro ao incluir andamento.");
+                }                
+            }
+        }        
+        $retorno = $ret && $retlancamento !== false;
+                
+    }catch(Exception $ex){
+        tratarExcecaoSEI($ex);
+    }
+    
+    return $retorno;
+}
+
+function listarUnidadesSEI($parray=null){
+    if($parray != null){
+        $objWS = $parray[0];
+        $retDadosSEIExistente = $parray[6];        
+    }    
+    
+    try{
+        if($objWS == null){
+            $objWS = getObjetoComunicacaoSEI();
+        }        
+       
+        //ao passar qq numero, a API retorna as unidades pelas quais voce ja tramitou
+        $array[] = 1;
+        //$array[] = dominioTabelas::$TP_PROCEDIMENTO_GESTAO_CONTRATOS_OUTROS;
+        
+        $ret = executarComandoManual($objWS, "listarUnidades", $array);
+        
+    }catch(Exception $ex){
+        tratarExcecaoSEI($ex);
+    }
+    
+    return $ret;
+}
+
+function isResponseAPISEIValido($ret){
+    return $ret !== false;    
+}
+
+

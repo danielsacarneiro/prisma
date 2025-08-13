@@ -4,7 +4,8 @@ include_once (caminho_util . "acessoSistemasExternos.php");
 
 class acessoRemessaTCE extends acessoSistemasExternos{
     static $CD_UJ_TESOURO = 999218;
-    static $CD_UJ_PROFISCO = 999307;
+    //static $CD_UJ_PROFISCO = 999307;
+    static $CD_UJ_PROFISCO = 999375;    
     static $CD_UJ_SAD = 999212;
     static $NmmParametroCdUJ_TCE = "CodigoTCE_UJ";
     
@@ -17,7 +18,7 @@ class acessoRemessaTCE extends acessoSistemasExternos{
     //em “Suporte -> Credenciais de Acesso ao Webservice”.
     //a senha precisa ser registrada no remessaTCE em producao e em treinamento
     //para todas as UJ´s utilizadas
-    static $SENHA = "CarbeiroMediterr@neo01";
+    static $SENHA = "Mediterr@neo01_sefaz123";
         
     static $BASE_URL_TREINA = "https://portal.tce.pe.gov.br/remessatcepe-treinamento/services/licontreinamento";
     
@@ -25,18 +26,17 @@ class acessoRemessaTCE extends acessoSistemasExternos{
     static $CAMINHO_URL_API = "/api";
             
     
-    private static function getColecaoCdSistemaPorTipoContrato() {
-        return array (
-                dominioTipoFonteRecurso::$CD_PROFISCO => 1413,
-                dominioTipoFonteRecurso::$CD_TESOURO => 994,
-                constantes::$CD_OPCAO_NENHUM => 994,
-        );
+    private static function getColecaoCdSistemaPorContrato() {
+            return array (
+                    static::$CNPJ_SEFAZ_PROFISCO => 2047,
+                    static::$CNPJ_SEFAZ_TESOURO => 994,
+                    constantes::$CD_OPCAO_NENHUM => 994,
+            );
     }
         
     static function getCdSistemaTelaConsulta($vocontrato){
-        $tpcontrato = $vocontrato->tipo;
-        $fonte = dominioTipoFonteRecurso::getTpFontePorTpContrato($tpcontrato);
-        $retorno = static::getColecaoCdSistemaPorTipoContrato()[$fonte];
+        $cnpj = acessoSistemasExternos::getCNPJPorContrato($vocontrato);
+        $retorno = static::getColecaoCdSistemaPorContrato()[$cnpj];        
         return $retorno;
     }
     
@@ -98,9 +98,7 @@ class acessoRemessaTCE extends acessoSistemasExternos{
         $vocontratoinfo = new voContratoInfo();
         $vocontratoinfo->getDadosBanco($registrobanco);
         
-        $tpcontrato = $vocontrato->tipo;
-        $fonte = dominioTipoFonteRecurso::getTpFontePorTpContrato($tpcontrato);        
-        $cnpj = parent::getCNPJPorFonte($fonte);
+        $cnpj = parent::getCNPJPorContrato($vocontrato);
         
         // --- INFORMAÇÕES DE AUTENTICAÇÃO (SUBSTITUA PELOS VALORES REAIS) ---
         $token_url = 'https://portal.tce.pe.gov.br/auth/realms/sistemas/protocol/openid-connect/token';
@@ -828,5 +826,5 @@ class acessoRemessaTCE extends acessoSistemasExternos{
             throw new excecaoAtributoInvalido("Campo Dt.Assinatura contrato nao pode ser nulo!");
         }        
         return $vocontrato->cdEspecie . '.' . complementarZerosAEsquerda($vocontrato->sqEspecie) . "/" . getAnoData($vocontrato->dtAssinatura);   
-    }
+    }    
 }

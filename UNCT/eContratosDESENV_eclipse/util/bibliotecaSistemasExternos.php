@@ -83,9 +83,9 @@ function validarRegistroContratoPortais($array, $arrayDadosAlternativosTeste=nul
     }
     
     $tpcontrato = $vocontrato->tipo;
-    $fonte = dominioTipoFonteRecurso::getTpFontePorTpContrato($tpcontrato);
-    if(!isAtributoValido($fonte)){
-        throw new excecaoAtributoInvalido("Tipo da fonte não pode ser nulo");
+    $cnpj = acessoSistemasExternos::getCNPJPorContrato($vocontrato);
+    if(!isAtributoValido($cnpj)){
+        throw new excecaoAtributoInvalido("CNPJ da fonte não pode ser nulo");
     }
     
     $inCaracteristicas = $vocontrato->inCaracteristicas;
@@ -134,13 +134,9 @@ function getCNPJSistemasExternos($array){
     if(isAtributoValido($cdOrgao) && isOrgaoSAD($cdOrgao)){
         $cnpj = acessoSistemasExternos::$CNPJ_SAD;
     }else{
-        $vocontratoinfo = getVOContratoInfoSistemasExternos($array);
         $vocontrato = getVOContratoPNCP($array);
-        $tpcontrato = $vocontrato->tipo;
-        $fonte = dominioTipoFonteRecurso::getTpFontePorTpContrato($tpcontrato);
-        $cnpj = acessoPNCP::getCNPJPorFonte($fonte);
-    }
-    
+        $cnpj = acessoSistemasExternos::getCNPJPorContrato($vocontrato);
+    }    
     return $cnpj;    
 }
 
@@ -224,9 +220,8 @@ function manterContratoSistemasExternos($endpoint, $array, $levantarExcecao=true
         validarRegistroContratoPortais($array, $arrayDadosAlternativosTeste);
         
         $tpcontrato = $vocontrato->tipo;    
-        $fonte = dominioTipoFonteRecurso::getTpFontePorTpContrato($tpcontrato);
-    
-        $cnpj = acessoPNCP::getCNPJPorFonte($fonte);    
+        $cnpj = acessoSistemasExternos::getCNPJPorContrato($vocontrato);
+         
         if($funcao == constantes::$CD_FUNCAO_PUBLICAR_PNCP){
             $arrayjson = acessoPNCP::montarArrayJsonContrato($registro, $cnpj, $endpoint, $arrayDadosAlternativosTeste);
             $retorno = envioRequisicaoSistemasExternos(array($token, $cnpj, $arrayjson, $funcao), $levantarExcecao);
@@ -686,12 +681,23 @@ function getArrayRetornoHTTPResponse($parsedResponse){
 }
 
 /**
+ * usar tratarExcecaoSistemasExternos
+ * @deprecated
+ * @param string $responsePNCP
+ * @param string $funcao
+ * @param boolean $levantarExcecao
+ * @return array(boolean,
+ */
+function tratarExcecaoPNCP($responsePNCP, $funcao, $levantarExcecao=true){
+    return tratarExcecaoSistemasExternos($responsePNCP, $funcao, $levantarExcecao);
+}
+/**
  * 
  * @param string $responsePNCP
  * @param boolean $levantarExcecao
  * @return array(boolean, arraydados) => arraydados retorna os dados relevantes para serem tratados com o retorno do request
  */
-function tratarExcecaoPNCP($responsePNCP, $funcao, $levantarExcecao=true){
+function tratarExcecaoSistemasExternos($responsePNCP, $funcao, $levantarExcecao=true){
     $log = "";
     $conector="";
     $executouSucesso = false;
@@ -770,8 +776,13 @@ function tratarExcecaoPNCP($responsePNCP, $funcao, $levantarExcecao=true){
                     $erro .= $conectorErro . $arraytemp[1];
                     $msg .= $body;
                 }
-                // Exemplo de como acessar os dados:        
-                $log.= $conector . "<h2>ERRO => dados do Corpo JSON:</h2>";
+              
+                if(!isAtributoValido($erro)){
+                    $erro = $status_line;
+                }
+                
+              // Exemplo de como acessar os dados:        
+              $log.= $conector . "<h2>ERRO => dados do Corpo JSON:</h2>";
               $log .= "Status: $status<br>";
               $log .= "Erro: " . $erro . "<br>";
               $log .= "Mensagem: $msg<br>";
@@ -828,7 +839,7 @@ function getLinkHTTPResponseContratoPNCP($cnpj, $anoContrato, $sqContrato){
 function getLinkContratoTCE($vocontrato, $idRemessaTCEMater){
     $cdsistema = acessoRemessaTCE::getCdSistemaTelaConsulta($vocontrato);
     //TAC tem proprio id
-    if(isTAC($vocontrato)){
+    if(isTAC($vocontrato) && !isAtributoValido($idRemessaTCEMater)){
         $idRemessaTCEMater = $vocontrato->idRemessaTCE;
     }
     //EXEMPLO location: https://treina.pncp.gov.br/api/pncp/v1/orgaos/10000000000003/contratos/2021/1

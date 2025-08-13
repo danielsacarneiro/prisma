@@ -74,8 +74,6 @@ Class dominioTipoDemanda extends dominio{
 	
 	static function getColecaoTipoDemandaContrato($comDetalhamentoContrato = true){
 		$retorno = static::getColecaoTipoDemandaContratoSemProcAdmin($comDetalhamentoContrato);
-		//$retorno = putElementoArray2NoArray1ComChaves ( $retorno, array(self::$CD_TIPO_DEMANDA_PROCADM => self::$DS_TIPO_DEMANDA_PROCADM));
-
 		return $retorno;
 	}
 	
@@ -200,6 +198,14 @@ Class dominioTipoDemanda extends dominio{
 				self::$CD_TIPO_DEMANDA_GESTAO_PESSOAS,
 		);
 		return $retorno;
+	}
+	
+	static function getColecaoTipoDemandaComRegistrosContratuais(){
+	    $retorno = array(
+	            self::$CD_TIPO_DEMANDA_CONTRATO,
+	            self::$CD_TIPO_DEMANDA_TAC,
+	    );
+	    return $retorno;
 	}
 	
 	/*static function getSQLisTipoDemandaContratoReajuste($tipo){

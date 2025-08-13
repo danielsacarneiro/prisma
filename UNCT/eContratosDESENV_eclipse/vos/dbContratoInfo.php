@@ -1405,11 +1405,18 @@ class dbContratoInfo extends dbprocesso {
 		$selectDemandaMAX .= " $nmTabelaDemandaSEI.".vodemanda::$nmAtrInDesativado ." = 'N'";
 		//o trecho abaixo garante que a demanda a retornar terah um SEI...mas...o que ocorre com as demandas sem SEI?
 		//$selectDemandaMAX .= " AND $nmTabelaDemandaSEI.".vodemanda::$nmAtrProtocolo ." IS NOT NULL ";
-		$selectDemandaMAX .= " AND $nmTabelaDemandaSEI.".vodemanda::$nmAtrTipo . "=" . dominioTipoDemanda::$CD_TIPO_DEMANDA_CONTRATO;
+
+		//$selectDemandaMAX .= " AND $nmTabelaDemandaSEI.".vodemanda::$nmAtrTipo . "=" . dominioTipoDemanda::$CD_TIPO_DEMANDA_CONTRATO;
+		$COLECAOsqlIN = getSQLStringFormatadaColecaoIN(dominioTipoDemanda::getColecaoTipoDemandaComRegistrosContratuais());
+		$COLECAOsqlIN = "($COLECAOsqlIN)";
+		$selectDemandaMAX .= " AND $nmTabelaDemandaSEI.".vodemanda::$nmAtrTipo . " IN $COLECAOsqlIN ";
+				
 		//para o caso de termo NAO NUMERADO
 		$nmatributoespecie = voDemandaContrato::$nmAtrCdEspecieContrato;
 		$cdespecieMater = getVarComoString(dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER);
-		$isdemandamater = getSQLBuscarStringCampoSeparador(dominioTipoDemandaContrato::$CD_TIPO_MATER, voDemanda::$nmAtrTpDemandaContrato);
+		$atribTpDemandaContrato = voDemanda::$nmAtrTpDemandaContrato;
+		$isdemandamater = getSQLBuscarStringCampoSeparador(dominioTipoDemandaContrato::$CD_TIPO_MATER, $atribTpDemandaContrato);
+		//$isdemandamater = "($atribTpDemandaContrato IS NULL OR $isdemandamater)";		
 		$selectDemandaMAX .= " AND ($nmatributoespecie <> $cdespecieMater OR ($nmatributoespecie=$cdespecieMater AND $isdemandamater))";
 		$selectDemandaMAX .= $filtroJoinDemanda;
 		$selectDemandaMAX .= " group by $nmGroupbyContratoSTR ";

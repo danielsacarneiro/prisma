@@ -578,7 +578,7 @@ class filtroManterDemanda extends filtroManter{
 				&& !$this->isAtributoArrayVazio($tpDemandaContrato)) {
 				
 				$strFiltroTpDemanda = getSQLBuscarStringCampoSeparador($tpDemandaContrato, voDemanda::$nmAtrTpDemandaContrato, constantes::$CD_OPCAO_OR);
-				
+								
 				//echo "teste".$strFiltroTpDemanda;
 				$filtro = $filtro . $conector . $strFiltroTpDemanda;
 				//throw new excecaoAtributoInvalido($strFiltroTpDemanda);

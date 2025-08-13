@@ -902,8 +902,7 @@ Class voContratoInfo extends voentidade{
 	function validaCNPJ(){
 	    $contratoPNCP = $this->contratoPNCP;
 	    if(isAtributoValido($contratoPNCP)){
-	        $fonte = dominioTipoFonteRecurso::getTpFontePorTpContrato($this->tipo);
-	        $cnpjTermo = acessoSistemasExternos::getCNPJPorFonte($fonte);
+	        $cnpjTermo = acessoSistemasExternos::getCNPJPorContrato($this);
 	        $cnpjPNCP = getCNPJPorNumeroContratoPNCP($contratoPNCP);
 	        if($cnpjTermo != $cnpjPNCP){
 	            $cnpjTermoForm = documentoPessoa::getNumeroDocFormatado($cnpjTermo, true);

@@ -42,6 +42,33 @@ Class dominioTipoFonteRecurso extends dominio{
 		);
 	}
 	
+	static function getColecaoUG(){
+	    return array(
+	            static::$CD_TESOURO => array(dominioUGSolicCompra::$CD_UG_150101, dominioUGSolicCompra::$CD_UG_290301),
+	            static::$CD_PROFISCO => array(dominioUGSolicCompra::$CD_UG_150110),
+	    );
+	}
+	
+	static function getTpFontePorUG($cdUG){
+	    $retorno = null;
+	    if(!isAtributoValido($cdUG)){
+	        throw new excecaoAtributoObrigatorio("Codigo da UG nao pode ser nulo.");
+	    }
+	    $array = static::getColecaoUG();
+	    foreach ($array as $fonte => $arrayUG){
+	        if(in_array($cdUG, $arrayUG)){
+	            $retorno = $fonte;
+	            break;
+	        }
+	    }
+	    return $retorno;
+	}
+	
+	/**
+	 * @deprecated
+	 * @param string $tpcontrato
+	 * @return NULL|string[]
+	 */
 	static function getTpFontePorTpContrato($tpcontrato){
 	    $retorno = null;
 	    if(!isAtributoValido($tpcontrato)){

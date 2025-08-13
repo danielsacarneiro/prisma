@@ -1652,7 +1652,7 @@ function getCheckBoxBoolean($idRadio, $nmRadio, $chave, $checked = null, $comple
 
 	$retorno = "$textoHTMLAnterior<INPUT type='checkbox' id='" . $idRadio . "' name='" . $nmRadio . "' value='" . $chave . "' " . $strchecked . " $complementoHTML >";
 	if($descricao != null){
-		$retorno.= "$descricao";		
+		$retorno.= "&nbsp;$descricao";		
 	}
 	$retorno.= "$legenda";
 	
@@ -1679,6 +1679,14 @@ function getCheckBoxArray($pArray) {
 	$isDetalhamento = $pArray[7];
 	$textoHTMLAnteriorPorItem = $pArray[8]; 
 	$pLegendaAjuda = $pArray[9];
+	$classCheck = $pArray[10];
+	
+	if(isAtributoValido($classCheck) && isAtributoValido($descricao)){
+	    $jsclickcheck = "checkresp.click()";
+	    //$jsclick = "onClick=\"javascript:var checkresp=getElementById('$idRadio');checkresp.checked=!checkresp.checked;\"";
+	    $jsclick = "onClick=\"javascript:var checkresp=getElementById('$idRadio');$jsclickcheck;\"";
+	    $descricao = "<span class='$classCheck' $jsclick> $descricao</span>";	    
+	}
 		
 	if($isDetalhamento){
 		//$complementoHTML .= " readonly ";
@@ -1761,6 +1769,21 @@ function getInputData($idText, $nmText, $value, $class = null, $complementoHTML 
 }
 
 function getInputText($idText, $nmText, $value, $class = null, $size = null, $maxlength = null, $complementoHTML = null) {
+    return getInputTextGenerico(array($idText, $nmText, $value, $class, $size, $maxlength, $complementoHTML));
+}
+/**
+ * ja tem uma funcao getInputTextArray
+ * @param array $parray
+ * @return string
+ */
+function getInputTextGenerico($parray) {
+    $idText=$parray[0];
+    $nmText=$parray[1];
+    $value=$parray[2];
+    $class=$parray[3];
+    $size=$parray[4];
+    $maxlength=$parray[5];
+    $complementoHTML=$parray[6];
 	
 	if ($size == null) {
 		if($value != null){

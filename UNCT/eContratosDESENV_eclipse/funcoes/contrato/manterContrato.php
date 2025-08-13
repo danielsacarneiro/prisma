@@ -178,6 +178,7 @@ function isObjetoValido(){
 function isFormularioValido() {
 	var documento = document.frm_principal;
 	var campoFormularioValido = documento.<?=voentidade::$ID_REQ_IN_FORMULARIO_VALIDO?>;
+	var campoTipoContrato = document.getElementById("<?=vocontrato::$nmAtrTipoContrato?>");
 	var campoEspecieContrato = documento.<?=vocontrato::$nmAtrCdEspecieContrato?>;
 	var campoCaracteristicas = documento.<?=$idCampoCarac?>;
 	var nmCampoCaracteristicas = "<?=$nmCampoCarac?>";
@@ -236,8 +237,10 @@ function isFormularioValido() {
 	var isApostilamento = campoEspecieContrato.value == "<?=dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO?>";
 	var isApostilamentoReajuste = isApostilamento && isReajuste;
 
+	var strTipoContratoPermitemRetro = "<?=dominioTipoContrato::$CD_TIPO_TAC?>";
+	var isTipoContratoPermitemRetro = campoTipoContrato.value == strTipoContratoPermitemRetro;
 	var strTermosPermitemRetro = "<?=getStringDoArrayComSeparador(dominioEspeciesContrato::getColecaoTermosPermitemRetroativo())?>";
-	var isTermoPermiteRetro = strTermosPermitemRetro.indexOf(campoEspecieContrato.value) != -1;
+	var isTermoPermiteRetro = strTermosPermitemRetro.indexOf(campoEspecieContrato.value) != -1 || isTipoContratoPermitemRetro;
 	var permiteDataRetroativa = isTermoPermiteRetro || isApostilamentoReajuste;
 	
 	var isConvalidacao = isItemCheckBoxSelecionado(nmCampoCaracteristicas, "<?=dominioTipoDemandaContrato::$CD_TIPO_CONVALIDADO?>");

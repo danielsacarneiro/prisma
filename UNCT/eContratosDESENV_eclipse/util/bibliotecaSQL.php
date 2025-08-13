@@ -455,6 +455,21 @@ function getColecaoComoStringFormatada($colecaoValores, $isString=false, $compar
 	return getSQLStringFormatadaColecaoIN($colecaoValores, $isString, $comparenteses);
 }
 
+/**
+ * pra ajudar na localizacao
+ * @return string
+ */
+function getArraySQLComoStringFormatadaIN($colecaoValores, $isString=false, $comparenteses=false){
+    return getSQLStringFormatadaColecaoIN($colecaoValores, $isString, $comparenteses);
+}
+
+/**
+ * funcao oficial formatacao colecao para funcao sql IN
+ * @param array $colecaoValores
+ * @param boolean $isString
+ * @param boolean $comparenteses
+ * @return string|array
+ */
 function getSQLStringFormatadaColecaoIN($colecaoValores, $isString=false, $comparenteses=false) {
 	$separador = ",";
 	$retorno = getColecaoEntreSeparadorAspas ( $colecaoValores, $separador, $isString );	

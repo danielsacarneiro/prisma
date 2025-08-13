@@ -939,6 +939,74 @@ class dbDemandaTramitacao extends dbprocesso {
 	    }	    
 	}
 	
+	/**
+	 * funcao para envio do SEI pelo econti
+	 * @param vodemanda $vo
+	 * @param voDemandaTramitacao $voDemandaTramitacao
+	 */
+	function enviarProcessoSEI($vo, $unidadedestino, $andamento=null, $voDemandaTramitacao=null){
+	    try{
+	        if($voDemandaTramitacao != null){
+	            $cdSetorDestino = $voDemandaTramitacao->cdSetorDestino;
+	        }
+	        
+	        if(isAtributoValido($andamento)){
+	            $conector = "\n";
+	        }
+	        
+	        if(!isAtributoValido($unidadedestino)){
+	            throw new excecaoAtributoObrigatorio("Unidade destino não informada.");
+	        }
+	        	        
+	        $cdrespdemanda = $vo->cdPessoaRespUNCT;
+	        $vousuarioinfo = getVOUsuarioInfoLogado(false);
+	        $isResponsavelSelecionado = $vousuarioinfo != null;
+	        if($isResponsavelSelecionado){
+	            $sei = $vo->prt;
+	            if(!isAtributoValido($sei)){
+	                $sei = getAtributoHTMLGETouPOST(voDemanda::$ID_REQ_PRTPrincipal);
+	            }
+	            if(isAtributoValido($sei)){
+	                $idusu = $vousuarioinfo->idSEI;
+	                $loginusu = getLoginDeEmail($vousuarioinfo->email);	                
+	                if(isAtributoValido($idusu) && isAtributoValido($loginusu)){
+	                    $objWS = getObjetoComunicacaoSEI();
+	                    $ret = getDadosConsultarSEI($sei, $objWS);
+	                    if(isAtributoSEIValido($ret)){
+	                        $arrayunidades = $ret->UnidadesProcedimentoAberto;
+	                        $temunidades = isAtributoSEIValido($arrayunidades);
+	                        $idGEAC = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC);
+	                        //$idGEAC = "110007702"
+	                        $objetoUnidade = getRegistroPorIdUnidade($arrayunidades, $idGEAC);	                        
+	                        if($temunidades && isAtributoSEIValido($objetoUnidade)){
+                                $arrayatribuicao = array($objWS, $idGEAC);
+                                $andamento .= $conector . "Processo enviado pelo usuário '$loginusu'.";
+                                $status = enviarProcessoSEI($sei, $unidadedestino, $andamento, $arrayatribuicao);
+                                if($status){
+                                    $vo->acrescentarMsgComplementarRetornoTela("SEI tramitado com sucesso pelo usuário '$loginusu'.");
+                                }else{
+                                    $vo->acrescentarMsgComplementarRetornoTela("Falha ao tramitar SEI pelo usuário '$loginusu'.");
+                                }
+	                        }else{
+	                            $vo->acrescentarMsgComplementarRetornoTela("Necessário que o SEI '$sei' esteja aberto em unidades autorizadas para envio automático.");
+	                        }
+	                    }else{
+	                        $vo->acrescentarMsgComplementarRetornoTela("SEI '$sei' inexistente.");
+	                    }
+	                }else{
+	                    $vo->acrescentarMsgComplementarRetornoTela("Não identificado usuário SEI para envio automático| Id.SEI: '$idusu' e Login: '$loginusu'");
+	                }
+	            }else{
+	                $vo->acrescentarMsgComplementarRetornoTela("SEI não informado para envio automático.");
+	            }
+	        }else{
+	            $vo->acrescentarMsgComplementarRetornoTela("Para envio do processo SEI, é obrigatória a indicação do usuário logado.");
+	        }
+	    }catch (Exception $ex){
+	        $vo->acrescentarMsgComplementarRetornoTela("Erro enviando automaticamente SEI: <br> " . $ex->getMessage());
+	    }
+	}
+	
 	function isVODocUploadSEIPermitido($vodoc){
 		//return $vodoc != null && dominioTpDocumento::$CD_TP_DOC_PUBLICACAO == $vodoc->tp;
 		return $vodoc != null;

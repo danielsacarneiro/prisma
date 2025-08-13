@@ -136,20 +136,6 @@ function isFormularioValido() {
 		return false;			
 	}	
 
-	/*if(classificacao == "<?=dominioClassificacaoContrato::$CD_LOCACAO_VEICULO?>"
-		&& "<?=getArrayComoStringCampoSeparador(dominioAutorizacao::getColecaoAutorizacaoSAD())?>".indexOf(campoAutorizacao.value) == -1){
-		exibirMensagem("<?=dominioClassificacaoContrato::$DS_LOCACAO_VEICULO.":"?>" + "<?=voContratoInfo::getTextoAlertaManifestacaoSAD()?>");
-		return false;
-		//campoAutorizacao.value = "<?=dominioAutorizacao::$CD_AUTORIZ_SAD?>";			
-	}		
-
-	if(inEstudoTecnicoSAD != "" && inEstudoTecnicoSAD != "<?=dominioEstudoTecnicoSAD::$CD_NAO_SEAPLICA?>"
-		&& "<?=getArrayComoStringCampoSeparador(dominioAutorizacao::getColecaoAutorizacaoSAD())?>".indexOf(campoAutorizacao.value) == -1){
-		exibirMensagem("Estudo Técnico: " + "<?=voContratoInfo::getTextoAlertaManifestacaoSAD()?>");
-		return false;
-		//campoAutorizacao.value = "<?=dominioAutorizacao::$CD_AUTORIZ_SAD?>";			
-	}*/
-
 	if(!isCheckBoxSelecionado(nmCampoCaracteristicas, true)){
 		exibirMensagem("Selecione pelo menos um item no 'checkbox' 'Características'.");		
 		return false;		
@@ -374,8 +360,7 @@ function atualizarComboClasseObjeto(){
 	$nmfuncaoLoadClasseObjeto = "carregaComboClasseObjeto";
 	$nmDivClasseObjeto = "divClasseObjeto";
 	$cdClassificacao = $vo->cdClassificacao;
-	$chaveajax = getChaveAjaxClasseObjetoContrato($vo);
-	$jsLoadClasseObjeto = "$nmfuncaoLoadClasseObjeto('$nmDivClasseObjeto','$chaveajax');";	
+	$chaveajax = getChaveAjaxClasseObjetoContrato($vo);	
 	?>
 	var campoclassificacao = getElementByIdValido("<?=voContratoInfo::$nmAtrCdClassificacao?>");
 

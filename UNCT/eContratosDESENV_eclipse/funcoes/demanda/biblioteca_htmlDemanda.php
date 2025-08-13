@@ -2857,5 +2857,100 @@ function incluirTramitacaoDemanda($cdSetorOrigem, $cdSetorDestino, $registroDema
     //encaminharDemanda(&$vo, $comControleTransacao=true, $vocontratoatualizado=null, $isTramitacaoPrincipal=true, $forcarNAOalterarVOPAI=false) {
 }
 
+/**
+ * ATENCAO: na dinamica atual as funcoes exibirHTMLConsultaUnidadesSEI e getComponenteConsultaUnidadesSEI ESTAO TOTALMENTE VINCULADAS
+ * CUIDADO AO ALTERAR QQ UMA DELAS  
+ * @param voContratoInfo $vocontratoinfo
+ * @return string
+ */
+function exibirHTMLConsultaUnidadesSEI($paramajax=null, $nmfuncaoJSAjax="getDadosUnidadesSEIAjax", $nmDiv="div_generico", $idTextInputDados="idInputDados"){
+    $nmFuncaoAtualizarJS = "atualizarUnidadesSEI";
+    $arraytext = array($idTextInputDados, $idTextInputDados, $value);
+    $arraytext[4] = 8;
+    $arraytext[6] = " onKeyUp='$nmFuncaoAtualizarJS()'";
+    $campoinput = getInputTextGenerico($arraytext);
+    
+    $idTextDS = voDemandaTramitacao::$nmAtrIdUnidadeSEIEnvio;
+    $arraytext = array($idTextDS, $idTextDS, $value, constantes::$CD_CLASS_CAMPO_READONLY);
+    $arraytext[4] = 40;
+    $campods = getInputTextGenerico($arraytext);
+        
+    /*** define a chave e funcao q sera passada para o ajax ****/
+    //pega o nome da funcao atual para ser chamada pelo ajax quando necessario
+    $nmfuncao = "getComponenteConsultaUnidadesSEI";
+    if(isAtributoValido($paramajax)){
+        $FUNCAOQUERY = "&funcao=$nmfuncao";
+        $CHAVEQUERYparam = $paramajax . $FUNCAOQUERY;
+    }
+    /*** define a chave q sera passada para o ajax ****/    
+    
+    $campoinput .= $campods. getBorracha(array($idTextInputDados, $idTextDS, $idTextUnidadesEnvio), "limpaCampoDiv('$nmDiv');");
+    $retorno .= "<b>Unidades.SEI</b>: " . $campoinput . exibirHTMLAjaxJSDivGenerico($CHAVEQUERYparam, $nmfuncaoJSAjax, $nmDiv);          
+    
+    $funcaoJSPaginaAtualizar = "\nfunction $nmFuncaoAtualizarJS(){"
+	 . "\nvar campoinputdados = getElementByIdValido('$idTextInputDados');"
+	 . "\nvar input = campoinputdados.value;"
+	 . "\nvar chave = input + '&funcao=$nmfuncao';"	 	 
+	 . "\nif(input.length>2){" . $nmfuncaoJSAjax ."('$nmDiv',chave);}"
+	 . "\n}";
+	 
+	 $scriptjs = $funcaoJSPaginaAtualizar;
+	 
+	 $retorno .= getTagHtmlJavaScript($scriptjs);
+    
+    return $retorno;
+}
+
+function getComponenteConsultaUnidadesSEI($chavehtmlajax){
+    $array = getColecaoUnidadesSEIFormatada();
+    $tam = sizeof($array);
+    $qt = 0;
+    $separador = "|"; 
+    $idTextDS = voDemandaTramitacao::$nmAtrIdUnidadeSEIEnvio;
+    
+    $jsapagarocorrencia = "campoDSSEI.value=campoDSSEI.value.replaceAll(valor,'');"; 
+    //$js = "onClick=\"var campoDSSEI = getElementByIdValido('$idTextDS');campoDSSEI.value += this.value + '$separador';campoDSSEI.value = removerUltimaString('$separador', campoDSSEI.value);\"";
+    $js = "onClick=\"var campoDSSEI = getElementByIdValido('$idTextDS');var valor=this.value+'$separador';if(campoDSSEI.value.indexOf(valor)==-1){campoDSSEI.value += valor;}else{ $jsapagarocorrencia}\"";
+    foreach ($array as $chave => $registro){
+        if(existeStr1NaStr2PHP($chavehtmlajax, $registro)){
+            $nmRadio = "unidadesei";
+            $idRadio = getIdComponenteHTMLPorChave($nmRadio, $chave);  
+                
+            $array = array($idRadio, $nmRadio, $chave);
+            $array[5] = $registro;
+            //$array[10] = "destaque-borda-arredondada";//getCorClassDestaqueBordaRedonda("_azul");
+            $array[4] = $js;
+            $array[10] = getCorClassDestaqueBordaRedonda("_branco");
+            $checkbox = getCheckBoxArray($array);
+            $str .= "$checkbox<br>";
+            $qt++;            
+        }        
+    }
+
+    $qt = complementarZerosAEsquerda($qt,2);
+    $str .= getTextoHTMLNegrito("$qt registros encontrados!");    
+    $html = $str;    
+    return $html;
+}
+
+/**
+ * consulta as unidades SEI
+ * verificar a possibilidade de criar filtros para as unidades SEI
+ * @return string
+ */
+function getColecaoUnidadesSEIFormatada(){
+    $ret = listarUnidadesSEI();
+    if(isResponseAPISEIValido($ret)){
+        foreach ($ret as $stclassUnidade){
+            $idunidade = $stclassUnidade->IdUnidade;
+            $sigla = $stclassUnidade->Sigla;
+            $descricao = $stclassUnidade->Descricao;
+            $retorno[$idunidade] = "$sigla - $descricao";
+        }
+    }
+    return $retorno;
+}
+
+
 
 ?>

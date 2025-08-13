@@ -315,10 +315,11 @@ function getContratoDetalhamentoParam($arrayParametro) {
 					$linkSistemasExternos = getTextoHTMLTagMouseOver($linkSistemasExternos, "Cadastro dispensado: valor global do contrato abaixo do limite de $vlDispensaMoeda, definido pela ".dominioSituacaoContratoLicon::$DS_SITUACAO_DISPENSADO_VALOR." !");
 				}
 				echo " | " . $linkSistemasExternos;				
-				//$voContrato = new vocontrato();
-				if(isTAC($voContrato)){
-				    $idRemessaTCEMater = $voContrato->idRemessaTCE;
+				//$voContrato = new vocontrato();				
+				if(isTAC($voContrato) && !isAtributoValido($idRemessaTCEMater)){
+				    $idRemessaTCEMater = $voContrato->idRemessaTCE; 
 				} 
+				
 				if(isAtributoValido($idRemessaTCEMater)){
     				$linkRemessaTCE = getLinkTexto("TCE", getLinkContratoTCE($voContrato, $idRemessaTCEMater), null, false, true); 
     				echo " | $linkRemessaTCE";
@@ -3425,7 +3426,7 @@ function isPermiteDtFimVigenciaTermoNula($pArray){
 		}
 		
 		if($voContratoInfo == null){
-			throw new excecaoAtributoObrigatorio("Verifique se o contrato 'informações adicionais' foi corretamente indicado.");
+			throw new excecaoAtributoObrigatorio("Cadastre o contrato em ", null, new voContratoInfo());
 		}else if(!isAtributoValido($inPrazoProrrogInfo)){
 			$voContratoInfo = new voContratoInfo();
 			throw new excecaoAtributoObrigatorio("Verifique se o 'inPrazoProrrogInfo' do contrato foi corretamente indicado|" . getTextoHTMLNegrito(voContratoInfo::getTituloJSP()));
@@ -7317,7 +7318,7 @@ function getComponenteCamposSisteasExternos($vo, $isDetalhamento=false, $require
         
         $arrayBidimensionalLinhaXCelula[] = array(
                 "&nbsp;<b>TCE</b>.Id.Contratação:",
-                getTextoHTMLTagMouseOver("", "Id. do Processo da contratação gerado pelo Remessa TCE - ex.formato: 60067607") . $campoPLRemessaTCECd,
+                getTextoHTMLTagMouseOver("", "Id. do Processo da contratação gerado pelo Remessa TCE, APENAS QUANDO NECESSÁRIO - ex.formato: 60067607") . $campoPLRemessaTCECd,
         );
         $arrayBidimensionalLinhaXCelula[] = array(
             "&nbsp;<b>PNCP</b>.Contratação(PL):",
@@ -7458,31 +7459,33 @@ function getHTMLComboClasseObjetoContrato($chavehtmlajax){
     $cdClassificacaoContrato = $array[0];
     $cdClasseObjeto = $array[1];
     
-    $colecao = array();
+    $html = "<b>Não.tem</b>";
     //if(isAtributoValido($cdClassificacaoContrato) && in_array($cdClassificacaoContrato, array_keys(dominioClassificacaoContratoRemessaTCE::getColecaoClassificacaoObjeto()))){
     if(isAtributoValido($cdClassificacaoContrato)){
         $colecao = dominioClassificacaoObjetoObras_Engenharia::getColecaoPorClassificacao($cdClassificacaoContrato);
-        $idclassobjeto = voContratoInfo::$nmAtrCdClasseObjeto;
-        $arrayCombo = array(
-                $idclassobjeto,
-                $idclassobjeto,
-                $cdClasseObjeto,
-                true,
-                null,
-                "camponaoobrigatorio",
-                false,
-                ""
-        );
-        $arrayCombo[14] = dominioClassificacaoObjetoObras_Engenharia::getColecaoOpcaoDesabilitadas();
+        if($colecao != null){
+            $idclassobjeto = voContratoInfo::$nmAtrCdClasseObjeto;
+            $arrayCombo = array(
+                    $idclassobjeto,
+                    $idclassobjeto,
+                    $cdClasseObjeto,
+                    true,
+                    null,
+                    "camponaoobrigatorio",
+                    false,
+                    ""
+            );
+            $arrayCombo[14] = dominioClassificacaoObjetoObras_Engenharia::getColecaoOpcaoDesabilitadas();
+            $html = dominioClassificacaoObjetoObras_Engenharia::getComboSelect($colecao)->getHtmlComboArray($arrayCombo);
+        }
     }
     //$descricaoDiv="teste", $nmDiv="div_generico", $nmfuncaojs=""){
-    $html = "|Classe.Objeto(Obra): ". dominioClassificacaoObjetoObras_Engenharia::getComboSelect($colecao)->getHtmlComboArray($arrayCombo);    
+    $html = "|Classe.Objeto(Obra): ". $html;    
     
     return $html;
 }
 
-/**
- * 
+/** 
  * @param voContratoInfo $vocontratoinfo
  * @return string
  */

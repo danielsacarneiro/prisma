@@ -39,6 +39,7 @@ Class dominioTpTermoContratoSistemasExternos extends dominio{
 	}
 
 	/**
+	 * usar o getTipoTermo
 	 * @deprecated
 	 * @return string[]
 	 */	
