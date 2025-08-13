@@ -100,34 +100,34 @@ try{
     varDumpAdmin($array);*/
 	
 
-	$SEI = "1500000349.000001/2025-84";
-	
+	$SEI = "1500000349.000001/2025-84";	
+	$SEI = "1500000349000001202584";
 	dominioTabelas::$IS_SERVIDOR_SEI_TREIN = true;
 	
-	$filtro = getFiltroMensageriaAEnviarEmail();
-	$filtro->anoContrato = 2023;
-	$filtro->cdContrato = 1;
-	$filtro->inHabilitado = null;
-	$filtro->inVerificarPeriodoVigente = null;
-	$filtro->inTrazerDadosOrgaoGestorSuperior = true;
-	//pega somente os alertas para os contratos que serao prorrogados
-	$filtro->inSeraProrrogado = constantes::$CD_SIM;
+	$vodemtram = new voDemandaTramitacao();
+	$vodemtram->cd = 273;
+	$vodemtram->ano = 2025;
+	$vodemtram->sq = 3;
+	$dbdemandatram = new dbDemandaTramitacao();
+	$vodemtram = $dbdemandatram->consultarPorChaveVO($vodemtram);
+		
+	$vodemanda = $vodemtram->getVOPai(true);
 	
-	$dbMensageria = new dbMensageria ();
-	/*$colecao = $dbMensageria->consultarTelaConsulta ( new voMensageria (), $filtro );
-	imprimeColecao($colecao);*/
+	$vodemanda->prt = $SEI;
 	
-	//include_once 'acessoQlikSense.php';
+	$dbdemandatram->enviarProcessoSEI($vodemtram, $vodemanda, array(110011582, 110011584));
 	
-	$ret = listarUnidadesSEI();
-	varDumpAdmin($ret);
+	varDumpAdmin($vodemanda->getMensagemRetornoTelaSucesso());
 	
-	/*$filtro = getFiltroContratosAVencer(constantes::$CD_NAO);	
-	$filtro->anoContrato = 2024;
-	$filtro->cdContrato = 9;
-	$colecao = consultarContratosAlerta($filtro);*/	
-
+	//$ret = enviarProcessoSEI($SEI, array(110011582, 110011584), "testando andamento para unidade sem email");
+	//varDumpAdmin($ret);
 	
+	// DILC "110006494";
+	// SECRETARIA DILC "110011584"
+	//geac 110011582	
+	
+	/*$ret = listarUnidadesSEI();
+	varDumpAdmin($ret);*/
 	?>
 
 <HTML>

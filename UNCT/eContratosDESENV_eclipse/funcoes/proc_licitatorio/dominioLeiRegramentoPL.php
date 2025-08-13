@@ -43,7 +43,7 @@ Class dominioLeiRegramentoPL extends dominio{
     
     static function getColecao(){
         return array(
-                self::$CD_LEI_PREGAO => self::$DS_LEI_PREGAO,
+                //self::$CD_LEI_PREGAO => self::$DS_LEI_PREGAO,
                 self::$CD_LEI_COVID => self::$DS_LEI_COVID,
                 self::$CD_LEI_BID_BIRD => self::$DS_LEI_BID_BIRD,
                 self::$CD_LEI_8666  => static::$DS_LEI_8666,

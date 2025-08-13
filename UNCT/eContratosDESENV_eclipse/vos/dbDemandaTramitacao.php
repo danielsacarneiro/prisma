@@ -941,24 +941,21 @@ class dbDemandaTramitacao extends dbprocesso {
 	
 	/**
 	 * funcao para envio do SEI pelo econti
-	 * @param vodemanda $vo
 	 * @param voDemandaTramitacao $voDemandaTramitacao
+	 * @param vodemanda $vo
 	 */
-	function enviarProcessoSEI($vo, $unidadedestino, $andamento=null, $voDemandaTramitacao=null){
-	    try{
-	        if($voDemandaTramitacao != null){
-	            $cdSetorDestino = $voDemandaTramitacao->cdSetorDestino;
-	        }
-	        
-	        if(isAtributoValido($andamento)){
-	            $conector = "\n";
+	function enviarProcessoSEI($voDemandaTramitacao, $vo, $unidadedestino = null){
+	    try{	        
+	        if(!isAtributoValido($unidadedestino)){
+	            $unidadedestino = getAtributoHTMLGETouPOST(voDemandaTramitacao::$nmAtrIdUnidadeSEIEnvio);
+	            $unidadedestino = explode(voDemandaTramitacao::$CD_CAMPO_SEPARADOR_UNIDADES_SEI, $unidadedestino);
 	        }
 	        
 	        if(!isAtributoValido($unidadedestino)){
+	            $msgamigavel = true;
 	            throw new excecaoAtributoObrigatorio("Unidade destino não informada.");
 	        }
 	        	        
-	        $cdrespdemanda = $vo->cdPessoaRespUNCT;
 	        $vousuarioinfo = getVOUsuarioInfoLogado(false);
 	        $isResponsavelSelecionado = $vousuarioinfo != null;
 	        if($isResponsavelSelecionado){
@@ -980,7 +977,12 @@ class dbDemandaTramitacao extends dbprocesso {
 	                        $objetoUnidade = getRegistroPorIdUnidade($arrayunidades, $idGEAC);	                        
 	                        if($temunidades && isAtributoSEIValido($objetoUnidade)){
                                 $arrayatribuicao = array($objWS, $idGEAC);
-                                $andamento .= $conector . "Processo enviado pelo usuário '$loginusu'.";
+                                
+                                $andamento = $voDemandaTramitacao->textoTram;
+                                if(isAtributoValido($andamento)){
+                                    $conector = "\n";
+                                }                                
+                                $andamento .= $conector. "Processo remetido pelo usuário '$loginusu'.";
                                 $status = enviarProcessoSEI($sei, $unidadedestino, $andamento, $arrayatribuicao);
                                 if($status){
                                     $vo->acrescentarMsgComplementarRetornoTela("SEI tramitado com sucesso pelo usuário '$loginusu'.");
@@ -1003,7 +1005,11 @@ class dbDemandaTramitacao extends dbprocesso {
 	            $vo->acrescentarMsgComplementarRetornoTela("Para envio do processo SEI, é obrigatória a indicação do usuário logado.");
 	        }
 	    }catch (Exception $ex){
-	        $vo->acrescentarMsgComplementarRetornoTela("Erro enviando automaticamente SEI: <br> " . $ex->getMessage());
+	        if($msgamigavel){
+	            $vo->acrescentarMsgComplementarRetornoTela("Sem indicação de envio automático do SEI.");
+	        }else{
+	           $vo->acrescentarMsgComplementarRetornoTela("Erro enviando automaticamente SEI: <br> " . $ex->getMessage());
+	        }
 	    }
 	}
 	
@@ -1378,10 +1384,12 @@ class dbDemandaTramitacao extends dbprocesso {
 				$this->confirmarEnvioEmailTramitacao($vo);				
 				
 				try{
-				        $this->atualizarSEIDistribuicao($vo->getVOPai(), $vo);
+				    $this->atualizarSEIDistribuicao($vo->getVOPai(), $vo);
 				}catch ( Exception $ex ){
-				        $vo->acrescentarMsgComplementarRetornoTela("Erro ao atribuir Usuário SEI: " . $ex->getMessage());
-				}				
+				    $vo->acrescentarMsgComplementarRetornoTela("Erro ao atribuir Usuário SEI: " . $ex->getMessage());
+				}
+
+                $this->enviarProcessoSEI($vo, $voDemandaPaiAlterar);								
 			}
 			
 		} catch ( Exception $e ) {

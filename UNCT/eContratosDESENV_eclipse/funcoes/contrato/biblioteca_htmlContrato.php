@@ -3410,10 +3410,7 @@ function isCompativelTpContratoModXCaracteristicas($tpMod , $inCaracContrato){
 function isPermiteDtFimVigenciaTermoNula($pArray){
 	$vocontrato = $pArray[0];
 	$voContratoInfo = $pArray[1];
-	$levantarExcecao = $pArray[2];
-	if($levantarExcecao == null){
-		$levantarExcecao = true;
-	}
+	$levantarExcecao = getAtributoComoBooleano($pArray[2],true);
 	
 	$inCaracteristicasTermo = $vocontrato->inCaracteristicas;
 	$inPrazoProrrogInfo = $voContratoInfo->inPrazoProrrogacao;

@@ -3074,7 +3074,7 @@ function meuConfirmPersonalizado(mensagem, textoBotaoConfirmar = 'Sim', textoBot
     popupContainer.style.textAlign = 'center';
 
     const mensagemElemento = document.createElement('p');
-    mensagemElemento.textContent = mensagem;
+    mensagemElemento.innerHTML  = mensagem;
     popupContainer.appendChild(mensagemElemento);
 
     const botaoConfirmar = document.createElement('button');

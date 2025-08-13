@@ -202,6 +202,7 @@ class dominioFaseDemanda extends dominio {
 		$retorno = array (
 				dominioTipoDemanda::$CD_TIPO_DEMANDA_CONTRATO,
 				dominioTipoDemanda::$CD_TIPO_DEMANDA_ARP,
+		        dominioTipoDemanda::$CD_TIPO_DEMANDA_TAC
 		);	
 		return $retorno;
 	}

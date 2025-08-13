@@ -1554,8 +1554,57 @@ function getDataComoString(pData) {
 	}
 }
 
-function avancarDataComQtDias(pDataReferencia, pQtDias) {
+/**
+ * Detecta se uma string de data está no formato brasileiro (dd/mm/aaaa).
+ *
+ * @param {string} dataString A string de data a ser validada.
+ * @returns {boolean} Retorna true se a data estiver no formato dd/mm/aaaa, e false caso contrário.
+ */
+function isFormatoBrasileiro(dataString) {
+    // Expressão regular para validar o formato dd/mm/aaaa
+    //
+    // ^                 -> Início da string
+    // (0[1-9]|[12][0-9]|3[01]) -> Valida o dia (01 a 31)
+    // \/                -> Procura a barra literal
+    // (0[1-9]|1[0-2])   -> Valida o mês (01 a 12)
+    // \/                -> Procura a barra literal
+    // ([0-9]{4})        -> Valida o ano com exatamente 4 dígitos
+    // $                 -> Fim da string
+    const regex = /^(0[1-9]|[12][0-9]|3[01])\/(0[1-9]|1[0-2])\/([0-9]{4})$/;
 
+    // O método test() retorna true se a string corresponder à regex
+    return regex.test(dataString);
+}
+
+/**
+ * Retorna uma data formatada de acordo com o formato desejado.
+ *
+ * @param {string} dataEntrada A data que será formatada (ex: '2025-08-14').
+ * @param {boolean} formatoBrasil Define o formato da saída.
+ * Se true: 'dd/mm/aaaa'. Se false: 'aaaa/mm/dd'.
+ * @returns {string} A data formatada.
+ */
+function formatarData(dataEntrada, formatoBrasil=true) {
+    // Cria um objeto Date a partir da data de entrada
+    const data = new Date(dataEntrada);
+
+    // Obtém o dia, mês e ano
+    // O método getMonth() retorna o mês de 0 a 11, então somamos 1
+    const dia = String(data.getDate()).padStart(2, '0');
+    const mes = String(data.getMonth() + 1).padStart(2, '0');
+    const ano = data.getFullYear();
+
+    // Usa a lógica condicional para determinar o formato
+    if (formatoBrasil === true) {
+        // Formato brasileiro: dd/mm/aaaa
+        return `${dia}/${mes}/${ano}`;
+    } else {
+        // Formato padrão: aaaa/mm/dd
+        return `${ano}/${mes}/${dia}`;
+    }
+}
+
+function avancarDataComQtDias(pDataReferencia, pQtDias) {
 	try {
 		mes = parseInt(pDataReferencia.substring(3, 5), 10) - 1;
 		data = new Date(pDataReferencia.substring(6,10), mes, pDataReferencia.substring(0,2));		
@@ -1565,7 +1614,7 @@ function avancarDataComQtDias(pDataReferencia, pQtDias) {
 
 	dataMiliSeconds = data.getTime();
 
-	pDataFinal = dataMiliSeconds + (pQtDias * 86400000);
+	pDataFinal = dataMiliSeconds + ((pQtDias-1) * 86400000);
 	
 	dtRetorno = new Date(pDataFinal);
 	
@@ -1991,7 +2040,8 @@ function formataCampoPeriodoDatasPorPrazo(pCampoChamada, pNmCampoDtInicio, pNmCa
 		//ALTERAR A DATA FINAL
 		if(isAtributoValido(pDataInicial)){
 			if(isDia){
-				pDataFinal = avancarDataComQtDias(pDataInicial, pVlPrazo);
+				pDataFinal = avancarDataComQtDias(pDataInicial, pVlPrazo);				
+				//alert(pDataFinal);				
 			}else if(isMes){
 				pDataFinal = avancarDataComQtMeses(pDataInicial, pVlPrazo); 
 				pDataFinal = avancarDataComQtDias(pDataFinal, -1);

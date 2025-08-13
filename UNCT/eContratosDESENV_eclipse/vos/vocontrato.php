@@ -468,9 +468,13 @@ include_once ("voProcLicitatorio.php");
     		$isSUiGeneres = existeItemNoArrayOuString(dominioCaracteristicasContratoInfo::$CD_CONTRATO_SUIGENERIS, $vocontratoinfo->inCaracteristicas);
     	}
     	
+    	//conforme boletim PGE TAC nao publicamos
+    	//Considerando que o boletim PGE 10/2022 sumariza o TAC e nada menciona a respeito da obrigatoriedade da publicação, manteremos sem publicacao
+    	$isPublicaTermo = in_array($this->cdEspecie, dominioEspeciesContrato::getColecaoTermosPublicacao()) && $this->tipo != dominioTipoContrato::$CD_TIPO_TAC;    	   	
+    	
     	if($isSUiGeneres){
     		$this->acrescentarMsgComplementarRetornoTela("Contrato '".dominioCaracteristicasContratoInfo::$DS_CONTRATO_SUIGENERIS."' não valida Dt.Publicação.");
-    	}else if(in_array($this->cdEspecie, dominioEspeciesContrato::getColecaoTermosPublicacao())){
+    	}else if($isPublicaTermo){
     		$retorno["Dt.Publicacao"] = $this->dtPublicacao;
     	}    	 
     	

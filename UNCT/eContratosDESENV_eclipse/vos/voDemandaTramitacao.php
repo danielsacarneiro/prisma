@@ -6,6 +6,7 @@ include_once("voDemandaContrato.php");
 
   Class voDemandaTramitacao extends voDemanda { 	
   	
+    static $CD_CAMPO_SEPARADOR_UNIDADES_SEI = "|";
   	static $MSG_INFO_DEMANDA_REGISTRADA_AUTO = "Tramitação registrada automaticamente!";
   	static $nmAtrInResponsabilidadePRT = "nmAtrInResponsabilidadePRT";
   	static $nmAtrFaseRegistroBanco = "nmAtrFaseRegistroBanco";

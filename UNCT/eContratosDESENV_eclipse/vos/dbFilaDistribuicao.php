@@ -27,7 +27,7 @@ class dbFilaDistribuicao extends dbprocesso {
 	}
 			
 	function consultarProxUsuFila($filtro) {
-		static::$FLAG_PRINTAR_SQL = true;
+		//static::$FLAG_PRINTAR_SQL = true;
 		$vo = new voFilaDistribuicao();
 		$isHistorico = $filtro->isHistorico ();
 		$nmTabelaWPUsers = vousuario::getNmTabelaStatic(false);

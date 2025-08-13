@@ -2905,7 +2905,7 @@ function getComponenteConsultaUnidadesSEI($chavehtmlajax){
     $array = getColecaoUnidadesSEIFormatada();
     $tam = sizeof($array);
     $qt = 0;
-    $separador = "|"; 
+    $separador = voDemandaTramitacao::$CD_CAMPO_SEPARADOR_UNIDADES_SEI; 
     $idTextDS = voDemandaTramitacao::$nmAtrIdUnidadeSEIEnvio;
     
     $jsapagarocorrencia = "campoDSSEI.value=campoDSSEI.value.replaceAll(valor,'');"; 

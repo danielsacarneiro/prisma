@@ -1378,6 +1378,7 @@ class dbDemanda extends dbprocesso {
 	 */
 	static function validarDadosContrato($voContrato, $vocontratoInfo=null, &$vodemanda = null, $voContratoMATER=null) {
 	    if($voContrato != null){
+	        //varDumpAdmin($vocontratoInfo);
 	        //$voContrato = new vocontrato();
 	        $array = $voContrato->getValoresAtributosObrigatorios ( $vocontratoInfo, $vodemanda );
 	        // var_dump($array);
@@ -1398,8 +1399,15 @@ class dbDemanda extends dbprocesso {
 	        
 	        $cdEspecie = $voContrato->cdEspecie;
 	        //NAO CADASTRA TERMO DE QUITACAO POR ENQT
-	        $isEspecieCadastrarLicon = $cdEspecie != dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOQUITACAO && (in_array ( $cdEspecie, array_keys ( dominioEspeciesContrato::getColecaoLicon () ) )
-	                || existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraValorContrato()), $inCaracteristicas));
+	        /*$isEspecieCadastrarLicon = $cdEspecie != dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOQUITACAO && (in_array ( $cdEspecie, array_keys ( dominioEspeciesContrato::getColecaoLicon () ) )
+	                || existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraValorContrato()), $inCaracteristicas)
+	                || existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraVigencia(false, false)), $inCaracteristicas)
+	                );*/
+	        $isEspecieCadastrarLicon = $cdEspecie != dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOQUITACAO 
+	        && (
+	                existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraValorContrato()), $inCaracteristicas)
+	                || existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraVigencia(false, false)), $inCaracteristicas)
+	                );
 	        
 	        //conforme art 14 RESOLUÇÃO tricunal de contas pe TC Nº 231, DE 27 DE MARÇO DE 2024
 	        //$vocontratoInfo = new voContratoInfo();

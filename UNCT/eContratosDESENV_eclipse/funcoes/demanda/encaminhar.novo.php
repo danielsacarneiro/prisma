@@ -83,6 +83,8 @@ try{
 		$nmCampoCaracteristicasDemTramHtml = $idCampoCaracteristicasDemTramHtml."[]";
 		
 		$nmVarColecaoCaracUsuInfo = "nmVarColecaoCaracUsuInfo"; 
+		
+		$nmVarJSColecaoUnidadesSEI = "nmVarJSColecaoUnidadesSEI";
 		?>
 <!DOCTYPE html>
 <HEAD>
@@ -633,7 +635,8 @@ async function isFormularioValido() {
 			return false;
 		}
 
-		var campoSEI = getElementByIdValido("<?=voDemandaTramitacao::$nmAtrProtocolo?>");
+		var nmcampoSEI = "<?=voDemandaTramitacao::$nmAtrProtocolo?>";
+		var campoSEI = getElementByIdValido(nmcampoSEI);
 		var isSeiVazio = !isAtributoValido(campoSEI.value);		
 		if(isSeiVazio && isInclusao){		
 			var resultSEI = await meuConfirmPersonalizado("Confirma operação sem informar SEI?");
@@ -643,17 +646,38 @@ async function isFormularioValido() {
 			}
 		}	
 
-		var nmcampoUnidadeSeiEnvio = "<?=voDemandaTramitacao::$nmAtrIdUnidadeSEIEnvio?>";
-		var campoUnidadeSeiEnvio = getElementByIdValido(nmcampoUnidadeSeiEnvio);
+		/** INDICACAO DAS UNIDADES DE ENVIO SEI*/
+		var campoUnidadeSeiEnvio = getElementByIdValido("<?=voDemandaTramitacao::$nmAtrIdUnidadeSEIEnvio?>");
 		var temEnvioSEI = campoUnidadeSeiEnvio != null && isAtributoValido(campoUnidadeSeiEnvio.value); 
+		var colecaoUnidades = <?=$nmVarJSColecaoUnidadesSEI?>;
+		var mensagemSEI = null;
 		if(temEnvioSEI){
+			//valida o SEI informado por questao de seguranca
+			if(!isCampoTextoValido(campoSEI, true)){
+				return false;
+			}
+				
 			var unidades = campoUnidadeSeiEnvio.value;
-			var resultconfirm = await meuConfirmPersonalizado("Confirma envio do SEI para as unidades '"+unidades+"' ?"); 
-			if(!resultconfirm){
-					return false;	 
-			}	 
+			var arrayIdsUnidades = unidades.split("<?=voDemandaTramitacao::$CD_CAMPO_SEPARADOR_UNIDADES_SEI?>");
+			var tamunidades = arrayIdsUnidades.length; 
+			//alert(tamunidades);
+			if(tamunidades>0){
+				var descricaounidades = "";
+				for(var indiceunid=0; indiceunid<tamunidades;indiceunid++){
+					var unidadeds = colecaoUnidades[arrayIdsUnidades[indiceunid]];
+					if(isAtributoValido(unidadeds)){
+						descricaounidades += "<br>" + unidadeds;
+					}
+				}
+				mensagemSEI = "Confirma envio do SEI para as unidades selecionadas?" + descricaounidades;
+				mensagemSEI += "<br><br>Esta operação implicará em mudanças diretas no sistema externo SEI!";
+				var resultconfirm = await meuConfirmPersonalizado(mensagemSEI); 
+				if(!resultconfirm){
+					return false;
+				}				
+			} 
 		}
-		
+				
 	}catch(exfim){
 		//exibirMensagem (exfim.error);
 		tratarExcecao(exfim);
@@ -1204,12 +1228,13 @@ echo getInputHidden(voDemanda::$ID_REQ_InExibirDemandasAConsolidar, voDemanda::$
 	            <TD class="campoformulario" colspan=3>				
 	            <INPUT type="hidden" value="<?=$vo->prt?>">
 	            <?php
-	            echo getInputHidden(voDemanda::$ID_REQ_PRTPrincipal, voDemanda::$ID_REQ_PRTPrincipal, $vo->prt);
+	            $nmCampoSEIPrincipal = voDemanda::$ID_REQ_PRTPrincipal;
+	            echo getInputHidden($nmCampoSEIPrincipal, $nmCampoSEIPrincipal, $vo->prt);
 	            $seilink = $vo->prt;	            
 	            //echo getSEIExibicaoPadraoEconti($seilink);	     
 	            $arraySEI = array($seilink);
 	            $arraySEI[8]=true;
-	            echo getSEIExibicaoPadraoEcontiArray($arraySEI);	                
+	            echo getSEIExibicaoPadraoEcontiArray($arraySEI);
 	            ?>
 	        </TR>	       
 			<TR>
@@ -1245,9 +1270,11 @@ echo getInputHidden(voDemanda::$ID_REQ_InExibirDemandasAConsolidar, voDemanda::$
 	             	echo getInputHidden($idInfoDocAutomatico, $idInfoDocAutomatico);
 	             }	  
 	             
-	             if(isUsuarioAdmin()){
-	                 echo "<br>".exibirHTMLConsultaUnidadesSEI();
-	             }
+	             $array = getColecaoUnidadesSEIFormatada();
+	             $varjs =  getColecaoComoVariavelJS($array, $nmVarJSColecaoUnidadesSEI);
+	             echo getTagHtmlJavaScript($varjs);	             
+	             
+	             echo retornaObjetoSEIValido("<br>".exibirHTMLConsultaUnidadesSEI());	             
 	             ?>
 				</TD>
 	        </TR>	        
@@ -1264,12 +1291,18 @@ echo getInputHidden(voDemanda::$ID_REQ_InExibirDemandasAConsolidar, voDemanda::$
  					if($isInclusao){
 						$javaScriptSEIExistente = "onBlur=\"verificaSEIExistente('$nmDivSEIExistente', '$idSEI');\"";
  					}
+ 					
+ 					$nmCampoSEI = voDemandaTramitacao::$nmAtrProtocolo;
 				?>				
 	            <TH class="campoformulario" nowrap width="1%">SEI:</TH>
 	            <TD class="campoformulario" colspan=3>				
-	            <INPUT type="text" onkeyup="formatarCampoPRT(this, event);" id="<?=voDemandaTramitacao::$nmAtrProtocolo?>" 
-	            name="<?=voDemandaTramitacao::$nmAtrProtocolo?>" <?=$javaScriptSEIExistente?> value="" class="<?=$nmClassSEI?>" size="30" <?=$complementoHTML . " $requiredSEI "?>>
+	            <INPUT type="text" onkeyup="formatarCampoPRT(this, event);" id="<?=$nmCampoSEI?>" name="<?=$nmCampoSEI?>" 
+	               <?=$javaScriptSEIExistente?> value="" class="<?=$nmClassSEI?>" size="30" <?=$complementoHTML . " $requiredSEI "?>>
  				<?php
+ 				echo getLinkTexto("copiar.SEI.Principal", "#"
+ 				        , "onClick=\"javascript:var campoSEI=getElementByIdValido('$nmCampoSEI');var campoSEIPrincipal=getElementByIdValido('$nmCampoSEIPrincipal');campoSEI.value=campoSEIPrincipal.value;\""
+ 				        );
+ 				
 					if($isInclusao){
 						$nmCampos = array($idSEI);
 				       echo getBorracha($nmCampos, "verificaSEIExistente('$nmDivSEIExistente');");

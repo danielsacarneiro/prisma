@@ -218,9 +218,8 @@ function tratarExcecaoSEI($ex){
 	$msg = $ex->getMessage();
 	$conector = "<br>"; 
 
-	$msg .= $conector . "Se é caso de acesso, sugere-se o envio do processo à unidade requisitada.";
-	//$exnova = new excecaoServicoSEIIndisponivel($msg, $ex);
-	$exnova = new excecaoServicoSEIIndisponivel($msg);
+	$msg .= $conector . "Se é caso de acesso, sugere-se o envio do processo à unidade requisitada.";	
+	
 	if(!($ex instanceof excecaoUnidadeSemAcessoSEI) 
 			&& 
 			(existeStr1NaStr2(excecaoUnidadeSemAcessoSEI::$MSG_UNIDADE_SEM_ACESSO_SEI, $msg) || existeStr1NaStr2(excecaoUnidadeSemAcessoSEI::$MSG_UNIDADE_SEM_ACESSO_DOC, $msg))
@@ -1211,11 +1210,10 @@ function lancarAndamentoSEI($SEI, $andamento, $parray=null){
         $objWS = $parray[0];
         $idUnidade = $parray[1];        
     }
-        
-    if(!isAtributoValido($andamento)){
+    if (!isAtributoValido($andamento)) {
         throw new excecaoGenerica("Texto do andamento obrigatório!");
-    }    
-    
+    }
+            
     try{
         if($objWS == null){
             $objWS = getObjetoComunicacaoSEI();
@@ -1230,12 +1228,14 @@ function lancarAndamentoSEI($SEI, $andamento, $parray=null){
         $idTarefa = 65; //tarefa que indica atualizar andamento ver MANUAL SEI
         $array[] = $idTarefa;
         $array[] = null;
-
+        
         $atributoandamento = new stdClass();
         $atributoandamento->Nome = "DESCRICAO";
         $atributoandamento->Valor = $andamento;
-        $atributoandamento->IdOrigem = "";        
-        $array[] = array($atributoandamento);
+        $atributoandamento->IdOrigem = "";
+        $arrayandamento[] = $atributoandamento;               
+        
+        $array[] = $arrayandamento;
         
         $ret = executarComandoManual($objWS, "lancarAndamento", $array);
         
@@ -1321,7 +1321,7 @@ SinReabrir S/N - sinalizador indicando se o processo deve ser reaberto automatic
     Para realizar a reabertura o serviço deverá ter também a operação "Reabrir Processo" liberada no SEI.
      */
     $indicadorManterAberto = "";
-    $indicadorEnviarEmailDestino = "S";
+    //$indicadorEnviarEmailDestino = "S";
     
     if($parray != null){
         $objWS = $parray[0];                
@@ -1331,10 +1331,9 @@ SinReabrir S/N - sinalizador indicando se o processo deve ser reaberto automatic
     if(!isAtributoValido($idUnidade)){
         $idUnidade = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC);
     }
+       
     
-    $temandamento = isAtributoValido($andamento);
-    
-    try{
+    //try{
         if($objWS == null){
             $objWS = getObjetoComunicacaoSEI();
         }
@@ -1342,27 +1341,33 @@ SinReabrir S/N - sinalizador indicando se o processo deve ser reaberto automatic
             $unidadedestino = array($unidadedestino);
         }
         
-        foreach ($unidadedestino as $cdunidade){
-            $atributoUnidade= new stdClass();
-            $atributoUnidade->IdUnidade = $cdunidade;
-            $arrayunidades[] = array($atributoUnidade);            
-        }        
+        foreach ($unidadedestino as $item) {
+            if(is_numeric($item)){
+                $unidadesValidas[] = $item;
+            }
+        }
         
+        if(isColecaoVazia($unidadesValidas)){
+            throw new excecaoAtributoObrigatorio("A indicação das unidades destino é obrigatória para envio do SEI.");
+        }
+                        
         //ordem de acordo com o manual SEI
         $array = array($idUnidade);
         $array[] = $SEI;
-        $array[] = $arrayunidades;
+        $array[] = $unidadesValidas;
         $array[] = $indicadorManterAberto;
         $array[] = null;
         $array[] = $indicadorEnviarEmailDestino;
         
         try {
-            $ret = executarComandoManual($objWS, "enviarProcesso", $array);            
+            $ret = executarComandoManual($objWS, "enviarProcesso", $array);                                
         } catch (Exception $erroenvio) {   
             tratarExcecaoComMensagem($erroenvio, "Erro ao enviar processo à(s) unidade(s) destino.");
         }        
         
-        if($ret !== false){
+        $sucesso = $ret !== false;
+        if($sucesso){
+            $temandamento = isAtributoValido($andamento);
             //lanca andamento qd for o caso
             if($temandamento){                
                 try {
@@ -1372,11 +1377,12 @@ SinReabrir S/N - sinalizador indicando se o processo deve ser reaberto automatic
                 }                
             }
         }        
-        $retorno = $ret && $retlancamento !== false;
+        $retorno = $sucesso && $retlancamento !== false;
                 
-    }catch(Exception $ex){
-        tratarExcecaoSEI($ex);
-    }
+    /*}catch(Exception $ex){
+        throw $ex;
+        //tratarExcecaoSEI($ex);
+    }*/
     
     return $retorno;
 }
@@ -1407,6 +1413,15 @@ function listarUnidadesSEI($parray=null){
 
 function isResponseAPISEIValido($ret){
     return $ret !== false;    
+}
+
+function retornaObjetoSEIValido($objeto){
+    $retorno = null;
+    if(dominioTabelas::isServicoSEIDisponivel()){
+        $retorno = $objeto;
+    }
+    
+    return $retorno;
 }
 
 
