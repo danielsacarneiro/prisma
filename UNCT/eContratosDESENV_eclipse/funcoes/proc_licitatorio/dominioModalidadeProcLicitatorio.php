@@ -160,6 +160,7 @@ class dominioModalidadeProcLicitatorio extends dominio {
 				self::$CD_MODALIDADE_DISPENSA => self::$DS_MODALIDADE_DISPENSA,
 				self::$CD_MODALIDADE_INEXIGIBILIDADE => self::$DS_MODALIDADE_INEXIGIBILIDADE,
 		        self::$CD_MODALIDADE_CONTRATACAO_DIRETA => self::$DS_MODALIDADE_CONTRATACAO_DIRETA,
+		        self::$CD_MODALIDADE_INEXIGIBILIDADE_CREDENCIAMENTO => "Credenciamento",
 		);
 		
 		$retorno = array_merge_keys($retorno, self::getColecaoPROFISCO());

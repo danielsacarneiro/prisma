@@ -28,6 +28,8 @@ include_once("voDemandaContrato.php");
   	var $cdSetorOrigem = "";
   	var $cdSetorDestino = "";
   	var $textoTram  = "";
+  	//usado apenas para guardar o despacho exatamente como foi criado no econti, sem os acrescimos automaticos usuario batch
+  	var $despachoSEI = "";
   	
   	var $infoDocAutomatico = "";
   	
@@ -142,6 +144,10 @@ include_once("voDemandaContrato.php");
     	$this->cdSetorOrigem = $registrobanco[self::$nmAtrCdSetorOrigem];
     	$this->cdSetorDestino = $registrobanco[self::$nmAtrCdSetorDestino];
     	$this->textoTram  = $registrobanco[self::$nmAtrTexto];
+    	
+    	//ATENCAO AO ALTERAR, USADO PRA ENVIO AUTOMATICO DO SEI
+    	$this->despachoSEI = $this->textoTram;
+    	
     	$this->inCaracteristicas = $registrobanco[self::$nmAtrInCaracteristicas];
     	$this->prt = $registrobanco[self::$nmAtrProtocolo];
     	$this->prt = voDemandaTramitacao::getNumeroPRTComMascara($this->prt, false);
@@ -194,6 +200,8 @@ include_once("voDemandaContrato.php");
 		
 		$this->cdSetorDestino = @$_POST[self::$nmAtrCdSetorDestino];		
 		$this->textoTram  = @$_POST[self::$nmAtrTexto];
+		$this->despachoSEI = $this->textoTram ;
+		
 		$this->texto = @$_POST[parent::$nmAtrTexto];
 		$this->inCaracteristicas = @$_POST [self::$nmAtrInCaracteristicas];
 		$this->prt = @$_POST[self::$nmAtrProtocolo];

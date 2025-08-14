@@ -136,6 +136,7 @@ function isPeriodoVigenciaValido(nmCampoDtFimVigenciaTermoAnterior, nmCampoDtIni
 	
 	if(isDatasValidas){
 		var dtInicioTermoCorreta = avancarDataComQtDias(dtFimVigenciaTermoAnterior, 1);
+		//alert(dtInicioTermoCorreta + " " + dataInicioTermoAtual);
 		var isPeriodoVigenciaContinuoInvalido = !isDataIgual(dtInicioTermoCorreta, dataInicioTermoAtual, true);
 		if(isPeriodoVigenciaContinuoInvalido && pExibirMensagem){
 			exibirMensagem("A data de início de vigência deve ser igual a '" + dtFimVigenciaTermoAnterior + "'+1.");
@@ -911,8 +912,9 @@ function iniciar(){
 	            $array[2] = vocontrato::$nmAtrTpContagemPrazo;
 	            $array[3] = vocontrato::$nmAtrNumPrazo;
 	            $array[4] = $voContrato;
-	            $array[8] = vocontrato::$nmAtrDtVigenciaFinalContrato;
-	           	           	            
+	            $array[8] = vocontrato::$nmAtrDtVigenciaInicialContrato;
+	            	            
+	            //"formataCampoPeriodoDatasPorPrazo(this, '$pNmCampoDtInicio', '$pNmCampoDtFim', '$pNmCampoVlPrazo', '$pNmCampoRadio' ,$pNmCampoDtInicioVigencia , $pNmCampoDtFimVigencia)";	           	           	            
 	            echo getTextoHTMLNegrito("Cálculo auxiliar do período do contrato: ") . getComponenteHTMLPeriodoDiasMesesAnos($array);            
             ?>          			
 			</TD>

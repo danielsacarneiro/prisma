@@ -766,9 +766,14 @@ function tratarExcecaoSistemasExternos($responsePNCP, $funcao, $levantarExcecao=
                 }else if($INT_status == excecaoErroPublicacaoSistemasExternos::$CD_STATUS_ERRO_REGISTRO_EXISTENTE){
                     $erro .= "REGISTRO EXISTENTE!";
                     $conectorErro = "<br>";
-                }                
+                }  
                 
                 $msg = $arrayJSON_BODY['message'];
+                $str1 = "naturezaId";
+                if(existeStr1NaStr2PHP($str1, $erro) || existeStr1NaStr2PHP($str1, $msg)){
+                    $msg .= "Verifique a classificação do contrato em '".(new voContratoInfo())->getTituloJSPComLinkPesquisa()."', para determinar a natureza do objeto!";
+                }
+                
                 if(is_string($body)){
                     $arraytemp = explode("JSON parse error", $body);
                     //$arraytemp = explode("JSON parse error", $arraytemp[1]);

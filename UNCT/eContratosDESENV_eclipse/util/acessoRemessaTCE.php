@@ -433,7 +433,7 @@ class acessoRemessaTCE extends acessoSistemasExternos{
         
         $objeto = $vocontrato->objeto;
         $anoContrato = intval($vocontrato->anoContrato);
-        
+                
         //indica o endpoint que deve ser chamado
         $arrayendpoint = array($cdendpoint);
         //$url = "/v1/orgaos/$cnpj/contratos";
@@ -576,10 +576,13 @@ class acessoRemessaTCE extends acessoSistemasExternos{
         if(!isAtributoValido($vlglobal)){
             $vlglobal = 0;
         }
+        
         $retorno["fiscaisContratos"]= array($fiscaldoc); 
         $retorno["urlTransparencia"]= "https://www.sefaz.pe.gov.br/Transparencia/transparencia%20ativa/licitacoes-contratos-e-fornecedores/Paginas/Mapa-de-Contratos.aspx";
+
         $retorno["valorGlobal"]= $vlglobal;//10000.0000;
         $retorno["valorRepassado"]= $vlglobal;//10000.0000;
+                
         $retorno["receita"]= false;
         $retorno["oss"]= false;
         

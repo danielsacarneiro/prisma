@@ -5,12 +5,12 @@ include_once(caminho_util."constantes.class.php");
 Class dominioCaracteristicasDemandaTram extends dominio{
 	static $CD_ENVIAR_DOC_SEI = 1;
 	static $CD_ENVIAR_DOC_SEI_REGISTRO = 2;
-	static $CD_SALVAR_DESPACHO_SEI = 3;
-	static $CD_ENCAMINHAR_SEI = 4;
+	//static $CD_SALVAR_DESPACHO_SEI = 3;
+	static $CD_ENCAMINHAR_SEI = 3;
 
 	static $DS_ENVIAR_DOC_SEI = "SEI.Demanda";
 	static $DS_ENVIAR_DOC_SEI_REGISTRO = "SEI.Registro";
-	static $DS_SALVAR_DESPACHO_SEI = "Gravar.Andamento";
+	//static $DS_SALVAR_DESPACHO_SEI = "Envio.SEI";
 	static $DS_ENCAMINHAR_SEI = "Encaminhar.SEI";
 	
 	
@@ -24,8 +24,8 @@ Class dominioCaracteristicasDemandaTram extends dominio{
 		return array(
 				self::$CD_ENVIAR_DOC_SEI => self::$DS_ENVIAR_DOC_SEI,
 				self::$CD_ENVIAR_DOC_SEI_REGISTRO => self::$DS_ENVIAR_DOC_SEI_REGISTRO,				
-				//self::$CD_SALVAR_DESPACHO_SEI => self::$DS_SALVAR_DESPACHO_SEI,
-				//self::$CD_ENCAMINHAR_SEI => self::$DS_ENCAMINHAR_SEI,
+				self::$CD_ENCAMINHAR_SEI => self::$DS_ENCAMINHAR_SEI,
+		        //self::$CD_SALVAR_DESPACHO_SEI => self::$DS_SALVAR_DESPACHO_SEI,
 		);
 	}
 

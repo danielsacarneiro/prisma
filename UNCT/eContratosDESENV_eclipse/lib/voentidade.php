@@ -635,12 +635,12 @@ class voentidade extends multiplosConstrutores {
 	 * retorna falso se nao foi alterado, verdadeiro caso contrario
 	 * @return boolean 
 	 */
-	function setAtributoTelaSeAlterado($voTela, $nmAtributo, $vlAtributoTelaOpcional=null){
-		$retorno = $this->setAtributoTelaSeAlteradoArray($voTela, $nmAtributo, $vlAtributoTelaOpcional);
+	function setAtributoTelaSeAlterado($voTela, $nmAtributo, $vlAtributoTelaOpcional=null, $validarVazioDiferenteDeNulo=false){
+	    $retorno = $this->setAtributoTelaSeAlteradoArray($voTela, $nmAtributo, $vlAtributoTelaOpcional, $validarVazioDiferenteDeNulo);
 		return $retorno[0];
 	}	
 	
-	function setAtributoTelaSeAlteradoArray($voTela, $nmAtributo, $vlAtributoTelaOpcional=null){
+	function setAtributoTelaSeAlteradoArray($voTela, $nmAtributo, $vlAtributoTelaOpcional=null, $validarVazioDiferenteDeNulo=false){
 		$atributoTela = $vlAtributoTelaOpcional;
 		if(!isAtributoValido($vlAtributoTelaOpcional)){
 			$atributoTela = $voTela->$nmAtributo;
@@ -648,6 +648,11 @@ class voentidade extends multiplosConstrutores {
 		//mesmo se o atributo for nulo, como ele faz parte daqueles setados manualmente, pode alterar
 		$atributoBanco = $this->$nmAtributo;
 		$isatributoAlterado = $atributoTela != $atributoBanco;
+		if($validarVazioDiferenteDeNulo){
+		    $ambosInvalidos = !isAtributoValido($atributoTela) && !isAtributoValido($atributoBanco);
+		    //ambos os atributos devem ser validos e diferentes
+		    $isatributoAlterado = $isatributoAlterado && !$ambosInvalidos;
+		}
 		//echooAdmin("$nmAtributo: tela $atributoTela | banco $atributoBanco");
 		if($isatributoAlterado){
 			$this->$nmAtributo = $atributoTela;

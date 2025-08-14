@@ -951,5 +951,21 @@ class dominio extends multiplosConstrutores {
 	    return $retorno;
 	}
 	
+	static function incluirItemArrayOuString($item, $arrayOuString, $retornarcomostring=false, $separador="*"){
+	    $retorno = $arrayOuString;
+	    if(is_array($arrayOuString)){	        
+	        $retorno[] = $item;	        
+	        if($retornarcomostring){
+	            $retorno = implode($separador, $retorno);
+	        }
+	    }else{
+	        if(!isAtributoValido($arrayOuString)){
+	            $separador = "";
+	        }
+	        $retorno = $arrayOuString . $separador . $item;
+	    }	
+	    
+	    return $retorno;
+	}	
 }
 ?>

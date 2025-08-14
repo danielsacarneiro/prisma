@@ -22,6 +22,7 @@ class dominioDispensaLicitacao extends dominio {
 	static $CD_ART75_III_NLC = 10;
 	static $CD_ART74 = 11;
 	static $CD_ART75_XV = 12;
+	static $CD_ART79_Credenciamento_NLC = "13";
 	
 	static $CD_OUTROS = 99;
 	
@@ -39,6 +40,8 @@ class dominioDispensaLicitacao extends dominio {
 	static $DS_ART24_II = "Art.24_II.Lei8666/93";
 	static $DS_ART74 = "Art.74-Lei14133/21-Inexigibilidade";
 	static $DS_ART75_XV = "Art.75_XV.Lei14.133/21";
+	static $DS_ART79_Credenciamento_NLC = "Art.79.Lei 14.133/21-CREDENCIAMENTO";
+	
 	
 	static function getColecao() {
 		$array1 = static::getColecaoDispensaValor();
@@ -65,6 +68,7 @@ class dominioDispensaLicitacao extends dominio {
 				static::$CD_ART25_caput => self::$DS_ART25_caput,
 				static::$CD_ART75_III_NLC => self::$DS_ART75_III,
 		        static::$CD_ART75_XV => self::$DS_ART75_XV,
+		        static::$CD_ART79_Credenciamento_NLC => self::$DS_ART79_Credenciamento_NLC,
 		);	
 		return $retorno;
 	}

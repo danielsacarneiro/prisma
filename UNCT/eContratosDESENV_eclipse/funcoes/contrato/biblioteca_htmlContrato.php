@@ -5364,18 +5364,30 @@ function setProcLiciContratoINFOFormatado(&$vocontratoinfo, $levantarExcecao=tru
 	$processoLic = str_replace("..", ".", $processoLic);
 	//$processoLic = str_replace(constantes::$DS_NAOINFORMADO, "", $processoLic);
 	$vocontratoinfo->procLicitatorio = $processoLic;
-
+	
 	$tpContrato = $vocontratoinfo->tipo;
 	$isValido = isAtributoValido($processoLic) && $processoLic != trim(constantes::$DS_NAOINFORMADO);
 	//if ($processoLic != null && isProcLicSEFAZ($processoLic)) {	
-	if($isValido){		
+	if($isValido){	    
+	    $iscredenciamento = getAtributoComoBooleano($vocontratoinfo->inCredenciamento);
 		$array = explode(".",$processoLic);
-		$cdPL = $array[0];
-		$anoPL = $array[1];
-		$dscpl = $array[2];
-		$tipoModalidade = $array[3];
-		$numModalidade = $array[4];
-		$orgao = $array[5];
+		if(!$iscredenciamento){
+		    $cdPL = $array[0];
+		    $anoPL = $array[1];
+		    $dscpl = $array[2];
+		    $tipoModalidade = $array[3];
+		    $numModalidade = $array[4];
+		    $orgao = $array[5];
+		}else{
+		    //formato PL credenciamento  4040.2025.0011.ENCARGOS-SEFAZ
+		    $cdPL = $array[0];
+		    $anoPL = $array[1];
+		    $numModalidade = $array[2];		    
+		    
+		    //$dscpl = $array[2];		    		    
+		    $orgao = "SAD";		    
+		    $tipoModalidade = dominioModalidadeProcLicitatorio::$CD_MODALIDADE_INEXIGIBILIDADE_CREDENCIAMENTO;
+		}
 
 		$anoPL = removerNaoNumericos($anoPL);
 		//faz com que o ano tenha 4 digitos

@@ -1414,13 +1414,13 @@ class dbDemanda extends dbprocesso {
 	        if($vocontratoInfo != null){
 	            $isDispensaValorCadastroRemessaTCE = $vocontratoInfo->vopl->cdDispensaArtigo == dominioDispensaLicitacao::$CD_ART75_IouII_NLC;
 	        }
-	        $iscadastrarlicon = ! $isAdesaoSAD && ! $isconvenio &&  $isEspecieCadastrarLicon && $voContrato->anoContrato >= 2013;// && !$isDispensaValorCadastroRemessaTCE;
+	        $iscadastrarlicon = ! $isAdesaoSAD &&  $isEspecieCadastrarLicon && $voContrato->anoContrato >= 2013;// && !$isDispensaValorCadastroRemessaTCE;
 	        // contratos abaixo de 2013 nao cadastramos licon
 	        
 	        //$voContrato = new vocontrato();	        
 	        if($vodemanda != null){
 	            //$vodemanda = new voDemanda();
-	            if($isAdesaoSAD || $isconvenio){
+	            if($isAdesaoSAD){
 	                $dstipo = dominioTipoContrato::getDescricao($voContrato->tipo);
 	                $vodemanda->acrescentarMsgComplementarRetornoTela("Termo '$dstipo' prescinde de cadastro no Remessa TCE.");
 	            }
@@ -3013,8 +3013,16 @@ class dbDemanda extends dbprocesso {
 	        $dbcontrato->validarObjeto($vocontrato);
 	        	        
 	        if($ispublicacaoTCE){
-	            if(!isAtributoValido($vocontrato->fundamentacaoLegal)){
-	                throw new excecaoErroPublicacaoTCE("Informe a fundamentação Legal do termo.", null, $vocontrato);
+	            $fundamentacao = $vocontrato->fundamentacaoLegal;
+	            $vochecagem = $vo;
+	            if(isMaterContrato($vocontrato)){
+	                $fundamentacao = $vocontratoinfo->cdRegramentoPL;
+	                $fundamentacao = dominioLeiRegramentoPL::getDescricao($fundamentacao);
+	                $vochecagem = $vocontratoinfo;
+	            }
+	            
+	            if(!isAtributoValido($fundamentacao)){
+	                throw new excecaoErroPublicacaoTCE("Informe a fundamentação Legal do termo.", null, $vochecagem);
 	            }
 	            
 	            $classificacaoinfo = $vocontratoinfo->cdClassificacao;
@@ -3234,11 +3242,14 @@ class dbDemanda extends dbprocesso {
 	                acessoRemessaTCE::inserirDocumentoInstrumentoJuridico($token, $cnpj, $vocontrato, $vodoc, "Mater");
 	            }	            
 	            
-	            /*try {
-	                acessoRemessaTCE::alterarEstagioInstrumentoJuridico($token, $cnpj, $vocontrato, dominioEstagioRemessaTCE::$CD_EM_EXECUCAO, "Em execução");
-	            } catch (Exception $e) {
-	               $vo->acrescentarMsgComplementarRetornoTela(getTextoHTMLDestaqueAmarelo("Erro ao alterar estágio do termo: " . $e->getMessage()));
-	            }*/	            
+	            if($isconvenio){
+	                //convenio permite alteracao da situacao sem precisar inserir itens
+	                try {
+	                   acessoRemessaTCE::alterarEstagioInstrumentoJuridico($token, $cnpj, $vocontrato, dominioEstagioRemessaTCE::$CD_EM_EXECUCAO, "Em execução");
+	                 } catch (Exception $e) {
+	                   $vo->acrescentarMsgComplementarRetornoTela(getTextoHTMLDestaqueAmarelo("Erro ao alterar estágio do termo: " . $e->getMessage()));
+	                 }	                
+	            }
 	        }
 	        
 	        $pArrayNmAtributos[vocontrato::$nmAtrIdRemessaTCE] = array("idRemessaTCE", dominioTpDadosSQL::$CD_TP_DADO_NUMERO, $idContratoRemessaTCE);	        

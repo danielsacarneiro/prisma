@@ -1614,7 +1614,8 @@ function avancarDataComQtDias(pDataReferencia, pQtDias) {
 
 	dataMiliSeconds = data.getTime();
 
-	pDataFinal = dataMiliSeconds + ((pQtDias-1) * 86400000);
+	//pDataFinal = dataMiliSeconds + ((pQtDias-1) * 86400000);
+	pDataFinal = dataMiliSeconds + (pQtDias * 86400000);
 	
 	dtRetorno = new Date(pDataFinal);
 	
@@ -2002,6 +2003,11 @@ function formataCampoPeriodoDatasPorPrazo(pCampoChamada, pNmCampoDtInicio, pNmCa
 	//alert(pCampoChamada + " " + pNmCampoDtInicio + " " + pNmCampoDtFim + " " + pNmCampoVlPrazo + " " + pNmCampoRadioPrazo);
 	
 	if(!isAtributoValido(campoDataIni.value) && campoDataVigenciaInicial != null){
+		/*alert(pNmCampoDtInicioVigenciaOpcional);
+		alert(pNmCampoDtFimVigenciaOpcional);
+		
+		alert(campoDataIni.value);
+		alert(campoDataVigenciaInicial.value);*/
 		campoDataIni.value = getDataSQL(campoDataVigenciaInicial.value);
 	}
 

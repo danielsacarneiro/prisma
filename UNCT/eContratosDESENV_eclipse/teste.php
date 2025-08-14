@@ -105,19 +105,25 @@ try{
 	dominioTabelas::$IS_SERVIDOR_SEI_TREIN = true;
 	
 	$vodemtram = new voDemandaTramitacao();
-	$vodemtram->cd = 273;
-	$vodemtram->ano = 2025;
-	$vodemtram->sq = 3;
+	$vodemtram->cd = 663;
+	$vodemtram->ano = 2023;
+	$vodemtram->sq = 2;
 	$dbdemandatram = new dbDemandaTramitacao();
-	$vodemtram = $dbdemandatram->consultarPorChaveVO($vodemtram);
 		
-	$vodemanda = $vodemtram->getVOPai(true);
+	$vodemtram = $dbdemandatram->consultarPorChaveVO($vodemtram);	
 	
-	$vodemanda->prt = $SEI;
+	$vodemtram->sq = null;
+	$vodemtram->dhUltAlteracao = getData($vodemtram->dhUltAlteracao);
+	$vodemtram->dtReferencia = getData($vodemtram->dtReferencia);
+	$vodemtram->dhInclusao = getData($vodemtram->dhInclusao);
+	$vodemtram->prt = $SEI;
+	$vodemtram->unidadedestino = array(110011582, 110011584);
+	$vodemtram->textoTram = "finalmente";
+	$vodemtram->despachoSEI = "DESPACHO CORRETO";
+		
+	$dbdemandatram->encaminhar($vodemtram);	
 	
-	$dbdemandatram->enviarProcessoSEI($vodemtram, $vodemanda, array(110011582, 110011584));
-	
-	varDumpAdmin($vodemanda->getMensagemRetornoTelaSucesso());
+	varDumpAdmin($vodemtram->getMensagemRetornoTelaSucesso());
 	
 	//$ret = enviarProcessoSEI($SEI, array(110011582, 110011584), "testando andamento para unidade sem email");
 	//varDumpAdmin($ret);

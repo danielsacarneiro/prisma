@@ -708,7 +708,7 @@ class dbDemandaTramitacao extends dbprocesso {
 	 * se existir alteracao a fazer, ja faz no vo
 	 * 
 	 * RETORNA NULO se nao houver alteracao a fazer
-	 * @param string $vo
+	 * @param voDemandaTramitacao $vo
 	 * @return boolean
 	 */
 	function getVODemandaPaiAAlterarEncaminhamento($vo){
@@ -731,8 +731,6 @@ class dbDemandaTramitacao extends dbprocesso {
 		if($isFaseAlterada){
 			$voDemanda->fase = $vo->fase;
 		}		
-		//varDumpAdmin($fasebase);
-		//throw new excecaoGenerica("CAAAAAAAAAAAAAALMA");		
 		
 		$inMonitorarTela = $vo->inMonitorar;
 		//$inMonitorarBanco = getAtributoTelaACompararBanco(voDemanda::$nmAtrInMonitorar);
@@ -742,14 +740,6 @@ class dbDemandaTramitacao extends dbprocesso {
 			$voDemanda->inMonitorar = $vo->inMonitorar;
 		}
 				
-		/*$cdPessoaRespATJATela = $vo->cdPessoaRespATJA;
-		$cdPessoaRespATJABanco = $voDemanda->cdPessoaRespATJA;
-		$iscdPessoaRespATJAAlterado = $cdPessoaRespATJATela != $cdPessoaRespATJABanco;
-		if($iscdPessoaRespATJAAlterado){
-			$voDemanda->cdPessoaRespATJA = $vo->cdPessoaRespATJA;
-		}*/
-		//$voDemanda = new voDemanda();
-
 		$arraytemprespdemanda = $this->setarResponsavelDemandaPaiAAlteracao($vousuinfo, $vo, $voDemanda, voDemanda::$nmAtrCdPessoaRespATJA, "cdPessoaRespATJA");
 		$iscdPessoaRespATJAAlterado = $arraytemprespdemanda[0];
 				
@@ -763,18 +753,16 @@ class dbDemandaTramitacao extends dbprocesso {
 		
 		$arraytemprespdemanda = $this->setarResponsavelDemandaPaiAAlteracao($vousuinfo, $vo, $voDemanda, voDemanda::$nmAtrCdPessoaRespApoio, "cdPessoaRespApoio");
 		$isCdPessoaRespApoioAlterado = $arraytemprespdemanda[0];
-		
-		//$isCdPessoaRevisorAlterado = $voDemanda->setAtributoTelaSeAlterado($vo, "cdPessoaRespRevisor");
-		//$isCdPessoaRespApoioAlterado = $voDemanda->setAtributoTelaSeAlterado($vo, "cdPessoaRespApoio");
-		
+				
 		$isSituacaoAlterada = false;
 		//com o encaminhamento, a situacao fica, no minimo, EM ANDAMENTO
 		if(!isAtributoValido($vo->situacao) || $vo->situacao == dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_ABERTA){
 			$vo->situacao = dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_EM_ANDAMENTO;
 		}		
+		
 		$isSituacaoAlterada = $voDemanda->setAtributoTelaSeAlterado($vo, "situacao");
-
 		$isPrioridadeAlterada = $voDemanda->setAtributoTelaSeAlterado($vo, "prioridade");		
+		//$isPrioridadeAlterada = $voDemanda->setAtributoTelaSeAlterado($vo, "prioridade", null, true);	
 		
 		//se a demanda nao tiver SEI principal, coloca o SEI da tramitacao
 		if(!isAtributoValido($voDemanda->prt)){
@@ -783,6 +771,19 @@ class dbDemandaTramitacao extends dbprocesso {
 				$isSEIPrincipalAlterado = true;
 			}
 		}
+
+		/*$STRLOG = 	"$isSituacaoAlterada
+		        1|| $isFaseAlterada
+		        2|| $isInMonitorarAlterado
+		        3|| $iscdPessoaRespATJAAlterado
+		        4|| $isCdPessoaRespUNCTAlterado
+		        5|| $isCdPessoaRespApoioAlterado
+		        6|| $isCdPessoaRevisorAlterado
+		        7|| $isPrioridadeAlterada
+		        8|| $isSEIPrincipalAlterado";		
+		
+		$STRLOG .= "<br> demanda prioridade:$prioriDemanda|tram prioridade:$prioriTram";
+		varDumpAdmin($STRLOG);*/		            
 		
 		if($isSituacaoAlterada 
 				|| $isFaseAlterada
@@ -944,8 +945,16 @@ class dbDemandaTramitacao extends dbprocesso {
 	 * @param voDemandaTramitacao $voDemandaTramitacao
 	 * @param vodemanda $vo
 	 */
-	function enviarProcessoSEI($voDemandaTramitacao, $vo, $unidadedestino = null){
+	function enviarSEIDemanda($voDemandaTramitacao, $unidadedestino = null){
+	    $retorno = false;
 	    try{	        
+	        if(!isAtributoValido($unidadedestino)){
+	            $unidadedestino = $voDemandaTramitacao->unidadedestino;
+	            if(!is_array($unidadedestino)){
+	                $unidadedestino = explode(voDemandaTramitacao::$CD_CAMPO_SEPARADOR_UNIDADES_SEI, $unidadedestino);
+	            }	            
+	        }
+	        
 	        if(!isAtributoValido($unidadedestino)){
 	            $unidadedestino = getAtributoHTMLGETouPOST(voDemandaTramitacao::$nmAtrIdUnidadeSEIEnvio);
 	            $unidadedestino = explode(voDemandaTramitacao::$CD_CAMPO_SEPARADOR_UNIDADES_SEI, $unidadedestino);
@@ -956,10 +965,16 @@ class dbDemandaTramitacao extends dbprocesso {
 	            throw new excecaoAtributoObrigatorio("Unidade destino não informada.");
 	        }
 	        	        
-	        $vousuarioinfo = getVOUsuarioInfoLogado(false);
+	        $vousuarioinfo = getVOUsuarioInfoLogado(false);	        
 	        $isResponsavelSelecionado = $vousuarioinfo != null;
 	        if($isResponsavelSelecionado){
-	            $sei = $vo->prt;
+	            if($vousuarioinfo->cdSetorVinculo != dominioSetor::$CD_SETOR_GEAC){
+	                $msg = "Função permitida apenas para o setor ".dominioSetor::$DS_SETOR_GEAC." .";
+	                $msg .= "<br>Solicite ao " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR. " a liberação desta funcionalidade.";
+	                throw new excecaoAtributoObrigatorio($msg);
+	            }
+	            
+	            $sei = $voDemandaTramitacao->prt;
 	            if(!isAtributoValido($sei)){
 	                $sei = getAtributoHTMLGETouPOST(voDemanda::$ID_REQ_PRTPrincipal);
 	            }
@@ -978,39 +993,57 @@ class dbDemandaTramitacao extends dbprocesso {
 	                        if($temunidades && isAtributoSEIValido($objetoUnidade)){
                                 $arrayatribuicao = array($objWS, $idGEAC);
                                 
-                                $andamento = $voDemandaTramitacao->textoTram;
+                                $andamento = $voDemandaTramitacao->despachoSEI;
                                 if(isAtributoValido($andamento)){
                                     $conector = "\n";
                                 }                                
                                 $andamento .= $conector. "Processo remetido pelo usuário '$loginusu'.";
                                 $status = enviarProcessoSEI($sei, $unidadedestino, $andamento, $arrayatribuicao);
                                 if($status){
-                                    $vo->acrescentarMsgComplementarRetornoTela("SEI tramitado com sucesso pelo usuário '$loginusu'.");
+                                    $voDemandaTramitacao->acrescentarMsgComplementarRetornoTela("SEI tramitado com sucesso pelo usuário '$loginusu'.");                                    
+                                    
+                                    $incarac = $voDemandaTramitacao->inCaracteristicas;
+                                    $item = dominioCaracteristicasDemandaTram::$CD_ENCAMINHAR_SEI;
+                                    
+                                    if(!existeItemNoArrayOuString($item, $incarac)){
+                                        try {
+                                             $incarac = dominio::incluirItemArrayOuString($item, $incarac, true);
+                                             $pArrayNmAtributos[voDemandaTramitacao::$nmAtrInCaracteristicas] = array("inCaracteristicas", dominioTpDadosSQL::$CD_TP_DADO_STRING, $incarac);
+                                             $voDemandaTramitacao = $this->alterarVOAtributosEspecificos($voDemandaTramitacao, $pArrayNmAtributos, false);                                                                                                                             
+                                        } catch (Exception $e) {
+                                            $voDemandaTramitacao->acrescentarMsgComplementarRetornoTela("Falha ao alterar características da tramitação!");
+                                            $voDemandaTramitacao->acrescentarMsgComplementarRetornoTela($e->getMessage());                                            
+                                        }
+                                    }
+                                        
+                                    return true;                                    
                                 }else{
-                                    $vo->acrescentarMsgComplementarRetornoTela("Falha ao tramitar SEI pelo usuário '$loginusu'.");
+                                    $voDemandaTramitacao->acrescentarMsgComplementarRetornoTela("Falha ao tramitar SEI pelo usuário '$loginusu'.");
                                 }
 	                        }else{
-	                            $vo->acrescentarMsgComplementarRetornoTela("Necessário que o SEI '$sei' esteja aberto em unidades autorizadas para envio automático.");
+	                            $voDemandaTramitacao->acrescentarMsgComplementarRetornoTela("Necessário que o SEI '$sei' esteja aberto em unidades autorizadas para envio automático.");
 	                        }
 	                    }else{
-	                        $vo->acrescentarMsgComplementarRetornoTela("SEI '$sei' inexistente.");
+	                        $voDemandaTramitacao->acrescentarMsgComplementarRetornoTela("SEI '$sei' inexistente.");
 	                    }
 	                }else{
-	                    $vo->acrescentarMsgComplementarRetornoTela("Não identificado usuário SEI para envio automático| Id.SEI: '$idusu' e Login: '$loginusu'");
+	                    $voDemandaTramitacao->acrescentarMsgComplementarRetornoTela("Não identificado usuário SEI para envio automático| Id.SEI: '$idusu' e Login: '$loginusu'");
 	                }
 	            }else{
-	                $vo->acrescentarMsgComplementarRetornoTela("SEI não informado para envio automático.");
+	                $voDemandaTramitacao->acrescentarMsgComplementarRetornoTela("SEI não informado para envio automático.");
 	            }
 	        }else{
-	            $vo->acrescentarMsgComplementarRetornoTela("Para envio do processo SEI, é obrigatória a indicação do usuário logado.");
+	            $voDemandaTramitacao->acrescentarMsgComplementarRetornoTela("Para envio do processo SEI, é obrigatória a indicação do usuário logado.");
 	        }
 	    }catch (Exception $ex){
 	        if($msgamigavel){
-	            $vo->acrescentarMsgComplementarRetornoTela("Sem indicação de envio automático do SEI.");
+	            $voDemandaTramitacao->acrescentarMsgComplementarRetornoTela("Sem indicação de envio automático do SEI.");
 	        }else{
-	           $vo->acrescentarMsgComplementarRetornoTela("Erro enviando automaticamente SEI: <br> " . $ex->getMessage());
+	            $voDemandaTramitacao->acrescentarMsgComplementarRetornoTela("Erro enviando automaticamente SEI: <br> " . $ex->getMessage());
 	        }
 	    }
+	    
+	    return $retorno;
 	}
 	
 	function isVODocUploadSEIPermitido($vodoc){
@@ -1368,8 +1401,11 @@ class dbDemandaTramitacao extends dbprocesso {
 				}
 				
 				//verifica envio de upload ao SEI
-				$this->enviarDocumentoAutomaticoSEI($vo);				
-					
+				$this->enviarDocumentoAutomaticoSEI($vo);
+				
+				$voPaiFim = $vo->getVOPai();				
+				$enviouSEI = $this->enviarSEIDemanda($vo);				
+								
 				// End transaction
 				if($controlarTRANSACAO){
 					$this->cDb->commit ();
@@ -1382,14 +1418,15 @@ class dbDemandaTramitacao extends dbprocesso {
 				}
 								
 				$this->confirmarEnvioEmailTramitacao($vo);				
-				
-				try{
-				    $this->atualizarSEIDistribuicao($vo->getVOPai(), $vo);
-				}catch ( Exception $ex ){
-				    $vo->acrescentarMsgComplementarRetornoTela("Erro ao atribuir Usuário SEI: " . $ex->getMessage());
-				}
-
-                $this->enviarProcessoSEI($vo, $voDemandaPaiAlterar);								
+								
+				if(!$enviouSEI){
+				    //so atualiza usu se nao tramitou
+				    try{
+				        $this->atualizarSEIDistribuicao($voPaiFim, $vo);
+				    }catch ( Exception $ex ){
+				        $vo->acrescentarMsgComplementarRetornoTela("Erro ao atribuir Usuário SEI: " . $ex->getMessage());
+				    }				    
+				}                								
 			}
 			
 		} catch ( Exception $e ) {

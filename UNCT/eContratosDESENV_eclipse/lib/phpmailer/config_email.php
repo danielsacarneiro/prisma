@@ -88,8 +88,6 @@ class email_sefaz extends multiplosConstrutores{
 		return array(
 				"antonio.d-santos@sefaz.pe.gov.br",
 				"uneo@sefaz.pe.gov.br",
-		        "gin@sefaz.pe.gov.br",
-		        "ggti.nuds.cabuga@sefaz.pe.gov.br"
 		);
 	}
 	
