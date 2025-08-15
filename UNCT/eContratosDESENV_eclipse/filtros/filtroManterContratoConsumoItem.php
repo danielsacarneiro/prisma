@@ -410,10 +410,17 @@ class filtroManterContratoConsumoItem extends filtroManter {
 		    $nmatrib = voContratoConsumoItem::$nmAtrTpDoc;
 		    if(!is_array($tpdocconsumo)){    			
     			$filtrotemp =  " $nmatrib = " . getVarComoString($this->tpDocConsumo);
+    			
+    			$sqlfiltroDocNAO_Faturado = "SELECT DISTINCT ".voContratoConsumoItem::$nmAtrNumDoc." FROM $nmtabela WHERE $nmatrib = " . getVarComoString(dominioTpDocConsumo::$CD_DOC_FATURA);
+    			$sqlfiltroDocNAO_Faturado = " $nmatrib = " . getVarComoString(dominioTpDocConsumo::$CD_DOC_OS) . " AND $nmatribNumDoc NOT IN ($sqlfiltroDocNAO_Faturado)" ;
     			if($tpdocconsumo == dominioTpDocConsumo::$CD_DOC_NAO_FATURADO){    				
-    				$ssqltemp = "SELECT DISTINCT ".voContratoConsumoItem::$nmAtrNumDoc." FROM $nmtabela WHERE $nmatrib = " . getVarComoString(dominioTpDocConsumo::$CD_DOC_FATURA);    				
+    				/*$ssqltemp = "SELECT DISTINCT ".voContratoConsumoItem::$nmAtrNumDoc." FROM $nmtabela WHERE $nmatrib = " . getVarComoString(dominioTpDocConsumo::$CD_DOC_FATURA);    				
     				$filtrotemp = " $nmatrib = " . getVarComoString(dominioTpDocConsumo::$CD_DOC_OS) . " AND $nmatribNumDoc NOT IN ($ssqltemp)" ;
-    				$filtrotemp = "($filtrotemp)";
+    				$filtrotemp = "($filtrotemp)";*/
+    				$filtrotemp = "($sqlfiltroDocNAO_Faturado)";
+    			}elseif($tpdocconsumo == dominioTpDocConsumo::$CD_DOC_COMPROMETIDO){    			    
+    			    $sqlfiltroFaturado = " $nmatrib = " . getVarComoString(dominioTpDocConsumo::$CD_DOC_FATURA);
+    			    $filtrotemp = "($sqlfiltroFaturado OR ($sqlfiltroDocNAO_Faturado))";
     			}
 		    }else{
 		        $conectorTemp = " OR ";

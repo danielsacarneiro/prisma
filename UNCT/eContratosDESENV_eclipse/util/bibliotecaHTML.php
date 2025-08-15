@@ -385,7 +385,8 @@ function setCabecalhoPorNivel($titulo, $qtdNiveisAcimaEmSeEncontraPagina, $mail 
 	$letreiro = exibirMensagemTemporaria();
 	$vousuinfologado = getVOUsuarioInfoLogado();
 	$ispaginaConfirmar = existeStringNoNomeDaPagina("confirma");
-	$isexibirfavoritos = !isLupa() && !$ispaginaConfirmar && isUsuarioVinculoSetor(dominioSetor::$CD_SETOR_GEAC, $vousuinfologado) || isUsuarioVinculoSetor(dominioSetor::$CD_SETOR_DILC, $vousuinfologado);	
+	$ispaginaERRO = existeStringNoNomeDaPagina("erro");
+	$isexibirfavoritos = !isLupa() && !$ispaginaConfirmar && !$ispaginaERRO && isUsuarioVinculoSetor(dominioSetor::$CD_SETOR_GEAC, $vousuinfologado) || isUsuarioVinculoSetor(dominioSetor::$CD_SETOR_DILC, $vousuinfologado);	
 	if($isexibirfavoritos){
 		$favoritos = "**" . getTextoHTMLDestacado("FAVORITOS", "#E2BE8B", false) . ": " . getListaFavoritos();
 	}

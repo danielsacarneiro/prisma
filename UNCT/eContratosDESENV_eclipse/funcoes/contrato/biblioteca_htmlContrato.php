@@ -7195,6 +7195,7 @@ function getLinkMovimentacoesContrato($voContrato, $comcontratada=true,$semdescr
 	$descricaoIMAGEMConso = "Consolidação";
 	$descricaoIMAGEMGeral = "Geral";
 	$descricaoIMAGEMFornecedor = "Fornecedor";
+	$descricaoIMAGEMMensagem = "Mensageria";
 	
 	if(!$semdescricao){
 		$descricaoMov = "Mov.";
@@ -7251,8 +7252,18 @@ function getLinkMovimentacoesContrato($voContrato, $comcontratada=true,$semdescr
 		$arrayimagemlink[8] = array($dimensaoquadrada,$dimensaoquadrada);
 		$arrayimagemlink[6] = $importartooltips;
 		$retorno .= $separador . getImagemLinkArray($arrayimagemlink);
-	}	
+	}
 	
+	/** TRECHO PARA BUSCAR A ULTIMA MENSAGERIA **/
+	    $funcao = voMensageria::$CD_FUNCAO_DETALHAR_ULTIMA_MENSAGERIA; 
+	    $chave = $voContratoInfo->getValorChaveHTML();	        
+	    $arrayimagemlink = array("../redirecionamentoVO.php?funcao=$funcao&chave=$chave"
+	                , "/message.png", null, $descricaoIMAGEMMensagem, $descricaoMov, true);
+	    $arrayimagemlink[8] = array(20,20);
+	    $arrayimagemlink[6] = $importartooltips;
+	    $retorno .= $separador . getImagemLinkArray($arrayimagemlink);
+	    /** TRECHO PARA BUSCAR A ULTIMA MENSAGERIA **/
+		
 	return $retorno;	
 }
 

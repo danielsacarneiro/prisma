@@ -39,7 +39,7 @@ class dominioSetor extends dominio {
 	static $DS_SETOR_GEAC = "GEAC";
 	static $DS_SETOR_UNCP = "UNCP";
 	static $DS_SETOR_GCOMP = "GCOMP";
-	static $DS_SETOR_ATJA = "ATJ";
+	static $DS_SETOR_ATJA = "GATJ";
 	static $DS_SETOR_DILC = "DILC";
 	static $DS_SETOR_PGE = "PGE";
 	static $DS_SETOR_SAD = "SAD";
@@ -179,7 +179,7 @@ class dominioSetor extends dominio {
 	
 	/**
 	 * identifica qual o setor do usuario deve ser considerado ao buscar pelo $inTipoUsuario
-	 * @param unknown $inTipoUsuario
+	 * @param string $inTipoUsuario
 	 * @return number
 	 */
 	static function getCdSetorVinculoUsuarioDemanda($inTipoUsuario){

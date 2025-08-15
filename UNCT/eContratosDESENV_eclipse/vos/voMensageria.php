@@ -6,6 +6,7 @@ include_once(caminho_funcoes."mensageria/dominioTipoMensageria.php");
 
 class voMensageria extends voentidade {
 	
+    static $CD_FUNCAO_DETALHAR_ULTIMA_MENSAGERIA = "FuncaoDetalharUltMensageria";
 	static $IN_EXIBIR_ERROS = true;
 	static $ATIVADO_LETREIRO = true;
 	static $MSG_TEMPORARIA_LETREIRO = "Integração com o SEI novamente com problemas. Equipe de redes acionada através do incidente em tratamento 25  012738 !";

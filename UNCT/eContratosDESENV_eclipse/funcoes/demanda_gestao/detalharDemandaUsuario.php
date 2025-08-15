@@ -285,7 +285,7 @@ function detalharDemandaRendimento(){
 	                   	<TR> 
                             <TD class='botaofuncao'>
                             <?php 
-                            echo getBotaoFechar();
+                            echo getBotaoFechar($vo);
                             ?>                                                        
                             </TD>                            
                          </TR>

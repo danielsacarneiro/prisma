@@ -315,10 +315,12 @@ class dominioTpDocConsumo extends dominio {
 	static $CD_DOC_OS = "OS";
 	static $CD_DOC_FATURA = "FA";
 	static $CD_DOC_NAO_FATURADO = "NF";
+	static $CD_DOC_COMPROMETIDO= "CP";
 
 	static $DS_DOC_OS = "Ordem.Servico";
 	static $DS_DOC_FATURA = "Fatura";
 	static $DS_DOC_NAO_FATURADO = "OS.Não.Faturada";
+	static $DS_DOC_COMPROMETIDO = "Comprometido";
 	// ...............................................................
 	// Construtor
 	function __construct() {
@@ -329,6 +331,7 @@ class dominioTpDocConsumo extends dominio {
 				self::$CD_DOC_OS => self::$DS_DOC_OS,
 				self::$CD_DOC_FATURA => self::$DS_DOC_FATURA,
 				self::$CD_DOC_NAO_FATURADO => self::$DS_DOC_NAO_FATURADO,
+		        self::$CD_DOC_COMPROMETIDO => self::$DS_DOC_COMPROMETIDO,
 		);
 
 		return $retorno;
