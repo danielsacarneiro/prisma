@@ -370,11 +370,6 @@ function exportarPlanilha(){
 <BODY class="paginadados" onload="iniciar();">
 	  
 <FORM name="frm_principal" method="post" action="index.php?consultar=S">
-<!-- 
-<INPUT type="hidden" name="utilizarSessao" value="N">
-<INPUT type="hidden" id="numTotalRegistros" value="<?=$numTotalRegistros?>">
-<INPUT type="hidden" name="consultar" id="consultar" value="N">
--->
 <?php
 inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);    
 ?>

@@ -300,25 +300,27 @@ function confirmar() {
         </TR>        
         	<?php
                 }
-                                
-                $vlContratoAtual = $vo->vlGlobal;
-                /*varDumpAdmin($vlContratoAtual);
-                varDumpAdmin($vlmatertermoanterior);
-                varDumpAdmin($vlmateratual);*/
-                $vldiferenca = $vlContratoAtual-$vltermoanterior;
-                $vldiferencaLegal = $vlContratoAtual-$vlmateratual;
-                
-                //varDumpAdmin("$vlcontratoAcres)/$vlmateratual");
-                
-                $percAcresTotal = 100*($vlcontratoAcres)/$vlmateratual;
-                $percSupresTotal = 100*($vlcontratoSupres)/$vlmateratual;
-                
-                //varDumpAdmin("$vldiferenca  $vlmateratual");
-                
-                //echo $vldiferenca;
-                //echo $vlmateratual;
-                if($tamanho>0){
-                	$percTotal = 100*($vldiferenca)/$vlmateratual;
+                      
+                if(intval($vlmateratual) != 0){
+                    $vlContratoAtual = $vo->vlGlobal;
+                    /*varDumpAdmin($vlContratoAtual);
+                    varDumpAdmin($vlmatertermoanterior);
+                    varDumpAdmin($vlmateratual);*/
+                    $vldiferenca = $vlContratoAtual-$vltermoanterior;
+                    $vldiferencaLegal = $vlContratoAtual-$vlmateratual;
+                    
+                    //varDumpAdmin("$vlcontratoAcres)/$vlmateratual");
+                    
+                    $percAcresTotal = 100*($vlcontratoAcres)/$vlmateratual;
+                    $percSupresTotal = 100*($vlcontratoSupres)/$vlmateratual;
+                    
+                    //varDumpAdmin("$vldiferenca  $vlmateratual");
+                    
+                    //echo $vldiferenca;
+                    //echo $vlmateratual;
+                    if($tamanho>0){
+                    	$percTotal = 100*($vldiferenca)/$vlmateratual;
+                    }
                 }
 
                	$celulasTotalAtual = "<TD class=totalizadortabeladadosalinhadodireita nowrap colspan=".($colspan -5) .">Total:</TD>";

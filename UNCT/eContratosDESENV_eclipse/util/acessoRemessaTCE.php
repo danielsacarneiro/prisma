@@ -574,7 +574,7 @@ class acessoRemessaTCE extends acessoSistemasExternos{
         
         $vlglobal = $vocontrato->vlGlobalSQL;
         if(!isAtributoValido($vlglobal)){
-            $vlglobal = 0;
+            $vlglobal = 0.0000;
         }
         
         $retorno["fiscaisContratos"]= array($fiscaldoc); 

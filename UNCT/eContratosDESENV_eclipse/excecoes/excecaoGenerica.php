@@ -25,6 +25,7 @@ class excecaoGenerica extends Exception
 	static $CD_EXCECAO_ERRO_SEI_NAORECONHECIDO = 16;
 	static $CD_EXCECAO_ERRO_SEI_DOCUMENTO_RESTRITO = 17;
 	static $CD_EXCECAO_ERRO_PUBLICACAO_PNCP = 18;
+	static $CD_EXCECAO_ERRO_SEI = 19;
 	
 	static $CD_EXCECAO_CHAVE_DUPLICADA = 1062;	
 	static $CD_EXCECAO_CHAVE_CONSTRAINT_VIOLADA = -99968678;
@@ -77,6 +78,15 @@ class excecaoGenerica extends Exception
     
     function acrescentarMsgExcecao($str, $separador = "<br>"){
     	$this->message .= $separador . $str;
+    }
+    
+    static function getMensagemIsolada($ex){
+        if($ex instanceof excecaoGenerica){
+            $retorno = $ex->getMsgEconti();
+        }else{
+            $retorno = $ex->getMessage();
+        }
+        return $retorno;
     }
         
 }

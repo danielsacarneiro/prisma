@@ -62,7 +62,7 @@ function executarComandoManual($objWS, $comando, $parametrosComandoAdicionais=nu
 	    }	    
 	    $retorno = $objWS->$comando(...$paraminiciais); 
 	}catch(Exception $ex){		
-		throw new excecaoServicoSEIIndisponivel('Erro acessando serviço.' . "<br>AMBIENTE: " . dominioTabelas::getDsAmbienteSEI(), $ex);
+	    throw new excecaoErroSEI('Erro acessando serviço.' . "<br>AMBIENTE: " . dominioTabelas::getDsAmbienteSEI(), $ex);
 	}
 	
 	return $retorno;
@@ -1330,8 +1330,7 @@ SinReabrir S/N - sinalizador indicando se o processo deve ser reaberto automatic
     //TRATA-SE DA UNIDADE RESPONSAVEL PELA OPERACAO
     if(!isAtributoValido($idUnidade)){
         $idUnidade = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC);
-    }
-       
+    }       
     
     //try{
         if($objWS == null){
@@ -1424,4 +1423,180 @@ function retornaObjetoSEIValido($objeto){
     return $retorno;
 }
 
+function incluirDocumentoBlocoSEI($numDocSEI, $idbloco, $parray=null){    
+    if($parray != null){
+        $objWS = $parray[0];
+        $idUnidade = $parray[1];
+        $anotacao = $parray[2];
+    }
+    //TRATA-SE DA UNIDADE RESPONSAVEL PELO BLOCO
+    if(!isAtributoValido($idUnidade)){
+        $idUnidade = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC);
+    }
+        
+    if(!isAtributoValido($idbloco)){
+        throw new excecaoAtributoObrigatorio("Informe o bloco para inclusão do documento SEI.");
+    }    
+    
+    //try{
+    if($objWS == null){
+        $objWS = getObjetoComunicacaoSEI();
+    }
+    /*if(!is_array($bloco)){
+        $bloco = array($bloco);
+    }
+    
+    foreach ($bloco as $item) {
+        if(is_numeric($item)){
+            $unidadesValidas[] = $item;
+        }
+    }
+    
+    if(isColecaoVazia($unidadesValidas)){
+        throw new excecaoAtributoObrigatorio("A indicação dos blocos é obrigatória para inclusão do documento.");
+    }*/
+    
+    //ordem de acordo com o manual SEI
+    $array = array($idUnidade);
+    $array[] = $idbloco;
+    $array[] = $numDocSEI;
+    $array[] = $anotacao;    
+    
+        $cancelou = cancelarDisponibilizacaoBlocoSEI($idbloco) !== false;
+        if(!$cancelou){
+            throw new excecaoGenerica("Cancelamento do bloco '$idbloco' não realizado!");
+        }
+        
+        try {
+            $incluiu = executarComandoManual($objWS, "incluirDocumentoBloco", $array) !== false;
+        } catch (Exception $e) {
+            //listar apenas as situacoes/excecoes permitidas
+            //qq erro diferente de sucesso ou nao previsto, tem q levantar a excecao
+            if(!existeStr1NaStr2PHP("já consta no bloco", $e->getMessage())){
+                $exnova = new excecaoErroSEI(excecaoGenerica::getMensagemIsolada($e));
+                throw $exnova;
+            }       
+            $incluiu = true;
+        }        
+        if(!$incluiu){
+            throw new excecaoGenerica("Inclusão do doc. '$numDocSEI' no bloco '$idbloco' não realizada!");
+        }
+        
+        $disponibilizou = disponibilizarBlocoSEI($idbloco) !== false;
+        if(!$disponibilizou){
+            throw new excecaoGenerica("Disponibilização do bloco '$idbloco' não realizada!");
+        }    
+    
+    $retorno = $disponibilizou;        
+    return $retorno;
+}
+
+function cancelarDisponibilizacaoBlocoSEI($idbloco, $parray=null){
+    return disponibilizacaoBlocoSEI($idbloco, true, $parray);
+}
+function disponibilizarBlocoSEI($idbloco, $parray=null){
+    return disponibilizacaoBlocoSEI($idbloco, false, $parray);
+}
+
+/**
+ * disponibiliza ou cancela disponibilizacao do bloco
+ * @param int $idbloco
+ * @param boolean $isCancelamento
+ * @param array $parray
+ * @return boolean
+ */
+function disponibilizacaoBlocoSEI($idbloco, $isCancelamento, $parray=null){
+    if($parray != null){
+        $objWS = $parray[0];
+        $idUnidade = $parray[1];
+        $anotacao = $parray[2];
+    }
+    //TRATA-SE DA UNIDADE RESPONSAVEL PELO BLOCO
+    if(!isAtributoValido($idUnidade)){
+        $idUnidade = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC);
+    }
+    
+    if(!isAtributoValido($idbloco)){
+        throw new excecaoAtributoObrigatorio("Informe o bloco para cancelar sua disponibilização.");
+    }
+    
+    //try{
+    if($objWS == null){
+        $objWS = getObjetoComunicacaoSEI();
+    }
+    
+    $operacao = "disponibilizarBloco";
+    if($isCancelamento){
+        $operacao = "cancelarDisponibilizacaoBloco";
+    }
+    
+    //ordem de acordo com o manual SEI
+    $array = array($idUnidade);
+    $array[] = $idbloco;
+    $msgerro = "Erro ao executar '$operacao' para o bloco '$idbloco'.";    
+    try {
+        $ret = executarComandoManual($objWS, $operacao, $array);
+        //
+    } catch (Exception $erroenvio) {
+        if($isCancelamento){
+            //colocar nos if´s todos os erros que podem ocorrer quando tenta cancelar bloco
+            if(!existeStr1NaStr2PHP("não está disponibilizado", $erroenvio->getMessage())){
+                $exnova = new excecaoErroSEI(excecaoGenerica::getMensagemIsolada($erroenvio));
+                $exnova->acrescentarMsgExcecao($msgerro);
+                throw $exnova;                
+            }else{
+                return true;
+            }
+        }else{
+            //eh disponibilizacao
+            //colocar nos if´s todos os erros que podem ocorrer quando tenta disponibilizar bloco
+            if(!existeStr1NaStr2PHP("já foi disponibilizado", $erroenvio->getMessage())){
+                $exnova = new excecaoErroSEI(excecaoGenerica::getMensagemIsolada($erroenvio));
+                $exnova->acrescentarMsgExcecao($msgerro);
+                throw $exnova;
+            }else{
+                return true;
+            }            
+        }
+    } 
+    
+    $retorno = $ret !== false;
+    
+    return $retorno;
+}
+
+function consultarBlocoSEI($idbloco, $parray=null){
+    if($parray != null){
+        $objWS = $parray[0];
+        $idUnidade = $parray[1];
+        $anotacao = $parray[2];
+    }
+    //TRATA-SE DA UNIDADE RESPONSAVEL PELO BLOCO
+    if(!isAtributoValido($idUnidade)){
+        $idUnidade = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC);
+    }
+    
+    /*if(!isAtributoValido($idbloco)){
+        throw new excecaoAtributoObrigatorio("Informe o bloco para cancelar sua disponibilização.");
+    }*/
+    
+    //try{
+    if($objWS == null){
+        $objWS = getObjetoComunicacaoSEI();
+    }
+    
+    $operacao = "consultarBloco";
+    
+    //ordem de acordo com o manual SEI
+    $array = array($idUnidade);
+    $array[] = $idbloco;
+    try {
+        $retorno = executarComandoManual($objWS, $operacao, $array);
+        //
+    } catch (Exception $erroenvio) {
+        tratarExcecaoComMensagem($erroenvio, "Erro ao executar '$operacao' para o bloco '$idbloco'.");
+    }       
+    
+    return $retorno;
+}
 

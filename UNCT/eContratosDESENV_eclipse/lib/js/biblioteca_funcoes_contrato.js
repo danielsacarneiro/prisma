@@ -799,7 +799,17 @@ function setFiltroContratosLAI(pArrayIdCampos){
 	exibirMensagem("Realize a consulta, e, após o retorno dos registros, clique em 'exportarPlanilha'.");
 }
 
-function setFiltroContratosLicon(pArrayIdCampos, pArrayEspeciesContrato){
+function setFiltroContratosLicon(pArrayIdCampos, pArrayParamAux=null){
+	var pNmCheckBoxCaracteristicas = null;
+	var pArrayIdCaracteristicaTermo = null; 	
+	var pArrayEspeciesContrato = null;
+
+	if(pArrayParamAux != null){
+		pNmCheckBoxCaracteristicas = pArrayParamAux[0];
+		pArrayIdCaracteristicaTermo = pArrayParamAux[1]; 	
+		pArrayEspeciesContrato = pArrayParamAux[2];
+	}
+	
 	var campoPublicado = document.getElementById(pArrayIdCampos[0]);
 	var campoInLicon = document.getElementById(pArrayIdCampos[1]);
 	var campoEspecieContrato = document.getElementById(pArrayIdCampos[2]);
@@ -814,7 +824,10 @@ function setFiltroContratosLicon(pArrayIdCampos, pArrayEspeciesContrato){
 	var campoDtExecucaoInicio = document.getElementById(pArrayIdCampos[10]);
 	var campoDtExecucaoFim = document.getElementById(pArrayIdCampos[11]);
 
-	var anoMapaContratosLicon = campoAnoMapaContratosLicon.value;
+	var campoDtAssinaturaInicio = document.getElementById(pArrayIdCampos[12]);
+	var campoDtAssinaturaFim = document.getElementById(pArrayIdCampos[13]);
+
+		var anoMapaContratosLicon = campoAnoMapaContratosLicon.value;
 	if(anoMapaContratosLicon == null || anoMapaContratosLicon == ""){
 		exibirMensagem("Selecione o ano do mapa de contratos do Licon.");
 		campoAnoMapaContratosLicon.focus();
@@ -823,7 +836,12 @@ function setFiltroContratosLicon(pArrayIdCampos, pArrayEspeciesContrato){
 	//biblio...principal
 	limparFormularioGeral();
 	
-	selecionaSelectMultiple(campoEspecieContrato, pArrayEspeciesContrato);
+	var isEnvioRemessa = confirm("O filtro se refere ao envio mensal Remessa TCE?");
+	
+	//selecionaSelectMultiple(campoEspecieContrato, pArrayEspeciesContrato);	
+	//function marcarCheckBoxId(pIdCheckBoxItem, pDesmarcar, pNmCheckBox, pInNaoDesmarcarTodosCheckBoxes);
+	marcarCheckBoxNameId(pNmCheckBoxCaracteristicas, pArrayIdCaracteristicaTermo, true); 
+		
 	//campoPublicado.value = 'S';
 	campoAssinado.value = 'S';	
 	campoInLicon.value = 'N';
@@ -831,13 +849,19 @@ function setFiltroContratosLicon(pArrayIdCampos, pArrayEspeciesContrato){
 
 	/*campoDtVigenciaInicialInicio.value = '01/01/' + anoMapaContratosLicon;
 	campoDtVigenciaInicialFim.value = '31/12/' + anoMapaContratosLicon;*/
+	var campoData1 = campoDtExecucaoInicio;
+	var campoData2 = campoDtExecucaoFim;
+	if(isEnvioRemessa){
+		campoData1 = campoDtAssinaturaInicio;
+		campoData2 = campoDtAssinaturaFim;
+	}
 	
-	campoDtExecucaoInicio.value = '01/01/' + anoMapaContratosLicon;
-	campoDtExecucaoFim.value = '31/12/' + anoMapaContratosLicon;
+	campoData1.value = '01/01/' + anoMapaContratosLicon;
+	campoData2.value = '31/12/' + anoMapaContratosLicon;
 
 	campoAnoMapaContratosLicon.value = anoMapaContratosLicon;
 	//somente os contratos CSAFI e PROFISCO
-	var arrayItensTipoContrato = new Array('C', 'P', 'U');
+	var arrayItensTipoContrato = new Array('C', 'P', 'U', 'T');
 	selecionaSelectMultiple(campoTipoContrato, arrayItensTipoContrato);
 	//campoSqMaxEspecie.value = 'S';
 	

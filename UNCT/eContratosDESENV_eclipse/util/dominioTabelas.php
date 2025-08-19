@@ -35,6 +35,12 @@ Class dominioTabelas extends dominio{
 	static $CD_SERIE_PUBLICACAO = 3;
 	
 	/**
+	 * BLOCOS
+	 * @var integer
+	 */
+	static $CD_BLOCO_SEI_ECONTI = 1733098;
+	
+	/**
 	 * UNIDADES
 	 * @var integer
 	 */

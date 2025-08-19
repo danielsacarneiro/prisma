@@ -102,7 +102,7 @@ try{
 
 	$SEI = "1500000349.000001/2025-84";	
 	$SEI = "1500000349000001202584";
-	dominioTabelas::$IS_SERVIDOR_SEI_TREIN = true;
+	//dominioTabelas::$IS_SERVIDOR_SEI_TREIN = true;
 	
 	$vodemtram = new voDemandaTramitacao();
 	$vodemtram->cd = 663;
@@ -121,9 +121,35 @@ try{
 	$vodemtram->textoTram = "finalmente";
 	$vodemtram->despachoSEI = "DESPACHO CORRETO";
 		
-	$dbdemandatram->encaminhar($vodemtram);	
+	//$dbdemandatram->encaminhar($vodemtram);	
 	
-	varDumpAdmin($vodemtram->getMensagemRetornoTelaSucesso());
+	//varDumpAdmin($vodemtram->getMensagemRetornoTelaSucesso());
+	
+	$idbloco = 46637;
+	//$ret = consultarBlocoSEI($idbloco);
+	//$ret = incluirDocumentoBlocoSEI("0198061", $idbloco);	
+	varDumpAdmin($ret);
+	
+	varDumpAdmin (getColecaoUnidadesSEIFormatada());
+	
+	
+	/*$cancelou = disponibilizacaoBlocoSEI($idbloco, false);
+	varDumpAdmin($cancelou);
+
+	$incluiu = executarComandoManual($objWS, "incluirDocumentoBloco", $array) !== false;
+	if(!$incluiu){
+	    throw new excecaoGenerica("Inclusão do doc. '$numDocSEI' no bloco '$idbloco' não realizada!");
+	}
+	
+	$disponibilizou = disponibilizacaoBlocoSEI($idbloco, true) !== false;
+	if(!$disponibilizou){
+	    throw new excecaoGenerica("Disponibilização do bloco '$idbloco' não realizada!");
+	}*/
+	
+	
+	
+	//$ret = consultarBlocoSEI($idbloco);
+	//varDumpAdmin($ret);
 	
 	//$ret = enviarProcessoSEI($SEI, array(110011582, 110011584), "testando andamento para unidade sem email");
 	//varDumpAdmin($ret);

@@ -68,7 +68,8 @@ class dbFilaDistribuicao extends dbprocesso {
 		$queryJoin .= $nmTabelaWPUsers . "." . vousuario::$nmAtrID . "=" . $nmTabelaUsuInfo . "." . voUsuarioInfo::$nmAtrID;
 		$queryJoin .= " AND $nmTabelaUsuInfo." . voUsuarioInfo::$nmAtrInDesativado . " = 'N'";				
 		
-		$condicaoUSUFila = " NOT LOCATE(". voUsuarioInfo::$nmAtrIdFilaDistribuicao . ",$nmTabelafila." . voFilaDistribuicao::$nmAtrIdFila. ") ";
+		//$condicaoUSUFila = " NOT LOCATE(". voUsuarioInfo::$nmAtrIdFilaDistribuicao . ",$nmTabelafila." . voFilaDistribuicao::$nmAtrIdFila. ") ";		
+		$condicaoUSUFila = " LOCATE($nmTabelafila." . voFilaDistribuicao::$nmAtrIdFila ."," . voUsuarioInfo::$nmAtrIdFilaDistribuicao . ") = 0 ";
 		$joinUsuPorFila = getSQLCASEIsNULL(voUsuarioInfo::$nmAtrIdFilaDistribuicao, 'TRUE', $condicaoUSUFila);		
 		$queryJoin .= " AND " . $joinUsuPorFila;
 		

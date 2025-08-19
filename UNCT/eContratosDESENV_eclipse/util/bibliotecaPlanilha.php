@@ -99,6 +99,7 @@ function importarItensContrato($vocontratoevento, $dbContratoEventoItem, &$log) 
 				
 				try {
 					$voitem = $dbContratoEventoItem->incluirItemContratoImport($vocontratoevento, $linha, $k );
+					//varDumpAdmin($voitem);
 					//$voitem = new voContratoEventoItem();
 					$vlItem = $voitem->vlItem;
 					$vlGlobalFinal = $vlGlobalFinal + $vlItem;

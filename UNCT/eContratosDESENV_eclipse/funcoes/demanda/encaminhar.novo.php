@@ -357,7 +357,7 @@ async function isFormularioValido() {
 		var isTermoAssinado = campoDtAssinatura != null && isAtributoValido(campoDtAssinatura.value);			
 		
 		var isInclusao = "<?=$isInclusao?>"=="1";
-		var isUsuarioATJA = "<?=$isUsuATJA?>"=="1"; 
+		var isUsuarioATJA = "<?=$isUsuATJA?>"=="1";
 	 
 		if(isInclusao){			
 			if(!isMater && isUsuarioATJA){
@@ -424,13 +424,18 @@ async function isFormularioValido() {
 			echo getColecaoComoVariavelJS(dominioTipoDemanda::getColecaoTipoDemandaApoioOpcional(), $nmVarColecaoTpDemandaApoioOpcional);
 		?>
 		var isTpDemandaApoioOpcional = <?=$nmVarColecaoTpDemandaApoioOpcional?>.indexOf(tpDemanda) != -1;
-				
+
+		var isUsuLogadoGEAC = <?=getJSExpressaoBoolean(isUsuarioVinculoSetor(dominioSetor::$CD_SETOR_GEAC, $vousuariologado))?>;
 		//so deixa tramitar saindo da UNCT se o responsavel UNCT tiver inserido 
 		var selecionarApoioAutom = setorDestino == <?=dominioSetor::$CD_SETOR_GEAC?> && campoCdPessoaAPOIO.value == "" && !isTpDemandaApoioOpcional;
 		var selecionarRespAutomGEAC = setorDestino == <?=dominioSetor::$CD_SETOR_GEAC?> && campoRespUNCT.value == "";		
 		var selecionarRespAutomCPL = isTpDemandaEdital && setorDestino == <?=dominioSetor::$CD_SETOR_CPL?> && campoRespUNCT.value == "";
 		var selecionarRespAutom = selecionarRespAutomGEAC || selecionarRespAutomCPL;
-		var isUsuLogadoGEAC = campoCdSetorVinculoUSU.value == <?=dominioSetor::$CD_SETOR_GEAC?>;
+
+		selecionarApoioAutom &&= isUsuLogadoGEAC;
+		selecionarRespAutomGEAC &&= isUsuLogadoGEAC;		
+		selecionarRespAutomCPL &&= isUsuLogadoGEAC;
+		selecionarRespAutom &&= isUsuLogadoGEAC;				
 
 		<?php
 		$nmVarColecaoSituacaoDemandaFechada = "nmVarColecaoSituacaoDemandaFechada";
@@ -451,7 +456,7 @@ async function isFormularioValido() {
 			var isUsuRespDesativado = isUsuRespAnalista && colecaoCaracUsuInfo[cdRespUNCT].indexOf("<?=dominioUsuarioCaracteristicas::$CD_DISTRIBUICAO_DEMANDA?>") == -1;
 				
 			var isPermiteTrocaResponsavel = isUsuRespDesativado && (isTpDemandaContrato && !isTermoAssinado) && (isMater || isProrrog || isPrioridadeAlta);			
-			var trocarResp = isPermiteTrocaResponsavel && <?=getJSExpressaoBoolean(isUsuarioVinculoSetor(dominioSetor::$CD_SETOR_GEAC, $vousuariologado))?>;	
+			var trocarResp = isPermiteTrocaResponsavel && isUsuLogadoGEAC;	
 			
 			if(selecionarRespAutom){		
 				//var confirmacao = confirm("Deseja selecionar o responsável automaticamente?");
@@ -669,8 +674,25 @@ async function isFormularioValido() {
 						descricaounidades += "<br>" + unidadeds;
 					}
 				}
+				// INCLUSAO EM BLOCO ASSINATURA 
+				var campoDocExpresso = getElementByIdValido('<?=$idInfoDocAutomatico?>');
+				var temDocExpresso = isDocExpressoSelecionado(campoDocExpresso);
+				var nmCampoCheckBoxSEI = '<?=$nmCampoCaracteristicasDemTramHtml?>';
+				var isCheckEnvioBloco = isItemCheckBoxSelecionado(nmCampoCheckBoxSEI, <?=dominioCaracteristicasDemandaTram::$CD_INCLUIR_BLOCO?>);
+				var msgbloco = "";
+				if(temDocExpresso){
+					if(isCheckEnvioBloco){
+						msgbloco = "<br>Inclusão de doc.Expresso em bloco de assinatura SELECIONADA!";
+					}else{
+						msgbloco = "<br>Inclusão de doc.Expresso em bloco de assinatura <b>NÃO</b> selecionada!";
+	    				var confirmacao = confirm("Deseja continuar sem incluir o doc.SEI em bloco?");
+	    				if(!confirmacao){				
+	    					return false;
+	    				}
+					}						
+				}											
 				mensagemSEI = "Confirma envio do SEI para as unidades selecionadas?" + descricaounidades;
-				mensagemSEI += "<br><br>Esta operação implicará em mudanças diretas no sistema externo SEI!";
+				mensagemSEI += "<br><br>Esta operação implicará em mudanças diretas no sistema externo SEI!" + msgbloco;
 				var resultconfirm = await meuConfirmPersonalizado(mensagemSEI); 
 				if(!resultconfirm){
 					return false;
@@ -689,13 +711,24 @@ async function isFormularioValido() {
 	return true;
 }
 
+function isDocExpressoSelecionado(campoDocExpresso = null){
+	if(campoDocExpresso == null){
+		campoDocExpresso = getElementByIdValido('<?=$idInfoDocAutomatico?>');		
+	}	
+	var temDocExpresso = campoDocExpresso!=null && isAtributoValido(campoDocExpresso.value);
+	return temDocExpresso;
+}
+
 function confirmarEnvioDocAutomaticoSEI(){	
 	var campoDocExpresso = getElementByIdValido('<?=$idInfoDocAutomatico?>');
 	var temDocExpresso = campoDocExpresso!=null && isAtributoValido(campoDocExpresso.value);		
 
-	var nmCampoCheckBoxSEI = '<?=$nmCampoCaracteristicasDemTramHtml?>';
-	var isCheckEnvioSEIMarcado = isCheckBoxConsultaSelecionado(nmCampoCheckBoxSEI, true);
+	var nmCampoCheckBoxSEI = '<?=$nmCampoCaracteristicasDemTramHtml?>';	
 	var isCheckEnvioSEIDemanda = isItemCheckBoxSelecionado(nmCampoCheckBoxSEI, <?=dominioCaracteristicasDemandaTram::$CD_ENVIAR_DOC_SEI?>);
+	var isCheckEnvioSEIRegistro = isItemCheckBoxSelecionado(nmCampoCheckBoxSEI, <?=dominioCaracteristicasDemandaTram::$CD_ENVIAR_DOC_SEI_REGISTRO?>);
+	//var isCheckEnvioSEIMarcado = isCheckBoxConsultaSelecionado(nmCampoCheckBoxSEI, true);
+	var isCheckEnvioSEIMarcado = isCheckEnvioSEIDemanda || isCheckEnvioSEIRegistro;
+	
 	var campoDocComum = getElementByIdValido('<?=voDocumento::getNmTabela()?>');		
 	var temDocComum = campoDocComum != null && isAtributoValido(campoDocComum.value);
 	var permiteEnvioSEI = false; 
@@ -1328,8 +1361,9 @@ echo getInputHidden(voDemanda::$ID_REQ_InExibirDemandasAConsolidar, voDemanda::$
 		        	. getBorracha($nmCampo);		        	
 		        	
 		        	$arraytemp = array($nmCampoCaracteristicasDemTramHtml, $vo->inCaracteristicas, null, 1, false, "", false, "");
-		        	$descricao = getTextoHTMLTagMouseOver("Upload.SEI", "Upload automático do documento ao SEI indicado (apenas UM documento será enviado, com prioridade para o \"".voDocumento::$NM_DOC_EXPRESSO."\").");
-		        	$arraytemp[19] = "&nbsp;&nbsp;&nbsp;$descricao ";		        	 
+		        	//$descricao = getTextoHTMLTagMouseOver("Upload.SEI", "Upload automático do documento ao SEI indicado (apenas UM documento será enviado, com prioridade para o \"".voDocumento::$NM_DOC_EXPRESSO."\").");		        	
+		        	//$arraytemp[17] = dominioCaracteristicasDemandaTram::getColecaoTextoHTMLAnteriorPorItem();		        	
+		        	//$arraytemp[19] = "&nbsp;&nbsp;&nbsp;$descricao ";		        	 
 		        	//$arraytemp[20] = "Informe se deseja enviar automaticamente o documento para o SEI.";
 		        	$dadoslinha2 =  dominioCaracteristicasDemandaTram::getHtmlChecksBoxArray($arraytemp);		        	 
 		        	

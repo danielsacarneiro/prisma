@@ -77,6 +77,12 @@ $numTotalRegistros = $filtro->numTotalRegistros;
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>tooltip.js"></SCRIPT>
 
 <SCRIPT language="JavaScript" type="text/javascript">
+<?php
+$colecaoCaracTermoRemessaTCE = dominioCaracteristicasContrato::getColecaoDemandaContratoInclusaoPNCP();
+$nmVariavelJSCaracterTermoRemessaTCE = "variavelJSCaracterTermoRemessaTCE";
+echo getColecaoComoVariavelJS($colecaoCaracTermoRemessaTCE, $nmVariavelJSCaracterTermoRemessaTCE);
+?>
+
 
 // Verifica se o formulario esta valido para alteracao, exclusao ou detalhamento
 /*function formataForm() {
@@ -335,8 +341,12 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 				            . " a " 
 							. getInputText(filtroManterContrato::$ID_REQ_AnoFinal, filtroManterContrato::$ID_REQ_AnoFinal, $filtro->anoFinal, constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 5);
 				            
-							$selectExercicio = new selectExercicio (2019);							
-							$jsChamadaFuncaoSetFiltroLicon = "setFiltroContratosLicon(pArrayIdCamposFiltroLicon, varNmVariavelJSEspecieContratosLICON)";
+							$selectExercicio = new selectExercicio (2019);
+							
+							$idCaracteristicas = vocontrato::$nmAtrInCaracteristicas;
+							$nmCaracteristicas = $idCaracteristicas."[]";
+							
+							$jsChamadaFuncaoSetFiltroLicon = "setFiltroContratosLicon(pArrayIdCamposFiltroLicon, ['$nmCaracteristicas', $nmVariavelJSCaracterTermoRemessaTCE])";
 							$array = array(
 									filtroManterContrato::$ID_REQ_AnoMapaContratosLicon,
 									filtroManterContrato::$ID_REQ_AnoMapaContratosLicon,
@@ -345,7 +355,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 									null,
 									constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO,
 									false,
-									"onChange='$jsChamadaFuncaoSetFiltroLicon';",
+									"onChange=\"$jsChamadaFuncaoSetFiltroLicon\";",
 							);
 							echo "Ano.Mapa: " . $selectExercicio->getHtmlComboArray($array);
 				            ?>
@@ -483,13 +493,10 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	            <TH class="campoformulario" nowrap width="1%">Características:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            <?php
-	            $idCaracteristicas = vocontrato::$nmAtrInCaracteristicas;
-	            $nmCaracteristicas = $idCaracteristicas."[]";
-	            //$filtro = new filtroManterContrato();
 	            $pArrayCaracContrato = array(
 	            		$nmCaracteristicas,
 	            		$filtro->inCaracteristicas,
-	            		dominioTipoDemandaContrato::getColecaoCaracteristicasContrato(),
+	            		dominioTipoDemandaContrato::getColecaoCaracteristicasContrato(false),
 	            		1,
 	            		true,
 	            		"",
@@ -621,7 +628,6 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	    $colecaoespecieLICON= dominioEspeciesContrato::getColecaoTermosLICON();
 	    $nmVariavelJSEspecieContratosLICON = "varNmVariavelJSEspecieContratosLICON";
 	    echo getColecaoComoVariavelJS($colecaoespecieLICON, $nmVariavelJSEspecieContratosLICON);
-	     
 	    ?>
 	    var pArrayIdCamposFiltroPortalTransparencia = new Array(
 	    		'<?=filtroManterContrato::$nmAtrTpVigencia?>',
@@ -648,7 +654,11 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	    		'<?=filtroManterContrato::$ID_REQ_DtInicio2?>',
 	    		'<?=filtroManterContrato::$ID_REQ_InAssinado?>',
 	    		'<?=vocontrato::$nmAtrDtExecucaoInicialContrato?>',
-	    		'<?=vocontrato::$nmAtrDtExecucaoFinalContrato?>',	    		
+	    		'<?=vocontrato::$nmAtrDtExecucaoFinalContrato?>',
+	    		
+	    		'<?=filtroManterContrato::$ID_REQ_DtAssinaturaInicial?>',
+	    		'<?=filtroManterContrato::$ID_REQ_DtAssinaturaFinal?>',
+	    			    		
 	    		);
 
 	    //alert(pArrayIdCamposFiltroPortalTransparencia);
@@ -666,7 +676,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 				, varNmVariavelJSTiposContratosLAI);'");
 		
 		$linkMontaFiltroLicon = "&nbsp;"
-				. getTextoLink("|<mark>Filtro.Mapa.TCE</mark>", "#", "onClick='$jsChamadaFuncaoSetFiltroLicon;'");
+				. getTextoLink("|<mark>Filtro.Mapa.TCE</mark>", "#", "onClick=\"$jsChamadaFuncaoSetFiltroLicon;\"");
 		
 				/*$pArrayFiltroConsulta = array(
 						$filtro->getComboOrdenacao(),

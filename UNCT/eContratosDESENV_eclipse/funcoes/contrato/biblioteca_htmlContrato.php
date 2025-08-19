@@ -3347,14 +3347,14 @@ function getInformacaoHTMLProrrogacaoContrato($voContratoInfoPK, $isDetalharCont
 		}
 		
 		$retorno = getTextoHTMLDestacado("Prorrog.", "black", true) . ":'$retorno'";
-		if($isDetalharContratoInfo){
+		/*if($isDetalharContratoInfo){
 			$voMensageria = getUltimaMensageriaContrato($voContratoInfoPK);
 			if($voMensageria != null){
 				$retorno .= " - " . getTextoHTMLDestacado("Mensageria", "blue", false) . getLinkPesquisa ( "../".voMensageria::getNmTabela()."/detalhar.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&chave=" . $voMensageria->getValorChaveHTML() );
 			}
 			
 			$retorno .= getHTMLLembreteContrato($voContratoInfoPK, 1, "<br>", null);
-		}
+		}*/
 	}
 	return $retorno;	
 }
@@ -5362,6 +5362,8 @@ function setProcLiciContratoINFOFormatado(&$vocontratoinfo, $levantarExcecao=tru
 	$processoLic = $vocontratoinfo->procLicitatorio;
 	$processoLic = getStringImportacaoCaracterEspecial ($processoLic, true);
 	$processoLic = str_replace("..", ".", $processoLic);
+	//$processoLic = str_replace("\"", "", $processoLic);	
+	$processoLic = removerCaracteresEspeciais($processoLic);
 	//$processoLic = str_replace(constantes::$DS_NAOINFORMADO, "", $processoLic);
 	$vocontratoinfo->procLicitatorio = $processoLic;
 	
@@ -5371,14 +5373,14 @@ function setProcLiciContratoINFOFormatado(&$vocontratoinfo, $levantarExcecao=tru
 	if($isValido){	    
 	    $iscredenciamento = getAtributoComoBooleano($vocontratoinfo->inCredenciamento);
 		$array = explode(".",$processoLic);
-		if(!$iscredenciamento){
+		//if(!$iscredenciamento){
 		    $cdPL = $array[0];
 		    $anoPL = $array[1];
 		    $dscpl = $array[2];
 		    $tipoModalidade = $array[3];
 		    $numModalidade = $array[4];
 		    $orgao = $array[5];
-		}else{
+		/*}else{
 		    //formato PL credenciamento  4040.2025.0011.ENCARGOS-SEFAZ
 		    $cdPL = $array[0];
 		    $anoPL = $array[1];
@@ -5387,7 +5389,7 @@ function setProcLiciContratoINFOFormatado(&$vocontratoinfo, $levantarExcecao=tru
 		    //$dscpl = $array[2];		    		    
 		    $orgao = "SAD";		    
 		    $tipoModalidade = dominioModalidadeProcLicitatorio::$CD_MODALIDADE_INEXIGIBILIDADE_CREDENCIAMENTO;
-		}
+		}*/
 
 		$anoPL = removerNaoNumericos($anoPL);
 		//faz com que o ano tenha 4 digitos
@@ -7561,6 +7563,28 @@ function exibirHTMLAjaxJSDivGenerico($chave, $nmfuncaojs="", $nmDiv="div_generic
     $html .= $script;
     
     return $html;
+}
+
+function isIncluirRemessaTCE($votermo){
+    $isAdesaoSAD = $votermo->tipo == dominioTipoContrato::$CD_TIPO_ADESAO_SAD;
+    $inCaracteristicas = $votermo->inCaracteristicas;
+    if(!isAtributoValido($inCaracteristicas)){
+        throw new excecaoAtributoObrigatorio("As características do termo são de informação obrigatória!");
+    }    
+    $cdEspecie = $votermo->cdEspecie;
+
+    $isEspecieCadastrarLicon = $cdEspecie != dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOQUITACAO
+    && (
+    existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraValorContrato()), $inCaracteristicas)
+    || existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraVigencia(false, false)),$inCaracteristicas)
+    );    
+    
+    $iscadastrarlicon = ! $isAdesaoSAD &&  $isEspecieCadastrarLicon && $votermo->anoContrato >= 2013;// && !$isDispensaValorCadastroRemessaTCE;
+    return $iscadastrarlicon;
+}
+
+function isQtdMesesTermoValido($qtMeses){
+    return isAtributoValido($qtMeses) && intval($qtMeses) != 0;
 }
 
 

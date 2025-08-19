@@ -121,14 +121,14 @@ class dominioTipoDemandaContrato extends dominio {
 		return $retorno;
 	}
 	
-	static function getColecaoCaracteristicasContrato() {
+	static function getColecaoCaracteristicasContrato($semMater=true) {
 				 
 		$array2 = static::getColecaoAlteraValorContrato();
-		$array3 = static::getColecaoExtraTermos();
+		$array3 = static::getColecaoExtraTermos(false, $semMater);
 		
 		//o array_merge da erro nao detectado
 		$retorno = array_merge_keys($array2, $array3);
-		//var_dump($temp);
+		//var_dump($retorno);
 	
 		return $retorno;
 	}

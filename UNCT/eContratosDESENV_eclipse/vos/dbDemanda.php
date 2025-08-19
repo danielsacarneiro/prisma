@@ -1406,7 +1406,7 @@ class dbDemanda extends dbprocesso {
 	        $isEspecieCadastrarLicon = $cdEspecie != dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOQUITACAO 
 	        && (
 	                existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraValorContrato()), $inCaracteristicas)
-	                || existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraVigencia(false, false)), $inCaracteristicas)
+	                || existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraVigencia(false, false)),$inCaracteristicas)
 	                );
 	        
 	        //conforme art 14 RESOLUÇÃO tricunal de contas pe TC Nº 231, DE 27 DE MARÇO DE 2024
@@ -1428,7 +1428,7 @@ class dbDemanda extends dbprocesso {
 	        
 	        $temRemessaTCE = isAtributoValido($voContrato->idRemessaTCE);
 	        if(!$temRemessaTCE){
-	            if ($iscadastrarlicon) {
+	            if ($iscadastrarlicon) {	                
 	                $volicon = new voContratoLicon ();
 	                $filtrolicon = new filtroManterContratoLicon ( false );
 	                $volicon->vodemandacontrato->voContrato = $voContrato;
@@ -2047,12 +2047,15 @@ class dbDemanda extends dbprocesso {
 			}
 			
 			// varDumpAdmin($vocontratoDemanda);
+			//isso pq com a nova lei, eh possivel haver apostilamento de prorrogacao, que deve ser publicado
 			if (! $isApostilamento) {
 				try {
 					static::validaPublicacao ( clone $vo, $vocontratoDemanda ); 
 				} catch ( excecaoGenerica $ex ) {
 					throw $ex;
 				}
+			}else{
+			    throw new excecaoGenerica ("Publicação não permitida. Valide a solicitação com a gestão!");
 			}
 		} else if ($isSituacaoNovaFechada) {
 			// echooAdmin("entrou2");
@@ -2273,10 +2276,12 @@ class dbDemanda extends dbprocesso {
 			}
 							
 		}
+		
 		// throw new Exception("CALMA!!");		
 		$retorno [] = true;
 		$retorno [] = $exAlteracaoEspecifica;
-		// throw new excecaoGenerica("CALMA2");
+		
+		//throw new excecaoGenerica("CALMA2");
 		return $retorno;
 	}
 	

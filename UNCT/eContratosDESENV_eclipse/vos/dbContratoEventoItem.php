@@ -385,20 +385,16 @@ class dbContratoEventoItem extends dbprocesso {
 		$vocontrato = $vocontratoeventohtml->vocontrato;		
 		//$dtReferencia = $vocontrato->dtVigenciaInicial;		
 		$dtReferencia = $vocontratoeventohtml->dtReferencia;
+		$inCaracTermo = $vocontrato->inCaracteristicas;
 		
-		if(!isAtributoValido($dtReferencia)){
-			$consultouContrato = true;
-			$vocontrato = (new dbcontrato())->consultarPorChaveVO($vocontrato);
-			//$vocontrato = new vocontrato();
-			$dtReferencia = getData($vocontrato->dtVigenciaInicialSQL);			
+		$isConsultarContrato = !isAtributoValido($dtReferencia) || !isAtributoValido($inCaracTermo);
+		
+		if($isConsultarContrato){
+			$vocontrato = (new dbcontrato())->consultarPorChaveVO($vocontrato);						
 		}
 		
-		$inCaracTermo = $vocontrato->inCaracteristicas;
-		if(!isAtributoValido($inCaracTermo)){
-			$vocontrato = (new dbcontrato())->consultarPorChaveVO($vocontrato);
-			//$vocontrato = new vocontrato();
-			$inCaracTermo = $vocontrato->inCaracteristicas;
-		}		
+		$dtReferencia = getData($vocontrato->dtVigenciaInicialSQL);		
+		$inCaracTermo = $vocontrato->inCaracteristicas;		
 
 		if(!isAtributoValido($dtReferencia)){		
 			//throw new excecaoAtributoInvalido("Data de referencia nao pode ser nula.");
@@ -452,20 +448,30 @@ class dbContratoEventoItem extends dbprocesso {
 		varDumpAdmin($qtMeses);
 		throw new excecaoSistemaEmManutencao();*/
 		
-		if($vocontratoeventoitem != null && (!isAtributoValido($qtMeses) || $qtMeses == 0)){
+		//$isQTDMesesInvalido = !isAtributoValido($qtMeses) || intval($qtMeses) == 0;	
+		$isQTDMesesInvalido = !isQtdMesesTermoValido($qtMeses);				
+		if($vocontratoeventoitem != null && $isQTDMesesInvalido){
 			$qtMeses = $vocontratoeventoitem->fator;
-			$log .= "Qtd. Meses '$qtMeses' determinada pelo fator do evento em questão.";
-		}else{
-			$log .= "Qtd. Meses '$qtMeses' determinada pelo termo consultado " . $vocontratomeses->getMensagemRetornoTelaSucesso();
 		}
 		
-		$vocontratoevento->vlGlobal = $vlGlobalFinalTemp;
-		if($qtMeses != 0){
-			$vocontratoevento->vlMensal = $vlGlobalFinalTemp/$qtMeses;			
+		$isQTDMesesInvalido = !isQtdMesesTermoValido($qtMeses);
+		//varDumpAdmin($vocontratoeventoitem);
+		if(!$isQTDMesesInvalido){		    
+		    $log .= "Qtd. Meses '$qtMeses' determinada pelo fator do evento em questão.";
 		}else{
-			$log .= "Erro ao indicar valor Mensal! Período entre datas inválido.";
+		    //$vocontrato = new vocontrato();
+		    $qtMeses = $vocontrato->numPrazo;
+		    $log .= "Qtd. Meses '$qtMeses' determinada pelo termo consultado " . $vocontratomeses->getMensagemRetornoTelaSucesso();
 		}
 		
+		$isQTDMesesInvalido = !isQtdMesesTermoValido($qtMeses);
+		if($isQTDMesesInvalido){
+		    $log .= "<br>Erro ao indicar valor Mensal! Período entre datas inválido.";
+		    throw new excecaoAtributoInvalido($log);
+		}
+		
+		$vocontratoevento->vlGlobal = $vlGlobalFinalTemp;		
+		$vocontratoevento->vlMensal = $vlGlobalFinalTemp/$qtMeses;		
 		//echoo("valor global $vlGlobalFinal");
 			
 		if($vlGlobalFinalTemp > 0){

@@ -1798,3 +1798,8 @@ function getLoginDeEmail($email){
     return $array[0];
 }
 
+function removerCaracteresEspeciais(string $texto): string {
+    // A expressão regular substitui qualquer caractere que não seja
+    // letra, número, ponto ou traço por uma string vazia.
+    return preg_replace('/[^a-zA-Z0-9.-]/', '', $texto);
+}

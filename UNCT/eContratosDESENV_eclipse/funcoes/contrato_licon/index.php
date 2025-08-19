@@ -58,11 +58,11 @@ function detalhar(isExcluir) {
         funcao = "<?=constantes::$CD_FUNCAO_EXCLUIR?>";
     
     if (!isRadioButtonConsultaSelecionado("document.frm_principal.rdb_consulta"))
-            return;
-    	
+            return;    	
 	chave = document.frm_principal.rdb_consulta.value;	
-	lupa = document.frm_principal.lupa.value;
-	location.href="detalhar.php?funcao=" + funcao + "&chave=" + chave + "&lupa="+ lupa;
+	//lupa = document.frm_principal.lupa.value;
+	//location.href="detalhar.php?funcao=" + funcao + "&chave=" + chave + "&lupa="+ lupa;
+	location.href="<?=getLinkManter("detalhar.php")?>&chave=" + chave + "&funcao=" + funcao;
 }
 
 function excluir() {

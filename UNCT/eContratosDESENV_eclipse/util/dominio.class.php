@@ -573,10 +573,26 @@ class dominio extends multiplosConstrutores {
 			
 			//var_dump($chave);
 			//echoo("chave:$chave & selecao: $opcaoSelecionada");
+					
+			$disabled = "";
+			if (method_exists ( static::class, "getColecaoItemHTMLDisabled" )) {
+			    $pColecaoItemDisabled = static::getColecaoItemHTMLDisabled();
+			    if(!isColecaoVazia($pColecaoItemDisabled) && in_array($chave, $pColecaoItemDisabled)){
+			        $disabled = " disabled";
+			    }
+			}
+			
+			if($pColecaoConteudoHTMLPorItem == null){
+			    //tenta achar da propria classe dominio
+			    if (method_exists ( static::class, "getColecaoTextoHTMLAnteriorPorItem" )) {
+			        $pColecaoConteudoHTMLPorItem = static::getColecaoTextoHTMLAnteriorPorItem();
+			    }
+			}			
+			
 			if($pColecaoConteudoHTMLPorItem != null){
 				$textoHTMLAnteriorPorItem = $pColecaoConteudoHTMLPorItem[$chave];  
 			}
-			$arrayCheck = array($id, $nm, $chave, $checked, "$javascript $htmlAdicional", $descricao ,$comOpcaoSimNao, $isDetalhamento, $textoHTMLAnteriorPorItem);
+			$arrayCheck = array($id, $nm, $chave, $checked, "$javascript $htmlAdicional" . $disabled, $descricao ,$comOpcaoSimNao, $isDetalhamento, $textoHTMLAnteriorPorItem);
 			$arrayCheck[9] = $pLegendaAjuda;
 			//varDumpAdmin($pLegendaAjuda);
 			if(!$isDetalhamento || ($isDetalhamento && $checked)){

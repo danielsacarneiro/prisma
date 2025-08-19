@@ -580,7 +580,7 @@ class dbDemandaTramitacao extends dbprocesso {
 		$cdSetor = $vo->cdSetor;
 		if (!$dbUsuarioInfo->isUsuarioPertenceAoSetor($cdSetor)) {
 			$msg = "Usuário não autorizado pelo Setor ". dominioSetor::getDescricaoStaticTeste($cdSetor)." para incluir demanda.";
-			throw new Exception ( $msg );
+			throw new excecaoGenerica( $msg );
 		}
 		
 		dbDemanda::validarInclusao($vo);
@@ -964,7 +964,11 @@ class dbDemandaTramitacao extends dbprocesso {
 	            $msgamigavel = true;
 	            throw new excecaoAtributoObrigatorio("Unidade destino não informada.");
 	        }
-	        	        
+	        
+	        if(!is_array($unidadedestino)){
+	            $unidadedestino = array($unidadedestino);
+	        }
+	        
 	        $vousuarioinfo = getVOUsuarioInfoLogado(false);	        
 	        $isResponsavelSelecionado = $vousuarioinfo != null;
 	        if($isResponsavelSelecionado){
@@ -991,7 +995,30 @@ class dbDemandaTramitacao extends dbprocesso {
 	                        //$idGEAC = "110007702"
 	                        $objetoUnidade = getRegistroPorIdUnidade($arrayunidades, $idGEAC);	                        
 	                        if($temunidades && isAtributoSEIValido($objetoUnidade)){
-                                $arrayatribuicao = array($objWS, $idGEAC);
+	                            $arrayatribuicao = array($objWS, $idGEAC);
+	                            
+	                            $incarac = $voDemandaTramitacao->inCaracteristicas;
+	                            $temdoc = $this->temDocSEIInclusaoBlocoValido();
+	                            $incluirDocBloco = existeItemNoArrayOuString(dominioCaracteristicasDemandaTram::$CD_INCLUIR_BLOCO, $incarac) && $temdoc;
+	                            if($incluirDocBloco){
+	                                $vodoc = new voDocumento();
+	                                $vodoc = $this->voDocUploadSEIExpresso;
+	                                $numDocSEI = $vodoc->cdDocSEI;
+	                                try {
+	                                    $colecaoBlocoSEI = array_keys(dominioBlocosSEI::getColecao());
+	                                    foreach ($unidadedestino as $idunidtemp){
+	                                        if(!in_array($idunidtemp, $colecaoBlocoSEI)){
+	                                            $colDescricao = getColecaoUnidadesSEIFormatada();
+	                                            throw new excecaoAtributoInvalido("Inclusão em bloco não permitida para a unidade '($idunidtemp)".$colDescricao[$idunidtemp]."' !");
+	                                        }	                                        
+	                                    }
+	                                    incluirDocumentoBlocoSEI($numDocSEI, dominioTabelas::$CD_BLOCO_SEI_ECONTI, $arrayatribuicao);
+	                                    $cddoc = $vodoc->getMensagemRetornoTelaSucesso();
+	                                    $voDemandaTramitacao->acrescentarMsgComplementarRetornoTela("Doc. '$cddoc' ($numDocSEI) disponibilizado em bloco com sucesso!");
+	                                } catch (Exception $e) {
+	                                    $voDemandaTramitacao->acrescentarMsgComplementarRetornoTela($e->getMessage());
+	                                }	                                
+	                            }
                                 
                                 $andamento = $voDemandaTramitacao->despachoSEI;
                                 if(isAtributoValido($andamento)){
@@ -1001,10 +1028,8 @@ class dbDemandaTramitacao extends dbprocesso {
                                 $status = enviarProcessoSEI($sei, $unidadedestino, $andamento, $arrayatribuicao);
                                 if($status){
                                     $voDemandaTramitacao->acrescentarMsgComplementarRetornoTela("SEI tramitado com sucesso pelo usuário '$loginusu'.");                                    
-                                    
-                                    $incarac = $voDemandaTramitacao->inCaracteristicas;
-                                    $item = dominioCaracteristicasDemandaTram::$CD_ENCAMINHAR_SEI;
-                                    
+                                                                        
+                                    $item = dominioCaracteristicasDemandaTram::$CD_ENCAMINHAR_SEI;                                    
                                     if(!existeItemNoArrayOuString($item, $incarac)){
                                         try {
                                              $incarac = dominio::incluirItemArrayOuString($item, $incarac, true);
@@ -2033,6 +2058,11 @@ class dbDemandaTramitacao extends dbprocesso {
 	    }	    
 	    
 	    throw $ex;
+	}
+	
+	function temDocSEIInclusaoBlocoValido(){
+	    $vodoc = $this->voDocUploadSEIExpresso;
+	    return  $vodoc != null;
 	}
 }
 ?>

@@ -69,7 +69,8 @@ function isFormularioValido() {
 
 function cancelar() {
 	//history.back();
-	location.href="index.php?consultar=S";
+	//location.href="index.php?consultar=S";
+	location.href="<?=getLinkRetornoConsulta()?>";
 }
 
 function confirmar() {
@@ -85,8 +86,7 @@ function confirmar() {
 <BODY class="paginadados" onload="">
 	  
 <FORM name="frm_principal" method="post" action="confirmar.php" onSubmit="return confirmar();">
-
-<INPUT type="hidden" id="funcao" name="funcao" value="<?=$funcao?>">
+<?=inserirInputsFormDetalhar($vo)?>
  
 <TABLE id="table_conteiner" class="conteiner" cellpadding="0" cellspacing="0">
     <TBODY>
