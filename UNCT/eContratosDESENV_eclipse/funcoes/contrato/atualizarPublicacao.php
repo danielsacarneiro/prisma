@@ -173,8 +173,8 @@ function confirmar() {
 		                			echo " <b>OU Selecione existente</b>: $dadosdoc";
 		                			
 		                			$arraytemp = array($nmCampoCaracteristicasDemTramHtml, null, null, 1, false, "", false, "");
-		                			$descricao = getTextoHTMLTagMouseOver("Upload.SEI", "Upload automático do documento ao SEI.");
-		                			$arraytemp[19] = "$descricao ";
+		                			//$descricao = getTextoHTMLTagMouseOver("Upload.SEI", "Upload automático do documento ao SEI.");
+		                			//$arraytemp[19] = "$descricao ";
 		                			//$arraytemp[20] = "Informe se deseja enviar automaticamente o documento para o SEI.";
 		                			$dadoslinha2 =  dominioCaracteristicasDemandaTram::getHtmlChecksBoxArray($arraytemp);
 		                			echo $dadoslinha2;		                			 

@@ -704,8 +704,12 @@ function getSecao($array){
 			$link = getLinkJanelaAuxiliar($link, true, "TESTE");			
 			$colecaoMenuAdm["Página TESTE"] = array(dominioIcones::$ID_ICONE => dominioIcones::$administrador, dominioMenu::$LINK => $link) ;			
 	}    
-        
+	    
     $colecaoMenuAdm[constantes::$CD_CAMPO_SEPARADOR] = array(dominioIcones::$ID_ICONE => "");
+    
+    $colecaoMenuAdm['Estrutura-SEFAZ'] = array(dominioIcones::$ID_ICONE => dominioIcones::$tabela
+            , dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"https://www.sefaz.pe.gov.br/Institucional/Secretaria/PublishingImages/Organograma%20Geral%20SEFAZ-PE-2025.jpg\",true,false,false);");
+    
     $colecaoMenuAdm['Orientações GEAC'] = array(dominioIcones::$ID_ICONE => dominioIcones::$check
     	, dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"https://drive.google.com/file/d/17jRd3Yf82ye4CKPdbxjxQZQviMojV2Rq/view?usp=sharing\",true,false,false);");
     $colecaoMenuAdm['Manual Econti'] = array(dominioIcones::$ID_ICONE => dominioIcones::$check

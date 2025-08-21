@@ -159,8 +159,8 @@ include_once 'normativos.php';
     
     //os dados do usuario batch estao no banco wordpress
     static $CD_USUARIO_BATCH = 26;
-    static $NM_USUARIO_BATCH = "USUÁRIO BATCH";
-    static $NM_USUARIO_ROBO = "USUÁRIO ROBÔ";
+    static $NM_USUARIO_BATCH = "USU.BATCH";
+    static $NM_USUARIO_ROBO = "USU.ROBÔ";
     
     static $VL_GLOBAL_ENVIO_PGE = 2000000;
     static $VL_GLOBAL_ENVIO_PGE_DISPENSA_INEX = 300000;    

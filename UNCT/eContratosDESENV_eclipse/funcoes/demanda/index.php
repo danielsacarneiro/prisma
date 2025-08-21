@@ -110,6 +110,19 @@ function alertar() {
 	location.href="demandaAlerta.php?consultar=<?=$inConsultaHTML?>&chave=" + chave;	
 }
 
+function isSituacaoDemandaValida(chave, pMensagem=null){
+	var arrayChave = chave.split("*");
+	var situacao = "'" + arrayChave[3] + "'";
+	var strSituacaoFechada = "<?=dominioSituacaoDemanda::getColecaoChavesComoStringSeparador(dominioSituacaoDemanda::getColecaoFechada())?>";
+	if(strSituacaoFechada.indexOf(situacao) != -1){
+		if(isAtributoValido(pMensagem)){
+			exibirMensagem(pMensagem);
+		}		
+		return false;
+	}	
+	return true;
+}
+
 function encaminhar() {
     if (!isRadioButtonConsultaSelecionado("document.frm_principal.rdb_consulta"))
             return;
@@ -171,6 +184,10 @@ async function publicar(funcao){
 	}	
 	var idCampoRB = "rdb_consulta";
 	var chave = document.frm_principal.rdb_consulta.value;
+
+	if(!isSituacaoDemandaValida(chave, "Situação da demanda não permite a operação!")){
+		return false;
+	}
 
 	var isTCE = funcao == "<?=constantes::$CD_FUNCAO_PUBLICAR_TCE?>";
 	var isPNCP = !isTCE;
@@ -1225,8 +1242,8 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                   <?php                  
                   if($isHistorico){                  	
                   	?>
-                  	<TD class="tabeladados"><?php echo complementarCharAEsquerda($colecao[$i][$voAtual->$nmAtrSqHist], "0", TAMANHO_CODIGOS);?></TD>
-                  	<TD class="tabeladados"><?php echo getDataHora($colecao[$i][$voAtual->$nmAtrDhOperacao]);?></TD>
+                  	<TD class="tabeladados"><?php echo complementarCharAEsquerda($voAtual->sqHist, "0", TAMANHO_CODIGOS);?></TD>
+                  	<TD class="tabeladados"><?php echo getDataHora($voAtual->dhOperacao);?></TD>
                   <?php 
                   }
                   

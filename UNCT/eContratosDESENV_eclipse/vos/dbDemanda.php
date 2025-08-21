@@ -2901,6 +2901,23 @@ class dbDemanda extends dbprocesso {
 		$array = $this->alterarVOAtributosEspecificosDemandaArray($vodemanda, $pArrayNmAtributos, $registrodemanda, $levantarExcecao); 
 		return $array[0];
 	}
+	
+	static function getStrListaAtributosAlterados($pArrayNmAtributos){
+	    //formato
+	    //$pArrayNmAtributos[voDemanda::$nmAtrPrioridade] = array("prioridade", dominioTpDadosSQL::$CD_TP_DADO_DECIMAL);
+	    //$pArrayNmAtributos[voDemanda::$nmAtrCdUsuarioUltAlteracao] = array("cdUsuarioUltAlteracao", dominioTpDadosSQL::$CD_TP_DADO_DECIMAL);
+	    if($pArrayNmAtributos != null && !isColecaoVazia($pArrayNmAtributos)){
+	        foreach ($pArrayNmAtributos as $idatributo => $array){
+	            $item = $array[0];
+	            if(!isAtributoValido($item)){
+	                $item = $idatributo;
+	            }	            
+	            $retorno[] = $item;
+	        }
+	        $retorno = implode("|", $retorno); 
+	    }
+	    return $retorno;
+	}
 		
 	function alterarVOAtributosEspecificosDemandaArray($vodemanda, $pArrayNmAtributos, $registrodemanda = null, $levantarExcecao = true, $forcarNAOalterarVOPAI=false) { 
 		$this->cDb->retiraAutoCommit ();
@@ -2930,11 +2947,13 @@ class dbDemanda extends dbprocesso {
 			}
 			$db = new dbDemandaTramitacao ();
 			$db->copiarConexao ( $this );
+			
+			$listaAtribs = static::getStrListaAtributosAlterados($pArrayNmAtributos);
 			if ($registrodemanda != null) {
 				$cdSetorDestino = $registrodemanda [voDemandaTramitacao::$nmAtrCdSetorAtual];
 				$vodemandaaux = new voDemandaTramitacao ();
 				$vodemandaaux->dbprocesso = $db; 
-				$vodemandaaux->textoTram = "Alteração de atributos específicos de demanda.$textoComplementar";
+				$vodemandaaux->textoTram = "Atribs.Alterados:$listaAtribs.$textoComplementar";
 				$vodemandaaux->cdSetorDestino = $cdSetorDestino;
 				$vodemandaaux->cdUsuarioInclusao = $vodemandaaux->cdUsuarioUltAlteracao = $vodemanda->cdUsuarioUltAlteracao;
 				$vodemandaaux->voUsuarioInfo = $vodemanda->voUsuarioInfo;
@@ -3154,8 +3173,8 @@ class dbDemanda extends dbprocesso {
 	    $isupload = getAtributoComoBooleano(getAtributoHTMLGETouPOST("isupload"));
 	    $vodoc = new voDocumento();
 	    $vodoc->getDadosBanco($registro);
-	    	 
-	    $this->validarPublicacaoSistemasExternos(constantes::$CD_FUNCAO_PUBLICAR_TCE, $vo, $registro);
+	    
+	    $this->validarPublicacaoSistemasExternos(constantes::$CD_FUNCAO_PUBLICAR_TCE, $vo, $registro);	    
 	    
 	    //se tudo ta validado, poDE fazer o upload do arquivo
 	    //garante o upload antes de enviar remessa

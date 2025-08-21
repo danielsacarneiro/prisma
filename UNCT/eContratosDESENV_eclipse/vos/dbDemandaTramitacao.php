@@ -702,7 +702,7 @@ class dbDemandaTramitacao extends dbprocesso {
 		}
 		//varDumpAdmin("$isenvioSEIRegistro || $temDocExpressoContrato ||  $temDocLupaContrato || $isDemandaRegistrada");
 	}
-		
+			
 	/**
 	 * verifica se os atributos cuja alteracao da DEMANDA eh permitida na tela de encaminhamento foram alterados
 	 * se existir alteracao a fazer, ja faz no vo
@@ -730,6 +730,7 @@ class dbDemandaTramitacao extends dbprocesso {
 		$isFaseAlterada = $this->isFaseTelaAlterada($vo);	
 		if($isFaseAlterada){
 			$voDemanda->fase = $vo->fase;
+			$dsAtributosAlterados .= "Fase*";
 		}		
 		
 		$inMonitorarTela = $vo->inMonitorar;
@@ -738,21 +739,34 @@ class dbDemandaTramitacao extends dbprocesso {
 		$isInMonitorarAlterado = $inMonitorarTela != $inMonitorarBanco;
 		if($isInMonitorarAlterado){
 			$voDemanda->inMonitorar = $vo->inMonitorar;
+			$dsAtributosAlterados .= "Monitorar*";
 		}
 				
 		$arraytemprespdemanda = $this->setarResponsavelDemandaPaiAAlteracao($vousuinfo, $vo, $voDemanda, voDemanda::$nmAtrCdPessoaRespATJA, "cdPessoaRespATJA");
-		$iscdPessoaRespATJAAlterado = $arraytemprespdemanda[0];
+		$iscdPessoaRespATJAAlterado = $arraytemprespdemanda[0];		
+		if($iscdPessoaRespATJAAlterado){
+		    $dsAtributosAlterados .= "Juridico*";
+		}		
 				
 		$arraytemprespdemanda = $this->setarResponsavelDemandaPaiAAlteracao($vousuinfo, $vo, $voDemanda, voDemanda::$nmAtrCdPessoaRespUNCT, "cdPessoaRespUNCT");		
 		//$arraytemprespdemanda = $voDemanda->setAtributoTelaSeAlteradoArray($vo, "cdPessoaRespUNCT");
 		$isCdPessoaRespUNCTAlterado = $arraytemprespdemanda[0];
 		$cdusurespdemandaBASE = $arraytemprespdemanda[1];
+		if($isCdPessoaRespUNCTAlterado){
+		    $dsAtributosAlterados .= "Analista*";
+		}		
 
 		$arraytemprespdemanda = $this->setarResponsavelDemandaPaiAAlteracao($vousuinfo, $vo, $voDemanda, voDemanda::$nmAtrCdPessoaRespRevisor, "cdPessoaRespRevisor");
 		$isCdPessoaRevisorAlterado = $arraytemprespdemanda[0];
+		if($isCdPessoaRevisorAlterado){
+		    $dsAtributosAlterados .= "Revisor*";
+		}		
 		
 		$arraytemprespdemanda = $this->setarResponsavelDemandaPaiAAlteracao($vousuinfo, $vo, $voDemanda, voDemanda::$nmAtrCdPessoaRespApoio, "cdPessoaRespApoio");
 		$isCdPessoaRespApoioAlterado = $arraytemprespdemanda[0];
+		if($isCdPessoaRespApoioAlterado){
+		    $dsAtributosAlterados .= "Apoio*";
+		}		
 				
 		$isSituacaoAlterada = false;
 		//com o encaminhamento, a situacao fica, no minimo, EM ANDAMENTO
@@ -761,7 +775,14 @@ class dbDemandaTramitacao extends dbprocesso {
 		}		
 		
 		$isSituacaoAlterada = $voDemanda->setAtributoTelaSeAlterado($vo, "situacao");
-		$isPrioridadeAlterada = $voDemanda->setAtributoTelaSeAlterado($vo, "prioridade");		
+		$isPrioridadeAlterada = $voDemanda->setAtributoTelaSeAlterado($vo, "prioridade");
+		if($isSituacaoAlterada){
+		    $dsAtributosAlterados .= "Situacao*";
+		}
+		if($isPrioridadeAlterada){
+		    $dsAtributosAlterados .= "Prioridade*";
+		}
+		
 		//$isPrioridadeAlterada = $voDemanda->setAtributoTelaSeAlterado($vo, "prioridade", null, true);	
 		
 		//se a demanda nao tiver SEI principal, coloca o SEI da tramitacao
@@ -769,6 +790,7 @@ class dbDemandaTramitacao extends dbprocesso {
 			if(isAtributoValido($vo->prt)){
 				$voDemanda->prt = $vo->prt;
 				$isSEIPrincipalAlterado = true;
+				$dsAtributosAlterados .= "SEI*";
 			}
 		}
 
@@ -794,12 +816,13 @@ class dbDemandaTramitacao extends dbprocesso {
 				|| $isCdPessoaRevisorAlterado
 				|| $isPrioridadeAlterada
 				|| $isSEIPrincipalAlterado){
+				    $dsAtributosAlterados = removerUltimaString("*", $dsAtributosAlterados);
 		
 			//$vo= new voDemandaTramitacao();
 			$retorno = $voDemanda;
 			$retorno->cdSetorDestino = $vo->cdSetorDestino;
 			
-			$vo->textoTram = getTextoTramitacaoAutomatica("Atributo(s) demanda principal alterado(s).", $vo->textoTram);
+			$vo->textoTram = getTextoTramitacaoAutomatica("Atrib.Alterados[$dsAtributosAlterados].", $vo->textoTram);
 			
 			if($isCdPessoaRespUNCTAlterado){
 				//acrescentar no despacho mudanca de responsavel
@@ -808,9 +831,9 @@ class dbDemandaTramitacao extends dbprocesso {
 				$nmResponsavelAnt = $vousu->name;
 				
 				if(isAtributoValido($nmResponsavelAnt)){
-					$nmResponsavelAnt = "Redistribuindo demanda. Responsável anterior: $nmResponsavelAnt .";					 
+					$nmResponsavelAnt = "Redistribuição!Resp.Ant.:$nmResponsavelAnt.";					 
 				}else{
-					$nmResponsavelAnt = "Responsável alterado.";
+					$nmResponsavelAnt = "Resp.Alterado.";
 				}
 				
 				$vo->textoTram .= "\n" . voMensageria::getMsgTramitacaoIdUserBatch() . ": $nmResponsavelAnt";
@@ -998,25 +1021,30 @@ class dbDemandaTramitacao extends dbprocesso {
 	                            $arrayatribuicao = array($objWS, $idGEAC);
 	                            
 	                            $incarac = $voDemandaTramitacao->inCaracteristicas;
-	                            $temdoc = $this->temDocSEIInclusaoBlocoValido();
+	                            $vodoc = $this->getVODocSEIInclusaoBloco();
+	                            $temdoc = $vodoc != null;	                             
 	                            $incluirDocBloco = existeItemNoArrayOuString(dominioCaracteristicasDemandaTram::$CD_INCLUIR_BLOCO, $incarac) && $temdoc;
-	                            if($incluirDocBloco){
-	                                $vodoc = new voDocumento();
-	                                $vodoc = $this->voDocUploadSEIExpresso;
-	                                $numDocSEI = $vodoc->cdDocSEI;
-	                                try {
+	                            if($incluirDocBloco){	                                
+	                                try {	         
+	                                    $numDocSEI = $vodoc->cdDocSEI;
+	                                    if(!isAtributoValido($numDocSEI)){
+	                                        $vodoc = $vodoc->dbprocesso->consultarPorChaveVO($vodoc);
+	                                        $numDocSEI = $vodoc->cdDocSEI;
+	                                    }	                                    
 	                                    $colecaoBlocoSEI = array_keys(dominioBlocosSEI::getColecao());
 	                                    foreach ($unidadedestino as $idunidtemp){
-	                                        if(!in_array($idunidtemp, $colecaoBlocoSEI)){
-	                                            $colDescricao = getColecaoUnidadesSEIFormatada();
-	                                            throw new excecaoAtributoInvalido("Inclusão em bloco não permitida para a unidade '($idunidtemp)".$colDescricao[$idunidtemp]."' !");
+	                                        if(isAtributoValido($idunidtemp)){
+	                                            if(!in_array($idunidtemp, $colecaoBlocoSEI)){
+    	                                            $colDescricao = getColecaoUnidadesSEIFormatada();
+    	                                            throw new excecaoAtributoInvalido("Inclusão em bloco não permitida para a unidade '($idunidtemp)".$colDescricao[$idunidtemp]."' !");
+	                                            }
 	                                        }	                                        
 	                                    }
 	                                    incluirDocumentoBlocoSEI($numDocSEI, dominioTabelas::$CD_BLOCO_SEI_ECONTI, $arrayatribuicao);
 	                                    $cddoc = $vodoc->getMensagemRetornoTelaSucesso();
 	                                    $voDemandaTramitacao->acrescentarMsgComplementarRetornoTela("Doc. '$cddoc' ($numDocSEI) disponibilizado em bloco com sucesso!");
 	                                } catch (Exception $e) {
-	                                    $voDemandaTramitacao->acrescentarMsgComplementarRetornoTela($e->getMessage());
+	                                    $voDemandaTramitacao->acrescentarMsgComplementarRetornoTela("Erro ao disponibilizar '$numDocSEI' em bloco:<br>" . $e->getMessage());
 	                                }	                                
 	                            }
                                 
@@ -1771,7 +1799,12 @@ class dbDemandaTramitacao extends dbprocesso {
 			
 			$vodemandatemp->setUsuarioAlteracaoRegistro();
 			$vodemandatemp->voDoc = null;
-			$vodemandatemp->situacao = dominioSituacaoDemanda::$CD_SITUACAO_AGUARDANDO_LICON;
+			//se eh mater, ja foi enviado ao remessa
+			$situacao = dominioSituacaoDemanda::$CD_SITUACAO_AGUARDANDO_LICON;
+			if(isMaterContrato($vocontratotemp)){			    
+			    $situacao = dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_EM_ANDAMENTO;
+			}
+			$vodemandatemp->situacao = $situacao;
 			
 			$vodemandatemp->cdSetorOrigem = $registro[voDemandaTramitacao::$nmAtrCdSetorDestino];
 			$vodemandatemp->cdSetorDestino = dominioSetor::$CD_SETOR_GEAC;
@@ -1988,6 +2021,15 @@ class dbDemandaTramitacao extends dbprocesso {
 		return $retorno;
 	}
 	
+	/**
+	 * 
+	 * @param voUsuarioInfo $vousuinfo
+	 * @param voDemandaTramitacao $vodemandatram
+	 * @param vodemanda $vodemandapai
+	 * @param string $nmAtributoColunaEntidade
+	 * @param string $nmatributovalorresp
+	 * @return array
+	 */
 	function setarResponsavelDemandaPaiAAlteracao($vousuinfo, $vodemandatram, $vodemandapai, $nmAtributoColunaEntidade, $nmatributovalorresp){
 		if($vousuinfo == null){
 			throw new excecaoAtributoObrigatorio("Usuário logado é obrigatório para a atualização do responsável da demanda.");
@@ -2003,9 +2045,9 @@ class dbDemandaTramitacao extends dbprocesso {
 				//$vodemandatram = new voDemandaTramitacao();
 				$vodemandatram->acrescentarMsgComplementarRetornoTela("Registro inserido na fila distribuição '$nmAtributoColunaEntidade'.");
 				$retorno[$array[1]] = $vofila;
-			}			
-		}
-	
+			}
+		}	
+		
 		return $retorno;
 	}
 	
@@ -2060,9 +2102,14 @@ class dbDemandaTramitacao extends dbprocesso {
 	    throw $ex;
 	}
 	
-	function temDocSEIInclusaoBlocoValido(){
+	function getVODocSEIInclusaoBloco(){
 	    $vodoc = $this->voDocUploadSEIExpresso;
-	    return  $vodoc != null;
+	    if($vodoc == null){
+	        $vodoc = $this->voDocUploadSEI;
+	    }	    
+	    if($vodoc != null){
+	        $retorno = $vodoc;
+	    }
+	    return  $retorno;
 	}
 }
-?>

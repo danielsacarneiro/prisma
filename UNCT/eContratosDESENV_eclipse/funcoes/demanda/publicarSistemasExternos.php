@@ -34,6 +34,7 @@ $filtro->inDesativado = "N";
     if(isColecaoVazia($colecao)){
         throw new excecaoConsultaVazia("Consulta envio TCE vazia!");
     }else if(sizeof($colecao)>1){
+        //varDumpAdmin($colecao);
         throw  new excecaoMaisDeUmRegistroRetornado("Operação não permitida: mais de um contrato encontrado para envio ao TCE!"); 
     }
     

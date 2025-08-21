@@ -675,16 +675,16 @@ async function isFormularioValido() {
 					}
 				}
 				// INCLUSAO EM BLOCO ASSINATURA 
-				var campoDocExpresso = getElementByIdValido('<?=$idInfoDocAutomatico?>');
-				var temDocExpresso = isDocExpressoSelecionado(campoDocExpresso);
+				var temDocSelecionado = isPeloMenosUMDocumentoSelecionado();
+				//alert(temDocSelecionado);
 				var nmCampoCheckBoxSEI = '<?=$nmCampoCaracteristicasDemTramHtml?>';
 				var isCheckEnvioBloco = isItemCheckBoxSelecionado(nmCampoCheckBoxSEI, <?=dominioCaracteristicasDemandaTram::$CD_INCLUIR_BLOCO?>);
 				var msgbloco = "";
-				if(temDocExpresso){
+				if(temDocSelecionado){
 					if(isCheckEnvioBloco){
-						msgbloco = "<br>Inclusão de doc.Expresso em bloco de assinatura SELECIONADA!";
+						msgbloco = "<br>Inclusão de documento em bloco de assinatura SELECIONADA!";
 					}else{
-						msgbloco = "<br>Inclusão de doc.Expresso em bloco de assinatura <b>NÃO</b> selecionada!";
+						msgbloco = "<br>Inclusão de documento em bloco de assinatura <b>NÃO</b> selecionada!";
 	    				var confirmacao = confirm("Deseja continuar sem incluir o doc.SEI em bloco?");
 	    				if(!confirmacao){				
 	    					return false;
@@ -711,12 +711,22 @@ async function isFormularioValido() {
 	return true;
 }
 
+function isPeloMenosUMDocumentoSelecionado(){
+	var campoDocExpresso = getElementByIdValido('<?=$idInfoDocAutomatico?>');			
+	var campoDoc = getElementByIdValido('<?=voDocumento::getNmTabela()?>');
+	return isDocumentoSelecionado(campoDocExpresso) || isDocumentoSelecionado(campoDoc);
+}
+
+function isDocumentoSelecionado(campoDoc){
+	var temDoc = campoDoc!=null && isAtributoValido(campoDoc.value);
+	return temDoc;
+}
+
 function isDocExpressoSelecionado(campoDocExpresso = null){
 	if(campoDocExpresso == null){
 		campoDocExpresso = getElementByIdValido('<?=$idInfoDocAutomatico?>');		
 	}	
-	var temDocExpresso = campoDocExpresso!=null && isAtributoValido(campoDocExpresso.value);
-	return temDocExpresso;
+	return isDocumentoSelecionado(campoDocExpresso);
 }
 
 function confirmarEnvioDocAutomaticoSEI(){	
