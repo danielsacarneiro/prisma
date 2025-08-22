@@ -1263,6 +1263,12 @@ class dbContratoInfo extends dbprocesso {
 		$nmTabelaDemandaTram = voDemandaTramitacao::getNmTabela();
 		$nmTabelaDemandaTramMax = $nmTabelaDemandaTram . "_MAX";
 		$nmTabelaDemanda = voDemanda::getNmTabela();
+		
+		//varDumpAdmin($filtroComplementar);
+		if(isAtributoValido($filtroComplementar)){
+		    $filtroComplementarMAX = " WHERE $filtroComplementar ";
+		    $filtroComplementar = " AND $filtroComplementar ";
+		}
 
 		if($comSEIExistente){
 			$filtroExtra .= " AND $nmTabelaDemandaTram.".voDemanda::$nmAtrProtocolo . " IS NOT NULL ";
@@ -1274,6 +1280,7 @@ class dbContratoInfo extends dbprocesso {
 		$nmSelectDemandaSEILimit1 .= "SELECT $nmAtributosDemandaSEI";
 		$nmSelectDemandaSEILimit1 .= ",MAX(" . voDemandaTramitacao::$nmAtrSq . ") AS " . voDemandaTramitacao::$nmAtrSq;
 		$nmSelectDemandaSEILimit1 .= " FROM $nmTabelaDemandaTram ";
+		$nmSelectDemandaSEILimit1 .= $filtroComplementarMAX;		
 		$nmSelectDemandaSEILimit1 .= " GROUP BY $nmAtributosDemandaSEI";
 		$nmSelectDemandaSEILimit1 .= ") $nmTabelaDemandaTramMax ";
 		$nmSelectDemandaSEILimit1 .= "\n INNER JOIN $nmTabelaDemandaTram";
@@ -1435,6 +1442,7 @@ class dbContratoInfo extends dbprocesso {
 		$arrayAtributosTramitacaoTemp[] = voDemandaTramitacao::$nmAtrCdSetorDestino . " AS " . filtroConsultarContratoConsolidacao::$NmColCdSetorAtualDemandaTramitacao;
 		$arrayAtributosTramitacaoTemp[] = voDemandaTramitacao::$nmAtrDhInclusao . " AS " . filtroConsultarContratoConsolidacao::$NmColDHInclusaoDemandaTramitacao;
 		$arrayAtributosTramitacaoTemp[] = voDemandaTramitacao::$nmAtrDtReferencia . " AS " . filtroConsultarContratoConsolidacao::$NmColDtReferenciaDemandaTramitacao;
+		$arrayAtributosTramitacaoTemp[] = voDemandaTramitacao::$nmAtrSq . " AS " . filtroConsultarContratoConsolidacao::$NmColSqDemandaTramitacao;
 		$arrayAtributosTramitacaoTemp = incluiNomeTabelaAtributoArray($arrayAtributosTramitacaoTemp, $nmTabelaDemandaTramTemp);
 		$atributosTramitacaoRetorno = getStringDoArrayComSeparador($arrayAtributosTramitacaoTemp, ",");
 

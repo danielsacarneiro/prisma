@@ -37,6 +37,7 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 	static $NmColDHInclusaoDemandaTramitacao = "NmColDHInclusaoDemandaTramitacao";
 	static $NmColDtReferenciaDemandaTramitacao = "NmColDtReferenciaDemandaTramitacao";
 	static $NmColCdSetorAtualDemandaTramitacao = "NmColCdSetorAtualDemandaTramitacao";
+	static $NmColSqDemandaTramitacao = "NmColSqDemandaTramitacao";
 	
 	static $NmColCdSetorAtualDemandaProrrog = "NmColCdSetorAtualDemandaProrrog";
 	
@@ -924,6 +925,11 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 		    $contratoPEI = $vocontratoinfo->contratoPEIntegrado;
 		    if (isAtributoValido($contratoPEI)) {
 		        $filtro = $filtro . $conector . voContratoInfo::$nmAtrContratoPEIntegrado . "=" . getVarComoString($contratoPEI);
+		    }
+		    
+		    $cdRegramento = $vocontratoinfo->cdRegramentoPL;
+		    if (isAtributoValido($cdRegramento)) {
+		        $filtro = $filtro . $conector . voContratoInfo::$nmAtrCdRegramentoPL . "=" . getVarComoString($cdRegramento);
 		    }
 		}
 		

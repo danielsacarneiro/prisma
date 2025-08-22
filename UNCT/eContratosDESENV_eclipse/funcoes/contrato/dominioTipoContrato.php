@@ -54,13 +54,13 @@ include_once(caminho_util."dominio.class.php");
 				//static::$CD_TIPO_TERMOAJUSTE => static::$DS_TIPO_TERMOAJUSTE,
 		);*/
 		
-		$retorno[static::$CD_TIPO_SEFAZ] = static::$DS_TIPO_SEFAZ;
+		$retorno[static::$CD_TIPO_SEFAZ] = static::$DS_TIPO_SEFAZ;		
 		$retorno[static::$CD_TIPO_SUAD] = static::$DS_TIPO_SUAD;
 		if(!$vigentes){
 			$retorno[static::$CD_TIPO_CONTRATO] = static::$DS_TIPO_CONTRATO;
 		}
-		$retorno[static::$CD_TIPO_CONVENIO] = static::$DS_TIPO_CONVENIO;
 		$retorno[static::$CD_TIPO_CONVENIO_SEFAZ] = static::$DS_TIPO_CONVENIO_SEFAZ;
+		$retorno[static::$CD_TIPO_CONVENIO] = static::$DS_TIPO_CONVENIO;
 		$retorno[static::$CD_TIPO_CESSAO_USO] = static::$DS_TIPO_CESSAO_USO;
 		$retorno[static::$CD_TIPO_PROFISCO] = static::$DS_TIPO_PROFISCO;
 		$retorno[static::$CD_TIPO_CONTRATO_GESTAO] = static::$DS_TIPO_CONTRATO_GESTAO;

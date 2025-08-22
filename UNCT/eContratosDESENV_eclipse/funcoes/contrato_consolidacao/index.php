@@ -33,7 +33,6 @@ $paginacao = $filtro->paginacao;
 if($filtro->temValorDefaultSetado){
 	;
 }
-
 $qtdRegistrosPorPag = $filtro->qtdRegistrosPorPag;
 $numTotalRegistros = $filtro->numTotalRegistros;
 
@@ -266,7 +265,55 @@ inserirInputsFormConsultar($numTotalRegistros);
                 |CNPJ/CPF: <INPUT type="text" id="<?=vopessoa::$nmAtrDoc?>" name="<?=vopessoa::$nmAtrDoc?>" onkeyup="formatarCampoCNPFouCNPJ(this, event);" value="<?php echo($filtro->docContratada);?>" class="camponaoobrigatorio" size="20" maxlength="18">
                 </TD>
 			</TR>
-
+			<TR>
+				<TH class="campoformulario" nowrap>Objeto:</TH>
+				<TD class="campoformulario" width="1%">
+				<INPUT type="text" id="<?=vocontrato::$nmAtrObjetoContrato?>" name="<?=vocontrato::$nmAtrObjetoContrato?>"  value="<?php echo($filtro->objeto);?>"  class="camponaoobrigatorio" size="20" >
+				<?php 
+				echo " |Regramento: " . (new select(dominioLeiRegramentoPL::getColecao()))->getHtmlCombo(voContratoInfo::$nmAtrCdRegramentoPL,voContratoInfo::$nmAtrCdRegramentoPL
+				        , $filtro->vocontratoinfo->cdRegramentoPL, true, "camponaoobrigatorio", false);				
+	            echo " |NLC? :" . $comboSimNao->getHtmlCombo(
+	            			filtroConsultarContratoConsolidacao::$ID_REQ_InNLC,
+	            			filtroConsultarContratoConsolidacao::$ID_REQ_InNLC,
+				            		$filtro->inNLC, true, "camponaoobrigatorio", false,
+				            	"");
+				?>				
+				</TD>
+               <TH class="campoformulario" nowrap width="1%">Valor.Global:</TH>
+               <TD class="campoformulario">   
+						<?php 
+                        			echo getInputCampoCheckBox(filtroConsultarContratoConsolidacao::$ID_REQ_InConsultaValor
+                        					, filtroConsultarContratoConsolidacao::$ID_REQ_InConsultaValor
+                        					, constantes::$CD_SIM
+                        					, $filtro->inConsultaValor
+                        					, getTextoHTMLNegrito("Por.12.Meses?"));
+                        			?>
+                           
+               				<INPUT type="text" 
+                        	       id="<?=filtroConsultarContratoConsolidacao::$ID_REQ_ValorInicial?>" 
+                        	       name="<?=filtroConsultarContratoConsolidacao::$ID_REQ_ValorInicial?>" 
+                        			value="<?php echo($filtro->valorInicial);?>" 
+                        			onkeyup="formatarCampoMoedaComSeparadorMilhar(this, 2, event);" 
+                        			class="camponaoobrigatorio" 
+                        			size="<?=CONSTANTES::$TAMANHO_CAMPO_VALOR?>"
+                        			> a               
+                        	<INPUT type="text" 
+                        	       id="<?=filtroConsultarContratoConsolidacao::$ID_REQ_ValorFinal?>" 
+                        	       name="<?=filtroConsultarContratoConsolidacao::$ID_REQ_ValorFinal?>" 
+                        			value="<?php echo($filtro->valorFinal);?>" 
+                        			onkeyup="formatarCampoMoedaComSeparadorMilhar(this, 2, event);" 
+                        			class="camponaoobrigatorio" 
+                        			size="<?=CONSTANTES::$TAMANHO_CAMPO_VALOR?>"
+                        			>
+                        			<?php 
+                        			echo getInputCampoCheckBox(filtroConsultarContratoConsolidacao::$ID_REQ_InConsultaValorAnualContrato
+                        							, filtroConsultarContratoConsolidacao::$ID_REQ_InConsultaValorAnualContrato
+                        							, constantes::$CD_SIM
+                        							, $filtro->inConsultaValorAnualContrato
+                        							, getTextoHTMLNegrito("Retorno.Valor.Anual?"));                        			
+                        			?>
+                </TD>				
+			</TR>
 			<TR>
        			<TH class="campoformulario" ><?=getTextoHTMLDestacado("Efeitos", "red", false)?>:</TH>
                 <TD class="campoformulario" colspan=3>
@@ -371,54 +418,7 @@ inserirInputsFormConsultar($numTotalRegistros);
 	            <?php
 	            $pArray= array($filtro);
 	            echo getTagHTMlAbreLDivFiltroExpansivel($pArray);
-	            ?>
-			<TR>
-				<TH class="campoformulario" nowrap>Objeto:</TH>
-				<TD class="campoformulario" width="1%">
-				<INPUT type="text" id="<?=vocontrato::$nmAtrObjetoContrato?>" name="<?=vocontrato::$nmAtrObjetoContrato?>"  value="<?php echo($filtro->objeto);?>"  class="camponaoobrigatorio" size="30" >
-				<?php 
-	            	echo "NLC (14.133/21)? :" . $comboSimNao->getHtmlCombo(
-	            			filtroConsultarContratoConsolidacao::$ID_REQ_InNLC,
-	            			filtroConsultarContratoConsolidacao::$ID_REQ_InNLC,
-				            		$filtro->inNLC, true, "camponaoobrigatorio", false,
-				            	"");
-				?>				
-				</TD>
-               <TH class="campoformulario" nowrap width="1%">Valor.Global:</TH>
-               <TD class="campoformulario">   
-						<?php 
-                        			echo getInputCampoCheckBox(filtroConsultarContratoConsolidacao::$ID_REQ_InConsultaValor
-                        					, filtroConsultarContratoConsolidacao::$ID_REQ_InConsultaValor
-                        					, constantes::$CD_SIM
-                        					, $filtro->inConsultaValor
-                        					, getTextoHTMLNegrito("Por.12.Meses?"));
-                        			?>
-                           
-               				<INPUT type="text" 
-                        	       id="<?=filtroConsultarContratoConsolidacao::$ID_REQ_ValorInicial?>" 
-                        	       name="<?=filtroConsultarContratoConsolidacao::$ID_REQ_ValorInicial?>" 
-                        			value="<?php echo($filtro->valorInicial);?>" 
-                        			onkeyup="formatarCampoMoedaComSeparadorMilhar(this, 2, event);" 
-                        			class="camponaoobrigatorio" 
-                        			size="<?=CONSTANTES::$TAMANHO_CAMPO_VALOR?>"
-                        			> a               
-                        	<INPUT type="text" 
-                        	       id="<?=filtroConsultarContratoConsolidacao::$ID_REQ_ValorFinal?>" 
-                        	       name="<?=filtroConsultarContratoConsolidacao::$ID_REQ_ValorFinal?>" 
-                        			value="<?php echo($filtro->valorFinal);?>" 
-                        			onkeyup="formatarCampoMoedaComSeparadorMilhar(this, 2, event);" 
-                        			class="camponaoobrigatorio" 
-                        			size="<?=CONSTANTES::$TAMANHO_CAMPO_VALOR?>"
-                        			>
-                        			<?php 
-                        			echo getInputCampoCheckBox(filtroConsultarContratoConsolidacao::$ID_REQ_InConsultaValorAnualContrato
-                        							, filtroConsultarContratoConsolidacao::$ID_REQ_InConsultaValorAnualContrato
-                        							, constantes::$CD_SIM
-                        							, $filtro->inConsultaValorAnualContrato
-                        							, getTextoHTMLNegrito("Retorno.Valor.Anual?"));                        			
-                        			?>
-                </TD>				
-			</TR>	            
+	            ?>	            
 			<TR>
                <TH class="campoformulario" nowrap>Prorrogação:</TH>
                <TD class="campoformulario" colspan=3>

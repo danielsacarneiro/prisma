@@ -186,9 +186,9 @@ function consultarProcessoContratacaoTCE($array, $levantarExcecao=true){
     
     $arrayjson = acessoRemessaTCE::montarArrayJsonPL($registro, $cnpj, acessoRemessaTCE::$CD_ENDPOINT_CONSULTAR_PL);
      
-    //try{
+    try{
         $retornoPL = envioRequisicaoSistemasExternos(array($token, $cnpj, $arrayjson, constantes::$CD_FUNCAO_PUBLICAR_TCE), $levantarExcecao);
-    /*}catch(Exception $ex){
+    }catch(Exception $ex){
         //tenta buscar na SAD        
         try{
             $arrayjson = acessoRemessaTCE::montarArrayJsonPLSAD($registro, acessoRemessaTCE::$CD_ENDPOINT_CONSULTAR_PL);
@@ -197,7 +197,7 @@ function consultarProcessoContratacaoTCE($array, $levantarExcecao=true){
             $ex->acrescentarMsgExcecao("Erro ao buscar processo de contratação na SAD!");
             throw $ex;
         }        
-    }*/
+    }
     
     return $retornoPL;
 }

@@ -330,17 +330,19 @@ class dbcontrato extends dbprocesso {
 	    $queryJoin .= $nmTabelaPessoaFiscal . "." . vopessoa::$nmAtrCd . "=" . $nmTabelaContratoInfo . "." . voContratoInfo::$nmAtrCdPessoaFiscal;
 	    $queryJoin .= "\n AND $nmTabelaPessoaFiscal." . vopessoa::$nmAtrInDesativado . "='N'";	    
 	    
-	    //PEGA SO AS TRAMITACOES COM DOC CONTRATO
+	    //PEGA A TRAMITACAO MAXIMA COM DOC CONTRATO
 	    $nmtabelatramitacao = voDemandaTramitacao::getNmTabela();
 	    $queryExistsDocTRam = "SELECT 'X' FROM $nmtabeladoctram ";
 	    $queryExistsDocTRam .= " WHERE $nmtabeladoctram." . voDemandaTramDoc::$nmAtrAnoDemanda . "=$nmtabelatramitacao." . voDemandaTramitacao::$nmAtrAno;
-	    $queryExistsDocTRam .= " AND $nmtabeladoctram." . voDemandaTramDoc::$nmAtrCdDemanda . "=$nmtabelatramitacao." . voDemandaTramitacao::$nmAtrCd;
+	    $queryExistsDocTRam .= " AND $nmtabeladoctram." . voDemandaTramDoc::$nmAtrCdDemanda . "=$nmtabelatramitacao." . voDemandaTramitacao::$nmAtrCd;	    
+	    $queryExistsDocTRam .= " AND $nmtabeladoctram." . voDemandaTramDoc::$nmAtrSqDemandaTram . "=$nmtabelatramitacao." . voDemandaTramitacao::$nmAtrSq;
 	    $queryExistsDocTRam .= " AND " . voDemandaTramDoc::$nmAtrTpDoc . "=" . getVarComoString(dominioTpDocumento::$CD_TP_DOC_CONTRATO);
 	    
-	    $filtroDemandaTramComplementar = " AND EXISTS ($queryExistsDocTRam)"; 
+	    $filtroDemandaTramComplementar = " EXISTS ($queryExistsDocTRam)"; 
 	    $queryJoin .= dbContratoInfo::getJoinTabelaContratoJoinDemandaSEI($nmTabDemandaContratoATUAL, true, false
 	       	            , array(true, $filtroDemandaTramComplementar)
 	       	            );
+	    
 	    $queryJoin .= "\n ON ";
 	    $queryJoin .= $nmTabDemandaContratoATUAL . "." . voDemandaContrato::$nmAtrAnoContrato . "=$nmTabela." . vocontrato::$nmAtrAnoContrato;
 	    $queryJoin .= "\n AND ";
@@ -364,7 +366,6 @@ class dbcontrato extends dbprocesso {
 	    $queryJoin .= "\n AND $nmtabeladoc." . voDocumento::$nmAtrCdSetor . "=$nmtabeladoctram." . voDemandaTramDoc::$nmAtrCdSetorDoc;
 	    $queryJoin .= "\n AND $nmtabeladoc." . voDocumento::$nmAtrTp . "=$nmtabeladoctram." . voDemandaTramDoc::$nmAtrTpDoc;
 	    $queryJoin .= "\n AND $nmtabeladoc." . voDocumento::$nmAtrSq . "=$nmtabeladoctram." . voDemandaTramDoc::$nmAtrSqDoc;
-	    
 	    
 	    //trazer os dados QUANDO necessarios do contrato mater
 	    $nmTabelaContrato = vocontrato::getNmTabela();

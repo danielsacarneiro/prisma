@@ -3,6 +3,7 @@ use MongoDB\BSON\ObjectId;
 
 include_once (caminho_util . "bibliotecaFuncoesPrincipal.php");
 include_once (caminho_util . "dominioTabelas.php");
+include_once (caminho_util . "dominioBlocosSEI.php");
 
 function getServidorAPISEI(){	
     if(dominioTabelas::$IS_SERVIDOR_SEI_TREIN){
@@ -1349,6 +1350,16 @@ SinReabrir S/N - sinalizador indicando se o processo deve ser reaberto automatic
         if(isColecaoVazia($unidadesValidas)){
             throw new excecaoAtributoObrigatorio("A indicação das unidades destino é obrigatória para envio do SEI.");
         }
+        
+        //lancar andameneto tem q vir antes de enviar o processo        
+        $temandamento = isAtributoValido($andamento);
+        if($temandamento){
+              try {
+                $retlancamento = lancarAndamentoSEI($SEI, $andamento);
+              } catch (Exception $errolancamento) {
+                tratarExcecaoComMensagem($errolancamento, "Erro ao incluir andamento.");
+              }
+        }        
                         
         //ordem de acordo com o manual SEI
         $array = array($idUnidade);
@@ -1365,23 +1376,7 @@ SinReabrir S/N - sinalizador indicando se o processo deve ser reaberto automatic
         }        
         
         $sucesso = $ret !== false;
-        if($sucesso){
-            $temandamento = isAtributoValido($andamento);
-            //lanca andamento qd for o caso
-            if($temandamento){                
-                try {
-                    $retlancamento = lancarAndamentoSEI($SEI, $andamento);
-                } catch (Exception $errolancamento) {
-                    tratarExcecaoComMensagem($errolancamento, "Erro ao incluir andamento.");
-                }                
-            }
-        }        
         $retorno = $sucesso && $retlancamento !== false;
-                
-    /*}catch(Exception $ex){
-        throw $ex;
-        //tratarExcecaoSEI($ex);
-    }*/
     
     return $retorno;
 }
@@ -1437,6 +1432,10 @@ function incluirDocumentoBlocoSEI($numDocSEI, $idbloco, $parray=null){
     if(!isAtributoValido($idbloco)){
         throw new excecaoAtributoObrigatorio("Informe o bloco para inclusão do documento SEI.");
     }    
+    
+    if(!isAtributoValido($numDocSEI)){
+        throw new excecaoAtributoObrigatorio("Informe o número do documento para inclusão em bloco.");
+    }
     
     //try{
     if($objWS == null){
