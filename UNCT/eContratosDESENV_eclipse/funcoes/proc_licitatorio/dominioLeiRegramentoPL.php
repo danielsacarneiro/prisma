@@ -50,4 +50,23 @@ Class dominioLeiRegramentoPL extends dominio{
                 self::$CD_LEI_14133 => static::$DS_LEI_14133,
         );
     }
+    
+    static function validarRegramentoArtigoProrrogacao($cdRegramento, $cdProrrog, $levantarexcecao = true){
+        $retorno = true;
+        $isNLLC = $cdRegramento == static::$CD_LEI_14133;
+        $colecaoNLLC = dominioProrrogacaoContrato::getColecaoNovaLeiLicitacoes();        
+        if(isAtributoValido($cdProrrog)){
+            if($isNLLC){
+                $retorno = in_array($cdProrrog, $colecaoNLLC);
+            }else{
+                $retorno = !in_array($cdProrrog, $colecaoNLLC);
+            }
+            $erro = !$retorno;
+           
+            if($erro && $levantarexcecao){
+                throw new excecaoAtributoInvalido("Dispositivo da prorrogação não condiz com o Regramento informado ao contrato.");
+            }            
+        }
+        return $retorno;
+    }
 }

@@ -843,7 +843,7 @@ function adicionarQueryStringURL(pUrl, pQueryString) {
 	return url;
 }
 
-function getJanelaAuxiliar(pUrlJanela, pNmJanela, pInComToolBar) {
+function getJanelaAuxiliar(pUrlJanela, pNmJanela, pInComToolBar, largura,altura) {
 	if (isAcessoMovel()) {
 		_abrirJanelaAuxiliarMovel(pUrlJanela, pNmJanela);
 		return null;
@@ -866,12 +866,13 @@ function getJanelaAuxiliar(pUrlJanela, pNmJanela, pInComToolBar) {
 		altura = screen.availHeight - 198; //98 fica igual a !pInComToolBar 
 		//altura = screen.availHeight - 300; 
 	}
-	//largura = 850;
-	largura = 1000;
-	altura = 500;
+	largura = 1200;
+	altura = 500;	
 	
-	//var janelaAuxiliar = window.open(pUrlJanela, pNmJanela, "width=" + largura + ", height=" + altura +", menubar=no, scrollbars=yes, toolbar=" + inComToolBar +", status=yes, resizable=yes, left=0, top=0, screenX=0, screenY=0");
-	var janelaAuxiliar = window.open(pUrlJanela, "_blank", "width=" + largura + ", height=" + altura +", menubar=no, scrollbars=yes, toolbar=" + inComToolBar +", status=yes, resizable=yes, left=0, top=0, screenX=0, screenY=0 name=" + pNmJanela);	
+	//var janelaAuxiliar = window.open(pUrlJanela, "_blank", "width=" + largura + ", height=" + altura +", menubar=no, scrollbars=yes, toolbar=" + inComToolBar +", status=yes, resizable=yes, left=0, top=0, screenX=0, screenY=0 name=" + pNmJanela);
+	
+	// Correção: Mova o parâmetro 'name' para dentro da string de opções
+	var janelaAuxiliar = window.open(pUrlJanela, pNmJanela, "width=" + largura + ", height=" + altura + ", menubar=no, scrollbars=yes, toolbar=" + inComToolBar + ", status=yes, resizable=yes, left=0, top=0, screenX=0, screenY=0");	
 
 	return janelaAuxiliar;
 }

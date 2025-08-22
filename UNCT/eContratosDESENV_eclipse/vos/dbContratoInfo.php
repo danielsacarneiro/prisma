@@ -778,6 +778,8 @@ class dbContratoInfo extends dbprocesso {
 	 */
 	static function validarModalidadePL($vo) {
 	    $cdmodalidade = $vo->vopl->cdModalidade;
+	    $cdRegramento = $vo->cdRegramentoPL;
+	    
 	    if(!isAtributoValido($cdmodalidade)){
 	        $cdmodalidade = $vo->cdModalidadePLTCE;
 	    }
@@ -785,7 +787,6 @@ class dbContratoInfo extends dbprocesso {
 	    if(isAtributoValido($cdmodalidade)){
 	        $ismodalidadePROFISCO = existeItemNoArrayOuString($cdmodalidade, array_keys(dominioModalidadeProcLicitatorio::getColecaoPROFISCO()));
 	        if($ismodalidadePROFISCO){
-	            $cdRegramento = $vo->cdRegramentoPL;
 	            if($cdRegramento != dominioLeiRegramentoPL::$CD_LEI_BID_BIRD){
 	                $dsmodalidade = dominioModalidadeProcLicitatorio::getDescricao($cdmodalidade);
 	                $regramento = dominioLeiRegramentoPL::getDescricao($cdRegramento);
@@ -793,6 +794,7 @@ class dbContratoInfo extends dbprocesso {
 	            }	             
 	        }
 	    }	    
+	    dominioLeiRegramentoPL::validarRegramentoArtigoProrrogacao($cdRegramento, $vo->inPrazoProrrogacao);	    
 	}
 
 	/**
