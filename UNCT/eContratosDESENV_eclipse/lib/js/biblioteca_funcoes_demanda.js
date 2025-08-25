@@ -413,7 +413,7 @@ async function convocarAssinaturaArray(pArray){
 	var inEmailSEIAtualizado = "S";
 	if(isAssinaturaSEI){
 		inAssinaturaSEI = "S";
-		var isEmailSEIAtualizado = await meuConfirmPersonalizado("O email do assinante está atualizado no econti?");
+		var isEmailSEIAtualizado = await meuConfirmPersonalizado("O responsável pela assinatura foi confirmado, estando seu email atualizado no sistema?");
 		//var isEmailSEIAtualizado = confirm("O email do assinante está atualizado no econti?\n"+msgConfirmacaoSIMNAO+".");
 		if(!isEmailSEIAtualizado){
 			inEmailSEIAtualizado = "N";

@@ -68,8 +68,12 @@ class dbFilaDistribuicao extends dbprocesso {
 		$queryJoin .= $nmTabelaWPUsers . "." . vousuario::$nmAtrID . "=" . $nmTabelaUsuInfo . "." . voUsuarioInfo::$nmAtrID;
 		$queryJoin .= " AND $nmTabelaUsuInfo." . voUsuarioInfo::$nmAtrInDesativado . " = 'N'";				
 		
-		//$condicaoUSUFila = " NOT LOCATE(". voUsuarioInfo::$nmAtrIdFilaDistribuicao . ",$nmTabelafila." . voFilaDistribuicao::$nmAtrIdFila. ") ";		
-		$condicaoUSUFila = " LOCATE($nmTabelafila." . voFilaDistribuicao::$nmAtrIdFila ."," . voUsuarioInfo::$nmAtrIdFilaDistribuicao . ") = 0 ";
+		//$condicaoUSUFila = " NOT LOCATE(". voUsuarioInfo::$nmAtrIdFilaDistribuicao . ",$nmTabelafila." . voFilaDistribuicao::$nmAtrIdFila. ") ";
+		$nmatributoABuscar = "$nmTabelafila." . voFilaDistribuicao::$nmAtrIdFila;
+		//artificio para achar exatamente a fila buscada
+		$separador = "'*'";
+		$nmatributoABuscar = "CONCAT($separador,". $nmatributoABuscar . ",$separador)";
+		$condicaoUSUFila = " LOCATE($nmatributoABuscar," . voUsuarioInfo::$nmAtrIdFilaDistribuicao . ") = 0 ";
 		$joinUsuPorFila = getSQLCASEIsNULL(voUsuarioInfo::$nmAtrIdFilaDistribuicao, 'TRUE', $condicaoUSUFila);		
 		$queryJoin .= " AND " . $joinUsuPorFila;
 		

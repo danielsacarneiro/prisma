@@ -1225,18 +1225,18 @@ function getCorpoEmailAssinaturaSEI($pArrayCamposSubstituicao){
 			$informarLink = true;
 		}else{					
 			$retorno .= ", fazendo-se necessário o cadastro no <b>$nomeSEI</b>, de acordo com os seguintes passos:";			
-			$msgPasso1 = "1.	Se o fornecedor já possuir cadastro no sistema, deve apenas responder este email indicando 'nome' e 'email' do 
+			$msgPasso1 = "1.	Se o responsável pela assinatura já possuir cadastro no sistema, deve apenas responder este email indicando 'nome' e 'email' do 
 			responsável pela assinatura do termo em questão no SEI, <u>ignorando os passos, a seguir, que se referem exclusivamente ao cadastro</u></b>.";
 			$msgPasso1 = getTextoEmailAConfirmar($msgPasso1, false);
 			
 			$retorno .= "<b><br><br>$msgPasso1";  
 	
-			$retorno .=  "<b><br><br>2.	Caso contrário, o fornecedor deve realizar o cadastro de usuário externo ao SEI no site da ATI</b>: 
+			$retorno .=  "<b><br><br>2.	Caso contrário, o responsável pela assinatura deve realizar o cadastro de usuário externo ao SEI no site da ATI</b>: 
 			<br>	a.Ir em ".getTextoLink($linkATI,$linkATI)." ;
 			<br>	b.Selecionar o órgão ao qual tem seu processo vinculado (nosso caso: SEFAZ);
 			<br>	c.Para se cadastrar, ir em: 'Clique aqui se você ainda não está cadastrado';
 			
-			<b><br><br>3.	Após o cadastro, o fornecedor receberá um e-mail automático solicitando a documentação necessária, dentre as quais</b>:
+			<b><br><br>3.	Após o cadastro, o responsável receberá um e-mail automático solicitando a documentação necessária, dentre as quais</b>:
 			<br>	a.Cópia de comprovante de residência;
 			<br>	b.Cópias de RG e CPF ou de outro documento de identidade no qual conste o CPF;
 			<br>	c.Termo de Declaração de Concordância e Veracidade preenchido e assinado, no link ".getTextoLink($linkDeclaracao,$linkDeclaracao).";"
@@ -1244,7 +1244,7 @@ function getCorpoEmailAssinaturaSEI($pArrayCamposSubstituicao){
 				
 				. "<b><br><br>4.	Os documentos necessários devem ser enviados como anexos em RESPOSTA A ESTE EMAIL.</b>"
 		
-				. "<b><br><br>5.	O fornecedor deve aguardar novo contato indicando as instruções para assinatura.</b>";
+				. "<b><br><br>5.	O responsável deve aguardar novo contato indicando as instruções para assinatura.</b>";
 		}
 		
 		if(!isAtributoValido($dtAssinaturaDigital)){
@@ -1265,11 +1265,10 @@ function getCorpoEmailAssinaturaSEI($pArrayCamposSubstituicao){
 		$retorno .= "<br><br><u>Havendo qualquer erro ou impedimento, favor nos informar, em resposta A TODOS, por este email</u>.";
 		
 		$linkSEIExterno = "https://sei.pe.gov.br/sei/controlador_externo.php?acao=usuario_externo_logar&id_orgao_acesso_externo=37";
-		//$msgAcessoAlternativo = "<br>*Não tendo recebido o email automático gerado pelo sistema para assinatura do documento, o fornecedor poderá acessá-lo através deste " . getTextoLink("link", $linkSEIExterno) . " .";
 		
 		$str2Via = getTextoHTMLDestacado("INCLUSIVE COMO ACESSO À 2 VIA, após assinado por completo");
 		$msgAcessoAlternativo = "<br><br>*Não obstante o envio automático do email pelo sistema SEI, informando a liberação do documento para assinatura, ";
-		$msgAcessoAlternativo .= "o fornecedor poderá acessá-lo através deste " . getTextoLink("link", $linkSEIExterno) . ", $str2Via . ";
+		$msgAcessoAlternativo .= "o responsável poderá acessá-lo através deste " . getTextoLink("link", $linkSEIExterno) . ", $str2Via . ";
 		
 		if($informarLink){
 			$retorno .= getTextoHTMLNegrito($msgAcessoAlternativo);
@@ -2482,9 +2481,7 @@ function getVODocumentoInclusaoTramitacaoDespacho($vodemantram){
 		//o que vier depois do ID
 		$strDOC = $array[1];
 		//varDumpAdmin($strDOC);
-		$array = explode(voDemandaTramDoc::$CD_SEPARADOR_INCLUSAOAUT_DOC, $strDOC);
-		
-		//[INCLUSAO.DOC.TRAM]:asdasdas,22,2024,1,CK
+		$array = explode(voDemandaTramDoc::$CD_SEPARADOR_INCLUSAOAUT_DOC, $strDOC);		
 		
 		$docSEI = $array[0];		
 		$anoDoc = $array[1];

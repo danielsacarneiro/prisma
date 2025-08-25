@@ -516,6 +516,14 @@ function getSQLStringArgumentosFormatadoColecao($colecaoValores, $nmAtributo, $o
 	return $retorno;
 }
 
+function getSQLBuscarUMAStringCampoSeparador($atribSQLProcurado, $atribSQLProcurarEm, $separador="*"){
+    $atribSQLProcurado = $separador.$atribSQLProcurado.$separador;
+    $atribSQLProcurado = "%$atribSQLProcurado%";
+    
+    $atribSQLProcurarEm = "CONCAT('$separador', $atribSQLProcurarEm, '$separador')";
+    return "$atribSQLProcurarEm LIKE '$atribSQLProcurado'";    
+}
+
 /**
  * Busca dentro de um atributo string com campo separador no banco de dados
  * @param string $colecaoAtributos
@@ -561,7 +569,8 @@ function getSQLBuscarStringCampoSeparador($colecaoValores, $nmAtributo, $operado
 				if(constantes::$CD_OPCAO_NENHUM == $atrib){
 					$retorno .= " $separador ($nmAtributo  IS NULL$sqlcomplementar)";
 				}else{
-					$retorno .= " $separador LOCATE('$atrib',$nmAtributo) ";
+				    $retorno .= " $separador " . getSQLBuscarUMAStringCampoSeparador($atrib, $nmAtributo);				    
+					//$retorno .= " $separador LOCATE('$atrib',$nmAtributo) ";
 				}
 				$separador = " $operador ";
 			}

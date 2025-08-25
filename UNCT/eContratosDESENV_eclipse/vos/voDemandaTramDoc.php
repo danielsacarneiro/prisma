@@ -5,7 +5,7 @@ include_once("voDocumento.php");
   Class voDemandaTramDoc extends voentidade{
   	
   	static $TX_DESPACHO_DEMANDA_INCLUSAOAUT_DOC = "Criação automática de tramitação/documento.";
-  	static $TX_DESPACHO_ID_INCLUSAOAUT_DOC = "[INCLUSAO.DOC.TRAM]:";
+  	static $TX_DESPACHO_ID_INCLUSAOAUT_DOC = "[DOC]:";
   	static $CD_SEPARADOR_INCLUSAOAUT_DOC = ",";
   	
   	static $nmAtrAnoDemanda = "dem_ex";
