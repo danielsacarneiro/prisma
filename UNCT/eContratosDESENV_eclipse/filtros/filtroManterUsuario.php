@@ -118,7 +118,7 @@ class filtroManterUsuario extends filtroManter{
 		if($cdSetor != null){
 			if(!is_array($cdSetor)){
 				$filtroTemp = $nmTabelaUsuInfo . "." .voUsuarioInfo::$nmAtrSetor
-				. " LIKE '%"
+				. " NOT LIKE '%"
 				. complementarCharAEsquerda($this->cdSetor, "0", 2)
 				. "%'";
 				
@@ -136,7 +136,7 @@ class filtroManterUsuario extends filtroManter{
 				}
 				
 				$sqlArraySetor = removerUltimaString($conectorInterno, $sqlArraySetor);
-				$sqlArraySetor = "($sqlArraySetor)";				
+				$sqlArraySetor = " NOT ($sqlArraySetor)";				
 				$filtro = $filtro . $conector . $sqlArraySetor;
 			}		
 			$conector  = "\n AND ";		

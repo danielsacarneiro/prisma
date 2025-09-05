@@ -798,8 +798,8 @@ function tratarExcecaoSistemasExternos($responsePNCP, $funcao, $levantarExcecao=
         }else {
             $log .= $conector . "Nenhum corpo JSON válido.";
         }        
-        $mensagem = $arrayJSON_BODY['message'];
-        $erroresposta = $arrayJSON_BODY['error'];        
+        $mensagem = $msg;//$arrayJSON_BODY['message'];
+        $erroresposta = $erro; //$arrayJSON_BODY['error'];        
     }else{
         $link = getLinkServidorPorFuncao($funcao);
         //varDumpAdmin($responsePNCP);

@@ -982,6 +982,11 @@ include_once ("voProcLicitatorio.php");
 		return voContratoInfo::getVODeRegistroBanco($this->getRegistroGenerico());
 	}
 	
+	function getMensagemInfoRegistroTelaSucesso() {
+	    $retorno = "Contrato : " . $this->getCodigoContratoFormatado();
+	    return $retorno;	    
+	}
+	
 	function getMensagemComplementarTelaSucesso($comCaracteristicas=false, $isDescricaoSimples=false, $html=false){
 		$retorno = "Contrato : " . $this->getCodigoContratoFormatado(true, $isDescricaoSimples, $html, $comCaracteristicas);		
 		return $retorno;

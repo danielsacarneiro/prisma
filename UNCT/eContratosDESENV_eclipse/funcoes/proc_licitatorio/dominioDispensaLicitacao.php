@@ -22,7 +22,8 @@ class dominioDispensaLicitacao extends dominio {
 	static $CD_ART75_III_NLC = 10;
 	static $CD_ART74 = 11;
 	static $CD_ART75_XV = 12;
-	static $CD_ART79_Credenciamento_NLC = "13";
+	static $CD_ART79_Credenciamento_NLC = 13;
+	static $CD_ART75_IX = 14;
 	
 	static $CD_OUTROS = 99;
 	
@@ -40,8 +41,8 @@ class dominioDispensaLicitacao extends dominio {
 	static $DS_ART24_II = "Art.24_II.Lei8666/93";
 	static $DS_ART74 = "Art.74-Lei14133/21-Inexigibilidade";
 	static $DS_ART75_XV = "Art.75_XV.Lei14.133/21";
-	static $DS_ART79_Credenciamento_NLC = "Art.79.Lei 14.133/21-CREDENCIAMENTO";
-	
+	static $DS_ART75_IX = "Art.75_IX.Lei14.133/21-";
+	static $DS_ART79_Credenciamento_NLC = "Art.79.Lei 14.133/21-Orgaos.Adm.Publica";	
 	
 	static function getColecao() {
 		$array1 = static::getColecaoDispensaValor();
@@ -52,6 +53,7 @@ class dominioDispensaLicitacao extends dominio {
 		$retorno = array_merge_keys($array2, $array3);
 		//$retorno[static::$CD_ART75_IouII_NLC] = self::$DS_ART75_IouII_NLC;
 		$retorno[static::$CD_ART74] = self::$DS_ART74;
+		$retorno[static::$CD_ART75_IX] = self::$DS_ART75_IX;
 		//$retorno[static::$CD_OUTROS] = self::$DS_OUTROS;
 		
 		//varDumpAdmin($retorno);

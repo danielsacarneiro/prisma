@@ -132,7 +132,11 @@ class voentidade extends multiplosConstrutores {
 	}
 	
 	function getMsgComplementarRetornoTela(){
-		return $this->msgComplementarTelaRetorno;
+	    return $this->msgComplementarTelaRetorno;
+	}
+	
+	function limparMsgComplementarRetornoTela(){
+		$this->msgComplementarTelaRetorno = "";
 	}
 	
 	static function getColecaoNmAtributosPadrao(){
@@ -497,6 +501,9 @@ class voentidade extends multiplosConstrutores {
 		return $retorno ; 
 	}
 	
+	function getMensagemInfoRegistroTelaSucesso() {
+	    return $this->getMensagemComplementarTelaSucesso();
+	}
 	
 	function getMensagemComplementarTelaSucesso() {
 		return "";
@@ -789,6 +796,11 @@ class voentidade extends multiplosConstrutores {
 	    $this->setMsgComplementarRetornoTelaDeUmVO($voComplementar);
 	}
 	
+	/**
+	 * @deprecated
+	 * usar acrescentarMsgComplementarDeUmVO
+	 * @param voentidade $voComplementar
+	 */
 	function setMsgComplementarRetornoTelaDeUmVO($voComplementar){
 		if($voComplementar != null){
 			//$msgPrincipal = $this->getMsgComplementarRetornoTela();
@@ -855,7 +867,7 @@ class voentidade extends multiplosConstrutores {
 		    
 			static::validarDadosEntidadeArray($array);			
 		}catch (excecaoAtributoObrigatorio $ex){
-			$isEntidade = $this->getMensagemRetornoTelaSucesso();
+			$isEntidade = $this->getMensagemInfoRegistroTelaSucesso();
 			$msg = $ex->getMsgEconti();
 			$nmpagina = $this->getNmPaginaEntidade();
 			$msg .= "<br>$isEntidade " . getLinkPesquisaVO($this, $nmpagina);			
@@ -1165,6 +1177,101 @@ class voentidade extends multiplosConstrutores {
 	    }
 	    
 	    return $retorno;
-	}*/	
+	}*/
+	
+	/**
+	 * Retorna um array com o nome e o valor de todos os atributos estáticos de uma classe.
+	 * @param string|object $classe O nome da classe ou uma instância dela.
+	 * @return array
+	 */
+	static function getAtributosEstaticos($classe) {
+	    // Cria uma instância da classe ReflectionClass
+	    $reflexao = new ReflectionClass($classe);
+	    
+	    // Obtém todas as propriedades da classe
+	    $propriedades = $reflexao->getProperties();
+	    
+	    $atributosEstaticos = [];
+	    
+	    foreach ($propriedades as $propriedade) {
+	        // Verifica se a propriedade é estática
+	        if ($propriedade->isStatic()) {
+	            // Acessa o valor do atributo estático
+	            $valor = $propriedade->getValue();
+	            
+	            // Adiciona o nome e o valor ao array de resultados
+	            $atributosEstaticos[$propriedade->getName()] = $valor;
+	        }
+	    }
+	    
+	    return $atributosEstaticos;
+	}
+	
+	/**
+	 * Retorna um array com o nome e o valor de todos os atributos não estáticos de uma classe.
+	 * @param string|object $classe O nome da classe ou uma instância dela.
+	 * @param object|null $objeto Uma instância da classe se os atributos não são estáticos.
+	 * @return array
+	 */
+	/*static function getAtributosNaoEstaticos($classe, $objeto) {
+	    // Cria uma instância da classe ReflectionClass
+	    $reflexao = new ReflectionClass($classe);
+	    
+	    // Obtém todas as propriedades da classe
+	    $propriedades = $reflexao->getProperties();
+	    
+	    $atributosNaoEstaticos = [];
+	    
+	    foreach ($propriedades as $propriedade) {
+	        // Verifica se a propriedade NÃO é estática
+	        if (!$propriedade->isStatic()) {
+	            // Se a propriedade é não estática, precisamos de uma instância da classe para pegar o valor
+	            if ($objeto === null) {
+	                // Se a instância não for fornecida, lançamos um erro
+	                throw new Exception("Uma instância da classe é necessária para obter atributos não estáticos.");
+	            }
+	            
+	            // Permite acesso a atributos privados/protegidos para pegar o valor
+	            $propriedade->setAccessible(true);
+	            
+	            // Adiciona o nome e o valor ao array de resultados
+	            $atributosNaoEstaticos[$propriedade->getName()] = $propriedade->getValue($objeto);
+	        }
+	    }
+	    
+	    return $atributosNaoEstaticos;
+	}*/
+	
+	/**
+	 * Retorna um array com o nome e o valor de todos os atributos não estáticos de um objeto.
+	 * @param object $objeto Uma instância da classe.
+	 * @return array
+	 */
+	static function getAtributosNaoEstaticos(object $objeto, $apenasNomePropriedade=true): array {
+	    // Cria uma instância da classe ReflectionClass a partir do objeto
+	    $reflexao = new ReflectionClass($objeto);
+	    
+	    // Obtém todas as propriedades da classe
+	    $propriedades = $reflexao->getProperties();
+	    
+	    $atributosNaoEstaticos = [];
+	    
+	    foreach ($propriedades as $propriedade) {
+	        // Verifica se a propriedade NÃO é estática
+	        if (!$propriedade->isStatic()) {
+	            if($apenasNomePropriedade){
+	                $atributosNaoEstaticos[] = $propriedade->getName();
+	            }else{
+    	            // Permite acesso a atributos privados/protegidos para pegar o valor
+    	            $propriedade->setAccessible(true);	            
+    	            // Adiciona o nome e o valor ao array de resultados	            
+    	            $atributosNaoEstaticos[$propriedade->getName()] = $propriedade->getValue($objeto);
+	            }
+	        }
+	    }
+	    
+	    return $atributosNaoEstaticos;
+	}
+	
 }
 ?>

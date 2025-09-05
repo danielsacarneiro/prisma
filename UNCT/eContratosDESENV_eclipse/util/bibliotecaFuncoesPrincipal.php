@@ -1424,6 +1424,9 @@ function getColecaoVOEntidadeDeUMAColecaoRegistroArray($pArray){
     $atribValorEntidadeDesejado=$pArray[3];
     $atribValorEntidadeRegistroDesejado=$pArray[4];
     $chaveOpcaoSelecionada=$pArray[5];
+    //retorna uma lista de registros que atendem o filtro determinado
+    //tem formato array[nmatributoregistro] = valoratributoregistro
+    $filtroColecaoAtributosRegistroASelecionar=$pArray[6];
     
 	if(!isColecaoVazia($colecaoRegistro) && $voEntidadeDesejada != null){
 		foreach ($colecaoRegistro as $registrobanco){
@@ -1431,7 +1434,6 @@ function getColecaoVOEntidadeDeUMAColecaoRegistroArray($pArray){
 			$voatual = clone $voEntidadeDesejada;
 			//$voatual = new voContratoEventoItem();
 			$voatual->getDadosBanco($registrobanco);
-			
 			//echoo($voatual->toString());
 
 			if($chaveAVerificar != null){
@@ -1456,17 +1458,29 @@ function getColecaoVOEntidadeDeUMAColecaoRegistroArray($pArray){
 				$voatual = $registrobanco[$atribValorEntidadeRegistroDesejado];
 			}
 				
-			//echoo ($voatual->toString());
-			//echoo($chave);
-			if(isAtributoValido($chaveOpcaoSelecionada)){
-			    //se selecionado, retorna array do elemento selecionado
-			    if($chaveOpcaoSelecionada == $chave){
-			        $retorno[$chave] = $voatual;
-			        break;
-			    }
+			if($filtroColecaoAtributosRegistroASelecionar == null){
+    			if(isAtributoValido($chaveOpcaoSelecionada)){
+    			    //se selecionado, retorna array do elemento selecionado
+    			    if($chaveOpcaoSelecionada == $chave){
+    			        $retorno[$chave] = $voatual;
+    			        break;
+    			    }
+    			}else{
+    			    //se nao selecionada a chave, retornara a colecao toda convertida em array de voentidade, identificada pela chave de cada voentidade
+    			     $retorno[$chave] = $voatual;
+    			}
 			}else{
-			    //se nao selecionada a chave, retornara a colecao toda convertida em array de voentidade
-			     $retorno[$chave] = $voatual;
+			    //varDumpAdmin("AQUI");
+			    $adicionar = true;
+			    foreach ($filtroColecaoAtributosRegistroASelecionar as $nmatributoregistro => $valorAComparar){
+			        $valorDadoRegistro =  $registrobanco[$nmatributoregistro];
+			        //varDumpAdmin("$valorDadoRegistro | $valorAComparar");
+			        $adicionar = $adicionar && $valorDadoRegistro == $valorAComparar;
+			    }
+			    
+			    if($adicionar){
+			        $retorno[$chave] = $voatual;
+			    }
 			}
 		}
 	}
@@ -1803,3 +1817,58 @@ function removerCaracteresEspeciais(string $texto): string {
     // letra, número, ponto ou traço por uma string vazia.
     return preg_replace('/[^a-zA-Z0-9.-]/', '', $texto);
 }
+
+/**
+ * Verifica se uma string existe em algum elemento de um array de strings.
+ * * @param string $stringParaEncontrar A string a ser procurada.
+ * @param array $arrayDeStrings O array onde a busca será feita.
+ * @return bool Retorna true se a string for encontrada, false caso contrário.
+ */
+function existeStringNoArray(string $stringParaEncontrar, array $arrayDeStrings, $casesensitive=false): bool
+{
+    // Percorre cada elemento do array
+    foreach ($arrayDeStrings as $elemento) {
+        // strpos() encontra a posição da substring, ou retorna false se não encontrar.
+        // Usamos !== false para garantir que 0 (primeira posição) não seja interpretado como false.
+        
+        if(!$casesensitive){
+            $elemento = mb_strtolower($elemento);
+            $stringParaEncontrar = mb_strtolower($stringParaEncontrar);
+        }
+        
+        if (strpos($elemento, $stringParaEncontrar) !== false) {
+            return true; // Encontrou, pode sair da função
+        }
+    }
+    
+    return false; // Percorreu todo o array e não encontrou
+}
+
+function existeStringDoArrayNaStringParaEncontrar(string $stringParaEncontrar, array $arrayDeStrings, $casesensitive=false): bool {
+    if(isColecaoVazia($arrayDeStrings)){
+        throw new excecaoGenerica("Array de strings nula");
+    }
+    // Percorre cada elemento do array
+    foreach ($arrayDeStrings as $elemento) {
+        //varDumpAdmin("buscando $elemento em $stringParaEncontrar");
+        $retorno = existeStr1NaStr2PHP($elemento, $stringParaEncontrar, $casesensitive);
+        if($retorno){
+            return true;
+        }
+    }
+    
+    return false; // Percorreu todo o array e não encontrou
+}
+
+/**
+ * 
+ * @param Exception $excecao
+ * @param boolean $levantarExcecao
+ */
+function validaLevantaExcecao($excecao, $levantarExcecao){
+    if($levantarExcecao){
+        throw $excecao;
+    } 
+    return false;
+}
+

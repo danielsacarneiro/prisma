@@ -518,6 +518,10 @@ class voDemanda extends voentidade {
 		}
 		return $retorno;
 	}
+	/**
+	 * 
+	 * @return string
+	 */
 	function getValorChavePrimaria() {
 		return $this->ano . CAMPO_SEPARADOR . $this->cd . CAMPO_SEPARADOR . $this->sqHist;
 	}

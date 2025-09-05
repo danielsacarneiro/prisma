@@ -370,13 +370,37 @@ function consultarProcedimentoPorUnidade($objWS, $SEI, $unidSEI){
 		
 	return $ret;
 }
+
+/**
+ * 
+ * @param SoapClient $objWS
+ * @param string $SEI
+ * @param string $idUnd
+ * @return stdClass
+ * @deprecated usar o consultarProcessoSEIVariasUnidades
+ */
+function consultarProcessoSEI($objWS, $SEI, $idUnd = null){    
+    return consultarProcessoSEIArray(array($objWS, $SEI, $idUnd));    
+}
 /**
  * consulta SEI atraves do numero SEI
  * @param $objWS
  * @return string
- * @deprecated usar o consultarProcessoSEIVariasUnidades
  */
-function consultarProcessoSEI($objWS, $SEI, $idUnd = null){
+function consultarProcessoSEIArray($pArray){
+    $objWS=$pArray[0];
+    $SEI=$pArray[1];
+    $idUnd=$pArray[2];
+    $SinRetornarUltimoAndamento=$pArray[3];
+    $SinRetornarUnidadesProcedimentoAberto=$pArray[4];
+    
+    if(!isAtributoValido($SinRetornarUltimoAndamento)){
+        $SinRetornarUltimoAndamento = "N";
+    }
+    if(!isAtributoValido($SinRetornarUnidadesProcedimentoAberto)){
+        $SinRetornarUnidadesProcedimentoAberto = "S";
+    }    
+    
 	if(dominioTabelas::isServicoSEIDisponivel()){		
 		try{
 			
@@ -395,8 +419,8 @@ function consultarProcessoSEI($objWS, $SEI, $idUnd = null){
 					, "N"
 					, "N"
 					, "N"
-					, "N"
-					, "S"
+			        , $SinRetornarUltimoAndamento
+			        , $SinRetornarUnidadesProcedimentoAberto
 					);
 		}catch(Exception $ex){
 			tratarExcecaoSEI($ex);
@@ -415,7 +439,7 @@ function consultarProcessoSEI($objWS, $SEI, $idUnd = null){
  * @throws excecaoServicoSEIIndisponivel
  * @return string
  */
-function consultarProcessoSEIVariasUnidades($objWS, $SEI){
+function consultarProcessoSEIVariasUnidades($objWS, $SEI, $SinRetornarUltimoAndamento=null, $SinRetornarUnidadesProcedimentoAberto=null){
 	if(dominioTabelas::isServicoSEIDisponivel()){
 		try{
 			$arrayret =  getIdUnidadeSEIUsuarioArray(false);
@@ -424,7 +448,10 @@ function consultarProcessoSEIVariasUnidades($objWS, $SEI){
 			foreach ($arrayidund as $idUnid){
 				try{
 				    $log.= "<br>Buscando na unidade '$idUnid'";
-					$ret = consultarProcessoSEI($objWS, $SEI, $idUnid);
+				    $array = array($objWS, $SEI, $idUnid);
+				    $array[3] = $SinRetornarUltimoAndamento;
+				    $array[4] = $SinRetornarUnidadesProcedimentoAberto;
+				    $ret = consultarProcessoSEIArray($array);
 					$achou = true;
 					break;
 				}catch (excecaoUnidadeSemAcessoSEI $ex){
@@ -547,7 +574,10 @@ function gerarProcessoSEI($objWS, $SEIACriar, $tpProcedimento=null, $assunto=nul
 		$Procedimento['Interessados'] = $arrInteressados;		
 
 		if(isAtributoValido($SEIRelacionado)){
-			$ProcedimentosRelacionados = array($SEIRelacionado);
+		    if(!is_array($SEIRelacionado)){
+		        $SEIRelacionado = array($SEIRelacionado);
+		    }
+		    $ProcedimentosRelacionados = $SEIRelacionado;
 		}
 
 		//1 - gera processo
@@ -559,7 +589,7 @@ function gerarProcessoSEI($objWS, $SEIACriar, $tpProcedimento=null, $assunto=nul
 				, array()
 				,$ProcedimentosRelacionados);
 	}else{
-		throw new excecaoServicoSEIIndisponivel();
+		throw new excecaoServicoSEIIndisponivel("Erro ao gerar processo SEI.");
 	}
 	return $ret;
 }
@@ -861,18 +891,29 @@ function getDadosDocumentoSEI($numDoc, $objWS = null){
  * @param string $objWS
  * @return string
  */
-function getDadosConsultarSEI($SEI, $objWS=null){
+function getDadosConsultarSEI($SEI, $objWS=null, $SinRetornarUltimoAndamento=null, $SinRetornarUnidadesProcedimentoAberto=null){
     try{
         if(isAtributoValido($SEI)){
             if($objWS == null){
                 $objWS = getObjetoComunicacaoSEI();
             }                        
-            $ret = consultarProcessoSEIVariasUnidades($objWS, $SEI);
+            $ret = consultarProcessoSEIVariasUnidades($objWS, $SEI, $SinRetornarUltimoAndamento, $SinRetornarUnidadesProcedimentoAberto); 
         }
     }catch(Exception $ex){
         tratarExcecaoSEI($ex);
     }    
     return $ret;
+}
+
+/**
+ * 
+ * @param string $SEI
+ * @param SoapClient $objWS
+ * @return stdClassSEIProcesso
+ */
+function getStdClassSEIProcesso($SEI, $objWS=null, $SinRetornarUltimoAndamento=null, $SinRetornarUnidadesProcedimentoAberto=null){
+    $ret = getDadosConsultarSEI($SEI, $objWS, $SinRetornarUltimoAndamento, $SinRetornarUnidadesProcedimentoAberto);
+    return new stdClassSEIProcesso($ret);
 }
 
 
@@ -884,6 +925,12 @@ function getLinkSEIAcessoDireto($SEI){
     return $retorno;
 }
 
+/**
+ * @deprecated usar getSEIExibicaoPadraoEconti
+ * @param string $SEI
+ * @param string $descricaolink
+ * @return string
+ */
 function getLinkSEI($SEI, $descricaolink="SEI"){
 	try{
 		if(isAtributoValido($SEI)){
@@ -1490,11 +1537,20 @@ function incluirDocumentoBlocoSEI($numDocSEI, $idbloco, $parray=null){
     return $retorno;
 }
 
-function cancelarDisponibilizacaoBlocoSEI($idbloco, $parray=null){
+function cancelarDisponibilizacaoBlocoSEI($idbloco, $parray=null){    
     return disponibilizacaoBlocoSEI($idbloco, true, $parray);
 }
-function disponibilizarBlocoSEI($idbloco, $parray=null){
-    return disponibilizacaoBlocoSEI($idbloco, false, $parray);
+function disponibilizarBlocoSEI($idbloco, $parray=null){    
+    try{
+        $retorno = disponibilizacaoBlocoSEI($idbloco, false, $parray);
+    } catch (Exception $erroenvio) {
+        if(existeStr1NaStr2PHP("não possui documentos", $erroenvio->getMessage())){
+            $retorno = true;
+        }else{
+            throw $erroenvio;
+        }
+    }    
+    return $retorno;
 }
 
 /**
@@ -1564,11 +1620,17 @@ function disponibilizacaoBlocoSEI($idbloco, $isCancelamento, $parray=null){
     return $retorno;
 }
 
+/**
+ * 
+ * @param string $idbloco
+ * @param array $parray
+ * @return stdClass RetornoConsultaBloco
+ */
 function consultarBlocoSEI($idbloco, $parray=null){
     if($parray != null){
         $objWS = $parray[0];
         $idUnidade = $parray[1];
-        $anotacao = $parray[2];
+        $inRetornarProtocolos = $parray[2];
     }
     //TRATA-SE DA UNIDADE RESPONSAVEL PELO BLOCO
     if(!isAtributoValido($idUnidade)){
@@ -1589,7 +1651,10 @@ function consultarBlocoSEI($idbloco, $parray=null){
     //ordem de acordo com o manual SEI
     $array = array($idUnidade);
     $array[] = $idbloco;
-    try {
+    if(isAtributoValido($inRetornarProtocolos) && in_array($inRetornarProtocolos, array_keys(dominioSimNao::getColecao()))){
+        $array[] = $inRetornarProtocolos;
+    }
+    try {        
         $retorno = executarComandoManual($objWS, $operacao, $array);
         //
     } catch (Exception $erroenvio) {
@@ -1598,4 +1663,154 @@ function consultarBlocoSEI($idbloco, $parray=null){
     
     return $retorno;
 }
+
+function getColecaoSiglaSEIFormatada($colecaoemail){
+    $separador = ";";
+    $stringmanipular = implode($separador , $colecaoemail);
+    $stringmanipular = str_replace("@sefaz.pe.gov.br", "", $stringmanipular);
+    
+    $colecaoemail = explode($separador , $stringmanipular);    
+    return $colecaoemail;
+}
+
+/**
+ * 
+ * @param string|array $sigla
+ * @param array $colecaoAutoridade
+ * @return boolean
+ */
+function isAssinaturaAutoridade($sigla, $colecaoAutoridade=null){
+    if($colecaoAutoridade == null){
+        $colecaoAutoridade = email_sefaz::getListaEmailAuoridadeAssinante();        
+    }        
+    $colecaoAutoridade = getColecaoSiglaSEIFormatada($colecaoAutoridade);
+    $colecaoAutoridade[] = "carloseduardo.pereira";
+    //varDumpAdmin($colecaoAutoridade);
+    
+    $msg = "A sigla da assinatura é obrigatória para validação de autoridade assinante.";
+    if(!is_array($sigla)){
+        $sigla = array($sigla);
+    }    
+    
+    if(isColecaoVazia($sigla)){
+        throw new excecaoAtributoObrigatorio($msg);
+    }        
+        
+    $retorno = false;
+    foreach ($sigla as $item){
+        if($item instanceof stdClass){
+            $item = $item->Sigla;
+        }        
+        //varDumpAdmin($item);        
+        $isautoridade = !isColecaoVazia($colecaoAutoridade) && existeStringDoArrayNaStringParaEncontrar($item, $colecaoAutoridade);
+        if($isautoridade){
+            //se tiver assinatura da autoridade, pode parar
+            //varDumpAdmin("tem autoridade assinante '$item'");
+            $retorno = true;
+            break;
+        }
+    }
+            
+    return $retorno;
+}
+/**
+ * manipula ProtocoloBloco
+ * @param string $idbloco
+ * @param array $parray
+ */
+function limparBlocoDocumento($idbloco, $removerApenasComAutoridadeAssinante = true, $parray=null){
+    if($parray != null){
+        $objWS = $parray[0];
+        $idUnidade = $parray[1];
+    }
+    
+    $inRetornarProtocolos = "S";    
+    if($objWS == null){
+        $objWS = getObjetoComunicacaoSEI();
+        $parray[0]= $objWS;
+    }        
+    $parray[2]= $inRetornarProtocolos;
+    
+    $retornoConsultaBloco = consultarBlocoSEI($idbloco, $parray);    
+    $protocolos = $retornoConsultaBloco->Protocolos;    
+
+    $colecaoAutoridade = email_sefaz::getListaEmailAuoridadeAssinante();
+    
+    cancelarDisponibilizacaoBlocoSEI($idbloco, $parray);
+    
+    foreach ($protocolos as $stdClass){
+        //Identificacao tp se eh doc ou processo
+        //ProtocoloFormatado id doc
+        //Assinaturas        
+        $id = $stdClass->ProtocoloFormatado;
+        $colecaoAssinaturas = $stdClass->Assinaturas;
+        
+        $removertudo = !$removerApenasComAutoridadeAssinante;
+        if(!$removertudo){
+            $temassinatura = !isColecaoVazia($colecaoAssinaturas);
+            $isautoridade = $temassinatura && isAssinaturaAutoridade($colecaoAssinaturas, $colecaoAutoridade);            
+        }        
+        
+        $naoRemoverDoc = !$removertudo && !$isautoridade;
+        
+        if(!$naoRemoverDoc){
+            retirarDocumentoBloco($idbloco, $id, false, $parray);
+        }        
+    }
+    
+    disponibilizarBlocoSEI($idbloco, $parray);
+    
+}
+
+function retirarDocumentoBloco($idbloco, $iddoc, $manterBloco=true, $parray=null){
+    if($parray != null){
+        $objWS = $parray[0];
+        $idUnidade = $parray[1];
+    }
+    //TRATA-SE DA UNIDADE RESPONSAVEL PELO BLOCO
+    if(!isAtributoValido($idUnidade)){
+        $idUnidade = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC);
+    }
+    
+    if($objWS == null){
+        $objWS = getObjetoComunicacaoSEI();
+        $parray[0] = $objWS;
+        $parray[1] = $idUnidade;
+    }
+    
+    $operacao = "retirarDocumentoBloco";
+    
+    //ordem de acordo com o manual SEI
+    $array = array($idUnidade);
+    $array[] = $idbloco;
+    $array[] = $iddoc;
+    try {
+        $passo1 = true;
+        if($manterBloco){
+            $passo1 = cancelarDisponibilizacaoBlocoSEI($idbloco, $parray);
+        } 
+        
+        try{        
+            $passo2 = executarComandoManual($objWS, $operacao, $array);
+        } catch (Exception $erroenvio) {
+            if(existeStr1NaStr2PHP("não consta no bloco", $erroenvio->getMessage())){
+                $passo2 = true;
+            }else{
+                throw $erroenvio;
+            }
+        }
+        $passo3 = true;
+        if($manterBloco){
+            $passo3 = disponibilizarBlocoSEI($idbloco, $parray);
+        }
+        
+    } catch (Exception $erroenvio) {
+        tratarExcecaoComMensagem($erroenvio, "Erro ao executar '$operacao' para o bloco '$idbloco' e doc. '$iddoc'.");
+    }
+    
+    $retorno = $passo1 && $passo2 && $passo3;
+    return $retorno;
+}
+
+
 

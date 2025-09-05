@@ -451,19 +451,9 @@ class dbContratoInfo extends dbprocesso {
 			$arrayJoin[] = voMensageria::$nmAtrAnoContrato;
 			$arrayJoin[] = voMensageria::$nmAtrTipoContrato;
 			$arrayJoin[] = voMensageria::$nmAtrCdContrato;	
-	
-			/*$nmtabMensageriaProrrog = "TAB_MSG_PRORROG";
-			$JoinMensageria .= static::getTabelaTemporariaRegistroMaximo(voMensageria::$nmAtrSq, $nmTabelaContratoInfo, new voMensageria(), $arrayJoin, " where " . voMensageria::$nmAtrInDesativado . "='N'"
-			    , null
-			    ,$nmtabMensageriaProrrog);
-						
-			$queryJoin .= "\n LEFT JOIN $JoinMensageria ";
-			//varDumpAdmin($JoinMenageria);			
-			$arrayColunasRetornadas[] = "$nmtabMensageriaProrrog." . voMensageria::$nmAtrSEIProrrogacao;*/
-						
+							
 			$JoinMensageria .= static::getTabelaTemporariaRegistroMaximo(voMensageria::$nmAtrSq, $nmTabelaContratoInfo, new voMensageria(), $arrayJoin, " where " . voMensageria::$nmAtrInDesativado . "='N'");			
-			$queryJoin .= "\n LEFT JOIN $JoinMensageria ";
-			//varDumpAdmin($JoinMenageria);			
+			$queryJoin .= "\n LEFT JOIN $JoinMensageria ";				
 			$arrayColunasRetornadas[] = voMensageria::$nmAtrSEIProrrogacao;			
 		}
 	
@@ -541,27 +531,6 @@ class dbContratoInfo extends dbprocesso {
 					$queryJoin .= "\n ON ";
 					$queryJoin .= $nmTabelaEventualDemandaProrrog . "." . voDemanda::$nmAtrCdPessoaRespUNCT . "=" . $nmTabelaWPUsers . "." . vousuario::$nmAtrID;
 	
-					//ALTERACAO REALIZADA DANIEL EM 20.05.2025
-					//DADOS MENSAGERIA FORAM DESLOCADOS PARA ONDE TEM $temDadosMensageriaSelecionado ACIMA
-					//se ja nao trouxe, faz o join de mensageria
-					/*if(!$temDadosMensageriaSelecionado){
-    					$nmTabelaMensageria = voMensageria::getNmTabela();
-    					$voMensageria = new voMensageria();
-    					$arrayatributosJoin[] = $voMensageria::$nmAtrAnoContrato;
-    					$arrayatributosJoin[] = $voMensageria::$nmAtrCdContrato;
-    					$arrayatributosJoin[] = $voMensageria::$nmAtrTipoContrato;
-    	
-    					$queryJoinMensageria = getQueryEntidadeTermoAtual($voMensageria, $voMensageria::$nmAtrSq, $arrayatributosJoin);
-    					//echoFlag($queryJoinMensageria);
-    					$queryJoin .= "\n $queryJoinMensageria ";
-    					$queryJoin .= "\n ON ";
-    					$queryJoin .= "$nmTabContratoATUAL." . vocontrato::$nmAtrAnoContrato . "= $nmTabelaMensageria." . voMensageria::$nmAtrAnoContrato;
-    					$queryJoin .= "\n AND ";
-    					$queryJoin .= "$nmTabContratoATUAL." . vocontrato::$nmAtrCdContrato . "= $nmTabelaMensageria." . voMensageria::$nmAtrCdContrato;
-    					$queryJoin .= "\n AND ";
-    					$queryJoin .= "$nmTabContratoATUAL." . vocontrato::$nmAtrTipoContrato . "= $nmTabelaMensageria." . voMensageria::$nmAtrTipoContrato;
-					}*/
-	
 					$queryJoin .= "\n LEFT JOIN $nmTabelaOrgaoGestor $nmTabelaOrgaoInterveniente ";
 					$queryJoin .= "\n ON ";
 					$queryJoin .= $nmTabelaOrgaoInterveniente . "." . vogestor::$nmAtrCd . "=" . $nmTabelaContratoInfo . "." . voContratoInfo::$nmAtrCdOrgaoInterveniente;
@@ -580,7 +549,14 @@ class dbContratoInfo extends dbprocesso {
 					$arrayColunasRetornadas[] = "$nmTabelaEventualDemandaProrrog.".voDemanda::$nmAtrSituacao;
 					$arrayColunasRetornadas[] = voMensageria::$nmAtrObs;
 		}else{
-			//inclui o atributo SEI na consulta normal
+		    //INCLUSAO DOS DADOS DO APOIO APENAS PARA TESTE
+		    /*$nmTabelaUsuarioApoioGEAC = "NM_TAB_USU_APOIO";
+		    $queryJoin .= " LEFT JOIN $nmTabelaWPUsers $nmTabelaUsuarioApoioGEAC ";
+		    $queryJoin .= "\n ON ";
+		    $queryJoin .= $nmTabDemandaContratoATUAL . "." . voDemanda::$nmAtrCdPessoaRespApoio . "=" . $nmTabelaUsuarioApoioGEAC . "." . vousuario::$nmAtrID;
+		    
+		    $arrayColunasRetornadas[] = "NM_TAB_USU_APOIO.". vousuario::$nmAtrName . " AS " . filtroConsultarContratoConsolidacao::$NmColNomeUsuarioApoio;*/
+			//inclui o atributo SEI na consulta normal			
 			$arrayColunasRetornadas[] = "$nmTabDemandaContratoATUAL.".filtroConsultarContratoConsolidacao::$NmColSEIDemTramitacao;
 		}
 	
@@ -627,7 +603,7 @@ class dbContratoInfo extends dbprocesso {
 			$queryJoin .= " LEFT JOIN $nmTabelaWPUsers $nmTabelaUsuarioREspGEAC ";
 			$queryJoin .= "\n ON ";
 			$queryJoin .= $nmTabelaEventualDemandaProrrog . "." . voDemanda::$nmAtrCdPessoaRespUNCT . "=" . $nmTabelaUsuarioREspGEAC . "." . vousuario::$nmAtrID;
-	
+			
 			$arrayColunasRetornadas[] = filtroConsultarContratoConsolidacao::$NmColCdSetorAtualDemandaProrrog;
 			$arrayColunasRetornadas[] = "$nmTabelaUsuarioREspGEAC.". vousuario::$nmAtrName;
 			$arrayColunasRetornadas[] = filtroConsultarContratoConsolidacao::$NmColSEIDemandaProrrog;
@@ -1379,12 +1355,12 @@ class dbContratoInfo extends dbprocesso {
 	 */
 	static function getJoinTabelaContratoJoinDemandaSEI($nmTabelaRetorno, $trazerTermoMESMOSemDemanda=true, $trazerDemandasArquivadas = true, $arraycomplementar=null){
 	    if($arraycomplementar != null){
-	        $comSEIExistente=getAtributoComoBooleano($arraycomplementar[0], true);
+	        $comSEIExistenteMAXTram=getAtributoComoBooleano($arraycomplementar[0], true);
 	        $filtroComplementar=$arraycomplementar[1];
 	    }
 		$nmTabelaDemandaTramTemp="TAB_TESTE";
 		$nmTabelaDemandaSEI = voDemanda::getNmTabela();
-		$nmSelectDemandaSEILimit1 = static::getSQLTabelaDemandaTramitacaoMaxima($comSEIExistente, $filtroComplementar);
+		$nmSelectDemandaSEILimit1 = static::getSQLTabelaDemandaTramitacaoMaxima($comSEIExistenteMAXTram, $filtroComplementar);
 
 		$joinDemanda = " LEFT JOIN";
 		if(!$trazerTermoMESMOSemDemanda){
@@ -1440,11 +1416,12 @@ class dbContratoInfo extends dbprocesso {
 		$nmretornoSEI = getSQLCOALESCE($arrayCoalesceSEI, filtroConsultarContratoConsolidacao::$NmColSEIDemTramitacao);
 		//$situacaoDemanda = voDemanda::$nmAtrSituacao;
 
+		$nmAtributoMaxSqTramitacao = filtroConsultarContratoConsolidacao::$NmColSqDemandaTramitacao;
 		//faz o join pra pegar os dados da demanda maxima
 		$arrayAtributosTramitacaoTemp[] = voDemandaTramitacao::$nmAtrCdSetorDestino . " AS " . filtroConsultarContratoConsolidacao::$NmColCdSetorAtualDemandaTramitacao;
 		$arrayAtributosTramitacaoTemp[] = voDemandaTramitacao::$nmAtrDhInclusao . " AS " . filtroConsultarContratoConsolidacao::$NmColDHInclusaoDemandaTramitacao;
 		$arrayAtributosTramitacaoTemp[] = voDemandaTramitacao::$nmAtrDtReferencia . " AS " . filtroConsultarContratoConsolidacao::$NmColDtReferenciaDemandaTramitacao;
-		$arrayAtributosTramitacaoTemp[] = voDemandaTramitacao::$nmAtrSq . " AS " . filtroConsultarContratoConsolidacao::$NmColSqDemandaTramitacao;
+		$arrayAtributosTramitacaoTemp[] = voDemandaTramitacao::$nmAtrSq . " AS $nmAtributoMaxSqTramitacao";
 		$arrayAtributosTramitacaoTemp = incluiNomeTabelaAtributoArray($arrayAtributosTramitacaoTemp, $nmTabelaDemandaTramTemp);
 		$atributosTramitacaoRetorno = getStringDoArrayComSeparador($arrayAtributosTramitacaoTemp, ",");
 
@@ -1469,7 +1446,7 @@ class dbContratoInfo extends dbprocesso {
 
 		$queryJoin = " $joinDemanda ($queryJointemp) $nmTabelaRetorno ";
 
-		return $queryJoin;
+		return $queryJoin;		
 	}
 
 

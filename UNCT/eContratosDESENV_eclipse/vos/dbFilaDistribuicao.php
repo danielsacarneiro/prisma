@@ -70,11 +70,17 @@ class dbFilaDistribuicao extends dbprocesso {
 		
 		//$condicaoUSUFila = " NOT LOCATE(". voUsuarioInfo::$nmAtrIdFilaDistribuicao . ",$nmTabelafila." . voFilaDistribuicao::$nmAtrIdFila. ") ";
 		$nmatributoABuscar = "$nmTabelafila." . voFilaDistribuicao::$nmAtrIdFila;
+		$nmatributoFilaUsuComparacao = voUsuarioInfo::$nmAtrIdFilaDistribuicao;
 		//artificio para achar exatamente a fila buscada
-		$separador = "'*'";
-		$nmatributoABuscar = "CONCAT($separador,". $nmatributoABuscar . ",$separador)";
-		$condicaoUSUFila = " LOCATE($nmatributoABuscar," . voUsuarioInfo::$nmAtrIdFilaDistribuicao . ") = 0 ";
-		$joinUsuPorFila = getSQLCASEIsNULL(voUsuarioInfo::$nmAtrIdFilaDistribuicao, 'TRUE', $condicaoUSUFila);		
+		$asterisco = "*";
+		$separador = "'$asterisco'";
+		$nmatributoABuscarComSeparador = "CONCAT($separador,". $nmatributoABuscar . ",$separador)";
+		$condicaoUSUFila = " LOCATE($nmatributoABuscarComSeparador," . voUsuarioInfo::$nmAtrIdFilaDistribuicao . ") = 0 ";
+		//traz os de valores diferentes porque o campo se refere A EXCECAO DA LISTA
+		//dai so trazer aqueles que NAO ESTAO no campo, por isso o operador <>
+		$condicaoFilaSemAsterisco = getSQLCASEBooleano("$nmatributoFilaUsuComparacao LIKE '%$asterisco%'", $condicaoUSUFila, "$nmatributoABuscar <> $nmatributoFilaUsuComparacao");
+		
+		$joinUsuPorFila = getSQLCASEIsNULL($nmatributoFilaUsuComparacao, 'TRUE', $condicaoFilaSemAsterisco);		
 		$queryJoin .= " AND " . $joinUsuPorFila;
 		
 	

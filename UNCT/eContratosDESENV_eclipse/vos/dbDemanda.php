@@ -1459,8 +1459,14 @@ class dbDemanda extends dbprocesso {
 	                    }
 	                } catch (excecaoErroPublicacaoSistemasExternos $e) {
 	                    $status = $e->statusPCNP;
+	                    $isErroTermoNaoExiste = $e->isTermoInexistente();	                    
 	                    if($status != excecaoErroPublicacaoSistemasExternos::$CD_STATUS_SEM_RESPOSTA){
-	                        throw $e;
+	                        if($isErroTermoNaoExiste){
+	                            throw new excecaoErroPublicacaoSistemasExternos(constantes::$CD_FUNCAO_PUBLICAR_TCE
+	                                    , "Instrumento Jurídico NÃO encontrado. Confirme se a inclusão se deu corretamente!");
+	                        }else{
+	                           throw $e;
+	                        }
 	                    }else{
 	                        $vodemanda->acrescentarMsgComplementarRetornoTela("Remessa TCE sem resposta. Prudente validar se o instrumento jurídico está EM EXECUÇÃO no TCE.");
 	                    }
@@ -1555,10 +1561,20 @@ class dbDemanda extends dbprocesso {
 		
 		if ($isDemandaTpContrato) {
 			$isProrrog = isAtributoValido ( $tpDemandaContrato ) && existeItemNoArrayOuString ( dominioTipoDemandaContrato::$CD_TIPO_PRORROGACAO, $tpDemandaContrato );
-			$isReajuste = isAtributoValido ( $tpDemandaContrato ) && existePeloMenosUmItemNoArrayOuString(array_keys(dominioTipoDemandaContrato::getColecaoAlteraVLUnitario()), $tpDemandaContrato);
+			$isDemandaReajuste = isAtributoValido ( $tpDemandaContrato ) && existePeloMenosUmItemNoArrayOuString(array_keys(dominioTipoDemandaContrato::getColecaoAlteraVLUnitario()), $tpDemandaContrato);
+			$isDemandaMater = isAtributoValido ( $tpDemandaContrato ) && existePeloMenosUmItemNoArrayOuString(dominioTipoDemandaContrato::$CD_TIPO_MATER, $tpDemandaContrato);
+			$isTermoMater = isMaterContrato($vocontrato);
+			$isReajusteNaoNumerado = isDemandaReajustamentoNaoNumerado($vo);
+
 			$isApost = $vocontrato!= null && $vocontrato->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO;
 			$isSituacaoSistemasExternos = $vo->situacao == dominioSituacaoDemanda::$CD_SITUACAO_AGUARDANDO_LICON;
 			$isSituacaoArquivar = $vo->situacao == dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_ARQUIVADA;
+			
+			//para demandas de reajuste, nao cumuladas com mater, exige-se que o mater esteja assinado
+			$isTermoAssinado = isAtributoValido($vocontrato->dtAssinatura); 
+			if($isReajusteNaoNumerado && !$isDemandaMater && !$isTermoAssinado && !$isSituacaoArquivar){
+			    throw new excecaoGenerica ("Demanda de reajustamento exige contrato assinado!",0, null, $vocontrato);
+			}
 			
 			$vaiValidarcontrato = $isProrrog || $isSituacaoSistemasExternos; 
 			
@@ -2174,6 +2190,9 @@ class dbDemanda extends dbprocesso {
 						$vodemandavalidacao = clone $vodemandatram;
 					}
 					
+					//$vodemandavalidacao = new voDemandaTramitacao();
+					//limpa a msg da demandatram clonada para nao repetir mensagens ao acrescentar no $vo abaixo
+					$vodemandavalidacao->limparMsgComplementarRetornoTela();
 					//varDumpAdmin($registroContratoMater);
 					static::validarDadosContrato ( $vocontratoDemanda, $vocontratoInfo, $vodemandavalidacao, $voContratoMater); 
 					$vo->acrescentarMsgComplementarDeUmVO($vodemandavalidacao); 
@@ -2226,7 +2245,6 @@ class dbDemanda extends dbprocesso {
 					}
 					
 					//valida se o SEI deve permanecer aberto na GEAC ou encerrado
-					//validaFechamentoDemandaSEI($voDemandaBase, $this);
 					validaFechamentoDemandaSEI($vo, $this);
 					
 				} else if ($isDemandaATA) {
@@ -3026,6 +3044,7 @@ class dbDemanda extends dbprocesso {
 	        	        
 	        $vodoc = new voDocumento();
 	        $vodoc->getDadosBanco($registro);
+	        //varDumpAdmin($vodoc);
 	        if(!$vodoc->isDocValido()){
 	            throw new excecaoErroPublicacaoTCE("Documento do termo inválido.");
 	        }	        
@@ -3271,7 +3290,8 @@ class dbDemanda extends dbprocesso {
 	                try {
 	                   acessoRemessaTCE::alterarEstagioInstrumentoJuridico($token, $cnpj, $vocontrato, dominioEstagioRemessaTCE::$CD_EM_EXECUCAO, "Em execução");
 	                 } catch (Exception $e) {
-	                   $vo->acrescentarMsgComplementarRetornoTela(getTextoHTMLDestaqueAmarelo("Erro ao alterar estágio do termo: " . $e->getMessage()));
+	                   //$vo->acrescentarMsgComplementarRetornoTela(getTextoHTMLDestaqueAmarelo("Erro ao alterar estágio do termo: " . $e->getMessage()));
+	                   $vo->acrescentarMsgComplementarRetornoTela(getTextoHTMLDestacado("Erro ao alterar estágio do termo: " . $e->getMessage()), "red", false, "yellow");
 	                 }	                
 	            }
 	        }
@@ -3393,6 +3413,87 @@ class dbDemanda extends dbprocesso {
 	    $vo->acrescentarMsgComplementarRetornoTela($msg);
 	    	    
 	    return $voDemanda;
+	}
+	
+	/**
+	 * funcao para recebimento do SEI pelo econti
+	 * @param vodemanda $voDemanda
+	 * 
+	 * ETAPAS DO RETORNO DOS APOSTILAMENTOS ASSINADOS
+        1° Abre as demandas em vermelho, confere se foi assinada. 
+        2° Abre o econti, procura a demanda referente ao apostilamento assinado.
+        3° Coloca o despacho para o apoio fechar a demanda. E coloca o doc. expresso. 
+        4° Volta no SEI e atribui a demanda ao apoio responsável. 
+	 */
+	function receberSEIDemanda($voDemanda, $levantarExcecao=true){
+	    $retorno = false;
+	    $sei = $voDemanda->prt;
+	    $seihtml = getSEIExibicaoPadraoEconti($sei);
+	    if(!isAtributoValido($sei)){
+	        return validaLevantaExcecao(new excecaoAtributoInvalido("SEI obrigatório para processamento da demanda."), $levantarExcecao);
+	    }
+	    
+	    $objWS = getObjetoComunicacaoSEI();
+	    /** 1 - ABRE A DEMANDA/CONSULTA O SEI **/
+	    $stdClassSEI = getStdClassSEIProcesso($sei, $objWS, "S", "S");
+	    $unidadesAberto = $stdClassSEI->colecaoUnidadesProcedimentoAberto;
+	    $qtdUnidades = sizeof($unidadesAberto);
+	    
+	    //por enqt permite para apenas uma unidade aberta
+	    if($qtdUnidades > 1){
+	        return validaLevantaExcecao(new excecaoGenerica("Processamento permitido para apenas UMA unidade SEI.",0, null, $voDemanda), $levantarExcecao);
+	    }
+	    
+	    $unidadeAberto =  $unidadesAberto[0];
+	    $unidadeDestino = $unidadeAberto->Unidade;
+	    $idunidade = $unidadeDestino->IdUnidade;
+	    $isunidadeGEAC = dominioTabelas::isUnidadeGEAC($idunidade);
+	    if(!$isunidadeGEAC){
+	        return validaLevantaExcecao(new excecaoGenerica("Processamento permitido apenas para a unidade de contratos.", 0, null, $voDemanda), $levantarExcecao);
+	    }
+	    
+	    $usuAtribuicao = $unidadeAberto->UsuarioAtribuicao;
+	    $isSEIAtribuido = $usuAtribuicao->isUsuarioAtribuido();
+	    if($isSEIAtribuido){
+	        $nome = $usuAtribuicao->Nome;
+	        return validaLevantaExcecao(new excecaoGenerica("SEI $seihtml JÁ <b>RECEBIDO</b> e ATRIBUÍDO a '$nome'.", 0, null, $voDemanda), $levantarExcecao);
+	    }	   
+	    
+	    $datahora = $stdClassSEI->UltimoAndamento->DataHora;
+	    $despacho = $stdClassSEI->UltimoAndamento->Descricao;
+	    if(!isAtributoValido($despacho)){
+	        return validaLevantaExcecao(new excecaoGenerica("Despacho SEI não reconhecido.", 0, null, $voDemanda), $levantarExcecao);
+	    }	    
+	    
+	    /** 2 e 3 - CONFIRMA A DEMANDA ECONTI e COLOCA O DESPACHO RECEBIMENTO A DEMANDA**/
+	    $cdSetorAtual = $voDemanda->cdSetorAtual;
+	    if(!isAtributoValido($cdSetorAtual)){
+	        return validaLevantaExcecao(new excecaoAtributoObrigatorio("Setor ATUAL da demanda não determinado.", null, $voDemanda), $levantarExcecao);
+	    }
+	    if($cdSetorAtual != dominioSetor::$CD_SETOR_GEAC){
+	        return validaLevantaExcecao(new excecaoGenerica("Setor ATUAL da demanda não permite a operação de recebimento.", 0, null, $voDemanda), $levantarExcecao);
+	    }
+	    
+	    $cdusuRespDemanda = $voDemanda->cdPessoaRespUNCT;
+	    if(!isAtributoValido($cdusuRespDemanda)){
+	        return validaLevantaExcecao(new excecaoAtributoObrigatorio("Demanda exige atribuição do responsável.", null, $voDemanda), $levantarExcecao);
+	    }
+	    
+	    throw new excecaoGenerica('CAAAAAAAAAAAAALMA');
+	    
+	    $textoTramitacao = "$datahora|$despacho";
+	    $votramitacao = new voDemandaTramitacao();
+	    $votramitacao->cdSetorOrigem = $voDemanda->cdSetorAtual;
+	    $votramitacao->cdSetorDestino = dominioSetor::$CD_SETOR_GEAC;	    
+	    $votramitacao->textoTram = getTextoTramitacaoAutomatica($textoTramitacao);
+	    $votramitacao->situacao = dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_EM_ANDAMENTO;
+	    $votramitacao->dtReferencia = getDataHoje();
+	    $dbdemandatram = new dbDemandaTramitacao();
+	    
+	    /** 4 - ATRIBUIR USUARIO RESPONSAVEL NO SEI **/
+	    $dbdemandatram->atualizarEncaminhamentoDemanda(null, $votramitacao);
+	    
+	    return $retorno;
 	}
 	
 }

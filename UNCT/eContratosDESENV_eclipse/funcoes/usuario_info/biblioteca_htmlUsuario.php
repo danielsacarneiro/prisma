@@ -270,11 +270,7 @@ function getComponenteHTMLUsuarioPorSetor($array, $cdSetor){
         $colecaoAtributosUsu[] = "$nmtabelausu.".voUsuarioInfo::$nmAtrID;
         $colecaoAtributosUsu[] = "$nmtabelausu.".voUsuarioInfo::$nmAtrName;
         
-        $filtro->colecaoAtributosRetornoComHistorico = $colecaoAtributosUsu;
-        
-        //$filtro->isRetornarQueryCompleta = true;
-        //$colecao = $dbprocesso->consultarSetorUsuario($filtro);
-        //varDumpAdmin($querycompleta);
+        $filtro->colecaoAtributosRetornoComHistorico = $colecaoAtributosUsu;        
     }
     
     //$filtro->isRetornarQueryCompleta = false;
@@ -432,11 +428,7 @@ function getComboUsuarioPorSetor($pArray, $cdSetor=null, $incaracteristicas=null
         $nmtabela = vousuario::getNmTabela();
         $filtro->colecaoAtributosRetornoComHistorico = array("$nmtabela.".voUsuarioInfo::$nmAtrID, "$nmtabela.".voUsuarioInfo::$nmAtrName);
     }
-    
-    /*$filtro->isRetornarQueryCompleta = true;
-     $colecao = $dbprocesso->consultarSetorUsuario($filtro);
-     $filtro->imprimeQueryCompleta();*/
-    
+        
     $filtro->isRetornarQueryCompleta = false;
     $colecao = $dbprocesso->consultarSetorUsuario($filtro);
     

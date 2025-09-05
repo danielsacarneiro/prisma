@@ -41,4 +41,11 @@ class excecaoErroPublicacaoSistemasExternos extends excecaoGenerica
 	static function isErro($status){
 	    return !in_array($status, static::getColecaoStatusSucesso());
 	}
+	
+	function isTermoInexistente(){
+	    $str = "Instrumento Jurídico não existe"; 
+	    //varDumpAdmin($this);
+	    return existeStr1NaStr2PHP($str, $this->messagePNCP);
+	}
+			
 }

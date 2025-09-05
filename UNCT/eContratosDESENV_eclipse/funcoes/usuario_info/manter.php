@@ -148,24 +148,23 @@ function listarUsuariosSEI(nmdiv, chave){
 	            </TD>            
         </TR>	        
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">Setor:</TH>
+	            <TH class="campoformulario" nowrap width="1%"><?=getTextoHTMLDestacado("EXCEÇÃO")?>:</TH>
 	            <TD class="campoformulario">
 	            <?php
-	            echo $comboSetor->getHtmlComboMultiplo($ID_REQ_CDSETOR_ORIGEM, $ID_REQ_CDSETOR_DESTINO, $vo->colecaoSetor, "camponaoobrigatorio", 10, " ");
+	            echo $comboSetor->getHtmlComboMultiplo($ID_REQ_CDSETOR_ORIGEM, $ID_REQ_CDSETOR_DESTINO, $vo->colecaoSetor, "camponaoobrigatorio", 10, " ", getTextoHTMLDestacado("Setor"));
 	            ?>
 			    </TD>
 	            <TD class="campoformulario" colspan=2>
-	            <?php
-	            
+	            <?php	            
 	            $comboIdFila = new select(dominioFilaUsuarioDistribuicao::getColecao());
 	            $idFila = voUsuarioInfo::$nmAtrIdFilaDistribuicao;
 	            $nmFila = $idFila . "[]";
 	            $arrayfila = array($idFila,$nmFila, $vo->idFilaDistribuicao, true, false, "camponaoobrigatorio", false, "", null, false);
 	            $arrayfila[10] = "multiple size=10";
-	            echo " |" . getTextoHTMLDestacado("ID.EXCEÇÃO.Fila") . ":". $comboIdFila->getHtmlComboArray($arrayfila). getCheckboxSelecionaTodos("teste", $idFila);
+	            echo " |" . getTextoHTMLDestacado("Fila") . ":". $comboIdFila->getHtmlComboArray($arrayfila). getCheckboxSelecionaTodos("teste", $idFila);
 	           	            
 	            $idUsuSEI = voUsuarioInfo::$nmAtrIdSEI;
-	            echo "Id.SEI: " . getInputText($idUsuSEI, $idUsuSEI, $vo->idSEI, constantes::$CD_CLASS_CAMPO_OBRIGATORIO);
+	            echo " |Id.SEI: " . getInputText($idUsuSEI, $idUsuSEI, $vo->idSEI, constantes::$CD_CLASS_CAMPO_OBRIGATORIO);
 	            echo getTagDivHTML($nmdivSEI);
 	            ?>
 			    </TD>

@@ -45,7 +45,7 @@ spl_autoload_register(function ($class_name) {
 		}		
 	}
 		
-	$isClasseFramework = isClasseFrameWork($class_name, "vo") || isClasseFrameWork($class_name, "filtro") || isClasseFrameWork($class_name, "excecao") || isClasseFrameWork($class_name, "db");
+	$isClasseFramework = isClasseFrameWork($class_name, "vo") || isClasseFrameWork($class_name, "filtro") || isClasseFrameWork($class_name, "excecao") || isClasseFrameWork($class_name, "db") || isClasseFrameWork($class_name, "stdClass");
 	
 	//ECHO $class_name;
 	if($isClasseFramework){

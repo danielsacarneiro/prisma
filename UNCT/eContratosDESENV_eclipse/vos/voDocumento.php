@@ -313,6 +313,10 @@ class voDocumento extends voentidade {
 		return isAtributoValido($this->ano) && isAtributoValido($this->cdSetor) && isAtributoValido($this->tp) && isAtributoValido($this->sq);
 	}
 	
+	function isDocFisico(){
+	    return !$this->isDocSEI();
+	}
+	
 	function isNmArquivoFisicoValido(){
 	    $nmarquivo = $this->link;
 	    $array = explode(".", $nmarquivo);

@@ -56,7 +56,8 @@ class excecaoGenerica extends Exception
     	$this->mensagemSozinha = $message;
     	
     	if($voentidade != null){
-    	    $message .= $voentidade->getTituloJSPComLinkPesquisa();
+    	    $link_entidade = $voentidade->getTituloJSPComLinkPesquisa();
+    	    $message .= " |$link_entidade|";
     	}
     	    
         // garante que tudo está corretamente inicializado

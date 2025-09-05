@@ -200,7 +200,7 @@ class dbUsuarioInfo extends dbprocesso {
 	}
 
 	/**
-	 * verifica se o usuario está associado ao setor
+	 * verifica se o usuario NAO está associado ao setor EXCECAO
 	 * @param string $cdSetor
 	 * @return boolean
 	 */
@@ -212,7 +212,7 @@ class dbUsuarioInfo extends dbprocesso {
 			$filtro->id = get_current_user_id ();
 			$filtro->cdSetor = $cdSetor;
 			$colecao = $this->consultarSetorUsuario($filtro);
-			$retorno = !isColecaoVazia($colecao);
+			$retorno = isColecaoVazia($colecao);
 		}
 
 		return $retorno;
@@ -220,7 +220,6 @@ class dbUsuarioInfo extends dbprocesso {
 	}
 
 	function consultarSetorUsuario($filtro) {
-		$isHistorico = $filtro->isHistorico ();
 		$nmTabelaUsuInfo = voUsuarioInfo::getNmTabelaStatic ( false);
 		$nmTabelaWPUsers = vousuario::getNmTabelaStatic ( false);
 			

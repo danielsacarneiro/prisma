@@ -1,0 +1,50 @@
+<?php
+include_once(caminho_lib."voentidade.php");
+include_once (caminho_util."bibliotecaFuncoesPrincipal.php");
+
+class stdClassSEIProcesso extends stdClassSEI{    
+    //ESTRUTURA SEI RetornoConsultaProcedimento
+    
+    public $UltimoAndamento;
+    public $UnidadesProcedimentoAberto = "";
+    public $IdProcedimento = "";       
+    public $ProcedimentoFormatado = "";
+    public $ProcedimentosRelacionados = "";
+    
+    public $colecaoUnidadesProcedimentoAberto = "";
+    // ...............................................................
+    // Funcoes ( Propriedades e mÃ©todos da classe )
+            
+    function __construct($ret) {
+        parent::__construct($ret);
+        $this->colecaoUnidadesProcedimentoAberto = $this->getUnidadesProcedimentoAberto();
+        $this->UltimoAndamento = new stdClassSEIAndamento($this->UltimoAndamento);
+    }
+    
+    /**
+     * 
+     * @return stdClassSEIUnidadeProcedimentoAberto[]
+     */
+    function getUnidadesProcedimentoAberto() {
+        $colecao = $this->UnidadesProcedimentoAberto;
+        //varDumpAdmin($colecao);
+        foreach ($colecao as $unidade){
+            $unidadeSEI = new stdClassSEIUnidadeProcedimentoAberto($unidade);
+            $retorno[] = $unidadeSEI;
+        }        
+        return $retorno;
+    }
+    
+}
+
+class stdClassSEIAndamento extends stdClassSEI{
+    //ESTRUTURA SEI Andamento    
+    public $IdAndamento;
+    public $Descricao = "";
+    public $DataHora = "";
+    public $Unidade = "";
+    public $Usuario = "";
+    
+}
+
+?>

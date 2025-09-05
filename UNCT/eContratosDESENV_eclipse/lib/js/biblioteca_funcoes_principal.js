@@ -1062,7 +1062,9 @@ function abrirJanelaAuxiliar(pUrlJanela, pInSubmeterCamposTextFormulario, pInCom
 		;
 	}
 
-	var janelaAuxiliar = getJanelaAuxiliar(urlJanela, _nmJanelaAuxiliar, pInComToolBar);
+	//var janelaAuxiliar = getJanelaAuxiliar(urlJanela, _nmJanelaAuxiliar, pInComToolBar);
+	//com o blank sempre vai abrir uma nova janela
+	var janelaAuxiliar = getJanelaAuxiliar(urlJanela, "_blank", pInComToolBar);
 	if (janelaAuxiliar != null) {
 		janelaAuxiliar.focus();
 		

@@ -229,7 +229,7 @@ class select extends multiplosConstrutores {
 		$this->colecao = $retorno;
 		// reset($this->colecao);
 	}
-	function getHtmlComboMultiplo($pNmSelectOrigem, $pNmSelectDestino, $pColecaoSelecionada, $classDestino, $size, $javaScript) {
+	function getHtmlComboMultiplo($pNmSelectOrigem, $pNmSelectDestino, $pColecaoSelecionada, $classDestino, $size, $javaScript, $descricao=null) {
 		
 		$colecaoOrigem = $this->colecao;
 		if (! isColecaoVazia ( $pColecaoSelecionada )) {
@@ -248,7 +248,7 @@ class select extends multiplosConstrutores {
 		$html .= "<TD class='campoformulario'>";
 		$html .= $comboOrigem->getHtmlCombo ( $pNmSelectOrigem, $pNmSelectOrigem, "", false, "camponaoobrigatorio", false, " size=$size multiple " );
 		$html .= "</TD>";
-		$html .= "<TD class='campoformulario'>";
+		$html .= "<TD class='campoformulario'>$descricao";
 		$html .= "	<input id='pAdd' type='button' value='>' ><br>";
 		$html .= "	<input id='pAddAll' type='button' value='>>' > <br>";
 		$html .= "	<input id='pRemove' type='button' value='<' ><br>";

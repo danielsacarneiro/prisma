@@ -59,7 +59,64 @@ include_once 'voDocumento.php';
   		
   		//return $this->consultarComPaginacaoQuery($voentidade, $filtro, $querySelect, $queryFrom);  
   		return parent::consultarMontandoQueryTelaConsulta ( $voentidade, $filtro, $arrayColunasRetornadas, $queryFrom );
-  	}  	
+  	}
+  	
+  	/**
+  	 * 
+  	 * @param filtroManterDocumento $filtro
+  	 * @return void|string|array
+  	 */
+  	function consultarDocumentoDemanda($filtro){
+  	    static::$FLAG_PRINTAR_SQL = true;
+        $voentidade = new voDemanda();  	    
+  	    
+  	    $isHistorico = false;
+  	    $nmTabela = voDocumento::getNmTabela();
+  	    $nmTabelaDemandaContrato = voDemandaContrato::getNmTabelaStatic(false);
+  	    $nmTabelaDemanda = voDemanda::getNmTabelaStatic(false);
+  	    $nmTabelaDemandaDoc = voDemandaTramDoc::getNmTabelaStatic(false);
+  	    
+  	    //$arrayColunasRetornadas = array("$nmTabela.*");
+  	    $arrayColunasRetornadas[] = "$nmTabelaDemanda." . voDemanda::$nmAtrAno;
+  	    $arrayColunasRetornadas[] = "$nmTabelaDemanda." . voDemanda::$nmAtrCd;
+  	    $arrayColunasRetornadas[] = "$nmTabela." . voDocumento::$nmAtrAno;
+  	    $arrayColunasRetornadas[] = "$nmTabela." . voDocumento::$nmAtrTp;
+  	    $arrayColunasRetornadas[] = "$nmTabela." . voDocumento::$nmAtrCdSetor;
+  	    $arrayColunasRetornadas[] = "$nmTabela." . voDocumento::$nmAtrSq;
+  	    $arrayColunasRetornadas[] = "$nmTabela." . voDocumento::$nmAtrCdDocSEI;
+  	    //$atributosConsulta = "$nmTabela.*";
+  	    //$querySelect = "SELECT ". $atributosConsulta;
+  	    //$queryFrom .= "\n FROM ". $nmTabela;
+  	    
+  	    $queryFrom .= "\n LEFT JOIN ". $nmTabelaDemandaDoc;
+  	    $queryFrom .= "\n ON $nmTabelaDemandaDoc.". voDemandaTramDoc::$nmAtrAnoDemanda . "= $nmTabelaDemanda." . voDemanda::$nmAtrAno;
+  	    $queryFrom .= "\n AND $nmTabelaDemandaDoc.". voDemandaTramDoc::$nmAtrCdDemanda . "= $nmTabelaDemanda." . voDemanda::$nmAtrCd;
+  	    
+  	    $queryFrom .= "\n LEFT JOIN ". $nmTabela;
+  	    $queryFrom .= "\n ON $nmTabelaDemandaDoc.". voDemandaTramDoc::$nmAtrAnoDoc . "= $nmTabela." . voDocumento::$nmAtrAno;
+  	    $queryFrom .= "\n AND $nmTabelaDemandaDoc.". voDemandaTramDoc::$nmAtrTpDoc . "= $nmTabela." . voDocumento::$nmAtrTp;
+  	    $queryFrom .= "\n AND $nmTabelaDemandaDoc.". voDemandaTramDoc::$nmAtrCdSetorDoc . "= $nmTabela." . voDocumento::$nmAtrCdSetor;
+  	    $queryFrom .= "\n AND $nmTabelaDemandaDoc.". voDemandaTramDoc::$nmAtrSqDoc . "= $nmTabela." . voDocumento::$nmAtrSq;  	    
+  	    
+  	    $queryFrom .= "\n LEFT JOIN ". $nmTabelaDemandaContrato;
+  	    $queryFrom .= "\n ON $nmTabelaDemandaDoc.". voDemandaTramDoc::$nmAtrAnoDemanda . "= $nmTabelaDemandaContrato." . voDemandaContrato::$nmAtrAnoDemanda;
+  	    $queryFrom .= "\n AND $nmTabelaDemandaDoc.". voDemandaTramDoc::$nmAtrCdDemanda . "= $nmTabelaDemandaContrato." . voDemandaContrato::$nmAtrCdDemanda;
+  	    
+  	    $groupby = array("$nmTabela." . voDocumento::$nmAtrAno,
+  	            "$nmTabela." . voDocumento::$nmAtrTp,
+  	            "$nmTabela." . voDocumento::$nmAtrCdSetor,
+  	            "$nmTabela." . voDocumento::$nmAtrSq,
+  	            "$nmTabelaDemanda." . voDemanda::$nmAtrAno,
+  	            "$nmTabelaDemanda." . voDemanda::$nmAtrCd,
+  	    );
+  	    
+  	    $filtro->groupby = $groupby;
+  	    
+  	    //echo $queryFrom;
+  	    
+  	    //return $this->consultarComPaginacaoQuery($voentidade, $filtro, $querySelect, $queryFrom);
+  	    return parent::consultarMontandoQueryTelaConsulta ( $voentidade, $filtro, $arrayColunasRetornadas, $queryFrom );
+  	}
   	
   	function consultarDocumento($voentidade, $filtro){
   		$isHistorico = ("S" == $filtro->cdHistorico);

@@ -31,6 +31,7 @@ class dominioBlocosSEI extends dominio{
 	            110007749 => dominioTabelas::$CD_BLOCO_SEI_ECONTI,
 	            110007648 => dominioTabelas::$CD_BLOCO_SEI_ECONTI,
 	            110018680 => dominioTabelas::$CD_BLOCO_SEI_ECONTI,
+	            110007524 => dominioTabelas::$CD_BLOCO_SEI_ECONTI,
 	    );
 	}
 	

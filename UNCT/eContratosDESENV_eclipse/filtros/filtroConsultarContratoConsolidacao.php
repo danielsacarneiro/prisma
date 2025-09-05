@@ -3,6 +3,7 @@ include_once (caminho_util . "bibliotecaSQL.php");
 class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 	public $nmFiltro = "filtroConsultarContratoConsolidacao";	
 
+	static $NmColNomeUsuarioApoio = "NmColNomeUsuarioApoio";
 	//atributos do termo atual consolidado
 	static $NmColDtAssinaturaConsolidado = "NmColDtAssinaturaConsolidado";
 	static $NmColDtExecucaoFinalConsolidado = "NmColDtFimExecucaoConsolidado";
@@ -1575,6 +1576,8 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 			$colunaPlanilhaTemp = new colunaPlanilha("SEI", static::$NmColSEIDemTramitacao);
 			$colunaPlanilhaTemp->funcaoAExecutar = "getNumeroProtocoloFormatado"; 
 			$colecaoAtributos[] = $colunaPlanilhaTemp;
+			
+			$colecaoAtributos[] = new colunaPlanilha("Apoio", filtroConsultarContratoConsolidacao::$NmColNomeUsuarioApoio);
 		}
 
 		return $colecaoAtributos;

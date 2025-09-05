@@ -4038,17 +4038,21 @@ function validarItensContrato($vocontratoTemp, $vocontratoinfo=null, $levantaExc
 			if(!$isTermoAutonomo){			
 				//$vocontratoeventotemp = new voContratoEvento();
 				$vlAcomparar = $vocontratoeventotemp->vlGlobal;
-				$vlAtual = $vocontratoTemp->vlGlobalSQL;			
+				$vlAtual = $vocontratoTemp->vlGlobalSQL; 
+				$medidaTempo = "TOTAL";
 				
 				//consultar por referencia
 				//varDumpAdmin($vlAtual);
+				$infoComplementar = ".";
 				if(!$isEscopo){
+				    $medidaTempo = "MENSAL";
 					//varDumpAdmin($vocontratoeventotemp);
 					//varDumpAdmin($vocontratoeventotemp->vocontrato);
 					//PORQUE ESSE AQUI TAMBEM NAO EH PRA CONSULTAR OS ASSINADOS??????
 					$arrayvlAtual = getValorReferencialContratoArray($vocontratoeventotemp->vocontrato, $vocontratoinfo);
 					$vlAcomparar = $arrayvlAtual[0];
 					$numMesesVlAcomparar = $arrayvlAtual[1];
+					$infoComplementar = ", para '$numMesesVlAcomparar' meses.";
 					
 					//varDumpAdmin($vocontratoTemp);
 					//ALTERADO EM 10/12/2024 PARA CONSULTAR APENAS OS ASSINADOS - CUIDADO AO ALTERAR
@@ -4067,8 +4071,8 @@ function validarItensContrato($vocontratoTemp, $vocontratoinfo=null, $levantaExc
 				$vlAtual = round($vlAtual,2);*/
 				if($vlAcomparar != $vlAtual){
 					$msgTemp .= $conectormsg . "Valor do contrato está em desacordo com o '".voContratoEvento::getTituloJSP()."' relacionado (".$vocontratoeventotemp->toString().").";
-					$msgTemp .= "<br>Valor esperado: " . getMoeda($vlAcomparar) . ", para '$numMesesVlAcomparar' meses.";
-					$msgTemp .= "<br>Valor REFERENCIAL do termo: " . getMoeda($vlAtual) . " mensais.";
+					$msgTemp .= "<br>Valor esperado: " . getMoeda($vlAcomparar) . $infoComplementar;
+					$msgTemp .= "<br>Valor REFERENCIAL $medidaTempo do termo: " . getMoeda($vlAtual);
 											
 					throw new excecaoGenerica($msgTemp);
 				}
@@ -6892,6 +6896,12 @@ function isContratoEventoTermoNaoNumerado($vocontratoevento){
 	return $retorno;
 }
 
+/**
+ * @deprecated usar isDemandaReajustamentoNaoNumerado
+ * @param vocontrato $vocontrato
+ * @param voDemanda $vodemanda
+ * @return boolean
+ */
 function isContratoTermoNaoNumerado($vocontrato, $vodemanda){
 	//$vocontratoevento = new voContratoEvento();
 	//$vodemanda = new voDemanda();
@@ -7192,6 +7202,16 @@ function validaApostilamentoEmpenhoSemVigencia($vocontrato, $levantaexcecao = tr
 	return $naovalidadata;
 }
 
+/**
+ * compoente atalho das consultas relacionadas ao contato
+ * @param vocontrato $voContrato
+ * @param boolean $comcontratada
+ * @param boolean $semdescricao
+ * @param string $separador
+ * @param number $dimensaoquadrada
+ * @param boolean $comConsolidacao
+ * @return string
+ */
 function getLinkMovimentacoesContrato($voContrato, $comcontratada=true,$semdescricao=false, $separador="|", $dimensaoquadrada = 17, $comConsolidacao=true){
 	$descricaoIMAGEMMov = "Movimentações";
 	$descricaoIMAGEMConso = "Consolidação";

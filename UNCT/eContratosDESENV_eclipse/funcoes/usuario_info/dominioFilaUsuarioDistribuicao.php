@@ -78,10 +78,19 @@ include_once(caminho_util."dominio.class.php");
 		return $criterio;
 	}
 	
+	/**
+	 * 
+	 * @param voDemanda $vodemanda
+	 * @return string
+	 */
 	static function getCdFilaDistribuicao($vodemanda){
 		//$vodemanda = new voDemanda();		
 		$vocontrato = $vodemanda->getContrato();		
 		$tpdemanda = $vodemanda->tipo; 
+		$tpdemandacontrato = $vodemanda->tpDemandaContrato;
+		$tpdemandacontrato = formatarTpDemandaContrato($tpdemandacontrato);
+		
+		$isprorrog = isAtributoValido($tpdemandacontrato) && existeItemNoArrayOuString(dominioCaracteristicasContrato::$CD_TIPO_PRORROGACAO, $tpdemandacontrato);		
 		
 		if($vodemanda->prioridade == dominioPrioridadeDemanda::$CD_PRIORI_ALTA){
 			$retorno = static::$CD_PRIORIDADE;
@@ -90,24 +99,33 @@ include_once(caminho_util."dominio.class.php");
 		}else if($tpdemanda == dominioTipoDemanda::$CD_TIPO_DEMANDA_MINUTA){
 			$retorno = static::$CD_MINUTA;
 		}else {
-			if(existePeloMenosUmItemNoArrayOuString(array_keys(dominioTipoDemandaContrato::getColecaoAlteraVLUnitario()), $vodemanda->tpDemandaContrato)){
+		    $isDemandaReajuste = existePeloMenosUmItemNoArrayOuString(array_keys(dominioTipoDemandaContrato::getColecaoAlteraVLUnitario()), $tpdemandacontrato);
+		    $isDemandaMater = existePeloMenosUmItemNoArrayOuString(dominioTipoDemandaContrato::$CD_TIPO_MATER, $tpdemandacontrato);
+		    $isTermoMater = isMaterContrato($vocontrato);
+		    $isDemandaReajusteEMater = $isDemandaReajuste && $isDemandaMater;
+		    
+		    if($isDemandaReajusteEMater){
+		        $retorno = static::$CD_MATER;
+		    }else if($isDemandaReajuste){
 				$retorno = static::$CD_REAJUSTE;
-			}else if(in_array($vocontrato->cdEspecie,dominioEspeciesContrato::getColecaoTermosAditivosDistribuicao())){
+			}else if($isprorrog || in_array($vocontrato->cdEspecie,dominioEspeciesContrato::getColecaoTermosAditivosDistribuicao())){
 					$retorno = static::$CD_TA;
-			}else if($vocontrato->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER
-					&& existePeloMenosUmItemNoArrayOuString(dominioTipoDemandaContrato::$CD_TIPO_MATER, $vodemanda->tpDemandaContrato)){
+			}else if($isTermoMater && $isDemandaMater){
 					$retorno = static::$CD_MATER;				
 			}else if($vocontrato->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO){
 					$retorno = static::$CD_AP;
 			}			
 		}
 
+		//varDumpAdmin($tpdemandacontrato);
 		return $retorno;
 	}
 	
 	static function getCdFilaDistribuicaoATJ($vodemanda){
 		//$vodemanda = new voDemanda();
 		$vocontrato = $vodemanda->getContrato();
+		$tpdemandacontrato = $vodemanda->tpDemandaContrato;
+		$tpdemandacontrato = formatarTpDemandaContrato($tpdemandacontrato);		
 						
 		if($vodemanda->tipo == dominioTipoDemanda::$CD_TIPO_DEMANDA_PROCADM){
 			$retorno = static::$CD_PAAP;
@@ -117,13 +135,20 @@ include_once(caminho_util."dominio.class.php");
 				$retorno = static::$CD_CONSULTA;
 		}else if($vodemanda->tipo == dominioTipoDemanda::$CD_TIPO_DEMANDA_EDITAL){
 					$retorno = static::$CD_PROC_lIC;		
-		}else {							
-			if(existePeloMenosUmItemNoArrayOuString(array_keys(dominioTipoDemandaContrato::getColecaoAlteraVLUnitario()), $vodemanda->tpDemandaContrato)){
+		}else {	
+		    $isDemandaReajuste = existePeloMenosUmItemNoArrayOuString(array_keys(dominioTipoDemandaContrato::getColecaoAlteraVLUnitario()), $tpdemandacontrato);
+		    $isDemandaMater = existePeloMenosUmItemNoArrayOuString(dominioTipoDemandaContrato::$CD_TIPO_MATER, $tpdemandacontrato);
+		    $isTermoMater = isMaterContrato($vocontrato);
+		    $isDemandaReajusteEMater = $isDemandaReajuste && $isDemandaMater;
+		    
+		    if($isDemandaReajusteEMater){
+		        $retorno = static::$CD_MATER;		        
+		    }else if(existePeloMenosUmItemNoArrayOuString(array_keys(dominioTipoDemandaContrato::getColecaoAlteraVLUnitario()), $tpdemandacontrato)){
 				$retorno = static::$CD_REAJUSTE;
 			}else if(in_array($vocontrato->cdEspecie,dominioEspeciesContrato::getColecaoTermosAditivosDistribuicao())){
 				$retorno = static::$CD_TA;
 			}else if($vocontrato->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER
-					&& existePeloMenosUmItemNoArrayOuString(dominioTipoDemandaContrato::$CD_TIPO_MATER, $vodemanda->tpDemandaContrato)){
+			        && existePeloMenosUmItemNoArrayOuString(dominioTipoDemandaContrato::$CD_TIPO_MATER, $tpdemandacontrato)){
 						$retorno = static::$CD_MATER;
 			}			
 		}	

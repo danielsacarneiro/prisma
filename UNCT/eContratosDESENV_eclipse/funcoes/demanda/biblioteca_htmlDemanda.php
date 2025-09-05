@@ -1296,6 +1296,9 @@ function isDemandaContratoModificacaoObrigatorio($vodemanda){
 }
 
 function getTextoHTMLInformacoesDemandas($colecao, $cor="blue", $sublinhado = false, $cordefundo=null, $voDemandaExcludente=null){
+    return getTextoHTMLInformacoesDemandasArray($colecao, $cor, $sublinhado, $cordefundo, $voDemandaExcludente)[0];    
+}
+function getTextoHTMLInformacoesDemandasArray($colecao, $cor="blue", $sublinhado = false, $cordefundo=null, $voDemandaExcludente=null){
 	if($voDemandaExcludente != null){
 		//$voDemandaExcludente = new voDemanda();
 		$chaveexcludente = $voDemandaExcludente->getValorChavePrimaria();
@@ -1307,13 +1310,17 @@ function getTextoHTMLInformacoesDemandas($colecao, $cor="blue", $sublinhado = fa
 			$chave = $vodemanda->getValorChavePrimaria();			
 			//echooAdmin("'$chaveexcludente' != '$chave'");
 			if($chaveexcludente != $chave){
-				$destacar = true;
+				$destacar = false;
 				$setorAtual = $registro[voDemanda::$nmAtrCdSetorAtual];
 				
 				if(isAtributoValido($setorAtual)){
-					$setorAtual = dominioSetor::getDescricao($setorAtual);
+				    $destacar = $setorAtual == dominioSetor::$CD_SETOR_GEAC && !isDemandaReajustamentoNaoNumerado($vodemanda, false);
+					$setorAtual = dominioSetor::getDescricao($setorAtual);					
 					$setorAtual = "($setorAtual)";
-					$destacar = $setorAtual == dominioSetor::$CD_SETOR_GEAC;
+										
+					if($destacar){
+					   $temdemandaParaCumular = true;
+					}
 				}
 				$texto = $vodemanda->getMensagemComplementarTelaSucesso($registro).$setorAtual;
 				if($destacar){
@@ -1324,7 +1331,7 @@ function getTextoHTMLInformacoesDemandas($colecao, $cor="blue", $sublinhado = fa
 			}
 		}	
 	}
-	return $retorno;
+	return array($retorno, $temdemandaParaCumular);
 } 
 
 function validaSEIExistente($SEI){
@@ -1444,6 +1451,52 @@ function getVODemandaPorContrato($vocontrato, $levantaExcecao = false, $situacao
 	}
 			
 	return $retorno;
+}
+
+/**
+ * 
+ * @param string $sei
+ * @param string $situacaodemanda
+ * @param boolean $levantarExcecao 
+ * @return voDemanda
+ */
+function getVODemandaPorSEI($sei, $situacaodemanda=null, $levantarExcecao = true){
+    if(isAtributoValido($sei)){
+        $db = new dbDemanda();
+        $vodemanda = new voDemanda();
+        $vodemanda->prt = $sei;        
+        if(!isAtributoValido($situacaodemanda)){
+            $situacaodemanda = dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_A_FAZER;
+        }
+        $vodemanda->situacao = $situacaodemanda;
+        
+        $filtro = new filtroManterDemanda(false);
+        $filtro->setCdHistorico(constantes::$CD_NAO, $vodemanda);
+        $filtro->vodemanda = $vodemanda;
+        //var_dump($voTemp);
+        $colecao = $db->consultarTelaConsulta($vodemanda, $filtro);
+        //var_dump($colecao);
+        if(isColecaoVazia($colecao)){
+            $excecao = new excecaoGenerica("Não existe demanda relacionada ao SEI " . getSEIExibicaoPadraoEconti($sei));            
+        }else if(sizeof($colecao) > 1){
+            $excecao = new excecaoGenerica("Há mais de uma demanda relacionada ao SEI " . getSEIExibicaoPadraoEconti($sei));
+        }
+        
+        if($excecao != null){
+            validaLevantaExcecao($excecao, $levantarExcecao);
+        }
+        
+        $registrobanco = $colecao[0];
+        $vodemanda = new voDemanda();
+        $vodemanda->getDadosBanco($registrobanco);
+        $retorno = $vodemanda;
+        
+    }else{
+        $excecao = new excecaoGenerica("SEI não informado!");
+        validaLevantaExcecao($excecao, $levantarExcecao);
+    }
+    
+    return $retorno;
 }
 
 function getVODemandaProrrogPorContrato($vocontrato, $levantaExcecao = false){
@@ -2151,7 +2204,7 @@ function atualizarArquivoPublicacaoContratoTexto($datahtmlpublicacao, $arquivopu
 		
 		//$log .= "$texto<br>";		
 		$tam = sizeof($colecaoDemandasPublicadas);				
-		$log .= "<BR>".getTextoHTMLSublinhado(complementarZerosAEsquerda($tam, 2). " demandas '$textoOrientacao' encontradas.<br>");
+		$log .= "<BR>".getTextoHTMLSublinhado(complementarZerosAEsquerda($tam, 2). " demandas '$textoOrientacao' encontradas para a data '$datahtmlpublicacao'.<br>");
 				
 		$textoformatado = formataTextoImportacaoPublicacao($texto);
 		$numDemandaAtualizada = 0;
@@ -2252,70 +2305,6 @@ function enviarEmailAtualizacaoPublicacao($iscriacaoArquivo=false, $conteudoextr
 	return $msgAux;
 }
 
-
-/**
- * atualiza a situacao das demandas para os contratos publicados
- * @param string $file_endereco
- */
-function atualizarArquivoPublicacaoContratoArquivo($fileendereco, $datahtmlpublicacao){
-	$dbdemandaTram = new dbDemandaTramitacao();
-	$dbdemanda = new dbDemanda();
-	$filtromanter = new filtroManterDemanda(false);
-	$filtromanter->isValidarConsulta = false;
-	$vodemanda = new voDemanda();
-	$vodemanda->situacao = dominioSituacaoDemanda::$CD_SITUACAO_EM_PUBLICACAO;
-	$filtromanter->vodemanda = $vodemanda; 	
-	$colecaoDemandasPublicadas = $dbdemanda->consultarTelaConsulta($vodemanda, $filtromanter);
-	
-	if(!file_exists($fileendereco)){
-		throw new excecaoAtributoInvalido("Arquivo selecionado inexistente.");
-	}
-	
-	if(!isAtributoValido($datahtmlpublicacao)){
-		throw new excecaoAtributoInvalido("A data é de informação obrigatória.");
-	}
-	
-	if(!isColecaoVazia($colecaoDemandasPublicadas)){
-		$tam = sizeof($colecaoDemandasPublicadas);
-		
-		$lines = file($fileendereco);
-		echoo(complementarZerosAEsquerda($tam, 2). " demandas para encontradas.");
-		foreach ($colecaoDemandasPublicadas as $registro){
-			try{
-				$vodemandatemp = voDemanda::getVODeRegistroBanco($registro);		
-				$vocontratotemp = vocontrato::getVODeRegistroBanco($registro);
-				$chave = getTextoGridContratoPublicacao($vocontratotemp);
-				echoo($chave );
-				
-				$achou = false;
-				// Loop through our array, show HTML source as HTML source; and line numbers too.
-				foreach ($lines as $line_num => $line) {
-					//echo "Line #<b>{$line_num}</b> : " . htmlspecialchars($line) . "<br />\n";
-					//echo "Line #<b>{$line_num}</b> : " . utf8_decode($line) . "<br />\n";//	com formatacao
-					//echo "Line #<b>{$line_num}</b> : " . $line . "<br />\n"; //sem formatacao
-					
-					$achou = existeStr1NaStr2($chave, $line, false, false);
-					if($achou){
-						echoo("ENCONTRADA " . $vodemandatemp->getMensagemRetornoTelaSucesso()); 
-												
-						//$dbdemandaTram->atualizarDemandaPublicacao($registro, $datahtmlpublicacao);						
-						
-						break;
-					}
-				}
-				
-				if(!$achou){
-					echoo("NAO ENCONTRADA : " . $vodemandatemp->getMensagemRetornoTelaSucesso());
-				}
-			}catch(excecaoGenerica $ex){
-				echoo($ex->getMessage());
-			}
-		}
-	}else{
-		throw new excecaoAtributoInvalido("Não existem demandas a atualizar.");
-	}
-}
-
 function isDemandaReajustamentoNaoNumerado($voDemanda, $levantarExcecao=true, $colecaoValidarOpcional = null){
 	try{
 		if($voDemanda == null){
@@ -2338,8 +2327,8 @@ function isDemandaReajustamentoNaoNumerado($voDemanda, $levantarExcecao=true, $c
 			$colecaovalidar = $colecaoValidarOpcional;
 		}
 				
-		$isTermoMater = $vocontrato->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER;
-		$retorno = existePeloMenosUmItemNoArrayOuString($colecaovalidar, $voDemanda->tpDemandaContrato);
+		$isTermoMater = isMaterContrato($vocontrato);
+		$retorno = existePeloMenosUmItemNoArrayOuString($colecaovalidar, $voDemanda->tpDemandaContrato) && $isTermoMater;
 		//varDumpAdmin($retorno);
 	}catch (Exception $ex){
 		if($levantarExcecao)
@@ -2427,11 +2416,13 @@ function getHTMLInfoDemandasAConsolidar(&$countATENCAO, $voContratoDemanda, $voD
 		if($temDemandaConsolid){
 			$colecaoTemp = $retornoTemDemandasConsolidar[1];
 			if(!isColecaoVazia($colecaoTemp)){
-				$htmltemp = getTextoHTMLInformacoesDemandas($colecaoTemp,"black", false, "yellow", $voDemandaExcludente);
+				$arraytemp = getTextoHTMLInformacoesDemandasArray($colecaoTemp,"black", false, "yellow", $voDemandaExcludente);
+				$htmltemp = $arraytemp[0];
+				$temDemandaConsolidar = $arraytemp[1];
 				if(isAtributoValido($htmltemp)){
 					$html .= getAlertaOrientacao(getTextoHTMLDestacado("Há demandas pendentes para o mesmo contrato.", "red", false, "marked"), $countATENCAO, $conectorAlerta) 
 						. $htmltemp;
-					$infoDemandasConsolidadas = "S";
+					$infoDemandasConsolidadas = getAtributoBooleanoComoString($temDemandaConsolidar);
 					$conectorAlerta = "<BR>";
 				}
 			}
@@ -2661,11 +2652,23 @@ function getDespachoPadraoDemandaUsuarioAut($texto, $ishtml=true){
 }
 
 /**
+ * TEMPORARIO
+ * @param voDemanda $voDemanda
+ * @param dbDemanda $dbconexaoDemandaOpcional
+ */
+function validaFechamentoDemandaSEI($voDemanda, $dbconexaoDemandaOpcional = null){
+    if(false){
+        return validaFechamentoDemandaSEIOld($voDemanda, $dbconexaoDemandaOpcional);
+    }else{
+        return validaFechamentoDemandaSEIAlterna($voDemanda, $dbconexaoDemandaOpcional);
+    }
+}
+/**
  * 
  * @param vodemanda $voDemanda
  * @param dbDemanda $dbconexaoDemandaOpcional
  */
-function validaFechamentoDemandaSEI($voDemanda, $dbconexaoDemandaOpcional = null){
+function validaFechamentoDemandaSEIOld($voDemanda, $dbconexaoDemandaOpcional = null){
 	//varDumpAdmin($voDemanda);
 	//$voDemanda = new voDemanda();
 	$SEI = $voDemanda->prt;
@@ -2687,7 +2690,7 @@ function validaFechamentoDemandaSEI($voDemanda, $dbconexaoDemandaOpcional = null
 		}
 	}
 	
-	$consulta = $dbconexaoDemanda->consultarTelaConsultaFiltro($filtro);	
+	$consulta = $dbconexaoDemanda->consultarTelaConsultaFiltro($filtro);
 	$permiteSEIAberto = !isColecaoVazia($consulta);
 	
 	$vocontratoDemanda = $voDemanda->getContrato();
@@ -2745,6 +2748,132 @@ function validaFechamentoDemandaSEI($voDemanda, $dbconexaoDemandaOpcional = null
 	}
 	
 	//throw new excecaoGenerica("CAAAAAAAAAAAAALmA $SEI ");
+}
+
+/**
+ *  
+ * @param array $colecaoDocs colecao de VODocumento
+ * @return string
+ */
+function retirarDocDemandaBlocoSEI($colecaoDocs){    
+    $idbloco = dominioTabelas::$CD_BLOCO_SEI_ECONTI;
+    if(!isColecaoVazia($colecaoDocs)){
+        foreach ($colecaoDocs as $vodoc) {
+            //$vodoc = new voDocumento();
+            $iddoc = $vodoc->cdDocSEI;
+            if($vodoc->isDocSEI()){
+                $tembloco = true;
+                $msg .= "<br>Doc. '$iddoc'";
+                /*try {
+                    retirarDocumentoBloco($idbloco, $iddoc);
+                    $msg .= "Doc. '$iddoc' removido com sucesso do bloco '$idbloco'";
+                } catch (Exception $e) {
+                    $msg .= $e->getMessage();
+                }                
+                $msg .= "<br>";*/
+            }            
+        }        
+    }    
+    
+    if($tembloco){
+        $msg = "Lembre-se de remover do bloco de assinatura no SEI os seguintes doc´s: $msg";
+    }
+    return $msg;
+}
+
+/**
+ * 
+ * @param voDemanda $voDemanda
+ * @param dbDemanda $dbconexaoDemandaOpcional
+ */
+function validaFechamentoDemandaSEIAlterna($voDemanda, $dbconexaoDemandaOpcional = null){
+    //varDumpAdmin($voDemanda);
+    //$voDemanda = new voDemanda();
+    $SEI = $voDemanda->prt;
+    
+    $filtro = new filtroManterDocumento(false);
+    $vodemandafiltro = new voDemanda();
+    $vodemandafiltro->prt = $SEI;
+    $vodemandafiltro->tipo = dominioTipoDemandaContrato::$CD_TIPO_DEMANDA_CONTRATO;
+    $vodemandafiltro->situacao = dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_A_FAZER;    
+    $filtro->vodemanda = $vodemandafiltro;
+    //$filtro->vodemandaExceto = $voDemanda;
+    $dbDocumento = new dbDocumento();
+    if($dbconexaoDemandaOpcional != null){
+        $dbDocumento->copiarConexao($dbconexaoDemandaOpcional);
+    }    
+    $consulta = $dbDocumento->consultarDocumentoDemanda($filtro);
+    $existedemanda = !isColecaoVazia($consulta);
+    if(!$existedemanda){
+        throw new excecaoGenerica ( "Não há demanda para validar fechamento", 0, null, $voDemanda);        
+    }
+    
+    $colecaoDemanda = getColecaoVOEntidadeDeUMAColecaoRegistroArray(array($consulta, new voDemanda()));
+    //o SEI poderá permanecer aberto se o tamanho da colecao for > 1, contando, inclusive, a demanda que se deseja fechar
+    $permiteSEIAberto = sizeof($colecaoDemanda)>1;
+    
+    //busca agora os docs relacionados a demanda para retirar do bloco de assinatura
+    $arrayparam = array($consulta, new voDocumento());
+    $arrayparam[6] = array(voDemanda::$nmAtrAno => $voDemanda->ano, voDemanda::$nmAtrCd => $voDemanda->cd);
+    $colecaoDocs = getColecaoVOEntidadeDeUMAColecaoRegistroArray($arrayparam);
+    $log = retirarDocDemandaBlocoSEI($colecaoDocs);
+    $voDemanda->acrescentarMsgComplementarRetornoTela($log);
+    
+    $vocontratoDemanda = $voDemanda->getContrato();
+    $isTipoExcecaoRegistro = $vocontratoDemanda->tipo == dominioTipoContrato::$CD_TIPO_ADESAO_SAD;
+    
+    $seiregistro = $vocontratoDemanda->getSEIRegistro();
+    if(!isAtributoValido($seiregistro)){
+        throw new excecaoAtributoInvalido("Erro ao determinar SEI de registro!", null, $vocontratoDemanda);
+    }
+    
+    $objWS = getObjetoComunicacaoSEI();
+    $retRegistro = getDadosConsultarSEI($seiregistro, $objWS);
+    $temSEIDeRegistro = $retRegistro !== false;
+    
+    $isContratoRegistradoSEI = (isAtributoValido ( $voDemanda->fase ) && existeItemNoArrayOuString ( dominioFaseDemanda::$CD_REGISTRADO, $voDemanda->fase ));
+    $isContratoRegistradoSEI = $isContratoRegistradoSEI && $temSEIDeRegistro;
+    $isContratoRegistradoSEI = $isTipoExcecaoRegistro || $isContratoRegistradoSEI;
+    
+    if (! $isContratoRegistradoSEI) {
+        if($temSEIDeRegistro){
+            $msgtemp = "existente";
+        }
+        throw new excecaoGenerica ( "Fechamento não permitido: inclua os documentos no SEI de registro $msgtemp '$seiregistro', conforme item 'Como REGISTRAR um termo' no manual ECONTI.
+									<br>Após, indique na demanda que o termo foi '" . dominioFaseDemanda::$DS_REGISTRADO . "', fechando-a em seguida | Fase demanda: '".$voDemanda->fase."' .", null, null, $voDemanda);
+    }
+    
+    if(!$permiteSEIAberto && isAtributoValido($SEI)){
+        //o SEI deve ser fechado tambem, porque eh a unica demanda relacionada a ele, entao ele nao pode ficar aberto
+        $ret = getDadosConsultarSEI($SEI, $objWS);
+        $array = getIdUnidadesRetornoSEIConsulta($ret);
+        //varDumpAdmin($array);
+        if(!isColecaoVazia($array)){
+            
+            $arrayUnidades = dominioTabelas::getColecaoUnidades();
+            $colecaoUnidadeAVerificar[] = $arrayUnidades[dominioTabelas::$CD_UNID_GEAC];
+            $colecaoUnidadeAVerificar[] = $arrayUnidades[dominioTabelas::$CD_UNID_GEAC_APOST];
+            foreach ($array as $unid){
+                $seiAbertoGEAC = in_array($unid, $colecaoUnidadeAVerificar);
+                $chave = array_search($unid, $arrayUnidades);
+                //varDumpAdmin("chave " . $chave);
+                
+                if($chave !== false){
+                    $setores = dominioTabelas::getDescricaoStatic($chave, dominioTabelas::getColecaoNmSetorSEI());
+                }
+                //varDumpAdmin($seiAbertoGEAC);
+                if($seiAbertoGEAC){
+                    if(!isAtributoValido($setores)){
+                        $setores = "GEAC|GEAC-APOSTILAMENTO";
+                    }
+                    throw new excecaoGenerica("Fechamento não permitido: o SEI '$SEI' da demanda encontra-se aberto nos setores relacionados ($setores), sem outra demanda associada.
+							<br>Encerre-o também nos setores relacionados OU inclua nova demanda associada ao mesmo SEI.");
+                }
+            }
+        }
+    }
+    
+    //throw new excecaoGenerica("CAAAAAAAAAAAAALmA $SEI ");
 }
 
 function distribuirUsuRespFila($parray) {
@@ -2844,7 +2973,7 @@ function incluirTramitacaoDemanda($cdSetorOrigem, $cdSetorDestino, $registroDema
         $log = "NÃO selecionado envio do arquivo ao SEI de Registro!";
     }
      
-    $despacho = $despacho . "\n$log";
+    $despacho = $despacho . "<br>$log";
     $vodemandaaux->textoTram = $despacho;
     //NAO ALTERA O VO PAI
     $dbtram->encaminharDemanda($vodemandaaux, $comControleTransacao, null, true, true);
@@ -2946,6 +3075,15 @@ function getColecaoUnidadesSEIFormatada(){
         }
     }
     return $retorno;
+}
+
+function formatarTpDemandaContrato($tpdemandacontrato){
+    $separador = "*";
+    $isArrayNaoFormatado = is_array($tpdemandacontrato) && sizeof($tpdemandacontrato) == 1 && existeStringNoArray($separador, $tpdemandacontrato);
+    if($isArrayNaoFormatado){
+        $tpdemandacontrato = $tpdemandacontrato[0];
+    }
+    return $tpdemandacontrato;
 }
 
 

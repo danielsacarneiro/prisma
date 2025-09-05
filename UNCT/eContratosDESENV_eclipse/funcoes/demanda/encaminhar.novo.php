@@ -84,7 +84,7 @@ try{
 		
 		$nmVarColecaoCaracUsuInfo = "nmVarColecaoCaracUsuInfo"; 
 		
-		$nmVarJSColecaoUnidadesSEI = "nmVarJSColecaoUnidadesSEI";
+		$nmVarJSColecaoUnidadesSEI = "nmVarJSColecaoUnidadesSEI";		
 		?>
 <!DOCTYPE html>
 <HEAD>
@@ -426,6 +426,7 @@ async function isFormularioValido() {
 		var isTpDemandaApoioOpcional = <?=$nmVarColecaoTpDemandaApoioOpcional?>.indexOf(tpDemanda) != -1;
 
 		var isUsuLogadoGEAC = <?=getJSExpressaoBoolean(isUsuarioVinculoSetor(dominioSetor::$CD_SETOR_GEAC, $vousuariologado))?>;
+		var isUsuLogadoIgualRespDemanda = <?=getJSExpressaoBoolean($vo->cdPessoaRespUNCT == $vousuariologado->id)?>;
 		//so deixa tramitar saindo da UNCT se o responsavel UNCT tiver inserido 
 		var selecionarApoioAutom = setorDestino == <?=dominioSetor::$CD_SETOR_GEAC?> && campoCdPessoaAPOIO.value == "" && !isTpDemandaApoioOpcional;
 		var selecionarRespAutomGEAC = setorDestino == <?=dominioSetor::$CD_SETOR_GEAC?> && campoRespUNCT.value == "";		
@@ -454,9 +455,10 @@ async function isFormularioValido() {
 			var cdRespUNCT = campoRespUNCT.value;
 			var isUsuRespAnalista = cdRespUNCT != "" && colecaoCaracUsuInfo != null && colecaoCaracUsuInfo[cdRespUNCT].indexOf("<?=dominioUsuarioCaracteristicas::$CD_ASSESSOR_GEAC?>") != -1;			
 			var isUsuRespDesativado = isUsuRespAnalista && colecaoCaracUsuInfo[cdRespUNCT].indexOf("<?=dominioUsuarioCaracteristicas::$CD_DISTRIBUICAO_DEMANDA?>") == -1;
-				
-			var isPermiteTrocaResponsavel = isUsuRespDesativado && (isTpDemandaContrato && !isTermoAssinado) && (isMater || isProrrog || isPrioridadeAlta);			
-			var trocarResp = isPermiteTrocaResponsavel && isUsuLogadoGEAC;	
+
+			var isPermiteTrocaResponsavel = isTpDemandaContrato && isUsuRespDesativado && !isTermoAssinado && (isMater || isProrrog || isPrioridadeAlta);			
+			//alert(isTermoAssinado);
+			var trocarResp = isPermiteTrocaResponsavel && isUsuLogadoGEAC && !isUsuLogadoIgualRespDemanda;	
 			
 			if(selecionarRespAutom){		
 				//var confirmacao = confirm("Deseja selecionar o responsável automaticamente?");
@@ -477,7 +479,6 @@ async function isFormularioValido() {
 					nmresp = "de " + campoNmResp.value;
 					msgDesejaAlterarResp = "ALTERAR o responsável da demanda";
 				}
-				//var confirmacao = confirm("ATENÇÃO: considerando a prioridade da demanda e a situação atual "+nmresp+", deseja "+msgDesejaAlterarResp+"?");
 				var confirmacao = await meuConfirmPersonalizado("ATENÇÃO: considerando a prioridade da demanda e a situação atual "+nmresp+", deseja "+msgDesejaAlterarResp+"?");
 				if(confirmacao){				
 					carregaDadosProximoResponsavel("<?=voDemanda::$nmAtrCdPessoaRespUNCT?>");						
@@ -572,7 +573,7 @@ async function isFormularioValido() {
 
 		//encerra as msgs de orientacao apos selecao dos reponsaveis
 		if(isInclusao){
-			if(isApostilamentoSelecionado){
+			if(isApostilamentoSelecionado && !isProrrog){
 				var msg = "Para demandas de apostilamento, certifique-se que o mesmo já tenha pagamento autorizado. Caso contrário, a demanda deve ser criada como 'contrato MATER', para posterior numeração.";			
 				msg += "\nATENÇÃO: lembrar de indicar se a demanda se trata de 'Reajuste'.";
 				exibirMensagem(msg);
@@ -680,17 +681,20 @@ async function isFormularioValido() {
 				var nmCampoCheckBoxSEI = '<?=$nmCampoCaracteristicasDemTramHtml?>';
 				var isCheckEnvioBloco = isItemCheckBoxSelecionado(nmCampoCheckBoxSEI, <?=dominioCaracteristicasDemandaTram::$CD_INCLUIR_BLOCO?>);
 				var msgbloco = "";
-				if(temDocSelecionado){
-					if(isCheckEnvioBloco){
-						msgbloco = "<br>Inclusão de documento em bloco de assinatura SELECIONADA!";
-					}else{
-						msgbloco = "<br>Inclusão de documento em bloco de assinatura <b>NÃO</b> selecionada!";
-	    				var confirmacao = confirm("Deseja continuar sem incluir o doc.SEI em bloco?");
-	    				if(!confirmacao){				
-	    					return false;
-	    				}
-					}						
-				}											
+				if(isCheckEnvioBloco){
+					if(!temDocSelecionado){
+						exibirMensagem("Não há documento selecionado para envio em bloco.");
+						return false;
+					}
+					msgbloco = "<br>Inclusão de documento em bloco de assinatura SELECIONADA!";					
+				}else if(temDocSelecionado){
+					msgbloco = "<br>Inclusão de documento em bloco de assinatura <b>NÃO</b> selecionada!";
+    				var confirmacao = confirm("Deseja continuar sem incluir o doc.SEI em bloco?");
+    				if(!confirmacao){				
+    					return false;
+    				}
+				}
+
 				mensagemSEI = "Confirma envio do SEI para as unidades selecionadas?" + descricaounidades;
 				mensagemSEI += "<br><br>Esta operação implicará em mudanças diretas no sistema externo SEI!" + msgbloco;
 				var resultconfirm = await meuConfirmPersonalizado(mensagemSEI); 

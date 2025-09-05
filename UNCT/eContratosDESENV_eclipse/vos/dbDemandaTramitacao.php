@@ -575,18 +575,21 @@ class dbDemandaTramitacao extends dbprocesso {
 		$dbdemanda->validarGenerico($vo);
 	}
 	
+	function validarTramitacaoSetor($cdSetor) {
+	    $dbUsuarioInfo = new dbUsuarioInfo();
+	    if (!$dbUsuarioInfo->isUsuarioPertenceAoSetor($cdSetor)) {
+	        $msg = "Usuário não autorizado pelo Setor ". dominioSetor::getDescricaoStaticTeste($cdSetor);
+	        throw new excecaoGenerica( $msg );
+	    }
+	}
+	
 	function validarInclusao($vo) {
-		$dbUsuarioInfo = new dbUsuarioInfo();
-		$cdSetor = $vo->cdSetor;
-		if (!$dbUsuarioInfo->isUsuarioPertenceAoSetor($cdSetor)) {
-			$msg = "Usuário não autorizado pelo Setor ". dominioSetor::getDescricaoStaticTeste($cdSetor)." para incluir demanda.";
-			throw new excecaoGenerica( $msg );
-		}
-		
+	    $this->validarTramitacaoSetor($vo->cdSetor);		
 		dbDemanda::validarInclusao($vo);
 		//para o caso do encaminhar.novo.php
 		$this->validarGenerico($vo);
 	}
+	
 	function validarEncaminhamento($vo, $vocontratoatualizado = null, $isInclusao=false) {
 		$this->validarGenerico($vo, null, $vocontratoatualizado);
 		
@@ -648,11 +651,8 @@ class dbDemandaTramitacao extends dbprocesso {
 			}
 		}
 		//o usuario NAO pode retirar a demanda do setor ao qual nao pertence, mas pode tramitar deixando no mesmo setor
-		if (!$dbUsuarioInfo->isUsuarioPertenceAoSetor($cdSetor) && $cdSetor != $cdSetorDestino) {
-			$msg = "Usuário não autorizado pelo Setor ". dominioSetor::getDescricaoStaticTeste($cdSetor)." para encaminhamento. ";
-			$msg .= "Demanda: " . $vo->getMensagemComplementarTelaSucesso();
-								
-			throw new excecaoGenerica($msg );
+		if ($cdSetor != $cdSetorDestino) {
+		    $this->validarTramitacaoSetor($cdSetor);
 		}
 						
 		return true;
@@ -833,7 +833,7 @@ class dbDemandaTramitacao extends dbprocesso {
 				if(isAtributoValido($nmResponsavelAnt)){
 					$nmResponsavelAnt = "Redistribuição!Resp.Ant.:$nmResponsavelAnt.";					 
 				}else{
-					$nmResponsavelAnt = "Resp.Alterado.";
+					$nmResponsavelAnt = "Inclusão.Resp.";
 				}
 				$vo->textoTram .= "\n" . voMensageria::getMsgTramitacaoIdUserBatch() . ":$nmResponsavelAnt";
 			}
@@ -883,7 +883,7 @@ class dbDemandaTramitacao extends dbprocesso {
 	 * @param vodemanda $vo
 	 * @param voDemandaTramitacao $voDemandaTramitacao
 	 */
-	function atualizarSEIDistribuicao($vo, $voDemandaTramitacao=null){
+	function atualizarSEIDistribuicao($vo, $voDemandaTramitacao){
 	    try{
 	        if($voDemandaTramitacao != null){
 	            $cdSetorDestino = $voDemandaTramitacao->cdSetorDestino;
@@ -969,7 +969,7 @@ class dbDemandaTramitacao extends dbprocesso {
 	 */
 	function enviarSEIDemanda($voDemandaTramitacao, $unidadedestino = null){
 	    $retorno = false;
-	    try{	        
+	    //try{	        
 	        if(!isAtributoValido($unidadedestino)){
 	            $unidadedestino = $voDemandaTramitacao->unidadedestino;
 	            if(!is_array($unidadedestino)){
@@ -983,8 +983,8 @@ class dbDemandaTramitacao extends dbprocesso {
 	        }
 	        
 	        if(!isAtributoValido($unidadedestino)){
-	            $msgamigavel = true;
-	            throw new excecaoAtributoObrigatorio("Unidade destino não informada.");
+	            return false;
+	            //throw new excecaoAtributoObrigatorio("Unidade destino não informada.");
 	        }
 	        
 	        if(!is_array($unidadedestino)){
@@ -1040,10 +1040,11 @@ class dbDemandaTramitacao extends dbprocesso {
 	                                        }	                                        
 	                                    }
 	                                    incluirDocumentoBlocoSEI($numDocSEI, dominioTabelas::$CD_BLOCO_SEI_ECONTI, $arrayatribuicao);
-	                                    $cddoc = $vodoc->getMensagemRetornoTelaSucesso();
+	                                    $cddoc = $vodoc->getMensagemInfoRegistroTelaSucesso();
 	                                    $voDemandaTramitacao->acrescentarMsgComplementarRetornoTela("Doc. '$cddoc' ($numDocSEI) disponibilizado em bloco com sucesso!");
 	                                } catch (Exception $e) {
 	                                    $voDemandaTramitacao->acrescentarMsgComplementarRetornoTela("Erro ao disponibilizar '$numDocSEI' em bloco:<br>" . $e->getMessage());
+	                                    throw $e;
 	                                }	                                
 	                            }
                                 
@@ -1087,13 +1088,13 @@ class dbDemandaTramitacao extends dbprocesso {
 	        }else{
 	            $voDemandaTramitacao->acrescentarMsgComplementarRetornoTela("Para envio do processo SEI, é obrigatória a indicação do usuário logado.");
 	        }
-	    }catch (Exception $ex){
+	    /*}catch (Exception $ex){
 	        if($msgamigavel){
 	            $voDemandaTramitacao->acrescentarMsgComplementarRetornoTela("Sem indicação de envio automático do SEI.");
 	        }else{
 	            $voDemandaTramitacao->acrescentarMsgComplementarRetornoTela("Erro enviando automaticamente SEI: <br> " . $ex->getMessage());
 	        }
-	    }
+	    }*/
 	    
 	    return $retorno;
 	}
@@ -1112,7 +1113,7 @@ class dbDemandaTramitacao extends dbprocesso {
 	 * @param string $serieDocSEI
 	 * @return string
 	 */
-	function enviarDocSEIVODoc($objWS, $voPrincipal, $vodoc, $SEI, $serieDocSEI=null,$concluirSEIAOFinal=false, $criarSEISeNaoExistir=false){
+	function enviarDocSEIVODoc($objWS, $voPrincipal, $vodoc, $SEI, $serieDocSEI=null,$concluirSEIAOFinal=false, $criarSEISeNaoExistir=false, $SEIRelacionado=null){
 		//$voPrincipal = NEW voDemanda();
 		$tpdemanda = $voPrincipal->tipo;
 		$istpddemandacontrato = $tpdemanda == dominioTipoDemanda::$CD_TIPO_DEMANDA_CONTRATO; 
@@ -1136,7 +1137,10 @@ class dbDemandaTramitacao extends dbprocesso {
 		}
 		
 		//faz o envio ao SEI
-		$retorno = $this->enviarDocSEI($objWS, $voPrincipal, $nmarquivo, $SEI, $numDocSEI,$enderecofile, $serieDocSEI, $numDocumento,$concluirSEIAOFinal, $criarSEISeNaoExistir);	 
+		//$retorno = $this->enviarDocSEI($objWS, $voPrincipal, $nmarquivo, $SEI, $numDocSEI,$enderecofile, $serieDocSEI, $numDocumento,$concluirSEIAOFinal, $criarSEISeNaoExistir);
+		$arrayEnvioSEI = array($objWS, $voPrincipal, $nmarquivo, $SEI, $numDocSEI,$enderecofile, $serieDocSEI, $numDocumento,$concluirSEIAOFinal, $criarSEISeNaoExistir);
+		$arrayEnvioSEI[10] = $SEIRelacionado;
+		$retorno = $this->enviarDocSEIArray($arrayEnvioSEI);		
 		
 		$numDocSEI = $retorno[0];
 		$flag = $retorno[1];
@@ -1144,16 +1148,18 @@ class dbDemandaTramitacao extends dbprocesso {
  		
 		$isDocExterno = $flag == dominioTabelas::$IN_DOC_EXTERNO;
 		if(!$isDocExterno){
+		    $msgcompl = "Selecionado para envio documento SEI '$nmarquivo'";
 		    $numDocSEIUpload = "'doc.".$numDocSEI."'";
 		    $isDocPrecisaAssinar = isDocNaoAssinado($flag);
 		    if($isDocPrecisaAssinar){
 		        $numDocSEIUpload = getLinkTextoSEI($numDocSEIUpload, $linkSEI);
-		        $msgcompl = getTextoHTMLDestacado("<br><br>ATENÇÃO: É IMPRESCINDÍVEL a assinatura do $numDocSEIUpload para que se permita a visualização pública!", "red", false, "yellow");
+		        $msgcompl .= getTextoHTMLDestacado("ATENÇÃO: É IMPRESCINDÍVEL a assinatura do $numDocSEIUpload para que se permita a visualização pública!", "red", false, "yellow");
 		    }
 		}else{
-		    $msgcompl = "Selecionado para envio documento físico '$nmarquivo'";
+		    $msgcompl = "Selecionado para envio documento FÍSICO '$nmarquivo'";
 		}		
 		
+		$msgcompl = "$msgcompl<br>";
 		$voPrincipal->acrescentarMsgComplementarRetornoTela($msgcompl);		
 
 		$retorno[] = $nmarquivo;
@@ -1173,7 +1179,23 @@ class dbDemandaTramitacao extends dbprocesso {
 	 * @throws excecaoGenerica
 	 * @return string
 	 */
-	function enviarDocSEI($objWS, $vo, $nmarquivo, $SEI = null, $numDocSEI=null,$enderecofile=null, $serieDocSEI=null, $numDocumentoOpcional = null, $concluirSEIAOFinal=false, $criarSEISeNaoExistir=false){
+	function enviarDocSEI($objWS, $vo, $nmarquivo, $SEI = null, $numDocSEI=null,$enderecofile=null, $serieDocSEI=null, $numDocumentoOpcional = null, $concluirSEIAOFinal=false, $criarSEISeNaoExistir=false, $SEIRelacionado=null){
+	    return enviarDocSEIArray($objWS, $vo, $nmarquivo, $SEI, $numDocSEI,$enderecofile, $serieDocSEI, $numDocumentoOpcional, $concluirSEIAOFinal, $criarSEISeNaoExistir, $SEIRelacionado);
+	}
+	
+	function enviarDocSEIArray($pArray){
+	    $objWS = $pArray[0];
+	    $vo = $pArray[1];
+	    $nmarquivo = $pArray[2];
+	    $SEI  = $pArray[3];
+	    $numDocSEI = $pArray[4];
+	    $enderecofile = $pArray[5];
+	    $serieDocSEI = $pArray[6];
+	    $numDocumentoOpcional  = $pArray[7];
+	    $concluirSEIAOFinal  = getAtributoComoBooleano($pArray[8]);
+	    $criarSEISeNaoExistir=getAtributoComoBooleano($pArray[9]);
+	    $SEIRelacionado = $pArray[10];
+	    
 		$seiupload = $SEI;
 		if(!isAtributoValido($SEI)){
 			throw new excecaoAtributoObrigatorio("SEI deve ser informado para upload do arquivo!");
@@ -1190,7 +1212,7 @@ class dbDemandaTramitacao extends dbprocesso {
 			if($criarSEISeNaoExistir && isSEINaoEncontrado($ex)){
 				//throw $ex;
 				//vai tentar criar o SEI e repetir a operacao 
-				$retorno = gerarProcessoSEI($objWS, $seiupload);
+			    $retorno = gerarProcessoSEI($objWS, $seiupload, null, null, $SEIRelacionado); 
 				$retorno = uploadDocumentoSEI($objWS, $seiupload, $nmarquivo, $numDocSEI,$enderecofile, $serieDocSEI, $numDocumentoOpcional);
 				$vo->acrescentarMsgComplementarRetornoTela("SEI '$seiupload' criado com sucesso!");
 				
@@ -1227,7 +1249,7 @@ class dbDemandaTramitacao extends dbprocesso {
 		    $msgcompl = getTextoHTMLDestacado("<br>Documento físico '$nmarquivo' selecionado para envio.", "red", false, "yellow");
 		}
 
-		$vo->acrescentarMsgComplementarRetornoTela("Upload ". $numDocSEIUpload ."ao SEI '$seiupload' realizado com sucesso!$msgcompl");
+		$vo->acrescentarMsgComplementarRetornoTela("Upload ". $numDocSEIUpload ." ao SEI '$seiupload' realizado com sucesso!$msgcompl");
 		
 		//$vo = new voDemandaTramitacao();
 		$cdSetorAtual = $vo->getCdSetorAtual();
@@ -1237,7 +1259,7 @@ class dbDemandaTramitacao extends dbprocesso {
 		
 		//permite encerrar o SEI se a demanda econti nao estiver na GEAC
 		$issetorGEAC = $cdSetorAtual == dominioSetor::$CD_SETOR_GEAC;
-		$encerrarSEI = !$issetorGEAC || $concluirSEIAOFinal;
+		$encerrarSEI = !$issetorGEAC || $concluirSEIAOFinal; 
 		
 		$msgaux = "SEI permite conclusão automática no setor.";
 		if($issetorGEAC){
@@ -1313,14 +1335,17 @@ class dbDemandaTramitacao extends dbprocesso {
 					//chama a conexao com o SEI
 					$objWS = getObjetoComunicacaoSEI();
 					//$vo = new voDemandaTramitacao();
+					$isdocFisico = $vodoc->isDocFisico();
+					$seiDemanda = $vo->prt;
 					if($isenvioSEIDemanda){
-						$seiupload = $vo->prt;
-						$arraytemp = $this->enviarDocSEIVODoc($objWS, $vo, $vodoc, $seiupload);	 
+					    $seiupload = $seiDemanda;
+						$arraytemp = $this->enviarDocSEIVODoc($objWS, $vo, $vodoc, $seiupload);   
 						$numDocSEIUpload = $arraytemp[0]; 
 						$nmarquivoupload = $arraytemp[3];
-						
 						$envioSEIDemandaOK = true;
 					}
+					$flagdocretorno = $arraytemp[1];
+					$isdocFisico = $isdocFisico || $flagdocretorno;
 					
 					if(isContratoValido($vocontrato)){
 						$seiregistro = $vocontrato->getSEIRegistro();
@@ -1330,9 +1355,8 @@ class dbDemandaTramitacao extends dbprocesso {
 						try{
 							//$vodoc = new voDocumento();
 							//apenas para o arquivo de publicacao em pdf, há o upload do pdf para o SEI de registro, sem usar a referencia
-							$isFazerReferenciaDocSEI = dominioTpDocumento::$CD_TP_DOC_PUBLICACAO != $vodoc->tp;
 							$criarSEISENaoExistir = true;
-							$uploadcomreferencia = $isFazerReferenciaDocSEI && isAtributoValido($numDocSEIUpload);
+							$uploadcomreferencia = !$isdocFisico && isAtributoValido($numDocSEIUpload);
 							
 							//nao conclui o SEI de registro ao final porque o doc ainda tera que ser assinado
 							//o uso do !$uploadcomreferencia eh uma indicacao de seguranca apenas para dizer que nao precisa deixar o SEI aberto para assinar porque nao havera assinatura de doc por referencia
@@ -1340,11 +1364,12 @@ class dbDemandaTramitacao extends dbprocesso {
 							
 							if($uploadcomreferencia){
 								//quer dizer q foi feito upload e o novo doc so vai fazer referencia a esse novo upload
-								$arraytemp = $this->enviarDocSEI($objWS, $vo, $nmarquivoupload, $seiregistro, $numDocSEIUpload,$enderecofile, $serieDocSEI, $vodoc->sq,$concluirSEI, $criarSEISENaoExistir);
+							    $arraytemp = $this->enviarDocSEI($objWS, $vo, $nmarquivoupload, $seiregistro, $numDocSEIUpload,$enderecofile, $serieDocSEI, $vodoc->sq,$concluirSEI, $criarSEISENaoExistir, $seiDemanda); 
 								//$vo = new voDemandaTramitacao();
 								$vo->acrescentarMsgComplementarRetornoTela("Upload de documento via referência ao documento original.");
 							}else{						
-								$arraytemp = $this->enviarDocSEIVODoc($objWS, $vo, $vodoc, $seiregistro, null,$concluirSEI,$criarSEISENaoExistir); 
+							    $arraytemp = $this->enviarDocSEIVODoc($objWS, $vo, $vodoc, $seiregistro, null,$concluirSEI,$criarSEISENaoExistir, $seiDemanda); 
+								//enviarDocSEIVODoc($objWS, $voPrincipal, $vodoc, $SEI, $serieDocSEI=null,$concluirSEIAOFinal=false, $criarSEISeNaoExistir=false, $SEIRelacionado=null) 
 							}
 							$numDocSEI = $arraytemp[0];	
 						}catch(Exception $ex){
@@ -1430,8 +1455,8 @@ class dbDemandaTramitacao extends dbprocesso {
 					$vo->acrescentarMsgComplementarRetornoTela($log);
 					
 					$voDemandaPaiAlterar->dbprocesso->alterarApenasVODemanda($voDemandaPaiAlterar, false, $vocontratoatualizado, $vo);
-					//$vo = new voDemanda();
 					$vo->setMsgComplementarRetornoTelaDeUmVO($voDemandaPaiAlterar);
+					$vo->acrescentarMsgComplementarRetornoTela("Alteração da demanda principal realizada.");
 				}				
 				
 				//VERIFICA SE EH P INCLUIR DOC/TRAMITACAO EXTRA
@@ -1451,12 +1476,12 @@ class dbDemandaTramitacao extends dbprocesso {
 						//echooAdmin("MENSAGEM COMPLEMENTAR" . $vo->getMsgComplementarRetornoTela());
 					}
 				}
+								
+				$voPaiFim = $vo->getVOPai();				
+				$enviouSEI = $this->enviarSEIDemanda($vo);
 				
 				//verifica envio de upload ao SEI
 				$this->enviarDocumentoAutomaticoSEI($vo);
-				
-				$voPaiFim = $vo->getVOPai();				
-				$enviouSEI = $this->enviarSEIDemanda($vo);				
 								
 				// End transaction
 				if($controlarTRANSACAO){
@@ -1683,7 +1708,7 @@ class dbDemandaTramitacao extends dbprocesso {
 	/**
 	 * usado para qualquer encaminhamento automatico
 	 * @param string $registro
-	 * @param string $despacho
+	 * @param voDemandaTramitacao $vodemandaaux 
 	 * @param string $comControleTransacao
 	 * @throws excecaoGenerica
 	 */
@@ -1695,15 +1720,20 @@ class dbDemandaTramitacao extends dbprocesso {
 		$cdusualteracaoaux = $vodemandaaux->cdUsuarioUltAlteracao;
 		//$dhultalteracao = $vodemandaaux->dhUltAlteracao;
 		
-		$vodemandatemp = voDemandaTramitacao::getVODeRegistroBanco($registro);	
-		$vodemandatemp->dbprocesso->copiarConexao($vodemandaaux->dbprocesso);
-		//aqui tambem pode ser chamado pelo job, dai importante registrar o usuario job quando existir
+		if($registro == null){
+		    $vodemandatemp = $vodemandaaux;
+		    $cdSetorOrigem = $vodemandaaux->cdSetorOrigem;
+		}else{
+		    $cdSetorOrigem = $registro[voDemandaTramitacao::$nmAtrCdSetorAtual];
+		    $vodemandatemp = voDemandaTramitacao::getVODeRegistroBanco($registro);
+		    $vodemandatemp->dbprocesso->copiarConexao($vodemandaaux->dbprocesso);
+		}
 		
-		$vodemandatemp->setUsuarioAlteracaoRegistro($cdusualteracaoaux); 
+		//aqui tambem pode ser chamado pelo job, dai importante registrar o usuario job quando existir
+		$vodemandatemp->setUsuarioAlteracaoRegistro($cdusualteracaoaux);		
 		//$vodemandatemp->dhUltAlteracao = $dhultalteracao;
-		$vodemandatemp->voDoc = null;
-	
-		$cdSetorOrigem = $registro[voDemandaTramitacao::$nmAtrCdSetorAtual];
+		$vodemandatemp->voDoc = null;	
+		
 		if(!isAtributoValido($cdSetorOrigem)){
 			throw new excecaoGenerica("Setor origem inválido para atualização de encaminhamento demanda.");			
 		}

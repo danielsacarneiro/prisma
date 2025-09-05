@@ -1486,6 +1486,50 @@ class filtroManterDemanda extends filtroManter{
 		return $filtro;
 	}
 	
+	static function getSQLFiltroSituacao($situacaoDemanda, $nmTabelaCampoOpcional=null){
+	    if(isAtributoValido($nmTabelaCampoOpcional)){
+	        $nmTabelaCampoOpcional = "$nmTabelaCampoOpcional.";
+	    }
+	    if (isAtributoValido($situacaoDemanda) && (!is_array($situacaoDemanda) || (is_array($situacaoDemanda) && !static::isAtributoArrayVazio($situacaoDemanda)))) {
+	                
+	        $comparar = " = '" . $situacaoDemanda . "'";
+	        $colecaoAComparar = $situacaoDemanda;
+	                
+	                //apenas para o caso de setarem no filtro situacao AFAZER
+	                if(!is_array($situacaoDemanda) && dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_A_FAZER == $situacaoDemanda){
+	                    $colecaoAComparar = array($situacaoDemanda);
+	                }
+	                
+	                if(is_array($colecaoAComparar)){
+	                    //acrescenta os itens que compoem o A FAZER
+	                    if(in_array(dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_A_FAZER, $colecaoAComparar)){
+	                        $colecaoAComparar = array_merge($colecaoAComparar, array_keys(dominioSituacaoDemanda::getColecaoAFazer()));
+	                        $colecaoAComparar = removeElementoArray($colecaoAComparar, dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_A_FAZER);
+	                    }
+	                    $comparar = " IN (" . getSQLStringFormatadaColecaoIN($colecaoAComparar, true) . ")";
+	                }
+	                
+	                $retorno = $nmTabelaCampoOpcional . voDemanda::$nmAtrSituacao . $comparar;
+	    }
+	    return $retorno;	    
+	}
+	
+	static function getSQLFiltroTipoDemanda($tpdemanda, $nmTabelaCampoOpcional=null){
+	    if(isAtributoValido($nmTabelaCampoOpcional)){
+	        $nmTabelaCampoOpcional = "$nmTabelaCampoOpcional.";
+	    }	    
+	    if (isAtributoValido($tpdemanda) && !static::isAtributoArrayVazio($tpdemanda)) {	                
+	        if(is_array($tpdemanda)){
+	           $filtro = 	" IN (" . getSQLStringFormatadaColecaoIN($tpdemanda, false) . ") ";	                    
+	        }else{
+	           $filtro = 	" = " . $tpdemanda;
+	        }
+	                
+	        $retorno = $nmTabelaCampoOpcional . voDemanda::$nmAtrTipo . $filtro;
+	    }	            
+	    return $retorno;
+	}
+	
 	static function getNmAtributosDataACompararDemandasContratoAVencer(){	
 		
 		$nmTabelaDadosDemandaContrato = static::$NM_TABELA_DADOS_CONTRATO_DEMANDA;

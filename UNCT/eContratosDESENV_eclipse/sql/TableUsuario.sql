@@ -1,3 +1,20 @@
+-- script para alterar senha de usuario
+ALTER USER 'sulog'@'localhost' IDENTIFIED BY 'password';
+GRANT ALL PRIVILEGES ON sulog.* TO 'sulog'@'localhost' IDENTIFIED BY 'password';
+FLUSH PRIVILEGES;
+
+-- USUARIO DO QLIK
+-- Passo 1: Cria o usuário e a senha, permitindo acesso de qualquer lugar
+CREATE USER 'sf002839'@'%' IDENTIFIED BY 'SEEEEEEENHAAA';
+-- Passo 2: Concede permissões de leitura e manipulação de dados para a base 'unct'
+GRANT SELECT, INSERT, UPDATE, DELETE ON unct.* TO 'sf002839'@'%';
+-- Se o seu usuário precisar de permissões para criar tabelas, índices e funções,
+-- você pode usar 'ALL PRIVILEGES', mas isso não é recomendado.
+-- GRANT ALL PRIVILEGES ON unct.* TO 'novo_usuario'@'%';
+-- Passo 3: Recarrega as permissões para que as alterações entrem em vigor
+FLUSH PRIVILEGES;
+
+
 ALTER DATABASE unct CHARACTER SET utf8 COLLATE utf8_general_ci;
 
 drop table usuario_info;

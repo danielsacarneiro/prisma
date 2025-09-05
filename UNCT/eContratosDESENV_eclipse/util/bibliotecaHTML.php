@@ -354,6 +354,8 @@ function setCabecalhoPorNivel($titulo, $qtdNiveisAcimaEmSeEncontraPagina, $mail 
 		$imagemSair = "<img  title='Sair' src='" . $pastaImagens . "logout.gif' width='25' height='20'>";
 		$imagemWordPress = "<img  title='WORDPRESS' src='" . $pastaImagens . "w-logo-white.png' width='25' height='20'>";
 		$imagemMetabase = "<img  title='Metabase' src='" . $pastaImagens . "metabase.png' width='25' height='20'>";
+		$imagemQlik = "<img  title='Qlik' src='" . $pastaImagens . "qliksense.png' width='25' height='20'>";
+		
 		//$imagemSefaz = "<img id=imgLogotipoSefaz src='" . $pastaImagens . "marca_sefaz.png' alt='SEFAZ-PE'>";		
 	}else{		
 		//$imagemSefaz = "<img src='cid:".email_sefaz::$CD_IMAGEM_SEFAZLOGO."'>";		
@@ -371,7 +373,9 @@ function setCabecalhoPorNivel($titulo, $qtdNiveisAcimaEmSeEncontraPagina, $mail 
 		
 		if (isUsuarioAdmin()) {
 			$linkmenu .= "<a href='http://$nmServidor/wordpress/wp-admin/' target='_blank'>$imagemWordPress</a> $linkmenuAntigo ";
-			$linkmenu .= "<a href='http://$nmServidor:3000' target='_blank'>$imagemMetabase</a>";
+			//$linkmenu .= "<a href='http://$nmServidor:3000' target='_blank'>$imagemMetabase</a>";
+			$linkQlikSenseEconti = "https://infonegocio.sefaz.pe.gov.br/sense/app/672dadec-db02-45d6-9e18-c6b1bb2d9347";
+			$linkmenu .= "<a href='$linkQlikSenseEconti' target='_blank'>$imagemQlik</a>";			
 		}		
 	}
 	

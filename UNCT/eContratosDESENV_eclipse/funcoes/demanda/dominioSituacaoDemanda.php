@@ -163,7 +163,7 @@ Class dominioSituacaoDemanda extends dominio{
 		if(isAtributoValido($voAtual->tpDemandaContrato)){
 			$isreajuste = existePeloMenosUmItemNoArrayOuString(array_keys(dominioTipoDemandaContrato::getColecaoAlteraVLUnitario()), $voAtual->tpDemandaContrato);
 			$isacrescimo = existePeloMenosUmItemNoArrayOuString(array_keys(dominioTipoDemandaContrato::getColecaoAlteraQuantidade()), $voAtual->tpDemandaContrato);
-			$ismater = existePeloMenosUmItemNoArrayOuString(array_keys(dominioTipoDemandaContrato::getColecaoAlteraVigencia(false, false)), $voAtual->tpDemandaContrato);			
+			$isDemandaCorAlternativaMater = existePeloMenosUmItemNoArrayOuString(array_keys(dominioTipoDemandaContrato::getColecaoAlteraVigencia(false, false)), $voAtual->tpDemandaContrato);			
 		}
 		
 		$isDemandaMater = existeItemNoArrayOuString(dominioTipoDemandaContrato::$CD_TIPO_MATER, $voAtual->tpDemandaContrato);
@@ -185,12 +185,12 @@ Class dominioSituacaoDemanda extends dominio{
 			if(array_key_exists($voAtual->situacao, dominioSituacaoDemanda::getColecaoAFazer())){
 				if($isacrescimo){
 					$classLinha = dominioTipoDemandaContrato::$class_cor_acrescimo;
-				}else  if($isreajuste){
+				}else  if($isreajuste && !$isDemandaMater){
 					$classLinha = dominioTipoDemandaContrato::$class_cor_reajuste;
 					if($isApost){
 						$classLinha = dominioTipoDemandaContrato::$class_cor_reajuste_apost;
 					}
-				}else if($ismater){
+				}else if($isDemandaCorAlternativaMater){
 					$classLinha = dominioTipoDemandaContrato::$class_cor_mater;
 				}			
 			}

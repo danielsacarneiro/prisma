@@ -340,7 +340,7 @@ class dbcontrato extends dbprocesso {
 	    
 	    $filtroDemandaTramComplementar = " EXISTS ($queryExistsDocTRam)"; 
 	    $queryJoin .= dbContratoInfo::getJoinTabelaContratoJoinDemandaSEI($nmTabDemandaContratoATUAL, true, false
-	       	            , array(true, $filtroDemandaTramComplementar)
+	       	            , array(false, $filtroDemandaTramComplementar)
 	       	            );
 	    
 	    $queryJoin .= "\n ON ";
@@ -354,10 +354,13 @@ class dbcontrato extends dbprocesso {
 	    $queryJoin .= "\n AND ";
 	    $queryJoin .= $nmTabDemandaContratoATUAL . "." . voDemandaContrato::$nmAtrSqEspecieContrato . "=$nmTabela." . vocontrato::$nmAtrSqEspecieContrato;	    
 	    //E AGORA FAZ JOIN COM A DEMANDATRAM COM O VODOCTRAM
+	    $nmAtributoMaxSqTramitacao = filtroConsultarContratoConsolidacao::$NmColSqDemandaTramitacao;
 	    $queryJoin .= "\n LEFT JOIN $nmtabeladoctram ";
 	    $queryJoin .= "\n ON ";
 	    $queryJoin .= $nmTabDemandaContratoATUAL . "." . voDemandaContrato::$nmAtrAnoDemanda . "=$nmtabeladoctram." . voDemandaTramDoc::$nmAtrAnoDemanda;
-	    $queryJoin .= "\n AND $nmTabDemandaContratoATUAL." . voDemandaContrato::$nmAtrCdDemanda . "=$nmtabeladoctram." . voDemandaTramDoc::$nmAtrCdDemanda;	    
+	    $queryJoin .= "\n AND $nmTabDemandaContratoATUAL." . voDemandaContrato::$nmAtrCdDemanda . "=$nmtabeladoctram." . voDemandaTramDoc::$nmAtrCdDemanda;
+	    //ULTIMA ALTERACAO PRA IMPEDIR O DISTINCT
+	    $queryJoin .= "\n AND $nmTabDemandaContratoATUAL." . "$nmAtributoMaxSqTramitacao=$nmtabeladoctram." . voDemandaTramDoc::$nmAtrSqDemandaTram;
 	    $queryJoin .= "\n AND " . voDemandaTramDoc::$nmAtrTpDoc ."=". getVarComoString(dominioTpDocumento::$CD_TP_DOC_CONTRATO);
 	    
 	    $queryJoin .= "\n LEFT JOIN $nmtabeladoc ";

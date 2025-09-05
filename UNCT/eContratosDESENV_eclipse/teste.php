@@ -9,12 +9,13 @@ try{
 	//inicia os parametros
 	inicio();
 
-	$titulo = "MENU de Funï¿½ï¿½es";
+	$titulo = "MENU de Funcoes";
 	setCabecalho($titulo);
 	
 	include_once(caminho_util. "dominioTabelas.php");
 	
-	//$objWS = getObjetoComunicacaoSEI();	
+	//$objWS = getObjetoComunicacaoSEI();
+	
 
 	$SEI = "1500000387.000421/2024-23";
 	
@@ -25,52 +26,6 @@ try{
 	$vo->cdEspecie = "TA";
 	$vo->sqEspecie = 2;
 	
-	
-	/*$vodoc = new voDocumento();
-	$vodoc->ano = 2024;
-	$vodoc->cdSetor = 2;
-	$vodoc->tp = "CT";
-	$vodoc->sq = 33;
-	
-	echo "este doc " . $vodoc->getNmArquivoUploadSEI($vo, "NOME DA EMPRESA");*/
-	//echo "concluiu? " . concluirProcessoSEI($objWS, $SEI);
-	
-	//4 - inclui documento gerado em processo existente	
-	//incluirDocumento($objWS, $SEI, "teste");
-	
-	//varDumpAdmin(executarComandoManual($objWS, "listarSeries"));	
-	//varDumpAdmin(executarComandoManual($objWS, "listarTiposConferencia"));
-	//varDumpAdmin(executarComandoManual($objWS, "listarUnidades"));
-	//varDumpAdmin(executarComandoManual($objWS, "listarTiposProcedimento"));
-	
-	//$ret = executarComandoManual($objWS, "listarUsuarios");
-	
-	/*$ret = $objWS->listarUsuarios(
-			constantes::$ID_SISTEMA_SEI_ECONTI
-			, constantes::$ID_SERVICO_SEI
-			, dominioTabelas::getColecaoUnidades()[dominioTabelas::$CD_UNID_GEAC_APOST]
-			);
-	
-	varDumpAdmin($ret);*/
-	
-	/*echooAdmin ("total " . voContratoQTDCentralIT::getSaldoPorFonteRecurso(null, null, false));
-	echooAdmin ("PROFISCO " . voContratoQTDCentralIT::getSaldoPorFonteRecurso(dominioCaracteristicasContratoConsumo::$CD_SALDO_PROFISCO, null, false));
-	echooAdmin ("PROFISCO MEIO " . voContratoQTDCentralIT::getSaldoPorFonteRecurso(dominioCaracteristicasContratoConsumo::$CD_SALDO_PROFISCO, dominioAreaSEFAZ::$IN_AREA_MEIO, false));
-	echooAdmin ("PROFISCO FIM " . voContratoQTDCentralIT::getSaldoPorFonteRecurso(dominioCaracteristicasContratoConsumo::$CD_SALDO_PROFISCO, dominioAreaSEFAZ::$IN_AREA_FIM, false));
-	
-
-	echooAdmin ("<BR>TESOURO " . voContratoQTDCentralIT::getSaldoPorFonteRecurso(dominioCaracteristicasContratoConsumo::$CD_SALDO_TESOURO, null, false));
-	echooAdmin ("TESOURO MEIO " . voContratoQTDCentralIT::getSaldoPorFonteRecurso(dominioCaracteristicasContratoConsumo::$CD_SALDO_TESOURO, dominioAreaSEFAZ::$IN_AREA_MEIO, false));
-	echooAdmin ("TESOURO FIM " . voContratoQTDCentralIT::getSaldoPorFonteRecurso(dominioCaracteristicasContratoConsumo::$CD_SALDO_TESOURO, dominioAreaSEFAZ::$IN_AREA_FIM, false));*/
-	
-	//echooAdmin(getSQLDataContratoEventoTermoNaoNumerado());
-	
-		
-	/*Entrada
-	SiglaSistema Valor informado no cadastro do sistema realizado no SEI
-	IdentificacaoServico Valor informado no cadastro do serviï¿½o realizado no SEI
-	IdUnidade Valor informado no cadastro do serviï¿½o realizado no SEI
-	IdUsuario Opcional. Filtra determinado usuï¿½rio.*/	
 	
 
 	$vocontrato = new vocontrato();
@@ -101,10 +56,9 @@ try{
 	
 
 	$SEI = "1500000349.000001/2025-84";	
-	$SEI = "1500000349000001202584";
-	//dominioTabelas::$IS_SERVIDOR_SEI_TREIN = true;
+	$SEI = "1500000349000001202584";	
 	
-	$vodemtram = new voDemandaTramitacao();
+	/*$vodemtram = new voDemandaTramitacao();
 	$vodemtram->cd = 663;
 	$vodemtram->ano = 2023;
 	$vodemtram->sq = 2;
@@ -119,47 +73,66 @@ try{
 	$vodemtram->prt = $SEI;
 	$vodemtram->unidadedestino = array(110011582, 110011584);
 	$vodemtram->textoTram = "finalmente";
-	$vodemtram->despachoSEI = "DESPACHO CORRETO";
+	$vodemtram->despachoSEI = "DESPACHO CORRETO";*/
 		
 	//$dbdemandatram->encaminhar($vodemtram);	
 	
 	//varDumpAdmin($vodemtram->getMensagemRetornoTelaSucesso());
 	
-	$idbloco = 46637;
+	$idbloco = 1033443;
 	//$ret = consultarBlocoSEI($idbloco);
 	//$ret = incluirDocumentoBlocoSEI("0198061", $idbloco);	
-	varDumpAdmin($ret);
-	
-	varDumpAdmin (getColecaoUnidadesSEIFormatada());
-	
-	
-	/*$cancelou = disponibilizacaoBlocoSEI($idbloco, false);
-	varDumpAdmin($cancelou);
 
-	$incluiu = executarComandoManual($objWS, "incluirDocumentoBloco", $array) !== false;
-	if(!$incluiu){
-	    throw new excecaoGenerica("Inclusão do doc. '$numDocSEI' no bloco '$idbloco' não realizada!");
-	}
+	//dominioTabelas::$IS_SERVIDOR_SEI_TREIN = true;
+	$removertudo = false;
+	//limparBlocoDocumento($idbloco, !$removertudo);
 	
-	$disponibilizou = disponibilizacaoBlocoSEI($idbloco, true) !== false;
-	if(!$disponibilizou){
-	    throw new excecaoGenerica("Disponibilização do bloco '$idbloco' não realizada!");
-	}*/
+	$sei = "1500000377000032202506";
+	$class = getStdClassSEIProcesso($sei, null, "S", "S");
+	//$stdClassSEI = new stdClassSEIProcesso($ret);
+	//$colecao = $stdClassSEI->UnidadesProcedimentoAberto;
 	
-	
-	
-	//$ret = consultarBlocoSEI($idbloco);
+	//varDumpAdmin($colecao);
 	//varDumpAdmin($ret);
 	
-	//$ret = enviarProcessoSEI($SEI, array(110011582, 110011584), "testando andamento para unidade sem email");
-	//varDumpAdmin($ret);
+	$dbdemanda = new dbDemanda();
+	$vodemanda = new voDemanda();
+	$vodemanda->cd = 547;
+	$vodemanda->ano = 2025;	 
 	
-	// DILC "110006494";
-	// SECRETARIA DILC "110011584"
-	//geac 110011582	
+	$vodemanda = $dbdemanda->consultarPorChaveTelaColecaoContrato($vodemanda);
+	//varDumpAdmin($vodemanda);
+	$dbdemanda->receberSEIDemanda($vodemanda);
 	
-	/*$ret = listarUnidadesSEI();
-	varDumpAdmin($ret);*/
+	
+	//varDumpAdmin($class->getValorAtributo($class::$ProcedimentoFormatado));	
+	//varDumpAdmin($class->Sigla);	
+	
+		
+	/*$voDemanda = new voDemanda();
+	//$voDemanda->cd = 480;
+	//$voDemanda->ano = 2025;
+	$SEI = "1500000165000190202381";
+	$voDemanda->prt = $SEI;
+	$voDemanda->tipo = dominioTipoDemanda::$CD_TIPO_DEMANDA_CONTRATO;
+	$voDemanda->situacao = dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_A_FAZER;
+	
+	$filtro = new filtroManterDocumento(false);
+	$filtro->vodemanda = $voDemanda;
+	$dbconexaoDemanda = new dbDocumento();	
+	$colecao = $dbconexaoDemanda->consultarDocumentoDemanda($filtro);		
+	$colecaoDemanda = getColecaoVOEntidadeDeUMAColecaoRegistroArray(array($colecao, new voDemanda()));	
+	
+	$voDemandaconsulta = new voDemanda();
+	$voDemandaconsulta->cd = 480;
+	$voDemandaconsulta->ano = 2025;	
+	$chave = $voDemandaconsulta->getValorChavePrimaria();
+	
+	$arrayparam = array($colecao, new voDocumento());
+	$arrayparam[6] = array(voDemanda::$nmAtrAno => $voDemandaconsulta->ano, voDemanda::$nmAtrCd => $voDemandaconsulta->cd);
+	$colecaoDocs = getColecaoVOEntidadeDeUMAColecaoRegistroArray($arrayparam);	
+	imprimeColecao($colecaoDocs);*/
+	
 	?>
 
 <HTML>

@@ -1218,13 +1218,14 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                         $dtvigenciatermohtml = getData($dtvigenciatermo);
                         $dtvigenciatermohtml = getTextoHTMLNegrito($dtvigenciatermohtml);
                               
+                        $nmApoio = "";
                         if(isAtributoValido($registro[filtroManterDemanda::$NM_COL_NOME_APOIO])){
-                        	$nmRevisor = $registro[filtroManterDemanda::$NM_COL_NOME_APOIO];
-                        	$nmRevisor = "[Apoio:$nmRevisor]";
+                        	$nmApoio = $registro[filtroManterDemanda::$NM_COL_NOME_APOIO];
+                        	$nmApoio = "[Apoio:$nmApoio]";
                         }                                                                                              
                         
                         $dtHtmlUltMov = getData($dataUltimaMovimentacao);
-                        $msgAlertaSq = getJSTextoHTMLTabelaTagMouseOver("id.:".$voAtual->toString(true) . " $nmRevisor".$registro[filtroManterDemanda::$NmColULTIMO_DESPACHO].", em $dtHtmlUltMov.");
+                        $msgAlertaSq = getJSTextoHTMLTabelaTagMouseOver("id.:".$voAtual->toString(true) . " $nmApoio".$registro[filtroManterDemanda::$NmColULTIMO_DESPACHO].", em $dtHtmlUltMov.");
                         
                         $nmradio = "rdb_consulta";
                 ?>

@@ -14,6 +14,7 @@ class filtroManterDocumento extends filtroManter{
     	var $link = "";
     	var $cdDocSEI = "";
     	var $vocontrato;
+    	var $vodemanda;
     	var $situacaoExceto;
     // ...............................................................
 	// construtor	
@@ -31,7 +32,9 @@ class filtroManterDocumento extends filtroManter{
         $this->link= @$_POST[voDocumento::$nmAtrLink];
         $this->cdDocSEI = @$_POST[voDocumento::$nmAtrCdDocSEI];
         
-        $this->nmEntidadePrincipal = (new voDocumento())->getNmClassVO();        
+        $this->nmEntidadePrincipal = (new voDocumento())->getNmClassVO(); 
+        
+        $this->vodemanda = new voDemanda();
               
 		if($this->cdOrdenacao == null){        	
         	$this->cdOrdenacao = constantes::$CD_ORDEM_DECRESCENTE;
@@ -46,15 +49,62 @@ class filtroManterDocumento extends filtroManter{
 		$isHistorico = $this->isHistorico;
         $nmTabela = $voDocumento->getNmTabelaEntidade($isHistorico);
         $nmTabelaDemandaContrato = voDemandaContrato::getNmTabelaStatic(false);
-        
+        $nmTabelaDemanda = voDemanda::getNmTabelaStatic(false);     
+        $nmTabelaTramitacao = voDemandaTramitacao::getNmTabela();
 		//seta os filtros obrigatorios        
 		if($this->isSetaValorDefault()){
 			//anoDefault foi definido como constante na index.php
             //echo "setou o ano defaul";
             ;                        
-		}
+		}			 
         
-		//$this->vocontrato = new vocontrato();
+		$vodemanda = $this->vodemanda;
+		$sqlFiltroDemanda = " AND $nmTabelaDemanda." . voDemanda::$nmAtrInDesativado . "='N'";
+		if(isAtributoValido($vodemanda->ano)){
+		    $filtro = $filtro . $conector
+		    . "$nmTabelaDemanda." .voDemanda::$nmAtrAno
+		    . " = ". $vodemanda->ano . $sqlFiltroDemanda;		            
+		    $conector  = "\n AND ";
+		}
+		
+		if(isAtributoValido($vodemanda->cd)){
+		    $filtro = $filtro . $conector
+		    . "$nmTabelaDemanda." .voDemanda::$nmAtrCd
+		    . " = ". $vodemanda->cd . $sqlFiltroDemanda;
+		    $conector  = "\n AND ";
+		}
+		
+		if($vodemanda->prt != null){
+		    $sqlFiltroPRTPrincipal = "$nmTabelaDemanda." . voDemanda::$nmAtrProtocolo . " LIKE '%"
+		            . voDemandaTramitacao::getNumeroPRTSemMascara($vodemanda->prt,false)
+		            . "%'";		            
+		            $filtro = $filtro . $conector
+		            . "($sqlFiltroPRTPrincipal OR EXISTS (SELECT 'X' FROM " . $nmTabelaTramitacao
+		            . " WHERE "
+		                    . $nmTabelaDemanda . "." . voDemanda::$nmAtrAno . "=" . $nmTabelaTramitacao. "." . voDemandaTramitacao::$nmAtrAno
+		                    . " AND " . $nmTabelaDemanda . "." . voDemanda::$nmAtrCd . "=" . $nmTabelaTramitacao. "." . voDemandaTramitacao::$nmAtrCd
+		                    . " AND " . $nmTabelaTramitacao. "." . voDemandaTramitacao::$nmAtrProtocolo
+		                    . " LIKE '%"
+		                            . voDemandaTramitacao::getNumeroPRTSemMascara($vodemanda->prt,false)
+		                            . "%'))\n" . $sqlFiltroDemanda;
+		                            
+		                            $conector  = "\n AND ";
+		}		
+		
+		$situacaoDemanda = $vodemanda->situacao;
+		if(isAtributoValido($situacaoDemanda)){
+		    $filtrotemp = filtroManterDemanda::getSQLFiltroSituacao($situacaoDemanda);		    
+		    $filtro = $filtro . $conector . $filtrotemp;
+		    $conector  = "\n AND ";
+		}
+		
+		$tpdemanda = $vodemanda->tipo;
+		if(isAtributoValido($tpdemanda)){
+		    $filtrotemp = filtroManterDemanda::getSQLFiltroTipoDemanda($tpdemanda);
+		    $filtro = $filtro . $conector . $filtrotemp;
+		    $conector  = "\n AND ";
+		}
+		
 		if($this->vocontrato->anoContrato != null){
 			$filtro = $filtro . $conector
 			. "$nmTabelaDemandaContrato." .voDemandaContrato::$nmAtrAnoContrato

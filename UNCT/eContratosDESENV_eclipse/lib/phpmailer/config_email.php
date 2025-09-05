@@ -25,6 +25,9 @@ class email_sefaz extends multiplosConstrutores{
 	static $REMETENTE_DILC = "dilc@sefaz.pe.gov.br";
 			
 	static $REMETENTE_SAFI = "carlos.pereira@sefaz.pe.gov.br";
+	static $REMETENTE_AUTORIDADE_GERAL = "carlos.pereira@sefaz.pe.gov.br";
+	static $REMETENTE_AUTORIDADE_EXECUTIVA = "fabio.soares@sefaz.pe.gov.br";
+	static $REMETENTE_AUTORIDADE_SEFAZ = "wilson.jose@sefaz.pe.gov.br";
 	//static $REMETENTE_SAFI = "ana.c-costa@sefaz.pe.gov.br";	
 	
 	static $REMETENTE_GERENTE_GEAC = "daniel.ribeiro@sefaz.pe.gov.br";
@@ -82,6 +85,14 @@ class email_sefaz extends multiplosConstrutores{
 	
 	function setEmailRemetente($user) {
 		$this->Username = $user;
+	}
+	
+	static function getListaEmailAuoridadeAssinante(){
+	    return array(
+	            static::$REMETENTE_AUTORIDADE_GERAL,
+	            static::$REMETENTE_AUTORIDADE_EXECUTIVA,
+	            static::$REMETENTE_AUTORIDADE_SEFAZ,
+	    );
 	}
 	
 	static function getListaEmailDIFIN(){
