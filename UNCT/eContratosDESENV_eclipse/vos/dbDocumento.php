@@ -67,7 +67,7 @@ include_once 'voDocumento.php';
   	 * @return void|string|array
   	 */
   	function consultarDocumentoDemanda($filtro){
-  	    static::$FLAG_PRINTAR_SQL = true;
+  	   // static::$FLAG_PRINTAR_SQL = true;
         $voentidade = new voDemanda();  	    
   	    
   	    $isHistorico = false;

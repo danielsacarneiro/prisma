@@ -4,23 +4,26 @@ class dbUsuarioInfo extends dbprocesso {
 	static $FLAG_PRINTAR_SQL = false;
 
 	function consultarPorChaveTela($vo, $isHistorico) {
-		SELF::$FLAG_PRINTAR_SQL = false;
+		//SELF::$FLAG_PRINTAR_SQL = true;
 		$nmTabela = $vo->getNmTabelaStatic ( $isHistorico );
 		$nmTabelaWPUsers = vousuario::getNmTabela ();
 		$nmTabelaUsuInfo = voUsuarioInfo::getNmTabela ();
 
 		$arrayComplementoEntidade = voentidade::getColecaoNmAtributosPadrao();
 
+		$arrayid[] = "$nmTabelaWPUsers." . vousuario::$nmAtrID;
+		$arrayid[] = "$nmTabelaUsuInfo." . vousuario::$nmAtrID;
 		$arrayColunasRetornadas = array (
-				$nmTabelaWPUsers . "." . vousuario::$nmAtrID,
+		        getSQLCOALESCE($arrayid, vousuario::$nmAtrID),
 				$nmTabelaWPUsers . "." . vousuario::$nmAtrLogin,
 				$nmTabelaWPUsers . "." . vousuario::$nmAtrName,
 				$nmTabelaWPUsers . "." . vousuario::$nmAtrEmail,
-				/*"$nmTabelaUsuInfo." . voUsuarioInfo::$nmAtrInCaracteristicas,
+				"$nmTabelaUsuInfo." . voUsuarioInfo::$nmAtrInCaracteristicas,
 				"$nmTabelaUsuInfo." . voUsuarioInfo::$nmAtrSetor,
 				"$nmTabelaUsuInfo." . voUsuarioInfo::$nmAtrCdSetorVinculo,
-				"$nmTabelaUsuInfo." . voUsuarioInfo::$nmAtrInDesativado,*/
-		        "$nmTabelaUsuInfo.*",
+		        "$nmTabelaUsuInfo." . voUsuarioInfo::$nmAtrIdSEI,
+		        //"$nmTabelaUsuInfo." . voUsuarioInfo::$nmAtrIdFilaDistribuicao,
+				"$nmTabelaUsuInfo." . voUsuarioInfo::$nmAtrInDesativado,		        
 		)
 		;
 
@@ -262,7 +265,7 @@ class dbUsuarioInfo extends dbprocesso {
 			$this->cDb->commit ();
 		} catch ( Exception $e ) {
 			$this->cDb->rollback ();
-			throw new Exception ( $e->getMessage () );
+			throw $e;
 		}
 	}
 

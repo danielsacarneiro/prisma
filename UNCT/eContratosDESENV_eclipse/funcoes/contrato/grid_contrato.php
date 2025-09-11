@@ -105,7 +105,8 @@
                         $dsCaracteristicas = $voAtual->inCaracteristicas;
                         //echo $dsCaracteristicas;
                         $dsCaracteristicas = dominioCaracteristicasContrato::getDescricaoColecaoChave($dsCaracteristicas, false,dominioCaracteristicasContrato::getColecaoConsulta(), false, true);
-                        //echooAdmin($dsCaracteristicas);
+                        $nmDivCarac = "div".$voAtual->getValorChaveHTML();
+                        $dsCaracteristicas = truncarStringHTMLComDivExpansivel($nmDivCarac, $dsCaracteristicas, 15);
                         
                 ?>
                 <TR class="dados" <?=getJSLinhaSelecionarRegistro($voAtual)?>>

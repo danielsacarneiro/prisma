@@ -1247,7 +1247,7 @@ class voentidade extends multiplosConstrutores {
 	 * @param object $objeto Uma instância da classe.
 	 * @return array
 	 */
-	static function getAtributosNaoEstaticos(object $objeto, $apenasNomePropriedade=true): array {
+	static function getAtributosNaoEstaticos(object $objeto, $apenasNomePropriedade=true, $apenasNaoNulos=false): array {
 	    // Cria uma instância da classe ReflectionClass a partir do objeto
 	    $reflexao = new ReflectionClass($objeto);
 	    
@@ -1257,15 +1257,24 @@ class voentidade extends multiplosConstrutores {
 	    $atributosNaoEstaticos = [];
 	    
 	    foreach ($propriedades as $propriedade) {
+	        $retornar = true;
+	        if($apenasNaoNulos){
+	            //vai ter que checar o valor das propriedades
+	            $propriedade->setAccessible(true);
+	            $valor = $propriedade->getValue($objeto);	            
+	            $retornar = isAtributoValido($valor);
+	        }
 	        // Verifica se a propriedade NÃO é estática
-	        if (!$propriedade->isStatic()) {
-	            if($apenasNomePropriedade){
-	                $atributosNaoEstaticos[] = $propriedade->getName();
-	            }else{
-    	            // Permite acesso a atributos privados/protegidos para pegar o valor
-    	            $propriedade->setAccessible(true);	            
-    	            // Adiciona o nome e o valor ao array de resultados	            
-    	            $atributosNaoEstaticos[$propriedade->getName()] = $propriedade->getValue($objeto);
+	        if($retornar){
+	            if (!$propriedade->isStatic()) {
+	                if($apenasNomePropriedade){
+	                    $atributosNaoEstaticos[] = $propriedade->getName();
+	                }else{
+	                    // Permite acesso a atributos privados/protegidos para pegar o valor
+	                    $propriedade->setAccessible(true);
+	                    //Adiciona o nome e o valor ao array de resultados
+	                    $atributosNaoEstaticos[$propriedade->getName()] = $propriedade->getValue($objeto);	                    
+	                }
 	            }
 	        }
 	    }

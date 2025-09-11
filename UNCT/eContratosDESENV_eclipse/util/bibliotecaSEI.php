@@ -1195,23 +1195,31 @@ function isAtributoSEIValido($param){
 }
 
 /**
- * Encontra e retorna o único objeto do array que corresponde ao IdUnidade fornecido.
+ * Encontra e retorna o primeiro objeto do array que corresponde ao IdUnidade fornecido.
  *
  * @param array  $arrayDeItens O array contendo os objetos stdClass aninhados.
  * @param string $idUnidadeProcurado O IdUnidade a ser procurado dentro dos objetos 'Unidade'.
- * @return stdClass|null Retorna o objeto completo (stdClass) que contém o IdUnidade correspondente,
+ * @return stdClassSEIUnidadeProcedimentoAberto|null Retorna o objeto completo (stdClass) que contém o IdUnidade correspondente,
  * ou null se nenhum for encontrado.
  */
-function getRegistroPorIdUnidade(array $arrayDeItens, string $idUnidadeProcurado): ?stdClass {
+function getRegistroPorIdUnidade(array $arrayDeItens, string|array $idUnidadeProcurado): ?stdClassSEIUnidadeProcedimentoAberto {
+    if(!is_array($idUnidadeProcurado)){
+        $idUnidadeProcurado = array($idUnidadeProcurado);
+    }
+
     foreach ($arrayDeItens as $item) {
+        $unidadeProcedimentoAberto = new stdClassSEIUnidadeProcedimentoAberto($item);
         // Verifica se 'Unidade' existe e é um objeto
-        if (isset($item->Unidade) && is_object($item->Unidade)) {
+        if (isset($unidadeProcedimentoAberto->Unidade) && is_object($unidadeProcedimentoAberto->Unidade)) {
+            $stdclassUnidade = new stdClassSEIUnidade($unidadeProcedimentoAberto->Unidade);
             // Verifica se 'IdUnidade' existe dentro do objeto 'Unidade'
-            if (isset($item->Unidade->IdUnidade)) {
+            if (isset($stdclassUnidade->IdUnidade)) {
                 // Compara o IdUnidade do item com o IdUnidade procurado
                 // Usamos === para comparação rigorosa (tipo e valor)
-                if ($item->Unidade->IdUnidade === $idUnidadeProcurado) {
-                    return $item; // Retorna o objeto completo assim que encontrar
+                foreach ($idUnidadeProcurado as $idunidade) {
+                    if ($stdclassUnidade->IdUnidade === $idunidade) {
+                        return $unidadeProcedimentoAberto; // Retorna o objeto completo assim que encontrar
+                    }
                 }
             }
         }

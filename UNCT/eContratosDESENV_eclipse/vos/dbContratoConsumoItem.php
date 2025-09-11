@@ -67,105 +67,111 @@ class dbContratoConsumoItem extends dbprocesso {
 	 * @return string|void|string
 	 */
 	function consultarTelaConsultaFiltroSaldoSCIAtual($filtro) {
-		//static::$FLAG_PRINTAR_SQL = true;
-		$isconsultaTelaSaldo = $filtro->isConsultaSaldoTela();
-		$filtro->isConsultaSaldo = true;
-		$isConsultaSaltoTotal = getAtributoComoBooleano($filtro->inAutorizacaoSaldoTotal);
-		$isTrazerPorArea = !$isConsultaSaltoTotal;
-		//$isTrazerPorArea = true;
-	
-		$nmTabelaSaldoConsumo = filtroManterContratoConsumoItem::$NmTabelaSaldoConsumo;
-		$nmTabelaContratoEventoItem = voContratoEventoItem::getNmTabelaStatic ( false );
-		//$nmTabelaContratoEventoItemConsumo = voContratoConsumoItemgetNmTabelaStatic ( false );
-		$nmTabelaContrato = vocontrato::getNmTabelaStatic ( false );
-	
-		//se for consulta total nao passa a area
-		$vlcolunaQtExecucaoOriginal = "$nmTabelaSaldoConsumo." . voContratoQTDCentralIT::$nmAtrQtd;
-		$vlcolunaVALORExecucaoOriginal = filtroManterContratoConsumoItem::getVlOriginalExecucao($nmTabelaContratoEventoItem, $vlcolunaQtExecucaoOriginal);
-		$arrayParam[] = $vlcolunaQtExecucaoOriginal;
-		$arrayParam[] = $vlcolunaVALORExecucaoOriginal;
-	
-		$arrayAtributosTotalizadores = filtroManterContratoConsumoItem::getArraySQLOperacoesTotalizadores($filtro, $arrayParam, !$isConsultaSaltoTotal);
-	
-		$arrayColunasRetornadasComum = array (
-				"$nmTabelaContratoEventoItem.*",
-		        
-				"$vlcolunaQtExecucaoOriginal AS " . filtroManterContratoConsumoItem::$nmColQtdOriginalArea,
-				"$vlcolunaVALORExecucaoOriginal AS " . filtroManterContratoConsumoItem::$nmColVlOriginalArea,
-	
-				"$nmTabelaSaldoConsumo.".voContratoConsumoItem::$nmAtrTpDoc,
-				"$nmTabelaSaldoConsumo.".voContratoConsumoItem::$nmAtrQtd ." AS " . filtroManterContratoConsumoItem::$nmColQtdTotal,
-				"$nmTabelaSaldoConsumo.".voContratoConsumoItem::$nmAtrVlConsumo . " AS " . filtroManterContratoConsumoItem::$nmColVlConsumoTotal,
-	
-				$arrayAtributosTotalizadores[0] . " AS " . filtroManterContratoConsumoItem::$nmColSALDOQtdTotal,
-				$arrayAtributosTotalizadores[1] . " AS " . filtroManterContratoConsumoItem::$nmColSALDOVlConsumoTotal,
-		);
-				
-		$atributos = getSQLStringFormatadaColecaoIN ( $arrayColunasRetornadasComum, false );
-		$querySelect .= "SELECT DISTINCT " . $atributos;
-		$queryFrom = " FROM $nmTabelaContratoEventoItem ";
-		
-		$queryitemContrato .= $nmTabelaSaldoConsumo . "." . vocontrato::$nmAtrAnoContrato . "=" . $nmTabelaContratoEventoItem . "." . vocontrato::$nmAtrAnoContrato;
-		$queryitemContrato .= " AND " . $nmTabelaSaldoConsumo . "." . vocontrato::$nmAtrCdContrato . "=" . $nmTabelaContratoEventoItem . "." . vocontrato::$nmAtrCdContrato;
-		$queryitemContrato .= " AND " . $nmTabelaSaldoConsumo . "." . vocontrato::$nmAtrTipoContrato . "=" . $nmTabelaContratoEventoItem . "." . vocontrato::$nmAtrTipoContrato;
-	
-		$querytabsaldo = filtroManterContratoConsumoItem::getQueryTabelaSaldoConsumoAtual($filtro, $isconsultaTelaSaldo);
-		//echo $querytabsaldo;
-	
-		$queryFrom .= "\n left JOIN ($querytabsaldo) \n $nmTabelaSaldoConsumo";
-		$queryFrom .= "\n ON ";
-		$queryFrom .= $queryitemContrato;
-		$queryFrom .= " AND " . $nmTabelaSaldoConsumo . "." . voContratoEventoItem::$nmAtrCdItem . "=" . $nmTabelaContratoEventoItem . "." . voContratoEventoItem::$nmAtrCdItem;
-		if($isTrazerPorArea){
-			$queryFrom .= " AND $nmTabelaSaldoConsumo." . voContratoEventoItem::$nmAtrSqLote . "= $nmTabelaContratoEventoItem." . voContratoEventoItem::$nmAtrSqLote;
-		}
-		
-		$queryJoinContrato = str_replace($nmTabelaSaldoConsumo, $nmTabelaContrato, $queryitemContrato);
+	    //static::$FLAG_PRINTAR_SQL = true;
+	    $isconsultaTelaSaldo = $filtro->isConsultaSaldoTela();
+	    $filtro->isConsultaSaldo = true;
+	    $isConsultaSaltoTotal = getAtributoComoBooleano($filtro->inAutorizacaoSaldoTotal);
+	    $isTrazerPorArea = !$isConsultaSaltoTotal;
+	    //$isTrazerPorArea = true;
+	    
+	    $nmTabelaSaldoConsumo = filtroManterContratoConsumoItem::$NmTabelaSaldoConsumo;
+	    $nmTabelaContratoEventoItem = voContratoEventoItem::getNmTabelaStatic ( false );
+	    //$nmTabelaContratoEventoItemConsumo = voContratoConsumoItemgetNmTabelaStatic ( false );
+	    $nmTabelaContrato = vocontrato::getNmTabelaStatic ( false );
+	    
+	    $nmColSALDOQtdTotal = filtroManterContratoConsumoItem::$nmColSALDOQtdTotal;
+	    $nmColSALDOVlConsumoTotal = filtroManterContratoConsumoItem::$nmColSALDOVlConsumoTotal;
+	    
+	    //se for consulta total nao passa a area
+	    //$vlcolunaQtExecucaoOriginal = "$nmTabelaSaldoConsumo." . voContratoQTDCentralIT::$nmAtrQtd;
+	    $nmColQTDConsumo = voContratoConsumoItem::$nmAtrQtd;
+	    $vlcolunaQtExecucaoOriginal = "$nmTabelaContratoEventoItem." . voContratoEventoItem::$nmAtrQtd;
+	    $vlcolunaVALORExecucaoOriginal = filtroManterContratoConsumoItem::getVlOriginalExecucao($nmTabelaContratoEventoItem, $vlcolunaQtExecucaoOriginal);
+	    $arrayParam[] = $vlcolunaQtExecucaoOriginal;
+	    $arrayParam[] = $vlcolunaVALORExecucaoOriginal;
+	    	    	    	    
+	    //$nmAtributoColSALDOQtdTotal = $arrayAtributosTotalizadores[0] . " AS " . filtroManterContratoConsumoItem::$nmColSALDOQtdTotal;	    
+	    $nmAtributoColSALDOQtdTotal =  "(coalesce($vlcolunaQtExecucaoOriginal,0)-coalesce($nmColQTDConsumo,0))";
+	    
+	    /** CUIDADO VERIFICAR QUANDO REMOVER ESSE METODO , JA QUE ELE NAO ESTA SENDO USADO 10.09.2025 ***/
+	    $arrayAtributosTotalizadores = filtroManterContratoConsumoItem::getArraySQLOperacoesTotalizadores($filtro, $arrayParam, !$isConsultaSaltoTotal);
+	    /** VERIFICAR QUANDO REMOVER ESSE METODO , JA QUE ELE NAO ESTA SENDO USADO 10.09.2025 ***/
+	    $nmAtributoColSALDOVALORTotal =  filtroManterContratoConsumoItem::getVlOriginalExecucao($nmTabelaContratoEventoItem, $nmAtributoColSALDOQtdTotal);
+	    
+	    $arrayColunasRetornadasComum = array (
+	            "$nmTabelaContratoEventoItem.*",
+	            
+	            "$vlcolunaQtExecucaoOriginal AS " . filtroManterContratoConsumoItem::$nmColQtdOriginalArea,
+	            "$vlcolunaVALORExecucaoOriginal AS " . filtroManterContratoConsumoItem::$nmColVlOriginalArea,
+	            
+	            "$nmTabelaSaldoConsumo.".voContratoConsumoItem::$nmAtrTpDoc,
+	            "coalesce($nmTabelaSaldoConsumo.".voContratoConsumoItem::$nmAtrQtd .",0) AS " . filtroManterContratoConsumoItem::$nmColQtdTotal,
+	            "coalesce($nmTabelaSaldoConsumo.".voContratoConsumoItem::$nmAtrVlConsumo . ",0) AS " . filtroManterContratoConsumoItem::$nmColVlConsumoTotal,
+	            
+	            "$nmAtributoColSALDOQtdTotal AS $nmColSALDOQtdTotal ",
+	            "$nmAtributoColSALDOVALORTotal AS $nmColSALDOVlConsumoTotal ",
+	    );
+	     
+	    
+	    $atributos = getSQLStringFormatadaColecaoIN ( $arrayColunasRetornadasComum, false );
+	    $querySelect .= "SELECT DISTINCT " . $atributos;
+	    $queryFrom = " FROM $nmTabelaContratoEventoItem ";
+	    
+	    $queryitemContrato .= $nmTabelaSaldoConsumo . "." . vocontrato::$nmAtrAnoContrato . "=" . $nmTabelaContratoEventoItem . "." . vocontrato::$nmAtrAnoContrato;
+	    $queryitemContrato .= " AND " . $nmTabelaSaldoConsumo . "." . vocontrato::$nmAtrCdContrato . "=" . $nmTabelaContratoEventoItem . "." . vocontrato::$nmAtrCdContrato;
+	    $queryitemContrato .= " AND " . $nmTabelaSaldoConsumo . "." . vocontrato::$nmAtrTipoContrato . "=" . $nmTabelaContratoEventoItem . "." . vocontrato::$nmAtrTipoContrato;
+	    $queryitemContrato .= " AND " . $nmTabelaSaldoConsumo . "." . vocontrato::$nmAtrCdEspecieContrato . "=" . $nmTabelaContratoEventoItem . "." . vocontrato::$nmAtrCdEspecieContrato;
+	    $queryitemContrato .= " AND " . $nmTabelaSaldoConsumo . "." . vocontrato::$nmAtrSqEspecieContrato . "=" . $nmTabelaContratoEventoItem . "." . vocontrato::$nmAtrSqEspecieContrato;
+	    
+	    //$querytabsaldo = filtroManterContratoConsumoItem::getQueryTabelaSaldoConsumoAtual($filtro, $isconsultaTelaSaldo);
+	    $querytabsaldo = filtroManterContratoConsumoItem::getQueryTabelaSaldoConsumoGeral($filtro, $isconsultaTelaSaldo);	    
+	    
+	    $queryFrom .= "\n left JOIN ($querytabsaldo) \n $nmTabelaSaldoConsumo";
+	    $queryFrom .= "\n ON ";
+	    $queryFrom .= $queryitemContrato;
+	    $queryFrom .= " AND " . $nmTabelaSaldoConsumo . "." . voContratoEventoItem::$nmAtrCdItem . "=" . $nmTabelaContratoEventoItem . "." . voContratoEventoItem::$nmAtrCdItem;
+	    if($isTrazerPorArea){
+	        $queryFrom .= " AND $nmTabelaSaldoConsumo." . voContratoEventoItem::$nmAtrSqLote . "= $nmTabelaContratoEventoItem." . voContratoEventoItem::$nmAtrSqLote;
+	    }
+	    
+	    $queryJoinContrato = str_replace($nmTabelaSaldoConsumo, $nmTabelaContrato, $queryitemContrato);
+	    
+	    $queryFrom .= "\n LEFT JOIN $nmTabelaContrato ";
+	    $queryFrom .= "\n ON $queryJoinContrato ";
+	    $queryFrom .= " AND $nmTabelaContrato." . vocontrato::$nmAtrInDesativado . "='N'";
+	    
+	    if($isConsultaSaltoTotal){
+	        //agrupar para considerar eventual valor usado pela outra area e dar o valor total
+	        $filtro->isRetornarQueryCompleta = true;
+	        $this->consultarFiltro ( $filtro, $querySelect, $queryFrom, $filtro->isValidarConsulta);
+	        $query = $filtro->getSQL_QUERY_COMPLETA();
+	        
+	        $groupby[] = voContratoEventoItem::$nmAtrCdItem;
+	        $groupby[] = voContratoConsumoItem::$nmAtrTpDoc;
+	        $groupby[] = voContratoEventoItem::$nmAtrVlUnitario;
+	        $groupby[] = voContratoEventoItem::$nmAtrFator;
+	        $groupby = getSQLStringFormatadaColecaoIN($groupby);
+	        	        
+	        $nmColQTDOriginal = filtroManterContratoConsumoItem::$nmColQtdOriginalArea;
+	        $nmColVlOriginal = filtroManterContratoConsumoItem::$nmColVlOriginalArea;
+	        
+	        $query = "SELECT DISTINCT $groupby
+			,COALESCE(SUM($nmColSALDOQtdTotal),0) AS $nmColSALDOQtdTotal
+			,COALESCE(SUM($nmColSALDOVlConsumoTotal),0) AS $nmColSALDOVlConsumoTotal			
+			,COALESCE(SUM($nmColQTDOriginal),0) AS $nmColQTDOriginal
+			,COALESCE(SUM($nmColVlOriginal),0) AS $nmColVlOriginal
 			
-		$queryFrom .= "\n LEFT JOIN $nmTabelaContrato ";
-		$queryFrom .= "\n ON $queryJoinContrato ";
-		$queryFrom .= " AND $nmTabelaContrato." . vocontrato::$nmAtrInDesativado . "='N'";
-	
-		if($isConsultaSaltoTotal){			
-			//agrupar para considerar eventual valor usado pela outra area e dar o valor total
-			/*$groupby[] = voContratoEventoItem::$nmAtrCdItem;
-			 $groupby[] = voContratoEventoItem::$nmAtrSqLote;
-			 $groupby[] = voContratoConsumoItem::$nmAtrTpDoc;
-			 	
-			 $groupby = getSQLStringFormatadaColecaoIN($groupby);
-			 $filtro->groupby  = $groupby;*/
-			//$filtro = new filtroManterContratoConsumoItem();
-			$filtro->isRetornarQueryCompleta = true;
-			$this->consultarFiltro ( $filtro, $querySelect, $queryFrom, $filtro->isValidarConsulta);
-			$query = $filtro->getSQL_QUERY_COMPLETA();
-				
-			$nmAtributoSqLote = voContratoEventoItem::$nmAtrSqLote;
-			$groupby[] = voContratoEventoItem::$nmAtrCdItem;
-			//$groupby[] = voContratoEventoItem::$nmAtrSqLote;
-			$groupby[] = voContratoConsumoItem::$nmAtrTpDoc;
-			$groupby[] = voContratoEventoItem::$nmAtrVlUnitario;
-			$groupby[] = voContratoEventoItem::$nmAtrFator;
-			$groupby = getSQLStringFormatadaColecaoIN($groupby);
-				
-			$nmColSALDOQtdTotal = filtroManterContratoConsumoItem::$nmColSALDOQtdTotal;
-			$nmColSALDOVlConsumoTotal = filtroManterContratoConsumoItem::$nmColSALDOVlConsumoTotal;
-				
-			$nmColQTDOriginal = filtroManterContratoConsumoItem::$nmColQtdOriginalArea;
-			$nmColVlOriginal = filtroManterContratoConsumoItem::$nmColVlOriginalArea;
-								
-			$query = "SELECT DISTINCT $groupby
-			,SUM($nmColSALDOQtdTotal) AS $nmColSALDOQtdTotal
-			,SUM($nmColSALDOVlConsumoTotal) AS $nmColSALDOVlConsumoTotal
-	
-			,SUM($nmColQTDOriginal) AS $nmColQTDOriginal
-			,SUM($nmColVlOriginal) AS $nmColVlOriginal
-	
-			FROM ($query) TAB_FIM GROUP BY $groupby,$nmAtributoSqLote";
-			return $this->consultarEntidade($query, false);
-		}
-	
-		return $this->consultarFiltro ( $filtro, $querySelect, $queryFrom, $filtro->isValidarConsulta);
-	
+			FROM ($query) TAB_FIM";
+	        //$query .= " GROUP BY $groupby,$nmAtributoSqLote";	        
+	        $query .= " GROUP BY $groupby";
+	        //varDumpAdmin($query);
+	        
+	        return $this->consultarEntidade($query, false);
+	    }	    
+	    
+	    
+	    return $this->consultarFiltro ( $filtro, $querySelect, $queryFrom, $filtro->isValidarConsulta);
+	    
 	}	
 		
 	function consultarTelaConsultaFiltroSaldoPorProjeto($filtro) {		

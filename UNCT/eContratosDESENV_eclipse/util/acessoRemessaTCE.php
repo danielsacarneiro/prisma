@@ -55,6 +55,7 @@ class acessoRemessaTCE extends acessoSistemasExternos{
                 static::$CD_ENDPOINT_INCLUIR_DOC_TERMO => array("/webservice/documentos-contratos", static::$CD_METODO_POST),
                 static::$CD_ENDPOINT_CONSULTAR_CONTRATO => array("/webservice/contratos", static::$CD_METODO_GET),
                 static::$CD_ENDPOINT_ALTERAR_ESTAGIO => array("/webservice/contratos/alterar-estagio", static::$CD_METODO_PUT),
+                static::$CD_ENDPOINT_LISTAR_PL => array("/webservice/processo-licitatorios/listar", static::$CD_METODO_GET),
         );
     }
     
@@ -273,7 +274,26 @@ class acessoRemessaTCE extends acessoSistemasExternos{
         }
     }
     
-    static function montarArrayJsonPLSAD($registro, $cdendpoint, $arrayDadosAlternativosTeste = null){
+    /**
+     * 
+     * @param Array $registro
+     * @param INT $cdendpoint
+     * @param Array $arrayDadosAlternativosTeste
+     * @return number
+     * @deprecated DESCONTINUADO APOS A IMPLEMENTACAO DO METODO LISTAR PELO TCE
+     * 
+     * ${BASE_URL}/api/webservice/processo-licitatorios/incluir-contratos?id=123&unidadeJurisdicionada=999004
+
+ou
+
+${BASE_URL}/api/webservice/processo-licitatorios/incluir-contratos?numero=4&ano=2023&unidadeJurisdicionada=999004
+
+ou
+
+${BASE_URL}/api/webservice/processo-licitatorios/incluir-contratos?numeroModalidade=001&anoModalidade=2024&modalidadeId=6&comissaoContratacao=CPL01&unidadeJurisdicionada=999004
+
+     */
+    static function montarArrayJsonPLOutraUJ($registro, $cdendpoint, $arrayDadosAlternativosTeste = null){
         if(!isAtributoValido($cdendpoint)){
             throw new excecaoAtributoObrigatorio("Indicação do EndPoint obrigatória!");
         }
@@ -283,7 +303,7 @@ class acessoRemessaTCE extends acessoSistemasExternos{
         //$cdUJ = static::getCdUJPorCNPJ($cnpj, $vocontratoinfo);                
         //$retorno[acessoRemessaTCE::$NmmParametroCdUJ_TCE] = $retorno["codigoUj"] = $cdUJ;
         
-        $cdUJ = acessoRemessaTCE::$CD_UJ_SAD;        
+        $cdUJ = acessoRemessaTCE::$CD_UJ_SAD;   
         $pl = $vocontratoinfo->procLicitatorio;
         $arrayexplode = explode(".", $pl);        
         //usa-se o explode para manter o numero de zeros do processo licitatorio, que eh usado no cadastro do pl no remessa
@@ -346,7 +366,7 @@ class acessoRemessaTCE extends acessoSistemasExternos{
         return $retorno;
     }
     
-    static function montarArrayJsonPL($registro, $cnpj, $cdendpoint, $arrayDadosAlternativosTeste = null){
+    static function montarArrayJsonPL($registro, $cnpj, $cdendpoint, $cdUJConsultaAlternativa =null, $arrayDadosAlternativosTeste = null){
         if(!isAtributoValido($cdendpoint)){
             throw new excecaoAtributoObrigatorio("Indicação do EndPoint obrigatória!");
         }
@@ -385,7 +405,10 @@ class acessoRemessaTCE extends acessoSistemasExternos{
         
         //aparantemente, o numero tem que ser enviado como inteiro na querystring
         $numero = intval($numero);
-        $url .= "?numero=$numero&ano=$ano&unidadeJurisdicionada=$cdUJ";
+        if(!isAtributoValido($cdUJConsultaAlternativa)){
+            $cdUJConsultaAlternativa = $cdUJ;
+        }
+        $url .= "?numero=$numero&ano=$ano&unidadeJurisdicionada=$cdUJConsultaAlternativa";
         $retorno["url"]= $url;
         
         return $retorno;

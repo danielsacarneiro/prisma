@@ -265,13 +265,29 @@ inserirInputsFormConsultar($numTotalRegistros);
                         //$vocontratoAtual->getDadosBanco($registro);
                         $empresa = $registro[vopessoa::$nmAtrNome];
                         $contrato = $vocontratoAtual->getCodigoContratoFormatado(true,true);
+                        $contratolink = getLinkMovimentacoesContrato($vocontratoAtual, true, true);
+                        
+                        $chavecontrato = $vocontratoAtual->getValorChaveHTML();
+                        $arraylinkcontrato = array("../contrato/detalharContrato.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&chave=" . $chavecontrato
+                                , "lupa.png"
+                                , null
+                                , "Detalhar"
+                                , null
+                                , true);
+                        $arraylinkcontrato[8] = array(17,17);
+                        //$linkdetalhar = getLinkPesquisa ( "../contrato/detalharContrato.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&chave=" . $chavecontrato);
+                        $linkdetalhar = getImagemLinkArray ($arraylinkcontrato);
+                        
+                        $contratolink .= $linkdetalhar;
+                        $contrato .= $contratolink;
                         if(isAtributoValido($empresa)){
                         	$contrato .= ": ".$empresa;
                         }
                         
                         $numempenho = $voAtual->getNumEmpenhoFormatado();
+                        
+                        echo getHTMLTRAbreConsulta($voAtual);
                 ?>
-                <TR class="dados">
                     <TD class="tabeladados">                    
                     <?php echo getHTMLCheckBoxConsulta("rdb_consulta", "rdb_consulta", $voAtual);?>					
                     </TD>

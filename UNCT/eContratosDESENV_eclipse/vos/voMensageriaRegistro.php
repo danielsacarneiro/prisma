@@ -355,15 +355,21 @@ class voMensageriaRegistro extends voentidade {
 		return $msgAux;
 	}
 	
-	static function getMensagemPadraoAtribuicaoResponsavel($vodemanda, $cdUsuarioAtual, $dsTipoResponsabilidade){		
+	/**
+	 * 
+	 * @param voDemanda|voDemandaTramitacao $vo
+	 * @param string|int $cdUsuarioAtual
+	 * @param string $dsTipoResponsabilidade
+	 * @return string
+	 */
+	static function getMensagemPadraoAtribuicaoResponsavel($vo, $cdUsuarioAtual, $dsTipoResponsabilidade){		
 		$vousuinfo = getUsuarioInfoVO($cdUsuarioAtual);
-		$msgConteudo = "<br>Prezado,<br><br>Informamos a atribuição de seu/sua <b>$dsTipoResponsabilidade</b> à ". $vodemanda->getMensagemRetornoTelaSucesso() . ".";
+		$msgConteudo = "<br>Prezado,<br><br>Informamos a atribuição de seu/sua <b>$dsTipoResponsabilidade</b> à ". $vo->getMensagemRetornoTelaSucesso() . ".";
 		
-		$isDemanda = $vodemanda instanceof voDemanda;
-		$vodemandatemp = clone $vodemanda;
-		if(!$isDemanda){
-		    //$vodemandatemp = new voDemandaTramitacao();
-		    $vodemandatemp = $vodemanda->getVOPai();
+		$vodemandatemp = clone $vo;
+		$isTramitacao = $vo instanceof voDemandaTramitacao;
+		if($isTramitacao){
+		    $vodemandatemp = clone $vo->getVOPai();
 		}
 		
 		$msgConteudo .= "<br>" . getLinkTextoVO("Link.opcional", $vodemandatemp);

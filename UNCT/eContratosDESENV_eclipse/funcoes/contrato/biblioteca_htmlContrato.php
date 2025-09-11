@@ -1552,8 +1552,7 @@ function getDadosContratoMod($chave) {
 	return $retorno;
 }
 
-function getDadosContratoItemConsumo($chave, $tpdoc = null) {
-	$db = new dbContratoEventoItem();	
+function getDadosContratoItemConsumo($chave, $tpdoc = null) {	
 	$arrayparam = explode(constantes::$CD_CAMPO_SEPARADOR_AUXILIAR, $chave);
 	$inEscopo = $arrayparam[12];
 	$numdoc = $arrayparam[13];
@@ -1619,7 +1618,8 @@ function getDadosContratoItemConsumo($chave, $tpdoc = null) {
 			$msgcomplementar .=  "Dados recuperados: $msgContratoRecuperado<BR>";
 		}		
 				
-		$valores[] = $colecao[0];
+		$QTDITEM = $colecao[0];
+		$valores[] = $QTDITEM;
 		$valores[] = $vocontratoeventoitembanco->vlUnitario;
 		$valores[] = $vocontratoeventoitembanco->fator;
 		$valores[] = $colecao[1];
@@ -5435,7 +5435,7 @@ function setProcLiciContratoINFOFormatado(&$vocontratoinfo, $levantarExcecao=tru
 		
 		$isprocSEFAZ = isProcLicSEFAZ($processoLic);		
 		//$cdOrgao = dominioSetor::getChaveDeUmaStringPorExtenso($orgao);
-		$cdOrgao = getCdOrgaoLicitante($orgao);		
+		$cdOrgao = getCdOrgaoLicitante($orgao);
 						
 		if($isprocSEFAZ){
 			$isSetorValido = isAtributoValido($cdOrgao);
@@ -5464,8 +5464,8 @@ function setProcLiciContratoINFOFormatado(&$vocontratoinfo, $levantarExcecao=tru
 		}
 				
 		if(!isAtributoValido($cdOrgao) && ($isPLObrigatorio || $levantarExcecao)){
-		  throw new excecaoAtributoInvalido("Código do órgão licitante usado pelo sistema é obrigatório. 
-                Verifique se não se trata apenas de uma atualização do registro " . $vocontratoinfo->getTituloJSPComLinkPesquisa());
+		  throw new excecaoAtributoInvalido("Órgão licitante '$orgao' não identificado. 
+            Verifique se não se trata apenas de uma atualização do registro " . $vocontratoinfo->getTituloJSPComLinkPesquisa());
 		}
 		
 		//$vocontratoinfo = new voContratoInfo();
@@ -5628,9 +5628,11 @@ function setFiltroContratoConsumo($filtro, $vocontratoconsumoitem, $isEscopo, $i
 			//se nao tem permissao da gestao, so pode usar o saldo da AREA
 			$filtro->inArea = $inArea;
 		};	
+		//$filtro->inArea = $inArea;
 		
 		$filtro->isConsultaSaldo = $isConsultaSaldo;
-		$filtro->isSaldoTACumulavel = $isEscopo;	
+		echo "SALDO CUMULADO não informado desde 08/09/2025<br>";
+		//$filtro->isSaldoTACumulavel = $isEscopo;	
 }
 
 
@@ -5639,18 +5641,17 @@ function validaConsultaSaldo($filtro, $colecao, $levantarExcecao = true){
 	$sqlote = $filtro->sqLote;		
 	$tpDoc = $filtro->tpDocConsumo;
 	 
-	$retorno = true;
-	//varDumpAdmin($colecao);
+	$retorno = true;	
 	if(isColecaoVazia($colecao)){
 		$retorno = false;
 		if($levantarExcecao){
-			throw new excecaoAtributoInvalido("Não há item '$cditem'x'$sqlote' registrado.Tp.Doc.: $tpDoc");
+			throw new excecaoAtributoInvalido("Não há item '$cditem'x'$sqlote' registrado.Tp.Doc.:<b>$tpDoc</b>");
 		}
 	}else if(sizeof($colecao) > 1){
 		$retorno = false;
 		//echo imprimeColecao($colecao);
 		if($levantarExcecao){
-			throw new excecaoAtributoInvalido("Mais de um item '$cditem'x'$sqlote' foi encontrado.Tp.Doc.: $tpDoc");
+			throw new excecaoAtributoInvalido("Mais de um item '$cditem'x'$sqlote' foi encontrado.Tp.Doc.:<b>$tpDoc</b>");
 		}
 	}	
 	
@@ -5658,9 +5659,9 @@ function validaConsultaSaldo($filtro, $colecao, $levantarExcecao = true){
 }
 
 function consultaSaldoUsadoPorAmbasAsAreas($filtro, $levantarExcecao = true){
-	$dbconsumo = new dbContratoConsumoItem();		 	
-	$retorno = $dbconsumo->consultarTelaConsultaFiltroSaldoSCIAtual($filtro);	
-	//varDumpAdmin($registro);
+	$dbconsumo = new dbContratoConsumoItem();
+	$retorno = $dbconsumo->consultarTelaConsultaFiltroSaldoSCIAtual($filtro);
+	//varDumpAdmin($retorno);
 	validaConsultaSaldo($filtro, $retorno, $levantarExcecao);			
 	return $retorno;
 }
@@ -5669,6 +5670,14 @@ function isItemCompatilhadoCentralIt($cditem){
 	return $cditem == "5220467";
 }
 
+/**
+ * 
+ * @param voContratoConsumoItem $vocontratoconsumoitem
+ * @param boolean $levantarExcecao
+ * @param boolean $isEscopo
+ * @param string $numDoc
+ * @return string
+ */
 function getArraySaldoOSItem($vocontratoconsumoitem, $levantarExcecao=true, $isEscopo = false, $numDoc=null){
 	bcscale(4);
 	//$vocontratoconsumoitem = new voContratoConsumoItem();
@@ -5691,15 +5700,25 @@ function getArraySaldoOSItem($vocontratoconsumoitem, $levantarExcecao=true, $isE
 	if($isFonteProfiscoSelecionada){
 		$filtromanter->inArea = $inArea;
 	}
-	$vocontratoconsumoEXCLUDENTE = new voContratoConsumoItem();
+	/**** AQUI EH A LOGICA DE PEGAR TODOS OS REGISTROS A FRENTE MENOS O MATER 08/09/2025 ***/
+	/*$vocontratoconsumoEXCLUDENTE = new voContratoConsumoItem();
 	$vocontratoEXCLUDENTE = new vocontrato();
 	$vocontratoEXCLUDENTE->cdEspecie = dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER;
 	$vocontratoEventoEXCLUDENTE = new voContratoEvento();
 	$vocontratoEventoEXCLUDENTE->vocontrato = $vocontratoEXCLUDENTE;	
 	$vocontratoconsumoEXCLUDENTE->vocontratoeventoitem->vocontratoevento = $vocontratoEventoEXCLUDENTE;
-	$filtromanter->voConsumoExcludente = $vocontratoconsumoEXCLUDENTE;
-	$filtromanter->tpDocConsumo = dominioTpDocConsumo::$CD_DOC_FATURA;
+	$filtromanter->voConsumoExcludente = $vocontratoconsumoEXCLUDENTE;*/
+	/**** AQUI EH A LOGICA DE PEGAR TODOS OS REGISTROS A FRENTE MENOS O MATER ***/
+	/**** SUBSTITUIR A LOGICA ACIMA PARA TRAZER, INICIALMENTE, APENAS OS REGISTROS DO TERMO SELECIONADO 08/09/2025 ***/
+	$vocontratoTermoEvento = new voContratoEvento();
+	$vocontratoTermo = new vocontrato();
+	$vocontratoTermo->copiarChavePrimaria($vocontratoconsumoitem->vocontratoeventoitem->vocontratoevento->vocontrato);
+	$vocontratoTermoEvento->vocontrato = $vocontratoTermo;
+	$filtromanter->voContratoEvento = $vocontratoTermoEvento; 
+	/**** SUBSTITUIR A LOGICA ACIMA PARA TRAZER, INICIALMENTE, APENAS OS REGISTROS DO TERMO SELECIONADO 08/09/2025 ***/
 	
+	/** CONSULTA PRIMEIRO OS FATURADOS **/
+	$filtromanter->tpDocConsumo = dominioTpDocConsumo::$CD_DOC_FATURA;	
 	$colecao = $dbconsumo->consultarTelaConsultaFiltro($filtromanter);
 	$arraytotal = $filtromanter->getColecaoTotalizadores();
 	$qtdFaturado = $arraytotal[voContratoConsumoItem::$nmAtrQtd];
@@ -5708,6 +5727,7 @@ function getArraySaldoOSItem($vocontratoconsumoitem, $levantarExcecao=true, $isE
 //	$msgAuxiliarSaldo = "<br>QTD. FATURADO: " . getMoeda($qtdFaturado) . "<br>";
 	//$msgAuxiliarSaldo .= "VALOR FATURADO: " . getMoeda($vlFaturado) . "<br><br>";
 	
+	/** CONSULTA AGORA OS NAO FATURADOS **/
 	$filtromanter->tpDocConsumo = dominioTpDocConsumo::$CD_DOC_NAO_FATURADO;
 	$colecao = $dbconsumo->consultarTelaConsultaFiltro($filtromanter);
 	$arraytotal = $filtromanter->getColecaoTotalizadores();
@@ -5726,35 +5746,23 @@ function getArraySaldoOSItem($vocontratoconsumoitem, $levantarExcecao=true, $isE
 	$msgcompl = $msgAuxiliarSaldo; 
 	
 	$filtro = new filtroConsultarContratoConsumoItemSaldo(false);
-	setFiltroContratoConsumo($filtro, $vocontratoconsumoitem, $isEscopo, true);	
-		
-	//AJUSTE PARA CORRIGIR REAJUSTE CENTRAL IT
+	//$filtro->inArea = 1;
+	setFiltroContratoConsumo($filtro, $vocontratoconsumoitem, $isEscopo, true);
+	//varDumpAdmin(voentidade::getAtributosNaoEstaticos($filtro, false, true));
+	//CORRECAO REAJUSTE CENTRAL IT
 	//SETAR ESPECIE PORQUE TODAS AS ESPECIES SAO TRAZIDAS, AQUELAS COM E SEM VALORES DE CONSUMO
 	//pra isso a consulta do saldo aqui nao sera cumulavel por termo
 	$filtro->isSaldoTACumulavel = false;
-	//$colecao = $dbconsumo->consultarTelaConsultaFiltroSaldoSCIAtual($filtro);
-	
-	$colecao = consultaSaldoUsadoPorAmbasAsAreas($filtro, $levantarExcecao); 
-		
-	//varDumpAdmin($colecao);	
-	if(isColecaoVazia($colecao)){
-		if($levantarExcecao){
-			throw new excecaoAtributoInvalido("Não há item '$cditem'x'$sqlote' registrado.Tp.Doc.: $tpDoc"); 
-		}	
-	}else if(sizeof($colecao) > 1){
-		//echo imprimeColecao($colecao);		
-		if($levantarExcecao){
-			throw new excecaoAtributoInvalido("Mais de um item '$cditem'x'$sqlote' foi encontrado.Tp.Doc.: $tpDoc");
-		}		
-	}else{		
-		//varDumpAdmin($colecao);
+	//$colecao = $dbconsumo->consultarTelaConsultaFiltroSaldoSCIAtual($filtro);	
+	$colecao = consultaSaldoUsadoPorAmbasAsAreas($filtro, $levantarExcecao);
+
 		$registro = $colecao[0];
 		//varDumpAdmin($colecao);
-		$saldoqtd = $registro[filtroManterContratoConsumoItem::$nmColSALDOQtdTotal];		
+		$saldoqtd = $registro[filtroManterContratoConsumoItem::$nmColSALDOQtdTotal];
 		$saldovalor = $registro[filtroManterContratoConsumoItem::$nmColSALDOVlConsumoTotal];
 		//varDumpAdmin($saldoqtd);
 		
-		$qtdItemRemanescenteTermo = $registro[filtroManterContratoConsumoItem::$nmColQtdOriginalArea];
+		//$qtdItemRemanescenteTermo = $registro[filtroManterContratoConsumoItem::$nmColQtdOriginalArea];
 		
 		$qtdConsumoArea = $registro[filtroManterContratoConsumoItem::$nmColQtdTotal];
 		$qtConsumoAExibir = $qtdConsumoArea;
@@ -5778,13 +5786,8 @@ function getArraySaldoOSItem($vocontratoconsumoitem, $levantarExcecao=true, $isE
 		        $msgcompl .= "Qtd.Comprometida anterior: " . getMoeda($qtdComprometida) ."<br>";
 		    }		    		    
 		}
-		$msgcompl .= "Qtd.Consumida:" . getMoeda($qtConsumoAExibir) ."<br>";
-		
-		//if(isAtributoValido($qtdConsumoOutraArea)){
-		/*if(isItemCompatilhadoCentralIt($cditem) && !$isPermissaoSaldoTotal){
-			$msgcompl .= getTextoHTMLDestaqueAmarelo("<br>ATENÇÃO: EXISTE VALOR UTILIZADO PELA OUTRA ÁREA! Verifique se nao se trata de saldo compartilhado.<br><br>");
-		}*/
-		
+		//$msgcompl .= "Qtd.Consumida:" . getMoeda($qtConsumoAExibir) ."<br>";
+				
 		if(isItemCompatilhadoCentralIt($cditem) && !$isPermissaoSaldoTotal){
 			//$msgcompl .= getTagHtmlJavaScript("alert(1);");
 			throw new excecaoGenerica("<br>ATENÇÃO: EXISTE VALOR UTILIZADO PELA OUTRA ÁREA! Verifique se nao se trata de saldo compartilhado.<br><br>");			
@@ -5824,23 +5827,28 @@ function getArraySaldoOSItem($vocontratoconsumoitem, $levantarExcecao=true, $isE
  
 		//SE A FONTE FOR TESOURO, COMO AMBAS AS AREAS COMPARTILHAM DO SALDO, O VALOR CONSUMIDO DEVERAH SER O TOTAL DAS AREAS
 		$strfontecomplementar = " [POR ÁREA]";
+		$tpDominioFonteRecurso = dominioTipoFonteRecurso::$CD_PROFISCO;
 		if($isFonteTesouroSelecionada){
+		    $tpDominioFonteRecurso = dominioTipoFonteRecurso::$CD_TESOURO;
 			$filtroFonte->inArea = null;
 			$filtroFonte->sqLote = null;
 			$tpfonterecurso = dominioCaracteristicasContratoConsumo::$CD_SALDO_TESOURO;
 			$strfontecomplementar = " [COMPARTILHADO]";
-		}		
-		$saldofonteinicial = $saldofontearea = voContratoQTDCentralIT::getSaldoPorFonteRecurso($tpfonterecurso, $inArea);				
-		//varDumpAdmin($filtroFonte);
-		 
-		//varDumpAdmin($saldofontearea);		
+		}
+		
+		$cdug = dominioTipoFonteRecurso::getCdUG($tpDominioFonteRecurso);
+		$colecao = getColecaoEmpenhosContrato($vocontratoTermo, $cdug);
+		$valorempenho = getValorSaldoEmpenhoColecao($colecao);		
+		//$saldofonteinicial = $saldofontearea = voContratoQTDCentralIT::getSaldoPorFonteRecurso($tpfonterecurso, $inArea);
+		$saldofonteinicial = $saldofontearea = $valorempenho;
+		
 		$filtroFonte->inCaracteristicas = $incaracter;
 		$filtroFonte->inAutorizacaoSaldoTotal = "N";
 		//isto porque o saldo da fonte de recurso eh para todos os itens
 		$filtroFonte->cdItem = null;
 		//pega o valor OS NAO FATURADA
 		$filtroFonte->tpDocConsumo = dominioTpDocConsumo::$CD_DOC_NAO_FATURADO;
-		//$filtroFonte->sqLote = null;		
+		//$filtroFonte->sqLote = null;
 		$colecaoSaldo = $dbconsumo->consultarTelaConsultaFiltro($filtroFonte);
 		//varDumpAdmin($filtroFonte);
 		//varDumpAdmin($colecaoSaldo);		
@@ -5912,20 +5920,6 @@ function getArraySaldoOSItem($vocontratoconsumoitem, $levantarExcecao=true, $isE
 		        . getTextoHTMLNegrito(getMoeda($saldofonteinicial)) ." <br> "
 				. $msgOrientacaoFonteItem);		
 		
-		//varDumpAdmin("caracteristicas consumo: $incaracter");
-		if($qdtSaldoLivre > 0 || $vlSaldoLivre > 0){
-			$msgcompl .= getTextoHTMLDestaqueAmarelo("Saldo não faturado a liberar: QTD: " . getMoeda($qdtSaldoLivre,4). " |" . "Valor: " . getMoeda($vlSaldoLivre,4)) . "<br>";
-			//$msgcompl .= getInputHidden(filtroConsultarContratoConsumoItemSaldo::$nmColQTDSALDO_NAO_FATURADO_OS, filtroConsultarContratoConsumoItemSaldo::$nmColQTDSALDO_NAO_FATURADO_OS, $qdtSaldoLivre);
-			//$msgcompl .= getInputHidden(filtroConsultarContratoConsumoItemSaldo::$nmColVLSALDO_NAO_FATURADO_OS, filtroConsultarContratoConsumoItemSaldo::$nmColVLSALDO_NAO_FATURADO_OS, $vlSaldoLivre);			 
-			$isUsarSaldoLivre = existeItemNoArrayOuString(dominioCaracteristicasContratoConsumo::$CD_SALDO_LIVRE_FATURA, $incaracter);
-			//varDumpAdmin("usou saldo $isUsarSaldoLivre");			
-			if($isUsarSaldoLivre){
-				//ATENCAO USO DE SOMA PONTO FLUTUANTE FLOAT				
-				//echoo("$saldoqtd  && $qdtSaldoLivre");				
-				$saldoqtd = bcadd($saldoqtd, $qdtSaldoLivre);				
-				$saldovalor = bcadd($saldovalor, $vlSaldoLivre);
-			}
-		}		
 		//varDumpAdmin($vlsaldoNaoFaturadoOS);								
 		$PERMITE_NEGATIVO = $vocontratoconsumoitem->isPermiteSaldoNegativo;
 		if(!$PERMITE_NEGATIVO && $levantarExcecao){
@@ -5941,7 +5935,6 @@ function getArraySaldoOSItem($vocontratoconsumoitem, $levantarExcecao=true, $isE
 		$retorno[] = $saldovalor;		
 		$retorno[] = $vocontratoitembase;
 		$retorno[] = $msgcompl;
-	}
 	
 	return $retorno;	
 }
@@ -6270,13 +6263,29 @@ function existeEmpenhosContrato($votermo){
 	return array($temempenho,$colecao);	
 }
 
+function getValorSaldoEmpenhoColecao($colecaoEmpenho){
+    $retorno = 0;
+    foreach ($colecaoEmpenho as $registrobanco){
+        $vocontratoempenho = new voContratoEmpenho();
+        $vocontratoempenho->getDadosBanco($registrobanco);
+        $valor = $vocontratoempenho->valor;
+        if($vocontratoempenho->tipo == dominioTipoContratoEmpenho::$CD_TIPO_NA){
+            $valor *= -1;
+        }       
+        $retorno = somar($retorno, $valor);        
+    }    
+    return $retorno;
+}
+
 function getColecaoEmpenhosContrato($votermo, $cdugFonteRecurso=null){
 	$filtro = new filtroManterContratoEmpenho(false);	
 	$vocontratoempenho = new voContratoEmpenho();
 	$vocontratoempenho->cdUG = $cdugFonteRecurso;
 	$vocontratoempenho->vocontrato = clone $votermo;
 	$filtro->vocontratoempenho = $vocontratoempenho;
-	$dbcontratoempenho = new dbContratoEmpenho();
+	$filtro->vocontratoempenho->cdUG = $cdugFonteRecurso;
+	
+	$dbcontratoempenho = new dbContratoEmpenho();	
 	
 	$order = voContratoEmpenho::$nmAtrAno . " ASC,";
 	$order .= voContratoEmpenho::$nmAtrCdUG . " ASC,";
@@ -7605,6 +7614,25 @@ function isIncluirRemessaTCE($votermo){
 
 function isQtdMesesTermoValido($qtMeses){
     return isAtributoValido($qtMeses) && intval($qtMeses) != 0;
+}
+
+/**
+ * antigo licon
+ * @param vocontrato $votermo
+ * @return boolean
+ */
+function consultarDadosContratoEcontiTCE($votermo){
+    $filtro = new filtroManterContratoLicon(false);
+    $filtro->anoContrato = $votermo->anoContrato;
+    $filtro->cdContrato = $votermo->cdContrato;
+    $filtro->tipoContrato = $votermo->tipo;
+    $filtro->cdEspecieContrato = $votermo->cdEspecie;
+    $filtro->sqEspecieContrato = $votermo->sqEspecie;
+    $filtro->cdAtrOrdenacao = voContratoLicon::$nmAtrDhUltAlteracao;
+    
+    $dbcontratolicon = new dbContratoLicon();
+    $colecao = $dbcontratolicon->consultarTelaConsulta(new voContratoLicon(), $filtro);
+    return $colecao;
 }
 
 

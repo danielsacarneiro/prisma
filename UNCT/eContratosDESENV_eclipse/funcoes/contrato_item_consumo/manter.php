@@ -631,7 +631,6 @@ function iniciar(){
             class="camponaoobrigatorioalinhadodireita" size="12" required>
             <?php 
             echo getCheckBoxBoolean(voContratoConsumoItem::$ID_REQ_InAtualizarValor, voContratoConsumoItem::$ID_REQ_InAtualizarValor, "", true, " onClick='getValorItem(document.frm_principal.".voContratoConsumoItem::$nmAtrVlConsumo.")' ", "Atualizar.Valor");
-            echo " (Conforme estipulado quando da formalização do 3 TA de prorrogação, em reunião de planejamento, sobre os valores comprometidos.)";
             ?>
             </TD>
         </TR>

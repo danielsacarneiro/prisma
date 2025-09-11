@@ -5,7 +5,7 @@ include_once 'voContratoLicon.php';
   Class dbContratoLicon extends dbprocesso{
   	static $FLAG_PRINTAR_SQL = false;
   	
-  	function consultarPorChaveTela($vo, $isHistorico) {
+  	function consultarPorChaveTela($vo, $isHistorico=false) {
   		$nmTabela = $vo->getNmTabelaEntidade ( $isHistorico );
   		
   		$nmTabelaDemanda = voDemanda::getNmTabelaStatic ( false );

@@ -100,7 +100,9 @@ class filtroManterContratoEmpenho extends filtroManter {
 			$conector = "\n AND ";
 		}
 		if (isAtributoValido($vocontratoempenho->cdUG)) {
-			$filtro = $filtro . $conector . $nmTabela . "." . voContratoEmpenho::$nmAtrCdUG . " = " . getVarComoNumero($vocontratoempenho->cdUG);
+		    $atributo = "$nmTabela." . voContratoEmpenho::$nmAtrCdUG;
+			//$filtro = $filtro . $conector . $nmTabela . "." . voContratoEmpenho::$nmAtrCdUG . " = " . getVarComoNumero($vocontratoempenho->cdUG);
+			$filtro = $filtro . $conector . static::getSQLFiltroAtributoOuArray($vocontratoempenho->cdUG, $atributo);
 			$conector = "\n AND ";
 		}
 		if (isAtributoValido($vocontratoempenho->numDocSEI)) {

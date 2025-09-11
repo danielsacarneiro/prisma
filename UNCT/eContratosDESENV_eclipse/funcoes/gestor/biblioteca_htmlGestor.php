@@ -180,9 +180,10 @@ function getColecaoOrgaoLicitante($levantarExcecao=true){
  * @param string $orgaods
  * @return string
  */
-function getCdOrgaoLicitante($orgaods){
+function getCdOrgaoLicitante($orgaods){ 
+    $orgaods = str_replace("-PE", "", $orgaods);
 	//MARRETA PRA PLS´S PROFISCO
-    if(existeStr1NaStr2ComSeparador($orgaods, "PROFISC*PROFIS", FALSE) || $orgaods == "SEFAZ-PE"){
+    if(existeStr1NaStr2ComSeparador($orgaods, "PROFISC*PROFIS", FALSE) || $orgaods == "SEFAZ"){
         //situacoes bem especificas que, acaso nao forem satisfeitas, tenta-se com a busca abaixo na base
 		$retorno = voorgao::$CD_ORGAO_SEFAZ;		
 	}else{
@@ -192,7 +193,7 @@ function getCdOrgaoLicitante($orgaods){
 			    $voorgao = new voorgao();
 				$voorgao->getDadosBanco($registro);
 				$cdorgao = $voorgao->cd;
-				$dsorgao = $voorgao->sigla;
+				$dsorgao = $voorgao->sigla . " " . $voorgao->descricao;
 				if(existeStr1NaStr2($orgaods, $dsorgao)){
 					$retorno = $cdorgao;
 					break;
@@ -201,16 +202,6 @@ function getCdOrgaoLicitante($orgaods){
 		}
 	}
 	return $retorno;
-}
-
-function getColecaoOrgaoARP($levantarExcecao=true){
-	$dbprocesso = new dbgestor();
-	$filtro = new filtroManterGestor(false);
-	//$filtro->isValidarConsulta = false;
-	$filtro->inCaracteristicas = array(dominioCaracteristicasGestor::$CD_ORGAO_LICITANTE);
-	$filtro->cdAtrOrdenacao = vogestor::$nmAtrDescricao;
-	$colecao = $dbprocesso->consultarTelaConsulta($filtro);
-	return $colecao;
 }
 
 function getComboOrgaoLicitante($pArray, $cdSetor=null){

@@ -899,11 +899,30 @@ class filtroManter extends multiplosConstrutores {
 	}
 	
 	static function getVarSqlComoAtributoArrayOuComum($valor, $nmColunaComparacao){
+	    if($valor != null){
+	        if(is_array($valor)){
+	            $strfiltrotemp = $nmColunaComparacao . " IN (" . getSQLStringFormatadaColecaoIN($valor, true) . ")";
+	        }else{
+	            $strfiltrotemp = $nmColunaComparacao . " = " . getVarComoString ($valor);
+	        }
+	    }
+	    return $strfiltrotemp;
+	}
+	/**
+	 * 
+	 * @param string|int $valor
+	 * @param string $nmColunaComparacao
+	 * @return string
+	 */
+	static function getSQLFiltroAtributoOuArray($valor, $nmColunaComparacao, $isString=false){
 		if($valor != null){
 			if(is_array($valor)){
-				$strfiltrotemp = $nmColunaComparacao . " IN (" . getSQLStringFormatadaColecaoIN($valor, true) . ")";
+			    $strfiltrotemp = $nmColunaComparacao . " IN (" . getSQLStringFormatadaColecaoIN($valor, $isString) . ")";
 			}else{
-				$strfiltrotemp = $nmColunaComparacao . " = " . getVarComoString ($valor);
+			    if($isString){
+			        $valor = getVarComoString($valor);
+			    }			    
+			    $strfiltrotemp = $nmColunaComparacao . " = " . $valor;
 			}			
 		}
 		return $strfiltrotemp;		
@@ -919,7 +938,7 @@ class filtroManter extends multiplosConstrutores {
 	            if (is_array ($colecaoTpContrato)){
 	                $comparar = " $atributotemp IN (" . getSQLStringFormatadaColecaoIN ($colecaoTpContrato, true ) . ")";
 	            }else{
-	                $comparar =  " $atributotemp = " . getVarComoString ($tpcontratotemp);
+	                $comparar =  " $atributotemp = " . getVarComoString ($inFonteRecurso);
 	            }
 	            $retorno = $comparar;
 	        }

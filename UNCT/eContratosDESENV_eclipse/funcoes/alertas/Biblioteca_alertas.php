@@ -929,7 +929,8 @@ function setarPrioridadeAlta($colecao, &$log){
 									$vocontratotemp = clone $vocontrato;
 									$vocontratotemp->voUsuarioInfo = $vousuinfo;
 									$vocontratotemp->dbprocesso->copiarConexao($dbdemanda);									
-									$log .= getTextoHTMLDestacado("<br>INCLUSÃO AUTOMÁTICA DEMANDA PRORROGAÇÃO ".$vocontratotemp->getMensagemComplementarTelaSucesso());
+									$log .= getTextoHTMLDestacado("<br>Iniciar INCLUSÃO AUTOMÁTICA DEMANDA PRORROGAÇÃO (Sera.Prorrog.: '".$vocontratoinfo->inSeraProrrogado."') "
+									        .$vocontratotemp->getMensagemComplementarTelaSucesso());
 									$vodemanda = incluirDemandaContratoProrrogMonitoramento($vocontratotemp, $registro); 
 									$log .= "<br>INCLUSÃO SUCESSO " . $vodemanda->getMensagemRetornoTelaSucesso();						
 									//throw $exinex;

@@ -443,7 +443,17 @@ include_once ("voProcLicitatorio.php");
     	//a validacao do remessa se dá com o fechamento da demanda
     	//para verificar se o id eh obrigatorio ou nao
     	if(isIncluirRemessaTCE($this)){
-    	    $retorno["Id.Remessa.TCE"] = $this->idRemessaTCE;
+    	    $colecao = consultarDadosContratoEcontiTCE($this);
+    	    $temlicon = !isColecaoVazia($colecao);
+    	    if($temlicon){
+    	        $vocontratolicon = new voContratoLicon();
+    	        $vocontratolicon->getDadosBanco($colecao[0]);
+    	        $situacao = $vocontratolicon->situacao;
+    	        $temliconvalido = in_array($situacao, array_keys(dominioSituacaoContratoLicon::getColecaoIncluidoSucesso()));
+    	    }
+    	    if(!$temliconvalido){
+    	        $retorno["Id.Remessa.TCE"] = $this->idRemessaTCE;
+    	    }    	    
     	}   	
     	
     	//isso pq os dados da lei ja estao no contratoinfo para o termo mater
@@ -1124,6 +1134,24 @@ include_once ("voProcLicitatorio.php");
 	
 	function getChaveHTMLIdHiddenContrato(){
 		return $this->getValorChaveHTML();
+	}
+	
+	function getTextoDadosLinkDetalhar(){
+	    $conectorTemp = "| ";	    
+	    if(isAtributoValido($this->dtAssinaturaSQL)){
+	        $retorno .= $conector . "Ass.:" . getData($this->dtAssinaturaSQL);
+	        $conector = $conectorTemp;
+	    }
+	    
+	    if(isAtributoValido($this->dtAssinaturaSQL)){
+	        $retorno .= $conector . "Vl.Global: " . getMoeda($this->vlGlobalSQL);
+	        $conector = $conectorTemp;
+	    }
+	    
+	    if(isAtributoValido($retorno)){
+	        $retorno = " $retorno";
+	    }
+	    return  $retorno;
 	}
 		
 }

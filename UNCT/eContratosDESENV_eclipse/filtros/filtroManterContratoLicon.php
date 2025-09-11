@@ -38,7 +38,10 @@ class filtroManterContratoLicon extends filtroManter {
 	var $mesDtRegistro = "";
 	var $anoDtRegistro = "";
 	var $obs = "";
-		
+	
+	var $vocontrato;
+	
+			
 	function getFiltroFormulario() {
 		$this->anoDemanda = @$_POST [voContratoLicon::$nmAtrAnoDemanda];
 		$this->cdDemanda = @$_POST [voContratoLicon::$nmAtrCdDemanda];
@@ -83,7 +86,7 @@ class filtroManterContratoLicon extends filtroManter {
 			// anoDefault foi definido como constante na index.php
 			// echo "setou o ano defaul";
 			;
-		}
+		}		
 		
 		$nmAtributoACompararDtRegistro = "$nmTabela." . voContratoLicon::$nmAtrDhUltAlteracao;
 		if (isAtributoValido($this->anoDtRegistro)) {		

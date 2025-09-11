@@ -243,9 +243,9 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                         			$contrato .= ": ".$empresa;
                         		}
                         }
+                        echo getHTMLTRAbreConsulta($voAtual);
                         
                 ?>
-                <TR class="dados">
                     <TD class="tabeladados">
                     <?php 
                     //echo getHTMLRadioButtonConsulta("rdb_consulta", "rdb_consulta", $voAtual);	

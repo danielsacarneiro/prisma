@@ -882,9 +882,11 @@ class dbDemandaTramitacao extends dbprocesso {
 	 * 
 	 * @param vodemanda $vo
 	 * @param voDemandaTramitacao $voDemandaTramitacao
+	 * @return boolean
 	 */
-	function atualizarSEIDistribuicao($vo, $voDemandaTramitacao){
-	    try{
+	function atualizarSEIDistribuicao($vo, $voDemandaTramitacao, $levantarExcecao = true){
+	    $retorno = false;
+	    //try{
 	        if($voDemandaTramitacao != null){
 	            $cdSetorDestino = $voDemandaTramitacao->cdSetorDestino;
 	        }	
@@ -902,9 +904,14 @@ class dbDemandaTramitacao extends dbprocesso {
     	        }
     	        if(isAtributoValido($sei)){
     	            $iddadosUsu = getIdComponenteHTMLPorChave(voDemanda::$nmAtrCdPessoaRespUNCT, voDemanda::$ID_REQ_ChaveDadosProxUsuarioFila);
-    	            $dadosUsu = getAtributoHTMLGETouPOST($iddadosUsu);
+    	            $dadosUsu = getAtributoHTMLGETouPOST($iddadosUsu); 
     	            $vousuarioinfo = voUsuarioInfo::getVOUsuarioInfoDeChaveDadosDistribuicao($dadosUsu);
     	            $loginusu = getLoginDeEmail($vousuarioinfo->email);
+    	            if(!isAtributoValido($loginusu)){
+    	                //se nao veio da pagina, tenta pegar do vo
+    	                $vousuarioinfo = getUsuarioInfoVO($cdrespdemanda);
+    	                $loginusu = getLoginDeEmail($vousuarioinfo->email);
+    	            }
     	            
     	            if(isAtributoValido($loginusu)){
     	                $objWS = getObjetoComunicacaoSEI();
@@ -912,7 +919,7 @@ class dbDemandaTramitacao extends dbprocesso {
     	                if(isAtributoSEIValido($ret)){
     	                    $arrayunidades = $ret->UnidadesProcedimentoAberto;
     	                    if(isAtributoSEIValido($arrayunidades)){
-    	                        $idGEAC = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC);
+    	                        $idGEAC = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC_APOST);
     	                        //$idGEAC = "110007702"
     	                        $objetoUnidade = getRegistroPorIdUnidade($arrayunidades, $idGEAC);
     	                        if(isAtributoSEIValido($objetoUnidade)){
@@ -933,10 +940,14 @@ class dbDemandaTramitacao extends dbprocesso {
     	                                    if($status){
     	                                        $vo->acrescentarMsgComplementarRetornoTela("SEI atribuído ao usuário '$nome($loginusu)'.");
     	                                    }else{
-    	                                        $vo->acrescentarMsgComplementarRetornoTela("Falha ao atribuir SEI ao usuário '$nome($loginusu)'.");
+    	                                        $msgFim = "Falha ao atribuir SEI ao usuário '$nome($loginusu)'.";
+    	                                        //$vo->acrescentarMsgComplementarRetornoTela($msgFim);
+    	                                        return validaLevantaExcecao(new excecaoGenerica($msgFim, 0, null, $vo), $levantarExcecao); 
     	                                    }
-    	                                }else{
-    	                                    $vo->acrescentarMsgComplementarRetornoTela("Possível atribuição automática do SEI '$sei' para '$loginusu'.");
+    	                                }else{    	                                    
+    	                                    $msgFim = "Id. do usuário a atribuir é inválido. Login: '$loginusu'.";
+    	                                    //$vo->acrescentarMsgComplementarRetornoTela($msgFim);
+    	                                    return validaLevantaExcecao(new excecaoGenerica($msgFim, 0, null, $vo), $levantarExcecao);
     	                                }    	                                
     	                            }else{
     	                                $nome = $usuAtribuicao->Nome;
@@ -945,21 +956,44 @@ class dbDemandaTramitacao extends dbprocesso {
     	                                
     	                                $vo->acrescentarMsgComplementarRetornoTela("SEI '$sei' atribuído ao usuário '$nome' na unidade.");
     	                            }
+    	                        }else{
+    	                            $msgFim = "Unidade aberta não autorizada para atribuição automática no SEI.";
+    	                            //$vo->acrescentarMsgComplementarRetornoTela($msgFim);
+    	                            return validaLevantaExcecao(new excecaoGenerica($msgFim, 0, null, $vo), $levantarExcecao);    	                            
     	                        }
+    	                    }else{
+    	                        $msgFim = "O SEI '$sei' não possui unidades abertas.";
+    	                        //$vo->acrescentarMsgComplementarRetornoTela($msgFim);
+    	                        return validaLevantaExcecao(new excecaoGenerica($msgFim, 0, null, $vo), $levantarExcecao);    	                        
     	                    }
-    	                }	                
-    	            }else{    	                
-    	                $vo->acrescentarMsgComplementarRetornoTela("Não identificado usuário para atribuição automática no SEI.");
+    	                }else{
+    	                    $msgFim = "Erro ao consultar dados SEI.";
+    	                    //$vo->acrescentarMsgComplementarRetornoTela($msgFim);
+    	                    return validaLevantaExcecao(new excecaoGenerica($msgFim, 0, null, $vo), $levantarExcecao);    	                    
+    	                }
+    	            }else{
+    	                $msgFim = "Não identificado usuário para atribuição automática no SEI."; 
+    	                //$vo->acrescentarMsgComplementarRetornoTela($msgFim);
+    	                return validaLevantaExcecao(new excecaoGenerica($msgFim, 0, null, $vo), $levantarExcecao);
     	            }
     	        }else{
-    	            $vo->acrescentarMsgComplementarRetornoTela("SEI não informado para atribuição automática.");
+    	            $msgFim = "SEI não informado para atribuição automática.";
+    	            //$vo->acrescentarMsgComplementarRetornoTela($msgFim);
+    	            return validaLevantaExcecao(new excecaoGenerica($msgFim, 0, null, $vo), $levantarExcecao);    	            
     	        }
     	    }else{
-    	        $vo->acrescentarMsgComplementarRetornoTela("Responsável não selecionado para atribuição automática no SEI.");
+    	        $msgFim = "Responsável não selecionado para atribuição automática no SEI.";
+    	        //$vo->acrescentarMsgComplementarRetornoTela($msgFim);
+    	        return validaLevantaExcecao(new excecaoGenerica($msgFim, 0, null, $vo), $levantarExcecao);    	        
     	    }
-	    }catch (Exception $ex){
-	        $vo->acrescentarMsgComplementarRetornoTela("Erro atribuindo automaticamente usuário ao SEI: <br> " . $ex->getMessage());
-	    }	    
+	    /*}catch (Exception $ex){
+	        $msgFim = "Erro atribuindo automaticamente usuário ao SEI: <br> " . $ex->getMessage();
+	        //$vo->acrescentarMsgComplementarRetornoTela($msgFim);
+	        return validaLevantaExcecao(new excecaoGenerica($msgFim, 0, null, $vo), $levantarExcecao);	        
+	    }*/	
+	    
+	    $retorno = true;
+	    return $retorno;
 	}
 	
 	/**
@@ -1013,11 +1047,12 @@ class dbDemandaTramitacao extends dbprocesso {
 	                    if(isAtributoSEIValido($ret)){
 	                        $arrayunidades = $ret->UnidadesProcedimentoAberto;
 	                        $temunidades = isAtributoSEIValido($arrayunidades);
-	                        $idGEAC = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC);
+	                        $idGEAC[] = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC);
+	                        $idGEAC[] = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC_APOST);
 	                        //$idGEAC = "110007702"
 	                        $objetoUnidade = getRegistroPorIdUnidade($arrayunidades, $idGEAC);	                        
 	                        if($temunidades && isAtributoSEIValido($objetoUnidade)){
-	                            $arrayatribuicao = array($objWS, $idGEAC);
+	                            $arrayatribuicao = array($objWS, $objetoUnidade->Unidade->IdUnidade);
 	                            
 	                            $incarac = $voDemandaTramitacao->inCaracteristicas;
 	                            $vodoc = $this->getVODocSEIInclusaoBloco();
@@ -1403,7 +1438,7 @@ class dbDemandaTramitacao extends dbprocesso {
 	 * @throws Exception
 	 * @return string
 	 */
-	function encaminharDemanda(&$vo, $comControleTransacao=true, $vocontratoatualizado=null, $isTramitacaoPrincipal=true, $forcarNAOalterarVOPAI=false) { 
+	function encaminharDemanda(&$vo, $comControleTransacao=true, $vocontratoatualizado=null, $isTramitacaoPrincipal=true, $forcarNAOalterarVOPAI=false, $levantarExcecaoSeNaoAtribuirSEI=false) { 
 		//se $isTramitacaoPrincipal == true, eh a primeira vez que entra no metodo e deve verificar se tem doc automatico pra incluir
 		//se for FALSE, eh porque ja passou por esse trecho e nao precisa passar de novo		
 
@@ -1482,6 +1517,22 @@ class dbDemandaTramitacao extends dbprocesso {
 				
 				//verifica envio de upload ao SEI
 				$this->enviarDocumentoAutomaticoSEI($vo);
+				
+				/** ATRIBUICAO AUTOMATICA **/
+				if(!$enviouSEI){
+				    //so atualiza usu se nao tramitou
+				    try{
+				        $this->atualizarSEIDistribuicao($voPaiFim, $vo);
+				    }catch ( Exception $ex ){
+				        $vo->acrescentarMsgComplementarRetornoTela("Erro ao atribuir Usuário SEI: " . $ex->getMessage());				        
+				        if($levantarExcecaoSeNaoAtribuirSEI){
+				            throw $ex;
+				        }
+				    }
+				}else{
+				    $vo->acrescentarMsgComplementarRetornoTela("ATENCAO: Não houve tentativa de associacao do SEI.");
+				}		
+				/** ATRIBUICAO AUTOMATICA **/
 								
 				// End transaction
 				if($controlarTRANSACAO){
@@ -1495,15 +1546,6 @@ class dbDemandaTramitacao extends dbprocesso {
 				}
 								
 				$this->confirmarEnvioEmailTramitacao($vo);				
-								
-				if(!$enviouSEI){
-				    //so atualiza usu se nao tramitou
-				    try{
-				        $this->atualizarSEIDistribuicao($voPaiFim, $vo);
-				    }catch ( Exception $ex ){
-				        $vo->acrescentarMsgComplementarRetornoTela("Erro ao atribuir Usuário SEI: " . $ex->getMessage());
-				    }				    
-				}                								
 			}
 			
 		} catch ( Exception $e ) {
@@ -1710,9 +1752,12 @@ class dbDemandaTramitacao extends dbprocesso {
 	 * @param string $registro
 	 * @param voDemandaTramitacao $vodemandaaux 
 	 * @param string $comControleTransacao
+     * @param boolean $forcarNAOalterarVOPAI
+     * @param boolean $levantarExcecaoSeNaoAtribuirSEI 
+	 * @return voDemandaTramitacao
 	 * @throws excecaoGenerica
 	 */
-	function atualizarEncaminhamentoDemanda($registro, $vodemandaaux, $comControleTransacao=true, $forcarNAOalterarVOPAI=false){
+	function atualizarEncaminhamentoDemanda($registro, $vodemandaaux, $comControleTransacao=true, $forcarNAOalterarVOPAI=false, $levantarExcecaoSeNaoAtribuirSEI=false){
 		//$vodemandatemp = $vodemandaaux = new voDemandaTramitacao();
 		$vousuinfo = $vodemandaaux->voUsuarioInfo;
 		$despacho = $vodemandaaux->textoTram;
@@ -1750,10 +1795,11 @@ class dbDemandaTramitacao extends dbprocesso {
 		$vodemandatemp->voUsuarioInfo = $vousuinfo;
 
 		//$this->encaminharDemanda($vodemandatemp, $comControleTransacao, null, true);
-		$this->encaminharDemanda($vodemandatemp, $comControleTransacao, null, true, $forcarNAOalterarVOPAI);
+		$vodemandaaux = $this->encaminharDemanda($vodemandatemp, $comControleTransacao, null, true, $forcarNAOalterarVOPAI, $levantarExcecaoSeNaoAtribuirSEI);
 
 		//$vodemandaaux = new voDemandaTramitacao();
 		$vodemandaaux->acrescentarMsgComplementarRetornoTela("Encaminhamento automático:" . $vodemandatemp->getMensagemRetornoTelaSucesso());
+		return $vodemandaaux;
 	}
 	
 	function atualizarDemandaExportacaoRoboApostilamento($registro, $comControleTransacao=true){

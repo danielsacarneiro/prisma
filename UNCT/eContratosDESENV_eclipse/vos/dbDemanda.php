@@ -2239,7 +2239,7 @@ class dbDemanda extends dbprocesso {
 						
 						$isLevantarExcecao = isAtributoValido ( $setorVistoExterno );
 						if ($isLevantarExcecao) {
-							$msgVistoExternoValor = "Por segurança, verifique se o valor do termo atende os parâmetros de envio '$setorVistoExterno'";
+						    $msgVistoExternoValor = "Por segurança, confirme a informação na manifestação do setor jurídico OU verifique se o valor do termo atende os parâmetros de envio '$setorVistoExterno'";
 							throw new excecaoGenerica ( "Fechamento não permitido: ausente análise $setorVistoExterno. $msgVistoExternoValor|" . $vocontratoDemanda->getCodigoContratoFormatado ( true ) . $msgtemp );
 						}
 					}
@@ -2341,7 +2341,7 @@ class dbDemanda extends dbprocesso {
 			if(isAtributoValido($cdSetorAtual)){
 				//com o setor atual eh possivel fazer uma tramitacao de orientacao para o mesmo setor atual
 				$vodemandaaux = new voDemandaTramitacao();
-				$vodemandaaux->copiarDadosDemanda($vo);
+				$vodemandaaux->copiarDadosDemanda($vo, false);
 				$vodemandaaux->voUsuarioInfo = $vousuinfo;
 				$vodemandaaux->textoTram = getTextoTramitacaoAutomatica("Redistribuicao automática de demanda.");				
 				
@@ -3220,7 +3220,7 @@ class dbDemanda extends dbprocesso {
     	       try{
     	           $array = consultarProcessoContratacaoTCE(array($token, $registro));
     	           $nmatributoretorno_pl = "id";
-    	       }catch(excecaoGenerica $ex){
+    	       }catch(Exception $ex){
     	           $cdorgaopl = $vocontratoinfo->cdOrgaoPL;
     	           if(!isAtributoValido($cdorgaopl)){
     	               throw new excecaoAtributoObrigatorio("Informe o órgão do PL!", null, $vocontratoinfo);
@@ -3310,7 +3310,7 @@ class dbDemanda extends dbprocesso {
 	        }
 	        
 	        //$vo = new voDemanda();
-	        $msg = "Publicação 'TCE' com o id $idContratoRemessaTCE registrada no econti na função '".vocontrato::getTituloJSP()."'";
+	        $msg = "Publicação 'TCE' com o id $idContratoRemessaTCE registrada na função '".vocontrato::getTituloJSP()."'";
 	        //$vo->acrescentarMsgComplementarRetornoTela($msg);
 	        
 	        //inicia a transacao
@@ -3426,7 +3426,8 @@ class dbDemanda extends dbprocesso {
         4° Volta no SEI e atribui a demanda ao apoio responsável. 
 	 */
 	function receberSEIDemanda($voDemanda, $levantarExcecao=true){
-	    $retorno = false;
+	    //PENSAR EM MUDAR O VODEMANDA PARA REGISTRO, QUE PERMITIRA TRAZER OS DADOS NECESSARIOS PARA A OPERACAO
+	    //COMO POR EX O LOGIN DO USU RESPONSAVEL USADO NA ATRIBUICAO AUTOMATICA DO SEI
 	    $sei = $voDemanda->prt;
 	    $seihtml = getSEIExibicaoPadraoEconti($sei);
 	    if(!isAtributoValido($sei)){
@@ -3470,30 +3471,33 @@ class dbDemanda extends dbprocesso {
 	    if(!isAtributoValido($cdSetorAtual)){
 	        return validaLevantaExcecao(new excecaoAtributoObrigatorio("Setor ATUAL da demanda não determinado.", null, $voDemanda), $levantarExcecao);
 	    }
-	    if($cdSetorAtual != dominioSetor::$CD_SETOR_GEAC){
-	        return validaLevantaExcecao(new excecaoGenerica("Setor ATUAL da demanda não permite a operação de recebimento.", 0, null, $voDemanda), $levantarExcecao);
+	    if($cdSetorAtual == dominioSetor::$CD_SETOR_GEAC){
+	        $dessetor = dominioSetor::getDescricao($cdSetorAtual);
+	        //significa que ela ja foi recebida manualmente pelo econti, quando deveria ser automatica
+	        return validaLevantaExcecao(new excecaoGenerica("Para recebimento, a demanda deve se encontrar em setor DIFERENTE de '$dessetor'.", 0, null, $voDemanda), $levantarExcecao);
 	    }
 	    
 	    $cdusuRespDemanda = $voDemanda->cdPessoaRespUNCT;
 	    if(!isAtributoValido($cdusuRespDemanda)){
 	        return validaLevantaExcecao(new excecaoAtributoObrigatorio("Demanda exige atribuição do responsável.", null, $voDemanda), $levantarExcecao);
 	    }
-	    
-	    throw new excecaoGenerica('CAAAAAAAAAAAAALMA');
-	    
+	    	    
 	    $textoTramitacao = "$datahora|$despacho";
 	    $votramitacao = new voDemandaTramitacao();
+	    $votramitacao->copiarDadosDemanda($voDemanda);
 	    $votramitacao->cdSetorOrigem = $voDemanda->cdSetorAtual;
 	    $votramitacao->cdSetorDestino = dominioSetor::$CD_SETOR_GEAC;	    
 	    $votramitacao->textoTram = getTextoTramitacaoAutomatica($textoTramitacao);
-	    $votramitacao->situacao = dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_EM_ANDAMENTO;
+	    $votramitacao->situacao = dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_EM_ANDAMENTO; 
 	    $votramitacao->dtReferencia = getDataHoje();
 	    $dbdemandatram = new dbDemandaTramitacao();
 	    
-	    /** 4 - ATRIBUIR USUARIO RESPONSAVEL NO SEI **/
-	    $dbdemandatram->atualizarEncaminhamentoDemanda(null, $votramitacao);
+	    //varDumpAdmin($votramitacao->cd . " " . $votramitacao->ano);
+	    //throw new excecaoGenerica('CAAAAAAAAAAAAALMA');
 	    
-	    return $retorno;
+	    
+	    /** 4 - ATRIBUIR USUARIO RESPONSAVEL NO SEI **/
+	    return $dbdemandatram->atualizarEncaminhamentoDemanda(null, $votramitacao, true, true, $levantarExcecao);
 	}
 	
 }

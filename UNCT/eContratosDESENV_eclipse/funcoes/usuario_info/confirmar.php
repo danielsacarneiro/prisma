@@ -7,7 +7,7 @@ inicioComValidacaoUsuario(true);
 $vo = new voUsuarioInfo();
 $vo->getDadosFormulario();
 
-//echo $vo->id;
+/*echo $vo->id;
 //var_dump($vo->colecaoSetor);
 
 //var_dump($vo->setor);
@@ -15,5 +15,7 @@ $vo->getDadosFormulario();
 
 putObjetoSessao("vo", $vo);
 
-header("Location: ../confirmar.php?class=".$vo->getNmClassProcesso(),TRUE,307);
+header("Location: ../confirmar.php?class=".$vo->getNmClassProcesso(),TRUE,307);*/
+
+redirecionarConfirmarVO($vo);
 ?>

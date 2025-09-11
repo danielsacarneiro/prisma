@@ -49,6 +49,12 @@ Class dominioTipoFonteRecurso extends dominio{
 	    );
 	}
 	
+	static function getCdUG($tpFonte){
+	    $colecao = static::getColecaoUG();
+	    $colecao = $colecao[$tpFonte];	    
+	    return $colecao;
+	}
+	
 	static function getTpFontePorUG($cdUG){
 	    $retorno = null;
 	    if(!isAtributoValido($cdUG)){

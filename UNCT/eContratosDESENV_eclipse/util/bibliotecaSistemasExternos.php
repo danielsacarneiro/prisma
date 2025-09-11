@@ -191,14 +191,25 @@ function consultarProcessoContratacaoTCE($array, $levantarExcecao=true){
     }catch(Exception $ex){
         //tenta buscar na SAD        
         try{
-            $arrayjson = acessoRemessaTCE::montarArrayJsonPLSAD($registro, acessoRemessaTCE::$CD_ENDPOINT_CONSULTAR_PL);
-            $retornoPL = envioRequisicaoSistemasExternos(array($token, $cnpj, $arrayjson, constantes::$CD_FUNCAO_PUBLICAR_TCE), $levantarExcecao);            
-        }catch(excecaoGenerica $ex){
+            //$arrayjson = acessoRemessaTCE::montarArrayJsonPLOutraUJ($registro, acessoRemessaTCE::$CD_ENDPOINT_LISTAR_PL);            
+            $arrayjson = acessoRemessaTCE::montarArrayJsonPL($registro, $cnpj, acessoRemessaTCE::$CD_ENDPOINT_LISTAR_PL, acessoRemessaTCE::$CD_UJ_SAD);            
+            $retornoPL = envioRequisicaoSistemasExternos(array($token, $cnpj, $arrayjson, constantes::$CD_FUNCAO_PUBLICAR_TCE), $levantarExcecao);
+            //o retorno do novo metodo eh distinto do anterior, dai a necessidade de ajustar o array
+            //varDumpAdmin($retornoPL);
+            $dados = $retornoPL[2];            
+            $dados = $dados["processoLicitatorios"];
+            $tamanho = sizeof($dados);
+            if($tamanho > 1){
+                throw new excecaoErroPublicacaoTCE("Mais de um processo de contratatação encontrado para os dados informados!");
+            }
+            $dados = $dados[0];
+            $retornoPL = array(2 => $dados);
+            //varDumpAdmin($dados);
+        }catch(Exception $ex){
             $ex->acrescentarMsgExcecao("Erro ao buscar processo de contratação na SAD!");
             throw $ex;
         }        
     }
-    
     return $retornoPL;
 }
 
@@ -809,11 +820,10 @@ function tratarExcecaoSistemasExternos($responsePNCP, $funcao, $levantarExcecao=
     }
     
     if(acessoSistemasExternos::$FLAG_PRINT_LOG){
-        echoo("RESPOSTA");
-        varDumpAdmin($responsePNCP);        
-        echoo("PARSE");
+        varDumpAdmin("RESPOSTA<br>" . $responsePNCP);
+        varDumpAdmin("PARSE");
         varDumpAdmin($parsedData);
-        echoo("HEADER");
+        varDumpAdmin("HEADER");
         varDumpAdmin($arrayHeader);
     }
     

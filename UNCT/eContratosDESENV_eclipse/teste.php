@@ -88,7 +88,7 @@ try{
 	//limparBlocoDocumento($idbloco, !$removertudo);
 	
 	$sei = "1500000377000032202506";
-	$class = getStdClassSEIProcesso($sei, null, "S", "S");
+	//$class = getStdClassSEIProcesso($sei, null, "S", "S");
 	//$stdClassSEI = new stdClassSEIProcesso($ret);
 	//$colecao = $stdClassSEI->UnidadesProcedimentoAberto;
 	
@@ -97,13 +97,37 @@ try{
 	
 	$dbdemanda = new dbDemanda();
 	$vodemanda = new voDemanda();
-	$vodemanda->cd = 547;
+	$vodemanda->cd = 557;
 	$vodemanda->ano = 2025;	 
 	
-	$vodemanda = $dbdemanda->consultarPorChaveTelaColecaoContrato($vodemanda);
+	//$vodemanda = $dbdemanda->consultarPorChaveTelaColecaoContrato($vodemanda);
 	//varDumpAdmin($vodemanda);
-	$dbdemanda->receberSEIDemanda($vodemanda);
+	//$retorno = $dbdemanda->receberSEIDemanda($vodemanda);
+	//varDumpAdmin($retorno->getMensagemRetornoTelaSucesso());
 	
+	$vocontratoconsumoitem = new voContratoConsumoItem();
+	$vocontratoeventoitem = new voContratoEventoItem();
+	$vocontrato = new vocontrato();
+	$vocontrato->anoContrato = 2022;
+	$vocontrato->tipo = 'P';
+	$vocontrato->cdContrato = 27;
+	$vocontrato->cdEspecie = 'TA';
+	$vocontrato->sqEspecie = 4;
+	
+	$vocontratoevento = new voContratoEvento();
+	$vocontratoevento->vocontrato = $vocontrato;
+	$vocontratoevento->sq = 5;
+	
+	$vocontratoeventoitem->vocontratoevento = $vocontratoevento;
+	$vocontratoeventoitem->cdItem = 5220467;
+	$vocontratoconsumoitem->vocontratoeventoitem = $vocontratoeventoitem;
+
+	$filtro = new filtroConsultarContratoConsumoItemSaldo(false);
+	setFiltroContratoConsumo($filtro, $vocontratoconsumoitem, true, true);
+	//varDumpAdmin(voentidade::getAtributosNaoEstaticos($filtro, false, true));
+	$filtro->isSaldoTACumulavel = false;	
+	$colecao = consultaSaldoUsadoPorAmbasAsAreas($filtro, $levantarExcecao);
+	varDumpAdmin($colecao);
 	
 	//varDumpAdmin($class->getValorAtributo($class::$ProcedimentoFormatado));	
 	//varDumpAdmin($class->Sigla);	

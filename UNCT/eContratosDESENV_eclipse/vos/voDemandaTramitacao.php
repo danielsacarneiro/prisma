@@ -349,12 +349,31 @@ include_once("voDemandaContrato.php");
 		return $retorno;
 	}
 	
-	function copiarDadosDemanda($vodemanda){
+	/**
+	 * 
+	 * @param voDemanda $vodemanda
+	 */
+	function copiarDadosDemanda($vodemanda, $comresponsaveis=true){
 		//$vodemanda = new voDemanda();
 		$this->ano = $vodemanda->ano;
 		$this->cd = $vodemanda->cd;
+		$this->prioridade = $vodemanda->prioridade;
+		$this->prt = $vodemanda->prt;
+		if($comresponsaveis){
+		    $this->copiarResponsaveis($vodemanda);
+		}		
 		$this->setContrato($vodemanda->getContrato());		
 	}
+	
+	function copiarResponsaveis($vodemanda){
+	    //$vodemanda = new voDemanda();
+	    $this->cdPessoaRespApoio = $vodemanda->cdPessoaRespApoio;
+	    $this->cdPessoaRespATJA= $vodemanda->cdPessoaRespATJA;
+	    $this->cdPessoaRespRevisor = $vodemanda->cdPessoaRespRevisor;
+	    $this->cdPessoaRespRevisorATJ = $vodemanda->cdPessoaRespRevisorATJ;
+	    $this->cdPessoaRespUNCT = $vodemanda->cdPessoaRespUNCT;
+	}
+	
 	
 }
 ?>

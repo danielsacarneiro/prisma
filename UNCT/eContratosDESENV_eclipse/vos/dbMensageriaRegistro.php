@@ -107,9 +107,9 @@ include_once(caminho_lib. "dbprocesso.obj.php");
   		if(isAtributoValido($emailOrgaoGestorSuperiorOpcional)){
   		    $arrayEmailORgaoSuperior = getEmailArrayFormatado($emailOrgaoGestorSuperiorOpcional);
   		    $arrayEmailGestor = array_merge($arrayEmailGestor, $arrayEmailORgaoSuperior);
-  		    $log = "Email orgao superior selecionado '$arrayEmailORgaoSuperior'<br>";
+  		    $log = "<br>Email orgao superior selecionado '$arrayEmailORgaoSuperior'<br>";
   		}else{
-  		    $log = "NÃO HÁ email orgao superior selecionado<br>";
+  		    $log = "<br>NÃO HÁ email orgao superior selecionado<br>";
   		}
   		
   		$arrayEmailGestorAlter = getEmailArrayFormatado($emailGestorAlternativo);

@@ -1272,7 +1272,11 @@ function getTextoLink($texto, $href, $javascript=null, $isJanelaAuxiliar=false, 
 	}
 	
 	if(isAtributoValido($textomouseover)){
-		$textomouseoverlink = "onMouseOver=\"toolTip('$textomouseover')\" onMouseOut=\"toolTip()\"";
+	    $size = 300;
+	    if(strlen($textomouseover) > 40){
+	        $size = 400;
+	    }
+		$textomouseoverlink = "onMouseOver=\"toolTip('$textomouseover', $size)\" onMouseOut=\"toolTip()\"";
 	}	
 	
 	$html = "<A id='lnkFramework$idalternativo' name='lnkFramework$idalternativo' " . $linktemp . " $novaJanela class='$class' $javascript $textomouseoverlink $onclicklink>$texto</A>";
