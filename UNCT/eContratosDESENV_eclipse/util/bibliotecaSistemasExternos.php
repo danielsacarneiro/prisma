@@ -238,7 +238,9 @@ function manterContratoSistemasExternos($endpoint, $array, $levantarExcecao=true
             $retorno = envioRequisicaoSistemasExternos(array($token, $cnpj, $arrayjson, $funcao), $levantarExcecao);
             
         }else if($funcao == constantes::$CD_FUNCAO_PUBLICAR_TCE){                        
-            $arrayjson = acessoRemessaTCE::montarArrayJsonContrato($registro, $cnpj, $endpoint, $arrayDadosAlternativosTeste);            
+            $arrayjson = acessoRemessaTCE::montarArrayJsonContrato($registro, $cnpj, $endpoint, $arrayDadosAlternativosTeste);
+            //varDumpAdmin($arrayjson);
+            //throw new excecaoGenerica("CAAAAAAAAAAAAAALMA");
             $retorno = envioRequisicaoSistemasExternos(array($token, $cnpj, $arrayjson, $funcao), $levantarExcecao);
         }else{
             throw new excecaoGenerica("Funcao sistemas externos nao reconhecida!");
@@ -774,10 +776,10 @@ function tratarExcecaoSistemasExternos($responsePNCP, $funcao, $levantarExcecao=
                 if($INT_status == excecaoErroPublicacaoSistemasExternos::$CD_STATUS_ACESSO_NEGADO){
                     $erro .= "ACESSO NEGADO!";
                     $conectorErro = "<br>";
-                }else if($INT_status == excecaoErroPublicacaoSistemasExternos::$CD_STATUS_ERRO_REGISTRO_EXISTENTE){
+                }/*else if($INT_status == excecaoErroPublicacaoSistemasExternos::$CD_STATUS_ERRO_REGISTRO_EXISTENTE){
                     $erro .= "REGISTRO EXISTENTE!";
                     $conectorErro = "<br>";
-                }  
+                }  */
                 
                 $msg = $arrayJSON_BODY['message'];
                 $str1 = "naturezaId";

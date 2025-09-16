@@ -133,6 +133,7 @@ function confirmar() {
 	        $arrayCdORgaoPAI[6]=false;	        
 	        $arrayCdORgaoPAI[7]=$descricaoPai ;
 	        $arrayCdORgaoPAI[8]=true;
+	        $msgVariosEmails = voMensageria::$MSG_INCLUSAO_VARIOS_EMAILS;
 	        ?> 
 			<TR>
                 <TH class="campoformulario" nowrap width=1%>Órgão Superior:</TH>
@@ -148,10 +149,7 @@ function confirmar() {
             </TR>
 			<TR>
                 <TH class="campoformulario" nowrap width=1%>Email(s):</TH>
-                <?php
-                $msgVariosEmails = voMensageria::$MSG_INCLUSAO_VARIOS_EMAILS;
-                ?>
-                <TD class="campoformulario" width="1%" colspan=3>
+                <TD class="campoformulario" colspan=3>
                 <INPUT type="text" onKeyUp="validarCampoTexto(this,100);" id="<?=vogestor::$nmAtrEmail?>" name="<?=vogestor::$nmAtrEmail?>"  value="<?php echo($vo->email);?>" <?=getMsgPadraoInputText($msgVariosEmails);?> class="camponaoobrigatorio" size="100" required>                
                 <?php
                 echo getTextoHTMLTagMouseOver("", $msgVariosEmails);

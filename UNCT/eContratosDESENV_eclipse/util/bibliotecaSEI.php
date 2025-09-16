@@ -1195,14 +1195,18 @@ function isAtributoSEIValido($param){
 }
 
 /**
- * Encontra e retorna o primeiro objeto do array que corresponde ao IdUnidade fornecido.
+ * Encontra o stclassunidade que corresponde ao IdUnidade fornecido.
+ * se um ID enviado, um objetostdclass eh retornado
+ * se um array de id enviado, um array de stdclass eh retornado
  *
  * @param array  $arrayDeItens O array contendo os objetos stdClass aninhados.
  * @param string $idUnidadeProcurado O IdUnidade a ser procurado dentro dos objetos 'Unidade'.
- * @return stdClassSEIUnidadeProcedimentoAberto|null Retorna o objeto completo (stdClass) que contém o IdUnidade correspondente,
+ * @return stdClassSEIUnidadeProcedimentoAberto[]
+ * Retorna colecao do objeto completo (stdClass) que contém o IdUnidade correspondente,
  * ou null se nenhum for encontrado.
  */
-function getRegistroPorIdUnidade(array $arrayDeItens, string|array $idUnidadeProcurado): ?stdClassSEIUnidadeProcedimentoAberto {
+function getRegistroPorIdUnidade(array $arrayDeItens, string|array $idUnidadeProcurado): ?array{
+    $retorno = null;
     if(!is_array($idUnidadeProcurado)){
         $idUnidadeProcurado = array($idUnidadeProcurado);
     }
@@ -1218,14 +1222,14 @@ function getRegistroPorIdUnidade(array $arrayDeItens, string|array $idUnidadePro
                 // Usamos === para comparação rigorosa (tipo e valor)
                 foreach ($idUnidadeProcurado as $idunidade) {
                     if ($stdclassUnidade->IdUnidade === $idunidade) {
-                        return $unidadeProcedimentoAberto; // Retorna o objeto completo assim que encontrar
+                        $retorno[] = $unidadeProcedimentoAberto;
                     }
                 }
             }
         }
     }
     
-    return null; // Retorna null se nenhum item correspondente for encontrado após a iteração
+    return $retorno; // Retorna null se nenhum item correspondente for encontrado após a iteração
 }
 
 /**
@@ -1276,7 +1280,8 @@ function lancarAndamentoSEI($SEI, $andamento, $parray=null){
         }        
         
         if(!isAtributoValido($idUnidade)){
-            $idUnidade = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC);
+            throw new excecaoErroSEI("Id. Unidade obrigatório para inclusão de andamento!");
+            //$idUnidade = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC);
         }        
         
         $array = array($idUnidade);
@@ -1340,8 +1345,10 @@ function atribuirProcessoUsuarioSEI($parray){
         $ret = executarComandoManual($objWS, "atribuirProcesso", $array);
         
         if($ret !== false){
+            //apos atribuir o processo na unidade, execuca o lancamento na mesma unidade
+            $parraylanc = array($objWS, $idUnidade);
             //acrescenta o andamento indicando a atribuicao
-            lancarAndamentoSEI($SEI, $andamento);
+            lancarAndamentoSEI($SEI, $andamento, $parraylanc); 
         }        
         
     }catch(Exception $ex){

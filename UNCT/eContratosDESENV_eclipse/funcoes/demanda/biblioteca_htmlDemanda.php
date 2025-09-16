@@ -2271,16 +2271,14 @@ function atualizarArquivoPublicacaoContratoTexto($datahtmlpublicacao, $arquivopu
 		throw new excecaoAtributoInvalido("Não existem demandas a atualizar.");
 	}
 	
-	$msgdemandaaatualizada = "<br> Num.Demandas atualizadas : " . $numDemandaAtualizada; 
-	if(isAtributoValido($conteudoExtra)){
-		$conteudoExtra .= $msgdemandaaatualizada;
-	}
-		
-	$log .= $msgdemandaaatualizada; 
+	$msgdemandaaatualizada = "<br> Num.Demandas atualizadas : " . $numDemandaAtualizada;		
+	$log .= $msgdemandaaatualizada;
+	
+	$conteudoExtra .= "<br>$log";
 	
 	if($numDemandaAtualizada > 0){
 		//enviar email
-		$log .= enviarEmailAtualizacaoPublicacao(false, $conteudoExtra);
+		$log .= enviarEmailAtualizacaoPublicacao(false, $conteudoExtra); 
 	}
 	
 	return $log;

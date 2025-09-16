@@ -32,6 +32,7 @@ class dbContratoEmpenho extends dbprocesso {
 	 */
 	function consultarTelaConsultaFiltro($filtro) {
 		//mudando o vo para vocontrato porque esta passarah a ser a tabela base da consulta
+		//static::$FLAG_PRINTAR_SQL = true;
 		$vo = new voContratoEmpenho();
 		$isHistorico = $filtro->isHistorico;
 		$isConsultaPorChave = false;

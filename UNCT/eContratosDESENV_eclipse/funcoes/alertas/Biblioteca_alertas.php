@@ -882,7 +882,7 @@ function enviarEmailDiretoria($enviarEmail, $count = 0, $msgAproveitavel = null)
 function setarPrioridadeAlta($colecao, &$log){
 	$dbdemanda = new dbDemanda();
 	$idusu = getIdUsuarioLogado();
-	$isusubatch = $idusu == constantes::$CD_USU_VISITANTE;
+	$isusubatch = isUsuarioVisitante($idusu);
 	if($isusubatch){
 		$log .= "<br>Executando JOB-USUÁRIO BATCH";
 		$vousuinfo = getVOUsuarioBatch();

@@ -47,5 +47,14 @@ class excecaoErroPublicacaoSistemasExternos extends excecaoGenerica
 	    //varDumpAdmin($this);
 	    return existeStr1NaStr2PHP($str, $this->messagePNCP);
 	}
+	
+	function isErroInternoServidor(){
+	    $str = "HTTP/1.1 500 Internal Server Error";
+	    varDumpAdmin("MESSAGEM ERRO");
+	    varDumpAdmin($this->messagePNCP);
+	    //return existeStr1NaStr2PHP($str, $this->messagePNCP);	    
+	    return $str == $this->messagePNCP;
+	}
+	
 			
 }

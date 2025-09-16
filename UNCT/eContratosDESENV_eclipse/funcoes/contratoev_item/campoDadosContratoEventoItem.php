@@ -12,8 +12,8 @@ $tpdoc = $arrayConsumo[11];
 $array = explode(constantes::$CD_CAMPO_SEPARADOR, $chave);
 //varDumpAdmin($array);
 
+//varDumpAdmin($chave);
 if(array_key_exists($tpdoc, dominioTpDocConsumo::getColecao())){
-	//varDumpAdmin($chave);
 	echo getDadosContratoItemConsumo($chave, $tpdoc);
 }else{
 	echo getDadosContratoEventoItem($chave);

@@ -1569,14 +1569,9 @@ class dbDemanda extends dbprocesso {
 			$isApost = $vocontrato!= null && $vocontrato->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO;
 			$isSituacaoSistemasExternos = $vo->situacao == dominioSituacaoDemanda::$CD_SITUACAO_AGUARDANDO_LICON;
 			$isSituacaoArquivar = $vo->situacao == dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_ARQUIVADA;
-			
-			//para demandas de reajuste, nao cumuladas com mater, exige-se que o mater esteja assinado
-			$isTermoAssinado = isAtributoValido($vocontrato->dtAssinatura); 
-			if($isReajusteNaoNumerado && !$isDemandaMater && !$isTermoAssinado && !$isSituacaoArquivar){
-			    throw new excecaoGenerica ("Demanda de reajustamento exige contrato assinado!",0, null, $vocontrato);
-			}
-			
-			$vaiValidarcontrato = $isProrrog || $isSituacaoSistemasExternos; 
+						
+			//reajuste verifica se o termo foi assinado tb
+			$vaiValidarcontrato = $isProrrog || $isSituacaoSistemasExternos || $isDemandaReajuste; 
 			
 			if (! $temcontrato) {
 				throw new excecaoGenerica ( "Demanda de contrato exige informação do contrato." );
@@ -1611,6 +1606,13 @@ class dbDemanda extends dbprocesso {
 					$vocontratopk = null;
 				}
 			}
+			
+			//para demandas de reajuste, nao cumuladas com mater, exige-se que o mater esteja assinado
+			//varDumpAdmin($voContratoDemandaAtualizado);
+			$isTermoAssinado = isAtributoValido($vocontratopk->dtAssinatura);
+			if($isReajusteNaoNumerado && !$isDemandaMater && !$isTermoAssinado && !$isSituacaoArquivar){
+			    throw new excecaoGenerica ("Demanda de reajustamento exige contrato assinado!",0, null, $vocontrato);
+			}			
 			
 			$validarPublicacao = $isSituacaoSistemasExternos && !$isApost && !$isContratoPublicado; 
 			// throw new excecaoAlteracaoEspecificaInvalida("$isSituacaoSistemasExternos && !$isContratoPublicado && " . $vo->situacao);
@@ -3494,7 +3496,6 @@ class dbDemanda extends dbprocesso {
 	    
 	    //varDumpAdmin($votramitacao->cd . " " . $votramitacao->ano);
 	    //throw new excecaoGenerica('CAAAAAAAAAAAAALMA');
-	    
 	    
 	    /** 4 - ATRIBUIR USUARIO RESPONSAVEL NO SEI **/
 	    return $dbdemandatram->atualizarEncaminhamentoDemanda(null, $votramitacao, true, true, $levantarExcecao);

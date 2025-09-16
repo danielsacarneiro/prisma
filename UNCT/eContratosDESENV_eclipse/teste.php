@@ -100,10 +100,10 @@ try{
 	$vodemanda->cd = 557;
 	$vodemanda->ano = 2025;	 
 	
-	//$vodemanda = $dbdemanda->consultarPorChaveTelaColecaoContrato($vodemanda);
+	$vodemanda = $dbdemanda->consultarPorChaveTelaColecaoContrato($vodemanda);
 	//varDumpAdmin($vodemanda);
-	//$retorno = $dbdemanda->receberSEIDemanda($vodemanda);
-	//varDumpAdmin($retorno->getMensagemRetornoTelaSucesso());
+	$retorno = $dbdemanda->receberSEIDemanda($vodemanda);
+	varDumpAdmin($retorno->getMensagemRetornoTelaSucesso());
 	
 	$vocontratoconsumoitem = new voContratoConsumoItem();
 	$vocontratoeventoitem = new voContratoEventoItem();
@@ -123,40 +123,12 @@ try{
 	$vocontratoconsumoitem->vocontratoeventoitem = $vocontratoeventoitem;
 
 	$filtro = new filtroConsultarContratoConsumoItemSaldo(false);
-	setFiltroContratoConsumo($filtro, $vocontratoconsumoitem, true, true);
+	//setFiltroContratoConsumo($filtro, $vocontratoconsumoitem, true, true);
 	//varDumpAdmin(voentidade::getAtributosNaoEstaticos($filtro, false, true));
 	$filtro->isSaldoTACumulavel = false;	
-	$colecao = consultaSaldoUsadoPorAmbasAsAreas($filtro, $levantarExcecao);
-	varDumpAdmin($colecao);
-	
-	//varDumpAdmin($class->getValorAtributo($class::$ProcedimentoFormatado));	
-	//varDumpAdmin($class->Sigla);	
-	
+	//$colecao = consultaSaldoUsadoPorAmbasAsAreas($filtro, $levantarExcecao);
+	//varDumpAdmin($colecao);
 		
-	/*$voDemanda = new voDemanda();
-	//$voDemanda->cd = 480;
-	//$voDemanda->ano = 2025;
-	$SEI = "1500000165000190202381";
-	$voDemanda->prt = $SEI;
-	$voDemanda->tipo = dominioTipoDemanda::$CD_TIPO_DEMANDA_CONTRATO;
-	$voDemanda->situacao = dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_A_FAZER;
-	
-	$filtro = new filtroManterDocumento(false);
-	$filtro->vodemanda = $voDemanda;
-	$dbconexaoDemanda = new dbDocumento();	
-	$colecao = $dbconexaoDemanda->consultarDocumentoDemanda($filtro);		
-	$colecaoDemanda = getColecaoVOEntidadeDeUMAColecaoRegistroArray(array($colecao, new voDemanda()));	
-	
-	$voDemandaconsulta = new voDemanda();
-	$voDemandaconsulta->cd = 480;
-	$voDemandaconsulta->ano = 2025;	
-	$chave = $voDemandaconsulta->getValorChavePrimaria();
-	
-	$arrayparam = array($colecao, new voDocumento());
-	$arrayparam[6] = array(voDemanda::$nmAtrAno => $voDemandaconsulta->ano, voDemanda::$nmAtrCd => $voDemandaconsulta->cd);
-	$colecaoDocs = getColecaoVOEntidadeDeUMAColecaoRegistroArray($arrayparam);	
-	imprimeColecao($colecaoDocs);*/
-	
 	?>
 
 <HTML>

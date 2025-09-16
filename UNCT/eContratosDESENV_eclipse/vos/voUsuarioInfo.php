@@ -197,12 +197,7 @@ class voUsuarioInfo extends vousuario{
 	function getMensagemComplementarTelaSucesso(){
 		$retorno = "Usuário informações adicionais: " . $this->name . " (".complementarCharAEsquerda($this->id, "0", TAMANHO_CODIGOS).")";
 		return $retorno; 
-	}	
+	}
 	
-	function isUsuarioBatch() {
-		$idusuario = constantes::$CD_USUARIO_BATCH;
-		return $this->id == $idusuario; 
-	}	
-
 }
 ?>

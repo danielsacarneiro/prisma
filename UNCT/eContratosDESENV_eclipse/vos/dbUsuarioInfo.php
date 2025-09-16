@@ -207,12 +207,17 @@ class dbUsuarioInfo extends dbprocesso {
 	 * @param string $cdSetor
 	 * @return boolean
 	 */
-	function isUsuarioPertenceAoSetor($cdSetor) {
+	function isUsuarioPertenceAoSetor($cdSetor, $idusu=null) {
 		$retorno = true;
+		if(!isAtributoValido($idusu)){
+		    $idusu = get_current_user_id ();
+		}		
+		$isusujob = isUsuarioVisitante($idusu) || isUsuarioBatch($idusu);
 
-		if($cdSetor != null){
+		if(!$isusujob && $cdSetor != null){
 			$filtro = new filtroManterUsuario(false);
-			$filtro->id = get_current_user_id ();
+			$filtro->id = $idusu;
+			$filtro->setCdHistorico("N", new voUsuarioInfo());
 			$filtro->cdSetor = $cdSetor;
 			$colecao = $this->consultarSetorUsuario($filtro);
 			$retorno = isColecaoVazia($colecao);
@@ -223,6 +228,7 @@ class dbUsuarioInfo extends dbprocesso {
 	}
 
 	function consultarSetorUsuario($filtro) {
+	    //static::$FLAG_PRINTAR_SQL = true;
 		$nmTabelaUsuInfo = voUsuarioInfo::getNmTabelaStatic ( false);
 		$nmTabelaWPUsers = vousuario::getNmTabelaStatic ( false);
 			

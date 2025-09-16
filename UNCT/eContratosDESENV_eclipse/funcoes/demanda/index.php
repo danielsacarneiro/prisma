@@ -1117,8 +1117,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                         $classColunaSituacao = dominioSituacaoDemanda::getCorColuna($cdSituacao);
                         //$situacao =  getHTMLSpan($situacao, "", dominioSituacaoDemanda::getCorColuna($cdSituacao));
                         
-                        $setor = dominioSetor::getDescricaoAtualizada($voAtual->cdSetor);                       
-                        
+                        $setor = dominioSetor::getDescricaoAtualizada($voAtual->cdSetor);                        
                         
                         $setorDestinoAtual = $colecao[$i][voDemandaTramitacao::$nmAtrCdSetorDestino];
                         //$setorDestinoAtual = $dominioSetor->getDescricao($setorDestinoAtual);
@@ -1128,10 +1127,6 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                         $tipo = dominioTipoDemanda::getDescricaoStatic($cdTipoDemanda);
                         $dsTpDemandaContrato = $voAtual->tpDemandaContrato;
                         $dsTpDemandaContrato = dominioTipoDemandaContrato::getDescricaoColecaoChave($dsTpDemandaContrato, false, dominioTipoDemandaContrato::getColecaoAntiga());
-
-                        /*if($voAtual->tpDemandaContrato != null){
-                         $tipo = "$tipo<br>$dsTpDemandaContrato";
-                         }*/
                         
                         $vocontratodematual = $voDemandaContrato->voContrato;
                         if(isContratoValido($vocontratodematual) && $voAtual->tipo == dominioTipoDemanda::$CD_TIPO_DEMANDA_CONTRATO){
@@ -1139,7 +1134,9 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                         	$tipo = "$tpTempContrato<br>$dsTpDemandaContrato";
                         }else if($voAtual->tpDemandaContrato != null){
                         	$tipo = "$tipo<br>$dsTpDemandaContrato";
-                        }
+                        }                        
+                        //varDumpAdmin($cdTipoDemanda);
+                        //varDumpAdmin($tipo);
                         
                         $empresa = $registro[vopessoa::$nmAtrNome];
                         //echooAdmin($empresa);
@@ -1260,7 +1257,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                               
                   $nmDivObjeto = "div".$chavedemanda;
                   $textodemanda = mb_strtolower($textodemanda);
-                  $textodemanda = truncarStringHTMLComDivExpansivel($nmDivObjeto, $textodemanda, 150);                  
+                  $textodemanda = truncarStringHTMLComDivExpansivel($nmDivObjeto, $textodemanda, 150);
                   ?>                    
                     <TD class="tabeladadosalinhadodireita"><?php echo $voAtual->ano;?></TD>
                     <TD class="tabeladadosdestacadonegrito"><?php echo complementarCharAEsquerda($voAtual->cd, "0", TAMANHO_CODIGOS)?></TD>

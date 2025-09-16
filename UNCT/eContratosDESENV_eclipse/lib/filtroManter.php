@@ -601,7 +601,7 @@ class filtroManter extends multiplosConstrutores {
 	/**
 	 * meetodo correto para consultar se eh caso de historico ou nao
 	 * eh preciso passar o voprincipal como parametro para que o sql saiba em que tabela validarah se eh caso de historico
-	 * @param string $cdHistorico
+	 * @param string $inHistorico
 	 * @param string $voPrincipal
 	 */
 	function setCdHistorico($inHistorico, $voPrincipal){

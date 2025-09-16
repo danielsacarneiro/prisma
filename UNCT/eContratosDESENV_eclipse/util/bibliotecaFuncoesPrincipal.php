@@ -1872,3 +1872,11 @@ function validaLevantaExcecao($excecao, $levantarExcecao){
     return false;
 }
 
+function isUsuarioBatch($idusu){
+    return $idusu == constantes::$CD_USUARIO_BATCH;
+}
+function isUsuarioVisitante($idusu){
+    return $idusu == constantes::$CD_USU_VISITANTE;
+}
+
+

@@ -884,7 +884,7 @@ class dbDemandaTramitacao extends dbprocesso {
 	 * @param voDemandaTramitacao $voDemandaTramitacao
 	 * @return boolean
 	 */
-	function atualizarSEIDistribuicao($vo, $voDemandaTramitacao, $levantarExcecao = true){
+	function atualizarSEIDistribuicao(&$vo, $voDemandaTramitacao, $levantarExcecao = true){
 	    $retorno = false;
 	    //try{
 	        if($voDemandaTramitacao != null){
@@ -897,7 +897,7 @@ class dbDemandaTramitacao extends dbprocesso {
 	         
     	    $cdrespdemanda = $vo->cdPessoaRespUNCT;
     	    $isResponsavelSelecionado = isAtributoValido($cdrespdemanda);
-    	    if($isResponsavelSelecionado){
+    	    if($isResponsavelSelecionado){    	        
     	        $sei = $vo->prt;
     	        if(!isAtributoValido($sei)){
     	            $sei = getAtributoHTMLGETouPOST(voDemanda::$ID_REQ_PRTPrincipal);
@@ -913,18 +913,27 @@ class dbDemandaTramitacao extends dbprocesso {
     	                $loginusu = getLoginDeEmail($vousuarioinfo->email);
     	            }
     	            
-    	            if(isAtributoValido($loginusu)){
+    	            if(isAtributoValido($loginusu)){    	                    	                
     	                $objWS = getObjetoComunicacaoSEI();
     	                $ret = getDadosConsultarSEI($sei, $objWS);
-    	                if(isAtributoSEIValido($ret)){
+    	                if(isAtributoSEIValido($ret)){    	                    
     	                    $arrayunidades = $ret->UnidadesProcedimentoAberto;
     	                    if(isAtributoSEIValido($arrayunidades)){
-    	                        $idGEAC = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC_APOST);
+    	                        $idGEAC[] = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC_APOST);
+    	                        $idGEAC[] = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC);
     	                        //$idGEAC = "110007702"
-    	                        $objetoUnidade = getRegistroPorIdUnidade($arrayunidades, $idGEAC);
+    	                        $arrayunidadeAberta = getRegistroPorIdUnidade($arrayunidades, $idGEAC);    	                        
+    	                        $numUnidadesAbertas = sizeof($arrayunidadeAberta);
+    	                        if($numUnidadesAbertas > 1){
+    	                            $msgFim = "Há mais de uma unidade aberta encontrada para atribuição de usuário ao SEI '$sei'.";    	                            
+    	                            return validaLevantaExcecao(new excecaoGenerica($msgFim, 0, null, $vo), $levantarExcecao);    	                            
+    	                        } 
+    	                        $objetoUnidade = $arrayunidadeAberta[0];
+    	                        $idunidade = $objetoUnidade->Unidade->IdUnidade;
     	                        if(isAtributoSEIValido($objetoUnidade)){
     	                            $usuAtribuicao = $objetoUnidade->UsuarioAtribuicao;
-    	                            $isSEIAtribuido = isAtributoSEIValido($usuAtribuicao);
+    	                            $idusutemp = $usuAtribuicao->IdUsuario;    	                            
+    	                            $isSEIAtribuido = isAtributoSEIValido($idusutemp);    	                            
     	                            if(!$isSEIAtribuido){
     	                                $parrayatrib[0] = $objWS;
     	                                $parrayatrib[3] = $loginusu;    	                                
@@ -933,9 +942,10 @@ class dbDemandaTramitacao extends dbprocesso {
     	                                $nome = $stClassUsu->Nome;
     	                                $login = $stClassUsu->Sigla;
     	                                
-    	                                if(isAtributoValido($idusu)){
-    	                                    $arrayatribuicao = array($objWS, $idusu, $sei, $idGEAC);
-    	                                    $arrayatribuicao[4] = "Processo atribuído ao usuário '$login'.";
+    	                                if(isAtributoValido($idusu)){   
+    	                                    //$objetoUnidade = new stdClassSEIUnidadeProcedimentoAberto($ret);
+    	                                    $arrayatribuicao = array($objWS, $idusu, $sei, $idunidade);
+    	                                    $arrayatribuicao[4] = "Processo atribuído ao usuário '$login'.";    	                                        	                                    
     	                                    $status = atribuirProcessoUsuarioSEI($arrayatribuicao);
     	                                    if($status){
     	                                        $vo->acrescentarMsgComplementarRetornoTela("SEI atribuído ao usuário '$nome($loginusu)'.");
@@ -1050,9 +1060,11 @@ class dbDemandaTramitacao extends dbprocesso {
 	                        $idGEAC[] = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC);
 	                        $idGEAC[] = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC_APOST);
 	                        //$idGEAC = "110007702"
-	                        $objetoUnidade = getRegistroPorIdUnidade($arrayunidades, $idGEAC);	                        
-	                        if($temunidades && isAtributoSEIValido($objetoUnidade)){
-	                            $arrayatribuicao = array($objWS, $objetoUnidade->Unidade->IdUnidade);
+	                        $objetoUnidadeArray = getRegistroPorIdUnidade($arrayunidades, $idGEAC);	                        
+	                        $objetoUnidade = $objetoUnidadeArray[0];
+	                        $idunidtemp = $objetoUnidade->Unidade->IdUnidade;
+	                        if($temunidades && isAtributoSEIValido($idunidtemp)){
+	                            $arrayatribuicao = array($objWS, $idunidtemp);
 	                            
 	                            $incarac = $voDemandaTramitacao->inCaracteristicas;
 	                            $vodoc = $this->getVODocSEIInclusaoBloco();
@@ -1517,12 +1529,13 @@ class dbDemandaTramitacao extends dbprocesso {
 				
 				//verifica envio de upload ao SEI
 				$this->enviarDocumentoAutomaticoSEI($vo);
-				
+								
 				/** ATRIBUICAO AUTOMATICA **/
 				if(!$enviouSEI){
 				    //so atualiza usu se nao tramitou
 				    try{
 				        $this->atualizarSEIDistribuicao($voPaiFim, $vo);
+				        //$vo->acrescentarMsgComplementarDeUmVO($voPaiFim);
 				    }catch ( Exception $ex ){
 				        $vo->acrescentarMsgComplementarRetornoTela("Erro ao atribuir Usuário SEI: " . $ex->getMessage());				        
 				        if($levantarExcecaoSeNaoAtribuirSEI){
@@ -2133,35 +2146,6 @@ class dbDemandaTramitacao extends dbprocesso {
 	 * @param string $log
 	 */
 	function tratarExcecaoTramitacao($ex, $controlarTRANSACAO, $voentidade = null, $log=null){	    
-	    /*----------------
-	    if($controlarTRANSACAO){
-	        $this->cDb->rollback ();
-	    }
-	    
-	    if(isAtributoValido($log)){
-	        $log = "<br>$log";
-	    }
-	    
-	    $isusuLogTrace = false;
-	     if($vousuinfo != null ){
-	     //$vousuinfo = new voUsuarioInfo();
-	     $isusuLogTrace = $vousuinfo->isUsuarioBatch()
-	     || existePeloMenosUmaCaracteristicaUsuario(array(dominioUsuarioCaracteristicas::$CD_CHEFE), "*", $vousuinfo->inCaracteristicas);
-	     }else{
-	     $isusuLogTrace = isUsuarioAdmin();
-	     }
-	    
-	    $msgexc = $log . $e->getMessage();
-	    $isusuLogTrace = true;
-	    if($isusuLogTrace){
-	        $trace = $e->getTraceAsString();
-	        $msgexc .= $log . "<br>TRACE COMPLETO: " . organizarLogTrace($trace);
-	    }
-	    
-	    $exnova = new excecaoGenerica($msgexc);
-	    throw $exnova;
-	    ----------------*/
-	    
 	    if($controlarTRANSACAO){
 	        $this->cDb->rollback ();
 	    }
