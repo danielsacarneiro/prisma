@@ -187,7 +187,7 @@ try{
             $colecaoDemandas[voARPItem::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$caixas) ;
             $colecaoDemandas[voSolicCompra::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$check) ;
             
-            if(isUsuarioChefia()){
+            if(isUsuarioAvancado()){
                 $colecaoGeral[voUsuarioInfo::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$usuarios) ;
             }
             
@@ -681,7 +681,10 @@ function getSecao($array){
     	$colecaoMenuLateralDemanda[voDemandaTramitacao::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$engrenagem);
     	$colecaoMenuLateralTabelas[voMensageriaRegistro::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$carta);
     }
-        
+     
+    $colecaoMenuLateralDemanda["Receber Demandas"] = array(dominioIcones::$ID_ICONE => dominioIcones::$engrenagem
+            , dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"".caminho_funcoesHTML . "demanda/receberDemanda.php\",true,false,false);");
+    
     $colecaoMenuLateralDemanda["Demanda por Usuário"] = array(dominioIcones::$ID_ICONE => dominioIcones::$usuarios
             , dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"".caminho_funcoesHTML."demanda_gestao/detalharDemandaUsuario.php\",true,false,false);");    
     

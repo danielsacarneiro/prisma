@@ -1247,14 +1247,15 @@ class voentidade extends multiplosConstrutores {
 	 * @param object $objeto Uma instância da classe.
 	 * @return array
 	 */
-	static function getAtributosNaoEstaticos(object $objeto, $apenasNomePropriedade=true, $apenasNaoNulos=false): array {
-	    // Cria uma instância da classe ReflectionClass a partir do objeto
-	    $reflexao = new ReflectionClass($objeto);
+	static function getAtributosNaoEstaticos(object $objeto, $apenasNomePropriedade=true, $apenasNaoNulos=false, $arrayNomesAtributosAprocurar=null): null|array {
+	    // Cria uma instância da classe ReflectionClass a partir do objeto	    
+	    $reflexao = new ReflectionClass($objeto);	    
+	    $isProcurarNome = !isColecaoVazia($arrayNomesAtributosAprocurar);
 	    
 	    // Obtém todas as propriedades da classe
 	    $propriedades = $reflexao->getProperties();
 	    
-	    $atributosNaoEstaticos = [];
+	    //$atributosNaoEstaticos = [];
 	    
 	    foreach ($propriedades as $propriedade) {
 	        $retornar = true;
@@ -1268,18 +1269,39 @@ class voentidade extends multiplosConstrutores {
 	        if($retornar){
 	            if (!$propriedade->isStatic()) {
 	                if($apenasNomePropriedade){
-	                    $atributosNaoEstaticos[] = $propriedade->getName();
+	                    $nomePropriedade = $propriedade->getName();
+	                    $propriValida = !$isProcurarNome || existeStringDoArrayNaStringParaEncontrar($nomePropriedade, $arrayNomesAtributosAprocurar);
+	                    if($propriValida){
+	                        $atributosNaoEstaticos[] = $nomePropriedade;
+	                    }	                    
 	                }else{
 	                    // Permite acesso a atributos privados/protegidos para pegar o valor
 	                    $propriedade->setAccessible(true);
+	                    $nomePropriedade = $propriedade->getName();
+	                    $propriValida = !$isProcurarNome || existeStringDoArrayNaStringParaEncontrar($nomePropriedade, $arrayNomesAtributosAprocurar);
+	                    //varDumpAdmin($propriValida . " && " .  $nomePropriedade);
 	                    //Adiciona o nome e o valor ao array de resultados
-	                    $atributosNaoEstaticos[$propriedade->getName()] = $propriedade->getValue($objeto);	                    
+	                    if($propriValida){
+	                       $atributosNaoEstaticos[$nomePropriedade] = $propriedade->getValue($objeto);
+	                    }
 	                }
 	            }
 	        }
 	    }
 	    
 	    return $atributosNaoEstaticos;
+	}
+	
+	static function incluirItemArrayAtributoEspecifico($arrayitem, $pArrayNmAtributosEspecificos=null){
+	    if($pArrayNmAtributosEspecificos == null){
+	        $pArrayNmAtributosEspecificos = array();
+	    }
+	    $idAtributo = $arrayitem[0];
+	    $nmAtributo = $arrayitem[1];
+	    $tpDadoAtributo = $arrayitem[2];
+	    $vlAtributo = $arrayitem[3];
+	    $pArrayNmAtributosEspecificos[$idAtributo] = array($nmAtributo, $tpDadoAtributo, $vlAtributo);
+	    return $pArrayNmAtributosEspecificos;
 	}
 	
 }

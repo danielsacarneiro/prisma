@@ -3084,6 +3084,20 @@ function formatarTpDemandaContrato($tpdemandacontrato){
     return $tpdemandacontrato;
 }
 
+/** 
+ * @param stdClassSEIUnidadeProcedimentoAberto[] $colecao
+ */
+function getColecaoUnidadesAbertasGEAC($colecao){
+    $retorno = null;
+    if(!isColecaoVazia($colecao)){
+        foreach ($colecao as $unidadeAberto){
+            if(dominioTabelas::isUnidadeGEAC($unidadeAberto->Unidade->IdUnidade)){
+                $retorno[] = $unidadeAberto;
+            }        
+        }
+    }
+    return $retorno;
+}
 
 
 ?>

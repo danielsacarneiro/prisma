@@ -709,7 +709,7 @@ class dbDemandaTramitacao extends dbprocesso {
 	 * 
 	 * RETORNA NULO se nao houver alteracao a fazer
 	 * @param voDemandaTramitacao $vo
-	 * @return boolean
+	 * @return voDemanda
 	 */
 	function getVODemandaPaiAAlterarEncaminhamento($vo){
 		$voDemanda = new voDemanda ();
@@ -724,100 +724,100 @@ class dbDemandaTramitacao extends dbprocesso {
 		$dbdemanda = $voDemanda->dbprocesso;
 		//$dbdemanda->copiarConexao($this);		
 		$voDemanda = $dbdemanda->consultarPorChaveVO($voDemanda, false);
-		
+
 		$this->alteraCampoFaseRegistro($voDemanda, $vo);
-		//validacao anterior a presente alteracao: deixei como esta, alterar no futuro
-		$isFaseAlterada = $this->isFaseTelaAlterada($vo);	
-		if($isFaseAlterada){
-			$voDemanda->fase = $vo->fase;
-			$dsAtributosAlterados .= "Fase*";
-		}		
+    		//validacao anterior a presente alteracao: deixei como esta, alterar no futuro
+    		$isFaseAlterada = $this->isFaseTelaAlterada($vo);	
+    		if($isFaseAlterada){
+    			$voDemanda->fase = $vo->fase;
+    			$dsAtributosAlterados .= "Fase*";
+    		}		
+    		
+    		$inMonitorarTela = $vo->inMonitorar;
+    		//$inMonitorarBanco = getAtributoTelaACompararBanco(voDemanda::$nmAtrInMonitorar);
+    		$inMonitorarBanco = $voDemanda->inMonitorar;
+    		$isInMonitorarAlterado = $inMonitorarTela != $inMonitorarBanco;
+    		if($isInMonitorarAlterado){
+    			$voDemanda->inMonitorar = $vo->inMonitorar;
+    			$dsAtributosAlterados .= "Monitorar*";
+    		}
+    				
+    		$arraytemprespdemanda = $this->setarResponsavelDemandaPaiAAlteracao($vousuinfo, $vo, $voDemanda, voDemanda::$nmAtrCdPessoaRespATJA, "cdPessoaRespATJA");
+    		$iscdPessoaRespATJAAlterado = $arraytemprespdemanda[0];		
+    		if($iscdPessoaRespATJAAlterado){
+    		    $dsAtributosAlterados .= "Juridico*";
+    		}		
+    				
+    		$arraytemprespdemanda = $this->setarResponsavelDemandaPaiAAlteracao($vousuinfo, $vo, $voDemanda, voDemanda::$nmAtrCdPessoaRespUNCT, "cdPessoaRespUNCT");		
+    		//$arraytemprespdemanda = $voDemanda->setAtributoTelaSeAlteradoArray($vo, "cdPessoaRespUNCT");
+    		$isCdPessoaRespUNCTAlterado = $arraytemprespdemanda[0];
+    		$cdusurespdemandaBASE = $arraytemprespdemanda[1];
+    		if($isCdPessoaRespUNCTAlterado){
+    		    $dsAtributosAlterados .= "Analista*";
+    		}		
+    
+    		$arraytemprespdemanda = $this->setarResponsavelDemandaPaiAAlteracao($vousuinfo, $vo, $voDemanda, voDemanda::$nmAtrCdPessoaRespRevisor, "cdPessoaRespRevisor");
+    		$isCdPessoaRevisorAlterado = $arraytemprespdemanda[0];
+    		if($isCdPessoaRevisorAlterado){
+    		    $dsAtributosAlterados .= "Revisor*";
+    		}		
+    		
+    		$arraytemprespdemanda = $this->setarResponsavelDemandaPaiAAlteracao($vousuinfo, $vo, $voDemanda, voDemanda::$nmAtrCdPessoaRespApoio, "cdPessoaRespApoio");
+    		$isCdPessoaRespApoioAlterado = $arraytemprespdemanda[0];
+    		if($isCdPessoaRespApoioAlterado){
+    		    $dsAtributosAlterados .= "Apoio*";
+    		}		
+    				
+    		$isSituacaoAlterada = false;
+    		//com o encaminhamento, a situacao fica, no minimo, EM ANDAMENTO
+    		if(!isAtributoValido($vo->situacao) || $vo->situacao == dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_ABERTA){
+    			$vo->situacao = dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_EM_ANDAMENTO;
+    		}		
+    		
+    		$isSituacaoAlterada = $voDemanda->setAtributoTelaSeAlterado($vo, "situacao");
+    		$isPrioridadeAlterada = $voDemanda->setAtributoTelaSeAlterado($vo, "prioridade");
+    		if($isSituacaoAlterada){
+    		    $dsAtributosAlterados .= "Situacao*";
+    		}
+    		if($isPrioridadeAlterada){
+    		    $dsAtributosAlterados .= "Prioridade*";
+    		}
+    		
+    		//$isPrioridadeAlterada = $voDemanda->setAtributoTelaSeAlterado($vo, "prioridade", null, true);	
+    		
+    		//se a demanda nao tiver SEI principal, coloca o SEI da tramitacao
+    		if(!isAtributoValido($voDemanda->prt)){
+    			if(isAtributoValido($vo->prt)){
+    				$voDemanda->prt = $vo->prt;
+    				$isSEIPrincipalAlterado = true;
+    				$dsAtributosAlterados .= "SEI*";
+    			}
+    		}
+    
+    		/*$STRLOG = 	"$isSituacaoAlterada
+    		        1|| $isFaseAlterada
+    		        2|| $isInMonitorarAlterado
+    		        3|| $iscdPessoaRespATJAAlterado
+    		        4|| $isCdPessoaRespUNCTAlterado
+    		        5|| $isCdPessoaRespApoioAlterado
+    		        6|| $isCdPessoaRevisorAlterado
+    		        7|| $isPrioridadeAlterada
+    		        8|| $isSEIPrincipalAlterado";		
+    		
+    		$STRLOG .= "<br> demanda prioridade:$prioriDemanda|tram prioridade:$prioriTram";
+    		varDumpAdmin($STRLOG);*/
+    		$temVOAlterado = $isSituacaoAlterada
+    		|| $isFaseAlterada
+    		|| $isInMonitorarAlterado
+    		|| $iscdPessoaRespATJAAlterado
+    		|| $isCdPessoaRespUNCTAlterado
+    		|| $isCdPessoaRespApoioAlterado
+    		|| $isCdPessoaRevisorAlterado
+    		|| $isPrioridadeAlterada
+    		|| $isSEIPrincipalAlterado;
 		
-		$inMonitorarTela = $vo->inMonitorar;
-		//$inMonitorarBanco = getAtributoTelaACompararBanco(voDemanda::$nmAtrInMonitorar);
-		$inMonitorarBanco = $voDemanda->inMonitorar;
-		$isInMonitorarAlterado = $inMonitorarTela != $inMonitorarBanco;
-		if($isInMonitorarAlterado){
-			$voDemanda->inMonitorar = $vo->inMonitorar;
-			$dsAtributosAlterados .= "Monitorar*";
-		}
-				
-		$arraytemprespdemanda = $this->setarResponsavelDemandaPaiAAlteracao($vousuinfo, $vo, $voDemanda, voDemanda::$nmAtrCdPessoaRespATJA, "cdPessoaRespATJA");
-		$iscdPessoaRespATJAAlterado = $arraytemprespdemanda[0];		
-		if($iscdPessoaRespATJAAlterado){
-		    $dsAtributosAlterados .= "Juridico*";
-		}		
-				
-		$arraytemprespdemanda = $this->setarResponsavelDemandaPaiAAlteracao($vousuinfo, $vo, $voDemanda, voDemanda::$nmAtrCdPessoaRespUNCT, "cdPessoaRespUNCT");		
-		//$arraytemprespdemanda = $voDemanda->setAtributoTelaSeAlteradoArray($vo, "cdPessoaRespUNCT");
-		$isCdPessoaRespUNCTAlterado = $arraytemprespdemanda[0];
-		$cdusurespdemandaBASE = $arraytemprespdemanda[1];
-		if($isCdPessoaRespUNCTAlterado){
-		    $dsAtributosAlterados .= "Analista*";
-		}		
-
-		$arraytemprespdemanda = $this->setarResponsavelDemandaPaiAAlteracao($vousuinfo, $vo, $voDemanda, voDemanda::$nmAtrCdPessoaRespRevisor, "cdPessoaRespRevisor");
-		$isCdPessoaRevisorAlterado = $arraytemprespdemanda[0];
-		if($isCdPessoaRevisorAlterado){
-		    $dsAtributosAlterados .= "Revisor*";
-		}		
-		
-		$arraytemprespdemanda = $this->setarResponsavelDemandaPaiAAlteracao($vousuinfo, $vo, $voDemanda, voDemanda::$nmAtrCdPessoaRespApoio, "cdPessoaRespApoio");
-		$isCdPessoaRespApoioAlterado = $arraytemprespdemanda[0];
-		if($isCdPessoaRespApoioAlterado){
-		    $dsAtributosAlterados .= "Apoio*";
-		}		
-				
-		$isSituacaoAlterada = false;
-		//com o encaminhamento, a situacao fica, no minimo, EM ANDAMENTO
-		if(!isAtributoValido($vo->situacao) || $vo->situacao == dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_ABERTA){
-			$vo->situacao = dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_EM_ANDAMENTO;
-		}		
-		
-		$isSituacaoAlterada = $voDemanda->setAtributoTelaSeAlterado($vo, "situacao");
-		$isPrioridadeAlterada = $voDemanda->setAtributoTelaSeAlterado($vo, "prioridade");
-		if($isSituacaoAlterada){
-		    $dsAtributosAlterados .= "Situacao*";
-		}
-		if($isPrioridadeAlterada){
-		    $dsAtributosAlterados .= "Prioridade*";
-		}
-		
-		//$isPrioridadeAlterada = $voDemanda->setAtributoTelaSeAlterado($vo, "prioridade", null, true);	
-		
-		//se a demanda nao tiver SEI principal, coloca o SEI da tramitacao
-		if(!isAtributoValido($voDemanda->prt)){
-			if(isAtributoValido($vo->prt)){
-				$voDemanda->prt = $vo->prt;
-				$isSEIPrincipalAlterado = true;
-				$dsAtributosAlterados .= "SEI*";
-			}
-		}
-
-		/*$STRLOG = 	"$isSituacaoAlterada
-		        1|| $isFaseAlterada
-		        2|| $isInMonitorarAlterado
-		        3|| $iscdPessoaRespATJAAlterado
-		        4|| $isCdPessoaRespUNCTAlterado
-		        5|| $isCdPessoaRespApoioAlterado
-		        6|| $isCdPessoaRevisorAlterado
-		        7|| $isPrioridadeAlterada
-		        8|| $isSEIPrincipalAlterado";		
-		
-		$STRLOG .= "<br> demanda prioridade:$prioriDemanda|tram prioridade:$prioriTram";
-		varDumpAdmin($STRLOG);*/		            
-		
-		if($isSituacaoAlterada 
-				|| $isFaseAlterada
-				|| $isInMonitorarAlterado
-				|| $iscdPessoaRespATJAAlterado
-				|| $isCdPessoaRespUNCTAlterado
-				|| $isCdPessoaRespApoioAlterado
-				|| $isCdPessoaRevisorAlterado
-				|| $isPrioridadeAlterada
-				|| $isSEIPrincipalAlterado){
-				    $dsAtributosAlterados = removerUltimaString("*", $dsAtributosAlterados);
-		
+		if($temVOAlterado){
+		      $dsAtributosAlterados = removerUltimaString("*", $dsAtributosAlterados);		
 			//$vo= new voDemandaTramitacao();
 			$retorno = $voDemanda;
 			$retorno->cdSetorDestino = $vo->cdSetorDestino;
@@ -922,12 +922,18 @@ class dbDemandaTramitacao extends dbprocesso {
     	                        $idGEAC[] = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC_APOST);
     	                        $idGEAC[] = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC);
     	                        //$idGEAC = "110007702"
-    	                        $arrayunidadeAberta = getRegistroPorIdUnidade($arrayunidades, $idGEAC);    	                        
-    	                        $numUnidadesAbertas = sizeof($arrayunidadeAberta);
+    	                        $arrayunidadeAberta = getRegistroPorIdUnidade($arrayunidades, $idGEAC);
+    	                        if($arrayunidadeAberta != null){
+    	                            $numUnidadesAbertas = sizeof($arrayunidadeAberta);
+    	                        }else{
+    	                            $msgFim = "Erro ao atribuir usuário: SEI '$sei' não está aberto.";
+    	                            return validaLevantaExcecao(new excecaoGenerica($msgFim, 0, null, $vo), $levantarExcecao);    	                            
+    	                        }
+    	                           	                        
     	                        if($numUnidadesAbertas > 1){
     	                            $msgFim = "Há mais de uma unidade aberta encontrada para atribuição de usuário ao SEI '$sei'.";    	                            
     	                            return validaLevantaExcecao(new excecaoGenerica($msgFim, 0, null, $vo), $levantarExcecao);    	                            
-    	                        } 
+    	                        }    	                        
     	                        $objetoUnidade = $arrayunidadeAberta[0];
     	                        $idunidade = $objetoUnidade->Unidade->IdUnidade;
     	                        if(isAtributoSEIValido($objetoUnidade)){
@@ -1448,9 +1454,16 @@ class dbDemandaTramitacao extends dbprocesso {
 	 * 
 	 * $forcarNAOalterarVOPAI INCLUIDO PARA IMPEDIR QUE O VODEMANDAPAI SEJA ALTERADO NA TRAMITACAO, POSTO ISSO SER O PADRAO DA TRAMITACAO PELA PAGINA
 	 * @throws Exception
-	 * @return string
+	 * @return voDemandaTramitacao
 	 */
-	function encaminharDemanda(&$vo, $comControleTransacao=true, $vocontratoatualizado=null, $isTramitacaoPrincipal=true, $forcarNAOalterarVOPAI=false, $levantarExcecaoSeNaoAtribuirSEI=false) { 
+	function encaminharDemanda(
+	        &$vo
+	        , $comControleTransacao=true
+	        , $vocontratoatualizado=null
+	        , $isTramitacaoPrincipal=true
+	        , $forcarNAOalterarVOPAI=false
+	        , $levantarExcecaoSeNaoAtribuirSEI=false
+	        , $arrayNomesAtributosVOPAIAAlterar=null) { 
 		//se $isTramitacaoPrincipal == true, eh a primeira vez que entra no metodo e deve verificar se tem doc automatico pra incluir
 		//se for FALSE, eh porque ja passou por esse trecho e nao precisa passar de novo		
 
@@ -1480,8 +1493,8 @@ class dbDemandaTramitacao extends dbprocesso {
 			
 			//O $forcarNAOalterarVOPAI EH PRA GARANTIR A TRAMITACAO SEM ALTERAR O DEMANDA PAI
 			//14/02/2025 ERRO QUE OCORRE NO JOB ALTERACAO DA PRIORIDADE
-			if(!$forcarNAOalterarVOPAI){
-				$voDemandaPaiAlterar = $this->getVODemandaPaiAAlterarEncaminhamento($vo);
+			if(!$forcarNAOalterarVOPAI){			    
+			    $voDemandaPaiAlterar = $this->getVODemandaPaiAAlterarEncaminhamento($vo);
 			}
 			
 			$this->incluirDemandaTramitacaoSEMControleTransacao ( $vo , $vocontratoatualizado); 
@@ -1501,7 +1514,17 @@ class dbDemandaTramitacao extends dbprocesso {
 					$log = "ID conexao " . $this->cDb->getIdConexao() . "<br>";
 					$vo->acrescentarMsgComplementarRetornoTela($log);
 					
-					$voDemandaPaiAlterar->dbprocesso->alterarApenasVODemanda($voDemandaPaiAlterar, false, $vocontratoatualizado, $vo);
+					$voDemandaPaiAlterar->limparMsgComplementarRetornoTela();					
+					$isAlteracaoEspecificaVOPAI = !isColecaoVazia($arrayNomesAtributosVOPAIAAlterar);
+					$dbAlteracaoDemanda = $voDemandaPaiAlterar->dbprocesso;
+					if(!$isAlteracaoEspecificaVOPAI){
+					    $dbAlteracaoDemanda->alterarApenasVODemanda($voDemandaPaiAlterar, false, $vocontratoatualizado, $vo);
+					}else{
+					    /** ALTERACAO ESPECIFICA DO VOPAI **/					    
+					    //FORMATO $arrayNomesAtributosVOPAIAAlterar[voDemandaTramitacao::$nmAtrInCaracteristicas] = array("inCaracteristicas", dominioTpDadosSQL::$CD_TP_DADO_STRING, $incarac);
+					    $this->alterarVOAtributosEspecificos($voDemandaPaiAlterar, $arrayNomesAtributosVOPAIAAlterar, false);					    
+
+					}					
 					$vo->setMsgComplementarRetornoTelaDeUmVO($voDemandaPaiAlterar);
 					$vo->acrescentarMsgComplementarRetornoTela("Alteração da demanda principal realizada.");
 				}				
@@ -1762,7 +1785,7 @@ class dbDemandaTramitacao extends dbprocesso {
 	
 	/**
 	 * usado para qualquer encaminhamento automatico
-	 * @param string $registro
+	 * @param array $registro
 	 * @param voDemandaTramitacao $vodemandaaux 
 	 * @param string $comControleTransacao
      * @param boolean $forcarNAOalterarVOPAI
@@ -1770,7 +1793,7 @@ class dbDemandaTramitacao extends dbprocesso {
 	 * @return voDemandaTramitacao
 	 * @throws excecaoGenerica
 	 */
-	function atualizarEncaminhamentoDemanda($registro, $vodemandaaux, $comControleTransacao=true, $forcarNAOalterarVOPAI=false, $levantarExcecaoSeNaoAtribuirSEI=false){
+	function atualizarEncaminhamentoDemanda($registro, $vodemandaaux, $comControleTransacao=true, $forcarNAOalterarVOPAI=false, $levantarExcecaoSeNaoAtribuirSEI=false, $arrayNomesAtributosVOPAIAAlterar=null){
 		//$vodemandatemp = $vodemandaaux = new voDemandaTramitacao();
 		$vousuinfo = $vodemandaaux->voUsuarioInfo;
 		$despacho = $vodemandaaux->textoTram;
@@ -1786,6 +1809,8 @@ class dbDemandaTramitacao extends dbprocesso {
 		    $vodemandatemp = voDemandaTramitacao::getVODeRegistroBanco($registro);
 		    $vodemandatemp->dbprocesso->copiarConexao($vodemandaaux->dbprocesso);
 		}
+		
+		$vodemandatemp->isForcarEnvioEmailTram = $vodemandaaux->isForcarEnvioEmailTram;
 		
 		//aqui tambem pode ser chamado pelo job, dai importante registrar o usuario job quando existir
 		$vodemandatemp->setUsuarioAlteracaoRegistro($cdusualteracaoaux);		
@@ -1805,13 +1830,13 @@ class dbDemandaTramitacao extends dbprocesso {
 		
 		$vodemandatemp->textoTram = $despacho;
 		$vodemandatemp->dtReferencia = getDataHoje();
-		$vodemandatemp->voUsuarioInfo = $vousuinfo;
-
+		$vodemandatemp->voUsuarioInfo = $vousuinfo;		
+		
 		//$this->encaminharDemanda($vodemandatemp, $comControleTransacao, null, true);
-		$vodemandaaux = $this->encaminharDemanda($vodemandatemp, $comControleTransacao, null, true, $forcarNAOalterarVOPAI, $levantarExcecaoSeNaoAtribuirSEI);
+		$vodemandaaux = $this->encaminharDemanda($vodemandatemp, $comControleTransacao, null, true, $forcarNAOalterarVOPAI, $levantarExcecaoSeNaoAtribuirSEI, $arrayNomesAtributosVOPAIAAlterar); 
 
 		//$vodemandaaux = new voDemandaTramitacao();
-		$vodemandaaux->acrescentarMsgComplementarRetornoTela("Encaminhamento automático:" . $vodemandatemp->getMensagemRetornoTelaSucesso());
+		$vodemandaaux->acrescentarMsgComplementarRetornoTela("Encaminhamento automático de demanda nº " . $vodemandaaux->sq);
 		return $vodemandaaux;
 	}
 	

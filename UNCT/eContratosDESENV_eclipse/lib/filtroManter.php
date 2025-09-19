@@ -10,6 +10,7 @@ class filtroManter extends multiplosConstrutores {
 	static $NM_DIV_FILTRO_EXPANSIVEL = "NM_DIV_FILTRO_EXPANSIVEL";	
 	static $ID_SESSAO_COUNT_FILTRO_SESSAO = "ID_SESSAO_COUNT_FILTRO_SESSAO";
 	static $ID_REQ_NmFiltroExportarPlanilha = "ID_REQ_NmFiltroExportarPlanilha";
+	static $ID_REQ_NmFiltroExportar = "ID_REQ_NmFiltroExportar";
 	static $CD_CAMPO_SUBSTITUICAO = "[[[[QEEWER_CD_CAMPO_SUBSTITUICAO_EREWFDSFS]]]]";
 	static $NmColCOUNTFiltroManter = "NmColCOUNTFiltroManter";
 	// ...............................................................
@@ -265,6 +266,11 @@ class filtroManter extends multiplosConstrutores {
 		return ($isConsultar && $isUtilizarSessao  && $existeFiltroSessao); 
 	}
 	
+	/**
+	 * 
+	 * @param filtroManter|filtroConsultar $filtro
+	 * @return filtroManter|filtroConsultar
+	 */
 	static function verificaFiltroSessao($filtro) {		
 		//echoo("FILTRO: " . $filtro->nmFiltro);
 		//session_start ();

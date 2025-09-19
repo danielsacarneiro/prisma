@@ -9,6 +9,7 @@ include_once(caminho_filtros . "filtroManterDemanda.php");
 try{
 //inicia os parametros
 inicio();
+$isUsuarioAdministrador = isUsuarioAdmin();
 
 $titulo = "CONSULTAR " . voDemanda::getTituloJSP();
 setCabecalho($titulo);
@@ -305,7 +306,6 @@ function exportarPlanilha(){
 	var url = "../exportarPlanilha.php?<?=filtroManter::$ID_REQ_NmFiltroExportarPlanilha . "=" . $filtro->nmFiltro?>";		
 	abrirJanelaAuxiliar(url, true, false, false);
 }
-
 </SCRIPT>
 <?=setTituloPagina($vo->getTituloJSP())?>
 
@@ -1021,8 +1021,10 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 				. getTextoLink("|<mark>FiltroDemandaPorUsuario</mark>", "#", "onClick='$jsSetFiltroDemandaUsuario;'");
 		
 		$linkSetFormTermoPrioritario = "&nbsp;"
-				. getTextoLink("|<mark>Termo.Prioritário</mark>", "#", "onClick='setFormTermoPrioritario();'");				
-				
+				. getTextoLink("|<mark>Termo.Prioritário</mark>", "#", "onClick='setFormTermoPrioritario();'");	
+
+        //$linkSetFormTermoPrioritario .= "&nbsp;"
+        //        . getTextoLink("|<mark>Receber.Demanda</mark>", "#", "onClick='receberDemanda();'");
 				
 				$filtro->jsAlternativoExportarPlanilha = "onClick='exportarPlanilha();'";
 				
@@ -1325,7 +1327,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 									?>                                                        
 									</TD>
 									<?php
-									if(isUsuarioAdmin()){
+									if($isUsuarioAdministrador){
 									    echo "<TD class='botaofuncao'>";
 									    echo getBotaoValidacaoAcesso("bttPublicarPNCP", "Publicar.PNCP", "botaofuncaop", false, false,true,false
 									            ,"onClick=\"javascript:publicar('".constantes::$CD_FUNCAO_PUBLICAR_PNCP."');\" accesskey='p'");									    
@@ -1354,6 +1356,27 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 
 </TBODY>
 </TABLE>
+<SCRIPT language="JavaScript" type="text/javascript">
+function receberDemanda(){
+    var isConsultaRealizada = <?=getExpressaoBooleanJS($filtro->isConsultaRealizada())?>;
+    var isConsultaVazia = <?=getExpressaoBooleanJS($tamanho>0)?>;    
+	var msg = "Operação 'RECEBER DEMANDA' selecionada!";
+	if(isConsultaRealizada && isConsultaVazia){
+		msg = "A operação implica em alteração das demandas consultadas, bem como dos SEIs relacionados!";
+	}else{
+		exibirMensagem("Para continuar, consulte as demandas que deseja processar!");
+		return false;
+	}
+
+	var confirmaPlanilha = confirm(msg + " Deseja continuar?");
+	if(!confirmaPlanilha){
+		return;
+	}
+		
+	var url = "../executarOperacao.php?<?=filtroManter::$ID_REQ_NmFiltroExportar. "=" . $filtro->nmFiltro?>";		
+	abrirJanelaAuxiliar(url, true, false, false);
+}
+</SCRIPT>
 </FORM>
 
 </BODY>

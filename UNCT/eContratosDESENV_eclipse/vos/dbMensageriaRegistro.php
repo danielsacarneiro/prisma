@@ -258,7 +258,9 @@ include_once(caminho_lib. "dbprocesso.obj.php");
   		//envia o email se nao for pra o SAFI ou, envia todo jeito se CONTRATO URGENTE
   		$isEnviarEmail = $isMonitorar || $isDemandaPrioridadeAlta;
   		$registrarEmailGEAC = $isEnviarEmail || $isContratoAVencerUrgente;
-  		$isEnviarEmail =  !$isApostEmpenho && !$iscontratoAssinado && ($isContratoAVencerUrgente || ($isEnviarEmail && (!$isProvavelSetorSAFI)));  		 
+  		$isEnviarEmail =  !$isApostEmpenho && !$iscontratoAssinado && ($isContratoAVencerUrgente || ($isEnviarEmail && (!$isProvavelSetorSAFI)));
+  		//para o caso do envio de email ser obrigatorio
+  		$isEnviarEmail = $isEnviarEmail || $voDemandaTram->isForcarEnvioEmailTram;
   		  		
   		//$voDemandaTram = new voDemandaTramitacao();
   		$cdUserUNCT = $voDemandaTram->cdPessoaRespUNCT;

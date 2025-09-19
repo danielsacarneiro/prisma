@@ -95,15 +95,20 @@ try{
 	//varDumpAdmin($colecao);
 	//varDumpAdmin($ret);
 	
-	$dbdemanda = new dbDemanda();
+
+	$filtroDemanda = new filtroManterDemanda(false);
 	$vodemanda = new voDemanda();
-	$vodemanda->cd = 557;
-	$vodemanda->ano = 2025;	 
+	$arraySEI = explode(";", "1500000024002346202535");
+	$vodemanda->prt = $arraySEI;
+	//$vodemanda->situacao = array_keys(dominioSituacaoDemanda::getColecaoAFazer());
+	//$filtroDemanda->cdSetorAtualExcludente = dominioSetor::$CD_SETOR_GEAC;
+	$filtroDemanda->vodemanda = $vodemanda;
 	
-	$vodemanda = $dbdemanda->consultarPorChaveTelaColecaoContrato($vodemanda);
-	//varDumpAdmin($vodemanda);
-	$retorno = $dbdemanda->receberSEIDemanda($vodemanda);
-	varDumpAdmin($retorno->getMensagemRetornoTelaSucesso());
+	$dbdemanda = new dbDemanda();
+	$colecaoPlanilhateste = $dbdemanda->consultarDemandasAReceber($filtroDemanda);
+	imprimeColecao($colecaoPlanilhateste);
+	
+	
 	
 	$vocontratoconsumoitem = new voContratoConsumoItem();
 	$vocontratoeventoitem = new voContratoEventoItem();

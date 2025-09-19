@@ -1628,8 +1628,7 @@ class dbprocesso {
 	 * @param string $pComControleTransacao
 	 * @param STRING $arrayAtributosEspecificosCdValor
 	 * @return STRING|string
-	 * @deprecated
-	 * 
+	 *  
 	 * EXEMPLO:	$arrayAtributosEspecificosCdValor[voContratoInfo::$nmAtrInSeraProrrogado] = "inSeraProrrogado";
   				$arrayAtributosEspecificosCdValor[voContratoInfo::$nmAtrSEIContratoSubstituto] = "SEIContratoSubstituto";
 	 */

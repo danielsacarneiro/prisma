@@ -115,15 +115,14 @@ class voDemanda extends voentidade {
 	var $isResponsavelApoioAlterado = null;
 	
 	var $inEnvioEmailApoio;
-	var $emailEnvioApoio;
+	var $emailEnvioApoio; 
 		
 	// ...............................................................
 	// Funcoes ( Propriedades e mÃ©todos da classe )
 	function __construct($arrayChave = null) {
 		parent::__construct ($arrayChave);
 		$this->temTabHistorico = true;
-		$class = self::getNmClassProcesso ();
-		$this->dbprocesso = new $class ();
+		$this->dbprocesso = new dbDemanda();
 		$this->colecaoContrato = array ();
 		
 		// retira os atributos padrao que nao possui

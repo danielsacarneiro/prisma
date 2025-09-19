@@ -852,6 +852,11 @@ function getBotaoSelecionar() {
 function getBotaoFechar() {
 	return getBotaoValidacaoAcesso ( "bttfechar", "Fechar", "botaofuncaop", false, true, false, true, "onClick='javascript:window.close();' accesskey='f'" );
 }
+
+function getBotaoVoltar($descricao = "Repetir") {
+    return getBotaoValidacaoAcesso ( "bttvoltar", $descricao, "botaofuncaop", false, true, false, true, "onClick='javascript:voltartela();' accesskey='v'" );
+}
+
 function getRodape() {
 	$isLupa = isLupa ();
 	// aqui guarda a informacao de ser o contexto de LUPA, quando ocultara alguns botoes
@@ -2847,7 +2852,7 @@ function inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar=false){
 	
 	$idutilizarSessao ="utilizarSessao";
 	$idnumTotalRegistros ="numTotalRegistros";
-	$idconsultar ="consultar";
+	$idconsultar =filtroManter::$nmAtrCdConsultar;//"consultar";
 	$funcao ="funcao";
 	$funcao_listar ="funcao_listar";
 	$idLupa = constantes::$ID_REQ_CD_LUPA;

@@ -137,7 +137,7 @@ function listarUsuariosSEI(nmdiv, chave){
 	            <TH class="campoformulario" nowrap width="1%">Características:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            <?php	            
-	            $isusuavancado = isUsuarioChefia(); 
+	            $isusuavancado = isUsuarioAvancado(); 
 	            $varJSisusuAvancado = getExpressaoBooleanJS($isusuavancado);
 	            $jsOnClickAdicional = "if(!($varJSisusuAvancado)){exibirMensagem('Usuário não tem permissão para alteração.');this.checked = this.defaultChecked;}";	            
 	            //$jsOnClickAdicional = "alert(1)";
@@ -159,6 +159,7 @@ function listarUsuariosSEI(nmdiv, chave){
 	            $comboIdFila = new select(dominioFilaUsuarioDistribuicao::getColecao());
 	            $idFila = voUsuarioInfo::$nmAtrIdFilaDistribuicao;
 	            $nmFila = $idFila . "[]";
+	            //varDumpAdmin($vo->idFilaDistribuicao);
 	            $arrayfila = array($idFila,$nmFila, $vo->idFilaDistribuicao, true, false, "camponaoobrigatorio", false, "", null, false);
 	            $arrayfila[10] = "multiple size=10";
 	            echo " |" . getTextoHTMLDestacado("Fila") . ":". $comboIdFila->getHtmlComboArray($arrayfila). getCheckboxSelecionaTodos("teste", $idFila);

@@ -3111,3 +3111,8 @@ async function mostrarConfirm(msg) {
   const resultado = await meuConfirmPersonalizado(msg);
   return resultado ;
 }
+
+function voltartela() {
+	alert(1);	
+    history.back();
+}

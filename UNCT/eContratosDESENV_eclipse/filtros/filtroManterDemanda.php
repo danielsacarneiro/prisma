@@ -7,6 +7,7 @@ require_once (caminho_funcoes . vocontrato::getNmTabela() . "/dominioAutorizacao
 class filtroManterDemanda extends filtroManter{	
 	public $nmFiltro = "filtroManterDemanda";
 	
+	static $NmColQtdDemandas = "NmColQtdDemandas";
 	static $NmColDtVigenciaReferenciaContratoDemanda = "NmColDtVigenciaReferenciaContratoDemanda";
 	
 	static $ID_REQ_InFiltroExportarPlanilhaRoboApost = "ID_REQ_InFiltroExportarPlanilhaRoboApost";
@@ -895,20 +896,27 @@ class filtroManterDemanda extends filtroManter{
 			$conector  = "\n AND ";
 		}
 		
-		if($this->vodemanda->prt != null){
-			$sqlFiltroPRTPrincipal = "$nmTabela." . voDemanda::$nmAtrProtocolo . " LIKE '%"			
-			. voDemandaTramitacao::getNumeroPRTSemMascara($this->vodemanda->prt,false)
-			. "%'";
-			
-			$filtro = $filtro . $conector
-			. "($sqlFiltroPRTPrincipal OR EXISTS (SELECT 'X' FROM " . $nmTabelaTramitacao
-			. " WHERE " 
-			. $nmTabela . "." . voDemanda::$nmAtrAno . "=" . $nmTabelaTramitacao. "." . voDemandaTramitacao::$nmAtrAno
-			. " AND " . $nmTabela . "." . voDemanda::$nmAtrCd . "=" . $nmTabelaTramitacao. "." . voDemandaTramitacao::$nmAtrCd
-			. " AND " . $nmTabelaTramitacao. "." . voDemandaTramitacao::$nmAtrProtocolo 
-			. " LIKE '%"			
-			. voDemandaTramitacao::getNumeroPRTSemMascara($this->vodemanda->prt,false)
-			. "%'))\n";
+		$prtfiltro = $this->vodemanda->prt;
+		if($prtfiltro != null){
+		    $atributotemp = "$nmTabela." . voDemanda::$nmAtrProtocolo;
+		    if(is_array($prtfiltro)){
+		        $strcolecaoPRT = getSQLStringFormatadaColecaoIN($prtfiltro, true);
+		        $filtro = $filtro . $conector . " $atributotemp IN ($strcolecaoPRT)";
+		    }else{
+    			$sqlFiltroPRTPrincipal = "$atributotemp LIKE '%"			
+    			        . voDemandaTramitacao::getNumeroPRTSemMascara($prtfiltro,false)
+    			. "%'";
+    			
+    			$filtro = $filtro . $conector
+    			. "($sqlFiltroPRTPrincipal OR EXISTS (SELECT 'X' FROM " . $nmTabelaTramitacao
+    			. " WHERE " 
+    			. $nmTabela . "." . voDemanda::$nmAtrAno . "=" . $nmTabelaTramitacao. "." . voDemandaTramitacao::$nmAtrAno
+    			. " AND " . $nmTabela . "." . voDemanda::$nmAtrCd . "=" . $nmTabelaTramitacao. "." . voDemandaTramitacao::$nmAtrCd
+    			. " AND " . $nmTabelaTramitacao. "." . voDemandaTramitacao::$nmAtrProtocolo 
+    			. " LIKE '%"			
+    			        . voDemandaTramitacao::getNumeroPRTSemMascara($prtfiltro,false)
+    			. "%'))\n";
+		    }
 		
 			$conector  = "\n AND ";
 		}

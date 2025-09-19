@@ -121,10 +121,10 @@ function confirmar() {
 	            </TD>	            
 	        </TR>
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">Setor:</TH>
+	            <TH class="campoformulario" nowrap width="1%"><?=getTextoHTMLDestacado("EXCEÇÃO")?>:</TH>
 	            <TD class="campoformulario">
 			            <?php 
-			            echo $comboVazio->getHtmlCombo($ID_REQ_CDSETOR_DESTINO,$ID_REQ_CDSETOR_DESTINO."[]", $vo->colecaoSetor, false, "camporeadonly", false,
+			            echo "Setor: " . $comboVazio->getHtmlCombo($ID_REQ_CDSETOR_DESTINO,$ID_REQ_CDSETOR_DESTINO."[]", $vo->colecaoSetor, false, "camporeadonly", false,
 			            	" size=10 multiple ");
 			            ?>
 			    </TD>

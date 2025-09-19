@@ -264,9 +264,28 @@ function contemElementoDiferente(array $arrayParaConsultar, array $colecaoString
     return false;
 }
 
-function isColecaoSemQualquerValor($recordset) {
-    return $recordset == null || $recordset == "" || (is_array($recordset) && (count($recordset)==0 || !isAtributoValido($recordset[0])));
+/**
+ * Verifica se um array está completamente vazio ou contém apenas valores nulos/vazios.
+ *
+ * @param array $array O array a ser verificado.
+ * @return bool Retorna true se o array estiver vazio, false caso contrário.
+ */
+function isColecaoSemQualquerValor(array $array): bool {
+    foreach ($array as $valor) {
+        // Se encontrar qualquer valor que não seja vazio, o array não é vazio.
+        // empty() retorna false para 0, "0", null, [], etc.
+        if (isAtributoValido($valor) || !empty($valor) || $valor === 0) { // Adicionando uma verificação para o caso de 0, pois empty(0) é true.
+            return false;
+        }
+    }
+    
+    // Se o laço for concluído, significa que todos os elementos são vazios.
+    return true;
 }
+
+/*function isColecaoSemQualquerValor($recordset) {
+    return $recordset == null || $recordset == "" || empty($recordset);
+}*/
 
 function getColunaEmLinha($recordset, $nmColuna, $pSeparador) {
 	$retorno = null;

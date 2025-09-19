@@ -1417,7 +1417,7 @@ SinReabrir S/N - sinalizador indicando se o processo deve ser reaberto automatic
         $temandamento = isAtributoValido($andamento);
         if($temandamento){
               try {
-                $retlancamento = lancarAndamentoSEI($SEI, $andamento);
+                  $retlancamento = lancarAndamentoSEI($SEI, $andamento, $parray);
               } catch (Exception $errolancamento) {
                 tratarExcecaoComMensagem($errolancamento, "Erro ao incluir andamento.");
               }

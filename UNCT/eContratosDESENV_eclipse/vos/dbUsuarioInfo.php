@@ -19,6 +19,7 @@ class dbUsuarioInfo extends dbprocesso {
 				$nmTabelaWPUsers . "." . vousuario::$nmAtrName,
 				$nmTabelaWPUsers . "." . vousuario::$nmAtrEmail,
 				"$nmTabelaUsuInfo." . voUsuarioInfo::$nmAtrInCaracteristicas,
+		        "$nmTabelaUsuInfo." . voUsuarioInfo::$nmAtrIdFilaDistribuicao,
 				"$nmTabelaUsuInfo." . voUsuarioInfo::$nmAtrSetor,
 				"$nmTabelaUsuInfo." . voUsuarioInfo::$nmAtrCdSetorVinculo,
 		        "$nmTabelaUsuInfo." . voUsuarioInfo::$nmAtrIdSEI,
@@ -273,6 +274,8 @@ class dbUsuarioInfo extends dbprocesso {
 			$this->cDb->rollback ();
 			throw $e;
 		}
+		
+		//return $vo;
 	}
 
 	/**

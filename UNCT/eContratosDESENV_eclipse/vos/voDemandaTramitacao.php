@@ -33,7 +33,8 @@ include_once("voDemandaContrato.php");
   	
   	var $infoDocAutomatico = "";
   	
-  	var $voDoc = null;  	
+  	var $voDoc = null;
+  	public $isForcarEnvioEmailTram = false; 
   	 
 // ...............................................................
 // Funcoes ( Propriedades e mÃ©todos da classe )

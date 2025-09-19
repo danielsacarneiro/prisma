@@ -886,22 +886,16 @@ inserirInputsFormConsultar($numTotalRegistros);
                         $inPrazoProrrogacao = $registro[voContratoInfo::$nmAtrInPrazoProrrogacao];
                         
                         //$inSeraProrrogado = dominioSimNao::getDescricao($voAtual->inSeraProrrogado);
-                        $inSeraProrrogado = $registro[filtroConsultarContratoConsolidacao::$NmColInSeraProrrogadoConsolidado];
-                        $inSeraProrrogado = dominioSimNao::getDescricao($inSeraProrrogado);
+                        $strSeraProrrogado = $registro[filtroConsultarContratoConsolidacao::$NmColInSeraProrrogadoConsolidado];
+                        $inSeraProrrogado = dominioSimNao::getDescricao($strSeraProrrogado);
                         $inprorrogavel = $registro[filtroConsultarContratoConsolidacao::$NmColInProrrogavel];
                         $inprorrogacaoExcepcional = $registro[filtroConsultarContratoConsolidacao::$NmColInProrrogacaoExcepcional];
-                        if($inPrazoProrrogacao == null){
+                        if(!isAtributoValido($inPrazoProrrogacao) && !isAtributoValido($strSeraProrrogado)){
                         	$inprorrogavel = $inprorrogacaoExcepcional= getTextoHTMLDestacado(constantes::$DS_OPCAO_NAO_INFORMADO, "red", false);
                         	$inSeraProrrogado = getTextoHTMLTagMouseOver(getTextoHTMLDestacado(constantes::$DS_SIM)
                         			, voMensageria::$MSG_IN_VERIFICAR_SERA_PRORROGADO);
                         	 
                         }else{
-                        	//se nao permitir qualquer prorrogacao, nao sera prorrogado, ainda que o contratoinfo informe algo diferente
-                        	//dai destacar a informacao que esta incorreta no contratoinfo
-                        	/*if(!$inprorrogavel && !$inprorrogacaoExcepcional && $inSeraProrrogado == constantes::$DS_SIM){
-                        		$inSeraProrrogado = getTextoHTMLTagMouseOver(getTextoHTMLDestacado($inSeraProrrogado)
-                        				, voMensageria::$MSG_IN_VERIFICAR_SERA_PRORROGADO);
-                        	}*/
                         	if($inSeraProrrogado == filtroConsultarContratoConsolidacao::$CD_ATENCAO){
 	                        		$inSeraProrrogado = getTextoHTMLTagMouseOver(getTextoHTMLDestacado(constantes::$DS_NAO)
 	                        				, voMensageria::$MSG_IN_VERIFICAR_SERA_PRORROGADO);
@@ -998,7 +992,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                     <TD class="tabeladados"><?php echo $dsPessoa?></TD>
                     <TD class="tabeladados"><?php echo $objeto?></TD>
 					<TD class="tabeladados" width=1%><?php echo $gestor?></TD>
-                    <TD class="tabeladados" nowrap><?php echo $inSeraProrrogado?></TD>
+                    <TD class="tabeladados" nowrap><?php echo getTextoHTMLNegrito($inSeraProrrogado)?></TD>
                     <TD class="tabeladados" nowrap><?php echo $inprorrogavel?></TD>					
 					<TD class="tabeladados" nowrap><?php echo $inprorrogacaoExcepcional?></TD>
 					<TD class="tabeladados" nowrap><?php echo dominioSimNao::getDescricao($voAtual->inEscopo)?></TD>

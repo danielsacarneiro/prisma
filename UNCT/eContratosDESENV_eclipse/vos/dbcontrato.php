@@ -934,7 +934,8 @@ class dbcontrato extends dbprocesso {
 		$isApostComoTA = $isApost && $isProrrog; 
 		$isTermoQuitacao = $vo->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOQUITACAO;
 		$tipo = $vo->tipo;
-		$dtAssinatura = $vo->dtAssinatura;		
+		$dtAssinatura = $vo->dtAssinatura;	
+		$isContratoAssinado = isAtributoValido($dtAssinatura);
 				
 		//se for convalidado, tem que ser nao valida data		
 		/*if(!isAtributoValido($vo->inPGEModeloPadrao)){
@@ -949,22 +950,14 @@ class dbcontrato extends dbprocesso {
 			//$vo = new vocontrato();
 			$vo->inCaracteristicas = $caracteristicas = voentidade::acrescentaValorAtributoMultiplo($caracteristicas, dominioTipoDemandaContrato::$CD_NAO_VALIDA_DATA);
 		}
+		//so valida mesmo quando o termo for assinado
 		$naovalidadata = isAtributoValido($caracteristicas) && existeItemNoArrayOuString(dominioTipoDemandaContrato::$CD_NAO_VALIDA_DATA, $caracteristicas);
-		
-		//$vo = new vocontrato();
-		isTipoContratoValido($vo, $naovalidadata);
-		
-		/*$dtInclusao = getDataDeDataHoraHTML($vo->dhInclusao);		
-		//var_dump($dtInclusao);
-		$isInclusaoMenor2023 = isAtributoValido($dtInclusao) && isDataFimMaiorDataInicio($dtInclusao, "01/01/2023");
-		$isInclusaoMenor2025 = isAtributoValido($dtInclusao) && isDataFimMaiorDataInicio($dtInclusao, "10/04/2025");
+		//$naovalidadata = $naovalidadata || !$isContratoAssinado;
 		
 		isTipoContratoValido($vo, $naovalidadata);
-		if(!$naovalidadata && !$isInclusaoMenor2025 && $isMater && $tipo == dominioTipoContrato::$CD_TIPO_CONTRATO){ 
-			throw new excecaoAtributoInvalido("Tipo '".dominioTipoContrato::getDescricao($tipo)."' descontinuado para novos contratos MATER. Utilize o tipo '".dominioTipoContrato::$DS_TIPO_SEFAZ."'");
-		}*/
+
 		$tratarComoApost = $isApost && !$isApostComoTA; 
-		if($tratarComoApost && !isAtributoValido($dtfimvigencia)){ 
+		if($isContratoAssinado && $tratarComoApost && !isAtributoValido($dtfimvigencia)){ 
 			throw new excecaoAtributoObrigatorio("Indique a data de fim de vigência para o apostilamento.", null, null, $vo);
 		}
 		
@@ -1030,8 +1023,7 @@ class dbcontrato extends dbprocesso {
 						Para mudança da data de fim de vigência, verifique se o termo não se trata de uma 'PRORROGAÇÃO' ou 'MOD.VIGÊNCIA'.", null, null, $vocontratotemp);
 			}
 		}
-		
-		$isContratoAssinado = isAtributoValido($dtAssinatura);						
+								
 		if($isContratoAssinado){
 			validarEmpenhosContrato($vo);
 				

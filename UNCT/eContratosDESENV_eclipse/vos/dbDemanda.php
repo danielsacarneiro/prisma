@@ -118,7 +118,8 @@ class dbDemanda extends dbprocesso {
 				$nmTabelaProcLic . "." . voProcLicitatorio::$nmAtrCdPregoeiro,
 				$nmTabelaProcLic . "." . voProcLicitatorio::$nmAtrCdCPL,
 				getSQLNmContratada ( true, true, vocontrato::$nmAtrContratadaContrato ),
-				"COALESCE ($nmTabelaTramitacao." . voDemandaTramitacao::$nmAtrCdSetorDestino . ",$nmTabela." . voDemanda::$nmAtrCdSetor . ") AS " . voDemanda::$nmAtrCdSetorAtual 
+		        static::getSQLAtributoCdSetorAtualDemanda($nmTabela, $nmTabelaTramitacao),
+				//"COALESCE ($nmTabelaTramitacao." . voDemandaTramitacao::$nmAtrCdSetorDestino . ",$nmTabela." . voDemanda::$nmAtrCdSetor . ") AS " . voDemanda::$nmAtrCdSetorAtual 
 		);
 		
 		$pArrayColunasExtrasNmContratada = array (
@@ -238,6 +239,52 @@ class dbDemanda extends dbprocesso {
 		//static::$FLAG_PRINTAR_SQL = true;
 		return $this->consultarTelaConsulta ( new voDemanda (), $filtro );
 	}
+	
+	/**
+	 * 
+	 * @param filtroManter|filtroManterDemanda $filtro
+	 * @return void|string|array
+	 */
+	function consultarDemandasAReceber($filtro) {
+	    //static::$FLAG_PRINTAR_SQL = true;	    
+	    $vo = $filtro->voPrincipal;
+	    if( $vo == null){
+	        $vo = new voDemanda();
+	        $filtro->voPrincipal = $vo;
+	    }
+	    $isHistorico = ("S" == $filtro->cdHistorico);
+	    $nmTabela = $vo->getNmTabelaEntidade($isHistorico);
+	    $nmTabelaTramitacao = voDemandaTramitacao::getNmTabela();
+	    $nmTabelaMAXTramitacao = "nmTabelaMAXTramitacao";
+	    
+	    $arrayColunasRetornadas = array (
+	            "COUNT(*) AS " . filtroManterDemanda::$NmColQtdDemandas,
+	            static::getSQLAtributoCdSetorAtualDemanda($nmTabela, $nmTabelaTramitacao),
+	            "$nmTabela.*",
+	    );
+	    
+	    $atributosGroup = voDemandaTramitacao::$nmAtrCd . "," . voDemandaTramitacao::$nmAtrAno;
+	    // o proximo join eh p pegar a ultima tramitacao apenas, se houver
+	    $queryJoin = "";
+	    $queryJoin .= "\n LEFT JOIN (";
+	    $queryJoin .= " SELECT MAX(" . voDemandaTramitacao::$nmAtrSq . ") AS " . voDemandaTramitacao::$nmAtrSq . "," . $atributosGroup . " FROM " . $nmTabelaTramitacao . " GROUP BY " . $atributosGroup;
+	    $queryJoin .= ") $nmTabelaMAXTramitacao";
+	    $queryJoin .= "\n ON " . $nmTabela . "." . voDemandaTramitacao::$nmAtrAno . " = $nmTabelaMAXTramitacao." . voDemandaTramitacao::$nmAtrAno;
+	    $queryJoin .= "\n AND " . $nmTabela . "." . voDemandaTramitacao::$nmAtrCd . " = $nmTabelaMAXTramitacao." . voDemandaTramitacao::$nmAtrCd;
+	    
+	    // agora pega dos dados da ultima tramitacao, se houver
+	    $queryJoin .= "\n LEFT JOIN ";
+	    $queryJoin .= $nmTabelaTramitacao;
+	    $queryJoin .= "\n ON " . $nmTabelaTramitacao . "." . voDemandaTramitacao::$nmAtrAno . " = $nmTabelaMAXTramitacao." . voDemandaTramitacao::$nmAtrAno;
+	    $queryJoin .= "\n AND " . $nmTabelaTramitacao . "." . voDemandaTramitacao::$nmAtrCd . " = $nmTabelaMAXTramitacao." . voDemandaTramitacao::$nmAtrCd;
+	    $queryJoin .= "\n AND " . $nmTabelaTramitacao . "." . voDemandaTramitacao::$nmAtrSq . " = $nmTabelaMAXTramitacao." . voDemandaTramitacao::$nmAtrSq;
+	    
+	    $filtro->groupby = voDemanda::$nmAtrProtocolo;
+	    
+	                    
+	    return parent::consultarMontandoQueryTelaConsulta ( $vo, $filtro, $arrayColunasRetornadas, $queryJoin );	
+	}
+	
 	/**
 	 * consulta da tela de demanda
 	 * 
@@ -2913,8 +2960,7 @@ class dbDemanda extends dbprocesso {
 	}
 	
 	/**
-	 * alterar especifico da demanda permite inclusao de encaminhamento
-	 *         	
+	 * alterar especifico da demanda permite inclusao de encaminhamento         	
 	 * @param array $pArrayNmAtributos
 	 */
 	function alterarVOAtributosEspecificosDemanda($vodemanda, $pArrayNmAtributos, $registrodemanda = null, $levantarExcecao = true) {
@@ -3432,22 +3478,33 @@ class dbDemanda extends dbprocesso {
 	    //COMO POR EX O LOGIN DO USU RESPONSAVEL USADO NA ATRIBUICAO AUTOMATICA DO SEI
 	    $sei = $voDemanda->prt;
 	    $seihtml = getSEIExibicaoPadraoEconti($sei);
+	    $situacaodemanda = $voDemanda->situacao;
+	    
 	    if(!isAtributoValido($sei)){
 	        return validaLevantaExcecao(new excecaoAtributoInvalido("SEI obrigatório para processamento da demanda."), $levantarExcecao);
+	    }
+	    
+	    if(in_array($situacaodemanda, array_keys(dominioSituacaoDemanda::getColecaoEncerrada()))){
+	        return validaLevantaExcecao(new excecaoAtributoInvalido("Situação '".dominioSituacaoDemanda::getDescricao($situacaodemanda)."' não permitida para processamento da demanda."), $levantarExcecao);
 	    }
 	    
 	    $objWS = getObjetoComunicacaoSEI();
 	    /** 1 - ABRE A DEMANDA/CONSULTA O SEI **/
 	    $stdClassSEI = getStdClassSEIProcesso($sei, $objWS, "S", "S");
 	    $unidadesAberto = $stdClassSEI->colecaoUnidadesProcedimentoAberto;
-	    $qtdUnidades = sizeof($unidadesAberto);
+	    $colecaoGEAC = getColecaoUnidadesAbertasGEAC($unidadesAberto);
+	    
+	    $qtdUnidades = 0;
+	    if(!isColecaoVazia($colecaoGEAC)){
+	        $qtdUnidades = sizeof($colecaoGEAC);
+	    }
 	    
 	    //por enqt permite para apenas uma unidade aberta
 	    if($qtdUnidades > 1){
-	        return validaLevantaExcecao(new excecaoGenerica("Processamento permitido para apenas UMA unidade SEI.",0, null, $voDemanda), $levantarExcecao);
+	        return validaLevantaExcecao(new excecaoGenerica("Processamento permitido para apenas UMA unidade de contratos.",0, null, $voDemanda), $levantarExcecao);
 	    }
 	    
-	    $unidadeAberto =  $unidadesAberto[0];
+	    $unidadeAberto =  $colecaoGEAC[0];
 	    $unidadeDestino = $unidadeAberto->Unidade;
 	    $idunidade = $unidadeDestino->IdUnidade;
 	    $isunidadeGEAC = dominioTabelas::isUnidadeGEAC($idunidade);
@@ -3489,16 +3546,32 @@ class dbDemanda extends dbprocesso {
 	    $votramitacao->copiarDadosDemanda($voDemanda);
 	    $votramitacao->cdSetorOrigem = $voDemanda->cdSetorAtual;
 	    $votramitacao->cdSetorDestino = dominioSetor::$CD_SETOR_GEAC;	    
-	    $votramitacao->textoTram = getTextoTramitacaoAutomatica($textoTramitacao);
-	    $votramitacao->situacao = dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_EM_ANDAMENTO; 
+	    $votramitacao->textoTram = getTextoTramitacaoAutomatica($textoTramitacao); 
 	    $votramitacao->dtReferencia = getDataHoje();
-	    $dbdemandatram = new dbDemandaTramitacao();
+	    
+	    //indica o envio de email para a tramitacao recebida
+	    $votramitacao->isForcarEnvioEmailTram = true;
+	    $dbdemandatram = new dbDemandaTramitacao();	    
 	    
 	    //varDumpAdmin($votramitacao->cd . " " . $votramitacao->ano);
 	    //throw new excecaoGenerica('CAAAAAAAAAAAAALMA');
+	    //SO ALTERA A SITUACAO DA DEMANDA PAI
+	    $pArrayNmAtributosEspecificos = voentidade::incluirItemArrayAtributoEspecifico(array(voDemanda::$nmAtrSituacao, "situacao", dominioTpDadosSQL::$CD_TP_DADO_NUMERO, dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_EM_ANDAMENTO));
+	    if(isColecaoSemQualquerValor($pArrayNmAtributosEspecificos)){
+	        throw new excecaoGenerica("Array de atributos especificos invalidos!");
+	    }
 	    
 	    /** 4 - ATRIBUIR USUARIO RESPONSAVEL NO SEI **/
-	    return $dbdemandatram->atualizarEncaminhamentoDemanda(null, $votramitacao, true, true, $levantarExcecao);
+	    return $dbdemandatram->atualizarEncaminhamentoDemanda(null, $votramitacao, true, false, $levantarExcecao, $pArrayNmAtributosEspecificos);
+	}
+	
+	static function getSQLAtributoCdSetorAtualDemanda($nmTabelaDemanda, $nmTabelaTramitacao, $nmAtrbOpcional = null){
+	    if(!isAtributoValido($nmAtrbOpcional)){
+	        $nmAtrbOpcional = voDemanda::$nmAtrCdSetorAtual;
+	    }
+	    $arraycoalesce[] = "$nmTabelaTramitacao." . voDemandaTramitacao::$nmAtrCdSetorDestino;
+	    $arraycoalesce[] = "$nmTabelaDemanda." . voDemanda::$nmAtrCdSetor;
+	    return getSQLCOALESCE($arraycoalesce, $nmAtrbOpcional); 
 	}
 	
 }

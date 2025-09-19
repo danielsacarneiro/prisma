@@ -115,7 +115,7 @@ class filtroManterUsuario extends filtroManter{
 		}
 		
 		$cdSetor = $this->cdSetor;
-		if($cdSetor != null){
+		if(isAtributoValido($cdSetor)){
 			if(!is_array($cdSetor)){
 				$filtroTemp = $nmTabelaUsuInfo . "." .voUsuarioInfo::$nmAtrSetor
 				. " NOT LIKE '%"
