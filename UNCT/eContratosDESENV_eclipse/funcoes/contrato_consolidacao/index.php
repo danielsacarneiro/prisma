@@ -886,18 +886,19 @@ inserirInputsFormConsultar($numTotalRegistros);
                         $inPrazoProrrogacao = $registro[voContratoInfo::$nmAtrInPrazoProrrogacao];
                         
                         //$inSeraProrrogado = dominioSimNao::getDescricao($voAtual->inSeraProrrogado);
+                        $strSeraProrrogadoContratoInfo = $voAtual->inSeraProrrogado;
                         $strSeraProrrogado = $registro[filtroConsultarContratoConsolidacao::$NmColInSeraProrrogadoConsolidado];
-                        $inSeraProrrogado = dominioSimNao::getDescricao($strSeraProrrogado);
+                        $inSeraProrrogado = dominioSimNao::getDescricao($strSeraProrrogadoContratoInfo);
                         $inprorrogavel = $registro[filtroConsultarContratoConsolidacao::$NmColInProrrogavel];
                         $inprorrogacaoExcepcional = $registro[filtroConsultarContratoConsolidacao::$NmColInProrrogacaoExcepcional];
-                        if(!isAtributoValido($inPrazoProrrogacao) && !isAtributoValido($strSeraProrrogado)){
+                        if(!isAtributoValido($inPrazoProrrogacao) && !isAtributoValido($strSeraProrrogadoContratoInfo)){
                         	$inprorrogavel = $inprorrogacaoExcepcional= getTextoHTMLDestacado(constantes::$DS_OPCAO_NAO_INFORMADO, "red", false);
                         	$inSeraProrrogado = getTextoHTMLTagMouseOver(getTextoHTMLDestacado(constantes::$DS_SIM)
-                        			, voMensageria::$MSG_IN_VERIFICAR_SERA_PRORROGADO);
-                        	 
+                        			, voMensageria::$MSG_IN_VERIFICAR_SERA_PRORROGADO);                        	 
                         }else{
-                        	if($inSeraProrrogado == filtroConsultarContratoConsolidacao::$CD_ATENCAO){
-	                        		$inSeraProrrogado = getTextoHTMLTagMouseOver(getTextoHTMLDestacado(constantes::$DS_NAO)
+                            if($strSeraProrrogado == filtroConsultarContratoConsolidacao::$CD_ATENCAO){
+                                $inSeraProrrogado = getTextoHTMLDestacado($inSeraProrrogado, "red", false);
+                        	    $inSeraProrrogado = getTextoHTMLTagMouseOver($inSeraProrrogado
 	                        				, voMensageria::$MSG_IN_VERIFICAR_SERA_PRORROGADO);
                         	}                        	 
                         	 

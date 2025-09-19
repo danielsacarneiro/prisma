@@ -267,10 +267,10 @@ function contemElementoDiferente(array $arrayParaConsultar, array $colecaoString
 /**
  * Verifica se um array está completamente vazio ou contém apenas valores nulos/vazios.
  *
- * @param array $array O array a ser verificado.
+ * @param array|null $array O array a ser verificado.
  * @return bool Retorna true se o array estiver vazio, false caso contrário.
  */
-function isColecaoSemQualquerValor(array $array): bool {
+function isColecaoSemQualquerValor(array|null $array): bool {
     foreach ($array as $valor) {
         // Se encontrar qualquer valor que não seja vazio, o array não é vazio.
         // empty() retorna false para 0, "0", null, [], etc.
