@@ -1644,7 +1644,7 @@ function getDadosContratoItemConsumo($chave, $tpdoc = null) {
 	return $retorno;
 }
 
-function getDadosContratoEventoItem($chave) {
+function getDadosContratoEventoItem($chave, $isTrazerSomenteAssinados=false) {
 	$db = new dbContratoEventoItem();
 	//echo $chave;
 	$retorno = "<INPUT type='text' class='camporeadonly' size=50 readonly value='NÃO ENCONTRADO - VERIFIQUE O ".voContratoEventoItem::getTituloJSP()."'>";	
@@ -1658,7 +1658,9 @@ function getDadosContratoEventoItem($chave) {
 			if(isAtributoValido($dtReferencia)){
 				$vocontratoeventoitem->vocontratoevento->dtReferencia = getDataHoje();
 			}
-			$colecao = getContratoEventoItemTermoAnterior($vocontratoeventoitem, true, false, true, true);
+			//getContratoEventoItemTermoAnterior($vocontratoeventoitem, $levantarExcecao = true, $usarDataAtual=false, $pegarDataHojeSeDtReferenciaNula = false, $isTrazerSomenteAssinados = null){
+			//$colecao = getContratoEventoItemTermoAnterior($vocontratoeventoitem, true, false, true, true); 
+			$colecao = getContratoEventoItemTermoAnterior($vocontratoeventoitem, true, false, true, $isTrazerSomenteAssinados);
 					
 			if(isColecaoVazia($colecao)){
 				return $retorno;
@@ -1669,6 +1671,13 @@ function getDadosContratoEventoItem($chave) {
 			$votermorecuperado = new voContratoEvento();
 			$votermorecuperado->getDadosBanco($registro);
 			$msgContratoRecuperado = getTextoHTMLNegrito($votermorecuperado->getMensagemRetornoTelaSucesso());
+
+			$votermorecuperadoCONTRATO = new vocontrato();
+			$votermorecuperadoCONTRATO->getDadosBanco($registro);			
+			if(!isAtributoValido($votermorecuperadoCONTRATO->dtAssinatura)){
+			    $msgContratoRecuperado .= "<br>".getTextoHTMLDestaqueAmarelo("ATENÇÃO: Termo NÃO ASSINADO. Confirme se deseja utilizá-lo mesmo assim!");
+			}
+			
 			echo "Dados recuperados: $msgContratoRecuperado<BR>";				
 		}
 		$valores[] = $vocontratoeventoitembanco->qtd;  
@@ -1966,7 +1975,7 @@ function getContratoVigentePorArray($pArray, $isLevantarExcecao = true){
 	$inTrazerApostilamento = $pArray[5];
 	$inTrazerPublicados = $pArray[6];
 	$inTrazerAssinados = $pArray[7];
-	$inTrazerApenasDeContratoExecucao = $pArray[8];
+	$inTrazerDeContratoExecucao = $pArray[8];
 	$voTermoExcludente = $pArray[9];		
 	$inTrazerProrrogacao = getAtributoComoBooleano($pArray[10]);
 	//$cdEspecie = $pArray[5];
@@ -1988,12 +1997,14 @@ function getContratoVigentePorArray($pArray, $isLevantarExcecao = true){
 	
 	$cdEspecie = dominioEspeciesContrato::getColecaoTermosQuePodemAlterarVigencia();
 	if($inTrazerApostilamento){
+	    //considerando que o AP agora tambem pode prorrogar, ele foi incluido na colecao acima '$cdEspecie' e esse trecho, portanto, nao esta valendo de nada
+	    //em 15/10/2025
 		$cdEspecie[] =  dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO;		
 	}
 
 	//para o caso de trazer apenas os termos que alteram vigencia e valor
 	//cadastrados em contrato execucao
-	if($inTrazerApenasDeContratoExecucao){
+	if($inTrazerDeContratoExecucao){
 		//echooAdmin("aqui");
 		$filtro->InOR_AND_InCaracteristicas = "OR";
 		$filtro->inCaracteristicas = array_keys(dominioTipoDemandaContrato::getColecaoDemandaContratoExecucaoObrigatorioSemProrrog());
@@ -4105,7 +4116,7 @@ function validarItensContrato($vocontratoTemp, $vocontratoinfo=null, $levantaExc
  * @throws excecaoMaisDeUmRegistroRetornado
  * @return string
  */
-function getContratoEventoItemTermoAnterior($vocontratoeventoitem, $levantarExcecao = true, $usarDataAtual=false, $pegarDataHojeSeDtReferenciaNula = false, $isTrazerSomenteAssinados = null){
+function getContratoEventoItemTermoAnterior($vocontratoeventoitem, $levantarExcecao = true, $usarDataReferenciaAtual=false, $pegarDataHojeSeDtReferenciaNula = false, $isTrazerSomenteAssinados = null){
 	//$vocontratoevento = new voContratoEvento();
 	//$vocontratoeventoitem = new voContratoEventoItem();	
 	$vocontratoevento = $vocontratoeventoitem->vocontratoevento;
@@ -4120,13 +4131,13 @@ function getContratoEventoItemTermoAnterior($vocontratoeventoitem, $levantarExce
 	$vocontratoeventotemp = clone $vocontratoevento;
 	$vocontratoeventotemp->vocontrato = clone $vocontratoevento->vocontrato;
 	//$vocontratoeventotemp = new voContratoEvento();
-	
-	if($usarDataAtual){
+		
+	if($usarDataReferenciaAtual){
 		//echo "aqui1";
 		$dtReferencia = getDataHoje();
 	}else{	
 		//echo "aqui2";
-		$dtReferencia = getData($vocontratoeventotemp->dtReferencia);
+		$dtReferencia = getData($vocontratoeventotemp->dtReferencia);		
 		if(!isAtributoValido($dtReferencia)){
 			if($pegarDataHojeSeDtReferenciaNula){
 				$dtReferencia = getDataHoje();
@@ -4135,8 +4146,19 @@ function getContratoEventoItemTermoAnterior($vocontratoeventoitem, $levantarExce
 			}
 		}
 	}		
-	//echo $dtReferencia;	
-	$filtro->dtReferenciaParaTermoAnterior = $dtReferencia;
+	
+	//echo $dtReferencia;
+	$nmAtributoDtAssinaturaOrd = vocontrato::getNmTabela() . "." . vocontrato::$nmAtrDtAssinaturaContrato;
+	if($isTrazerSomenteAssinados){
+	    //so faz sentido usar a data de referencia se for trazer os termos assinados
+	    $filtro->dtReferenciaParaTermoAnterior = $dtReferencia;
+	    //echo "ATENCAO: SO ASSINADOS!";
+	}else{
+	    //se nao vai trazer os assinados apenas, permite data assinatura nula
+	    //entao, para que a ordenacao com data assinatura nula funcione, ela precisa ser considerada como a data mais atual
+	    //echo "INCLUINDO EVENTOS NAO ASSINADOS!";
+	    $nmAtributoDtAssinaturaOrd = getSQLCOALESCE(array($nmAtributoDtAssinaturaOrd, getDataHojeSQL()));
+	}
 	
 	$vocontratoeventotemp->vocontrato->cdEspecie = null;
 	$vocontratoeventotemp->vocontrato->sqEspecie = null;
@@ -4161,12 +4183,10 @@ function getContratoEventoItemTermoAnterior($vocontratoeventoitem, $levantarExce
 	
 	$cdItem = $vocontratoeventoitem->cdItem;
 	$filtro->cdItem = $cdItem;
-	$filtro->voContratoEvento = $vocontratoeventotemp;
-	//$nmAtributoSqEvento = voContratoEvento::getNmTabela() . "." . voContratoEvento::$nmAtrDhUltAlteracao;
-	$nmAtributoSqEvento = vocontrato::getNmTabela() . "." . vocontrato::$nmAtrDtAssinaturaContrato;
-	//$filtro->cdAtrOrdenacao = voContratoEvento::$nmAtrDtReferencia . " DESC, $nmAtributoSqEvento DESC ";
-	
-	$filtro->cdAtrOrdenacao = "$nmAtributoSqEvento DESC," . voContratoEvento::$nmAtrDtReferencia . " DESC";
+	$filtro->voContratoEvento = $vocontratoeventotemp;	
+	$nmAtributoSqEvento = voContratoEvento::getNmTabela() . "." . voContratoEvento::$nmAtrSq;
+
+	$filtro->cdAtrOrdenacao = "$nmAtributoDtAssinaturaOrd DESC," . voContratoEvento::$nmAtrDtReferencia . " DESC, $nmAtributoSqEvento DESC";
 	$colecao = $db->consultarTelaConsultaFiltro($filtro);
 
 	return $colecao;
@@ -4407,7 +4427,7 @@ function getArrayPercentuaisExecucaoContrato($vocontratoinfo, $vlMaterAtualizado
 				//verificar o que acontece quando tem reajuste, se o valor vlItemMATERTemp esta correto
 				//posto que deve tambem considerar o valor reajustado para calcular o percentual do item junto ao contrato
 				$percSupressaoItemContrato = 100*$vlItemMATERTemp/$vlMATERAtualizado;
-				echo "Confirmar se o percentual do item '$chaveitem' 100% suprimido está correto.";
+				echoo("Confirmar se o percentual do item '$chaveitem' 100% suprimido está correto.");
 			}
 				
 			//varDumpAdmin("100*$vlTotalSuprimidoItem/$vlMATERAtualizadoContratoTEMP");
@@ -4469,6 +4489,7 @@ function getColecaoExecucaoItensPorContratoInfoArray($vocontratoinfo, $trazerass
 
 	//REMOVER
 	//$filtro->voContratoEvento->tp = array(dominioTipoContratoEvento::$CD_TIPO_MATER, dominioTipoContratoEvento::$CD_TIPO_SUPRESSAO);
+	//$filtro->setInFecharConexao(true);
 	$colecao = $db->consultarTelaConsultaFiltro($filtro);
 	/*$db->finalizarTodasConexoes();
 	
@@ -4481,7 +4502,7 @@ function getColecaoExecucaoItensPorContratoInfoArray($vocontratoinfo, $trazerass
 	//ordena os itensXlote inserindo no array cada alteracao sofrida
 	if(!isColecaoVazia($colecao)){
 		$registro = $colecao[0];
-		$voitem = voContratoEventoItem::getVODeRegistroBanco($registro);
+		$voitem = voContratoEventoItem::getVODeRegistroBanco($registro, false);
 		$chavePrincipal = getChaveVOPorArrayAtributos($voitem, voContratoEventoItem::getColecaoNomeAtributosChaveItemIsolado());
 	
 		$arraytemp = array();
@@ -4489,7 +4510,7 @@ function getColecaoExecucaoItensPorContratoInfoArray($vocontratoinfo, $trazerass
 		//throw new excecaoAlteracaoEspecificaInvalida("PAAAAAAAARE " . sizeof($colecao));
 		foreach ($colecao as $registro){
 						
-			$voitem = voContratoEventoItem::getVODeRegistroBanco($registro);
+			$voitem = voContratoEventoItem::getVODeRegistroBanco($registro, false);
 			$chaveAtual = getChaveVOPorArrayAtributos($voitem, voContratoEventoItem::getColecaoNomeAtributosChaveItemIsolado());
 				
 			if($chaveAtual == $chavePrincipal){
@@ -5084,6 +5105,9 @@ function getValorReferencialContratoArray($vocontrato, $voContratoInfoPK = null,
 	//varDumpAdmin($vocontrato);
 	//echooAdmin($vocontrato->toString() . " MESES $numMeses e " . $vocontrato->vlGlobalSQL);
 	//echoo("NumMEses: " . $numMeses);
+	if(!$numMeses){
+	    $numMeses=1;
+	}
 	return array(round($vlGlobal/$numMeses,2),$numMeses) ;
 }
 
@@ -6547,6 +6571,16 @@ function getChaveItemContratoCampoHiddenDetAcrescimo($chaveitem, $id){
 	return $id. constantes::$CD_CAMPO_SEPARADOR . $chaveitem;
 }
 
+/**
+ * 
+ * @param voContratoEventoItem $voAtual
+ * @param voContratoEventoItem $voitemAtualizado
+ * @param voContratoEventoItem $voitemMATERAtualizado
+ * @param array $colecaoPercentuaisPorItem
+ * @param string $js
+ * @param number $tamCampoMoeda
+ * @return string
+ */
 function getHTMLInfoHiddenItemContrato($voAtual, $voitemAtualizado, $voitemMATERAtualizado, $colecaoPercentuaisPorItem, $js, $tamCampoMoeda = 15){	
 	$chaveitemisolado = $voAtual->getValorChaveItemIsolado ();
 	$chaveitem = $voAtual->getValorChaveItemIsolado ( "_" );
@@ -6574,7 +6608,9 @@ function getHTMLInfoHiddenItemContrato($voAtual, $voitemAtualizado, $voitemMATER
 	$idCampoFa = getChaveItemContratoCampoHiddenDetAcrescimo($chaveitem, voContratoEventoItem::$idFatorItemHidden);
 	$idVlItem = getChaveItemContratoCampoHiddenDetAcrescimo($chaveitem, voContratoEventoItem::$idVlItemHidden);
 	
-	$dadosSimulacao = "<TR>";
+	//$nmclassTD = "tabeladadosdestacado";
+	$nmclassTD = "tabeladados";
+	$dadosSimulacao = "<TR class=dados>";
 	$dadosSimulacao .= "\n" . getInputHidden ( $idVlItemMaterAtualizado, $idVlItemMaterAtualizado, getMoeda ( $voitemMATERAtualizado->vlItem, 4 ) );
 	$dadosSimulacao .= "\n" . getInputHidden ( $qtdItemMaterAtualizado, $qtdItemMaterAtualizado, getMoeda ( $voitemMATERAtualizado->qtd, 4 ) );
 	$dadosSimulacao .= "\n" . getInputHidden ( $idVlReferenciaMater, $idVlReferenciaMater, getMoeda ( $voitemMATERAtualizado->getQTDRelativaPercentual (), 4 ) );
@@ -6587,24 +6623,25 @@ function getHTMLInfoHiddenItemContrato($voAtual, $voitemAtualizado, $voitemMATER
 	$idPercAnteriorSupres = getChaveItemContratoCampoHiddenDetAcrescimo($chaveitem, voContratoEventoItem::$idPercentualSupresItemHidden);
 	$tammenor = 8; 
 	
-	$dadosSimulacao .= "<TD class='tabeladadosdestacado' nowrap>$chaveitemisolado</TD>\n";
+	//$dadosSimulacao .= "<TD class='tabeladadosdestacado' nowrap>$chaveitemisolado</TD>\n";
+	$dadosSimulacao .= "<TD class='$nmclassTD' nowrap>".getTextoHTMLNegrito($voAtual->cdItem)."</TD>\n";
 	
-	$dadosSimulacao .= "<TD class='tabeladadosdestacado' nowrap>"
+	$dadosSimulacao .= "<TD class='$nmclassTD' nowrap>"
 			. "Supr/Acrés(Opcional):" . getInputText ( $idQTDAtualAcresOpcional, $idQTDAtualAcresOpcional, "", "camponaoobrigatorioalinhadodireita", $tamCampoMoeda, null, "$js" )
 			. "|Item:" . getInputText ( $idQTDAtual, $idQTDAtual, getMoeda ($qtdOriginal), "camponaoobrigatorioalinhadodireita", $tamCampoMoeda, null, $js )
 			. "</TD>\n";
 	
-	$dadosSimulacao .= "<TD class='tabeladadosdestacado' nowrap>" . getInputText ( $idCampoVU, $idCampoVU, getMoeda ( $vlUnitarioOriginal, 4 ), "camponaoobrigatorioalinhadodireita", $tamCampoMoeda, null, $js ) . "</TD>\n";
-	$dadosSimulacao .= "<TD class='tabeladadosdestacado' nowrap>" . getInputText ( $idCampoFa, $idCampoFa, getMoeda ( $voAtual->fator ), "camponaoobrigatorioalinhadodireita", $tammenor, null, $js ) . "</TD>\n";	
+	$dadosSimulacao .= "<TD class='$nmclassTD' nowrap>" . getInputText ( $idCampoVU, $idCampoVU, getMoeda ( $vlUnitarioOriginal, 4 ), "camponaoobrigatorioalinhadodireita", $tamCampoMoeda, null, $js ) . "</TD>\n";
+	$dadosSimulacao .= "<TD class='$nmclassTD' nowrap>" . getInputText ( $idCampoFa, $idCampoFa, getMoeda ( $voAtual->fator ), "camponaoobrigatorioalinhadodireita", $tammenor, null, $js ) . "</TD>\n";	
  
-	$dadosSimulacao .= "<TD class='tabeladadosdestacado' nowrap>"
+	$dadosSimulacao .= "<TD class='$nmclassTD' nowrap>"
 					. "Supr/Acrés(Opcional):" . getInputText ( $idVlAtualAcresOpcional, $idVlAtualAcresOpcional, "", "camponaoobrigatorioalinhadodireita", $tamCampoMoeda, null, "$js" )
 					. "|Item:" . getInputText ( $idVlAtual, $idVlAtual, getMoeda ( $vlOriginal, 4 ), "camponaoobrigatorioalinhadodireita", $tamCampoMoeda, null, "$js" )	
 					. "</TD>\n";
 	
-	$dadosSimulacao .= "<TD class='tabeladadosdestacadoalinhadodireita' nowrap>" . getInputText ( $idPercentual, $idPercentual, getMoeda ( $vlsimuladoitem ), "camporeadonlyalinhadodireita", $tammenor, null, "readonly" ) . "</TD>\n";		
-	$dadosSimulacao .= "<TD class='tabeladadosdestacadoalinhadodireita' nowrap>" . getInputText ( $idPercAnteriorAcres, $idPercAnteriorAcres, getMoeda ( $vlPercenAcrescimoUsado ), "camporeadonlyalinhadodireita", $tammenor, null, "readonly" ) . "</TD>\n";
-	$dadosSimulacao .= "<TD class='tabeladadosdestacadoalinhadodireita' nowrap>" . getInputText ( $idPercAnteriorSupres, $idPercAnteriorSupres, getMoeda ( $vlPercenSupressaoUsado ), "camporeadonlyalinhadodireita", $tammenor, null, "readonly" ) . "</TD>\n";
+	$dadosSimulacao .= "<TD class='$nmclassTD' nowrap>" . getInputText ( $idPercentual, $idPercentual, getMoeda ( $vlsimuladoitem ), "camporeadonlyalinhadodireita", $tammenor, null, "readonly" ) . "</TD>\n";		
+	$dadosSimulacao .= "<TD class='$nmclassTD' nowrap>" . getInputText ( $idPercAnteriorAcres, $idPercAnteriorAcres, getMoeda ( $vlPercenAcrescimoUsado ), "camporeadonlyalinhadodireita", $tammenor, null, "readonly" ) . "</TD>\n";
+	$dadosSimulacao .= "<TD class='$nmclassTD' nowrap>" . getInputText ( $idPercAnteriorSupres, $idPercAnteriorSupres, getMoeda ( $vlPercenSupressaoUsado ), "camporeadonlyalinhadodireita", $tammenor, null, "readonly" ) . "</TD>\n";
 	$dadosSimulacao .= "</TR>";	
 	
 	return $dadosSimulacao;

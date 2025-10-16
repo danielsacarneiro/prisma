@@ -10,7 +10,7 @@ class dbprocesso {
 	static $FLAG_PRINTAR_SQL = false;
 
 	var $cDb;
-	var $cConfig;
+	//var $cConfig;
 	static $nmCampoCount = "nmCampoCount";
 	static $nmTabelaUsuarioInclusao = "TAB_USU_INCLUSAO";
 	static $nmTabelaUsuarioUltAlteracao = "TAB_USU_ULT_ALTERACAO";
@@ -20,15 +20,17 @@ class dbprocesso {
 
 	// ...............................................................
 	// construtor
-	function __construct($cDb=null) {
-		$this->cConfig = new config ();
+	function __construct($cDb=null, $isabrirconexao=true) {
+		//$this->cConfig = new config ();
 		if($cDb == null){
 			$this->cDb = new db ();
 		}else{
 			$this->cDb = $cDb;
 		}
 
-		$this->cDb->abrirConexao ( $this->cConfig->db, $this->cConfig->login, $this->cConfig->senha, $this->cConfig->odbc, $this->cConfig->driver, $this->cConfig->servidor );
+		if($isabrirconexao){
+		   // $this->cDb->abrirConexao ( $this->cConfig->db, $this->cConfig->login, $this->cConfig->senha, $this->cConfig->odbc, $this->cConfig->driver, $this->cConfig->servidor );
+		}		
 	}
 	
 	function incluirHistorico($voEntidade) {
@@ -574,6 +576,15 @@ class dbprocesso {
 		}
 	}
 
+	/**
+	 * 
+	 * @param filtroManter|filtroConsultar $filtro
+	 * @param string $querySelect
+	 * @param string $queryFrom
+	 * @param boolean $validaConsulta
+	 * @param string $complementoUniao
+	 * @return void|string|array
+	 */
 	function consultarFiltro(&$filtro, $querySelect, $queryFrom, $validaConsulta, $complementoUniao=null) {
 		//$filtro = new filtroConsultar();
 		$retorno = "";
@@ -714,6 +725,7 @@ class dbprocesso {
 		}
 		//$filtro = new filtroManter();
 		if($filtro->isFecharConexao()){
+		    //varDumpAdmin("fechou conexao id " . $this->cDb->getIdConexao());
 			$this->finalizar();
 		}
 		// echo $filtro->toString();
@@ -723,12 +735,11 @@ class dbprocesso {
 
 	static function tratarExcecao($ex, $query){
 		$msg = $ex->getMessage ();
+				
 		if(isAtributoValido($ex->msgAdicional)){
 			$msg .= $ex->msgAdicional;
 		}
-
 		echo $msg .= "\n\n\QUERY: $query";
-
 		$exGen = new excecaoGenerica($msg);
 		throw $exGen;
 	}
@@ -1315,24 +1326,6 @@ class dbprocesso {
 		// return getDecimalSQL ( $param );
 		return $this->getValorAtributo ( $param, "getDecimalSQL" );
 	}
-
-	/*
-	 * function getVarComoString($param) {
-	 * return getVarComoString ( $param );
-	 * }
-	 *
-	 * function getVarComoNumero($param) {
-	 * return getVarComoNumero ( $param );
-	 * }
-	 *
-	 * function getVarComoData($param) {
-	 * return getVarComoData ( $param );
-	 * }
-	 *
-	 * function getVarComoDecimal($param) {
-	 * return getDecimalSQL ( $param );
-	 * }
-	 */
 
 	/**
 	 *
@@ -2014,7 +2007,7 @@ class dbprocesso {
 		//zera o atributo
 		$filtro->isRetornarQueryCompleta = null;
 		//var_dump($colecao);
-		RETURN $query;
+		return $query;
 	}
 	
 	function INICIA_CONTROLE_TRANSACAO(){
@@ -2027,6 +2020,10 @@ class dbprocesso {
 	
 	function DESFAZ_TRANSACAO(){
 	   $this->cDb->rollback ();
-	}	
+	}
+	
+	function getQTDConexoesAbertas(){
+	    return $this->cDb->getQTDConexoesAbertas();
+	}
 	
 }

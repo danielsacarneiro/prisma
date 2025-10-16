@@ -14,7 +14,8 @@ CREATE TABLE mensageria (
     msg_in_habilitado CHAR(1) NOT NULL DEFAULT 'S',
     msg_num_dias_frequencia INT,
     msg_SEIProrrog VARCHAR(25) NULL,
-    msg_obs MEDIUMTEXT NULL,
+    msg_in_caracteristicas VARCHAR(150),
+    msg_obs MEDIUMTEXT NULL,    
     
     dh_inclusao TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
     dh_ultima_alt TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP NOT NULL,
@@ -27,6 +28,9 @@ CREATE TABLE mensageria (
 ALTER TABLE mensageria ADD COLUMN msg_SEIProrrog VARCHAR(25) NULL AFTER msg_num_dias_frequencia;
 ALTER TABLE mensageria ADD COLUMN msg_tipo CHAR(1) NOT NULL DEFAULT 'P' AFTER ct_tipo;
 ALTER TABLE mensageria ADD COLUMN in_desativado CHAR(1) NOT NULL DEFAULT 'N' AFTER cd_usuario_ultalt;
+
+ALTER TABLE mensageria ADD COLUMN msg_in_caracteristicas VARCHAR(150) NULL AFTER msg_SEIProrrog;
+ALTER TABLE mensageria_hist ADD COLUMN msg_in_caracteristicas VARCHAR(150) NULL AFTER msg_SEIProrrog;
 
 CREATE TABLE mensageria_hist (
 	hist INT NOT NULL AUTO_INCREMENT,
@@ -42,6 +46,7 @@ CREATE TABLE mensageria_hist (
     msg_in_habilitado CHAR(1) NOT NULL,
     msg_num_dias_frequencia INT,
     msg_SEIProrrog VARCHAR(25) NULL,
+    msg_in_caracteristicas VARCHAR(150),
     msg_obs MEDIUMTEXT NULL,
     
     dh_inclusao TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
@@ -56,7 +61,6 @@ CREATE TABLE mensageria_hist (
     CONSTRAINT pk PRIMARY KEY (hist)
 );
 ALTER TABLE mensageria_hist ADD COLUMN msg_SEIProrrog VARCHAR(25) NULL AFTER msg_num_dias_frequencia;
-
 
 drop table msg_registro;
 CREATE TABLE msg_registro (	

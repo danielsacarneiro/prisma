@@ -831,10 +831,18 @@ class filtroManter extends multiplosConstrutores {
 		return $this->nmVOEntidadeExportarPlanilha;
 	}
 	
+	/**
+	 * 
+	 * @param boolean $param
+	 */
 	function setInFecharConexao($param){
 		$this->inFecharConexao = $param;
 	}	
 	
+	/**
+	 * 
+	 * @return boolean
+	 */
 	function isFecharConexao(){
 		return $this->inFecharConexao;
 	}

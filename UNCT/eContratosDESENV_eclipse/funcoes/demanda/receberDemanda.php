@@ -5,7 +5,7 @@ include_once(caminho_util."constantes.class.php");
 
 try{
 	//inicia os parametros
-	inicio();
+    inicioComValidacaoUsuario(true);
 
 	$titulo = "RECEBER DEMANDA";
 	setCabecalho($titulo);	

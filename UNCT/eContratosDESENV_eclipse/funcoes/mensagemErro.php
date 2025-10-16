@@ -30,15 +30,47 @@ if($cdTela != null && $cdTela == 1){
 		$paginaEncaminhamento = "javascript:$funcaoJS";
 	}
 	$classMensagem = "campomensagemvermelho";
+	$msgGenerica = getAtributoHTMLGETouPOST(constantes::$ID_REQ_MSG_GENERICA);
 
-	$exSessao = getObjetoSessao(excecaoGenerica::$ID_REQ_SESSAO_EX);	
+	if(isAtributoValido($msgGenerica)){
+	    $msgErro = $msgGenerica;
+	}
+	/*$exSessao = getObjetoSessao(excecaoGenerica::$ID_REQ_SESSAO_EX);	
 	if($exSessao != null && isAtributoValido($exSessao->getMessage())){
 		$msgErro = $exSessao->getMessage();
 		if(isAtributoValido($exSessao->msgAdicional)){
 			$msgErro .= $exSessao->msgAdicional;
 		}		
+	}else{	    
+	    if(existeObjetoSessao(excecaoGenerica::$ID_REQ_DADOS_SESSAO_EX)){
+	        $arrayDadosEx = getObjetoSessao( excecaoGenerica::$ID_REQ_DADOS_SESSAO_EX);
+	        $trace = $arrayDadosEx["trace"];
+	        $msgErro = $trace;	        
+	    }
 	}
 	removeObjetoSessao(excecaoGenerica::$ID_REQ_SESSAO_EX);
+	*/
+	
+    if(existeObjetoSessao(excecaoGenerica::$ID_REQ_DADOS_SESSAO_EX)){
+	        $arrayDadosEx = getObjetoSessao( excecaoGenerica::$ID_REQ_DADOS_SESSAO_EX);
+	        $nmclasse = $arrayDadosEx["nmclass"];
+	        $msgErro = "$nmclasse: " . $arrayDadosEx["mensagem"];
+	        $trace = $arrayDadosEx["trace"];	        
+	        $msgAdicional = $arrayDadosEx["msgAdicional"];
+	        
+	        $conector = "<br>";
+	        if(isAtributoValido($msgAdicional)){
+	            $msgErro .= $conector . "MSG.ADICIONAL:" . $msgAdicional;
+	            $conector = "<br>";
+	        }
+	        
+	        if(isAtributoValido($trace)){
+	            $msgErro .= $conector . "TRACE:" . $trace;
+	            $conector = "<br>";
+	        }
+	}
+	
+	removeObjetoSessao(excecaoGenerica::$ID_REQ_DADOS_SESSAO_EX);
 	
 	$msg = "OPERACAO $nmFuncao FALHOU.<br>$msgErro";
 }

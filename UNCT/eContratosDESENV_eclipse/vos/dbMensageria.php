@@ -286,6 +286,11 @@ include_once(caminho_lib. "dbprocesso.obj.php");
   		return $this->atualizarEntidade ( $query );
   	}
   	 
+  	/**
+  	 * 
+  	 * @param voMensageria $vo
+  	 * @return string
+  	 */
   	function getSQLValuesInsert($vo){
   		  		
 		$retorno = "";
@@ -300,13 +305,19 @@ include_once(caminho_lib. "dbprocesso.obj.php");
         $retorno.= $this-> getVarComoString("S"). ",";
         $retorno.= $this-> getVarComoNumero($vo->numDiasFrequencia). ",";
         $retorno.= $this-> getVarComoString($vo->SEIProrrogacao). ",";
+        $retorno.= $this-> getVarComoString($vo->inCaracteristicas). ",";
         $retorno.= $this-> getVarComoString($vo->obs);
         
         $retorno.= $vo->getSQLValuesInsertEntidade();
 		        
 		return $retorno;                
     }
-        
+      
+    /**
+     * 
+     * @param voMensageria $vo
+     * @return string
+     */
     function getSQLValuesUpdate($vo){        
         $retorno = "";
         $sqlConector = "";
@@ -348,6 +359,10 @@ include_once(caminho_lib. "dbprocesso.obj.php");
         	$retorno.= $sqlConector . voMensageria::$nmAtrObs . " = " . $this->getVarComoString($vo->obs);
         	$sqlConector = ",";
         }
+        
+        $retorno .= $sqlConector . voMensageria::$nmAtrInCaracteristicas . " = " . $this->getVarComoString ( $vo->inCaracteristicas);
+        $sqlConector = ",";
+        
         
         $retorno = $retorno . $sqlConector . $vo->getSQLValuesUpdate();
 		        

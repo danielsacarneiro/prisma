@@ -1,4 +1,6 @@
 <?php
+use Smalot\PdfParser\Exception\EmptyPdfException;
+
 //include_once("../lib/config_lib.php");
 include_once (caminho_util . "multiplosConstrutores.php");
 include_once(caminho_funcoes. "contrato/dominioEspeciesContrato.php");
@@ -1821,8 +1823,13 @@ function normalizarString(string $stringtemp, bool $pRetirarPuloLinha = true): s
     return $stringtemp;
 }
 
-function organizarLogTrace($str, $organizador="#"){
-    $str = str_replace($organizador, "<br>$organizador", $str);
+function organizarLogTrace($str, $organizador="#", $retirardadosimportantes=true){
+    $str = str_replace($organizador, "<br>$organizador", $str);    
+    if($retirardadosimportantes){
+        $omitir = "****";
+        $str = str_replace(config::$USU, $omitir, $str);
+        $str = str_replace(config::$PASS, $omitir, $str);
+    }
     return $str;
 }
 
@@ -1898,4 +1905,40 @@ function isUsuarioVisitante($idusu){
     return $idusu == constantes::$CD_USU_VISITANTE;
 }
 
+/**
+ * 
+ * @param Exception $ex
+ * @return NULL
+ */
+function getDadosExcecao($ex){
+    $dadosExcecao = null;
+    if ($ex != null) {
+        // Crie um array simples com os dados que você realmente precisa
+        $dadosExcecao = [
+                'nmclass' => get_class($ex),
+                'mensagem' => $ex->getMessage(),
+                'msgAdicional' => $ex->msgAdicional,    // Opcional, excecaogenerica
+                'codigo' => $ex->getCode(),
+                'arquivo' => $ex->getFile(), // Opcional, para debug
+                'linha' => $ex->getLine(),    // Opcional, para debug
+                'trace' => organizarLogTrace($ex->getTraceAsString())    // Opcional, para debug
+        ];
+    }
+    return $dadosExcecao;
+}
+
+function getColecaoMetodosClasse($objeto){
+    // 1. Instanciando a classe
+    //$objeto = new MinhaClasse();
+    // 2. Obtendo os métodos usando a string do nome da classe
+    //$metodos_por_string = get_class_methods('MinhaClasse');
+    // 3. Obtendo os métodos usando a instância do objeto
+    $metodos_por_objeto = get_class_methods($objeto);
+    
+    return $metodos_por_objeto;
+    
+    //echo "<h2>Métodos da classe MinhaClasse:</h2>";
+    // A saída será um array com todos os métodos:
+    //print_r($metodos_por_objeto);
+}
 

@@ -870,6 +870,10 @@ class dbDemandaTramitacao extends dbprocesso {
 		return $isFaseAlterada;		
 	}
 	
+	/**
+	 * 
+	 * @param voDemandaTramitacao $vo
+	 */
 	function confirmarEnvioEmailTramitacao($vo){
 		$msgComplementar = $this->enviarEmailTramitacao($vo);
 		if(isAtributoValido($msgComplementar)){
@@ -955,6 +959,12 @@ class dbDemandaTramitacao extends dbprocesso {
     	                                    $status = atribuirProcessoUsuarioSEI($arrayatribuicao);
     	                                    if($status){
     	                                        $vo->acrescentarMsgComplementarRetornoTela("SEI atribuído ao usuário '$nome($loginusu)'.");
+    	                                        try {
+    	                                            $this->confirmarEnvioEmailTramitacao($voDemandaTramitacao);
+    	                                        } catch (Exception $e) {
+    	                                            $vo->acrescentarMsgComplementarRetornoTela("Erro ao enviar email de atribuição ao usuário '$nome($loginusu)'.");
+    	                                        }
+    	                                        
     	                                    }else{
     	                                        $msgFim = "Falha ao atribuir SEI ao usuário '$nome($loginusu)'.";
     	                                        //$vo->acrescentarMsgComplementarRetornoTela($msgFim);
@@ -1192,6 +1202,7 @@ class dbDemandaTramitacao extends dbprocesso {
 		//faz o envio ao SEI
 		//$retorno = $this->enviarDocSEI($objWS, $voPrincipal, $nmarquivo, $SEI, $numDocSEI,$enderecofile, $serieDocSEI, $numDocumento,$concluirSEIAOFinal, $criarSEISeNaoExistir);
 		$arrayEnvioSEI = array($objWS, $voPrincipal, $nmarquivo, $SEI, $numDocSEI,$enderecofile, $serieDocSEI, $numDocumento,$concluirSEIAOFinal, $criarSEISeNaoExistir);
+		$SEIRelacionado = voDemandaTramitacao::formataPRTParaApenasNumero($SEIRelacionado);
 		$arrayEnvioSEI[10] = $SEIRelacionado;
 		$retorno = $this->enviarDocSEIArray($arrayEnvioSEI);		
 		

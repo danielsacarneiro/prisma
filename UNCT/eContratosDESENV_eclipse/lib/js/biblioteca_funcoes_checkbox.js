@@ -651,8 +651,8 @@ function isCheckBoxPermiteAlteracao(pCampoCheckBox, pPropriedadeValorCondicao, p
 		checkBox.checked = !checkBox.checked;
 
 		if (!pSemMensagem) {
-			//exibirMensagem("Sele��o n�o permitida para o usu�rio.");
-			exibirMensagem(mensagemGlobal(990));			
+			exibirMensagem("Seleção não permitida para o usuário.");
+			//exibirMensagem(mensagemGlobal(990));			
 		}
 
 	}

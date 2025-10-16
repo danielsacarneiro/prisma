@@ -1944,6 +1944,14 @@ function getMesData($data, $separador="/") {
 function tratarExcecaoAlertaHTML($ex) {
 	return getTextoHTMLDestacado($ex->getMessage());
 }
+
+/**
+ * 
+ * @param Exception $ex
+ * @param voentidade $vo
+ * @param string $paginaErro
+ * @param string $paramComplem
+ */
 function tratarExcecaoHTML($ex, $vo = null, $paginaErro="../mensagemErro.php", $paramComplem="") {
 	if ($vo != null) {
 		putObjetoSessao ( $vo->getNmTabela (), $vo );
@@ -1952,22 +1960,16 @@ function tratarExcecaoHTML($ex, $vo = null, $paginaErro="../mensagemErro.php", $
 	}
 	
 	if ($ex != null) {
-		putObjetoSessao ( excecaoGenerica::$ID_REQ_SESSAO_EX, $ex );
+	    //$msgGenerica = $ex->getMessage();
+		//putObjetoSessao ( excecaoGenerica::$ID_REQ_SESSAO_EX, $ex );
+		$dadosExcecao = getDadosExcecao($ex);
+		putObjetoSessao ( excecaoGenerica::$ID_REQ_DADOS_SESSAO_EX,  $dadosExcecao);
 	}
 	
-	/*$msg = $ex->getMessage ();
-	if(isAtributoValido($ex->msgAdicional)){
-		$msg .= $ex->msgAdicional;
-	}	
-	
-	$msg .= "<br>".getTrace();	
-	
-	$msg = str_replace ( "\n", ".", $msg );
-	$msg = str_replace ( "<br>", ".", $msg );*/
-	
-	//echo $msg;	
-
 	$queryComplemento = constantes::$ID_REQ_CD_LUPA . "=" . getAtributoBooleanoComoString(isLupa()).$paramComplem;
+	if(isAtributoValido($msgGenerica)){
+	    $queryComplemento .= "&" .constantes::$ID_REQ_MSG_GENERICA . "=" . $msgGenerica;
+	}
 	
 	//$msg = "teste";
 	$paginaredirecionamento = "$paginaErro";
@@ -3480,4 +3482,21 @@ function getHTMLTRAbreConsulta($voAtual, $isRadio=true, $classtr = "dados", $com
 function getHTMLJSTagTryCatch($jsselectLinhaTRY, $jsselectLinhaCatch=";"){
     return "try{" . $jsselectLinhaTRY . "}catch(ex){" . $jsselectLinhaCatch . "}";
 }
+
+function getHTMLLinhaTituloSeparacao($titulo, $classlinha="textoseparadorgrupocampos", $htmlcomplementar=null){
+    $html = "<TR>
+    <TD class='$classlinha' halign='left' $htmlcomplementar>
+    <DIV >&nbsp;$titulo</DIV>
+	</TD>
+	</TR>";
+	return $html;	
+}
+
+function getHTMLLinhaTituloSeparacaoColecao($titulo, $fatoratual, $fatorcomparacao, $classlinha=null, $htmlcomplementar=null){
+    if($fatoratual != $fatorcomparacao){
+        $html = getHTMLLinhaTituloSeparacao($titulo, $classlinha, $htmlcomplementar);
+    }
+    return $html;
+}
+
 

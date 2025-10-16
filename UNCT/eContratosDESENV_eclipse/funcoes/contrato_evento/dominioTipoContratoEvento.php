@@ -48,7 +48,7 @@ class dominioTipoContratoEvento extends dominioTipoDemandaContrato {
 		
 	/**
 	 * tabela de cores html https://celke.com.br/artigo/tabela-de-cores-html-nome-hexadecimal-rgb
-	 * @param unknown $tipo
+	 * @param string $tipo
 	 * @return string
 	 */
 	static function getCorTipoEvento($tipo) {

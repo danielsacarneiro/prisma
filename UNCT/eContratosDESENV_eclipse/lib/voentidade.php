@@ -76,6 +76,10 @@ class voentidade extends multiplosConstrutores {
 	}
 	// var $dbprocesso;
 	function __construct1($arrayChave = null) {
+	    self::__construct2 ($arrayChave);
+	}
+	
+	function __construct2($arrayChave = null, $isabrirconexao=true) {
 		// exemplo de chamada de construtor da classe pai em caso de override
 		// parent::__construct($altura,$grossura,$largura,$cor);
 		$this->varAtributos = static::getColecaoNmAtributosPadrao();
@@ -89,9 +93,8 @@ class voentidade extends multiplosConstrutores {
 		
 		if (method_exists ( $this, "getNmClassProcesso" )) {
 			$class = static::getNmClassProcesso ();
-			$this->dbprocesso = new $class ();
+			$this->dbprocesso = new $class (null, $isabrirconexao);
 		}
-
 				
 		if ($arrayChave != null && method_exists ( $this, "getChavePrimariaVOExplode" )) {
 			$this->getChavePrimariaVOExplode ( $arrayChave );
@@ -945,14 +948,14 @@ class voentidade extends multiplosConstrutores {
 		}		
 	}
 		
-	static function getVODeRegistroBanco($registro){
+	static function getVODeRegistroBanco($registro, $isabrirconexao=true){
 		$className = get_called_class();
-		try{
-			$vo = new $className ();
-			$vo->getDadosBanco($registro);
-		}catch (Exception $ex){
+		//try{
+		$vo = new $className (null,$isabrirconexao);
+		$vo->getDadosBanco($registro);
+		/*}catch (Exception $ex){
 			throw new excecaoGenerica($ex->getMessage());
-		}
+		}*/
 		return $vo;
 	}
 	
@@ -1302,6 +1305,25 @@ class voentidade extends multiplosConstrutores {
 	    $vlAtributo = $arrayitem[3];
 	    $pArrayNmAtributosEspecificos[$idAtributo] = array($nmAtributo, $tpDadoAtributo, $vlAtributo);
 	    return $pArrayNmAtributosEspecificos;
+	}
+	
+	/**
+	 * 
+	 * @param string $nmatributo
+	 * @return array|string
+	 */
+	static function getAtributoFormCaracteristicasString($nmatributo){
+	    $valor = @$_POST[$nmatributo];
+	    if(is_array($valor)){
+	        $valor = static::getArrayComoStringCampoSeparador($valor);
+    	}
+    	return $valor;
+	}
+	
+	static function getNmAtributoFormParaArray($idatributo){
+	    $idCampoCarac = $idatributo;
+	    $nmCampoCarac = $idCampoCarac ."[]";
+	    return $nmCampoCarac;
 	}
 	
 }

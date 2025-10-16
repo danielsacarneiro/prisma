@@ -100,8 +100,8 @@ class Session {
 		return FALSE;
 	}
 }
-function iniciarSessao() {
-	$sessao = Session::getInstance ();
+function getSessao() {
+	return Session::getInstance ();
 }
 function putObjetoSessao($ID, $voEntidade) {
 	$sessao = Session::getInstance ();

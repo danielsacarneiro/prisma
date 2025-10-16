@@ -4,6 +4,7 @@
  */
 class excecaoGenerica extends Exception
 {	
+	static $ID_REQ_DADOS_SESSAO_EX= "ID_REQ_DADOS_SESSAO_EX";
 	static $ID_REQ_SESSAO_EX= "ID_REQ_SESSAO_EX";
 	static $MSG_SEM_LOG = "MSG_SEM_LOG";
 	
@@ -26,6 +27,7 @@ class excecaoGenerica extends Exception
 	static $CD_EXCECAO_ERRO_SEI_DOCUMENTO_RESTRITO = 17;
 	static $CD_EXCECAO_ERRO_PUBLICACAO_PNCP = 18;
 	static $CD_EXCECAO_ERRO_SEI = 19;
+	static $CD_EXCECAO_LIMITE_CONEXAO_ABERTA_EXCEDIDO = 20;
 	
 	static $CD_EXCECAO_CHAVE_DUPLICADA = 1062;	
 	static $CD_EXCECAO_CHAVE_CONSTRAINT_VIOLADA = -99968678;
@@ -44,7 +46,7 @@ class excecaoGenerica extends Exception
      * @param Exception $previous
      * @param voentidade $voentidade
      */
-	public function __construct($message, $code = 0, Exception $previous = null, $voentidade=null) {
+	public function __construct($message, $code = 0, Exception $previous = null, $voentidade=null, $exibirtrace = false) {
     	if($message == null || $message == ""){
     		$message = "Exceção Genérica.";
     	}
@@ -58,6 +60,10 @@ class excecaoGenerica extends Exception
     	if($voentidade != null){
     	    $link_entidade = $voentidade->getTituloJSPComLinkPesquisa();
     	    $message .= " |$link_entidade|";
+    	}
+    	
+    	if($exibirtrace && $previous != null){
+    	    $message .= "<br>|TRACE: " . organizarLogTrace($previous->getTraceAsString());
     	}
     	    
         // garante que tudo está corretamente inicializado

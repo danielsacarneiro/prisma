@@ -52,7 +52,13 @@ $existeExecucaoAcomparar = false;
 		$vlMaterAtualizado = $vo->vlGlobal;
 	}		
 	
-	$colecaoPercentuaisPorItem = getArrayPercentuaisExecucaoContrato($vocontratoMATER, $vlMaterAtualizado, $isConsultarContratosAssinados);		
+	try {
+	    $colecaoPercentuaisPorItem = getArrayPercentuaisExecucaoContrato($vocontratoMATER, $vlMaterAtualizado, $isConsultarContratosAssinados);
+	} catch (mysqli_sql_exception $e) { 
+	    throw new excecaoTooManyConnections("", $e, $vo);
+	}
+		
+	
 	//var_dump($vo);
 	$voconsulta = clone $vo;
 	$voconsulta->dtReferencia = null;
@@ -200,13 +206,19 @@ function confirmar() {
                 $vlPercAcrescimoTotal = 0;
                 $vlPercSupressaoTotal = 0;
                 $vlItem = $vlMaterAtualizado;
-                //echo "$tamanho TAMANHO";                
-                
-                for ($i=0;$i<$tamanho;$i++) {
+                //echo "$tamanho TAMANHO";    
+                           
+                $sqloteAtual = $sqlote = 0;
+                for ($i=0;$i<$tamanho;$i++) {                    
                 		$registro = $colecao[$i];
                 		//echoo($registro[voContratoEventoItem::$nmAtrSqLote]);
                         $voAtual = new voContratoEventoItem();
-                        $voAtual->getDadosBanco($registro); 
+                        $voAtual->getDadosBanco($registro);
+                        
+                        $sqlote =  $voAtual->sqLote;
+                        $dslote = getTextoHTMLDestacado("LOTE " . complementarZerosAEsquerda($sqlote), "white", false);                        
+                        echo getHTMLLinhaTituloSeparacaoColecao($dslote, $sqlote, $sqloteAtual, "tabeladadosdestacadoazul", "colspan=12");
+                        $sqloteAtual = $sqlote;
                                                 
                         $vocontratoAtual = $voAtual->vocontratoevento->vocontrato;
                         //var_dump($voAtual);
@@ -314,8 +326,8 @@ function confirmar() {
                         		
                         		//$arrayVlPercPorItem[$chaveItem]=$vlPercenAcrescimoUsado-$vlPercenSupressaoUsado;
                        ?>        
-		<TR>	
-                    <TD class="tabeladados" nowrap><?php echo $voAtual->getValorHTMLItemLote();?></TD>
+		<TR class="dados">	
+                    <TD class="tabeladados" nowrap><?php echo getTextoHTMLNegrito($voAtual->cdItem);?></TD>
                     <?=$strInfoPercentuais?>
                     <TD class="tabeladadosalinhadodireita" nowrap><?=getMoeda($qtdMater);?></TD>
                     <TD class="tabeladadosalinhadodireita" nowrap><?=getMoeda($vlUnitarioMater,4);?></TD>
@@ -399,6 +411,7 @@ function confirmar() {
 															//imprime a variavel js
 															echo getTagHtmlJavaScript(getColecaoComoVariavelJS($pArrayIdRequisicao, $nmVarArrayIdRequisicao));
 			
+															$sqlote = $sqloteAtual = 0;
 															for($i = 0; $i < $tamanho; $i ++) {
 																//zera o nome dos campos
 																$idQtd = voContratoEventoItem::$idQTDItemAlteradoHidden;
@@ -417,6 +430,12 @@ function confirmar() {
 																$voAtual = new voContratoEventoItem ();
 																$voAtual->getDadosBanco ( $registro );
 																$chave = $voAtual->getValorChaveItemIsolado ( "_" );
+																
+																$sqlote =  $voAtual->sqLote;
+																$dslote = getTextoHTMLDestacado("LOTE " . complementarZerosAEsquerda($sqlote), "white", false);
+																$tituloSimulacaoConteudo .= getHTMLLinhaTituloSeparacaoColecao($dslote, $sqlote, $sqloteAtual, "tabeladadosdestacadoazul", "colspan=12");
+																
+																$sqloteAtual = $sqlote;																
 																
 																$idCampoQtd = getChaveItemContratoCampoHiddenDetAcrescimo($chave, $idQtd);
 																$idQTDAcrescidoItemOpcional = getChaveItemContratoCampoHiddenDetAcrescimo($chave, voContratoEventoItem::$idQTDItemAcrescidoOpcional);
@@ -567,5 +586,6 @@ function confirmar() {
 <?php 
 }catch(Exception $ex){
 	tratarExcecaoHTML($ex, $vo);
+    //throw $ex;
 }
 ?>

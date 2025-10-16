@@ -62,9 +62,9 @@ class voContratoEventoItem extends voentidade {
 	var $vocontratoevento;
 	
 	// ...............................................................
-	// Funcoes ( Propriedades e mÃ©todos da classe )
-	function __construct($arrayChave = null) {
-		parent::__construct1 ($arrayChave);
+	// Funcoes ( Propriedades e mÃ©todos da classe )	
+	function __construct($arrayChave = null, $isabrirconexao=true) {
+	    parent::__construct2 ($arrayChave, $isabrirconexao);
 		//apenas tera historico quando reajuste retroativo for incluido
 		$this->temTabHistorico = false;
 

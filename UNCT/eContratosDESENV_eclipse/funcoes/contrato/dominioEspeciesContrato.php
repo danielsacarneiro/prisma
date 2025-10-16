@@ -144,6 +144,7 @@ include_once(caminho_util. "dominio.class.php");
 	static function getColecaoTermosProrrogacao(){
 		$retorno = array(
 				self::$CD_ESPECIE_CONTRATO_TERMOADITIVO,
+		        self::$CD_ESPECIE_CONTRATO_APOSTILAMENTO,
 				self::$CD_ESPECIE_CONTRATO_ORDEM_PARALISACAO,
 		);
 		

@@ -3,6 +3,8 @@
 // Classe classConfig
 
 Class config {
+    STATIC $PASS = "carbeiro";
+    STATIC $USU = "root";
         var $db;
         var $login;
         var $senha;
@@ -15,8 +17,8 @@ Class config {
 
       function __construct() {
                  $this->db        = "unct";
-                 $this->login     = "root";
-                 $this->senha     = "carbeiro";
+                 $this->login     = static::$USU;
+                 $this->senha     = static::$PASS;
                  $this->odbc      = "";
                  $this->driver    = "";
                  $this->servidor  = "localhost";

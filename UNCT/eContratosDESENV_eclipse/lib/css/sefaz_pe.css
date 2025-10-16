@@ -2306,6 +2306,7 @@ HR.protocolosmenu {
 		color: #000;
 		border: 1px solid #aaa;
 	}
+	
 	input, select, textarea, .camporeadonly {
 		color: #000;
 	}

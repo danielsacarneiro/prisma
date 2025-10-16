@@ -544,6 +544,11 @@ class voDemanda extends voentidade {
 		$this->sqHist = $array [2];
 	}
 	
+	/**
+	 * usar o getNumeroPRTSemMascara 
+	 * @param string $numPRT
+	 * @return string|array
+	 */
 	static function formataPRTParaApenasNumero($numPRT) {
 		if($numPRT != null){
 			$formatado = str_replace(".", "", $numPRT);

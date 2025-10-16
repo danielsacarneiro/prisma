@@ -126,6 +126,7 @@ include_once 'normativos.php';
     static $CD_CAMPO_NAO_NULO = "not null";
     static $ID_REQ_SESSAO_VO = "vo";
     static $ID_REQ_CD_LUPA = "lupa";
+    static $ID_REQ_MSG_GENERICA = "ID_REQ_MSG_GENERICA";
     static $ID_REQ_CD_CONSULTAR = "consultar";
     
     static $ID_REQ_MULTISELECAO = "multiSelecao";

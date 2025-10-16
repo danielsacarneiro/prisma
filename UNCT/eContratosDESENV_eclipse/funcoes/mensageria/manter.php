@@ -68,6 +68,10 @@ try{
 	if($isUsuExterno && !$isusugestorOUFiscal){
 		throw new excecaoGenerica("Apenas Gestor ou Fiscal do contrato tem autorização para a função desejada!");
 	}
+	
+	$idCampoCarac = voMensageria::$nmAtrInCaracteristicas;
+	$nmCampoCarac = voentidade::getNmAtributoFormParaArray($idCampoCarac);
+	
 	//varDumpAdmin($isUsuExterno);
 
 ?>
@@ -81,6 +85,8 @@ try{
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_ajax.js"></SCRIPT>
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_pessoa.js"></SCRIPT>
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_contrato.js"></SCRIPT>
+<SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_checkbox.js"></SCRIPT>
+
 
 <SCRIPT language="JavaScript" type="text/javascript">
 // Verifica se o formulario esta valido para alteracao, exclusao ou detalhamento
@@ -116,6 +122,17 @@ function isFormularioValido() {
 		return isFormularioValidoUsuExterno();
 	}
 	//so valida se usu externo
+	
+	var nmCampoCheckCarac = '<?=$nmCampoCarac?>';
+	var isCheckEnvioEmail = realizarOperacao(() => isItemCheckBoxSelecionado(nmCampoCheckCarac, <?=dominioCaracteristicasMensageria::$CD_ENVIAR_EMAIL_GESTOR?>));
+	
+	if(!isCheckEnvioEmail){
+		var confirma = confirm("Confirma alteração sem envio de email à gestão contratual?");
+		if(!confirma){
+			return false;
+		}			
+	}
+
 	return true;
 }
 
@@ -204,7 +221,14 @@ function validarInfoSEI(nmdiv, chave){
 			<TR> 
 	            <TH class="campoformulario" nowrap width="1%">Alerta:</TH>
 	            <TD class="campoformulario" colspan=3>
-	            <?php echo getDetalhamentoHTML(voMensageria::$nmAtrSq, voMensageria::$nmAtrSq, complementarCharAEsquerda($vo->sq, "0", constantes::$TAMANHO_CODIGOS));?>
+	            <?php 
+	            echo getDetalhamentoHTML(voMensageria::$nmAtrSq, voMensageria::$nmAtrSq, complementarCharAEsquerda($vo->sq, "0", constantes::$TAMANHO_CODIGOS));
+
+	            $arrayParamCarac = array($nmCampoCarac, $vo->inCaracteristicas, null, 1, false, "", false, " ");
+	            $arrayParamCarac[19] = "Características";
+	            //$arrayParamCarac[12] = true;
+	            echo dominioCaracteristicasMensageria::getHtmlChecksBoxArray($arrayParamCarac);
+	            ?>
 				</TD>
 	        </TR>	        
 	        <?php

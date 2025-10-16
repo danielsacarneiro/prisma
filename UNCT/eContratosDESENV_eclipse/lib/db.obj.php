@@ -23,6 +23,18 @@ class db {
 	// param:$db, $login, $senha, $odbc, $driver, $servidor
 	// return : $id_conexao
 	// retorna a identidade da conexao com o banco de dados especificado
+	/**
+	 * 
+	 * @param string $db
+	 * @param string $login
+	 * @param string $senha
+	 * @param string $odbc
+	 * @param string $driver
+	 * @param string $servidor
+	 * @return string|mysqli
+	 * 
+	 * @deprecated
+	 */
 	function abrirConexao($db, $login, $senha, $odbc, $driver, $servidor) {
 		// $this->id_conexao = mysqli_connect ($servidor, $login, $senha );
 		//var_dump("$servidor $login $senha");
@@ -47,10 +59,41 @@ class db {
 	}
 	
 	/**
+	 * funcao que verifica se ha uma conexao feita, caso contrario, cria uma
+	 * @return string|mysqli
+	 */
+	function setaConexao() {
+	    if($this->id_conexao == null){
+	        $cConfig = new config ();
+	        
+	        $db=$cConfig->db;
+	        $login=$cConfig->login;
+	        $senha=$cConfig->senha;
+	        $odbc=$cConfig->odbc;
+	        $driver=$cConfig->driver;
+	        $servidor=$cConfig->servidor;
+	        
+	        $this->id_conexao = new mysqli ( $servidor, $login, $senha);	        
+	        $this->id_conexao->set_charset ( 'utf8' );
+	        
+	        // levanta erro se for o caso de nao conseguir a conexao
+	        if (mysqli_connect_errno ())
+	            trigger_error ( mysqli_connect_error () );	            
+	        
+	        mysqli_select_db ( $this->id_conexao, $db );
+
+	        //varDumpAdmin("NAO TEM CONEXAO");
+	    }else{
+	        //varDumpAdmin("TEM CONEXAO");
+	    }
+	    return $this->id_conexao;
+	}
+	
+	/**
 	 * *********************************************************************
 	 */
 	// destroi a conexao com o bando de dados
-	Function fecharConexao() {
+	function fecharConexao() {
 		mysqli_close ( $this->id_conexao );
 		// $mysqli->close();
 	}
@@ -63,6 +106,8 @@ class db {
 	// executa a query passada como parametro no banco, serve para as transacoes de consulta apenas
 	function consultar($query, $vo = null) {		
 		try {
+		    $this->setaConexao();
+		    
 			$this->limpaResultado ();
 			$dados = mysqli_query ( $this->id_conexao, $query );
 			//var_dump($dados);
@@ -104,9 +149,9 @@ class db {
 	function levantaExcecao($query, $ex = null, $voentidade = null){	
 		$query = str_replace ( constantes::$CD_NOVA_LINHA, "", $query );
 		
-		//$msg = "<br>----ERROR------:<br>" . mysqli_error ( $this->id_conexao ) . "<br>";
 		$msgError = "<br>----ERROR-----:<br>";
-		$msg = $msgError . $ex->getMessage (). "<br>";
+		$msgExcecaoOriginal = $ex->getMessage ();
+		$msg = $msgError . $msgExcecaoOriginal . "<br>";
 		
 		$msg = $msg. "Query: $query";
 		
@@ -132,12 +177,15 @@ class db {
 					$exRetorno = new excecaoChaveEstrangeiraInvalida($msg, $ex);
 			}else if($exCode == excecaoGenerica::$CD_EXCECAO_ERRO_SINTAXE){
 				$exRetorno = new excecaoErroSintaxe($msg, $ex);			
+			}else if(existeStr1NaStr2PHP("too many connection", $msgExcecaoOriginal)){			    
+			    $msg = "QTD.Conexoes: " . $this->getQTDConexoesAbertas() . "<br>$msg";			    
+			    $exRetorno = new excecaoTooManyConnections($msg, $ex);
 			}else{
 				$msg .= "<br>".$ex->getTraceAsString();
 				//$message .= $previous->getFile() . " " . $previous->getLine();				
 				$exRetorno = new excecaoGenerica("$msg", $ex->getCode(), $ex);
 			}
-		}
+		}				
 		
 		throw $exRetorno;				
 	}
@@ -155,13 +203,15 @@ class db {
 		return $this->atualizarDecode ( $query, true, $voentidade);
 	}
 	Function atualizarDecode($query, $iscodificar, $voentidade = null) {
+	    $this->setaConexao();
+	    
 		$this->limpaResultado ();
 		// MARRETA
 		// utf8_encode usado para incluir com acentos no banco
 		/*if ($iscodificar)
 			$query = utf8_encode ( $query );*/
 		
-		try{
+		try{		    
 			$dados = mysqli_query ( $this->id_conexao, $query );
 		}catch (Exception $ex){
 			$this->levantaExcecao($query, $ex, $voentidade);
@@ -198,6 +248,8 @@ class db {
 	// return: $resultado, a consulta realizada
 	// executa a query passada como parametro no banco, serve para as transacoes de consulta apenas
 	Function campos($tabela) {
+	    $this->setaConexao();
+	    
 		$this->limpaResultado ();
 		$res = mysqli_list_fields ( $this->id_conexao, $tabela );
 		$numFields = mysqli_num_fields ( $res );
@@ -223,10 +275,12 @@ class db {
 		// End transaction
 	}
 	function retiraAutoCommit() {
+	    $this->setaConexao();
 		// Start transaction
 		mysqli_autocommit ( $this->id_conexao, FALSE );
 	}
 	function commit() {
+	    $this->setaConexao();
 		// End transaction
 		mysqli_commit ( $this->id_conexao );
 	}
@@ -240,6 +294,16 @@ class db {
 		}		
 		return $retorno;
 	}
+	
+	function getQTDConexoesAbertas(){
+	    $retorno = 0;
+	    $recordset = $this->consultar("SHOW STATUS LIKE 'Threads_connected';");
+	    if(!isColecaoVazia($recordset)){
+	        $retorno = $recordset[0]["Value"];
+	    }
+	    return $retorno;
+	}
+	
 }
 
 /**

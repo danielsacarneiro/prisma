@@ -451,12 +451,14 @@ async function isFormularioValido() {
 			}catch(ex){
 				var colecaoCaracUsuInfo = null;
 			}
-					
+
+			var campoUsuInfoUNCTDesativado = getElementByIdValido('<?=getIdComponenteHTMLPorChave(voDemanda::$nmAtrCdPessoaRespUNCT, voUsuarioInfo::$nmAtrInDesativado)?>'); 	
+			var isUsuInfoUNCTDesativado = campoUsuInfoUNCTDesativado != null && campoUsuInfoUNCTDesativado.value == "S"; 
 			var cdRespUNCT = campoRespUNCT.value;
 			var isUsuRespAnalista = cdRespUNCT != "" && colecaoCaracUsuInfo != null && colecaoCaracUsuInfo[cdRespUNCT].indexOf("<?=dominioUsuarioCaracteristicas::$CD_ASSESSOR_GEAC?>") != -1;			
 			var isUsuRespDesativado = isUsuRespAnalista && colecaoCaracUsuInfo[cdRespUNCT].indexOf("<?=dominioUsuarioCaracteristicas::$CD_DISTRIBUICAO_DEMANDA?>") == -1;
 
-			var isPermiteTrocaResponsavel = isTpDemandaContrato && isUsuRespDesativado && !isTermoAssinado && (isMater || isProrrog || isPrioridadeAlta);			
+			var isPermiteTrocaResponsavel = isUsuInfoUNCTDesativado || (isTpDemandaContrato && isUsuRespDesativado && !isTermoAssinado && (isMater || isProrrog || isPrioridadeAlta));			
 			//alert(isTermoAssinado);
 			var trocarResp = isPermiteTrocaResponsavel && isUsuLogadoGEAC && !isUsuLogadoIgualRespDemanda;	
 			
@@ -481,7 +483,11 @@ async function isFormularioValido() {
 				}
 				var confirmacao = await meuConfirmPersonalizado("ATENÇÃO: considerando a prioridade da demanda e a situação atual "+nmresp+", deseja "+msgDesejaAlterarResp+"?");
 				if(confirmacao){				
-					carregaDadosProximoResponsavel("<?=voDemanda::$nmAtrCdPessoaRespUNCT?>");						
+					carregaDadosProximoResponsavel("<?=voDemanda::$nmAtrCdPessoaRespUNCT?>");	
+					if(campoUsuInfoUNCTDesativado != null){
+						//zera a info do usuatual desativado, considerando que houve nova selecao
+						campoUsuInfoUNCTDesativado.value = "";
+					}											
 					return false;
 				}				
 			}

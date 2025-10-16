@@ -3,6 +3,7 @@ include_once (caminho_lib . "voentidade.php");
 include_once(caminho_funcoes."alertas/alertas.php");
 include_once(caminho_funcoes."alertas/Biblioteca_alertas.php");
 include_once(caminho_funcoes."mensageria/dominioTipoMensageria.php");
+include_once(caminho_funcoes."mensageria/dominioCaracteristicasMensageria.php");
 
 class voMensageria extends voentidade {
 	
@@ -68,6 +69,7 @@ class voMensageria extends voentidade {
 	static $nmAtrInHabilitado = "msg_in_habilitado";
 	static $nmAtrNumDiasFrequencia = "msg_num_dias_frequencia";
 	static $nmAtrSEIProrrogacao = "msg_SEIProrrog";
+	static $nmAtrInCaracteristicas =  "msg_in_caracteristicas";
 	
 	static $nmAtrObs = "msg_obs";	
 			
@@ -79,6 +81,7 @@ class voMensageria extends voentidade {
 	var $tipo;
 	var $SEIProrrogacao;
 	var $numDiasFrequencia;
+	var $inCaracteristicas;
 	var $obs;	
 	
 	// ...............................................................
@@ -93,9 +96,7 @@ class voMensageria extends voentidade {
 				self::$nmAtrDhUltAlteracao,
 				
 		);
-		$this->setaAtributosRemocaoEInclusaoDBDefault($arrayAtribRemover, $arrayAtribInclusaoDBDefault);
-		
-		
+		$this->setaAtributosRemocaoEInclusaoDBDefault($arrayAtribRemover, $arrayAtribInclusaoDBDefault);		
 		$this->vocontratoinfo = new voContratoInfo();
 	}
 	public static function getTituloJSP() {
@@ -145,6 +146,7 @@ class voMensageria extends voentidade {
 				self::$nmAtrInHabilitado,
 				self::$nmAtrNumDiasFrequencia,
 				self::$nmAtrSEIProrrogacao,
+		        self::$nmAtrInCaracteristicas,
 				self::$nmAtrObs,
 		);		
 		$retorno = array_merge($array1, $array2);		
@@ -162,6 +164,7 @@ class voMensageria extends voentidade {
 		$this->numDiasFrequencia = $registrobanco[self::$nmAtrNumDiasFrequencia];
 		$this->SEIProrrogacao = $registrobanco[self::$nmAtrSEIProrrogacao];
 		$this->obs = $registrobanco[self::$nmAtrObs];
+		$this->inCaracteristicas = $registrobanco[self::$nmAtrInCaracteristicas];
 	}
 	function getDadosFormulario() {
 		$this->sq = @$_POST[self::$nmAtrSq];
@@ -175,6 +178,8 @@ class voMensageria extends voentidade {
 		$this->numDiasFrequencia = @$_POST[self::$nmAtrNumDiasFrequencia];
 		$this->SEIProrrogacao = @$_POST[self::$nmAtrSEIProrrogacao];
 		$this->obs = @$_POST[self::$nmAtrObs];
+		
+		$this->inCaracteristicas = static::getAtributoFormCaracteristicasString(self::$nmAtrInCaracteristicas);
 				
 		//completa com os dados da entidade
 		$this->getDadosFormularioEntidade();

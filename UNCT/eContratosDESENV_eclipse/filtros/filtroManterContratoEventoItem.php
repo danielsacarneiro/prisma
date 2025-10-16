@@ -159,10 +159,9 @@ class filtroManterContratoEventoItem extends filtroManter {
 		
 			$conector = "\n AND ";
 		}
-		
-		if (isAtributoValido($this->isTrazerSomenteAssinados)) {
+		 		
+		if ($this->isTrazerSomenteAssinados != null && $this->isTrazerSomenteAssinados) {
 			$nmtabelaauxiliar = $this->nmTabelaContratoAuxiliarDtAssinatura;
-			$bool = $this->isTrazerSomenteAssinados;
 			//varDumpAdmin($nmtabelaauxiliar);
 			$strTrazTermoNaoNumerado = getSQLIsContratoEventoTermoNaoNumerado($nmtabelaauxiliar);
 			$strNAOTrazTermoNaoNumerado = "!($strTrazTermoNaoNumerado)";

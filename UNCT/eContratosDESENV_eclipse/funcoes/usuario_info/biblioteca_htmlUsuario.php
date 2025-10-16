@@ -311,6 +311,10 @@ function getComponenteHTMLUsuarioPorSetor($array, $cdSetor){
             $dadosUsu = $voususelecionado->getValorChaveDadosUsuarioDistribuicao();
             $nomeRegistro = $voususelecionado->name;
             $emailregistro = $voususelecionado->email;            
+            $indesativado = $voususelecionado->inDesativado;
+            
+            $idCampoUsuDesativado = getIdComponenteHTMLPorChave($idIDUsu, voUsuarioInfo::$nmAtrInDesativado);            
+            //varDumpAdmin($indesativado);
         }
         
         $idDados = voDemanda::$ID_REQ_ChaveDadosProxUsuarioFila;
@@ -334,8 +338,8 @@ function getComponenteHTMLUsuarioPorSetor($array, $cdSetor){
         );
         
         $html .= getLinkPesquisaVOArray($arrayLupa);
-        $nmCamposBorracha = array($idIDUsu,$idName, $idemail, $idChaveDadosUsu);
-        $html .= getBorracha($nmCamposBorracha);
+        $nmCamposBorracha = array($idIDUsu,$idName, $idemail, $idChaveDadosUsu, $idCampoUsuDesativado);
+        $html .= getBorracha($nmCamposBorracha); 
         //bibli*.demanda.js                
         if(!isColecaoVazia($arrayParamJSTransferirDados)){
             $temJSTransferirDados = getAtributoComoBooleano($arrayParamJSTransferirDados[0], true);
@@ -386,9 +390,15 @@ function getComponenteHTMLUsuarioPorSetor($array, $cdSetor){
     if(isAtributoValido($nmVarJSArrayCaracteristicasUsu) && !isColecaoVazia($colecao)){
         //varDumpAdmin($colecao);
         $arrayVOUSUCaracteristicas = getColecaoVOEntidadeDeUMAColecaoRegistro($colecao, $vousu, "id", null, voUsuarioInfo::$nmAtrInCaracteristicas);
+        //varDumpAdmin($arrayVOUSUCaracteristicas);
         $script = getJSColecaoComoVariavel($arrayVOUSUCaracteristicas, $nmVarJSArrayCaracteristicasUsu);
         //inclui a variavel com as caracteristicas dos usu no html retornado para ser acessada via js
         $html .= getTagHtmlJavaScript($script);
+    }
+    
+    //traz informacao se o usuario esta desativado
+    if(isAtributoValido($indesativado)){        
+        $html .= "\n".getInputHidden($idCampoUsuDesativado, $idCampoUsuDesativado, $indesativado);
     }
     
     return $html;

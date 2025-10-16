@@ -105,9 +105,8 @@ try{
 	$filtroDemanda->vodemanda = $vodemanda;
 	
 	$dbdemanda = new dbDemanda();
-	$colecaoPlanilhateste = $dbdemanda->consultarDemandasAReceber($filtroDemanda);
-	imprimeColecao($colecaoPlanilhateste);
-	
+	//$colecaoPlanilhateste = $dbdemanda->consultarDemandasAReceber($filtroDemanda);
+	//imprimeColecao($colecaoPlanilhateste);	
 	
 	
 	$vocontratoconsumoitem = new voContratoConsumoItem();
@@ -126,13 +125,8 @@ try{
 	$vocontratoeventoitem->vocontratoevento = $vocontratoevento;
 	$vocontratoeventoitem->cdItem = 5220467;
 	$vocontratoconsumoitem->vocontratoeventoitem = $vocontratoeventoitem;
-
-	$filtro = new filtroConsultarContratoConsumoItemSaldo(false);
-	//setFiltroContratoConsumo($filtro, $vocontratoconsumoitem, true, true);
-	//varDumpAdmin(voentidade::getAtributosNaoEstaticos($filtro, false, true));
-	$filtro->isSaldoTACumulavel = false;	
-	//$colecao = consultaSaldoUsadoPorAmbasAsAreas($filtro, $levantarExcecao);
-	//varDumpAdmin($colecao);
+	
+	mysqli_autocommit ( null, FALSE );
 		
 	?>
 
