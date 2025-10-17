@@ -1,4 +1,7 @@
 <?php
+use MongoDB\BSON\Decimal128;
+use PhpOffice\PhpSpreadsheet\Style\NumberFormat\Wizard\Number;
+
 include_once (caminho_lib . "voentidade.php");
 include_once (caminho_funcoes . "documento/dominioFalhaUpload.php");
 include_once ("dbContratoEventoItem.php");
@@ -324,6 +327,13 @@ class voContratoEventoItem extends voentidade {
 		return $retorno ;
 	}
 	
+	/**
+	 * 
+	 * @param string $vlunitario
+	 * @param string $qtd
+	 * @param string $fator
+	 * @return number
+	 */
 	function getVlItemOpcional($vlunitario=null, $qtd=null, $fator=null){
 		if(!isAtributoValido($vlunitario)){
 			$vlunitario = $this->vlUnitario;			

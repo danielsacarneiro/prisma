@@ -33,6 +33,9 @@ class dominioCaracteristicasContratoInfo extends dominio {
 	static $CD_CONTRATO_DESCENTRALIZADO_SAD = "10";
 	static $DS_CONTRATO_DESCENTRALIZADO_SAD = "Descentralizado";
 	
+	static $CD_CONTRATO_POR_LOTE = "11";
+	static $DS_CONTRATO_POR_LOTE = "Por.Lote";
+	
 	static $CD_IN_ESCOPO = "in_escopo";
 	static $CD_IN_CREDENCIAMENTO = "in_credenciamento";
 	static $CD_IN_SERA_PRORROG = "in_seraprorrog";
@@ -52,6 +55,7 @@ class dominioCaracteristicasContratoInfo extends dominio {
 				static::$CD_LICITANTE_REMANESCENTE=> self::$DS_LICITANTE_REMANESCENTE,
 				static::$CD_CONTRATO_DESCENTRALIZADO_SAD => self::$DS_CONTRATO_DESCENTRALIZADO_SAD,				
 				static::$CD_CONTRATO_NAO_CONTINUO => self::$DS_CONTRATO_NAO_CONTINUO,
+		        static::$CD_CONTRATO_POR_LOTE => self::$DS_CONTRATO_POR_LOTE,
 				static::$CD_CONTRATO_SUIGENERIS => self::$DS_CONTRATO_SUIGENERIS,
 		);
 		

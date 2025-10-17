@@ -42,7 +42,10 @@ $existeExecucaoAcomparar = false;
 		$vocontratoEventoSituacao = $vocontratoeventoitem1->vocontratoevento;
 		$vocontratotemp = $vocontratoEventoSituacao->vocontrato;
 		$chaveContrato = $vocontratotemp->getValorChaveHTML();
-		$strContratoEventoSituacao = $vocontratotemp->getCodigoContratoFormatado(true, true) . dominioTipoContratoEvento::getDescricao($vocontratoEventoSituacao->tp)  
+		//$dsCaracteristicas = DOMINIOtipocontratoevento::getDescricao($vocontratoEventoSituacao->tp);
+		$dsCaracteristicas = dominioCaracteristicasContrato::getDescricaoColecaoChave($vocontratotemp->inCaracteristicas, false,dominioCaracteristicasContrato::getColecaoConsulta(), true);
+		$dsCaracteristicas = "<br>($dsCaracteristicas)";
+		$strContratoEventoSituacao = $vocontratotemp->getCodigoContratoFormatado(true, true) . $dsCaracteristicas
 		. getLinkPesquisa ( "../contrato/detalharContrato.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&chave=" . $chaveContrato );
 		$vlMaterAtualizado = $arrayTemp[2];	
 		
@@ -53,7 +56,8 @@ $existeExecucaoAcomparar = false;
 	}		
 	
 	try {
-	    $colecaoPercentuaisPorItem = getArrayPercentuaisExecucaoContrato($vocontratoMATER, $vlMaterAtualizado, $isConsultarContratosAssinados);
+	    //$colecaoPercentuaisPorItem = getArrayPercentuaisExecucaoContrato($vocontratoMATER, $vlMaterAtualizado, $isConsultarContratosAssinados);
+	    $colecaoPercentuaisPorItem = getPercentuaisExecucaoContratoSimples($vocontratoMATER, $vlMaterAtualizado, $isConsultarContratosAssinados);	    
 	} catch (mysqli_sql_exception $e) { 
 	    throw new excecaoTooManyConnections("", $e, $vo);
 	}
@@ -156,17 +160,25 @@ function confirmar() {
 				echo getDadosContratoEvento(null, $vo);
 				
 				//varDumpAdmin($colecao);
-				if (is_array($colecao))
+				if (is_array($colecao)){
 					$tamanho = sizeof($colecao);
-					else
-						$tamanho = 0;				
+				}else{
+				    $tamanho = 0;
+				}					
+				$flagAssinados = getAtributoHTMLGETouPOST(voContratoEvento::$CD_FUNCAO_SITUACAO_CONTRATO);
+				$isFlagAssinados = getAtributoComoBooleano($flagAssinados);
+				$textotitulo = "cujos termos foram ASSINADOS";
+				if(!$isFlagAssinados){
+				    $textotitulo = "de TODOS os termos, ainda que NÃO ASSINADOS";
+				}
 				?>
                 </div>	            
 	            </TH>
 	          </TR>
 <TR>
 	<TD halign="left" colspan="4">
-	<DIV class="textoseparadorgrupocampos">&nbsp;Item(ns) - <?=$tamanho?> registros (com valores unitários ATUALIZADOS, <?=getTextoHTMLDestacado("cujos termos foram assinados", "red", false)?>):</DIV>
+	<DIV class="textoseparadorgrupocampos">&nbsp;Item(ns) - <?=$tamanho?> registros (com valores unitários ATUALIZADOS, <?=getTextoHTMLDestacado($textotitulo, "red", false)?>):</DIV>
+	<DIV class="">&nbsp; *Lembrando que o % do lote é que fará a diferença no percentual acrescido ao contrato, posto que o lote faz as vezes de item para fins de acréscimo/supressão.</DIV>	
 	</TD>
 </TR>        	        	        		
 		<TR>
@@ -207,6 +219,9 @@ function confirmar() {
                 $vlPercSupressaoTotal = 0;
                 $vlItem = $vlMaterAtualizado;
                 //echo "$tamanho TAMANHO";    
+                
+                $arrayLoteMater = $colecaoPercentuaisPorItem[voContratoEventoItem::$nmAtrSqLote][0];
+                $arrayLoteAtual = $colecaoPercentuaisPorItem[voContratoEventoItem::$nmAtrSqLote][1];
                            
                 $sqloteAtual = $sqlote = 0;
                 for ($i=0;$i<$tamanho;$i++) {                    
@@ -216,7 +231,19 @@ function confirmar() {
                         $voAtual->getDadosBanco($registro);
                         
                         $sqlote =  $voAtual->sqLote;
-                        $dslote = getTextoHTMLDestacado("LOTE " . complementarZerosAEsquerda($sqlote), "white", false);                        
+                        
+                        $arrayLoteMater = $colecaoPercentuaisPorItem[voContratoEventoItem::$nmAtrSqLote][0];
+                        $arrayLoteAtual = $colecaoPercentuaisPorItem[voContratoEventoItem::$nmAtrSqLote][1];
+                        $vlLoteMater = $arrayLoteMater[$sqlote];
+                        $vlLoteAtual = $arrayLoteAtual[$sqlote][0];
+                        $percentLoteAtual = $arrayLoteAtual[$sqlote][1];
+                        
+                        $vlLoteMaterStr = getMoeda($vlLoteMater);
+                        $vlLoteAtualStr = getMoeda($vlLoteAtual);                        
+                        $percentLoteAtualStr = getMoeda(100*$percentLoteAtual);
+                        
+                        $diferencaStr = getMoeda($vlLoteAtual-$vlLoteMater);                        
+                        $dslote = getTextoHTMLDestacado("LOTE " . complementarZerosAEsquerda($sqlote) ."|VALORES: $vlLoteMaterStr e $vlLoteAtualStr ($diferencaStr equivale a $percentLoteAtualStr %)", "white", false);                        
                         echo getHTMLLinhaTituloSeparacaoColecao($dslote, $sqlote, $sqloteAtual, "tabeladadosdestacadoazul", "colspan=12");
                         $sqloteAtual = $sqlote;
                                                 
@@ -281,9 +308,12 @@ function confirmar() {
                         		
                         		//echoo($vlPercenAcrescimoUsado);
                         		//echoo($vlPercenAcrescimoContrato);
+                        		//varDumpAdmin($vlPercenAcrescimoContrato);
                         		$vlPercAcrescimoTotal += $vlPercenAcrescimoContrato;
-                        		$vlPercSupressaoTotal += $vlPercenSupressaoContrato;
-                        		//varDumpAdmin($vlPercenSupressaoContrato . " " . $vlPercSupressaoTotal);
+                        		$vlPercSupressaoTotal += $vlPercenSupressaoContrato;                        		
+                        		
+                        		//$vlPercCompensado = $vlPercenAcrescimoUsado - $vlPercenSupressaoUsado;
+                        		//varDumpAdmin("item $chaveItem|acrescimo $vlPercenAcrescimoUsado e compensado $vlPercCompensado");
                         		
                         		$vlPercenAcrescimoRestante = $vlPercenAcrescimoLegal - $vlPercenAcrescimoUsado;
                         
@@ -294,18 +324,17 @@ function confirmar() {
                         			$nmClasseAcrescimoRestante = $nmClasseAtencao;
                         		}
                         
-                        		//echoo($voItemAtual->qtd);
-                        		//varDumpAdmin($voItemAtual);
-                        		//$vlPercenAcrescimoLegal = 100;
-                        		//echoo("acrescimo $vlPercenAcrescimoUsado | supressao $vlPercenSupressaoUsado");
-                        		$strInfoPercentuais = "<TD class='$nmClasseAcrescimo' nowrap>".getMoeda($vlPercenAcrescimoUsado)."%</TD>\n";
-                        		$strInfoPercentuais .= "<TD class='tabeladadosdestacadoverde' nowrap>".getMoeda($vlPercenSupressaoUsado)."%</TD>\n";
-                        		$strInfoPercentuais .= "<TD class='$nmClasseAcrescimoRestante' nowrap>".getMoeda($vlPercenAcrescimoRestante)."%</TD>\n";
-                        		
                         		$nmClassQtd = $nmClassVlUnitario = $nmClassFator = $nmClassVlItem = "tabeladadosalinhadodireita";
+                        		$nmClasseSupresao = 'tabeladadosdestacadoverde';
+                        		                        		
                         		//if($voItemAtual!=null){
 	                        		if($qtdMater != $qtdAtual){
-	                        			$nmClassQtd = $nmClasseDiferente;
+	                        		    if($qtdMater > $qtdAtual){
+	                        		        $nmClasseSupresao = $nmClasseDiferente;
+	                        		    }else{
+	                        		        $nmClasseAcrescimo = $nmClasseDiferente;
+	                        		    }
+	                        		    $nmClasseAcrescimoRestante = $nmClassQtd = $nmClasseDiferente;
 	                        		}
 	                        		if($vlUnitarioMater != $vlUnitarioAtual){
 	                        			$nmClassVlUnitario = $nmClasseDiferente;
@@ -315,7 +344,11 @@ function confirmar() {
 	                        		}
 	                        		if(compararFloats($vlItemATUALIZADOMater,$vlItemAtual) != 0){
 	                        			$nmClassVlItem = $nmClasseDiferente;
-	                        		} 
+	                        		}
+	                        		
+	                        		$strInfoPercentuais = "<TD class='$nmClasseAcrescimo' nowrap>".getMoeda($vlPercenAcrescimoUsado)."%</TD>\n";
+	                        		$strInfoPercentuais .= "<TD class='$nmClasseSupresao' nowrap>".getMoeda($vlPercenSupressaoUsado)."%</TD>\n";
+	                        		$strInfoPercentuais .= "<TD class='$nmClasseAcrescimoRestante' nowrap>".getMoeda($vlPercenAcrescimoRestante)."%</TD>\n";
 	                        		
 	                        		//varDumpAdmin($vlItemATUALIZADOMater . " " . $vlItemAtual);
                         		//}
@@ -336,7 +369,34 @@ function confirmar() {
                     <?=$strInfoAtual?>
         </TR>        
         	<?php
+        	//varDumpAdmin("$chaveItem & $vlPercAcrescimoTotal");
                 }
+                $isPorlote = existeItemNoArrayOuString(dominioCaracteristicasContratoInfo::$CD_CONTRATO_POR_LOTE, $vocontratoinfo->inCaracteristicas);
+                $descricaoItem = "Contrato por ITEM! Percentuais se referem às alterações de cada Item";
+                $descricaoLote = "Contrato por LOTE! Percentuais se referem às alterações dos lotes";
+                $numLotes = sizeof($arrayLoteAtual);
+                $isProvavelContratoPorLote = !$isPorlote &&  $numLotes>1;
+                if($isProvavelContratoPorLote){
+                    $scriptItem = "exibirMensagem('Confirme se tratar de contrato POR LOTE para a correta exibição do resultado!');";
+                }else{
+                    $scriptItem = "exibirMensagem('$descricaoItem');";
+                }
+                if($isPorlote){                                        
+                    $arrayLoteValoresAtual = array_values($arrayLoteAtual);
+                    //o array_column eh o metodo do PHP que pega somente os valores da coluna 1 dos itens do array passado como parametro
+                    //considerando que os itens do array tambem sao um array, dai se deseja pega apenas os valores da coluna 1 desse ultimo array
+                    $somentePercentuaisLote = array_column($arrayLoteValoresAtual, '1');
+                    //varDumpAdmin($somentePercentuaisLote);
+                    //OS PERCENTUAIS CONSIDERADOS SERAO OS DO LOTE, posto que fazem as vezes de itens
+                    try{
+                        $vlPercAcrescimoTotal = 100*somarValoresArray($somentePercentuaisLote);
+                        $vlPercSupressaoTotal = abs(100*somarValoresArray($somentePercentuaisLote, 'N'));
+                    }catch (Exception $ex){
+                        echoo($ex->getMessage());
+                    }
+                }
+                $nmCampoDocHtmlPorLote = "getElementByIdValido(" . getVarComoString(voContratoInfo::$nmAtrInCaracteristicas) . ")";
+                echo getTagHtmlJavaScript("if($nmCampoDocHtmlPorLote.value=='S'){exibirMensagem('$descricaoLote');}else{" . $scriptItem ."}");
                 	$vlPercRestante = $vlPercenAcrescimoLegal-$vlPercAcrescimoTotal;
                 	$colspanTotalAtual = 4;
 

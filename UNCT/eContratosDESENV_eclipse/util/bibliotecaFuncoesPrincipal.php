@@ -1942,3 +1942,31 @@ function getColecaoMetodosClasse($objeto){
     //print_r($metodos_por_objeto);
 }
 
+/**
+ * Soma os valores positivos ou negativos de um array.
+ *
+ * @param array $numeros O array de valores a serem somados.
+ * @param string $tipo Indica o tipo de soma ('positivo' ou 'negativo').
+ * @return float O somatório dos valores conforme o tipo indicado.
+ */
+function somarValoresArray(array $numeros, string $tipo='P'): float
+{
+    // Define a função de callback a ser usada no array_filter
+    $filtro = match (strtoupper($tipo)) {
+        // Para 'positivo': retorna TRUE se o valor for maior que zero
+        'P' => fn($valor) => $valor > 0,
+        
+        // Para 'negativo': retorna TRUE se o valor for menor que zero
+        'N' => fn($valor) => $valor < 0,
+        
+        // Se o tipo for inválido
+        default => throw new InvalidArgumentException("Tipo de soma inválido. Use 'P' para 'positivo' ou 'N' para 'negativo'.")
+    };
+    
+    // 1. Filtra o array usando a função definida acima
+    $valores_filtrados = array_filter($numeros, $filtro);
+    
+    // 2. Soma os valores restantes no array filtrado
+    return array_sum($valores_filtrados);
+}
+

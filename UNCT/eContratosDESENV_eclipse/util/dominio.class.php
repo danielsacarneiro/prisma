@@ -369,7 +369,7 @@ class dominio extends multiplosConstrutores {
 	 * @param string $usarIdCodificado
 	 * @return string
 	 */
-	static function getHtmlChecksBoxDetalhamento($nm, $opcaoSelecionada, $qtdItensPorColuna=4, $usarIdCodificado=false, $colecaoAlternativa=null, $comOpcaoNenhum=false) {
+	static function getHtmlChecksBoxDetalhamento($nm, $opcaoSelecionada, $qtdItensPorColuna=4, $usarIdCodificado=false, $colecaoAlternativa=null, $comOpcaoNenhum=false, $legenda=null) {
 		if(!is_array($opcaoSelecionada)){
 			$opcaoSelecionada = getStringCampoSeparadorComoArray($opcaoSelecionada);
 		}
@@ -400,9 +400,8 @@ class dominio extends multiplosConstrutores {
 				false,
 				true,
 				);
-		
+		$pArray[19]=$legenda;		
 		return static::getHtmlChecksBoxArray($pArray);
-		
 	}
 
 	static function getHtmlChecksBox($nm, $opcaoSelecionada, $colecao=null, $qtdItensPorColuna=4, 

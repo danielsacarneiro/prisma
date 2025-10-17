@@ -14,16 +14,19 @@ if($enviarEmail != null){
 }
 $enviarEmail = $enviarEmail && voMensageria::$ATIVADO && voMensageria::$ENVIAR_EMAIL_RELATORIO_DIARIO;
 
-//enviarEmailATJA($enviarEmail);
 
+// ----- GEAC
 $arrayRetorno = enviarEmailUNCT($enviarEmail);
 $count = $arrayRetorno[0];
 $msgAproveitavel = $msgComplementar . $arrayRetorno[1];
 $log = $arrayRetorno[2];
+// ----- GEAC
 
+// ----- SULIC
 $arrayRetorno = enviarEmailDiretoria($enviarEmail, $count, $msgAproveitavel);
 $countAproveitavel = $arrayRetorno[0];
 $msgAproveitavel = $arrayRetorno[1];
 $log .= $arrayRetorno[2];
+// ----- SULIC
 
 $log .= enviarEmailAltaGestao($enviarEmail, $countAproveitavel, $msgAproveitavel);

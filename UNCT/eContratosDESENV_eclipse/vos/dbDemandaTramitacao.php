@@ -1203,7 +1203,9 @@ class dbDemandaTramitacao extends dbprocesso {
 		//$retorno = $this->enviarDocSEI($objWS, $voPrincipal, $nmarquivo, $SEI, $numDocSEI,$enderecofile, $serieDocSEI, $numDocumento,$concluirSEIAOFinal, $criarSEISeNaoExistir);
 		$arrayEnvioSEI = array($objWS, $voPrincipal, $nmarquivo, $SEI, $numDocSEI,$enderecofile, $serieDocSEI, $numDocumento,$concluirSEIAOFinal, $criarSEISeNaoExistir);
 		$SEIRelacionado = voDemandaTramitacao::formataPRTParaApenasNumero($SEIRelacionado);
-		$arrayEnvioSEI[10] = $SEIRelacionado;
+		//ATENCAO: API DO SEI DÁ ERRO QD SE PASSA UM SEI PARA RELACIONAR
+		//EX.: Processo [1500000195000084202511] não encontrado.
+		//$arrayEnvioSEI[10] = $SEIRelacionado;
 		$retorno = $this->enviarDocSEIArray($arrayEnvioSEI);		
 		
 		$numDocSEI = $retorno[0];

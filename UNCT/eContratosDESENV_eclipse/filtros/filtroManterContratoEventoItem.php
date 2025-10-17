@@ -21,6 +21,7 @@ class filtroManterContratoEventoItem extends filtroManter {
 	var $isTrazerSomenteAssinados;
 	var $nmTabelaContratoAuxiliarDtAssinatura;
 	var $dtAssinaturaTermo;
+	var $trazerApenasMaterE_Atual;
 	
 	function getFiltroFormulario() {
 		$this->voContratoEvento = new voContratoEvento();
@@ -159,7 +160,7 @@ class filtroManterContratoEventoItem extends filtroManter {
 		
 			$conector = "\n AND ";
 		}
-		 		
+		 	
 		if ($this->isTrazerSomenteAssinados != null && $this->isTrazerSomenteAssinados) {
 			$nmtabelaauxiliar = $this->nmTabelaContratoAuxiliarDtAssinatura;
 			//varDumpAdmin($nmtabelaauxiliar);
@@ -191,6 +192,43 @@ class filtroManterContratoEventoItem extends filtroManter {
 			    $filtro = $filtro . $conector . $sqlcomparacao;
 			}			
 			$conector = "\n AND ";			
+		}
+		
+		if($this->trazerApenasMaterE_Atual){		     
+		    $arrayChaveEvento = vocontrato::getAtributosChaveLogica($nmTabela);
+		    $arrayChaveEvento[3] = null;
+		    $arrayChaveEvento[4] = null;
+		    $strChaveEvento = getColecaoComoStringFormatada($arrayChaveEvento);
+		    $nmatributoEspecieContrato = vocontrato::$nmAtrCdEspecieContrato;
+		    $nmatributoMAXEvento = voContratoEvento::$nmAtrSq;
+		    
+		    if(isAtributoValido($strNAOTrazTermoNaoNumerado)){
+		        $sqlWhere = "WHERE $strNAOTrazTermoNaoNumerado"; 
+		    }
+		    
+		    $nmtabelaMAXEVENTO = "TAB_MAXIMO_EVENTO";		    
+		    //$sqlWhere = ; 
+		    $sqlMAximoEventoEMater = "SELECT 'X' FROM (
+                SELECT $strChaveEvento, MAX($nmatributoMAXEvento) AS $nmatributoMAXEvento 
+                    FROM $nmTabela
+                    LEFT JOIN $nmTabelaContrato "
+                    . "\n ON $nmTabelaContrato." . vocontrato::$nmAtrTipoContrato . "=$nmTabela." . vocontrato::$nmAtrTipoContrato
+                    . "\n AND $nmTabelaContrato." . vocontrato::$nmAtrCdContrato . "=$nmTabela." . vocontrato::$nmAtrCdContrato                   
+                    . "\n AND $nmTabelaContrato." . vocontrato::$nmAtrAnoContrato . "=$nmTabela." . vocontrato::$nmAtrAnoContrato
+                    . "\n AND $nmTabelaContrato." . vocontrato::$nmAtrCdEspecieContrato . "=$nmTabela." . vocontrato::$nmAtrCdEspecieContrato 
+                    . "\n AND $nmTabelaContrato." . vocontrato::$nmAtrSqEspecieContrato . "=$nmTabela." . vocontrato::$nmAtrSqEspecieContrato 
+                    . "\n AND $nmTabelaContrato." . vocontrato::$nmAtrInDesativado . "='N'"
+                    . " $sqlWhere GROUP BY $strChaveEvento) $nmtabelaMAXEVENTO  
+                WHERE "
+                . "$nmtabelaMAXEVENTO." . vocontrato::$nmAtrAnoContrato . "=$nmTabela." . vocontrato::$nmAtrAnoContrato
+                . "\n AND $nmtabelaMAXEVENTO." . vocontrato::$nmAtrTipoContrato . "=$nmTabela." . vocontrato::$nmAtrTipoContrato
+                . "\n AND $nmtabelaMAXEVENTO." . vocontrato::$nmAtrCdContrato . "=$nmTabela." . vocontrato::$nmAtrCdContrato
+                . "\n AND $nmtabelaMAXEVENTO." . "$nmatributoMAXEvento=$nmTabela.$nmatributoMAXEvento";
+            ;
+		    $sqlFiltroTemp = "$nmTabela.$nmatributoEspecieContrato = 'CM' OR EXISTS ($sqlMAximoEventoEMater)";		    		    
+		    
+		    $filtro = $filtro . $conector . "($sqlFiltroTemp)";
+		    $conector = "\n AND ";		    
 		}
 		
 		// finaliza o filtro		
