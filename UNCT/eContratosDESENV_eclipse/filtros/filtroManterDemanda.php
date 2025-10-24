@@ -22,6 +22,7 @@ class filtroManterDemanda extends filtroManter{
 	static $NmColULTIMO_DESPACHO = "NM_COL_ULTIMO_DESPACHO";
 	
 	static $NM_COL_NOME_RESP_UNCT = "NM_COL_NOME_RESP_UNCT";
+	static $NM_COL_CDSETOR_VINCULO_RESP_UNCT = "NM_COL_CDSETOR_VINCULO_RESP_UNCT";
 	static $NM_COL_NOME_REVISOR = "NM_COL_NOME_REVISOR";
 	static $NM_COL_NOME_APOIO = "NM_COL_NOME_APOIO";
 	static $NmAtrFasePlanilha = "NmAtrFasePlanilha";

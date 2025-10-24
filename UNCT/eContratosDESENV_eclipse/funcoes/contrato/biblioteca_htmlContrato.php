@@ -328,14 +328,22 @@ function getContratoDetalhamentoParam($arrayParametro) {
 				} 
 				
 				if(isAtributoValido($idRemessaTCEMater)){
-    				$linkRemessaTCE = getLinkTexto("TCE", getLinkContratoTCE($voContrato, $idRemessaTCEMater), null, false, true); 
+				    $arraytce = getLinkContratoTCEArray($voContrato, $idRemessaTCEMater);
+				    $sucessotce = $arraytce[0];
+				    $linktce = $arraytce[1];
+				    if(!$sucessotce){
+				        $linkRemessaTCE = getTextoHTMLTagMouseOver("TCE", $linktce);
+				    }else{
+				        $linkRemessaTCE = getLinkTexto("TCE", $linktce, null, false, true);
+				    }
+				     
     				echo " | $linkRemessaTCE";
 				}
 				
 				if(isUsuarioAdmin()){
 				    $linkPNCP = getLinkTexto("PNCP", getLinkContratoPNCP('10572014000133', 2024, 14), null, false, true);
     				echo " | $linkPNCP";
-				}							
+				}						
 				
 			$conectorTemp = "<br>";			
 			if(isAtributoValido($infoVigencia)){
@@ -365,14 +373,6 @@ function getContratoDetalhamentoParam($arrayParametro) {
 			if($temRerra){
 				echo getTextoHTMLTagMouseOver("|". getTextoHTMLDestacado("ReRRA($numRerra)"), "Verifique se o(s) RERRA(s) alterou(raram) dados relevantes do contrato.", true);
 			}
-			
-			/*if(!$isTelaTemDemanda){
-				$colecaoTemp = getUltimoContratoVigente(clone $voContrato, null, null, true);
-				$voUltimoTermoVigente = getVODeRegistroBanco($colecaoTemp[0], new vocontrato());				
-			}else{
-				$voUltimoTermoVigente = clone $voContrato;				
-			}			
-			$voUltimoTermoVigente = clone $voContrato;*/
 			
 			$vocontratotemp = clone $voContrato;
 						
@@ -1096,16 +1096,17 @@ function getContratoEntradaDeDadosVOGenericoArray($pArray){
 	//se nao for multiplo, fica no comeco
 	$comboTipoContrato = $combo->getHtmlCombo ( $pIDCampoTipoContrato, $pNmCampoTipoContrato, $tipoContrato, true, $cssTipoContrato, false, $htmlTipoContrato.$htmlComboTipo ); 
 	if(!$isTpContratoMultiple){
-		echo $comboTipoContrato;
+		echo getTextoHTMLNegrito("Tp.:".$comboTipoContrato);
 	}
-	?>
-	Número:
+	
+	echo getTextoHTMLNegrito("Núm.:");
+	?>	
 <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)"
 	id="<?=$pIDCampoCdContrato?>" name="<?=$pNmCampoCdContrato?>"
 	value="<?php echo(complementarCharAEsquerda($cdContrato, "0", TAMANHO_CODIGOS_SAFI));?>"
 	class="<?=$cssCdContrato?>" size="4" maxlength="3" <?=$htmlCdContrato?>>
 <?php
-	echo "Ano: " . $selectExercicio->getHtmlCombo ( $pIDCampoAnoContrato, $pNmCampoAnoContrato, $anoContrato, true, $cssAnoContrato, false, $htmlAnoContrato );
+echo getTextoHTMLNegrito("Ano: ") . $selectExercicio->getHtmlCombo ( $pIDCampoAnoContrato, $pNmCampoAnoContrato, $anoContrato, true, $cssAnoContrato, false, $htmlAnoContrato );
 	
 	/*$nmCamposContrato = array(
 			vocontrato::$nmAtrAnoContrato.$indiceContrato,
@@ -1141,12 +1142,14 @@ function getContratoEntradaDeDadosVOGenericoArray($pArray){
 	}
 	if($pcomChaveCompleta){
 	    echo $conectorLinha;
+	    echo getTextoHTMLNegrito("Sq.:");
 	?>
-		<INPUT type="text" id="<?=$pIDCampoSqEspecieContrato?>" name="<?=vocontrato::$nmAtrSqEspecieContrato?>" value="<?=$sqEspecie;?>"  class="<?=$cssSqEspecieContrato?>" size="3" maxlength=2 <?=$htmlSqEspecieContrato?>> º
+		<INPUT type="text" id="<?=$pIDCampoSqEspecieContrato?>" name="<?=vocontrato::$nmAtrSqEspecieContrato?>" value="<?=$sqEspecie;?>"  
+			class="<?=$cssSqEspecieContrato?>" size="3" maxlength=2 <?=$htmlSqEspecieContrato?>>
 		<?php				
 		//cria o combo
 		$combo = new select(dominioEspeciesContrato::getColecao());
-		echo $combo->getHtmlCombo($pIDCampoCdEspecieContrato, $pNmCampoCdEspecieContrato, $cdEspecie, true, $cssCdEspecieContrato, false, $htmlCdEspecieContrato);
+		echo getTextoHTMLNegrito("Espécie:").$combo->getHtmlCombo($pIDCampoCdEspecieContrato, $pNmCampoCdEspecieContrato, $cdEspecie, true, $cssCdEspecieContrato, false, $htmlCdEspecieContrato);
 		
 	}else if ($comChaveCompletaSeNulo) {
 		
@@ -1453,14 +1456,17 @@ function temReajustePendente($vocontratoparam) {
 				dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_SUSPENSA,
 		);
 		$filtro->vodemanda->tpDemandaContrato = array(dominioTipoDemandaContrato::$CD_TIPO_REAJUSTE);
+		//traz apenas os nao assinados
+		$filtro->fasePlanilha = array(dominio::getChaveCheckSimNaoHtml(dominioFaseDemanda::$CD_ASSINADO, constantes::$CD_NAO));
+		
 		$filtro->inDesativado = 'N';
+		$filtro->setCdHistorico("N", $voDemandaTemp);
 		
 		//busca com datas mais recentes: demandas anteriores podem nao ter sido fechadas indevidamente
 		$filtro->dtReferenciaInicial = "01/01/2020";	
 		//$filtro->prioridadeExcludente = dominioPrioridadeDemanda::$CD_PRIORI_BAIXA;
 		
-		$colecao = $dbprocesso->consultarTelaConsulta ( $voDemandaTemp, $filtro );
-		
+		$colecao = $dbprocesso->consultarTelaConsulta ( $voDemandaTemp, $filtro );		
 		//var_dump($colecao);
 	
 		$retorno[] = !isColecaoVazia($colecao);
@@ -1745,8 +1751,8 @@ function getDadosContratoEvento($chave, $vocontratoeventoparam=null, $isTrazerSo
 			$comp .= getInputHidden(voContratoEvento::$nmAtrVlIndice, voContratoEvento::$nmAtrVlIndice, $vocontratoevento->vlIndice);
 			$comp .= dominioCaracteristicasContratoEvento::getHtmlChecksBoxDetalhamento("", $vocontratoevento->inCaracteristicas, 1, false, null, false, "Carac.Evento");	
 			$comp .= dominioCaracteristicasContratoInfo::getHtmlChecksBoxDetalhamento("", $vocontratoinfo->inCaracteristicas, 1, false, null, false, "Carac.Geral");
-			$comp .= getInputHidden(voContratoInfo::$nmAtrInCaracteristicas
-			        , voContratoInfo::$nmAtrInCaracteristicas
+			$comp .= getInputHidden(voContratoInfo::$IDREQInLote
+			        , voContratoInfo::$IDREQInLote
 			        , getAtributoBooleanoComoString(existeItemNoArrayOuString(dominioCaracteristicasContratoInfo::$CD_CONTRATO_POR_LOTE, $vocontratoinfo->inCaracteristicas)));			
 						
 			$arrayparamcontrato = array($vocontratoevento->vocontrato, null, false, true, $comp);
@@ -4803,6 +4809,7 @@ function getArrayColecaoContratoExecucaoItens($vocontratoMATER, $comValoresUnita
 		//$vocontratoeventoitematual = new voContratoEventoItem();
 		$vocontratoeventoAtual = $vocontratoeventoitematual->vocontratoevento;
 	}
+
 	$colecaoREGISTROItensMater = getColecaoContratoItens($vocontratoMater,$vocontratoeventoAtual);
 	//var_dump($colecaoREGISTROItensMater);	
 	if(isColecaoVazia($colecaoREGISTROItensMater)){
@@ -7431,7 +7438,7 @@ function isContratoNLC($vocontratoinfo, $levantarexcecao=true){
 
 /**
  * 
- * @param string $vo
+ * @param vocontrato $vo
  * @throws excecaoGenerica
  * @return boolean
  */
@@ -7440,10 +7447,14 @@ function validaApostilamentoEmpenhoSemVigencia($vocontrato, $levantaexcecao = tr
 	$isAlteraValorContrato = existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraValorContrato()), $caracteristicas);
 	$isApost = $vocontrato->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO;
 	$naovalidadata = false;
+	$isEscopo = getAtributoHTMLGETouPOST(voContratoInfo::$nmAtrInEscopo);
+	$isEscopo = getAtributoComoBooleano($isEscopo);
+	$isProrrog = existeItemNoArrayOuString(dominioCaracteristicasContrato::$CD_TIPO_PRORROGACAO, $caracteristicas);
+	$isProrrogEscopo = $isEscopo && $isProrrog;
 	if($isApost && !$isAlteraValorContrato){
 		//reajuste permitido ainda que nao tenha contrato vigente se todas as datas forem iguais
 		//$vocontrato = new vocontrato();
-		$permiteapostForaVigencia = $vocontrato->dtAssinatura == $vocontrato->dtVigenciaInicial && $vocontrato->dtAssinatura == $vocontrato->dtVigenciaFinal;
+	    $permiteapostForaVigencia = $isProrrogEscopo || ($vocontrato->dtAssinatura == $vocontrato->dtVigenciaInicial && $vocontrato->dtAssinatura == $vocontrato->dtVigenciaFinal);
 		if(!$permiteapostForaVigencia){
 			if($levantaexcecao){
 				throw new excecaoGenerica("Para apostilamento de empenho fora da vigência, as datas devem ser iguais!");

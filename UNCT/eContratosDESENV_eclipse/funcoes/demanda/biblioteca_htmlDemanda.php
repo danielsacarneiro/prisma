@@ -298,12 +298,14 @@ function getTpDemandaContratoDetalhamento($nmCampoTpDemandaContrato, $nmCampoTpD
 	} 
 		
 	try{
+	    //varDumpAdmin("aqui");
 		$retornoTemReajustePendente = temReajustePendente($voContratoDemanda);		 
 		$temReajustePendente = $retornoTemReajustePendente[0];	
 		$exibirAlertaReajustePendente = $temReajustePendente;
 		
 		if($exibirAlertaReajustePendente){			
 			$colecaoTemp = $retornoTemReajustePendente[1];
+			//varDumpAdmin($colecaoTemp);
 			if(!isColecaoVazia($colecaoTemp)){
 				$htmltemp = getTextoHTMLInformacoesDemandas($colecaoTemp,"black", false, "yellow", $voDemanda); 
 			}			

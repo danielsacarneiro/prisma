@@ -5,7 +5,7 @@ include_once ("vocontrato.php");
 class dbDemanda extends dbprocesso {
 	static $FLAG_PRINTAR_SQL = false;
 	static $FATOR_CORRECAO_ASSESSOR = "1.4";
-	function consultarPorChaveTelaColecaoContrato($vo, $isHistorico=false) {
+	/*function consultarPorChaveTelaColecaoContrato($vo, $isHistorico=false) {
 		try {
 			$colecao = $this->consultarPorChaveTelaJoinContrato ( $vo, $isHistorico, true );
 			$vo->getDadosBanco ( $colecao );
@@ -17,22 +17,16 @@ class dbDemanda extends dbprocesso {
 			$vo->setColecaoContratoRegistroBanco ( $colecaoContrato );
 		}
 		return $vo;
+	}*/
+
+	function consultarPorChaveTelaColecaoContrato($vo, $isHistorico=false) {
+	    return $this->consultarPorChaveTelaColecaoContratoRegistro($vo, $isHistorico)[0];
 	}
 	
-	/*
-	 * function consultarPorChaveTelaColecaoContrato($vo, $isHistorico) {
-	 * $registro = $this->consultarPorChaveTelaColecaoContratoRegistro($vo, $isHistorico);
-	 *
-	 * if($registro[voDemanda::$ID_REQ_ColecaoContrato] != null){
-	 * $vo->setColecaoContratoRegistroBanco ($registro[voDemanda::$ID_REQ_ColecaoContrato]);
-	 * }
-	 *
-	 * return $vo;
-	 * }
-	 */
 	function consultarPorChaveTelaColecaoContratoRegistro($vo, $isHistorico) {
 		try {
 			$registro = $this->consultarPorChaveTelaJoinContrato ( $vo, $isHistorico, true );
+			$vo->getDadosBanco ( $registro );
 		} catch ( excecaoMaisDeUmRegistroRetornado $ex ) {
 			$colecao = $this->consultarPorChaveTelaJoinContrato ( $vo, $isHistorico, false );
 			// pega os dados do vo que vao ser iguais para qualquer registro.
@@ -3265,10 +3259,17 @@ class dbDemanda extends dbprocesso {
 	    
 	    if(!$isconvenio){
     	    if($isInstrumentoJuridicoAutonomo){
-    	       try{
+    	       try{    	           
     	           $array = consultarProcessoContratacaoTCE(array($token, $registro));
+    	           $dados = $array[2];
+    	           $sucesso = !isColecaoSemQualquerValor($dados);
+    	           if(!$sucesso){
+    	               throw new excecaoAtributoObrigatorio("Id. Contratação não encontrado via consulta direta!", null, $vocontratoinfo);
+    	           }    	           
+    	           //varDumpAdmin($array);
     	           $nmatributoretorno_pl = "id";
     	       }catch(Exception $ex){
+    	           //varDumpAdmin(2);
     	           $cdorgaopl = $vocontratoinfo->cdOrgaoPL;
     	           if(!isAtributoValido($cdorgaopl)){
     	               throw new excecaoAtributoObrigatorio("Informe o órgão do PL!", null, $vocontratoinfo);
@@ -3277,6 +3278,7 @@ class dbDemanda extends dbprocesso {
     	           $isOrgaoSEFAZ = isOrgaoSEFAZ($cdorgaopl);
     	           $isOrgaosEstaduaisPermitidos = $isOrgaoSEFAZ || isOrgaoSAD($cdorgaopl);
     	           if($isOrgaosEstaduaisPermitidos){
+    	               //varDumpAdmin(3);
     	               $idpl = $vocontratoinfo->cdPlContratacaoRemessaTCE;
     	               $isIdPLInvalido = !isAtributoValido($idpl ) || !is_numeric($idpl);    	               
     	               if($isIdPLInvalido){
@@ -3304,6 +3306,7 @@ class dbDemanda extends dbprocesso {
     	        //presume que os dados do MATER ja possam ser recuperados no proprio remessa da UG responsavel
     	        $array = consultarContratoTCE(array($token, $registro));
     	        $nmatributoretorno_pl = "processoLicitatorioId";
+    	        //varDumpAdmin(4);
     	    }
     
     	    $dados = $array[2];
@@ -3314,8 +3317,9 @@ class dbDemanda extends dbprocesso {
     	    }
     	    //o id eh o identificador do processo licitatorio no remessa
     	    $registro["id"] = $id;
-    	}
+	    }
 	    	    
+    	//varDumpAdmin($registro);
 	    $array = incluirContratoSistemaExterno(array($token, $registro, null, constantes::$CD_FUNCAO_PUBLICAR_TCE));
 	    $dados = $array[2];
 	    	    

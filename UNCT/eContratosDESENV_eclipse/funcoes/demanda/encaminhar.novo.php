@@ -36,7 +36,11 @@ try{
 		$isHistorico = ($vo->sqHist != null && $vo->sqHist != "");
 
 		$dbprocesso = $vo->dbprocesso;
-		$vo = $dbprocesso->consultarPorChaveTelaColecaoContrato($vo, $isHistorico);
+		//$vo = $dbprocesso->consultarPorChaveTelaColecaoContrato($vo, $isHistorico);
+		
+		$arrayconsulta = $dbprocesso->consultarPorChaveTelaColecaoContratoRegistro($vo, $isHistorico);
+		$vo = $arrayconsulta[0];
+		$registrodemanda = $arrayconsulta[1];		
 
 		$dbDemandaTramitacao = new dbDemandaTramitacao();
 		//$dbDemandaTramitacao->validarEncaminhamento($vo);
@@ -46,8 +50,9 @@ try{
 		$nmFuncao = "ENCAMINHAR ";
 	}
 
-	if($vo->dtReferencia == null|| $vo->dtReferencia == "")
+	if($vo->dtReferencia == null|| $vo->dtReferencia == ""){
 		$vo->dtReferencia = dtHoje;
+	}
 
 		$titulo = voDemanda::getTituloJSP();
 		$titulo = $nmFuncao . $titulo;
@@ -84,7 +89,7 @@ try{
 		
 		$nmVarColecaoCaracUsuInfo = "nmVarColecaoCaracUsuInfo"; 
 		
-		$nmVarJSColecaoUnidadesSEI = "nmVarJSColecaoUnidadesSEI";		
+		$nmVarJSColecaoUnidadesSEI = "nmVarJSColecaoUnidadesSEI";
 		?>
 <!DOCTYPE html>
 <HEAD>
@@ -417,7 +422,8 @@ async function isFormularioValido() {
 		}
 		
 		var campoCdPessoaAPOIO = getElementByIdValido('<?=voDemanda::$nmAtrCdPessoaRespApoio?>');
-		var campoCdSetorVinculoUSU = getElementByIdValido('<?=voUsuarioInfo::$nmAtrCdSetorVinculo?>');
+		var campoCdSetorVinculoUSU = getElementByIdValido('<?=getIdComponenteHTMLPorChave(voDemanda::$nmAtrCdPessoaRespUNCT, voUsuarioInfo::$nmAtrCdSetorVinculo)?>');		
+		var isVinculoRespGEAC = campoCdSetorVinculoUSU!= null && campoCdSetorVinculoUSU.value == <?=dominioSetor::$CD_SETOR_GEAC?>;		
 
 		<?php
 			$nmVarColecaoTpDemandaApoioOpcional = "nmVarColecaoTpDemandaApoioOpcional";
@@ -460,7 +466,7 @@ async function isFormularioValido() {
 
 			var isPermiteTrocaResponsavel = isUsuInfoUNCTDesativado || (isTpDemandaContrato && isUsuRespDesativado && !isTermoAssinado && (isMater || isProrrog || isPrioridadeAlta));			
 			//alert(isTermoAssinado);
-			var trocarResp = isPermiteTrocaResponsavel && isUsuLogadoGEAC && !isUsuLogadoIgualRespDemanda;	
+			var trocarResp = isVinculoRespGEAC && isPermiteTrocaResponsavel && isUsuLogadoGEAC && !isUsuLogadoIgualRespDemanda;
 			
 			if(selecionarRespAutom){		
 				//var confirmacao = confirm("Deseja selecionar o responsável automaticamente?");
@@ -988,7 +994,7 @@ function iniciar(){
 echo getInputHidden(voDemanda::$nmAtrInLegado, voDemanda::$nmAtrInLegado, "N");
 echo getInputHidden(constantes::$ID_REQ_DT_HOJE, constantes::$ID_REQ_DT_HOJE, getDataHoje());
 echo getInputHidden(voDemanda::$ID_PAGINA_ENCAMINHAR_NOVO, voDemanda::$ID_PAGINA_ENCAMINHAR_NOVO, voDemanda::$ID_PAGINA_ENCAMINHAR_NOVO);
-echo getInputHidden(voUsuarioInfo::$nmAtrCdSetorVinculo, voUsuarioInfo::$nmAtrCdSetorVinculo, getCdUsuarioVinculoSetor());
+echo getInputHidden(voUsuarioInfo::$nmAtrCdSetorVinculo, voUsuarioInfo::$nmAtrCdSetorVinculo, getCdUsuarioVinculoSetor($vousuariologado));
 echo getInputHidden(voDemanda::$ID_REQ_InEnvioEmailApoio, voDemanda::$ID_REQ_InEnvioEmailApoio);
 //informacao de que nesta pagina se deve exibir a informacao de demandas a consolidar
 echo getInputHidden(voDemanda::$ID_REQ_InExibirDemandasAConsolidar, voDemanda::$ID_REQ_InExibirDemandasAConsolidar, "S");

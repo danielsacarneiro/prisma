@@ -1383,12 +1383,13 @@ SinDiasUteisRetornoProgramado S/N - sinalizador indica se o valor passado no par
 SinReabrir S/N - sinalizador indicando se o processo deve ser reaberto automaticamente caso esteja concluído na unidade. 
     Para realizar a reabertura o serviço deverá ter também a operação "Reabrir Processo" liberada no SEI.
      */
-    $indicadorManterAberto = "";
+    $indicadorManterAberto = "N";
     //$indicadorEnviarEmailDestino = "S";
     
     if($parray != null){
         $objWS = $parray[0];                
         $idUnidade = $parray[1];        
+        $indicadorManterAberto = getAtributoBooleanoComoString($parray[2]);
     }
     //TRATA-SE DA UNIDADE RESPONSAVEL PELA OPERACAO
     if(!isAtributoValido($idUnidade)){

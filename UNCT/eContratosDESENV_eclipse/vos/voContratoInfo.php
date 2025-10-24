@@ -16,6 +16,9 @@ Class voContratoInfo extends voentidade{
 	static $IDREQNmPessoaFiscal = "IDREQNmPessoaFiscal";
 	static $IDREQInConsultaDadosPessoa = "IDREQInConsultaDadosPessoa";
 	static $IDREQInConsultaDadosOrgaoGestor = "IDREQInConsultaDadosOrgaoGestor";
+	
+	static $IDREQInLote = "IDREQInLote";
+	
 	static $NM_DIV_CONTRATO_SUBS = "NM_DIV_CONTRATO_SUBS";
 	static $ID_REQ_DtVigenciaInicialMater = "ID_REQ_DtVigenciaInicialMater"; 
 	

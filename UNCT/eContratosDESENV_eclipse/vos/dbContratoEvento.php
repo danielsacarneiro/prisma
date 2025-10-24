@@ -151,7 +151,7 @@ class dbContratoEvento extends dbprocesso {
 					"$nmTabelaContrato." . vocontrato::$nmAtrVlGlobalContrato,
 					"$nmTabelaContrato." . vocontrato::$nmAtrDtAssinaturaContrato,
 					"$nmTabelaContrato." . vocontrato::$nmAtrDtVigenciaInicialContrato,
-					"$nmTabelaContrato." . vocontrato::$nmAtrDtVigenciaFinalContrato,
+					"$nmTabelaContrato." . vocontrato::$nmAtrDtVigenciaFinalContrato,		            
 					"$nmTabelaContratoMAX." . vocontrato::$nmAtrDtVigenciaFinalContrato . " AS " 
 						. filtroManterContratoEvento::$NmColDtVigenciaFimTermoMAximo,				
 			);		
@@ -303,6 +303,14 @@ class dbContratoEvento extends dbprocesso {
 		$queryFrom .= " AND " . $nmTabelaContrato . "." . vocontrato::$nmAtrCdEspecieContrato . "=" . $nmTabelaContratoEventoItem . "." . vocontrato::$nmAtrCdEspecieContrato;
 		$queryFrom .= " AND " . $nmTabelaContrato . "." . vocontrato::$nmAtrSqEspecieContrato . "=" . $nmTabelaContratoEventoItem . "." . vocontrato::$nmAtrSqEspecieContrato;
 		$queryFrom .= " AND $nmTabelaContrato." . vocontrato::$nmAtrInDesativado . "='N'";
+		
+		$nmtabelacontratoinfo = voContratoInfo::getNmTabela();
+		$queryFrom .= "\n LEFT JOIN " . $nmtabelacontratoinfo;
+		$queryFrom .= "\n ON ";
+		$queryFrom .= $nmTabelaContrato . "." . vocontrato::$nmAtrAnoContrato . "=" . $nmtabelacontratoinfo . "." . vocontrato::$nmAtrAnoContrato;
+		$queryFrom .= " AND " . $nmTabelaContrato . "." . vocontrato::$nmAtrCdContrato . "=" . $nmtabelacontratoinfo . "." . vocontrato::$nmAtrCdContrato;
+		$queryFrom .= " AND " . $nmTabelaContrato . "." . vocontrato::$nmAtrTipoContrato . "=" . $nmtabelacontratoinfo . "." . vocontrato::$nmAtrTipoContrato;
+		$queryFrom .= " AND $nmtabelacontratoinfo." . voContratoInfo::$nmAtrInDesativado . "='N'";		
 				
 		$queryFrom .= dbContratoEventoItem::getQueryContratoTermoAtualArray(array($nmTabelaContratoEventoItem, $nmTabelaContratoMAX));		
 		

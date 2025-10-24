@@ -207,6 +207,11 @@ function isFormularioValido() {
 	var campoDataInicial = documento.<?=vocontrato::$nmAtrDtVigenciaInicialContrato?>;
 	var campoDataFinal = documento.<?=vocontrato::$nmAtrDtVigenciaFinalContrato?>;
 	var campoDataAssinatura = documento.<?=vocontrato::$nmAtrDtAssinaturaContrato?>;
+	var campoInEscopo = getElementByIdValido('<?=voContratoInfo::$nmAtrInEscopo?>');
+	var isEscopo = false;
+	if(campoInEscopo != null){
+		isEscopo = campoInEscopo.value == 'S';
+	}
 	var dataInicial = campoDataInicial.value;
 	var dataAssinatura = campoDataAssinatura.value;
 
@@ -234,6 +239,8 @@ function isFormularioValido() {
 
 	//a data de assinatura deve ser antes da vigencia para os casos de prorrogacao
 	var isprorrogacao = isItemCheckBoxSelecionado(nmCampoCaracteristicas, "<?=dominioTipoDemandaContrato::$CD_TIPO_PRORROGACAO?>");
+	var isprorrogacaoEscopo = isprorrogacao && isEscopo;
+	//alert(isprorrogacaoEscopo);
 	var isReajuste = isItemCheckBoxSelecionado(nmCampoCaracteristicas, "<?=dominioTipoDemandaContrato::$CD_TIPO_REAJUSTE?>");
 	var isApostilamento = campoEspecieContrato.value == "<?=dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO?>";
 	var isApostilamentoReajuste = isApostilamento && isReajuste;
@@ -241,7 +248,7 @@ function isFormularioValido() {
 	var strTipoContratoPermitemRetro = "<?=dominioTipoContrato::$CD_TIPO_TAC?>";
 	var isTipoContratoPermitemRetro = campoTipoContrato.value == strTipoContratoPermitemRetro;
 	var strTermosPermitemRetro = "<?=getStringDoArrayComSeparador(dominioEspeciesContrato::getColecaoTermosPermitemRetroativo())?>";
-	var isTermoPermiteRetro = strTermosPermitemRetro.indexOf(campoEspecieContrato.value) != -1 || isTipoContratoPermitemRetro;
+	var isTermoPermiteRetro = strTermosPermitemRetro.indexOf(campoEspecieContrato.value) != -1 || isTipoContratoPermitemRetro || isprorrogacaoEscopo;
 	var permiteDataRetroativa = isTermoPermiteRetro || isApostilamentoReajuste;
 	
 	var isConvalidacao = isItemCheckBoxSelecionado(nmCampoCaracteristicas, "<?=dominioTipoDemandaContrato::$CD_TIPO_CONVALIDADO?>");
@@ -262,7 +269,7 @@ function isFormularioValido() {
 		}
 						
 		if(isprorrogacao){
-			if(!isConvalidacao && !isPeriodoValido(campoDataAssinatura, campoDataInicial, false, true, false, true, isTA)){
+			if(!isTermoPermiteRetro && !isConvalidacao && !isPeriodoValido(campoDataAssinatura, campoDataInicial, false, true, false, true, isTA)){
 				//(pCampoDataInicial, pCampoDataFinal, pColocarFocoNaDataFinal, pInCampoDataFinalOpcional, pInCampoDataInicialObrigatoria, pSemMensagem, pInNaoPermitirDatasIguais) {
 				exibirMensagem("A data de assinatura deve ser anterior ao início da vigência.");
 				return false;

@@ -25,12 +25,13 @@ $existeExecucaoAcomparar = false;
 	$arrayTemp = getArrayColecaoContratoExecucaoItens($vocontratoMATER, true, $isConsultarContratosAssinados);
 	
 	$colecao = $arrayTemp[0];
+	$registroitem = $colecao[0];
 	
 	//varDumpAdmin($colecao);
 	$colecaoVOItensAtuais = $arrayTemp[1];
 
-	$vo->getDadosBanco($colecao[0]);
-	
+	$vo->getDadosBanco($registroitem);
+		
 	$existeExecucaoAcomparar = !isColecaoVazia($colecaoVOItensAtuais);
 	//varDumpAdmin($colecaoVOItensAtuais);
 	
@@ -98,6 +99,9 @@ $idCampoPercTotalAnteriorSupres = voContratoEventoItem::$idCampoPercSupressaoCon
 $idCampoPercentualTotal = voContratoEventoItem::$idCampoPercContrato;
 
 $vocontratoinfo = voContratoInfo::getVOContratoInfoDeUmVoContrato($vo->vocontrato);
+//$dbcontratoinfo = new dbContratoInfo();$dbcontratoinfo->consultarPorChaveVO($vocontratoinfo)
+//faz mais uma consulta pra trazer os dados gerais, ver se consegue eliminar isso no futuro
+$vocontratoinfo = $vocontratoinfo->dbprocesso->consultarPorChaveVO($vocontratoinfo);
 $vlPercenAcrescimoLegal = getPercentualAcrescimoLegal($vocontratoinfo);
 ?>
 
@@ -234,17 +238,7 @@ function confirmar() {
                         
                         $arrayLoteMater = $colecaoPercentuaisPorItem[voContratoEventoItem::$nmAtrSqLote][0];
                         $arrayLoteAtual = $colecaoPercentuaisPorItem[voContratoEventoItem::$nmAtrSqLote][1];
-                        $vlLoteMater = $arrayLoteMater[$sqlote];
-                        $vlLoteAtual = $arrayLoteAtual[$sqlote][0];
-                        $percentLoteAtual = $arrayLoteAtual[$sqlote][1];
-                        
-                        $vlLoteMaterStr = getMoeda($vlLoteMater);
-                        $vlLoteAtualStr = getMoeda($vlLoteAtual);                        
-                        $percentLoteAtualStr = getMoeda(100*$percentLoteAtual);
-                        
-                        $diferencaStr = getMoeda($vlLoteAtual-$vlLoteMater);                        
-                        $dslote = getTextoHTMLDestacado("LOTE " . complementarZerosAEsquerda($sqlote) ."|VALORES: $vlLoteMaterStr e $vlLoteAtualStr ($diferencaStr equivale a $percentLoteAtualStr %)", "white", false);                        
-                        echo getHTMLLinhaTituloSeparacaoColecao($dslote, $sqlote, $sqloteAtual, "tabeladadosdestacadoazul", "colspan=12");
+                        echo getHTMLLinhaLoteTelaPercentuais($sqlote, $sqloteAtual, $arrayLoteMater, $arrayLoteAtual);                            
                         $sqloteAtual = $sqlote;
                                                 
                         $vocontratoAtual = $voAtual->vocontratoevento->vocontrato;
@@ -371,6 +365,7 @@ function confirmar() {
         	<?php
         	//varDumpAdmin("$chaveItem & $vlPercAcrescimoTotal");
                 }
+                //varDumpAdmin($vocontratoinfo->inCaracteristicas);
                 $isPorlote = existeItemNoArrayOuString(dominioCaracteristicasContratoInfo::$CD_CONTRATO_POR_LOTE, $vocontratoinfo->inCaracteristicas);
                 $descricaoItem = "Contrato por ITEM! Percentuais se referem às alterações de cada Item";
                 $descricaoLote = "Contrato por LOTE! Percentuais se referem às alterações dos lotes";
@@ -395,7 +390,7 @@ function confirmar() {
                         echoo($ex->getMessage());
                     }
                 }
-                $nmCampoDocHtmlPorLote = "getElementByIdValido(" . getVarComoString(voContratoInfo::$nmAtrInCaracteristicas) . ")";
+                $nmCampoDocHtmlPorLote = "getElementByIdValido(" . getVarComoString(voContratoInfo::$IDREQInLote) . ")";
                 echo getTagHtmlJavaScript("if($nmCampoDocHtmlPorLote.value=='S'){exibirMensagem('$descricaoLote');}else{" . $scriptItem ."}");
                 	$vlPercRestante = $vlPercenAcrescimoLegal-$vlPercAcrescimoTotal;
                 	$colspanTotalAtual = 4;
@@ -492,9 +487,17 @@ function confirmar() {
 																$chave = $voAtual->getValorChaveItemIsolado ( "_" );
 																
 																$sqlote =  $voAtual->sqLote;
-																$dslote = getTextoHTMLDestacado("LOTE " . complementarZerosAEsquerda($sqlote), "white", false);
-																$tituloSimulacaoConteudo .= getHTMLLinhaTituloSeparacaoColecao($dslote, $sqlote, $sqloteAtual, "tabeladadosdestacadoazul", "colspan=12");
+																$dslote = getTextoHTMLDestacado("LOTE " . complementarZerosAEsquerda($sqlote), "white", false);																
 																
+																$vlLoteAtual = $arrayLoteAtual[$sqlote][0];
+																$vlLoteAtualStr = getMoeda($vlLoteAtual);
+																$idItemLoteAtual = getIdComponenteHTMLPorChave($sqlote, voContratoEventoItem::$idCampoVlAtualLoteContrato);																
+																$arraybotaovalor = array($idItemLoteAtual, $idItemLoteAtual, $vlLoteAtualStr, "camporeadonlyalinhadodireita");
+																$arraybotaovalor[6] = "readonly";
+																$dslote .= "&nbsp;&nbsp;&nbsp;" . getInputTextGenerico($arraybotaovalor);
+																
+																
+																$tituloSimulacaoConteudo .= getHTMLLinhaTituloSeparacaoColecao($dslote, $sqlote, $sqloteAtual, "tabeladadosdestacadoazul", "colspan=12");																
 																$sqloteAtual = $sqlote;																
 																
 																$idCampoQtd = getChaveItemContratoCampoHiddenDetAcrescimo($chave, $idQtd);
@@ -551,8 +554,8 @@ function confirmar() {
 												$nmVarArrayIndicadores = "arraytempindicadores";
 												//varDumpAdmin($nmVarArrayIdRequisicao);
 												$jsPercentual = "setValorPercentual(this, $nmVarArrayIdRequisicao, $nmVarArrayIndicadores);";
-												$indiceinclusaoarray = $nmVarArrayIdRequisicao.".length-1";
-												$javascript = " $evntKeyup $eventoJS=\"javascript:var $nmVarArrayIndicadores =simularVlContratoItem($nmVarVlContratoEvItem, this);$jsPercentual\"";												
+												//$indiceinclusaoarray = $nmVarArrayIdRequisicao.".length-1";
+												$javascript = " $evntKeyup $eventoJS=\"javascript:var $nmVarArrayIndicadores =simularVlContratoItem($nmVarVlContratoEvItem, this);$jsPercentual\"";
 												
 																$tituloSimulacaoConteudo .= "\n" . getTagHTMLAbreJavaScript () . "\n" 
 																	. getColecaoComoVariavelJS ( $arraySimulVlItem, $nmVarVlContratoEvItem ) . getTagHTMLFechaJavaScript () . "\n";

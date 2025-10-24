@@ -1438,6 +1438,12 @@ function getColecaoAtributoDeUMAColecaoRegistro($colecaoRegistro, $nmAtributo, $
 function getColecaoVOEntidadeDeUMAColecaoRegistro($colecaoRegistro, $voEntidadeDesejada, $chaveAVerificar=null, $atribValorEntidadeDesejado=null, $atribValorEntidadeRegistroDesejado=null){
     return getColecaoVOEntidadeDeUMAColecaoRegistroArray(array($colecaoRegistro, $voEntidadeDesejada, $chaveAVerificar, $atribValorEntidadeDesejado, $atribValorEntidadeRegistroDesejado));
 }
+
+/**
+ * 
+ * @param array $pArray
+ * @return array 
+ */
 function getColecaoVOEntidadeDeUMAColecaoRegistroArray($pArray){
     $colecaoRegistro=$pArray[0];
     $voEntidadeDesejada=$pArray[1];

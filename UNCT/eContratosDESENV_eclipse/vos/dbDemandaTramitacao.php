@@ -1086,6 +1086,7 @@ class dbDemandaTramitacao extends dbprocesso {
 	                            $vodoc = $this->getVODocSEIInclusaoBloco();
 	                            $temdoc = $vodoc != null;	                             
 	                            $incluirDocBloco = existeItemNoArrayOuString(dominioCaracteristicasDemandaTram::$CD_INCLUIR_BLOCO, $incarac) && $temdoc;
+	                            $manterSEIUnidade = existeItemNoArrayOuString(dominioCaracteristicasDemandaTram::$CD_MANTER_SEI_UNIDADE, $incarac);
 	                            if($incluirDocBloco){	                                
 	                                try {	         
 	                                    $numDocSEI = $vodoc->cdDocSEI;
@@ -1116,8 +1117,12 @@ class dbDemandaTramitacao extends dbprocesso {
                                     $conector = "\n";
                                 }                                
                                 $andamento .= $conector. "Processo remetido pelo usuário '$loginusu'.";
+                                $arrayatribuicao[2] = $manterSEIUnidade;
                                 $status = enviarProcessoSEI($sei, $unidadedestino, $andamento, $arrayatribuicao);
                                 if($status){
+                                    if($manterSEIUnidade){
+                                        $voDemandaTramitacao->acrescentarMsgComplementarRetornoTela("Selecionada manutenção do SEI na Unidade.");
+                                    }
                                     $voDemandaTramitacao->acrescentarMsgComplementarRetornoTela("SEI tramitado com sucesso pelo usuário '$loginusu'.");                                    
                                                                         
                                     $item = dominioCaracteristicasDemandaTram::$CD_ENCAMINHAR_SEI;                                    
@@ -1571,7 +1576,7 @@ class dbDemandaTramitacao extends dbprocesso {
 				    //so atualiza usu se nao tramitou
 				    try{
 				        $this->atualizarSEIDistribuicao($voPaiFim, $vo);
-				        //$vo->acrescentarMsgComplementarDeUmVO($voPaiFim);
+				        $vo->acrescentarMsgComplementarDeUmVO($voPaiFim);
 				    }catch ( Exception $ex ){
 				        $vo->acrescentarMsgComplementarRetornoTela("Erro ao atribuir Usuário SEI: " . $ex->getMessage());				        
 				        if($levantarExcecaoSeNaoAtribuirSEI){

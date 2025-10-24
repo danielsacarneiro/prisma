@@ -281,6 +281,8 @@ function getComponenteHTMLUsuarioPorSetor($array, $cdSetor){
         $idName = voUsuarioInfo::$nmAtrName;
     }
     
+    $idCampoUsuDesativado = getIdComponenteHTMLPorChave($idIDUsu, voUsuarioInfo::$nmAtrInDesativado);
+    
     if(sizeof($colecao) <= 10){
         $select = new select(array());
         $select->getRecordSetComoColecaoSelect(voUsuarioInfo::$nmAtrID, voUsuarioInfo::$nmAtrName, $colecao);
@@ -311,18 +313,18 @@ function getComponenteHTMLUsuarioPorSetor($array, $cdSetor){
             $dadosUsu = $voususelecionado->getValorChaveDadosUsuarioDistribuicao();
             $nomeRegistro = $voususelecionado->name;
             $emailregistro = $voususelecionado->email;            
-            $indesativado = $voususelecionado->inDesativado;
-            
-            $idCampoUsuDesativado = getIdComponenteHTMLPorChave($idIDUsu, voUsuarioInfo::$nmAtrInDesativado);            
-            //varDumpAdmin($indesativado);
+            $indesativado = $voususelecionado->inDesativado;            
+            $cdSetorVinculo = $voususelecionado->cdSetorVinculo ;
         }
         
         $idDados = voDemanda::$ID_REQ_ChaveDadosProxUsuarioFila;
         $idChaveDadosUsu = getIdComponenteHTMLPorChave($idIDUsu, $idDados);
         $idemailchave = voUsuarioInfo::$nmAtrEmail;
         $idemail = getIdComponenteHTMLPorChave($idIDUsu, $idemailchave);
+        $idCdSetorVinculo = getIdComponenteHTMLPorChave($idIDUsu, voUsuarioInfo::$nmAtrCdSetorVinculo);
         $html .= getInputHidden($idIDUsu, $idIDUsu, $cdSelecionado);
         $html .= getInputHidden($idemail, $idemail, $emailregistro);
+        $html .= getInputHidden($idCdSetorVinculo, $idCdSetorVinculo, $cdSetorVinculo);
         
         $html .= getInputHidden($idChaveDadosUsu, $idChaveDadosUsu, $dadosUsu);
         $html .= getInputText($idName, $idName, $nomeRegistro, constantes::$CD_CLASS_CAMPO_READONLY, 20);

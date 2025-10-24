@@ -1364,44 +1364,47 @@ function isContratoEmpenhoValido(pNmCampo){
 	return retorno;
 }
 
-function getChaveContratoItemIdRequisicao(chaveItem, idRequisicao){
-	var chavecampo = idRequisicao + "*" + chaveItem;	
+function getChaveContratoItemIdRequisicao(chaveItem, idRequisicao, separador="*"){
+	var chavecampo = idRequisicao + separador + chaveItem;	
 	return chavecampo;
 }
 
-function getCampoFormChaveContratoItem(chaveItem, idRequisicao){
-	var chavecampo = getChaveContratoItemIdRequisicao(chaveItem, idRequisicao);
+function getCampoFormChaveContratoItem(chaveItem, idRequisicao, separador="*"){
+	var chavecampo = getChaveContratoItemIdRequisicao(chaveItem, idRequisicao, separador);
 	//alert(chavecampo);
 	var retorno = getElementByIdValido(chavecampo);
 	return retorno;
 }
 
+var _sqUltimoLoteRegistrado = 0;
 /**
  * funcao que simula o percentual em caso de alteracoes contratuais
  * @param chaveItem
  * @param vlContratoMaterAtualizado
  * @param vlPercentualLimiteLegal
- * @param pArrayIdRequisicao
+ * @param pArrayIdRequisicao vem determinhado via PHP ja na tela html
  * @param numCasasDecPerc
  * @param numCasasDecValor
  * @returns
  */
-function setValorPercentual(pCampoChamada, pArrayIdRequisicao, pArrayCampoIndicadores,numCasasDecPerc=2,numCasasDecValor=4) {
+function setValorPercentual(pCampoChamada, pArrayIdRequisicao, pArrayCampoIndicadores,numCasasDecPerc=2,numCasasDecValor=4, separadorLote="_") {
 	var tam = pArrayIdRequisicao.length;
 	var arraytemp = pCampoChamada.id.split("*");
 	var idCampoChamada = arraytemp[0];
-	var chaveItem = arraytemp[1];	
-	
+	var chaveItem = arraytemp[1];
+		
 	idCampoChamada = idCampoChamada.toUpperCase();
 	var isAlteracaoVlUnitario = idCampoChamada.indexOf("vu") != -1;
 	var isAlteracaoQTD = pArrayCampoIndicadores[0];
+	
 	isAlteracaoQTD = isAlteracaoQTD || idCampoChamada.indexOf("QTD") != -1;	
 	
 	var indiceIDs = 0;
 	var ids = "";
 	var arrayCamposUsaveis = new Array();
 	//alert(tam);
-	var numIdReqFixos = 3;
+	//indica o numero de componentes FIXOS, cuja ordem nao pode ser alterada, AO FINAL do retorno de vocontratoeventoitem::getArrayIdsRequisicaoAcrescimoSupres 
+	var numIdReqFixos = 4;
 	for(indiceIDs=1;indiceIDs<tam-numIdReqFixos;indiceIDs++){
 		try{
 			ids = pArrayIdRequisicao[indiceIDs];
@@ -1417,7 +1420,32 @@ function setValorPercentual(pCampoChamada, pArrayIdRequisicao, pArrayCampoIndica
 	var campoVlAtualContrato = getElementByIdValido(pArrayIdRequisicao[0]);
 	var campoPercAcrescimoLegal = getElementByIdValido(pArrayIdRequisicao[tam-numIdReqFixos]);
 	var campoVlAlteradoContrato = getElementByIdValido(pArrayIdRequisicao[tam-(numIdReqFixos-1)]);
-	var campoVlMATERAtualizadoContrato = getElementByIdValido(pArrayIdRequisicao[tam-(numIdReqFixos-2)]);
+	var campoVlMATERAtualizadoContrato = getElementByIdValido(pArrayIdRequisicao[tam-(numIdReqFixos-2)]);	
+	var nmCampoIsContratoPorLote = pArrayIdRequisicao[tam-(numIdReqFixos-3)];
+	
+	var campoIsContratoPorLote = getElementByIdValido(nmCampoIsContratoPorLote);
+	var sqlote = null;
+	var cditemefisco = null;
+	
+	var campoVlLoteMaterAtualizado = campoVlLoteAtual = vlLoteMaterAtualizado = vlLoteAtual = null;
+	var isPorLote = campoIsContratoPorLote != null && campoIsContratoPorLote.value=='S';	
+	if(isPorLote){
+		arraytemp = chaveItem.split(separadorLote);
+		sqlote = arraytemp[1];
+		cditemefisco = arraytemp[0];		
+
+		campoVlLoteMaterAtualizado = getCampoFormChaveContratoItem("idCampoVlMATERAtualizadoContrato", sqlote); 
+		campoVlLoteTermoAnterior = getCampoFormChaveContratoItem("idCampoVlAtualContrato", sqlote);
+		campoVlLoteAtual = getCampoFormChaveContratoItem("idCampoVlAtualLoteContrato", sqlote);
+		
+		vlLoteMaterAtualizado = getValorCampoMoedaComoNumeroValido(campoVlLoteMaterAtualizado);
+		vlLoteTermoAnterior = getValorCampoMoedaComoNumeroValido(campoVlLoteTermoAnterior);
+		vlLoteAtual = getValorCampoMoedaComoNumeroValido(campoVlLoteAtual);
+
+		exibirMensagem("Simulação por Lote");
+	}else{
+		exibirMensagem("Simulação por Item");
+	}
 	
 	var vlContratoAlteradoAtual = getValorCampoMoedaComoNumeroValido(campoVlAlteradoContrato);
 	var vlContratoMaterAtualizado = getValorCampoMoedaComoNumeroValido(campoVlMATERAtualizadoContrato);	
@@ -1497,6 +1525,7 @@ function setValorPercentual(pCampoChamada, pArrayIdRequisicao, pArrayCampoIndica
 	
 	var percMatematico = 0;
 	var percOperacao = 0;
+	var percOperacaoLote = 0;
 	var percRestabelecimento = 0;
 	var percMatematicoContrato = 0;
 	var percOperacaoContrato = 0;
@@ -1508,6 +1537,10 @@ function setValorPercentual(pCampoChamada, pArrayIdRequisicao, pArrayCampoIndica
 		percMatematico = getVlPercentual(vlAlteracaoAbs, vlItemAtual);
 		//alert(vlAlteracaoAbs + " / " + vlItemAtual + " equivale ao perc de " + percMatematico);
 		percOperacao = getVlPercentual(vlAlteracaoAbs, vlItemMaterAtualizado);
+		if(isPorLote){
+			percOperacaoLote = getVlPercentual(vlAlteracaoAbs, vlLoteMaterAtualizado);
+		}
+		
 		//alert(vlRestabelecido + " / " + vlItemMaterAtualizado);
 		percRestabelecimento = getVlPercentual(vlRestabelecido, vlItemMaterAtualizado);
 		
@@ -1543,8 +1576,12 @@ function setValorPercentual(pCampoChamada, pArrayIdRequisicao, pArrayCampoIndica
 			
 			exibirMensagem(dsRestabelecimento + rest);
 			msgcomplqtd += ".";
-		}else {		
-			msgcomplqtd = "Valor a incidir percentual aprox.: " + vlAlteracaoHTML + " (equivalente a "+qtdAlteracaoHTML+" un. ou "+percOperacao+"% LEGAL ou "+percMatematico+"% MATEMÁTICO).";		
+		}else {
+			msgcomplqtd = "Valor a incidir percentual aprox.: " + vlAlteracaoHTML + " (equivalente a "+qtdAlteracaoHTML+" un. ou "+percOperacao+"% LEGAL ou "+percMatematico+"% MATEMÁTICO) ao ITEM.";
+			if(isPorLote){
+				msgcomplqtd += "\n\nValor equivalec a "+percOperacaoLote+"% LEGAL do LOTE específico.";
+			}
+					
 			msgcomplqtd += "\n\nValor a incidir percentual legal aprox. AO CONTRATO: " + percOperacaoContratoHTML + "%.";
 			if(isSupressao){
 				exibirMensagem(dsSupressao);
@@ -1563,8 +1600,7 @@ function setValorPercentual(pCampoChamada, pArrayIdRequisicao, pArrayCampoIndica
 	//ao menos um parametro para validar algo
 	var isPercValido = !isNaN(percMatematico) && isFinite(percMatematico); 
 	if(isPercValido){		
-		/*setIncrementoValorCampoMoedaComSeparadorMilhar(campoPercMatematico, percMatematico, numCasasDecPerc);
-		setIncrementoValorCampoMoedaComSeparadorMilhar(campoPercMatematicoContrato, percMatematicoContrato, numCasasDecPerc);*/
+
 		var percentualOperacaoExibir = percOperacao;
 		var percentualOperacaoContratoExibir = percOperacaoContrato;
 		if(isAlteracaoVlUnitario){
@@ -1577,44 +1613,120 @@ function setValorPercentual(pCampoChamada, pArrayIdRequisicao, pArrayCampoIndica
 		setIncrementoValorCampoMoedaComSeparadorMilhar(campoPercMatematicoContrato, percentualOperacaoContratoExibir, numCasasDecPerc);		
 
 		if(isAlteracaoQTD){
-			/*if(isRestabelecimento){
-				//biblio.moeda
-				//alert(percRestabelecimento);
-				//alert(percRestabelecimentoContrato);
-				setIncrementoValorCampoMoedaComSeparadorMilhar(campoPercSupressao, -1*percRestabelecimento, numCasasDecPerc);				
-				setIncrementoValorCampoMoedaComSeparadorMilhar(campoPercSupressaoContrato, -1*percRestabelecimentoContrato, numCasasDecPerc);			
-			}*/
 			isRestabelecimento = false;			
 			var percSupressItemAtual = 0;
 			var percAcresItemAtual = 0;
+			var campoPercRegistrarContrato = null;
+			/*var percenASOMAR = percOperacao;
+			if(isPorLote){
+				percenASOMAR = percOperacaoLote;
+			}*/
 			
 			if(isAcrescimo){
 				percSupressItemAtual = getValorCampoMoedaComoNumeroValido(campoPercSupressao);				
 				isRestabelecimento = percSupressItemAtual > 0;
 				
 				setIncrementoValorCampoMoedaComSeparadorMilhar(campoPercAcrescimo, percOperacao, numCasasDecPerc);
-				setIncrementoValorCampoMoedaComSeparadorMilhar(campoPercAcrescimoContrato, percOperacaoContrato, numCasasDecPerc);			
+				campoPercRegistrarContrato = campoPercAcrescimoContrato;
+				
 			}else if(isSupressao){
 				percAcresItemAtual = getValorCampoMoedaComoNumeroValido(campoPercAcrescimo);				
 				isRestabelecimento = percAcresItemAtual > 0;
 
 				setIncrementoValorCampoMoedaComSeparadorMilhar(campoPercSupressao, percOperacao, numCasasDecPerc);
-				setIncrementoValorCampoMoedaComSeparadorMilhar(campoPercSupressaoContrato, percOperacaoContrato, numCasasDecPerc);			
+				campoPercRegistrarContrato = campoPercSupressaoContrato;			
 				
 				vlAlteracaoFinal = 0-vlAlteracaoFinal;	
 				qtdAlteracaoFinal = 0-qtdAlteracaoFinal;
 			}
 			
-			if(isAcrescimo && percOperacao > vlPercentualLimiteLegal){
-				exibirMensagem("ATENÇÃO: limite de acréscimo legal('"+vlPercentualLimiteLegal+"%') POR ITEM extrapolado. Verifique se o acréscimo se dará 'POR LOTE'.");
+			if(isPorLote){
+				//registra o valor alterado ao lote
+				setIncrementoValorCampoMoedaComSeparadorMilhar(campoVlLoteAtual, vlAlteracaoFinal);
 			}
-			
-			if(isAcrescimo && percOperacaoContrato > vlPercentualLimiteLegal){
-				exibirMensagem("ATENÇÃO: limite de acréscimo legal('"+vlPercentualLimiteLegal+"%') DO CONTRATO extrapolado.");
+
+			//registrar o percentual ao contrato
+			if(campoPercRegistrarContrato != null){
+				if(isPorLote){
+					//a indicacao do percentual por lote se difere porque o que vale eh o valor final do lote, em termos de acrescimo ou supresao
+					//dentro do lote pode ter havido mais de um acrescimo ou supressao, o que vai valer como percentual eh apenas o valor final apos tais operacoes
+					//dai a necessidade de se4mpre calcular o indice quendo os valores atualizados e do mater atualizado diferem entre si					
+					var vlLoteAtualTemp = getValorCampoMoedaComoNumeroValido(campoVlLoteAtual);
+					var vlDiferencaLote = vlLoteAtualTemp - vlLoteMaterAtualizado;
+					//alert("diferenca de " + vlDiferencaLote + " = " + vlLoteAtualTemp + " - " + vlLoteMaterAtualizado);
+					var vlDiferencaLoteHTML = getValorMoedaHTML(vlDiferencaLote,numCasasDecValor);					
+					if(vlDiferencaLote != 0){
+						//vai buscar os valores de todos os lotes para somar os percentuais
+						var colecaoPercentualLote = new Array();
+						var indicelote = 1;
+						while(true){
+							campoVlLoteTemp = getCampoFormChaveContratoItem("idCampoVlAtualLoteContrato", indicelote);							
+							campoVlLoteMaterAtualTemp = getCampoFormChaveContratoItem("idCampoVlMATERAtualizadoContrato", indicelote);
+							if(campoVlLoteTemp == null){
+								break;
+							}							
+							var vlLoteTemp = getValorCampoMoedaComoNumeroValido(campoVlLoteTemp);
+							var vlLoteMAterAtualTemp = getValorCampoMoedaComoNumeroValido(campoVlLoteMaterAtualTemp);
+							var vlDiferencaLoteTemp = vlLoteTemp - vlLoteMAterAtualTemp;
+							
+							var percLote = getVlPercentual(vlDiferencaLoteTemp, vlContratoMaterAtualizado);
+							//aqui o percentual ira sobrescrever o atual, posto que a cada operacao ele eh novamente calculado
+							//pois depende do valor final do lote
+							//setIncrementoValorCampoMoedaComSeparadorMilhar(campoPercRegistrarContrato, percLote, numCasasDecPerc);
+							/*alert("setando " + percLote + "% ao contrato, diferencalote (" + vlLoteMaterAtualizado + "-" +vlLoteAtualTemp+ "=" 
+								+ vlDiferencaLote + ") sobre o valoratualziadocontrato " + vlContratoMaterAtualizado);*/
+								
+							//guarda os percentuais acumulados de cada lote								
+							colecaoPercentualLote[indicelote] = percLote;
+							//alert(indicelote);							
+							indicelote++;
+														
+						}
+						
+						exibirMensagem("Valor diferença ACUMULADA ao lote de "+vlDiferencaLoteHTML+" ("+colecaoPercentualLote[sqlote]+"% ao contrato), sendo esta em relação ao lote MATER.");
+						var tiposoma = 'p';
+						if(isSupressao){
+							tiposoma = 'n';
+						}
+						//alert(colecaoPercentualLote);
+						var percentAconsiderar = somarValores(colecaoPercentualLote, tiposoma);
+						//alert("setando percentual de " + percentAconsiderar);
+						percentAconsiderar = Math.abs(percentAconsiderar);
+						//atualiza percentuais 
+						//setIncrementoValorCampoMoedaComSeparadorMilhar(campoPercRegistrarContrato, percentAconsiderar, numCasasDecPerc);						
+						setValorCampoMoedaComSeparadorMilhar(campoPercRegistrarContrato, percentAconsiderar, numCasasDecPerc);
+					}
+					
+				}else{
+					setIncrementoValorCampoMoedaComSeparadorMilhar(campoPercRegistrarContrato, percOperacaoContrato, numCasasDecPerc);	
+				}				
 			}
+				
+			//valida os percentuais legais por item ou por lote		
+			if(isAcrescimo){
+				var descricaoAlerta = null;				
+				if(!isPorLote){
+					if(percOperacao > vlPercentualLimiteLegal){
+						descricaoAlerta = "ATENÇÃO: limite de acréscimo legal('"+vlPercentualLimiteLegal+"%') POR ITEM extrapolado. Verifique se o acréscimo se dará 'POR LOTE'.";
+					}
+				}else if(percOperacaoLote > vlPercentualLimiteLegal){
+					descricaoAlerta += "ATENÇÃO: limite de acréscimo legal('"+vlPercentualLimiteLegal+"%') POR LOTE extrapolado.";
+				}		
+				
+				//alerta para o item ou lote			
+				if(isAtributoValido(descricaoAlerta)){
+					exibirMensagem(descricaoAlerta);					
+				}
+				
+				//agora para o contrato
+				if(percOperacaoContrato > vlPercentualLimiteLegal){
+					exibirMensagem("ATENÇÃO: limite de acréscimo legal('"+vlPercentualLimiteLegal+"%') DO CONTRATO extrapolado.");
+				}
+
+			}			
 		}		
 		//aqui exibe o valor alterado ao contrato
-		setIncrementoValorCampoMoedaComSeparadorMilhar(campoVlAlteradoContrato, vlAlteracaoFinal, numCasasDecValor);
+		setIncrementoValorCampoMoedaComSeparadorMilhar(campoVlAlteradoContrato, vlAlteracaoFinal, numCasasDecValor);		
 	}
 }
 

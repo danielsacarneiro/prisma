@@ -11,6 +11,7 @@ class voContratoEventoItem extends voentidade {
 		
 	static $idCampoVlAlteradoContrato = "idCampoVlAlteradoContrato";
 	static $idCampoVlAtualContrato = "idCampoVlAtualContrato";
+	static $idCampoVlAtualLoteContrato = "idCampoVlAtualLoteContrato";
 	static $idCampoVlMATERAtualizadoContrato = "idCampoVlMATERAtualizadoContrato";
 	
 	static $idCampoPercContrato = "idCampoPercContrato";
@@ -375,6 +376,7 @@ class voContratoEventoItem extends voentidade {
 		$pArrayIdRequisicao[] = voContratoEventoItem::$idCampoPercAcrescimoLegal;
 		$pArrayIdRequisicao[] = voContratoEventoItem::$idCampoVlAlteradoContrato;		
 		$pArrayIdRequisicao[] = voContratoEventoItem::$idCampoVlMATERAtualizadoContrato;
+		$pArrayIdRequisicao[] = voContratoInfo::$IDREQInLote;
 				
 		return $pArrayIdRequisicao;
 	}

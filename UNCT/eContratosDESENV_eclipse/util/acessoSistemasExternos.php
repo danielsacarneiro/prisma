@@ -129,7 +129,7 @@ class acessoSistemasExternos {
                 $colecaoEmpenho = $arrayret[1];
                 //aqui dependerá de achar o empenho pra saber a fonte
                 if(!$temEmpenho){
-                    throw new excecaoAtributoObrigatorio("Indique a fonte do recurso!");
+                   throw new excecaoAtributoObrigatorio("Indique a fonte do recurso(empenho)!");
                 }
                 
                 foreach ($colecaoEmpenho as $registrobanco){

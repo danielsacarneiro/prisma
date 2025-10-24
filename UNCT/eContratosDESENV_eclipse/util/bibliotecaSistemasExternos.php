@@ -187,9 +187,11 @@ function consultarProcessoContratacaoTCE($array, $levantarExcecao=true){
     $arrayjson = acessoRemessaTCE::montarArrayJsonPL($registro, $cnpj, acessoRemessaTCE::$CD_ENDPOINT_CONSULTAR_PL);
      
     try{
+        //varDumpAdmin(10);
         $retornoPL = envioRequisicaoSistemasExternos(array($token, $cnpj, $arrayjson, constantes::$CD_FUNCAO_PUBLICAR_TCE), $levantarExcecao);
     }catch(Exception $ex){
-        //tenta buscar na SAD        
+        //tenta buscar na SAD
+        //varDumpAdmin(11);
         try{
             //$arrayjson = acessoRemessaTCE::montarArrayJsonPLOutraUJ($registro, acessoRemessaTCE::$CD_ENDPOINT_LISTAR_PL);            
             $arrayjson = acessoRemessaTCE::montarArrayJsonPL($registro, $cnpj, acessoRemessaTCE::$CD_ENDPOINT_LISTAR_PL, acessoRemessaTCE::$CD_UJ_SAD);            
@@ -206,6 +208,7 @@ function consultarProcessoContratacaoTCE($array, $levantarExcecao=true){
             $retornoPL = array(2 => $dados);
             //varDumpAdmin($dados);
         }catch(Exception $ex){
+            //varDumpAdmin(12);
             $ex->acrescentarMsgExcecao("Erro ao buscar processo de contratação na SAD!");
             throw $ex;
         }        
@@ -854,16 +857,25 @@ function getLinkHTTPResponseContratoPNCP($cnpj, $anoContrato, $sqContrato){
  * @return string
  */
 function getLinkContratoTCE($vocontrato, $idRemessaTCEMater){
-    $cdsistema = acessoRemessaTCE::getCdSistemaTelaConsulta($vocontrato);
-    //TAC tem proprio id
-    if(isTAC($vocontrato) && !isAtributoValido($idRemessaTCEMater)){
-        $idRemessaTCEMater = $vocontrato->idRemessaTCE;
+    return getLinkContratoTCEArray($vocontrato, $idRemessaTCEMater)[1];
+}
+function getLinkContratoTCEArray($vocontrato, $idRemessaTCEMater){
+    try{
+        $cdsistema = acessoRemessaTCE::getCdSistemaTelaConsulta($vocontrato);
+        
+        //TAC tem proprio id
+        if(isTAC($vocontrato) && !isAtributoValido($idRemessaTCEMater)){
+            $idRemessaTCEMater = $vocontrato->idRemessaTCE;
+        }
+        //EXEMPLO location: https://treina.pncp.gov.br/api/pncp/v1/orgaos/10000000000003/contratos/2021/1
+        //$urlbase = acessoRemessaTCE::getLinkServidor();
+        $retorno = "https://portal.tcepe.tc.br/remessatcepe/contrato/alterar/$cdsistema/$idRemessaTCEMater";
+        
+    }catch(Exception $ex){
+        $retorno = "Erro ao definir link TCE: " . $ex->getMessage();
+        $erro = true;
     }
-    //EXEMPLO location: https://treina.pncp.gov.br/api/pncp/v1/orgaos/10000000000003/contratos/2021/1
-    //$urlbase = acessoRemessaTCE::getLinkServidor();
-    $retorno = "https://portal.tcepe.tc.br/remessatcepe/contrato/alterar/$cdsistema/$idRemessaTCEMater";
-    //$retorno = "https://portal.tcepe.tc.br/remessatcepe/contrato/alterar/994/$idremessa";
-    return $retorno;
+    return array(!$erro, $retorno);
 }
 
 function getLinkContratoPNCP($cnpj, $anoContrato, $sqContrato){

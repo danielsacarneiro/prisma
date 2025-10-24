@@ -86,8 +86,8 @@ include_once(caminho_util. "dominio.class.php");
 	 * colecao de termos que exigem publicacao
 	 * @return string[]
 	 */
-	static function getColecaoTermosPublicacao(){
-		return static::getColecaoTermosQuePodemAlterarVigencia();
+	static function getColecaoTermosPublicacao($caracTermo =null){
+	    return static::getColecaoTermosQuePodemAlterarVigencia(true, $caracTermo); 
 	}
 	
 	static function getColecaoImportacaoPlanilha(){
@@ -128,11 +128,20 @@ include_once(caminho_util. "dominio.class.php");
 		return $retorno;
 	}
 	
-	static function getColecaoTermosQuePodemAlterarVigencia($comMater=true){
+	/**
+	 * as caracteristicas do termo sao enviadas para detectar se o apostilamento eh de prorrogacao
+	 * @param boolean $comMater
+	 * @param string|array $caracContrato
+	 * @return array|string
+	 */
+	static function getColecaoTermosQuePodemAlterarVigencia($comMater=true, $caracContrato=null){
+	    if(isAtributoValido($caracContrato)){
+	        $isprorrog = existeItemNoArrayOuString(dominioCaracteristicasContrato::$CD_TIPO_PRORROGACAO, $caracContrato);
+	    }
 		$retorno = static::getColecaoTermosEncerramento();
 		$retorno[] = self::$CD_ESPECIE_CONTRATO_RERRATIFICACAO;
 		
-		$retorno1 = array_merge(self::getColecaoTermosProrrogacao(), $retorno);
+		$retorno1 = array_merge(self::getColecaoTermosProrrogacao($isprorrog), $retorno);
 		
 		if($comMater){
 			$retorno1[] = self::$CD_ESPECIE_CONTRATO_MATER;
@@ -141,13 +150,20 @@ include_once(caminho_util. "dominio.class.php");
 		return $retorno1;
 	}
 	
-	static function getColecaoTermosProrrogacao(){
+	/**
+	 * analisar impacto da inclusao do parametro de considerar tb o AP como termo q altera vigencia para somente aqueles de prorrog
+	 * @param boolean $comapostProrrog
+	 * @return string[]
+	 */
+	static function getColecaoTermosProrrogacao($comapostProrrog=true){		
 		$retorno = array(
-				self::$CD_ESPECIE_CONTRATO_TERMOADITIVO,
-		        self::$CD_ESPECIE_CONTRATO_APOSTILAMENTO,
-				self::$CD_ESPECIE_CONTRATO_ORDEM_PARALISACAO,
+		        self::$CD_ESPECIE_CONTRATO_TERMOADITIVO,
+		        self::$CD_ESPECIE_CONTRATO_ORDEM_PARALISACAO,
 		);
 		
+		if($comapostProrrog){
+		    $retorno[] = self::$CD_ESPECIE_CONTRATO_APOSTILAMENTO;
+		}
 		return $retorno;
 	}
 	

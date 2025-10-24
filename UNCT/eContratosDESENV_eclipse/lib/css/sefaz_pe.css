@@ -1269,7 +1269,8 @@ TD.areapassoapasso {
 
 /*  Representa o header de uma tabela de visualiza��o de dados */
 TD.tabeladados,TD.tabeladadosalinhadodireita,TD.tabeladadosalinhadocentro,TD.tabeladadosdestacado, TD.tabeladadosdestacadoalinhadodireita,TD.tabeladadosdestacadoamarelo, TD.tabeladadosdestacadoverdeclaro
-, TD.tabeladadosdestacadoverde,TD.tabeladadosdestacadovermelho,TD.tabeladadosdestacadovermelhoclaro,TD.tabeladadosdestacadoazul, TD.tabeladadosdestacadoazulclaro,TD.tabeladadosdestacadonegrito
+, TD.tabeladadosdestacadoverde,TD.tabeladadosdestacadovermelho,TD.tabeladadosdestacadovermelhoclaro,TD.tabeladadosdestacadoazul, TD.tabeladadosdestacadoazulalinhadodireita,
+TD.tabeladadosdestacadoazulclaro,TD.tabeladadosdestacadonegrito
 , TD.tabeladadosdestacadomarrom, TD.tabeladadosdestacadolaranja, TD.tabeladadosdestacadocinza
 	{
 	color: #222;
@@ -1331,11 +1332,15 @@ TD.tabeladadosdestacadovermelho,TD.tabeladadosdestacadovermelhoclaro {
 	color: white;
 }
 
-TD.tabeladadosdestacadoazul {
+TD.tabeladadosdestacadoazul,TD.tabeladadosdestacadoazulalinhadodireita {
 	text-align: left;
 	background-color: blue;
 	color: white;
 }
+TD.tabeladadosdestacadoazulalinhadodireita {
+	text-align: right;
+}
+
 
 TD.tabeladadosdestacadoazulclaro {
 	text-align: left;

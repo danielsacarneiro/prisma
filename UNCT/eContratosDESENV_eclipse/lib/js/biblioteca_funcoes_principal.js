@@ -2911,9 +2911,13 @@ function normalizar(stringtemp, pRetirarPuloLinha=true){
 	return 	stringtemp;
 }
 
-function getVlPercentual(vlparte, vltodo){
+function getVlPercentual(vlparte, vltodo, retornarAbs=false){
 	var retorno = (100*(vlparte)/vltodo);
 	retorno = +retorno.toFixed(2);
+	
+	if(retornarAbs){
+		retorno = Math.abs(retorno);
+	} 	
 	return retorno; 
 }
 
@@ -3115,4 +3119,36 @@ async function mostrarConfirm(msg) {
 function voltartela() {
 	alert(1);	
     history.back();
+}
+
+/**
+ * Soma apenas os valores positivos ou negativos de um array.
+ *
+ * @param {number[]} numeros O array de valores float a serem somados.
+ * @param {string} tipo Indica o tipo de soma ('positivo' ou 'negativo').
+ * @returns {number} O somatório dos valores conforme o tipo indicado.
+ * @throws {Error} Se o tipo de soma for inválido.
+ */
+function somarValores(numeros, tipo) {
+    const tipoLowerCase = tipo.toLowerCase();
+
+    // 1. Definição da lógica de filtro com base no tipo
+    let filtro;
+    if (tipoLowerCase === 'p') {
+        // Filtra e mantém apenas os números maiores que zero
+        filtro = valor => valor > 0;
+    } else if (tipoLowerCase === 'n') {
+        // Filtra e mantém apenas os números menores que zero
+        filtro = valor => valor < 0;
+    } else {
+        // Lança um erro se o tipo for inválido
+        throw new Error("Tipo de soma inválido. Use 'p' para positivo ou 'n' para negativo.");
+    }
+
+    // 2. Aplica o filtro ao array de números
+    const valoresFiltrados = numeros.filter(filtro);
+
+    // 3. Soma os valores restantes usando o reduce()
+    // O '0' no final é o valor inicial do acumulador
+    return valoresFiltrados.reduce((acumulador, valorAtual) => acumulador + valorAtual, 0);
 }

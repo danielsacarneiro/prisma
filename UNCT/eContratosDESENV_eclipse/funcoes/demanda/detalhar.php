@@ -339,7 +339,6 @@ function confirmar() {
 </HTML>
 <?php 
 }catch(Exception $ex){
-	putObjetoSessao("vo", $vo);
-	tratarExcecaoHTML($ex);	
+	tratarExcecaoHTML($ex,$vo);
 }
 ?>
