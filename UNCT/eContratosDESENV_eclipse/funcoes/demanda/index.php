@@ -1169,7 +1169,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                         		
                         		//$contrato = getTextoLink($contrato, "#","onClick='copiarFiltroTermo();'");
 	                        	if($empresa != null){
-	                        		$contrato .= ": ".$empresa;
+	                        		$contrato .= " $empresa";
 	                        	}
                         	}                        	 
                         	//$tipo = $tipo . ":". $contrato;

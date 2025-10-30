@@ -113,12 +113,9 @@ echo getInputHidden(voContratoEventoItem::$nmAtrSqLote, voContratoEventoItem::$n
                 	$colspan++;
                 }
                 
-                
-                        $voAtual = $vo; 
-                                                
+                        $voAtual = $vo;                                                
                         $vocontratoAtual = $voAtual->vocontratoevento->vocontrato;
                         $vlItem = $voAtual->vlItem;
-                        
                         $vlTotal += $vlItem;
                 ?>        
 		<TR>	

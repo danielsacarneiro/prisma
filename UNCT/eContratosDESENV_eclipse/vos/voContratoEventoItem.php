@@ -236,25 +236,36 @@ class voContratoEventoItem extends voentidade {
 	
 	/**
 	 * para uso da funcao listar quando a pagina de consulta eh chamada 
-	 * @param string $filtro
+	 * @param filtroManterContratoEventoItem $filtro
 	 * @return boolean
 	 */
 	function getArrayAtributosFiltroListar($filtro, $incluirVONaSessao=false){
 		$vocontratoev = new voContratoEvento();		
 		$vocontrato = new vocontrato();
-		//pega primeiro se passou por parametro
+		//pega primeiro se passou por parametro		
 		$vocontrato->getVOExplodeChave();
 		$vocontratoev->vocontrato = $vocontrato;
 		
+		//varDumpAdmin($vocontrato);
 		if(!isContratoValido($vocontrato)){
-			//tenta pegar se tiver na sessao
-			$vocontratoev = getObjetoSessao(voContratoEventoItem::$ID_REQ_VOCONTRATOEVENTO_SESSAO);
-			if($vocontratoev != null){
-				$vocontrato = $vocontratoev->vocontrato;
-			}
-		}
+		    //varDumpAdmin(1);
+		    //tenta pegar como itemcontrato
+		    $vocontratoevitem = new voContratoEventoItem();
+		    $vocontratoevitem->getVOExplodeChave();
+		    $vocontratoev = $vocontratoevitem->vocontratoevento;
+		    $vocontrato = $vocontratoev->vocontrato;
+		    if(!isContratoValido($vocontrato)){
+		        //varDumpAdmin(2);
+		        //tenta pegar se tiver na sessao
+		        $vocontratoev = getObjetoSessao(voContratoEventoItem::$ID_REQ_VOCONTRATOEVENTO_SESSAO);
+		        if($vocontratoev != null){
+		            $vocontrato = $vocontratoev->vocontrato;
+		        }
+		    }
+		}		
 		
 		if($vocontratoev != null && $incluirVONaSessao){
+		    //varDumpAdmin(3);
 			//echoo("colocou veoeventonasessao $incluirVONaSessao");
 			putObjetoSessao(voContratoEventoItem::$ID_REQ_VOCONTRATOEVENTO_SESSAO, $vocontratoev);
 		}
@@ -263,7 +274,9 @@ class voContratoEventoItem extends voentidade {
 		$vocontratoeventonew->vocontrato = $vocontrato;
 		$filtro->voContratoEvento =  $vocontratoeventonew;
 		
-		return isContratoValido($vocontrato);
+		//varDumpAdmin($vocontrato);
+		$retorno = isContratoValido($vocontrato);		
+		return $retorno;
 	}
 	
 	function normalizarValoresHTML($casasDecimais=2){

@@ -48,10 +48,18 @@ function isContratoARPArray($pArray, $levantarExcecao=true){
 	return $retorno;
 }
 
+/**
+ * 
+ * @param vocontrato $voContrato
+ * @param boolean $permiteInCaracteristicasVazio
+ * @param boolean $isTermoSqEspecie99Valido
+ * @return boolean
+ */
 function isContratoValido($voContrato, $permiteInCaracteristicasVazio=true, $isTermoSqEspecie99Valido = true) {
 	// so exibe contrato se tiver
 	//$voContrato = new vocontrato();
-    $retorno = $voContrato != null && isAtributoValido($voContrato->cdContrato);
+    $istpValido = isAtributoValido($voContrato->tipo) && !is_numeric($voContrato->tipo);
+    $retorno = $voContrato != null && isAtributoValido($voContrato->cdContrato) &&  $istpValido && isAtributoValido($voContrato->anoContrato);
 	if(!$permiteInCaracteristicasVazio){
 		$retorno = $retorno && isAtributoValido($voContrato->inCaracteristicas); 
 	}
