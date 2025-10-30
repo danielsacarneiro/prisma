@@ -340,5 +340,6 @@ function confirmar() {
 <?php 
 }catch(Exception $ex){
 	tratarExcecaoHTML($ex,$vo);
+	throw $ex;
 }
 ?>

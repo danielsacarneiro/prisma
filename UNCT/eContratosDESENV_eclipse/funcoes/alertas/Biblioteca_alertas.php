@@ -1409,7 +1409,8 @@ function enviarEmailGestorPendenciasAltaGestao($pArrayColecao){
 				$isconvenio = $vocontrato->tipo == dominioTipoContrato::$CD_TIPO_CONVENIO;				
 				$dsContrato = $vocontrato->getMensagemRetornoTelaSucesso();
 				
-				if(!$isconvenio){
+				//if(!$isconvenio){
+				if(true){
 					if(isColecaoVazia($listaEmailTemp) || isAtributoArrayVazio($listaEmailTemp)){
 						throw new excecaoAtributoObrigatorio("Não há indicação de email de gestor e fiscal do contrato. $dsContrato");
 					}

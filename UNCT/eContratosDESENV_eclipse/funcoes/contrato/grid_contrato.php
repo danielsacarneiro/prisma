@@ -99,13 +99,13 @@
                         $procLicitatorio = $voAtual->procLic;
                         $objeto = $voAtual->objeto;
                         $chaveContratoTemp = $voAtual->getValorChaveHTML();
-                        $nmDivObjeto = "div".$chaveContratoTemp;
+                        $nmDivObjeto = "div_obj_".$chaveContratoTemp;
                         $objeto = truncarStringHTMLComDivExpansivel($nmDivObjeto, $objeto, 200);
                         
                         $dsCaracteristicas = $voAtual->inCaracteristicas;
                         //echo $dsCaracteristicas;
                         $dsCaracteristicas = dominioCaracteristicasContrato::getDescricaoColecaoChave($dsCaracteristicas, false,dominioCaracteristicasContrato::getColecaoConsulta(), false, true);
-                        $nmDivCarac = "div".$voAtual->getValorChaveHTML();
+                        $nmDivCarac = "div_carac_".$chaveContratoTemp;
                         $dsCaracteristicas = truncarStringHTMLComDivExpansivel($nmDivCarac, $dsCaracteristicas, 15);
                         
                 ?>

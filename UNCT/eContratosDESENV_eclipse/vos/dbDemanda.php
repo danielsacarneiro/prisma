@@ -2183,8 +2183,9 @@ class dbDemanda extends dbprocesso {
 					    }else{
 					        if($garantiaNAOOkSinalizada){
 					            //if(!existeStr1NaStr2PHP("perda", $vodemandatram->textoTram)){
-					            if(!existeStr1ComSeparadorNaStr2("perda*decorrido*prazo", $vodemandatram->textoTram)){					                
-					               throw new excecaoGenerica ( "Fechamento não permitido: indique no despacho a motivação da NÃO-PRESTAÇÃO da garantia!");
+					            $strchave = "motivo*perda*decorrido*prazo";
+					            if(!existeStr1ComSeparadorNaStr2($strchave, $vodemandatram->textoTram)){					                
+					               throw new excecaoGenerica ( "Fechamento não permitido: indique no despacho a motivação da NÃO-PRESTAÇÃO da garantia!<br>Use palavras chave tais como '$strchave'.");
 					            }
 					        }else{
 					            $existeDocAutomTermoGarantia = temDocAutomaticoDemandaPorTipoValido($vodocautdem, dominioTpDocumento::$CD_TP_DOC_GARANTIA);

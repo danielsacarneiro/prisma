@@ -335,9 +335,9 @@ function getSQLDataVigenteArrayParam($pArrayParam) {
 	
 	$sqlComparacaoDatas .= ")";
 	
-	$sqlFinal = "($sqlComparacaoDatas";
-	
-	if($isTrazerMaiorSqVigente){
+	$sqlFinal = "($sqlComparacaoDatas";	
+
+	if($isTrazerMaiorSqVigente){	    
 		//$sqlFinal .= " AND (EXISTS SELECT MAX($pNmColSequencial) FROM $pNmTableEntidade WHERE )";
 		//echo "entrou";
 		
@@ -348,10 +348,7 @@ function getSQLDataVigenteArrayParam($pArrayParam) {
 		$sqlFinal .=
 		" AND (("
 				. $pChaveTuplaComparacaoSemSequencial
-				. ", "
-				. $pNmTableEntidade
-				. "."
-				. $pNmColSequencial
+				. ", $pNmTableEntidade.". $pNmColSequencial
 				. ")\n IN \n( SELECT "
 				. $pChaveTuplaComparacaoSemSequencial
 				. ", MAX($pNmTableEntidade.$pNmColSequencial)"
@@ -1064,5 +1061,61 @@ function getVarSQLComoValorNaoNulo($nmcampoacomparar, $valorpadrao = 0){
 	return getSQLCOALESCE(array($nmcampoacomparar,$valorpadrao));	
 }
 
+/**
+ * SOLUCAO GEMINI para trazer o registro completo mais atual 
+ * atendendo alguns criterios de ordenacao predefinido, sem o uso do MAX, que exige subquerys
+ */
+/*SELECT
+c.sq,
+c.num_contrato,
+c.dt_assinatura,
+co.nome_contratada
+FROM
+contratos c
+INNER JOIN
+complementar co ON c.num_contrato = co.num_contrato
+ORDER BY
+-- 1. Ordenação principal: Data de Assinatura (NULLs primeiro, depois data mais recente)
+-- O COALESCE garante que, se dt_assinatura for NULL, ele use '0001-01-01' (a data mais antiga possível),
+-- forçando o NULL a ser tratado como a menor data, mas em ordem ASC.
+-- Para colocar o NULL (que vira '0001-01-01') na frente, e depois a maior data, fazemos a ordenação reversa da data.
+CASE WHEN c.dt_assinatura IS NULL THEN 0 ELSE 1 END ASC,
+c.dt_assinatura DESC,
+
+-- 2. Critério de desempate: Maior Sequencial (SQ)
+c.sq DESC
+LIMIT 1;
+*/
+
+/*WITH ContratosRankeados AS (
+        SELECT
+        c.sq,
+        c.num_contrato,
+        c.dt_assinatura,
+        co.nome_contratada,
+        -- Aplica o ranking baseado nos seus critérios
+        ROW_NUMBER() OVER (
+                -- Não há PARTITION BY, pois o objetivo é classificar todos os contratos juntos
+                ORDER BY
+                -- 1. Prioridade para NULL na data (vem primeiro)
+CASE WHEN c.dt_assinatura IS NULL THEN 0 ELSE 1 END ASC,
+                c.dt_assinatura DESC,
+                -- 2. Desempate pelo SQ (maior sequencial)
+                c.sq DESC
+                ) as rank_prioridade
+        FROM
+        contratos c
+        INNER JOIN
+        complementar co ON c.num_contrato = co.num_contrato
+        )
+        SELECT
+        sq,
+        num_contrato,
+        dt_assinatura,
+        nome_contratada
+        FROM
+        ContratosRankeados
+        WHERE
+        rank_prioridade = 1; -- Filtra apenas o contrato mais prioritário*/
 
 ?>

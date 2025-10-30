@@ -829,7 +829,7 @@ class filtroManterContrato extends filtroManter {
 		
 		//tem 2 ifs a seguir por conta dos filtros que sao usados em 2 lugares
 		if ($this->dtVigencia != null) {
-			$nmColDtFimVigencia = vocontrato::$nmAtrDtVigenciaFinalContrato;
+			$nmColDtFimVigencia = vocontrato::$nmAtrDtVigenciaFinalContrato;			
 			$pArrayParam = array(
 					$nmTabela,
 					vocontrato::$nmAtrSqContrato,
@@ -842,7 +842,6 @@ class filtroManterContrato extends filtroManter {
 					$filtro,
 					$trazerVigFutura,
 			);
-				
 			
 			$sqlFiltroVigenciaExists = $sqlFiltroVigenciaPorData = getSQLDataVigenteArrayParam($pArrayParam);
 			$sqlFiltroVigenciaPorData .= " AND " . filtroConsultarContratoConsolidacao::getSQLValidacaoDataFimVigenciaContrato($nmColDtFimVigencia);							
@@ -880,7 +879,7 @@ class filtroManterContrato extends filtroManter {
 				
 			//echo $filtro;
 			$conector = "\n AND ";
-		}else{
+		}else{		    
 			//so traz o o ultimo vigente de forma independente se a dtvigencia nao foi passada
 			//porque no filtro por dtvigencia, ja eh considerado se deve ser trazido o ultimo registro vigente
 			if($isTrazerMaiorSqVigente){

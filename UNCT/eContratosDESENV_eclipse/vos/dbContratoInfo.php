@@ -1644,6 +1644,11 @@ class dbContratoInfo extends dbprocesso {
 		return $queryJoin;
 	}
 
+	/**
+	 * query para recuperar o contrato atual consolidado
+	 * @param array $parray
+	 * @return string
+	 */
 	static function getQueryContratoTermoConsolidado($parray=null){
 		if($parray != null){
 			$filtro=$parray[0];

@@ -666,6 +666,9 @@ include_once ("voProcLicitatorio.php");
         $this->dtProposta = @$_POST[self::$nmAtrDtProposta];
 		$this->empenho = @$_POST[self::$nmAtrNumEmpenhoContrato][0];		
 		$this->numPrazo = @$_POST[self::$nmAtrNumPrazo];
+		if(!is_numeric($this->numPrazo)){
+		    $this->numPrazo = null;
+		}
 		$this->idRemessaTCE = @$_POST[self::$nmAtrIdRemessaTCE];
 		$this->fundamentacaoLegal = @$_POST[self::$nmAtrFundamentacaoLegal];
 		

@@ -109,25 +109,17 @@ try{
 	//imprimeColecao($colecaoPlanilhateste);	
 	
 	
-	$vocontratoconsumoitem = new voContratoConsumoItem();
-	$vocontratoeventoitem = new voContratoEventoItem();
 	$vocontrato = new vocontrato();
-	$vocontrato->anoContrato = 2022;
-	$vocontrato->tipo = 'P';
-	$vocontrato->cdContrato = 27;
-	$vocontrato->cdEspecie = 'TA';
-	$vocontrato->sqEspecie = 4;
+	$vocontrato->anoContrato = 2023;
+	$vocontrato->tipo = 'U';
+	$vocontrato->cdContrato = 31;
+	$vocontrato->cdEspecie = 'AP';
+	$vocontrato->sqEspecie = 11;
 	
-	$vocontratoevento = new voContratoEvento();
-	$vocontratoevento->vocontrato = $vocontrato;
-	$vocontratoevento->sq = 5;
 	
-	$vocontratoeventoitem->vocontratoevento = $vocontratoevento;
-	$vocontratoeventoitem->cdItem = 5220467;
-	$vocontratoconsumoitem->vocontratoeventoitem = $vocontratoeventoitem;
+	$registrotemp =  getColecaoUltimoContratoDaExecucaoAssinado($vocontrato, "22/10/2025", true, true);
+	varDumpAdmin($registrotemp);
 	
-	mysqli_autocommit ( null, FALSE );
-		
 	?>
 
 <HTML>

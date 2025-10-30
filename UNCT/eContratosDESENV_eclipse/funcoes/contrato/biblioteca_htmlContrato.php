@@ -545,8 +545,13 @@ function getInfoContratoEnvioSADPGEDemanda($arrayparam){
 			$filtroARP = new filtroManterARP(false);
 			//$voContratoInfoPK = new voContratoInfo();
 			$voarp = $voContratoInfoPK->voarp;
-			 
-			$registroArp = $voarp->dbprocesso->consultarPorChaveTela($voarp, false);
+			 			
+			try {
+			    $registroArp = $voarp->dbprocesso->consultarPorChaveTela($voarp, false);
+			} catch (Exception $e) {
+			    echo "Erro exibindo ARP: " . $e->getMessage();
+			}
+			
 			//varDumpAdmin($registroArp);
 			$voarp->getDadosBanco($registroArp);
 			
@@ -4959,7 +4964,7 @@ function getNumMesesUltimaProrrogContratoEventoArray(
 		, $voContratoInfoPK = null
 		, $inTrazerUltimoSeVigenciaEncerrada=false
 		,$comMsgOrientacao=true
-		, $inTrazerSomenteAssinados=false){
+		, $inTrazerSomenteAssinados=false): array{
 	//echooAdmin($votermo->toString());
 	$consultarContratoInfo = $voContratoInfoPK == null || !isAtributoValido($voContratoInfoPK->inEscopo);
 	
@@ -5045,13 +5050,21 @@ function isProrrogacaoValida($termo, $vocontratoinfo=null, $levantarExcecao=true
 	$qtdMeses = getQtdMesesEntreDatas($termo->dtVigenciaInicial, $termo->dtVigenciaFinal);
 	$qtdMesesUltProrrog = getNumMesesUltimaProrrogContratoEvento($termo, $termo->dtAssinatura);
 	
+	
+	$arrayprorrog =  getNumMesesUltimaProrrogContratoEventoArray($termo, $termo->dtAssinatura, true, false, null, false);
+	$qtdMesesUltProrrog = $arrayprorrog[0];
+	$votermobase = $arrayprorrog[1];
+	
+	//$votermobase = new vocontrato()
+	$dstermo = $votermobase->getMensagemInfoRegistroTelaSucesso();
+	
 	$retorno = !$isEscopo && !$isAlteracaoVigencia && $isProrrog && ($qtdMeses != $qtdMesesUltProrrog);
 	if($retorno){
 		if($levantarExcecao){
 			//$termo = new vocontrato();
 			$msgAlternativa = "Verifique se se trata de Contrato por escopo OU "
 				.getTextoHTMLDestacado("Modificação FORMAL de vigência", "white").", OU se há algum RERRA alterando a condição contratual: " . $termo->getMensagemRetornoTelaSucesso();					
-			throw new excecaoAtributoInvalido("O prazo de prorrogação não está de acordo com o termo anterior (Prazo informado: $qtdMeses meses|Prazo esperado: $qtdMesesUltProrrog meses).<br>$msgAlternativa");
+			throw new excecaoAtributoInvalido("O prazo de prorrogação não está de acordo com o termo anterior '$dstermo' (Prazo informado: $qtdMeses meses|Prazo esperado: $qtdMesesUltProrrog meses).<br>$msgAlternativa");
 		}
 	}	
 	
