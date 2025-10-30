@@ -1163,7 +1163,9 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                         		$linkdetalhar = getImagemLinkArray ($arraylinkcontrato);
                         		
                         		$contratolink = getLinkMovimentacoesContrato($voContratoDadosDemandaAtual, true, true);
-                        		$contratolink .= $linkdetalhar . getTextoLink($contratocodigo, "#","onClick=\"copiarFiltroTermo('$chavecontrato');\"", false, false, "linkNormal", "Seta.filtro($textoDetalhar)");                        	
+                        		$contratolink .= $linkdetalhar 
+                        		//. getTextoLink($contratocodigo, "#","onClick=\"copiarFiltroTermo('$chavecontrato');\"", false, false, "linkNormal", "Seta.filtro($textoDetalhar)");                        		
+                        		. getHTMLSpan($contratocodigo, "onClick=\"copiarFiltroTermo('$chavecontrato');\"", "destaque-borda-arredondada_brancofixo", null,"Seta.filtro($textoDetalhar)");
                         		
                         		//$contrato = getTextoLink($contrato, "#","onClick='copiarFiltroTermo();'");
 	                        	if($empresa != null){
@@ -1252,6 +1254,10 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                   $linkprt = $prt;
                   if(isAtributoValido($prt)){
                   	$linkprt = getSEIExibicaoPadraoEconti($prt);
+                  	
+                  	/*if(isUsuarioAdmin()){
+                  	    $linkprt = getHTMLSpan($linkprt, null, "destaque-borda-arredondada_branco");
+                  	} */                 	
                   }
                   
                  /* $textodemanda = truncarStringHTML(strtolower($textodemanda), 100, true);

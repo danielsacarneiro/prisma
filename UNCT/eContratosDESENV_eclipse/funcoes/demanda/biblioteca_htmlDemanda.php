@@ -2548,7 +2548,7 @@ function getCdContratoLinkSEIRegistro($vocontrato){
 }
 
 
-function getSEIExibicaoPadraoEconti($SEI, $linkExterno=false, $imagem="", $labelOpcional = "",$classlink="linkNormal", $voDemanda=null, $comLinkCopiar=true, $textomouseover = null){
+function getSEIExibicaoPadraoEconti($SEI, $linkExterno=false, $imagem="", $labelOpcional = "",$classlink="linkSEIOficial", $voDemanda=null, $comLinkCopiar=true, $textomouseover = null){
     return getSEIExibicaoPadraoEcontiArray(array($SEI, $linkExterno, $imagem, $labelOpcional,$classlink, $voDemanda, $comLinkCopiar, $textomouseover));
 }
 
@@ -2594,6 +2594,8 @@ function getSEIExibicaoPadraoEcontiArray($pArray){
 		}else{
 		    $SEI = voDemandaTramitacao::getNumeroPRTComMascara($SEI,false);
 			$retorno = getTextoLink($SEI, $href, null, false, true, $classlink, $textomouseover);
+			$retorno = getHTMLSpan($retorno, null, "destaque-borda-arredondada_brancofixo");
+			//$retorno = getTextoLink($SEI, $href, null, false, true, "linkSEIOficial", $textomouseover);
 		}			
 		
 		if($voDemanda != null){

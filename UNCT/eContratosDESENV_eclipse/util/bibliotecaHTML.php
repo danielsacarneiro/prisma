@@ -3457,8 +3457,20 @@ function getJSLinhaSelecionarRegistro($voAtual, $nmradio = "rdb_consulta", $comI
     return $jsselectLinha;
 }
 
-function getHTMLSpan($descricao, $js=null, $classcores="destaque-borda-arredondada_azul", $idalternativo=null){
-    return "<span class='$classcores' $js>$descricao</span>";
+function getHTMLTagToolTipMouseOver($textomouseover){
+    $size = 300;
+    if(strlen($textomouseover) > 40){
+        $size = 400;
+    }
+    $textomouseoverlink = "onMouseOver=\"toolTip('$textomouseover', $size)\" onMouseOut=\"toolTip()\"";
+    return $textomouseoverlink ;
+}
+
+function getHTMLSpan($descricao, $js=null, $classcores="destaque-borda-arredondada_azul", $idalternativo=null, $textomouseover = null){    
+    if(isAtributoValido($textomouseover)){
+        $textomouseoverlink = getHTMLTagToolTipMouseOver($textomouseover);
+    }    
+    return "<span class='$classcores' $js $textomouseoverlink>$descricao</span>";
 }
 
 function getJSRedirecionarURL($url){
