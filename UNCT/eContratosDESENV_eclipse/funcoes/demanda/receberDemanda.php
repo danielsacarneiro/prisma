@@ -95,7 +95,9 @@ function filtrarPalavras(texto, tamanhosPermitidos) {
 	<FORM name="frm_principal" method="post" action="<?=getFuncaoFormSubmit("../executarOperacao.php")?>" onSubmit="return confirmar();">
 	
 		<INPUT type="hidden" id="id_contexto_sessao" name="id_contexto_sessao" value=""> 
-		<INPUT type="hidden" id="evento" name="evento" value=""> 
+		<INPUT type="hidden" id="evento" name="evento" value="">
+		<INPUT type="hidden" id="<?=constantes::$ID_REQ_CD_FUNCAO?>" name="<?=constantes::$ID_REQ_CD_FUNCAO?>" value="<?=voDemanda::$NM_FUNCAO_RECEBER_SEI?>">
+		
 			<TABLE id="table_conteiner" class="conteiner" cellpadding="0" cellspacing="0">
     			<TBODY>
         			<?=cabecalho?>

@@ -18,8 +18,10 @@ function isPublicarValorAnual($termo){
 	$valor = getMoeda($termo->valor);*/
 	
 	$qtdMeses = getQtdMesesEntreDatas($datainicio, $datafim);	
+	
+	$isAdesaoSAD = $termo->tipo == dominioTipoContrato::$CD_TIPO_ADESAO_SAD;
 		
-	$retorno = $qtdMeses > 12 && $valor > vocontrato::$VL_CONTRATO_ESCONDER_PUBLICACAO;
+	$retorno = $isAdesaoSAD || ($qtdMeses > 12 && $valor > vocontrato::$VL_CONTRATO_ESCONDER_PUBLICACAO);
 	//echo "$qtdMeses meses e $valor e retorno $retorno<br>";
 	return $retorno;
 }
@@ -57,12 +59,12 @@ function getModeloPublicacaoPreenchido($registrobanco, $isARP=false, $usarValorA
 		$exigevalor = in_array($termo->tipo, dominioTipoContrato::getColecaoContratosLAI());
 		
 		$isAdesaoSAD = $termo->tipo == dominioTipoContrato::$CD_TIPO_ADESAO_SAD;
-		if($isAdesaoSAD){
+		/*if($isAdesaoSAD){
 			$message = "Contratos '".dominioTipoContrato::$DS_TIPO_ADESAO_SAD."' possuem texto de publicação próprio. Verifique no SEI relacionado ao '$contrato'.<br>";			
 			$publicacao = getTextoHTMLDestacado($message);
 			return $publicacao;
 			//throw new excecaoGenerica($message);
-		}
+		}*/
 		
 		$voContratoInfo = new voContratoInfo();
 		$voContratoInfo->getDadosBanco($registrobanco);
@@ -175,8 +177,13 @@ function getModeloPublicacaoPreenchido($registrobanco, $isARP=false, $usarValorA
 	}//else if($qtdMeses > 12 && $termo->vlGlobalSQL > vocontrato::$VL_CONTRATO_ESCONDER_PUBLICACAO){
 	else if(!$isARP && isPublicarValorAnual($termo)){		
 		//so ajusta pra o caso dos contratos acima de 1 ano, e que tem valores muito altos
-		$valor = $termo->vlMensalSQL * 12;
+	    $isAdesaoSAD = $termo->tipo == dominioTipoContrato::$CD_TIPO_ADESAO_SAD;
+	    $valor = $termo->vlGlobalSQL;
+	    if(!$isAdesaoSAD){
+	        $valor = $termo->vlMensalSQL * 12;
+	    }		
 		$dsValor = "Valor Anual: $formatoMoeda" . getMoeda($valor);
+		$dsValor = "$dsValor ";
 	}
 	
 	$publicacao .= $dsValor; 
@@ -294,6 +301,7 @@ function getTextoPublicacaoContratosArray($cdusuresp=null){
 			$vocontrato = vocontrato::getVODeRegistroBanco($registro);
 			//$vocontrato = new vocontrato();
 			$chave = $vocontrato->getValorChaveHTML();
+			
 			$retorno .= getDadosPublicacaoContrato($chave, $indice, false, false, $usarValorAnual);
 			$retornoChaves .= $vocontrato->getCodigoContratoFormatado(true, true, true) . $conector;			
 		}		 
@@ -302,7 +310,7 @@ function getTextoPublicacaoContratosArray($cdusuresp=null){
 	return array($retorno, $retornoChaves, $indice);
 }
 
-function getTextoPublicacaoGeral($cdusuresp=null){
+function getTextoPublicacaoGeral($alertaemail=true, $cdusuresp=null){
 	$retorno .= "SUBTÍTULO: <b>EXTRATO DE CONTRATOS</b><br>";
 	$array = getTextoPublicacaoContratosArray($cdusuresp);
 
@@ -325,7 +333,9 @@ function getTextoPublicacaoGeral($cdusuresp=null){
 	}
 	
 	$retorno .= constantes::$NM_AUTORIDADE_PUBLICACAO;	
-	$retorno .= "<br>" . enviarEmailAtualizacaoPublicacao(true, $retornoChaves); 
+	if($alertaemail){
+	    $retorno .= "<br>" . enviarEmailAtualizacaoPublicacao(true, $retornoChaves);
+	}
 	
 	return $retorno;
 }

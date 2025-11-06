@@ -1016,7 +1016,7 @@ TABLE.tabeladadosmenu {
 	text-align: left;
 	vertical-align: top;
 }
-	.destaque-borda-arredondada,.destaque-borda-arredondada_branco, .destaque-borda-arredondada_brancofixo,.destaque-borda-arredondada_azul,.destaque-borda-arredondada_vermelho,.destaque-borda-arredondada_verde
+	.destaque-borda-arredondada,.destaque-borda-arredondada_branco, .destaque-borda-arredondada_brancofixo, .destaque-borda-arredondada_brancofixo_bold,.destaque-borda-arredondada_azul,.destaque-borda-arredondada_vermelho,.destaque-borda-arredondada_verde
 	,.destaque-borda-arredondada_amarelo
 	,.destaque-borda-arredondada_azul1e6495
 	,.destaque-borda-arredondada_azul0a4b75 {
@@ -1056,11 +1056,20 @@ TABLE.tabeladadosmenu {
   	.destaque-borda-arredondada_amarelo {
         background-color: yellow;    
   }
-  	.destaque-borda-arredondada_branco, .destaque-borda-arredondada_brancofixo{
+  	.destaque-borda-arredondada_branco, .destaque-borda-arredondada_brancofixo, .destaque-borda-arredondada_brancofixo_bold{
         background-color: white;
-  }
+  }  
+
+  .destaque-borda-arredondada_brancofixo_bold{
+        font-weight: bold;
+  }  
   
-  	.destaque-borda-arredondada_azul1e6495 {
+  .destaque-borda-arredondada_brancofixo_bold:hover{
+        background-color: black;
+        color: white;
+  }  
+
+  .destaque-borda-arredondada_azul1e6495 {
         background-color: #1e6495;
         color: white;
   }

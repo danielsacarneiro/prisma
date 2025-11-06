@@ -41,6 +41,10 @@ $nmCampoCaractInfoAdicionaisHtml = voContratoInfo::$nmAtrInCaracteristicas . "[]
 $nmCampoFaseDemandaHtml = filtroConsultarContratoConsolidacao::$ID_REQ_FaseDemanda ."[]";
 $nmCampoCaracteristicasGeraisSADHtml = filtroConsultarContratoConsolidacao::$ID_REQ_CaracteristicasGeraisSAD ."[]";
 $nmCampoCaracteristicasARPHtml = voARP::$nmAtrInCaracteristicas ."[]";
+
+$idCampoPendencias = voContratoInfo::$nmAtrInPendencias;
+$nmCampoPendenciasHTML = $idCampoPendencias ."[]";
+
 $isPrimeiraConsulta = !$filtro->isConsultaRealizada();
 if($isPrimeiraConsulta){
 	//echooAdmin("primeira consulta");
@@ -683,7 +687,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                         );
                         echo getBorracha($nmCamposDtAssinatura, "");
                         ?>                                                                                               				
-	            <TH class="campoformulario" nowrap width="1%">Sis.Externos:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Sis.Externos:&nbsp;</TH>
                 <TD class="campoformulario">		        
                 <?php 
                 $vocontratoinfo = new voContratoInfo();
@@ -735,6 +739,42 @@ inserirInputsFormConsultar($numTotalRegistros);
 	            | Vencimento.Proposta:
 	            <INPUT type="text" id="<?=filtroConsultarContratoConsolidacao::$nmAtrQtdDiasParaVencimentoProposta?>" name="<?=filtroConsultarContratoConsolidacao::$nmAtrQtdDiasParaVencimentoProposta?>"  
 								value="<?php echo($filtro->qtdDiasParaVencimentoProposta);?>"  class="camponaoobrigatorio" size="3">(dias)
+								
+                <?php 
+                /*$idCampoTipo = voSolicCompra::$nmAtrTipo;
+                $nmCampoTipo = $idCampoTipo ."[]";
+                $pArraytemp = array(
+                        $nmCampoTipo,
+                        $filtro->tpSolicCompra,
+                        null,
+                        1,
+                        true,
+                        "",
+                        true,
+                        "",
+                        true,
+                        filtroManterDemanda::$NmAtrInOR_AND_Fase_Compra,
+                        $filtro->inOR_AND_Fase_compra,
+                        false,
+                        true,
+                );
+                $pArraytemp[16] = true;
+                echo dominioTipoSolicCompra::getHtmlChecksBoxArray($pArraytemp);*/
+                
+                $pArrayPendencias = array(
+                        $nmCampoPendenciasHTML, 
+                        $filtro->vocontratoinfo->inPendencias,
+                        dominioAutorizacao::getColecaoPendencias(),
+                        1,
+                        true,
+                        "",
+                        true,
+                        ""
+                );
+                $pArrayPendencias[19] = "Pendências";
+                echo dominioAutorizacao::getHtmlChecksBoxArray($pArrayPendencias);                
+                ?>                        			
+
 	            </TD>
             </TR>
 				<?=getTagHTMlFechaDivFiltroExpansivel();?>
@@ -787,7 +827,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                 <?php
                 $rowspan="rowspan=2";
                 ?>
-                  <TH class="headertabeladados" width="1%" <?=$rowspan?>>&nbsp;&nbsp;X</TH>
+                  <TH class="headertabeladados" width="1%" <?=$rowspan?>>&nbsp;X&nbsp;</TH>
                   <?php 
                   if($isHistorico){					                  	
                   	?>
@@ -961,9 +1001,9 @@ inserirInputsFormConsultar($numTotalRegistros);
                          $contratolink = getLinkMovimentacoesContrato($voContratoAtual, true, true, "", '15', false);
                          //getLinkMovimentacoesContrato($voContrato, $comcontratada=true,$semdescricao=false, $separador="|", $dimensaoquadrada = 17, $comConsolidacao=true){
                          $contratolink .= $linkdetalhar;
-                         
-                         //$contrato = getCdContratoLinkSEIRegistro($voContratoAtual);                         
-                         $contratolink = getTextoLink($contratocodigo, "#","onClick=\"copiarFiltroTermoContrato('$chavecontrato', $nmvartermocontratojs);\"", false, false, "linkContrato", "Seta.filtro")
+                           
+                         $contratolink = getHTMLSpan($contratocodigo, "onClick=\"copiarFiltroTermoContrato('$chavecontrato',$nmvartermocontratojs);\"", "destaque-borda-arredondada_brancofixo_bold", null,"Clique para filtrar")                         
+                         //$contratolink = getTextoLink($contratocodigo, "#","onClick=\"copiarFiltroTermoContrato('$chavecontrato', $nmvartermocontratojs);\"", false, false, "linkContrato", "Seta.filtro")                         
                          . "<br>$contratolink";
                          $contrato = $contratolink;
                          

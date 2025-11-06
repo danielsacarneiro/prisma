@@ -74,8 +74,10 @@ class dbFilaDistribuicao extends dbprocesso {
 		//artificio para achar exatamente a fila buscada
 		$asterisco = "*";
 		$separador = "'$asterisco'";
+		//ARTIFICIO USADO PARA VERIFICAR SE A FILA FAZ PARTE DA EXCECAO DO USUARIO
 		$nmatributoABuscarComSeparador = "CONCAT($separador,". $nmatributoABuscar . ",$separador)";
-		$condicaoUSUFila = " LOCATE($nmatributoABuscarComSeparador," . voUsuarioInfo::$nmAtrIdFilaDistribuicao . ") = 0 ";
+		$atributoFilaComSeparador = "CONCAT($separador,". voUsuarioInfo::$nmAtrIdFilaDistribuicao . ",$separador)";
+		$condicaoUSUFila = " LOCATE($nmatributoABuscarComSeparador,$atributoFilaComSeparador) = 0 ";		
 		//traz os de valores diferentes porque o campo se refere A EXCECAO DA LISTA
 		//dai so trazer aqueles que NAO ESTAO no campo, por isso o operador <>
 		$condicaoFilaSemAsterisco = getSQLCASEBooleano("$nmatributoFilaUsuComparacao LIKE '%$asterisco%'", $condicaoUSUFila, "$nmatributoABuscar <> $nmatributoFilaUsuComparacao");

@@ -11,6 +11,7 @@ $vo = $voContrato = new voContrato();
 $classChaves = "camporeadonly";
 $readonly = "readonly";		
 	
+try{
 	$voContrato->getVOExplodeChave($chave);	 
     $isHistorico = ($voContrato->sqHist != null && $voContrato->sqHist != "");    
         
@@ -29,10 +30,7 @@ $readonly = "readonly";
 		$msgComplementar = "TERMO BUSCADO INEXISTENTE - EXIBINDO O CONTRATO MATER.";
 				
 	/*}catch (excecaoMaisDeUmRegistroRetornado $excecao){
-		$colecao = $dbprocesso->consultarContratoPorChave($voContrato, $isHistorico, true);
-	*/}catch (excecaoGenerica $excecao){
-		//nao existindo direciona para a pagina de erro;
-		tratarExcecaoHTML($excecao);
+		$colecao = $dbprocesso->consultarContratoPorChave($voContrato, $isHistorico, true);*/
 	}
 		
 	$registrobanco = $colecao[0];
@@ -427,6 +425,13 @@ function confirmar() {
     </TBODY>
 </TABLE>
 </FORM>
+<?php 
+}catch (Exception $excecao){
+    //nao existindo direciona para a pagina de erro;
+    tratarExcecaoHTML($excecao);
+    //echo $excecao->getTraceAsString();
+}
 
+?>
 </BODY>
 </HTML>

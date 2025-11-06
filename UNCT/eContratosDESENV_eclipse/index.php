@@ -685,6 +685,9 @@ function getSecao($array){
     $colecaoMenuLateralDemanda["Receber Demandas"] = array(dominioIcones::$ID_ICONE => dominioIcones::$engrenagem
             , dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"".caminho_funcoesHTML . "demanda/receberDemanda.php\",true,false,false);");
     
+    $colecaoMenuLateralDemanda["Monitorar SEI/Demandas"] = array(dominioIcones::$ID_ICONE => dominioIcones::$engrenagem
+            , dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"".caminho_funcoesHTML . "demanda/monitorarSEI.php\",true,false,false);");
+    
     $colecaoMenuLateralDemanda["Demanda por Usuário"] = array(dominioIcones::$ID_ICONE => dominioIcones::$usuarios
             , dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"".caminho_funcoesHTML."demanda_gestao/detalharDemandaUsuario.php\",true,false,false);");    
     

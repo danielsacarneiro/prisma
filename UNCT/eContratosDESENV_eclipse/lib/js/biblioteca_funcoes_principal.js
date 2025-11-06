@@ -773,6 +773,17 @@ function getCookie(name) {
 	}
 }
 
+/**
+ * ATE AGORA O REDIRECIONAR NAO FUNCIONOU
+ */
+function redirecionarJS(url, comVoltar=true) {	
+	if(comVoltar){
+		window.location.href = url;	
+	}else{
+		window.location.replace(url);
+	}	
+}
+
 function getProtocoloWeb() {
 	var url = window.location.toString();
 
@@ -3151,4 +3162,40 @@ function somarValores(numeros, tipo) {
     // 3. Soma os valores restantes usando o reduce()
     // O '0' no final é o valor inicial do acumulador
     return valoresFiltrados.reduce((acumulador, valorAtual) => acumulador + valorAtual, 0);
+}
+
+/**
+ * Filtra uma coleção de strings, retornando apenas aquelas contidas em um texto maior.
+ * Retorna null se nenhuma string for encontrada.
+ *
+ * @param {string[]} colecaoStrings O array de strings para buscar.
+ * @param {string} textoBusca A string maior onde a busca será realizada.
+ * @param {boolean} caseSensitive Define se a busca diferencia maiúsculas/minúsculas (true) ou não (false).
+ * @returns {string[] | null} Uma nova coleção de strings encontradas, ou null se a coleção estiver vazia.
+ */
+function filtrarStringsContidas(colecaoStrings, textoBusca, caseSensitive = true) {
+    
+    // 1. Prepara o texto de busca
+    const textoBase = caseSensitive ? textoBusca : textoBusca.toLowerCase();
+
+    // 2. Aplica o filtro
+    const resultados = colecaoStrings.filter(stringAtual => {
+        
+        let termoParaComparar = stringAtual;
+        
+        // Converte o termo de busca para minúsculo, se necessário
+        if (!caseSensitive) {
+            termoParaComparar = stringAtual.toLowerCase();
+        }
+        
+        // Verifica se o textoBase inclui o termoParaComparar
+        return textoBase.includes(termoParaComparar);
+    });
+
+    // 3. Verifica o resultado final e retorna null se estiver vazio
+    if (resultados.length === 0) {
+        return null;
+    }
+    
+    return resultados;
 }

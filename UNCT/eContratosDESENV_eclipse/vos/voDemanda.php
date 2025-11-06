@@ -20,6 +20,9 @@ class voDemanda extends voentidade {
 	static $IN_HABILITAR_UPLOAD_SEI = true;
 	static $ID_PAGINA_ENCAMINHAR_NOVO = "ID_PAGINA_ENCAMINHAR_NOVO";
 	
+	static $NM_FUNCAO_MONITORAR_SEI = "NM_FUNCAO_MONITORAR_SEI";
+	static $NM_FUNCAO_RECEBER_SEI = "NM_FUNCAO_RECEBER_SEI";
+	
 	static $ID_REQ_InNumeracaoTermo = "InNumeracaoTermo";
 	
 	static $ID_REQ_ColecaoContrato = "ID_REQ_ColecaoContrato";
@@ -717,7 +720,8 @@ class voDemanda extends voentidade {
 		if(isAtributoValido($sei)){
 			//$sei = getSEIExibicaoPadraoEconti($sei, false, "", "", "linkSEI");
 			if($comSEIHTML){
-				$sei = getTextoHTMLDestaqueAmarelo(getSEIExibicaoPadraoEconti($sei, true, "", "", "linkNormal"));
+				//$sei = getSEIExibicaoPadraoEconti($sei, true, "", "", "linkNormal");
+				$sei = getSEIExibicaoPadraoEconti($sei, true);
 			}			
 			$textocompl = "-SEI: ";
 			if($cominforeduzida){

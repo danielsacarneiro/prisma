@@ -241,6 +241,8 @@ class dbDemanda extends dbprocesso {
 	 */
 	function consultarDemandasAReceber($filtro) {
 	    //static::$FLAG_PRINTAR_SQL = true;	    
+	    
+	    $nmTabelaWPUsersUNCT = filtroManterDemanda::$NM_TABELA_USUARIO_UNCT;
 	    $vo = $filtro->voPrincipal;
 	    if( $vo == null){
 	        $vo = new voDemanda();
@@ -255,6 +257,7 @@ class dbDemanda extends dbprocesso {
 	            "COUNT(*) AS " . filtroManterDemanda::$NmColQtdDemandas,
 	            static::getSQLAtributoCdSetorAtualDemanda($nmTabela, $nmTabelaTramitacao),
 	            "$nmTabela.*",
+	            "$nmTabelaWPUsersUNCT." . vousuario::$nmAtrName . " AS " . filtroManterDemanda::$NM_COL_NOME_RESP_UNCT,
 	    );
 	    
 	    $atributosGroup = voDemandaTramitacao::$nmAtrCd . "," . voDemandaTramitacao::$nmAtrAno;
@@ -272,6 +275,13 @@ class dbDemanda extends dbprocesso {
 	    $queryJoin .= "\n ON " . $nmTabelaTramitacao . "." . voDemandaTramitacao::$nmAtrAno . " = $nmTabelaMAXTramitacao." . voDemandaTramitacao::$nmAtrAno;
 	    $queryJoin .= "\n AND " . $nmTabelaTramitacao . "." . voDemandaTramitacao::$nmAtrCd . " = $nmTabelaMAXTramitacao." . voDemandaTramitacao::$nmAtrCd;
 	    $queryJoin .= "\n AND " . $nmTabelaTramitacao . "." . voDemandaTramitacao::$nmAtrSq . " = $nmTabelaMAXTramitacao." . voDemandaTramitacao::$nmAtrSq;
+	    
+	    // pega o usuario responsavel da UNCT
+	    $tabelaUsuario = dbUsuarioInfo::getSelectUsuarioInfo ();
+	    $queryJoin .= "\n LEFT JOIN ($tabelaUsuario) $nmTabelaWPUsersUNCT ";
+	    $queryJoin .= "\n ON ";
+	    $queryJoin .= $nmTabela . "." . voDemanda::$nmAtrCdPessoaRespUNCT . "=" . $nmTabelaWPUsersUNCT . "." . vousuario::$nmAtrID;
+	    
 	    
 	    $filtro->groupby = voDemanda::$nmAtrProtocolo;
 	    
@@ -1385,8 +1395,12 @@ class dbDemanda extends dbprocesso {
 					if (! isColecaoVazia ( $colecaEventos )) {
 						throw new excecaoGenerica ( "Remova o termo relacionado na funcao '" . voContratoEvento::getTituloJSP () . "', dado seu arquivamento.|" . $vocontratoDemanda->getCodigoContratoFormatado ( true ) );
 					}
-					if ($vocontratoDemanda->inDesativado == 'N') {
-						throw new excecaoGenerica ( "Remova o termo relacionado na funcao '" . vocontrato::getTituloJSP () . "', dado seu arquivamento.|" . $vocontratoDemanda->getCodigoContratoFormatado ( true ) );
+					//manda excluir se tiver assinado
+					if ($vocontratoDemanda->inDesativado == 'N' && isAtributoValido($vocontratoDemanda->dtAssinaturaSQL)) {
+					    throw new excecaoGenerica ( "Remova a data de assinatura ou o termo relacionado na funcao '" . vocontrato::getTituloJSP () . "', dado seu arquivamento.|" . $vocontratoDemanda->getCodigoContratoFormatado ( true )
+					            , 0
+					            , null
+					            ,$vocontratoDemanda );
 					}
 				}
 			}
@@ -3517,12 +3531,12 @@ class dbDemanda extends dbprocesso {
 	        return validaLevantaExcecao(new excecaoGenerica("Processamento permitido apenas para a unidade de contratos.", 0, null, $voDemanda), $levantarExcecao);
 	    }
 	    
-	    $usuAtribuicao = $unidadeAberto->UsuarioAtribuicao;
+	    /*$usuAtribuicao = $unidadeAberto->UsuarioAtribuicao;
 	    $isSEIAtribuido = $usuAtribuicao->isUsuarioAtribuido();
 	    if($isSEIAtribuido){
 	        $nome = $usuAtribuicao->Nome;
 	        return validaLevantaExcecao(new excecaoGenerica("SEI $seihtml JÁ <b>RECEBIDO</b> e ATRIBUÍDO a '$nome'.", 0, null, $voDemanda), $levantarExcecao);
-	    }	   
+	    }*/	   
 	    
 	    $datahora = $stdClassSEI->UltimoAndamento->DataHora;
 	    $despacho = $stdClassSEI->UltimoAndamento->Descricao;

@@ -5055,9 +5055,9 @@ function isProrrogacaoValida($termo, $vocontratoinfo=null, $levantarExcecao=true
 	$isEscopo = getAtributoComoBooleano($vocontratoinfo->inEscopo);
 	$isAlteracaoVigencia = $termo->temAtributo(dominioCaracteristicasContrato::$CD_TIPO_ALTERACAO_VIGENCIA);
 	$isProrrog = $termo->temAtributo(dominioCaracteristicasContrato::$CD_TIPO_PRORROGACAO);
+	$isNaoValidaData = $termo->temAtributo(dominioCaracteristicasContrato::$CD_NAO_VALIDA_DATA);
 	$qtdMeses = getQtdMesesEntreDatas($termo->dtVigenciaInicial, $termo->dtVigenciaFinal);
-	$qtdMesesUltProrrog = getNumMesesUltimaProrrogContratoEvento($termo, $termo->dtAssinatura);
-	
+	$qtdMesesUltProrrog = getNumMesesUltimaProrrogContratoEvento($termo, $termo->dtAssinatura);	
 	
 	$arrayprorrog =  getNumMesesUltimaProrrogContratoEventoArray($termo, $termo->dtAssinatura, true, false, null, false);
 	$qtdMesesUltProrrog = $arrayprorrog[0];
@@ -5066,7 +5066,7 @@ function isProrrogacaoValida($termo, $vocontratoinfo=null, $levantarExcecao=true
 	//$votermobase = new vocontrato()
 	$dstermo = $votermobase->getMensagemInfoRegistroTelaSucesso();
 	
-	$retorno = !$isEscopo && !$isAlteracaoVigencia && $isProrrog && ($qtdMeses != $qtdMesesUltProrrog);
+	$retorno = !$isNaoValidaData && !$isEscopo && !$isAlteracaoVigencia && $isProrrog && ($qtdMeses != $qtdMesesUltProrrog);
 	if($retorno){
 		if($levantarExcecao){
 			//$termo = new vocontrato();

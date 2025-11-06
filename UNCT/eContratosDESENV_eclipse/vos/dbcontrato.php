@@ -933,6 +933,8 @@ class dbcontrato extends dbprocesso {
 		$isApost = $vo->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO;
 		$isApostComoTA = $isApost && $isProrrog; 
 		$isTermoQuitacao = $vo->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOQUITACAO;
+		$isTACOuAfins = isTAC($vo) || $isTermoQuitacao;
+		
 		$tipo = $vo->tipo;
 		$dtAssinatura = $vo->dtAssinatura;	
 		$isContratoAssinado = isAtributoValido($dtAssinatura);
@@ -1020,13 +1022,11 @@ class dbcontrato extends dbprocesso {
 		}else if($isOrdemParalisacao){
 				throw new excecaoGenerica("Ordem de Paralisação inválida: selecione o item 'prorrogação' em 'características'.");				
 		}else{			
-			$permitemudarData = $isProrrog || $isModVigencia || $isMater || $isTermoQuitacao || $isRerra;			
-			if(!$naovalidadata && !$permitemudarData && $dtfimvigenciaAtualValida != $dtfimvigencia){
-			    
+			$permitemudarData = $isProrrog || $isModVigencia || $isMater || $isTACOuAfins || $isRerra;
+			if(!$naovalidadata && !$permitemudarData && $dtfimvigenciaAtualValida != $dtfimvigencia){			    
 			    if(!isAtributoValido($dtfimvigenciaAtualValida)){
 			        throw new excecaoGenerica("Não encontrado período de vigência válido para o termo em questão!", null, null, $vo);			        
-			    }
-			    
+			    }			    
 				throw new excecaoGenerica("Data de fim de vigência '$dtfimvigencia' diverge de '$dtfimvigenciaAtualValida'$dsTermoUltProrrog. 
 						Para mudança da data de fim de vigência, verifique se o termo não se trata de uma 'PRORROGAÇÃO' ou 'MOD.VIGÊNCIA'.", null, null, $vocontratotemp);
 			}

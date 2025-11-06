@@ -8,7 +8,13 @@ try{
 inicioComValidacaoUsuario(true);
 //inicioComValidacaoUsuario(true);
 
-$titulo = "OPERAÇÃO RECEBIMENTO DEMANDA";
+$funcao = getAtributoHTMLGETouPOST(constantes::$ID_REQ_CD_FUNCAO);
+if(!isAtributoValido($funcao)){
+    throw new excecaoGenerica("OPERAÇÃO NÃO DEFINIDA!");
+}
+
+$funcaohtml = getTextoHTMLDestaqueAmarelo($funcao);
+$titulo = "OPERAÇÃO $funcaohtml";
 //setCabecalho($titulo);
 $nivel = 1;
 setCabecalhoPorNivel ( $titulo, $nivel);
@@ -34,7 +40,26 @@ $nmFiltroExportar = @$_GET [filtroManter::$ID_REQ_NmFiltroExportar];
 if(isAtributoValido($nmFiltroExportar)){
     $filtro = getObjetoSessao($nmFiltroExportar);
     $colecaoPlanilha = $filtro->consultarExportarPlanilha();    
+}elseif($funcao == vodemanda::$NM_FUNCAO_MONITORAR_SEI){
+    //para o caso de receber demandas
+    $textoDemanda = getAtributoHTMLGETouPOST(voDemanda::$nmAtrTexto);
+    if(isAtributoValido($textoDemanda)){
+        $filtroDemanda = new filtroManterDemanda(false);
+        $vodemanda = new voDemanda();
+        $arraySEI = explode(";", $textoDemanda);
+        $vodemanda->prt = $arraySEI;
+        $vodemanda->situacao = array_keys(dominioSituacaoDemanda::getColecaoAFazer());
+        $filtroDemanda->cdSetorAtualExcludente = array(dominioSetor::$CD_SETOR_GEAC, dominioSetor::$CD_SETOR_FORNECEDOR);
+        $filtroDemanda->vodemanda = $vodemanda;
+        $filtroDemanda->tipoExcludente = array(dominioTipoDemanda::$CD_TIPO_DEMANDA_SOLIC_COMPRA); 
+        //vodemanda->tipo = dominioTipoDemanda::$CD_TIPO_DEMANDA_CONTRATO;
+        
+        $dbdemanda = new dbDemanda();
+        $colecaoPlanilha = $dbdemanda->consultarDemandasAReceber($filtroDemanda);
+    }
+    
 }else{
+    //para o caso de receber demandas
     $textoDemanda = getAtributoHTMLGETouPOST(voDemanda::$nmAtrTexto);    
     if(isAtributoValido($textoDemanda)){
         $filtroDemanda = new filtroManterDemanda(false);
@@ -49,7 +74,6 @@ if(isAtributoValido($nmFiltroExportar)){
         $colecaoPlanilha = $dbdemanda->consultarDemandasAReceber($filtroDemanda);
     }
 }
-
 
 if(!isColecaoVazia($colecaoPlanilha)){
     $numDemandas = sizeof($colecaoPlanilha);
@@ -71,7 +95,14 @@ if(!isColecaoVazia($colecaoPlanilha)){
                 throw new excecaoGenerica("Erro operação: $numDemandasPorSEI demandas encontradas para o SEI '$sei'.");
             }            
             
-            $vodemanda = $dbdemanda->receberSEIDemanda($vodemanda);
+            if($funcao == vodemanda::$NM_FUNCAO_MONITORAR_SEI){
+                echoo("DEMANDA NÃO SE ENCONTRA NA GEAC! Resp.: " . getTextoHTMLDestacado($registrobanco[filtroManterDemanda::$NM_COL_NOME_RESP_UNCT]));
+                echoo("Setor: " . getTextoHTMLDestacado(dominioSetor::getDescricao($vodemanda->cdSetorAtual)));
+                echoo("Situacao: " . getTextoHTMLDestacado(dominioSituacaoDemanda::getDescricao($vodemanda->situacao)));
+            }else{
+                $vodemanda = $dbdemanda->receberSEIDemanda($vodemanda);
+            }
+            
             echoo($vodemanda->getMensagemRetornoTelaSucesso());
             $qtdprocessadas++;
         } catch (Exception $e) {
@@ -86,7 +117,8 @@ if(!isColecaoVazia($colecaoPlanilha)){
 }else{
     echoo(getTextoHTMLNegrito("Nenhuma demanda selecionada para processamento!"));
 }
-echoo("* Demandas não relacionadas podem não preencher os requisitos para processamento!");
+$avisoNovasDemandas = getTextoHTMLDestacado("ou SEREM DEMANDAS NOVAS");
+echoo("* Demandas não relacionadas podem não preencher os requisitos para processamento $avisoNovasDemandas !");
 //echo getTagHtmlJavaScript("alert('Operação realizada com sucesso!');window.close();");
 //echo getTagHtmlJavaScript("alert('Operação realizada com sucesso!');");
 

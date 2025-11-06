@@ -109,6 +109,15 @@ try{
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>tooltip.js"></SCRIPT>
 
 <SCRIPT language="JavaScript" type="text/javascript">
+<?php
+		//guarda os setores do econti
+		$varColecaoGlobalSetor = "_globalColecaoSetor";
+		echo getColecaoComoVariavelJS(dominioSetor::getColecao(), $varColecaoGlobalSetor);
+
+		/*$varColecaoGlobalDsSetor = "_globalColecaoDsSetor";
+		echo getColecaoComoVariavelJS(dominioSetor::getColecao(), $varColecaoGlobalDsSetor);*/
+?>
+
 function atualizaResponsavelProximaDemanda(){
 	var campoTpUsuario = getElementByIdValido("<?=voDemanda::$ID_REQ_TpProxUsuarioFila?>");
 	if(campoTpUsuario != null){
@@ -582,6 +591,23 @@ async function isFormularioValido() {
 		if((textoDespachoCAIXAALTA.indexOf("REVISAO") != -1 || textoDespachoCAIXAALTA.indexOf("REVISÃO") != -1) && !isSituacaoARevisar){
 			exibirMensagem("ATENÇÃO: o despacho contém a palavra 'revisão'. Verifique se é necessário alterar a situação da demanda para '<?=dominioSituacaoDemanda::$DS_SITUACAO_DEMANDA_A_REVISAR?>'!");
 		}
+				
+		var colecaoSetor=<?=$varColecaoGlobalSetor?>; 
+		var colecaoSetorDespacho = filtrarStringsContidas(colecaoSetor, textoDespacho);
+		if(colecaoSetorDespacho != null){
+			//tem setor indicado no despacho pra validar se o encaminhamento vai pro local correto
+			var campoSetorDestino = getElementByIdValido("<?=voDemandaTramitacao::$nmAtrCdSetorDestino?>");
+			var setorDestino = campoSetorDestino.value; 
+			var setorEncontrado = colecaoSetorDespacho[0];
+			var setorDestinoDS = colecaoSetor[setorDestino];
+			if(setorDestino != null &&  setorEncontrado != setorDestinoDS){
+				//retorno = confirm("ATENÇÃO: o despacho menciona setor '" + setorEncontrado + "' distinto daquele selecionado '" + setorDestinoDS + "' para envio! Deseja Continuar?");
+				retorno = confirm("ATENÇÃO: o setor destino '" + setorDestinoDS + "' é DISTINTO daquele encontrado no despacho '" + setorEncontrado + "'! Deseja Continuar?");
+				if(!retorno){
+					return false; 
+				}
+			}
+		}
 
 		//encerra as msgs de orientacao apos selecao dos reponsaveis
 		if(isInclusao){
@@ -837,12 +863,6 @@ function validaFormulario() {
 	
 	formataFormTpDemandaContrato();
 }
-
-<?php
-//guarda os setores do econti
-$varColecaoGlobalSetor = "_globalColecaoSetor";
-echo getColecaoComoVariavelJS(dominioSetor::getColecao(), $varColecaoGlobalSetor);
-?>
 
 function transferirDadosCompra(ano, cd){	
 	document.getElementById("<?=voSolicCompra::$nmAtrAno?>").value = ano;
