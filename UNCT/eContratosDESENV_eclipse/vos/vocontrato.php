@@ -1156,6 +1156,40 @@ include_once ("voProcLicitatorio.php");
 	    }
 	    return  $retorno;
 	}
+	
+	/**
+	 * exibicao padrao HTML do codigo contrato
+	 * @return string
+	 */
+	function getCodigoTextoHTML($dimensaoquadrada = 15){
+	    static $imprimiu = false;
+	    $nmvartermocontratojs = "varcolecaotermocontratojs";
+	    $varJSOnclicklink = getJSColecaoComoVariavel(vocontrato::getAtributosChaveLogica(), $nmvartermocontratojs);
+	    if(!$imprimiu){
+	        echo getTagHtmlJavaScript($varJSOnclicklink);
+	        $imprimiu = true;
+	    }	    
+	    
+	    $contratocodigo = $this->getCodigoContratoFormatado(true,true, false, false);
+	    $chavecontrato = $this->getValorChaveHTML();
+	    $arraylinkcontrato = array("../contrato/detalharContrato.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&chave=" . $chavecontrato
+	            , "lupa.png"
+	            , null
+	            , "Detalhar"
+	            , null
+	            , true);
+	    $arraylinkcontrato[8] = array($dimensaoquadrada+1,$dimensaoquadrada+1);
+	    //$linkdetalhar = getLinkPesquisa ( "../contrato/detalharContrato.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&chave=" . $chavecontrato);
+	    $linkdetalhar = getImagemLinkArray ($arraylinkcontrato);
+	    	    
+	    $textoDetalhar = "Detalhes:".$this->getTextoDadosLinkDetalhar();
+	    
+	    $contrato =
+	    getHTMLSpan($contratocodigo, "onClick=\"copiarFiltroTermoContrato('$chavecontrato',$nmvartermocontratojs);\"", "destaque-borda-arredondada_brancofixo_bold", null,"Clique para filtrar ($textoDetalhar)") .
+	    "<br>" . getLinkMovimentacoesContrato($this, true, true, "", $dimensaoquadrada) .$linkdetalhar;
+	    
+	     return $contrato;
+	}
 		
 }
 

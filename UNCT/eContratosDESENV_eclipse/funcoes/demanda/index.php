@@ -1163,11 +1163,9 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                         		$linkdetalhar = getImagemLinkArray ($arraylinkcontrato);
                         		
                         		$contratolink = getLinkMovimentacoesContrato($voContratoDadosDemandaAtual, true, true);
-                        		$contratolink .= $linkdetalhar 
-                        		//. getTextoLink($contratocodigo, "#","onClick=\"copiarFiltroTermo('$chavecontrato');\"", false, false, "linkNormal", "Seta.filtro($textoDetalhar)");                        		
+                        		$contratolink .= $linkdetalhar                         		
                         		. getHTMLSpan($contratocodigo, "onClick=\"copiarFiltroTermo('$chavecontrato');\"", "destaque-borda-arredondada_brancofixo_bold", null,"Clique para filtrar ($textoDetalhar)");
                         		
-                        		//$contrato = getTextoLink($contrato, "#","onClick='copiarFiltroTermo();'");
 	                        	if($empresa != null){
 	                        		$contrato .= " $empresa";
 	                        	}

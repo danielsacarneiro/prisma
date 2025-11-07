@@ -133,6 +133,9 @@ class filtroManterContrato extends filtroManter {
 	var $inTrazerUltimaProrrogVigenteOpcional=false;
 	var $voContratoExcludente;
 	
+	//considerando a possibilidade de prorrog por apost na nova lei
+	var $isTrazerApostSeProrrog=true;
+	
 	// ...............................................................
 	// construtor
 		
@@ -347,13 +350,29 @@ class filtroManterContrato extends filtroManter {
 			$conector = "\n AND ";
 		}
 		
+		$isTrazerApostSeProrrog = $this->isTrazerApostSeProrrog;		
 		if ($this->cdEspecie != null && !$this->isAtributoArrayVazio($this->cdEspecie)) {
+		    $nmatributoAlter = "$nmTabela." . vocontrato::$nmAtrCdEspecieContrato;
 			$comparar = " = '" . $this->cdEspecie . "'";
+			
+			if($isTrazerApostSeProrrog){
+			    $nmatributoAlterCaract = "$nmTabela." . vocontrato::$nmAtrInCaracteristicas;
+			    $strFiltroCaracteristicas = getSQLBuscarStringCampoSeparador(dominioCaracteristicasContrato::$CD_TIPO_PRORROGACAO,
+			            $nmatributoAlterCaract);			    
+			    //traz tambem os aapost que sao de prorrog
+			    $filtroAlter = "OR ($strFiltroCaracteristicas AND $nmatributoAlter = '".dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO."')";
+			}
+			
 			if(is_array($this->cdEspecie)){			
 				$comparar = " IN (" . getSQLStringFormatadaColecaoIN($this->cdEspecie, true) . ")";
 			}
 			
-			$filtro = $filtro . $conector . $nmTabela . "." . vocontrato::$nmAtrCdEspecieContrato . $comparar;
+			$sqlFiltrotemp = $nmatributoAlter . $comparar;
+			if(isAtributoValido($filtroAlter)){
+			    $sqlFiltrotemp = "($sqlFiltrotemp $filtroAlter)";
+			}
+			
+			$filtro = $filtro . $conector . $sqlFiltrotemp;
 			
 			$conector = "\n AND ";
 		}

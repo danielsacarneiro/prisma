@@ -1861,10 +1861,19 @@ function criarNovoComponenteContratada(nmdiv, arrayInfoCampoOriginal) {
  	var campoCdEspecie = getElementByIdValido(pArray[3]);
  	var campoSqEspecie = getElementByIdValido(pArray[4]);
  	
+	//alert(chave);
  	var arrayChave = chave.split("*");
  	campoAno.value = arrayChave[1];
  	campoCd.value = arrayChave[2];
- 	campoTipo.value = arrayChave[3];
+	
+	if(campoTipo == null){
+		//tenta achar se for multiple
+		campoTipo = getElementByIdValido(pArray[2]+"[]");
+	}
+	if(campoTipo != null){
+		campoTipo.value = arrayChave[3];	
+	}
+ 	
  	//campoCdEspecie.value = arrayChave[1];
  	//campoSqEspecie.value = arrayChave[1];
  }

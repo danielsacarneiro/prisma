@@ -1129,19 +1129,28 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 	 * @param string $nmTabelaTermoMAXDataass
 	 * @return string
 	 */
-	static function getSqlFiltroSQMAximoContrato($nmTabelaConsolidado, $nmTabelaTermoMAXDataass){
+	static function getSqlFiltroSQMAximoContrato($nmTabelaConsolidado, $nmTabelaTermoMAXDataass, $filtroAuxiliar=null){
 		$nmatributosq = vocontrato::$nmAtrSqContrato;
 		$nmtabelainterna = vocontrato::getNmTabela();
+		$nmtabelaInfo = voContratoInfo::getNmTabela();
 		
-		$queryinterna = "SELECT MAX($nmatributosq) FROM $nmtabelainterna WHERE "
-				. vocontrato::$nmAtrCdContrato . " = $nmTabelaTermoMAXDataass." . vocontrato::$nmAtrCdContrato
-				. " AND " .vocontrato::$nmAtrTipoContrato . " = $nmTabelaTermoMAXDataass." . vocontrato::$nmAtrTipoContrato
-				. " AND " .vocontrato::$nmAtrAnoContrato . " = $nmTabelaTermoMAXDataass." . vocontrato::$nmAtrAnoContrato 
-				. " AND " .vocontrato::$nmAtrDtAssinaturaContrato . " = $nmTabelaTermoMAXDataass." . vocontrato::$nmAtrDtAssinaturaContrato
-				. " AND " .vocontrato::$nmAtrInDesativado . " = 'N'"
+		$comJoinContratoInfo = " INNER JOIN $nmtabelaInfo "
+		. " ON $nmtabelaInfo." .vocontrato::$nmAtrTipoContrato . " = $nmtabelainterna." . vocontrato::$nmAtrTipoContrato
+		. " AND $nmtabelaInfo." .vocontrato::$nmAtrAnoContrato . " = $nmtabelainterna." . vocontrato::$nmAtrAnoContrato
+		. " AND $nmtabelaInfo." .vocontrato::$nmAtrCdContrato . " = $nmtabelainterna." . vocontrato::$nmAtrCdContrato
+		. " AND $nmtabelaInfo." .vocontrato::$nmAtrInDesativado . " = 'N'";
+		
+		$queryinterna = "SELECT MAX($nmatributosq) FROM $nmtabelainterna $comJoinContratoInfo WHERE "
+				. "$nmtabelainterna." . vocontrato::$nmAtrCdContrato . " = $nmTabelaTermoMAXDataass." . vocontrato::$nmAtrCdContrato
+				. " AND $nmtabelainterna." .vocontrato::$nmAtrTipoContrato . " = $nmTabelaTermoMAXDataass." . vocontrato::$nmAtrTipoContrato
+				. " AND $nmtabelainterna." .vocontrato::$nmAtrAnoContrato . " = $nmTabelaTermoMAXDataass." . vocontrato::$nmAtrAnoContrato 
+				. " AND $nmtabelainterna." .vocontrato::$nmAtrDtAssinaturaContrato . " = $nmTabelaTermoMAXDataass." . vocontrato::$nmAtrDtAssinaturaContrato
+				. " AND $nmtabelainterna." .vocontrato::$nmAtrInDesativado . " = 'N'"
+				. $filtroAuxiliar
 		;
 	
 		$retorno = "$nmTabelaConsolidado." . $nmatributosq . " = ($queryinterna)";
+		//varDumpAdmin($retorno);
 		
 		return $retorno;
 	}

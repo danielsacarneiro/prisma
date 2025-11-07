@@ -1958,7 +1958,15 @@ function getRegistroContratoVigenteValido($vocontrato, $dataVigencia, $levantarE
 	return getContratoVigentePorArray($pArraycontrato, $levantarExcecao);
 }
 
-
+/**
+ * se $trazerProrrog for true, a consulta retorna inclusive o apost de prorrogacao, novidade na NLCC
+ * @param vocontrato $vocontrato
+ * @param string $dataVigencia
+ * @param boolean $trazerProrrog
+ * @param boolean $excluirTermo
+ * @param boolean $trazervigenciafuturaassinada
+ * @return string|void
+ */
 function getColecaoUltimoContratoDaExecucaoAssinado($vocontrato, $dataVigencia, $trazerProrrog=false, $excluirTermo=false, $trazervigenciafuturaassinada=false){
 	$pArrayContratoRetorno = array($vocontrato, $dataVigencia, true, $trazervigenciafuturaassinada, dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOADITIVO, true);
 	//trazer assinados
@@ -2002,7 +2010,7 @@ function getContratoVigentePorArray($pArray, $isLevantarExcecao = true){
 	$isTpVigenciaMAxSq = $pArray[2];
 	$inTrazerVigenciaFutura = $pArray[3];
 	$inTermoARetornarSeDataNula = $pArray[4];
-	$inTrazerApostilamento = $pArray[5];
+	$inTrazerApostilamento = getAtributoComoBooleano($pArray[5], true);
 	$inTrazerPublicados = $pArray[6];
 	$inTrazerAssinados = $pArray[7];
 	$inTrazerDeContratoExecucao = $pArray[8];
@@ -7534,7 +7542,7 @@ function getLinkMovimentacoesContrato($voContrato, $comcontratada=true,$semdescr
 	$arrayRegistro = array($voContrato->getSEIRegistro(), false);
 	$arrayRegistro[2] = "sei.png";
 	$arrayRegistro[7] = "SEI.Registro";
-	$arrayRegistro[9] = array(19,19);
+	$arrayRegistro[9] = array($dimensaoquadrada+1,$dimensaoquadrada+1);
 	$linkSEIRegistro = getSEIExibicaoPadraoEcontiArray($arrayRegistro);
 	if(isAtributoValido($linkSEIRegistro)){
 	    $retorno .= $linkSEIRegistro;

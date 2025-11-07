@@ -1038,10 +1038,12 @@ class dbcontrato extends dbprocesso {
 			//$naovalidadata = false;			
 			if(!$naovalidadata){				 
 				if(!$isMater){
-					$arraycontratoVigente = array($vo, $dtAssinatura, true);
-					$arraycontratoVigente[7] = true;
 					try{
-						$colecao = getContratoVigentePorArray($arraycontratoVigente);						
+					    /*$arraycontratoVigente = array($vo, $dtAssinatura, true);
+					    $arraycontratoVigente[7] = true;					    
+						$colecao = getContratoVigentePorArray($arraycontratoVigente);*/						
+						//MUDANCA RECENTE 07.11.2025 por erro de Vivi que nao trazia o apostilamento de prorrogacao, ao usar o metodo comentado acima
+						$colecao =  getColecaoUltimoContratoDaExecucaoAssinado($vo, $dtAssinatura, true);
 					}catch (excecaoGenerica $ex){
 						$msg = getTextoHTMLSublinhado("Erro ao buscar,na data de assinatura informada, contrato vigente e ASSINADO na função '".vocontrato::getTituloJSP() ."'. Regularize-a.");
 						$msg .= getTextoHTMLSublinhado("<br>Verifique, inclusive, se os dados do termo supostamente vigente estão completos, como datas de assinatura e publicação.");
@@ -1049,9 +1051,8 @@ class dbcontrato extends dbprocesso {
 						$msg .= getTextoHTMLSublinhado("<br><br>ATENÇÃO: em se tratando de RERRa com vigência anterior ao próprio mater, contate o ".voMensageria::$EXCELENTISSIMO_SR_DOUTOR.".");
 						throw new excecaoGenerica("$msg<br><br>" . $ex->getMsgEconti());
 					}
-				}
+				}						
 				
-				//aqui a excecao eh abafada porque pode haver contrato antigo sem demanda, e que precisa sofrer alteracao
 				$voDemanda = getVODemandaPorContrato($vo);
 				$temDemanda = $voDemanda != null;
 				//$voDemanda = new voDemanda()

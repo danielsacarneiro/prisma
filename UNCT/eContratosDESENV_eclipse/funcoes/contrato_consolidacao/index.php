@@ -1002,8 +1002,8 @@ inserirInputsFormConsultar($numTotalRegistros);
                          //getLinkMovimentacoesContrato($voContrato, $comcontratada=true,$semdescricao=false, $separador="|", $dimensaoquadrada = 17, $comConsolidacao=true){
                          $contratolink .= $linkdetalhar;
                            
-                         $contratolink = getHTMLSpan($contratocodigo, "onClick=\"copiarFiltroTermoContrato('$chavecontrato',$nmvartermocontratojs);\"", "destaque-borda-arredondada_brancofixo_bold", null,"Clique para filtrar")                         
-                         //$contratolink = getTextoLink($contratocodigo, "#","onClick=\"copiarFiltroTermoContrato('$chavecontrato', $nmvartermocontratojs);\"", false, false, "linkContrato", "Seta.filtro")                         
+                         $contratolink = getHTMLSpan($contratocodigo, "onClick=\"copiarFiltroTermoContrato('$chavecontrato',$nmvartermocontratojs);\""
+                                 , "destaque-borda-arredondada_brancofixo_bold", null,"Clique para filtrar")
                          . "<br>$contratolink";
                          $contrato = $contratolink;
                          

@@ -662,8 +662,10 @@ function zeraValorGlobal(){
 	var isapost = campoEspecie.value == "<?=dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO?>";
 	var campoValorGlobal = document.getElementById("<?=vocontrato::$nmAtrVlGlobalContrato?>");
 
-	if(!isapost){
-		campoValorGlobal.value = "";
+	if(!isapost){		
+		if(confirm("Período de vigência alterado. Deseja reiniciar o valor do termo?")){
+			campoValorGlobal.value = "";
+		}
 	}
 }
 

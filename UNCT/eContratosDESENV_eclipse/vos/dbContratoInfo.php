@@ -1516,6 +1516,7 @@ class dbContratoInfo extends dbprocesso {
 	}
 
 	/**
+	 * ver a possibilidade de substituir pelo getQueryContratoTermoConsolidado
 	 * esse metodo ja faz o join total com a tabela solicitada, nao havendo necessidade de incluir o JOIN e 'ON'
 	 * o atributo '$mantendoFiltroGeral' eh importante para, se desejado, manter o filtro geral dentro da consulta do contrato maximo
 	 * ACASO NAO SE DESEJE QQ FILTRO, setar ele pra false
@@ -1585,6 +1586,7 @@ class dbContratoInfo extends dbprocesso {
 			.")";
 
 			$queryAdicionalWhereInterno .= $sqlConector . "($sqlVigenciaValidaInterna)";
+			 
 
 			if($trazerVigentes){
 				/*$nmatributoDtAssinatura = vocontrato::$nmAtrDtAssinaturaContrato;
@@ -1675,8 +1677,7 @@ class dbContratoInfo extends dbprocesso {
 				//indicar no filtro que se for apostilamento nao deve validar se foi publicado
 				$strFiltroAdicional .= $sqlConector . $strFiltroTermo;				
 			}			
-		}
-		
+		}		
 		//varDumpAdmin($strFiltroTermo);
 			
 		//para o mater
@@ -1697,17 +1698,32 @@ class dbContratoInfo extends dbprocesso {
 		$nmAtributoProrrogContratoInfo = voContratoInfo::$nmAtrInPrazoProrrogacao;
 		$nmAtributoDtVigenciaValidaFinal = vocontrato::$nmAtrDtVigenciaFinalContrato;
 		
-		$sqlTermosValidos = getSQLBuscarStringCampoSeparador(array_keys(dominioCaracteristicasContrato::getColecaoDemandaContratoExecucaoObrigatorio()), $nmAtributoCaracteristicasContrato);
+		/*$sqlTermosValidos = getSQLBuscarStringCampoSeparador(array_keys(dominioCaracteristicasContrato::getColecaoDemandaContratoExecucaoObrigatorio()), $nmAtributoCaracteristicasContrato);
 		$sqlTermosValidos = "($nmAtributoCdEspecie=".getVarComoString(dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER)." OR ($sqlTermosValidos))";		
-		
-		$sqlVigenciaValidaInterna = "(".getSQLFiltroDataValidaNaoVazia($nmAtributoDtVigenciaValidaFinal). " AND $sqlTermosValidos)";
-
-		//$sqlVigenciaValidaInterna = "($sqlTermosValidos)";
+		$sqlVigenciaValidaInterna = "(".getSQLFiltroDataValidaNaoVazia($nmAtributoDtVigenciaValidaFinal). " AND $sqlTermosValidos)";		
 		$sqlVigenciaValidaInterna .= " OR $nmAtributoTpContrato IN (".getSQLStringFormatadaColecaoIN(dominioTipoContrato::getColecaoConvenios(),true).")";
 		$sqlVigenciaValidaInterna .= " OR $nmAtributoProrrogContratoInfo IN (".getSQLStringFormatadaColecaoIN(dominioProrrogacaoContrato::getColecaoPermiteDtFimVigenciaNula())
-		.")";		
-		$sqlVigenciaValidaInterna = "($sqlVigenciaValidaInterna)";		
+		.")";
+		$sqlVigenciaValidaInterna = "($sqlVigenciaValidaInterna)";*/
+		
+		/***************/
+		$sqlTermosValidos = getSQLBuscarStringCampoSeparador(array_keys(dominioCaracteristicasContrato::getColecaoDemandaContratoExecucaoObrigatorio()), $nmAtributoCaracteristicasContrato);
+		//varDumpAdmin($sqlTermosValidos);
+		$sqlMATER = "$nmAtributoCdEspecie=".getVarComoString(dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER);
+		$sqlTermosValidos = "($sqlMATER OR ($sqlTermosValidos))";		
+		$sqlVigenciaValida = getSQLFiltroDataValidaNaoVazia($nmAtributoDtVigenciaValidaFinal);
+		//para o caso de nao haver termo valido
+		$sqlVigenciaINVALIDASubsidiaria= "($nmAtributoTpContrato IN (".getSQLStringFormatadaColecaoIN(dominioTipoContrato::getColecaoConvenios(),true)
+                    .") OR $nmAtributoProrrogContratoInfo IN (".getSQLStringFormatadaColecaoIN(dominioProrrogacaoContrato::getColecaoPermiteDtFimVigenciaNula())
+                    ."))";
+		
+        $sqlVigenciaValidaInterna = "($sqlVigenciaValida) OR ($sqlVigenciaINVALIDASubsidiaria)";
+
+        //SEJA A VIGENCIA VALIDA OU NAO, OS TERMOS BUSCADOS TEM Q SER AQUELES VALIDOS
+		$sqlVigenciaValidaInterna = "($sqlTermosValidos AND ($sqlVigenciaValidaInterna))";
+		/***************/
 				
+		//varDumpAdmin($sqlVigenciaValidaInterna);
 		$strFiltroAdicionalAtual .= $sqlConectorAtual . $sqlVigenciaValidaInterna;		
 		$strFiltroAdicionalMATER .= $sqlConectorAtualMATER . $strFiltroAdicional;
 
@@ -1751,8 +1767,10 @@ class dbContratoInfo extends dbprocesso {
 		$strAtributosTermoAtual = getSQLStringFormatadaColecaoAtributosTabela($arrayAtribTermoAtual);
 
 		//por fim, inclui o filtro para pegar o sq mais atual ainda que com datas de assinaturas iguais		
-		$sqlSQMAX = filtroConsultarContratoConsolidacao::getSqlFiltroSQMAximoContrato("A", "B");
+		$sqlSQMAX = filtroConsultarContratoConsolidacao::getSqlFiltroSQMAximoContrato("A", "B", " AND $strFiltroAdicionalAtual");
+		//$sqlSQMAX = filtroConsultarContratoConsolidacao::getSqlFiltroSQMAximoContrato("A", "B");
 		
+		//varDumpAdmin("$queryJoinMAxDataAssATUAL WHERE $sqlSQMAX");
 		//pega os maters
 		$queryJoinMATER .= "SELECT $nmTabContratoInterna.*,$strAtributosTermoAtual FROM $nmTabContratoInterna ";
 		$queryJoinMATER .= " LEFT JOIN ($queryJoinMAxDataAssATUAL WHERE $sqlSQMAX) $nmTabContratoMAXSq ";
