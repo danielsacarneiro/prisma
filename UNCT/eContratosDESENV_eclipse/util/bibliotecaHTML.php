@@ -1212,6 +1212,7 @@ function getImagemLinkArray($array) {
 	//$isImportarBiblitooltips =getAtributoComoBooleano($array[6], true);
 	$isLinkServidorCompleto = getAtributoComoBooleano($array[7]);	
 	$arrayDimensoesImagem = $array[8];
+	$classImagem = $array[9];
 	//$jscript = $array[9];
 	
 	if(isAtributoValido($legenda)){
@@ -1240,9 +1241,13 @@ function getImagemLinkArray($array) {
 		$width = $arrayDimensoesImagem[0];
 		$height = $arrayDimensoesImagem[1];
 	}
+	
+	if(!isAtributoValido($classImagem)){
+	    $classImagem = "centro";
+	}
 		
 	$html .= "<A id='$nmLink' name='$nmLink' href=\"" . $href . "\" class='linkNormal' $novaJanela>" 
-			. "<img src='" . $pasta . $nmImagem . "'  width='$width' height='$height' class='centro' $title $textomouseover>$legenda</A>";
+			. "<img src='" . $pasta . $nmImagem . "'  width='$width' height='$height' class='$classImagem' $title>$legenda</A>";
 	
 	// echo $pasta;
 	

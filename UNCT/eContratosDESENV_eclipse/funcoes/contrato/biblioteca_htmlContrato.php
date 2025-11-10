@@ -7543,7 +7543,9 @@ function getLinkMovimentacoesContrato($voContrato, $comcontratada=true,$semdescr
 	$arrayRegistro[2] = "sei.png";
 	$arrayRegistro[7] = "SEI.Registro";
 	$arrayRegistro[9] = array($dimensaoquadrada+1,$dimensaoquadrada+1);
+	$arrayRegistro[11] = "imagem-efeito";
 	$linkSEIRegistro = getSEIExibicaoPadraoEcontiArray($arrayRegistro);
+	 
 	if(isAtributoValido($linkSEIRegistro)){
 	    $retorno .= $linkSEIRegistro;
 	}
@@ -7551,7 +7553,7 @@ function getLinkMovimentacoesContrato($voContrato, $comcontratada=true,$semdescr
 	if($comConsolidacao){
 	    $arrayimagemlink = array("../" .voContratoInfo::getNmFuncaoConsolidacao()."/index.php?funcao=" . constantes::$CD_FUNCAO_LISTAR . "&chave=" . $voContratoInfo->getValorChaveHTML()
 	            , "/" . constantes::$NM_IMAGEM_LOGO_SISTEMA_VERMELHO, null, $descricaoIMAGEMConso, $descricaoConso, '_blank');
-	    $arrayimagemlink[8] = array($dimensaoquadrada,$dimensaoquadrada);
+	    $arrayimagemlink[8] = array($dimensaoquadrada,$dimensaoquadrada);	    
 	    $retorno .= $separador . getImagemLinkArray($arrayimagemlink);
 	}
 	

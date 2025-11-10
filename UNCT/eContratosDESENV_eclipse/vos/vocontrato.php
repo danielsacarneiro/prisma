@@ -1151,9 +1151,11 @@ include_once ("voProcLicitatorio.php");
 	        $conector = $conectorTemp;
 	    }
 	    
-	    if(isAtributoValido($retorno)){
-	        $retorno = " $retorno";
+	    if(isAtributoValido($this->idRemessaTCE)){
+	        $retorno .= $conector . "Id.Remessa: " . $this->idRemessaTCE;
+	        $conector = $conectorTemp;
 	    }
+	    
 	    return  $retorno;
 	}
 	
@@ -1182,10 +1184,13 @@ include_once ("voProcLicitatorio.php");
 	    //$linkdetalhar = getLinkPesquisa ( "../contrato/detalharContrato.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&chave=" . $chavecontrato);
 	    $linkdetalhar = getImagemLinkArray ($arraylinkcontrato);
 	    	    
-	    $textoDetalhar = "Detalhes:".$this->getTextoDadosLinkDetalhar();
+	    $textoDetalhar = $this->getTextoDadosLinkDetalhar();
+	    if(isAtributoValido($textoDetalhar)){
+	        $textoDetalhar = " ($textoDetalhar)";
+	    }	    
 	    
 	    $contrato =
-	    getHTMLSpan($contratocodigo, "onClick=\"copiarFiltroTermoContrato('$chavecontrato',$nmvartermocontratojs);\"", "destaque-borda-arredondada_brancofixo_bold", null,"Clique para filtrar ($textoDetalhar)") .
+	    getHTMLSpan($contratocodigo, "onClick=\"copiarFiltroTermoContrato('$chavecontrato',$nmvartermocontratojs);\"", "destaque-borda-arredondada_brancofixo_bold", null,"Clique para filtrar$textoDetalhar") .
 	    "<br>" . getLinkMovimentacoesContrato($this, true, true, "", $dimensaoquadrada) .$linkdetalhar;
 	    
 	     return $contrato;

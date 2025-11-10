@@ -705,6 +705,12 @@ SELECT.selectfavoritos {
 	color: Black;
 }*/
 
+.linkNormal:hover{
+	/*filter: brightness(50%) !important;*/
+	filter: sepia(100%) !important;	
+}
+
+
 /* classe pra figcaption*/
 .linkContrato, .linkSEIOficial {
 	/*font-family: Verdana;*/
@@ -2461,6 +2467,20 @@ HR.protocolosmenu {
 .situacaodadosdestacadolaranja:hover,
 .situacaodadosdestacadocinza:hover{
     background-color: #cccccc !important;
+}
+
+.imagem-efeito {
+    /* Garante uma transição suave para o efeito */
+    transition: filter 0.3s ease-in-out;    
+    /* Configuração inicial (brilho normal) */
+    filter: brightness(100%); 
+}
+
+/* Aplica o efeito quando o mouse passa sobre a imagem */
+.imagem-efeito:hover {
+    /* Diminui o brilho para 50%, escurecendo a imagem 
+    filter: brightness(50%) !important;*/ 
+    filter: grayscale(100%) !important;
 }
  
   

@@ -1879,7 +1879,7 @@ class dbDemanda extends dbprocesso {
 		$vocontratoDemanda = $vo->getContrato ();
 		
 		$isApostilamento = $vocontratoDemanda != null && $vocontratoDemanda->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO;
-		$isReajuste = dominioTipoDemandaContrato::existePeloMenosUmaChaveColecaoNoArrayOuStrSeparador ( array_keys ( dominioTipoDemandaContrato::getColecaoReajustamento () ), $vo->tpDemandaContrato );
+		$isReajuste = dominioTipoDemandaContrato::existePeloMenosUmaChaveColecaoNoArrayOuStrSeparador ( array_keys ( dominioTipoDemandaContrato::getColecaoReajustamento () ), $vo->tpDemandaContrato );		
 		
 		$isAumentoDespesa = dominioTipoDemandaContrato::existePeloMenosUmaChaveColecaoNoArrayOuStrSeparador ( array_keys ( dominioTipoDemandaContrato::getColecaoAumentoDespesa () ), $vo->tpDemandaContrato );
 		$isProrrog = isAtributoValido ( $tpDemandaContrato ) && existeItemNoArrayOuString ( dominioTipoDemandaContrato::$CD_TIPO_PRORROGACAO, $tpDemandaContrato );
@@ -2046,7 +2046,8 @@ class dbDemanda extends dbprocesso {
 		
 		$isDemandaContratoAlteracaoVLUnitario = $isDemandaTipoContrato 
 			&& dominioTipoDemandaContrato::existePeloMenosUmaChaveColecaoNoArrayOuStrSeparador ( array_keys ( dominioTipoDemandaContrato::getColecaoAlteraVLUnitario () ), $vo->tpDemandaContrato );
-		if ($isDemandaContratoAlteracaoVLUnitario) {
+		//so valida as caracteristicas qd tiver outra fase alem da triagem 
+		if (!$isApenasTriagem && $isDemandaContratoAlteracaoVLUnitario) {
 			$this->validaTermoCaracteristicasDemandaAlteraValorContrato ( $vocontratoDemanda );
 		}
 		
@@ -2946,6 +2947,7 @@ class dbDemanda extends dbprocesso {
 		
 		return $retorno;
 	}
+	
 	function validaTermoCaracteristicasDemandaAlteraValorContrato($vocontratoDemanda, $levantarExcecao = true) {
 		// $vocontratoDemanda = new vocontrato();
 		try {

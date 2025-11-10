@@ -282,12 +282,6 @@ function confirmar() {
             			class="camporeadonly" 
             			size="10" 
             			maxlength="10" <?=$readonly?>>
-            			Por.Extenso:            			
-            			<INPUT type="text" 
-            			value="<?php echo($dataPublicacao);?>"
-            			class="camporeadonly" 
-            			size="20" 
-            			readonly>(planilha)            		
 			</TD>			
         </TR>       
 		<TR>
@@ -317,8 +311,8 @@ function confirmar() {
     $licom = $registrobanco[voContratoLicon::$nmAtrSituacao];
     $incluidoLicon = array_key_exists($licom, dominioSituacaoContratoLicon::getColecaoIncluidoSucesso());
     ?>
-        <TH class="campoformulario" nowrap>LICON:</TH>
-        <TD class="campoformulario" ><INPUT type="text" id="<?=vocontrato::$nmAtrInLicomContrato?>" name="<?=vocontrato::$nmAtrInLicomContrato?>"  value="<?php echo dominioSimNao::getDescricao($incluidoLicon);?>"  class="camporeadonly" size="10" <?=$readonly?>></TD>
+        <TH class="campoformulario" nowrap>Sistemas.Externos:</TH>
+        <TD class="campoformulario" ><INPUT type="text" id="<?=vocontrato::$nmAtrInLicomContrato?>" name="<?=vocontrato::$nmAtrInLicomContrato?>"  value="<?php echo dominioSituacaoContratoLicon::getDescricao($incluidoLicon);?>"  class="camporeadonly" size="10" <?=$readonly?>></TD>
     </TR>
         <TR>
 	            <TH class="campoformulario" width="1%" nowrap>Sistemas.Externos:</TH>

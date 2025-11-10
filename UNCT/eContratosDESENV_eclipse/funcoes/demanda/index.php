@@ -1151,7 +1151,10 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                         		$contratocodigo = $voDemandaContrato->voContrato->getCodigoContratoFormatado(true,true, false, false, $voAtual);                        			
                         		$chavecontrato = $voContratoDadosDemandaAtual->getValorChaveHTML();
                         		
-                        		$textoDetalhar = "Detalhes:".$voContratoDadosDemandaAtual->getTextoDadosLinkDetalhar(); 
+                        		$textoDetalhar = $voContratoDadosDemandaAtual->getTextoDadosLinkDetalhar();
+                        		if(isAtributoValido($textoDetalhar)){
+                        		    $textoDetalhar = " ($textoDetalhar)";
+                        		}
                         		$arraylinkcontrato = array("../contrato/detalharContrato.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&chave=" . $chavecontrato
                         				, "lupa.png"
                         				, null
@@ -1164,7 +1167,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                         		
                         		$contratolink = getLinkMovimentacoesContrato($voContratoDadosDemandaAtual, true, true);
                         		$contratolink .= $linkdetalhar                         		
-                        		. getHTMLSpan($contratocodigo, "onClick=\"copiarFiltroTermo('$chavecontrato');\"", "destaque-borda-arredondada_brancofixo_bold", null,"Clique para filtrar ($textoDetalhar)");
+                        		. getHTMLSpan($contratocodigo, "onClick=\"copiarFiltroTermo('$chavecontrato');\"", "destaque-borda-arredondada_brancofixo_bold", null,"Clique para filtrar$textoDetalhar");
                         		
 	                        	if($empresa != null){
 	                        		$contrato .= " $empresa";

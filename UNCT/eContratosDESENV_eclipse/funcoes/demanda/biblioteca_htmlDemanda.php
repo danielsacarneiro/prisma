@@ -2577,6 +2577,7 @@ function getSEIExibicaoPadraoEcontiArray($pArray){
     $comDadosSetoresSEI=getAtributoComoBooleano($pArray[8]);
     $arrayDimensoesImagem = $pArray[9];
     $atualizarResponsavelNoSEI = getAtributoComoBooleano($pArray[10]);
+    $classImagem = $pArray[11];
         
 	if(isAtributoValido($SEI)){
 	    //$SEI = voDemanda::formataPRTParaApenasNumero($SEI);
@@ -2590,6 +2591,7 @@ function getSEIExibicaoPadraoEcontiArray($pArray){
 		    $arrayimagemlink = array($href, $imagem, null, $textomouseover, $labelOpcional, "_blank");
 			$arrayimagemlink[6] = false;
 			$arrayimagemlink[8] = $arrayDimensoesImagem;
+			$arrayimagemlink[9] = $classImagem; 
 			$retorno = getImagemLinkArray($arrayimagemlink);				
 		}else{
 		    $SEI = voDemandaTramitacao::getNumeroPRTComMascara($SEI,false);
