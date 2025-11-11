@@ -1,6 +1,7 @@
 <?php
 use MongoDB\BSON\Decimal128;
 use PhpOffice\PhpSpreadsheet\Style\NumberFormat\Wizard\Number;
+use PhpOffice\PhpSpreadsheet\Reader\Xml\Style\NumberFormat;
 
 include_once (caminho_lib . "voentidade.php");
 include_once (caminho_funcoes . "documento/dominioFalhaUpload.php");
@@ -295,7 +296,7 @@ class voContratoEventoItem extends voentidade {
 	 */
 	function setVlItemAtualizado($vlunitarioATUAL=null, $fatorAtual=null, $percentual=null){
 		if($vlunitarioATUAL == null && $percentual == null){
-			throw new excecaoAtributoObrigatorio("Indique pelo menos o valor atual do item ou o percentual a ser aplicado.");
+			throw new excecaoAtributoObrigatorio("Indique pelo menos o valor unitário atual do item ou o percentual a ser aplicado.");
 		}
 		
 		if($fatorAtual != null){
@@ -320,6 +321,34 @@ class voContratoEventoItem extends voentidade {
 		
 		$this->vlItem = $retorno;
 	}
+	
+	function atualizarItemPercentual($percentual){
+	    if($percentual == null){
+	        throw new excecaoAtributoObrigatorio("Indique o percentual a ser aplicado.");
+	    }	    	    
+	    
+	    //varDumpAdmin($percentual); 
+	    //transforma em fraco
+	    $percentual = floatval(getVarComoDecimal($percentual))/100;
+	    $percentual = round($percentual,6);
+	   
+	    //varDumpAdmin($percentual);
+	    
+	    
+	    $fator = $this->fator;
+	    $qtd = $this->qtd;
+	    $vlitem = $this->vlItem;
+	    $vlunititem = $this->vlUnitario;
+	    
+	    $fatorajuste = 1+$percentual;
+	    $vlunititem = round($vlunititem*$fatorajuste,4);
+	    //varDumpAdmin("$vlunititem e $fatorajuste");
+	    $vlitem = round($vlitem*$fatorajuste,4);
+	    	    
+	    $this->vlItem = $vlitem;
+	    $this->vlUnitario = $vlunititem;
+	}
+	
 	
 	function getPercentualAtualizacao($vlunitarioATUAL){
 		$vlunititem = $this->vlUnitario;

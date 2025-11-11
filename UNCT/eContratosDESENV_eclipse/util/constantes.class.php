@@ -1,7 +1,7 @@
 <?php
 include_once 'normativos.php';
 
-  Class constantes {
+  Class constantes {    
   	static $IN_USAR_MENU_NOVO = TRUE;
   	
   	//static $CD_CODIFICACAO_PADRAO_ECONTI = 'ISO-8859-1';
@@ -230,6 +230,17 @@ include_once 'normativos.php';
     	$texto = str_replace(" ", "", $texto);
     	return $texto;
     }
+    
+    static function getURLIndiceReajusteIBGE($periodoInicio, $periodoFim){
+        $URL_API_INDICE_IBGE = "https://servicodados.ibge.gov.br/api/v3/agregados/1737/periodos/{$periodoInicio}|{$periodoFim}/variaveis/2266?localidades=N1[all]";
+        return $URL_API_INDICE_IBGE;
+    }
+    
+    static function getURLIndiceReajusteBCB($data_inicio_bcb, $data_fim_bcb){
+        $url = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados?formato=json&dataInicial={$data_inicio_bcb}&dataFinal={$data_fim_bcb}";        
+        return $url;
+    }    
+    
     
 }
 ?>

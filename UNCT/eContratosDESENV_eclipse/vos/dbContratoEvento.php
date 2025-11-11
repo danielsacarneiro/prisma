@@ -16,12 +16,15 @@ class dbContratoEvento extends dbprocesso {
 				$nmTabelaContrato . "." . vocontrato::$nmAtrContratadaContrato,
 		);
 
+		$atributoCoalesceDtBaseReajuste[] = "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrDtBaseReajuste;
+		$atributoCoalesceDtBaseReajuste[] = "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrDtProposta;
 		$arrayColunasRetornadas = array (
 				$nmTabela . ".*",
 				"$nmTabelaContrato.".vocontrato::$nmAtrDtVigenciaInicialContrato,
 				"$nmTabelaContrato.".vocontrato::$nmAtrDtVigenciaFinalContrato,
 				"$nmTabelaContrato.".vocontrato::$nmAtrVlGlobalContrato,
 				$nmTabelaContratoInfo . "." . voContratoInfo::$nmAtrInEscopo,
+		        getSQLCOALESCE($atributoCoalesceDtBaseReajuste,"$nmTabelaContratoInfo." . voContratoInfo::$nmAtrDtBaseReajuste),
 				getSQLCOALESCE ( $colecaoAtributoCoalesceNmPessoa, vopessoa::$nmAtrNome )
 		);
 

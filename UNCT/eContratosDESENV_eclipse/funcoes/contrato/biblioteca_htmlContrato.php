@@ -1745,7 +1745,12 @@ function getDadosContratoEvento($chave, $vocontratoeventoparam=null, $isTrazerSo
 			$vocontratoinfo->anoContrato = $vocontratoevento->vocontrato->anoContrato; 
 			$vocontratoinfo->cdContrato = $vocontratoevento->vocontrato->cdContrato;
 			$vocontratoinfo->tipo = $vocontratoevento->vocontrato->tipo;
-			$vocontratoinfo = $vocontratoinfo->dbprocesso->consultarPorChaveVO($vocontratoinfo);
+			$dbinfo = new dbContratoInfo();
+			$vocontratoinfo = $dbinfo->consultarPorChaveVO($vocontratoinfo);
+			$dtbase = $vocontratoinfo->dtBaseReajuste;
+			if(!isAtributoValido($dtbase)){
+			    $dtbase = $vocontratoinfo->dtProposta;
+			}
 		}
 		
 		putObjetoSessao(voContratoEventoItem::$ID_REQ_VOCONTRATOEVENTO_SESSAO, $vocontratoevento);
@@ -1758,7 +1763,9 @@ function getDadosContratoEvento($chave, $vocontratoeventoparam=null, $isTrazerSo
 			$comp .= getInputHidden(voContratoEvento::$nmAtrSq, voContratoEvento::$nmAtrSq, $vocontratoevento->sq);
 			$comp .= getInputHidden(voContratoInfo::$nmAtrInEscopo, voContratoInfo::$nmAtrInEscopo, $vocontratoinfo->inEscopo);
 			$idDtReferencia = voContratoEvento::$nmAtrDtReferencia;
+			$idDtBase = voContratoInfo::$nmAtrDtBaseReajuste;
 			$comp .= " |Dt.Referência:" . getInputTextData($idDtReferencia, $idDtReferencia, getData($vocontratoevento->dtReferencia), constantes::$CD_CLASS_CAMPO_READONLY);
+			$comp .= " |Dt.Base.Reajuste:" . getInputTextData($idDtBase, $idDtBase, getData($dtbase), constantes::$CD_CLASS_CAMPO_READONLY);
 			$comp .= " |Vl.Mensal: " . getInputText($idText, $nmText, getMoeda($vocontratoevento->vlMensal), constantes::$CD_CLASS_CAMPO_READONLY_DIREITA);
 			$comp .= " |Vl.Global: " . getInputText($idText, $nmText, getMoeda($vocontratoevento->vlGlobal), constantes::$CD_CLASS_CAMPO_READONLY_DIREITA);			
 			$comp .= getInputHidden(voContratoEvento::$nmAtrVlIndice, voContratoEvento::$nmAtrVlIndice, $vocontratoevento->vlIndice);
@@ -4543,7 +4550,7 @@ function getPercentuaisExecucaoContratoSimples($vocontratoinfo, $vlMaterAtualiza
             $qtdEventosPorItemInicial = $qtdEventosPorItemAtual;
             $arrayEventosPorItemInicial = $arrayEvolucaoItemTermo;
         }   
-         
+                 
         $chaveitemAtual = 0;
         foreach ($colecao as $chaveitem => $arrayEvolucao){
             //echooAdmin($chaveitem);
@@ -4816,7 +4823,26 @@ function getColecaoItensContratoDeUmaString($vocontratoevento, $chavesItensImpor
  * @param string $vocontratoMATER
  * @return string[]
  */
-function getArrayColecaoContratoExecucaoItens($vocontratoMATER, $comValoresUnitariosAtualizados=false, $trazerSomenteAssinados=true){
+function getArrayColecaoContratoExecucaoItens($vocontratoMATER, $comValoresUnitariosAtualizados=false, $trazerSomenteAssinados=true, $arrayOpcional=null){
+    if($arrayOpcional != null){
+        $vlPercReajusteInformado=$arrayOpcional[0];
+        $dtPeriodo1=$arrayOpcional[1];
+        $dtPeriodo2=$arrayOpcional[2];
+        $isPeriodoValido = isAtributoValido($dtPeriodo1) && isAtributoValido($dtPeriodo2);
+        if($isPeriodoValido){            
+            $periodo_inicio = converterDataFormato($dtPeriodo1, "m/Y");
+            $periodo_fim = converterDataFormato($dtPeriodo2, "m/Y");
+            $vlPercReajustePeriodo = obterIpcaBCB($periodo_inicio, $periodo_fim);
+        }
+        
+        $vlPercReajusteAplicado = $vlPercReajusteInformado;
+        if(isAtributoValido($vlPercReajustePeriodo)){
+            $vlPercReajusteAplicado = $vlPercReajustePeriodo;
+        }
+    }
+    
+    $temIndiceOpcionalReajuste = isAtributoValido($vlPercReajusteAplicado);
+     
 	$vocontratoMater = clone $vocontratoMATER;
 	$vocontratoInfo = voContratoInfo::getVOContratoInfoDeUmVoContrato($vocontratoMater);
 	//echooAdmin("IMPRIMINDO CONSULTA PARA MONITORAR");
@@ -4842,7 +4868,7 @@ function getArrayColecaoContratoExecucaoItens($vocontratoMATER, $comValoresUnita
 	//varDumpAdmin($vocontratoeventoitematual);
 	$iscontratoAtualMater = $vocontratoeventoitematual == NULL 
 		|| $vocontratoeventoitematual->vocontratoevento->vocontrato->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER;
-	if($iscontratoAtualMater){
+	if($iscontratoAtualMater && !$temIndiceOpcionalReajuste){
 		//pq se for MAter, a colecao ja está em $colecaoREGISTROItensMater
 		/*$colecaoItensAtual = getColecaoVOEntidadeDeUMAColecaoRegistro($colecaoREGISTROItensMater, new voContratoEventoItem(),
 				voContratoEventoItem::getColecaoNomeAtributosChaveItemIsolado());*/		
@@ -4855,6 +4881,12 @@ function getArrayColecaoContratoExecucaoItens($vocontratoMATER, $comValoresUnita
 			$voContratoEventoItem = voContratoEventoItem::getVODeRegistroBanco($registro);
 			$chaveItem = $voContratoEventoItem->getValorChaveItemIsolado();
 			$voItemVlUnitAtual = $colecaoItensAtual[$chaveItem];
+			
+			//$voItemVlUnitAtual = new voContratoEventoItem();
+			if($temIndiceOpcionalReajuste){
+			    $voItemVlUnitAtual->atualizarItemPercentual($vlPercReajusteAplicado);
+			}
+			
 			//varDumpAdmin($vocontratoeventoitematualizado);
 			//$voContratoEventoItem = new voContratoEventoItem();
 			$vlUnitarioTemp = $voContratoEventoItem->vlUnitario;
@@ -4880,7 +4912,7 @@ function getArrayColecaoContratoExecucaoItens($vocontratoMATER, $comValoresUnita
 	}
 	
 	//varDumpAdmin($vlEventoMaterAtualizado);
-	return array($colecaoREGISTROItensMater, $colecaoItensAtual,$vlEventoMaterAtualizado);
+	return array($colecaoREGISTROItensMater, $colecaoItensAtual,$vlEventoMaterAtualizado, array($vlPercReajusteAplicado, getTxObservacaoIndiceReajuste($periodo_inicio, $periodo_fim, $vlPercReajusteInformado)));
 }
 
 function getPercentualAcrescimoLegal($vocontratoinfo){

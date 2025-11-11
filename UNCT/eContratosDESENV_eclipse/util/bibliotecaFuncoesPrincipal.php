@@ -1976,3 +1976,142 @@ function somarValoresArray(array $numeros, string $tipo='P'): float
     return array_sum($valores_filtrados);
 }
 
+
+/**
+ * Busca os Números-Índice do IPCA no IBGE e calcula a variação percentual acumulada
+ * no período.
+ *
+ * @param string $periodoInicio O mês/ano inicial (ex: '202404').
+ * @param string $periodoFim O mês/ano final (ex: '202503').
+ * @return string|null A variação percentual acumulada formatada (ex: '5,477190%'), ou null em caso de erro.
+ */
+function obterIpcaPorPeriodo(string $periodoInicio, string $periodoFim): ?string {
+    // Tabela 1737 (IPCA - Número-Índice) - Variável 2266
+    //$url = "https://servicodados.ibge.gov.br/api/v3/agregados/1737/periodos/{$periodoInicio}|{$periodoFim}/variaveis/2266?localidades=N1[all]";
+    $url = constantes::getURLIndiceReajusteIBGE($periodoInicio, $periodoFim);
+
+    $response = @file_get_contents($url);
+
+    if ($response === FALSE) {
+        //echo "🚨 Erro ao acessar a API do IBGE.\n";
+        return null;
+    }
+
+    $dados = json_decode($response, true);
+
+    // Verifica se os dados necessários existem
+    if (empty($dados) || !isset($dados[0]['resultados'][0]['series'][0]['serie'])) {
+        //echo "⚠️ Dados de IPCA não encontrados.\n";
+        return null;
+    }
+
+    $indice_ipca = $dados[0]['resultados'][0]['series'][0]['serie'];
+
+    // Garante que temos pelo menos o índice inicial e o final
+    if (count($indice_ipca) < 2) {
+        // Se houver apenas um período, não há variação.
+        return "0,000000"; 
+    }
+
+    // O primeiro item do array é o Índice Inicial e o último é o Índice Final
+    $indice_base_str = reset($indice_ipca);
+    $indice_final_str = end($indice_ipca);
+
+    $indice_base = floatval($indice_base_str);
+    $indice_final = floatval($indice_final_str);
+    
+    if ($indice_base === 0.0) {
+        // Evita divisão por zero
+        return null; 
+    }
+    
+    // Fórmula para Variação Acumulada (%): ((Índice Final / Índice Inicial) - 1) * 100
+    $variacao_acumulada = (($indice_final / $indice_base) - 1) * 100;
+
+    // Formata o valor para 6 casas decimais e usa vírgula como separador decimal
+    $variacao_formatada = number_format($variacao_acumulada, 6, ',', '');
+    
+    return $variacao_formatada;
+}
+
+/**
+ * Busca a série temporal de variação MENSAL do IPCA (código 433) no BCB (SGS)
+ * e calcula a variação percentual acumulada.
+ *
+ * @param string $periodoInicio O mês/ano inicial para o cálculo (ex: '04/2024').
+ * @param string $periodoFim O mês/ano final (ex: '03/2025').
+ * @return string|null A variação percentual acumulada formatada (ex: '5,477190%'), ou null em caso de erro.
+ */
+function obterIpcaBCB(string $periodoInicio, string $periodoFim): ?string {
+    
+    // 1. Cria a data inicial exigida pelo BCB (01/mm/aaaa)
+    $data_inicio_bcb = "01/{$periodoInicio}";
+    
+    // 2. CRIAÇÃO E FORMATAÇÃO DA DATA FINAL (CORRIGIDO)
+    // Usa createFromFormat para garantir que '03/2025' seja lido corretamente como mês/ano
+    $data_final_obj = DateTime::createFromFormat('d/m/Y', "01/{$periodoFim}");
+    
+    if ($data_final_obj === false) {
+        //echo "Erro de formato na data final.\n";
+        return null;
+    }
+    
+    // Obtém o último dia do mês (ex: 31/03/2025)
+    $data_final_obj->modify('last day of this month');
+    $data_fim_bcb = $data_final_obj->format('d/m/Y');
+    
+    // A série 433 é a Variação Mensal do IPCA.
+    //$url = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados?formato=json&dataInicial={$data_inicio_bcb}&dataFinal={$data_fim_bcb}";
+    $url = constantes::getURLIndiceReajusteBCB($data_inicio_bcb, $data_fim_bcb);
+    
+    $response = @file_get_contents($url);
+    
+    if ($response === FALSE) {
+        return null;
+    }
+    
+    $dados = json_decode($response, true);
+    
+    if (empty($dados)) {
+        return "0,000000";
+    }
+    
+    $fatorAcumulado = 1.0;
+    
+    foreach ($dados as $item) {
+        $variacaoMensal = floatval(str_replace(',', '.', $item['valor']));
+        $fator = 1 + ($variacaoMensal / 100);
+        $fatorAcumulado *= $fator;
+    }
+    
+    $variacao_acumulada = ($fatorAcumulado - 1) * 100;
+    $variacao_formatada = number_format($variacao_acumulada, 6, ',', '');
+    
+    return $variacao_formatada;
+}
+
+
+function getTxObservacaoIndiceReajuste($periodo_inicio, $periodo_fim, $vlIncluirObs=null){
+    /*$periodo_inicio = '202403'; // Abril de 2024
+    $periodo_fim = '202503';   // Março de 2025*/
+    if(isAtributoValido($periodo_inicio) && isAtributoValido($periodo_fim)){
+        $valor_porcentagem = obterIpcaBCB($periodo_inicio, $periodo_fim);
+        
+        if ($valor_porcentagem !== null) {
+            $retorno = "<br>## Resultado do IPCA Acumulado 📈\n";
+            $retorno .= "Período: $periodo_inicio a  $periodo_fim \n";
+            $retorno .=  "<br>Variação Acumulada: **{$valor_porcentagem}**\n";            
+            $retorno .=  "<br>Consulta realizada em: ". constantes::getURLIndiceReajusteBCB($periodo_inicio, $periodo_fim);
+            
+            if(isAtributoValido($vlIncluirObs)){
+                $retorno .= "<BR><BR>Pode diferir do valor informado $vlIncluirObs %";
+            }
+            
+        } else {
+            $retorno .= "Não foi possível calcular a variação do IPCA para o período solicitado.\n";
+        }        
+    }    
+    return $retorno;
+}
+
+

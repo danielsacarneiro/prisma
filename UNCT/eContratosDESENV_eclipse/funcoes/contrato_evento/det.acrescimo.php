@@ -13,6 +13,16 @@ $vo = new voContratoEvento();
 	throw new excecaoSistemaEmManutencao();
 }*/
 
+$nmdt1 = vocontrato::$nmAtrDtVigenciaInicialContrato;
+$nmdt2 = vocontrato::$nmAtrDtVigenciaFinalContrato;
+$idCampoPercentual = "id_percentual";
+$vlPercentualReajuste = getAtributoFormularioHTML($idCampoPercentual);
+$dt1 = getAtributoFormularioHTML($nmdt1);
+$dt2 = getAtributoFormularioHTML($nmdt2);
+
+$vlPercentualReajuste = getAtributoFormularioHTML($idCampoPercentual);
+$chave = getAtributoHTMLGETouPOST("chave");
+
 $isConsultarContratosAssinados = constantes::$CD_OPCAO_TODOS != getAtributoHTMLGETouPOST(voContratoEvento::$CD_FUNCAO_SITUACAO_CONTRATO);
 $existeExecucaoAcomparar = false;
 
@@ -22,7 +32,11 @@ $existeExecucaoAcomparar = false;
 	$vocontratoMATER->sqEspecie = 1;	
 	
 	//varDumpAdmin("CONSULTA VALIDAR");
-	$arrayTemp = getArrayColecaoContratoExecucaoItens($vocontratoMATER, true, $isConsultarContratosAssinados);
+	$arrayTemp = getArrayColecaoContratoExecucaoItens($vocontratoMATER, true, $isConsultarContratosAssinados, array($vlPercentualReajuste,$dt1,$dt2));
+	$arrayReajusteDetalhes = $arrayTemp[3];
+	$vlPercentualReajuste = $arrayReajusteDetalhes[0];
+	$textoReajusteOpcional = $arrayReajusteDetalhes[1];
+	$temIndiceReajusteSimulacao = isAtributoValido($vlPercentualReajuste);
 	
 	$colecao = $arrayTemp[0];
 	$registroitem = $colecao[0];
@@ -53,6 +67,7 @@ $existeExecucaoAcomparar = false;
 		//echoo($vlMaterAtualizado);
 	}else{
 		$strContratoEventoSituacao = $vocontratoMATER->getCodigoContratoFormatado(true, true);
+		$vocontratotemp = clone $vocontratoMATER;
 		$vlMaterAtualizado = $vo->vlGlobal;
 	}		
 	
@@ -63,6 +78,9 @@ $existeExecucaoAcomparar = false;
 	    throw new excecaoTooManyConnections("", $e, $vo);
 	}
 		
+	$chaveContratoReajuste = $vocontratotemp->getValorChaveHTML(); // "hist*" + document.frm_principal.rdb_consulta.value + "CM*1";
+	$linkForm = "det.acrescimo.php?lupa=S&chave=$chave&chaveReajuste=$chaveContratoReajuste&funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&".voContratoEvento::$CD_FUNCAO_SITUACAO_CONTRATO."=S";
+	
 	
 	//var_dump($vo);
 	$voconsulta = clone $vo;
@@ -103,6 +121,7 @@ $vocontratoinfo = voContratoInfo::getVOContratoInfoDeUmVoContrato($vo->vocontrat
 //faz mais uma consulta pra trazer os dados gerais, ver se consegue eliminar isso no futuro
 $vocontratoinfo = $vocontratoinfo->dbprocesso->consultarPorChaveVO($vocontratoinfo);
 $vlPercenAcrescimoLegal = getPercentualAcrescimoLegal($vocontratoinfo);
+
 ?>
 
 <!DOCTYPE html>
@@ -113,6 +132,7 @@ $vlPercenAcrescimoLegal = getPercentualAcrescimoLegal($vocontratoinfo);
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_moeda.js"></SCRIPT>
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_oficio.js"></SCRIPT>
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_contrato.js"></SCRIPT>
+<SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_datahora.js"></SCRIPT>
 
 <SCRIPT language="JavaScript" type="text/javascript">
 function isFormularioValido() {
@@ -134,6 +154,17 @@ function simularVlContratoItem(pArrayItem, pCampoChamada){
 	return getValorContratoEventoItemAcrescimoSimulacao(pArrayItem, pCampoChamada, <?=$nmVariavelJSTpContratoEventoAcrescimo?>);
 }
 
+function isPeriodoDataValido(){
+	var retorno = false;
+	var campodt1 = getElementByIdValido('<?=$nmdt1?>');
+	var campodt2 = getElementByIdValido('<?=$nmdt2?>');
+
+	if(campodt1 != null && campodt2 != null && isAtributoValido(campodt1.value) && isAtributoValido(campodt2.value)){
+		retorno = true;
+	}
+	return retorno;
+}
+
 function confirmar() {
 	return confirm("Confirmar Alteracoes?");    
 }
@@ -142,11 +173,9 @@ function confirmar() {
 
 </HEAD>
 <BODY class="paginadados" onload="">
-	  
-<FORM name="frm_principal" method="post" action="<?=getFuncaoFormSubmit()?>" onSubmit="return confirmar();">
+<FORM name="frm_principal" method="post" action="<?=$linkForm?>">
 
-<INPUT type="hidden" id="funcao" name="funcao" value="<?=$funcao?>">
- 
+<INPUT type="hidden" id="funcao" name="funcao" value="<?=$funcao?>"> 
 <TABLE id="table_conteiner" class="conteiner" cellpadding="0" cellspacing="0">
     <TBODY>
 		<TR>
@@ -178,6 +207,31 @@ function confirmar() {
 				?>
                 </div>	            
 	            </TH>
+	          </TR>
+	          <TR>
+            	<TD class="campoformulario" nowrap> <b>Simular Reajuste</b>:
+            	</TD>
+            	<TD class="conteinerfiltro" colspan=3>
+            	<?php
+            	$setarDataFim = "var campodata2=getElementByIdValido('$nmdt2');if(campodata2!=null && isAtributoValido(this.value)){campodata2.value=getDataComoString(avancarDataComQtMeses(this.value, 11));}";
+            	$jsReajusteData1 =  " onChange=\"javascript:$setarDataFim if(isPeriodoDataValido()){document.frm_principal.submit();}\"";
+            	$jsReajusteData2 =  " onChange='javascript:if(isPeriodoDataValido()){document.frm_principal.submit();}'";
+            	$jsReajuste =  " onChange='javascript:if(isAtributoValido(this.value)){document.frm_principal.submit();}'";
+            	echo "Índice: " . getInputText($idCampoPercentual, $idCampoPercentual, $vlPercentualReajuste, "camponaoobrigatorioalinhadodireita"
+            	        , 10, null, " onkeyup='formatarCampoMoedaComSeparadorMilhar(this, 6, event, true);' $jsReajuste ")
+            	        . "<b>%</b>";            	        
+            	 
+            	$campodt1 = getInputTextData($nmdt1, $nmdt1, $dt1, null, $jsReajusteData1);
+            	$campodt2 = getInputTextData($nmdt2, $nmdt2, $dt2, null, $jsReajusteData2);
+            	echo " <b>ou Período: </b> $campodt1 a $campodt2" ;
+            	echo getBorracha(array($idCampoPercentual,$nmdt1,$nmdt2), "document.frm_principal.submit();");
+            	$texto = "";
+            	if($temIndiceReajusteSimulacao){
+            	    $texto = getTextoHTMLDestaqueAmarelo("<br>ATENÇÃO: ÍNDICE INDICADO APLICADO PARA SIMULAÇÃO. $textoReajusteOpcional ");
+            	}
+            	echo $texto;
+				?>            	
+            	</TD>
 	          </TR>
 <TR>
 	<TD halign="left" colspan="4">
@@ -228,6 +282,11 @@ function confirmar() {
                 $arrayLoteAtual = $colecaoPercentuaisPorItem[voContratoEventoItem::$nmAtrSqLote][1];
                            
                 $sqloteAtual = $sqlote = 0;
+                $nmClasseDiferente = "tabeladadosdestacado";
+                $nmClasseValoresPadrao = "tabeladadosalinhadodireita";
+                if($temIndiceReajusteSimulacao){
+                    $nmClasseValoresPadrao = "tabeladadosalinhadodireitavermelho";
+                }
                 for ($i=0;$i<$tamanho;$i++) {                    
                 		$registro = $colecao[$i];
                 		//echoo($registro[voContratoEventoItem::$nmAtrSqLote]);
@@ -256,8 +315,7 @@ function confirmar() {
                         		$vlPercenSupressaoUsado = 0;
                         		$vlPercenAcrescimoRestante = $vlPercenAcrescimoLegal;
                         		$nmClasseAtencao = "tabeladadosdestacadovermelho";
-                        		$nmClasseOK = "tabeladadosdestacadoazul";
-                        		$nmClasseDiferente = "tabeladadosdestacado";                        		
+                        		$nmClasseOK = "tabeladadosdestacadoazul";                        		                        		
                         		$nmClasseAcrescimo = $nmClasseAcrescimoRestante = $nmClasseOK;                        		
                         		
                         		$chaveItem = $voAtual->getValorChaveItemIsolado();
@@ -318,7 +376,7 @@ function confirmar() {
                         			$nmClasseAcrescimoRestante = $nmClasseAtencao;
                         		}
                         
-                        		$nmClassQtd = $nmClassVlUnitario = $nmClassFator = $nmClassVlItem = "tabeladadosalinhadodireita";
+                        		$nmClassQtd = $nmClassVlUnitario = $nmClassFator = $nmClassVlItem = $nmClasseValoresPadrao;
                         		$nmClasseSupresao = 'tabeladadosdestacadoverde';
                         		                        		
                         		//if($voItemAtual!=null){
@@ -356,10 +414,10 @@ function confirmar() {
 		<TR class="dados">	
                     <TD class="tabeladados" nowrap><?php echo getTextoHTMLNegrito($voAtual->cdItem);?></TD>
                     <?=$strInfoPercentuais?>
-                    <TD class="tabeladadosalinhadodireita" nowrap><?=getMoeda($qtdMater);?></TD>
-                    <TD class="tabeladadosalinhadodireita" nowrap><?=getMoeda($vlUnitarioMater,4);?></TD>
-					<TD class="tabeladadosalinhadodireita" nowrap><?=getMoeda($fatorMater);?></TD>
-                    <TD class="tabeladadosalinhadodireita" nowrap><?=getMoeda($vlItemATUALIZADOMater,4);?></TD>
+                    <TD class="<?=$nmClasseValoresPadrao?>" nowrap><?=getMoeda($qtdMater);?></TD>
+                    <TD class="<?=$nmClasseValoresPadrao?>" nowrap><?=getMoeda($vlUnitarioMater,4);?></TD>
+					<TD class="<?=$nmClasseValoresPadrao?>" nowrap><?=getMoeda($fatorMater);?></TD>
+                    <TD class="<?=$nmClasseValoresPadrao?>" nowrap><?=getMoeda($vlItemATUALIZADOMater,4);?></TD>
                     <?=$strInfoAtual?>
         </TR>        
         	<?php
@@ -640,10 +698,10 @@ function confirmar() {
                 </TBODY>
             </TABLE>
             </TD>
-        </TR>
+        </TR>        
     </TBODY>
 </TABLE>
-
+</form>
 </BODY>
 </HTML>
 <?php 

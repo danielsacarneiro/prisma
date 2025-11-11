@@ -821,6 +821,29 @@ function converterDatasExtensoParaPadrao(string $texto): array
     return $datasEncontradas;
 }
 
+/**
+ * Converte uma string de data 'dd/mm/aaaa' para o formato 'aaaamm'.
+ *
+ * @param string $data_input A data no formato "dd/mm/aaaa" (ex: "23/03/2025").
+ * @return string|null A data no formato "aaaamm" (ex: "202503"), ou null se o formato for inválido.
+ */
+function converterDataFormatoAaaamm(string $data_input): ?string {
+    return converterDataFormato($data_input);
+}
+
+function converterDataFormato(string $data_input, $formato="Ym"): ?string {
+    // 1. Cria um objeto DateTime a partir do formato específico 'd/m/Y'.
+    // A função createFromFormat é crucial aqui.
+    $data_obj = DateTime::createFromFormat('d/m/Y', $data_input);    
+    // 2. Verifica se a data foi criada com sucesso (se o formato estava correto)
+    if ($data_obj === false) {
+        return null; // Retorna null se a data for inválida ou o formato estiver incorreto
+    }
+    // 3. Formata o objeto DateTime para a string desejada 'Ym'
+    return $data_obj->format($formato);
+}
+
+
 // --- Exemplos de Uso ---
 /*$texto1 = "A reunião está marcada para 31 de maio de 2025, mas podemos adiar para 10 de junho de 2025 se necessário. Lembre-se, o prazo final é 05 de agosto de 2024.";
 $datas1 = converterDatasExtensoParaPadrao($texto1);

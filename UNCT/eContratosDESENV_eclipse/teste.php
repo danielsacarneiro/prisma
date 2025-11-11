@@ -17,108 +17,11 @@ try{
 	//$objWS = getObjetoComunicacaoSEI();
 	
 
-	$SEI = "1500000387.000421/2024-23";
+	// -------------------------------------------------------------------------
+	// EXECUTANDO A BUSCA
+	// -------------------------------------------------------------------------
 	
-	$vo = new vocontrato();
-	$vo->anoContrato = 2022;
-	$vo->cdContrato = 16;
-	$vo->tipo = 'C';
-	$vo->cdEspecie = "TA";
-	$vo->sqEspecie = 2;
-	
-	
-
-	$vocontrato = new vocontrato();
-	$vocontrato->anoContrato = 2024;
-	$vocontrato->cdContrato = 9;
-	/*$vocontrato->tipo = 'T';
-	$vocontrato->cdEspecie = "CM";
-	$vocontrato->sqEspecie = 1;*/
-	
-	$db = new dbcontrato();
-	$filtro = new filtroManterContrato(false);
-	$filtro->anoContrato = $vocontrato->anoContrato;
-	$filtro->cdContrato = $vocontrato->cdContrato;
-	$filtro->tipo = $vocontrato->tipo;
-	$filtro->cdEspecie = "CM";
-	$filtro->sqEspecie = 1;
-	$filtro->inDesativado = "N";
-	
-	/*$colecao = $db->consultarTelaConsulta(array($filtro));
-	$registro = $colecao[0];	
-	$vocontrato->getDadosBanco($registro);*/
-	
-
-	//$token = acessoRemessaTCE::getTokenAcesso($registro);
-	
-    /*$array = consultarProcessoContratacaoTCE(array($token, $registro));
-    varDumpAdmin($array);*/
-	
-
-	$SEI = "1500000349.000001/2025-84";	
-	$SEI = "1500000349000001202584";	
-	
-	/*$vodemtram = new voDemandaTramitacao();
-	$vodemtram->cd = 663;
-	$vodemtram->ano = 2023;
-	$vodemtram->sq = 2;
-	$dbdemandatram = new dbDemandaTramitacao();
-		
-	$vodemtram = $dbdemandatram->consultarPorChaveVO($vodemtram);	
-	
-	$vodemtram->sq = null;
-	$vodemtram->dhUltAlteracao = getData($vodemtram->dhUltAlteracao);
-	$vodemtram->dtReferencia = getData($vodemtram->dtReferencia);
-	$vodemtram->dhInclusao = getData($vodemtram->dhInclusao);
-	$vodemtram->prt = $SEI;
-	$vodemtram->unidadedestino = array(110011582, 110011584);
-	$vodemtram->textoTram = "finalmente";
-	$vodemtram->despachoSEI = "DESPACHO CORRETO";*/
-		
-	//$dbdemandatram->encaminhar($vodemtram);	
-	
-	//varDumpAdmin($vodemtram->getMensagemRetornoTelaSucesso());
-	
-	$idbloco = 1033443;
-	//$ret = consultarBlocoSEI($idbloco);
-	//$ret = incluirDocumentoBlocoSEI("0198061", $idbloco);	
-
-	//dominioTabelas::$IS_SERVIDOR_SEI_TREIN = true;
-	$removertudo = false;
-	//limparBlocoDocumento($idbloco, !$removertudo);
-	
-	$sei = "1500000377000032202506";
-	//$class = getStdClassSEIProcesso($sei, null, "S", "S");
-	//$stdClassSEI = new stdClassSEIProcesso($ret);
-	//$colecao = $stdClassSEI->UnidadesProcedimentoAberto;
-	
-	//varDumpAdmin($colecao);
-	//varDumpAdmin($ret);
-	
-
-	$filtroDemanda = new filtroManterDemanda(false);
-	$vodemanda = new voDemanda();
-	$arraySEI = explode(";", "1500000024002346202535");
-	$vodemanda->prt = $arraySEI;
-	//$vodemanda->situacao = array_keys(dominioSituacaoDemanda::getColecaoAFazer());
-	//$filtroDemanda->cdSetorAtualExcludente = dominioSetor::$CD_SETOR_GEAC;
-	$filtroDemanda->vodemanda = $vodemanda;
-	
-	$dbdemanda = new dbDemanda();
-	//$colecaoPlanilhateste = $dbdemanda->consultarDemandasAReceber($filtroDemanda);
-	//imprimeColecao($colecaoPlanilhateste);	
-	
-	
-	$vocontrato = new vocontrato();
-	$vocontrato->anoContrato = 2023;
-	$vocontrato->tipo = 'U';
-	$vocontrato->cdContrato = 31;
-	$vocontrato->cdEspecie = 'AP';
-	$vocontrato->sqEspecie = 11;
-	
-	
-	$registrotemp =  getColecaoUltimoContratoDaExecucaoAssinado($vocontrato, "22/10/2025", true, true);
-	varDumpAdmin($registrotemp);
+	echo getTxObservacaoIndiceReajuste();
 	
 	?>
 

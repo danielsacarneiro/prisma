@@ -92,7 +92,6 @@ if($isConsultaPorDataVigencia){
 	}
 }
 
-
 $chaveContrato = $voContrato->getValorChaveHTML(); // "hist*" + document.frm_principal.rdb_consulta.value + "CM*1";
 
 ?>

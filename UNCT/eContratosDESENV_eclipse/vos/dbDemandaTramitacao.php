@@ -1854,7 +1854,7 @@ class dbDemandaTramitacao extends dbprocesso {
 		$vodemandaaux = $this->encaminharDemanda($vodemandatemp, $comControleTransacao, null, true, $forcarNAOalterarVOPAI, $levantarExcecaoSeNaoAtribuirSEI, $arrayNomesAtributosVOPAIAAlterar); 
 
 		//$vodemandaaux = new voDemandaTramitacao();
-		$vodemandaaux->acrescentarMsgComplementarRetornoTela("Encaminhamento automático de demanda nº " . $vodemandaaux->sq);
+		$vodemandaaux->acrescentarMsgComplementarRetornoTela("Sq. encaminhamento automático de demanda nº " . $vodemandaaux->sq);
 		return $vodemandaaux;
 	}
 	

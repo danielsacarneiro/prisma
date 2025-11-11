@@ -1292,7 +1292,7 @@ TD.areapassoapasso {
 }
 
 /*  Representa o header de uma tabela de visualiza��o de dados */
-TD.tabeladados,TD.tabeladadosalinhadodireita,TD.tabeladadosalinhadocentro,TD.tabeladadosdestacado, TD.tabeladadosdestacadoalinhadodireita,TD.tabeladadosdestacadoamarelo, TD.tabeladadosdestacadoverdeclaro
+TD.tabeladados,TD.tabeladadosalinhadodireita,TD.tabeladadosalinhadodireitavermelho,TD.tabeladadosalinhadocentro,TD.tabeladadosdestacado, TD.tabeladadosdestacadoalinhadodireita,TD.tabeladadosdestacadoamarelo, TD.tabeladadosdestacadoverdeclaro
 , TD.tabeladadosdestacadoverde,TD.tabeladadosdestacadovermelho,TD.tabeladadosdestacadovermelhoclaro,TD.tabeladadosdestacadoazul, TD.tabeladadosdestacadoazulalinhadodireita,
 TD.tabeladadosdestacadoazulclaro,TD.tabeladadosdestacadonegrito
 , TD.tabeladadosdestacadomarrom, TD.tabeladadosdestacadolaranja, TD.tabeladadosdestacadocinza
@@ -1313,8 +1313,11 @@ TD.tabeladados {
 }
 
 /*  Representa o header de uma tabela de visualiza��o de dados */
-TD.tabeladadosalinhadodireita {
+TD.tabeladadosalinhadodireita,TD.tabeladadosalinhadodireitavermelho {
 	text-align: right;
+}
+TD.tabeladadosalinhadodireitavermelho {
+	color: red;
 }
 
 /*  Representa o header de uma tabela de visualiza��o de dados */
@@ -2330,7 +2333,7 @@ HR.protocolosmenu {
 		background: #e5e8f0;
 		border: solid 1px #777;
 	}
-	TD.tabeladados,TD.tabeladadosalinhadodireita,TD.tabeladadosalinhadocentro,TD.tabeladadosdestacado, TD.tabeladadosdestacadoalinhadodireita,TD.tabeladadosdestacadoverdeclaro,TD.tabeladadosdestacadoverde
+	TD.tabeladados,TD.tabeladadosalinhadodireita,TD.tabeladadosalinhadodireitavermelho,TD.tabeladadosalinhadocentro,TD.tabeladadosdestacado, TD.tabeladadosdestacadoalinhadodireita,TD.tabeladadosdestacadoverdeclaro,TD.tabeladadosdestacadoverde
 	,TD.tabeladadosdestacadovermelho,TD.tabeladadosdestacadovermelhoclaro,TD.tabeladadosdestacadoazul, TD.tabeladadosdestacadoazulclaro,TD.tabeladadosdestacadonegrito{
 		color: #000;
 		border: 1px solid #aaa;
