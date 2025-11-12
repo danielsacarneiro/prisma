@@ -206,7 +206,7 @@ function confirmar() {
         </TR>
 		<TR>
             <TH class="campoformulario" nowrap>Objeto:</TH>
-            <TD class="campoformulario" colspan="3"><textarea rows="5" cols="80" id="dsObjeto" name="dsObjeto" class="camporeadonly" <?=$readonly?>><?php echo($dsObjeto);?></textarea>
+            <TD class="campoformulario" colspan="3"><textarea rows="5" id="dsObjeto" name="dsObjeto" class="camporeadonlytext" <?=$readonly?>><?php echo($dsObjeto);?></textarea>
 			</TD>
         </TR>
 		<TR>
@@ -325,7 +325,8 @@ function confirmar() {
 	<TR>
         <TH class="campoformulario" nowrap>Observacao:</TH>
         <TD class="campoformulario" colspan="3">
-			<textarea rows=5 cols="80" id="<?=vocontrato::$nmAtrObservacaoContrato?>" name="<?=vocontrato::$nmAtrObservacaoContrato?>" class="camporeadonly" <?=$readonly?>><?php echo($obs);?></textarea>  
+        <?php echo($obs);?>
+			<!--  <textarea rows=5 cols="80" id="<?=vocontrato::$nmAtrObservacaoContrato?>" name="<?=vocontrato::$nmAtrObservacaoContrato?>" class="camporeadonly" <?=$readonly?>><?php echo($obs);?></textarea>-->  
 		</TD>
     </TR>
 			<TR>

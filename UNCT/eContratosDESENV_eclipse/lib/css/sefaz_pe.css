@@ -219,7 +219,7 @@ div.bgCabecalho {
 	background-image: none;
 }
 
-.camponaoobrigatorio,.campoobrigatorio,.camporeadonly,.camporeadonlydestacado,.camporeadonlydestacadoalinhadodireita,.camporeadonlyobrigatorio,.camponaoobrigatorioalinhadodireita,.campoobrigatorioalinhadodireita,.camporeadonlyalinhadodireita,.camponaoobrigatoriopequeno,.campoobrigatoriopequeno,.camporeadonlypequeno,.camporeadonlyobrigatoriopequeno,.camponaoobrigatorioalinhadodireitapequeno,.campoobrigatorioalinhadodireitapequeno,.camporeadonlyalinhadodireitapequeno,select
+.camponaoobrigatorio,.campoobrigatorio,.camporeadonly, .camporeadonlytext,.camporeadonlydestacado,.camporeadonlydestacadoalinhadodireita,.camporeadonlyobrigatorio,.camponaoobrigatorioalinhadodireita,.campoobrigatorioalinhadodireita,.camporeadonlyalinhadodireita,.camponaoobrigatoriopequeno,.campoobrigatoriopequeno,.camporeadonlypequeno,.camporeadonlyobrigatoriopequeno,.camponaoobrigatorioalinhadodireitapequeno,.campoobrigatorioalinhadodireitapequeno,.camporeadonlyalinhadodireitapequeno,select
 	{
 	border: 1px solid #AAAAAA;
 	color: #222;
@@ -280,7 +280,7 @@ input[type="radio"]:disabled:not(:checked), input[type="checkbox"]:disabled:not(
 }
 
 /* Representa um campo somente leitura no formul�rio*/
-.camporeadonly {
+.camporeadonly,.camporeadonlytext {
 	border: 1px solid #CCC;
 	background: rgb(245, 245, 245); /* Old browsers */
 	background: -moz-linear-gradient(top, rgba(245, 245, 245, 1) 0%,
@@ -360,6 +360,19 @@ input[type="radio"]:disabled:not(:checked), input[type="checkbox"]:disabled:not(
 	background-color: #F8F8F8;
 	text-align: right;
 }
+
+.camporeadonlytext{
+/* Ocupa 90% da largura do elemento que o contém */
+    width: 70%;    
+    /* Adiciona margens automáticas para centralizar (opcional) */
+    margin-left: auto;
+    margin-right: auto;    
+    /* Garante que o padding não aumente a largura total além dos 90% */
+    box-sizing: border-box;    
+    /* Garante que o texto quebre e não estique horizontalmente */
+    wrap: soft;
+}
+
 
 HTML {
 	background-color: #f7f7f7;
@@ -2342,6 +2355,7 @@ HR.protocolosmenu {
 	input, select, textarea, .camporeadonly {
 		color: #000;
 	}
+	
 	#botaoAjuda, #linkEncerrarSessao, #span_combo_favoritos, .menufavoritos {
 		display: none;
 	}
@@ -2485,7 +2499,6 @@ HR.protocolosmenu {
     filter: brightness(50%) !important;*/ 
     filter: grayscale(100%) !important;
 }
- 
   
 			
 		

@@ -4525,7 +4525,7 @@ function getPercentuaisExecucaoContratoSimples($vocontratoinfo, $vlMaterAtualiza
             $voitemMaterAtualizado =  clone $voitemMater;
             $voitemMaterAtualizado->setVlItemAtualizado($voitemAtualizado->vlUnitario, $voitemAtualizado->fator);
             
-            $vlItemMATERTemp = $voitemMater->vlItem;
+            $vlItemMATERTemp = $voitemMater->vlItem;            
             $vlItemMATERAtualizado = $voitemMaterAtualizado->vlItem;            
             $vlMATERAtualizado += $vlItemMATERAtualizado;
             
@@ -4573,10 +4573,14 @@ function getPercentuaisExecucaoContratoSimples($vocontratoinfo, $vlMaterAtualiza
             //$voitemATUALIZADO = new voContratoEventoItem();
             $sqLoteAtual = $voitemATUALIZADO->sqLote;
                                                 
-            $vlItemMATERTemp = $voitemMater->vlItem;
+            $vlItemMATERTemp = $voitemMater->vlItem;             
             $vlItemATUALTemp = $voitemATUALIZADO->vlItem;
             //$vlItemATUALTemp = clone $vlItemATUALTemp;
             $vlUnitAtual = $voitemATUALIZADO->vlUnitario;
+            
+            //$voitemMaterAtualizado = new voContratoEventoItem();
+            //PEGA O VALOR DO ITEM MATER ATUALIZADO
+            $vlItemMATERAtualizado = $voitemMater->getVlItemOpcional($vlUnitAtual);
                         
             $QTDRelativaItemMATERTemp = $voitemMater->getQTDRelativaPercentual();      
             $QTDRelativaItemATUALTemp = $voitemATUALIZADO->getQTDRelativaPercentual();
@@ -4605,15 +4609,16 @@ function getPercentuaisExecucaoContratoSimples($vocontratoinfo, $vlMaterAtualiza
             $qtdDiferenca = abs($qtdDiferenca);
             //$vlDiferenca = $voitemMater->getVlItemOpcional(null, $qtdDiferenca);
             
+            $vlDiferencaCalculado = $qtdDiferenca * $voitemATUALIZADO->fator * $vlUnitAtual;
             if($isAcrescimo){                                            
                 $vlTotalAcrescidoItem = $qtdDiferenca;
-                $vlDiferenca = $vlTotalAcrescidoItemContrato = ($qtdDiferenca * $voitemATUALIZADO->fator * $vlUnitAtual);
+                $vlDiferenca = $vlTotalAcrescidoItemContrato = $vlDiferencaCalculado;
                 //para ajudar na diferenciacao entre acrescimo e reajuste referente ao lote
                 //CONFIRMAR SE FUNCIONA
                 $arrayItemAcrescidoLote[] = $sqLoteAtual;
             }elseif($isSupressao){
                 $vlTotalSuprimidoItem = $qtdDiferenca;
-                $vlDiferenca = $vlTotalSuprimidoItemContrato = ($qtdDiferenca * $voitemATUALIZADO->fator * $vlUnitAtual);                                
+                $vlDiferenca = $vlTotalSuprimidoItemContrato = $vlDiferencaCalculado;                                
             }
                         
             if(floatval($QTDRelativaItemMATERTemp) != 0){
@@ -4648,7 +4653,8 @@ function getPercentuaisExecucaoContratoSimples($vocontratoinfo, $vlMaterAtualiza
             $issomarlote = $chaveitemAtual != $chaveitem;
             if($issomarlote){
                 //PARA CALCULAR O VALOR DO LOTE, por isso nao se usa aqui o qtdreferencial
-                $arrayLoteMater = acumularSomaPorLote($sqloteItem, $vlItemMATERTemp, $arrayLoteMater);
+                //$arrayLoteMater = acumularSomaPorLote($sqloteItem, $vlItemMATERTemp, $arrayLoteMater);
+                $arrayLoteMater = acumularSomaPorLote($sqloteItem, $vlItemMATERAtualizado, $arrayLoteMater);
                 $arrayLoteAtual = acumularSomaPorLote($sqloteItem, $vlItemATUALTemp, $arrayLoteAtual);                
                 $chaveitemAtual = $chaveitem;
             }
