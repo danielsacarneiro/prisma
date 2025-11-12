@@ -36,8 +36,8 @@ include_once (caminho_funcoes."contrato/dominioEspeciesContrato.php");
     
   	/**
   	 * metodo existe pq o exportar planilha pede parametro do tipo FILTRO
-  	 * @param unknown $filtro
-  	 * @return unknown|void|string
+  	 * @param filtroManterSolicCompra $filtro
+  	 * @return void|string
   	 */
   	function consultarTelaConsultaExportarPlanilha($filtro){
   		return $this->consultarTelaConsulta(array($filtro));
@@ -76,6 +76,9 @@ include_once (caminho_funcoes."contrato/dominioEspeciesContrato.php");
     function validaGenerico($vo, $levantaExcecao=true) {
     	//$vo = new voSolicCompra();
     	$tipo = $vo->tipo;
+    	if(!isAtributoValido($tipo)){
+    	    throw new excecaoAtributoObrigatorio("Informe o tipo da solicitação!", null, $vo);
+    	}
     	/*$isAquisicao = $tipo == dominioTipoSolicCompra::$CD_TIPO_AQUISICAO; 
     	$isCotacao = $tipo == dominioTipoSolicCompra::$CD_TIPO_COTACAO_PRECO;*/    	
     	$isAquisicao = existeItemNoArrayOuString(dominioTipoSolicCompra::$CD_TIPO_AQUISICAO, $tipo);

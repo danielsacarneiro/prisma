@@ -63,6 +63,13 @@ $nmCampoTipo = $idCampoTipo ."[]";
 // Verifica se o formulario esta valido para alteracao, exclusao ou detalhamento
 function isFormularioValido() {
 	try{
+
+		var nmCampoTp = "<?=$nmCampoTipo?>";
+		if(!isCheckBoxSelecionado(nmCampoTp, true)){
+			exibirMensagem("Selecione pelo menos um Tipo.");		
+			return false;		
+		}
+			
 		var campoCodigo = getElementByIdValido("<?=voSolicCompra::$nmAtrCdAquisicaoEfisco?>");	
 		var codigo = campoCodigo.value;
 		if(codigo == null || codigo == ""){

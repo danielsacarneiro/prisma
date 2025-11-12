@@ -373,8 +373,8 @@ inserirInputsFormConsultar($numTotalRegistros);
                     <TH class="headertabeladados" width="1%" nowrap>Sq.</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Lote</TH>
 					<TH class="headertabeladados" width="1%" nowrap >Tipo</TH>
-                    <TH class="headertabeladados" width="1%">Contrato</TH>                    
-                    <TH class="headertabeladados" width="1%" nowrap>Cd.Efisco</TH>
+                    <TH class="headertabeladados" width="1%" >Contrato</TH>                    
+                    <TH class="headertabeladados" width="1%" nowrap>Efisco</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Item</TH>
                     <TH class="headertabeladados" width="80%" nowrap>Descrição</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Área</TH>
@@ -484,7 +484,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                     <TD class="tabeladados" width="1%" nowrap><?=complementarZerosAEsquerda($voAtualContratoConsumo->sq);?></TD>
                     <TD class="tabeladados" width="1%" nowrap><?=getTextoHTMLNegrito(complementarZerosAEsquerda($voAtual->sqLote));?></TD>
                     <TD class="tabeladados" width="1%" nowrap><?php echo $tipo;?></TD>
-                    <TD class="tabeladados"><?php echo $contrato;?></TD>                    
+                    <TD class="tabeladados" nowrap><?php echo $contrato;?></TD>                    
                     <TD class="tabeladados" width="1%" nowrap><?=getTextoHTMLNegrito($cdItemEfisco);?></TD>
                     <TD class="tabeladados" ><?=getTextoHTMLNegrito(dominioItemEfiscoCentralIT::getCdItemARP($cdItemEfisco));?></TD>
                     <TD class="tabeladados" ><?=dominioItemEfiscoCentralIT::getDsItemARP($cdItemEfisco);?></TD>

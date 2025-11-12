@@ -357,6 +357,9 @@ class voContratoEventoItem extends voentidade {
 	
 	function getQTDRelativaPercentual(){
 		//varDumpAdmin($this->fator);
+	    if(isZero($this->qtd)){
+	        return 0;
+	    }
 		$retorno = 0;
 		$denom = $this->fator * $this->vlUnitario;
 		if($denom != 0){

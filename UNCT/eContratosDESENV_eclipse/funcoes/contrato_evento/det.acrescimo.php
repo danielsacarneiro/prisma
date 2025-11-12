@@ -435,14 +435,25 @@ function confirmar() {
                     $scriptItem = "exibirMensagem('$descricaoItem');";
                 }
                 if($isPorlote){                                        
-                    $arrayLoteValoresAtual = array_values($arrayLoteAtual);
+                    $arrayLoteValoresAtual = array_values($arrayLoteAtual);                    
                     //o array_column eh o metodo do PHP que pega somente os valores da coluna 1 dos itens do array passado como parametro
                     //considerando que os itens do array tambem sao um array, dai se deseja pega apenas os valores da coluna 1 desse ultimo array
                     $somentePercentuaisLote = array_column($arrayLoteValoresAtual, '1');
+                    
+                    foreach ($arrayLoteAtual as $arraytemp){
+                        $temPeloMenosUmAcrescimo = $arraytemp[2];
+                        if($temPeloMenosUmAcrescimo){
+                            break;
+                        }
+                    }                   
+                     
                     //varDumpAdmin($somentePercentuaisLote);
                     //OS PERCENTUAIS CONSIDERADOS SERAO OS DO LOTE, posto que fazem as vezes de itens
                     try{
-                        $vlPercAcrescimoTotal = 100*somarValoresArray($somentePercentuaisLote);
+                        //so exibe acrescimo para o lote se de fato houve alguma operacao de acrescimo para pelo menos um lote
+                        if($temPeloMenosUmAcrescimo){
+                            $vlPercAcrescimoTotal = 100*somarValoresArray($somentePercentuaisLote);
+                        }                        
                         $vlPercSupressaoTotal = abs(100*somarValoresArray($somentePercentuaisLote, 'N'));
                     }catch (Exception $ex){
                         echoo($ex->getMessage());

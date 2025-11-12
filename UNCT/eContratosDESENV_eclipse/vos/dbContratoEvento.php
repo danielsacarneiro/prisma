@@ -24,7 +24,7 @@ class dbContratoEvento extends dbprocesso {
 				"$nmTabelaContrato.".vocontrato::$nmAtrDtVigenciaFinalContrato,
 				"$nmTabelaContrato.".vocontrato::$nmAtrVlGlobalContrato,
 				$nmTabelaContratoInfo . "." . voContratoInfo::$nmAtrInEscopo,
-		        getSQLCOALESCE($atributoCoalesceDtBaseReajuste,"$nmTabelaContratoInfo." . voContratoInfo::$nmAtrDtBaseReajuste),
+		        getSQLCOALESCE($atributoCoalesceDtBaseReajuste,voContratoInfo::$nmAtrDtBaseReajuste),
 				getSQLCOALESCE ( $colecaoAtributoCoalesceNmPessoa, vopessoa::$nmAtrNome )
 		);
 

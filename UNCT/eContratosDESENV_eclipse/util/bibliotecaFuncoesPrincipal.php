@@ -1714,10 +1714,10 @@ function getVlTotalArrayOuValor($arraybi){
  * Enter description here ...
  * @param string $float1
  * @param string $float2
- * @param string $tolerancia
+ * @param string $tolerancia tambem conhecido como epsilon
  * nova versao PHP
  */
-function compararFloats($float1, $float2, $tolerancia = 0.0001) {
+function compararFloats($float1, $float2, $tolerancia = 0.00001) {
 	$float1 += 0;
 	$float2 += 0;
 	// Verifica a diferença absoluta entre os dois valores
@@ -2112,6 +2112,10 @@ function getTxObservacaoIndiceReajuste($periodo_inicio, $periodo_fim, $vlIncluir
         }        
     }    
     return $retorno;
+}
+
+function isZero($float1){
+    return compararFloats($float1, 0) == 0;    
 }
 
 

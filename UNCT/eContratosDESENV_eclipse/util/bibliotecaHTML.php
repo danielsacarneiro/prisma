@@ -3520,6 +3520,7 @@ function getHTMLLinhaLoteTelaPercentuais($sqlote, $sqloteAtual, $arrayLoteMater=
         $titulo = getTextoHTMLDestacado("LOTE " . complementarZerosAEsquerda($sqlote), "white", false);        
         $html = "<TR>
             <TD class='$classlinha' colspan=4> &nbsp;$titulo</TD>";
+        //varDumpAdmin($arrayLoteAtual);
         if($arrayLoteMater != null){            
             $vlLoteMater = $arrayLoteMater[$sqlote];
             $vlLoteAtual = $arrayLoteAtual[$sqlote][0];
@@ -3531,17 +3532,18 @@ function getHTMLLinhaLoteTelaPercentuais($sqlote, $sqloteAtual, $arrayLoteMater=
             
             $diferenca = $vlLoteAtual-$vlLoteMater;
             $diferencaStr = getMoeda($diferenca);
+            //varDumpAdmin($diferenca);
             $isAcrescimo = $diferenca > 0;
             $isSupressao = $diferenca < 0;
-            $dsTipo = "Acréscimo";
+            $dsTipo = "(+)";
             if($isSupressao){
-                $dsTipo = "Supressão";
+                $dsTipo = "(-)";
             }            
             
             $idItemLoteMaterAtual = getIdComponenteHTMLPorChave($sqlote, voContratoEventoItem::$idCampoVlMATERAtualizadoContrato);
             $idItemLoteAtual = getIdComponenteHTMLPorChave($sqlote, voContratoEventoItem::$idCampoVlAtualContrato);
             
-            $dslote = getTextoHTMLDestacado("$dsTipo de $diferencaStr ($percentLoteAtualStr %)", "white", false);
+            $dslote = getTextoHTMLDestacado("$dsTipo $diferencaStr ($percentLoteAtualStr %)", "white", false);
             //$vlLoteMaterStr = getTextoHTMLDestacado($vlLoteMaterStr, "white", false);
             //$vlLoteAtualStr = getTextoHTMLDestacado($vlLoteAtualStr, "white", false);
             
