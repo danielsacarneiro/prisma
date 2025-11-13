@@ -4472,7 +4472,7 @@ function getArrayPercentuaisExecucaoContrato($vocontratoinfo, $vlMaterAtualizado
 				//verificar o que acontece quando tem reajuste, se o valor vlItemMATERTemp esta correto
 				//posto que deve tambem considerar o valor reajustado para calcular o percentual do item junto ao contrato
 				$percSupressaoItemContrato = 100*$vlItemMATERTemp/$vlMATERAtualizado;
-				echoo("Confirmar se o percentual do item '$chaveitem' 100% suprimido está correto.");
+				echoo("Confirmar se o percentual do item '$chaveitem' 100% alterado está correto.");
 			}
 				
 			//varDumpAdmin($percAcrescimo);
@@ -4492,6 +4492,33 @@ function getArrayPercentuaisExecucaoContrato($vocontratoinfo, $vlMaterAtualizado
 
 /**
  * 
+ * @param voContratoEventoItem $voitem
+ */
+function consultarItemEventoAlteracaoQualitativa($voitem){
+    $filtro = new filtroManterContratoEventoItem(false);
+    $vocontratoevento = $voitem->vocontratoevento;
+    $vocontrato = $vocontratoevento->vocontrato;
+    $vocontratoeventoconsulta = new voContratoEvento();
+    $vocontratoeventoconsulta->vocontrato = new vocontrato();
+    
+    $vocontratoeventoconsulta->vocontrato->anoContrato = $vocontrato->anoContrato;
+    $vocontratoeventoconsulta->vocontrato->cdContrato = $vocontrato->cdContrato;
+    $vocontratoeventoconsulta->vocontrato->tipo = $vocontrato->tipo;
+    $vocontratoeventoconsulta->vocontrato->sqEspecie = null;
+    
+    $vocontratoeventoconsulta->tp = dominioTipoContratoEvento::$CD_TIPO_ACRESCIMO;
+    $vocontratoeventoconsulta->inCaracteristicas = dominioCaracteristicasContratoEvento::$CD_QUALITATIVO;
+    
+    $filtro->cdItem = $voitem->cdItem;
+    $filtro->sqLote = $voitem->sqLote;
+    $filtro->voContratoEvento = $vocontratoeventoconsulta;
+    $dbitem = new dbContratoEventoItem();
+    $colecao = $dbitem->consultarTelaConsultaFiltro($filtro);
+    //varDumpAdmin($colecao); 
+    return $colecao;
+}
+/**
+ * 
  * @param voContratoInfo $vocontratoinfo
  * @param string $vlMaterAtualizadoTela
  * @param boolean $trazerSomenteAssinados
@@ -4500,6 +4527,7 @@ function getArrayPercentuaisExecucaoContrato($vocontratoinfo, $vlMaterAtualizado
  */
 function getPercentuaisExecucaoContratoSimples($vocontratoinfo, $vlMaterAtualizadoTela, $trazerSomenteAssinados=true){
     $arraycolecao = getColecaoExecucaoItensPorContratoInfoArray($vocontratoinfo, $trazerSomenteAssinados, true);
+    $isContratoPorLote = existeItemNoArrayOuString(dominioCaracteristicasContratoInfo::$CD_CONTRATO_POR_LOTE, $vocontratoinfo->inCaracteristicas);    
         
     $colecao = $arraycolecao[0];
     $colecaoItemTermo = $arraycolecao[1];
@@ -4521,33 +4549,38 @@ function getPercentuaisExecucaoContratoSimples($vocontratoinfo, $vlMaterAtualiza
             $tam = sizeof($arrayEvolucao);
             $voitemMater = $arrayEvolucao[$tam-1];
             $voitemAtualizado = $arrayEvolucao[0];
-            
+                        
             $voitemMaterAtualizado =  clone $voitemMater;
             $voitemMaterAtualizado->setVlItemAtualizado($voitemAtualizado->vlUnitario, $voitemAtualizado->fator);
             
             $vlItemMATERTemp = $voitemMater->vlItem;            
             $vlItemMATERAtualizado = $voitemMaterAtualizado->vlItem;            
-            $vlMATERAtualizado += $vlItemMATERAtualizado;
-            
             //varDumpAdmin(array_diff_key($array1, $arrayEvolucao));
             //varDumpAdmin("$qtdEventosPorItemAtual < $qtdEventosPorItemInicial");
             //LOGICA ERRADA: aqui diz que se o qtd de eventos de 1 item for menor que o de outro (qq q seja), sera SUPRESSAO
             //mas esquece de analisar a sequencia, pq mesmo com 1 evento a menos, esse item pode ter sido acrescido de forma qualitativa - ENTAO NAO FUNCIONA
             $isAcrescimoQualitativo = false;
-            //varDumpAdmin("$qtdEventosPorItemAtual < $qtdEventosPorItemInicial");
-            if($qtdEventosPorItemAtual < $qtdEventosPorItemInicial){
-                //$voiteminicialtemp = new voContratoEventoItem();
-                $voiteminicialtemp = $arrayEvolucao[0];
-                $isAcrescimoQualitativo = existeItemNoArrayOuString(dominioCaracteristicasContratoEvento::$CD_QUALITATIVO, $voiteminicialtemp->vocontratoevento->inCaracteristicas);
+            
+            if($qtdEventosPorItemAtual < $qtdEventosPorItemInicial){                
+                $voiteminicialtemp = $arrayEvolucao[0];                
+                
+                $colecaoitemqlt = consultarItemEventoAlteracaoQualitativa($voiteminicialtemp);
+                $isAcrescimoQualitativo = !isColecaoVazia($colecaoitemqlt);
                 //varDumpAdmin($chaveitem);
+                //$voiteminicialtemp = new voContratoEventoItem();
                 $arrayTermoEventoExclusao = array_diff($arrayEventosPorItemInicial,$arrayEvolucaoItemTermo);
                 if(!$isAcrescimoQualitativo){
                     $arrayItemExclusao[$chaveitem] = $arrayTermoEventoExclusao;
                 }else{
-                    echo "Confirmar se o item '$chaveitem' de fato foi acrescido qualitativamente!";
+                    $arrayItemAcrescidoQLT[] = $chaveitem;
                 }
                 //varDumpAdmin($arrayTermoEventoExclusao);
             }
+            
+            //se for acrescimo qlt, o item nao esta originalmente no MATER
+            if(!$isAcrescimoQualitativo){
+                $vlMATERAtualizado += $vlItemMATERAtualizado;
+            }            
             
             //ALTERACAO 12/11/2025 posto que os itens seguintes deixavam de ser validados
             //ainda q tivesse sido suprimidos, pq $qtdEventosPorItemInicial era atualizado
@@ -4559,8 +4592,7 @@ function getPercentuaisExecucaoContratoSimples($vocontratoinfo, $vlMaterAtualiza
         //varDumpAdmin($arrayItemExclusao);
                  
         $chaveitemAtual = 0;
-        foreach ($colecao as $chaveitem => $arrayEvolucao){
-            //echooAdmin($chaveitem);
+        foreach ($colecao as $chaveitem => $arrayEvolucao){            
             $vlTotalAcrescidoItem = 0;
             $vlTotalSuprimidoItem = 0;
             $vlTotalSuprimidoItemContrato = 0;
@@ -4572,6 +4604,11 @@ function getPercentuaisExecucaoContratoSimples($vocontratoinfo, $vlMaterAtualiza
             $voitemATUALIZADO = $arrayEvolucao[0];
             //$voitemATUALIZADO = new voContratoEventoItem();
             $sqLoteAtual = $voitemATUALIZADO->sqLote;
+            //varDumpAdmin($sqLoteAtual);
+            //registra quantos lotes tem o MATER
+            if($colecaoSqLote == null || !in_array($sqLoteAtual, $colecaoSqLote)){
+                $colecaoSqLote[] = $sqLoteAtual;
+            }            
                                                 
             $vlItemMATERTemp = $voitemMater->vlItem;             
             $vlItemATUALTemp = $voitemATUALIZADO->vlItem;
@@ -4584,24 +4621,32 @@ function getPercentuaisExecucaoContratoSimples($vocontratoinfo, $vlMaterAtualiza
                         
             $QTDRelativaItemMATERTemp = $voitemMater->getQTDRelativaPercentual();      
             $QTDRelativaItemATUALTemp = $voitemATUALIZADO->getQTDRelativaPercentual();
+            //verifica se o item teve acrescimo qualitativo            
+            $isAcresciomQLTItem = false;
             //verifica se o item teve supressao 100%
+            $isSupressaoTotal = false;
             if($arrayItemExclusao != null){
                 //como a estrutura traz o valor mater atualizado e o valor ATUAL, presume o tamanho do array como 2
                 //se o tamanho do array for menor que 2, quer dizer que o item do mater nao encontra-se mais ou que teve um acrescimo qualitativo                
                 $isSupressaoTotal = array_key_exists($chaveitem, $arrayItemExclusao);
                 if($isSupressaoTotal){
                     $QTDRelativaItemATUALTemp = 0;
-                    $vlItemATUALTemp = 0;
+                    //$vlItemATUALTemp = 0;
+                }
+            }            
+
+            if($arrayItemAcrescidoQLT != null){
+                $isAcresciomQLTItem = in_array($chaveitem, $arrayItemAcrescidoQLT);
+                if($isAcresciomQLTItem){
+                    $QTDRelativaItemMATERTemp = 0;
                 }
             }
-            
+                        
             $tpEvento = $voitemATUALIZADO->vocontratoevento->tp;
             $qtdDiferenca = subtrair($QTDRelativaItemATUALTemp,$QTDRelativaItemMATERTemp);
-            /*if($voitemATUALIZADO->sqLote == 2){
-                //varDumpAdmin($voitemATUALIZADO);
-                varDumpAdmin("item $chaveitem : $QTDRelativaItemATUALTemp - $QTDRelativaItemMATERTemp qtd: " . $voitemATUALIZADO->qtd);
-                varDumpAdmin($isSupressaoTotal);                
-            }*/
+
+           //varDumpAdmin($voitemATUALIZADO);
+            //varDumpAdmin("item $chaveitem : $QTDRelativaItemATUALTemp - $QTDRelativaItemMATERTemp qtd: " . $voitemATUALIZADO->qtd);
             
             $isAcrescimo = $qtdDiferenca > 0;
             $isSupressao = $qtdDiferenca < 0;
@@ -4610,12 +4655,11 @@ function getPercentuaisExecucaoContratoSimples($vocontratoinfo, $vlMaterAtualiza
             //$vlDiferenca = $voitemMater->getVlItemOpcional(null, $qtdDiferenca);
             
             $vlDiferencaCalculado = $qtdDiferenca * $voitemATUALIZADO->fator * $vlUnitAtual;
+            //varDumpAdmin("$chaveitem $qtdDiferenca");
             if($isAcrescimo){                                            
                 $vlTotalAcrescidoItem = $qtdDiferenca;
                 $vlDiferenca = $vlTotalAcrescidoItemContrato = $vlDiferencaCalculado;
                 //para ajudar na diferenciacao entre acrescimo e reajuste referente ao lote
-                //CONFIRMAR SE FUNCIONA
-                $arrayItemAcrescidoLote[] = $sqLoteAtual;
             }elseif($isSupressao){
                 $vlTotalSuprimidoItem = $qtdDiferenca;
                 $vlDiferenca = $vlTotalSuprimidoItemContrato = $vlDiferencaCalculado;                                
@@ -4628,56 +4672,69 @@ function getPercentuaisExecucaoContratoSimples($vocontratoinfo, $vlMaterAtualiza
             }            
                         
             $percAcrescimoItemContrato = 100*$vlTotalAcrescidoItemContrato/$vlMATERAtualizado;
-            $percSupressaoItemContrato = 100*$vlTotalSuprimidoItemContrato/$vlMATERAtualizado;            
-
+            $percSupressaoItemContrato = 100*$vlTotalSuprimidoItemContrato/$vlMATERAtualizado;
+                        
             if($isSupressaoTotal){
                 $percSupressao = 100;
                 //verificar o que acontece quando tem reajuste, se o valor vlItemMATERTemp esta correto
                 //posto que deve tambem considerar o valor reajustado para calcular o percentual do item junto ao contrato
                 $percSupressaoItemContrato = 100*$QTDRelativaItemMATERTemp/$vlMATERAtualizado;
-                echoo("Confirmar se o percentual do item '$chaveitem' 100% suprimido está correto.");
+                echoo("Confirmar se o percentual do item '$chaveitem' 100% alterado está correto.");
             }
 
             $percAcrescimo = round($percAcrescimo, 4);
             $percSupressao = round($percSupressao, 4);
             $percAcrescimoItemContrato = round($percAcrescimoItemContrato, 4);
             $percSupressaoItemContrato = round($percSupressaoItemContrato, 4);
+            //varDumpAdmin($percSupressaoItemContrato);
             
             $retorno[$chaveitem]=array($percAcrescimo,$percSupressao,$percAcrescimoItemContrato,$percSupressaoItemContrato);
-            
+                        
             //$voitemMater = new voContratoEventoItem();
             //PARA CALCULAR O VALOR DO LOTE
-            $sqloteItem = $voitemMater->sqLote;            
+            $sqloteItemMATER = $voitemMater->sqLote;            
             //SOMA O VALOR POR LOTE PARA UM ITEM APENAS,posto que os dados dos itens sao duplicados
             //se forem iguais, eh pq ja somou
             $issomarlote = $chaveitemAtual != $chaveitem;
             if($issomarlote){
                 //PARA CALCULAR O VALOR DO LOTE, por isso nao se usa aqui o qtdreferencial
                 //$arrayLoteMater = acumularSomaPorLote($sqloteItem, $vlItemMATERTemp, $arrayLoteMater);
-                $arrayLoteMater = acumularSomaPorLote($sqloteItem, $vlItemMATERAtualizado, $arrayLoteMater);
-                $arrayLoteAtual = acumularSomaPorLote($sqloteItem, $vlItemATUALTemp, $arrayLoteAtual);                
+                if(!$isAcresciomQLTItem){
+                    //se o item foi acrescido qualitativo, nao vai compor o MATER
+                    $arrayLoteMater = acumularSomaPorLote($sqloteItemMATER, $vlItemMATERAtualizado, $arrayLoteMater);
+                }  
+                if(!$isSupressaoTotal){
+                    //se o item foi totalmente suprimido, nao vai compor o ATUAL
+                    $arrayLoteAtual = acumularSomaPorLote($sqloteItemMATER, $vlItemATUALTemp, $arrayLoteAtual);
+                }                                
                 $chaveitemAtual = $chaveitem;
             }
         }  
-                
-        //GUARDA OS VALORES DO LOTES
-        //transforma o array do lote atual para incluir o percentual alterado
-        foreach ($arrayLoteAtual as $sqlote => $vlAtual){
-            $vlMater =  $arrayLoteMater[$sqlote];
-            $dif = $vlAtual - $vlMater;
-            $percent = $dif/$vlMATERAtualizado;   
-            $percent = round($percent, 4);
+        
+        foreach ($colecaoSqLote as $itemSqLote){
+            $isLoteSupressaoTotal = isColecaoVazia($arrayLoteAtual) || !array_key_exists($itemSqLote, $arrayLoteAtual);
+            //varDumpAdmin($itemSqLote);
+            //varDumpAdmin($isLoteSupressaoTotal);
             
-            $temAcrescimoNoLote = false;
-            if($arrayItemAcrescidoLote != null){
-                $temAcrescimoNoLote = in_array($sqloteItem, $arrayItemAcrescidoLote);
+            //GUARDA OS VALORES DO LOTES
+            //transforma o array do lote atual para incluir o percentual alterado
+            if($isLoteSupressaoTotal){
+                $vlAtual = 0; //pq foi suprimido
+            }else{      
+                $vlAtual = $arrayLoteAtual[$itemSqLote];
             }
             
-            $arrayLoteAtual[$sqlote] = array($vlAtual, $percent, $temAcrescimoNoLote);
-        }
+            $vlAtual = $arrayLoteAtual[$itemSqLote];
+            $vlMater =  $arrayLoteMater[$itemSqLote];
+            $dif = $vlAtual - $vlMater;
+            $percent = $dif/$vlMATERAtualizado;
+            $percent = round($percent, 4);
+            //varDumpAdmin($dif ."/". $vlMATERAtualizado);
+            $arrayLoteAtual[$itemSqLote] = array($vlAtual, $percent);            
+        }    
+        
         $retorno[voContratoEventoItem::$nmAtrSqLote]=array($arrayLoteMater, $arrayLoteAtual);        
-    }
-    
+    } 
     return $retorno;
 }
 
@@ -8016,5 +8073,63 @@ function acumularSomaPorLote(string $lote, float $valor, array $somas=null): arr
     return $somas;
 }
 
+function getHTMLLinhaLoteTelaPercentuais($sqlote, $sqloteAtual, $arrayLoteMater=null, $arrayLoteAtual=null){
+    $classlinha="tabeladadosdestacadoazul";
+    $classlinhadireita="tabeladadosdestacadoazulalinhadodireita";
+    if($sqlote != $sqloteAtual){
+        $titulo = getTextoHTMLDestacado("LOTE " . complementarZerosAEsquerda($sqlote), "white", false);
+        $html = "<TR>
+            <TD class='$classlinha' colspan=4> &nbsp;$titulo</TD>";
+        //varDumpAdmin($arrayLoteAtual);
+        if($arrayLoteMater != null){
+            $vlLoteMater = $arrayLoteMater[$sqlote];
+            $vlLoteAtual = $arrayLoteAtual[$sqlote][0];
+            $percentLoteAtual = $arrayLoteAtual[$sqlote][1];            
+            $vlLoteMaterStr = getMoeda($vlLoteMater);
+            $vlLoteAtualStr = getMoeda($vlLoteAtual);
+            $percentLoteAtualStr = getMoeda(100*$percentLoteAtual);
+            
+            $diferenca = $vlLoteAtual-$vlLoteMater;
+            $diferencaStr = getMoeda($diferenca);
+            //varDumpAdmin($diferenca);
+            $isAcrescimo = $diferenca > 0;
+            $isSupressao = $diferenca < 0;
+            $isNeutro = isZero($diferenca);
+            $dsTipo = "(+)";
+            if($isSupressao){
+                $dsTipo = "(-)";
+            }else if($isNeutro){
+                $dsTipo = "";
+            }
+            
+            /*varDumpAdmin($vlLoteMater);
+            varDumpAdmin($vlLoteAtual);
+            varDumpAdmin($diferenca);            
+            varDumpAdmin($diferenca/$vlLoteMater);*/
+            
+            $idItemLoteMaterAtual = getIdComponenteHTMLPorChave($sqlote, voContratoEventoItem::$idCampoVlMATERAtualizadoContrato);
+            $idItemLoteAtual = getIdComponenteHTMLPorChave($sqlote, voContratoEventoItem::$idCampoVlAtualContrato);
+            
+            $dslote = getTextoHTMLDestacado("$dsTipo $diferencaStr ($percentLoteAtualStr %)", "white", false);
+            //$vlLoteMaterStr = getTextoHTMLDestacado($vlLoteMaterStr, "white", false);
+            //$vlLoteAtualStr = getTextoHTMLDestacado($vlLoteAtualStr, "white", false);
+            
+            $arraybotaovalor = array($idItemLoteMaterAtual, $idItemLoteMaterAtual, $vlLoteMaterStr, "camporeadonlyalinhadodireita");
+            $arraybotaovalor[6] = "readonly";
+            $vlLoteMaterStr = getInputTextGenerico($arraybotaovalor);
+            
+            $arraybotaovalor[0] = $idItemLoteAtual;
+            $arraybotaovalor[1] = $idItemLoteAtual;
+            $arraybotaovalor[2] = $vlLoteAtualStr;
+            $vlLoteAtualStr = getInputTextGenerico($arraybotaovalor);
+            
+            $html .= "<TD class='$classlinhadireita' halign='rigth' colspan=4> &nbsp;$vlLoteMaterStr</TD>";
+            $html .= "<TD class='$classlinhadireita' halign='rigth' colspan=3 nowrap> &nbsp;$dslote</TD>";
+            $html .= "<TD class='$classlinhadireita' halign='rigth' colspan=1> &nbsp;$vlLoteAtualStr</TD>";
+        }
+        $html .= "</TR>";
+    }
+    return $html;
+}
 
 ?>

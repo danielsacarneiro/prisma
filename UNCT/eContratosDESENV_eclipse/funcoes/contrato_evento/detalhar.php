@@ -284,7 +284,7 @@ function confirmar() {
                         
                         //varDumpAdmin("$vlItem ,$vlitemAnterior , $vlitemmateratual");
                        ?>        
-		<TR>	
+		<TR class="dados">	
                     <TD class="tabeladados" nowrap><?php echo complementarZerosAEsquerda($voAtual->sqLote);?></TD>
                     <TD class="tabeladados" nowrap><?php echo complementarCharAEsquerda($voAtual->cdItem, "0", TAMANHO_CODIGOS_SAFI);?></TD>
                     <?=$strInfoPercentuais?>

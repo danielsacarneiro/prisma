@@ -39,7 +39,7 @@ class dbContratoEventoItem extends dbprocesso {
 
 	/**
 	 * 
-	 * @param string $filtro
+	 * @param filtroManterContratoEventoItem $filtro
 	 * @return string
 	 */
 	function consultarTelaConsultaFiltro($filtro) {

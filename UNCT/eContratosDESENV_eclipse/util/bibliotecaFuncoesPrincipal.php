@@ -1177,6 +1177,7 @@ function removerNaoNumericosPermitindoLetras($str){
 }
 
 function existeItemNoArrayOuString($item, $arrayOuString, $casesensitive = true){
+    //$retorno = false;
 	//varDumpAdmin($arrayOuString);
 	if(isAtributoValido($arrayOuString)){
 		

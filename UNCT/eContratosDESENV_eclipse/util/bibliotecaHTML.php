@@ -3513,57 +3513,5 @@ function getHTMLLinhaTituloSeparacaoColecao($titulo, $fatoratual, $fatorcomparac
     return $html;
 }
 
-function getHTMLLinhaLoteTelaPercentuais($sqlote, $sqloteAtual, $arrayLoteMater=null, $arrayLoteAtual=null){
-    $classlinha="tabeladadosdestacadoazul";
-    $classlinhadireita="tabeladadosdestacadoazulalinhadodireita";
-    if($sqlote != $sqloteAtual){
-        $titulo = getTextoHTMLDestacado("LOTE " . complementarZerosAEsquerda($sqlote), "white", false);        
-        $html = "<TR>
-            <TD class='$classlinha' colspan=4> &nbsp;$titulo</TD>";
-        //varDumpAdmin($arrayLoteAtual);
-        if($arrayLoteMater != null){            
-            $vlLoteMater = $arrayLoteMater[$sqlote];
-            $vlLoteAtual = $arrayLoteAtual[$sqlote][0];
-            $percentLoteAtual = $arrayLoteAtual[$sqlote][1];
-            
-            $vlLoteMaterStr = getMoeda($vlLoteMater);
-            $vlLoteAtualStr = getMoeda($vlLoteAtual);
-            $percentLoteAtualStr = getMoeda(100*$percentLoteAtual);
-            
-            $diferenca = $vlLoteAtual-$vlLoteMater;
-            $diferencaStr = getMoeda($diferenca);
-            //varDumpAdmin($diferenca);
-            $isAcrescimo = $diferenca > 0;
-            $isSupressao = $diferenca < 0;
-            $dsTipo = "(+)";
-            if($isSupressao){
-                $dsTipo = "(-)";
-            }            
-            
-            $idItemLoteMaterAtual = getIdComponenteHTMLPorChave($sqlote, voContratoEventoItem::$idCampoVlMATERAtualizadoContrato);
-            $idItemLoteAtual = getIdComponenteHTMLPorChave($sqlote, voContratoEventoItem::$idCampoVlAtualContrato);
-            
-            $dslote = getTextoHTMLDestacado("$dsTipo $diferencaStr ($percentLoteAtualStr %)", "white", false);
-            //$vlLoteMaterStr = getTextoHTMLDestacado($vlLoteMaterStr, "white", false);
-            //$vlLoteAtualStr = getTextoHTMLDestacado($vlLoteAtualStr, "white", false);
-            
-            $arraybotaovalor = array($idItemLoteMaterAtual, $idItemLoteMaterAtual, $vlLoteMaterStr, "camporeadonlyalinhadodireita");
-            $arraybotaovalor[6] = "readonly";
-            $vlLoteMaterStr = getInputTextGenerico($arraybotaovalor);
-            
-            $arraybotaovalor[0] = $idItemLoteAtual;
-            $arraybotaovalor[1] = $idItemLoteAtual;
-            $arraybotaovalor[2] = $vlLoteAtualStr;            
-            $vlLoteAtualStr = getInputTextGenerico($arraybotaovalor);
-            
-            $html .= "<TD class='$classlinhadireita' halign='rigth' colspan=4> &nbsp;$vlLoteMaterStr</TD>";
-            $html .= "<TD class='$classlinhadireita' halign='rigth' colspan=3 nowrap> &nbsp;$dslote</TD>";
-            $html .= "<TD class='$classlinhadireita' halign='rigth' colspan=1> &nbsp;$vlLoteAtualStr</TD>";            
-        }
-        $html .= "</TR>";        
-    }
-    return $html;
-}
-
 
 

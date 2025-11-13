@@ -152,6 +152,15 @@ class filtroManterContratoEventoItem extends filtroManter {
 			$conector = "\n AND ";
 		}
 		
+		$inCaracteristicas = $this->voContratoEvento->inCaracteristicas;
+		if (isAtributoValido($inCaracteristicas)) {
+		    //varDumpAdmin($inCaracteristicas);
+		    $inOrAnd = "OR";
+		    $strFiltroCarac = getSQLBuscarStringCampoSeparador($inCaracteristicas, voContratoEvento::$nmAtrInCaracteristicas, $inOrAnd, true, true);
+		    $filtro = $filtro . $conector . $strFiltroCarac;
+		    $conector  = "\n AND ";
+		}		
+		
 		if (isAtributoValido($this->dtReferenciaParaTermoAnterior)) {
 			//atualmente o comparador considera o IGUAL para funcionar quando o item foi alterado PELO MESMO TERMO, NA MESMA DATA, so que com um evento distinto
 			// Verificar se isso causa impacto em outras situacoes em que eventualmente NAO SEJA PERMITIDA a comparacao com IGUAL
