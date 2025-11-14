@@ -84,10 +84,11 @@ function getModeloPublicacaoPreenchido($registrobanco, $isARP=false, $usarValorA
 		$isAcrescimo = isAtributoValido($carac) && existeItemNoArrayOuString(dominioTipoDemandaContrato::$CD_TIPO_ACRESCIMO, $carac);
 		$isSupressao = isAtributoValido($carac) && existeItemNoArrayOuString(dominioTipoDemandaContrato::$CD_TIPO_SUPRESSAO, $carac);
 		$isReajuste = isAtributoValido($carac) && existePeloMenosUmItemNoArrayOuString(array_keys(dominioTipoDemandaContrato::getColecaoAlteraVLUnitario()), $carac);
+		$isEncerramento = in_array($termo->cdEspecie, dominioEspeciesContrato::getColecaoTermosEncerramento());
 		$isAumentaValor = isAtributoValido($carac) && existePeloMenosUmItemNoArrayOuString(array_keys(dominioTipoDemandaContrato::getColecaoAumentoDespesa()), $carac);
 		
 		$objeto = $termo->objeto;
-		$resumirobjeto = $isprorrog || $isAcrescimo || $isSupressao || $isReajuste;
+		$resumirobjeto = $isprorrog || $isAcrescimo || $isSupressao || $isReajuste || $isEncerramento;
 		if($resumirobjeto){
 			$conectemp = "";
 			if($isprorrog){
@@ -106,7 +107,10 @@ function getModeloPublicacaoPreenchido($registrobanco, $isARP=false, $usarValorA
 				$definicaoobjeto .= $conectemp."Reajuste";
 				$conectemp = ",";
 			}
-		
+			if($isEncerramento){
+			    $definicaoobjeto .= $conectemp."Extinção";
+			    $conectemp = ",";
+			}		
 			$objeto = "$definicaoobjeto Contratual";
 		}
 		
