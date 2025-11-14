@@ -3097,6 +3097,7 @@ function formatarTpDemandaContrato($tpdemandacontrato){
 
 /** 
  * @param stdClassSEIUnidadeProcedimentoAberto[] $colecao
+ * * @return stdClassSEIUnidadeProcedimentoAberto
  */
 function getColecaoUnidadesAbertasGEAC($colecao){
     $retorno = null;

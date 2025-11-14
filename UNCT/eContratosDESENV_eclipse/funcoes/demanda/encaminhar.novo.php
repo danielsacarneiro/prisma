@@ -597,12 +597,13 @@ async function isFormularioValido() {
 		if(colecaoSetorDespacho != null){
 			//tem setor indicado no despacho pra validar se o encaminhamento vai pro local correto
 			var campoSetorDestino = getElementByIdValido("<?=voDemandaTramitacao::$nmAtrCdSetorDestino?>");
-			var setorDestino = campoSetorDestino.value; 
-			var setorEncontrado = colecaoSetorDespacho[0];
+			var setorDestino = campoSetorDestino.value;
+			//alert(colecaoSetorDespacho); 
+			var setorEncontrado = colecaoSetorDespacho[colecaoSetorDespacho.length-1];
 			var setorDestinoDS = colecaoSetor[setorDestino];
-			if(setorDestino != null &&  setorEncontrado != setorDestinoDS){
-				//retorno = confirm("ATENÇÃO: o despacho menciona setor '" + setorEncontrado + "' distinto daquele selecionado '" + setorDestinoDS + "' para envio! Deseja Continuar?");
-				retorno = confirm("ATENÇÃO: o setor destino '" + setorDestinoDS + "' é DISTINTO daquele encontrado no despacho '" + setorEncontrado + "'! Deseja Continuar?");
+			//if(setorDestino != null &&  setorEncontrado != setorDestinoDS){
+			if(setorDestino != null &&  colecaoSetorDespacho.indexOf(setorDestinoDS) == -1){				
+				retorno = confirm("ATENÇÃO: o setor destino '" + setorDestinoDS + "' é DISTINTO daquele(s) encontrado(s) no despacho '" + colecaoSetorDespacho + "'! Deseja Continuar?");
 				if(!retorno){
 					return false; 
 				}

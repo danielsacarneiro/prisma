@@ -113,7 +113,9 @@ function isFormularioValido() {
 		echo getColecaoComoVariavelJS(dominioProrrogacaoContrato::getColecao(), $nmVarJSInProrrogacao);
 	?>
 			
-	var isProrrogGeral = inProrrog == "<?=dominioProrrogacaoContrato::$CD_NAO_SEAPLICA?>" || inProrrog == "<?=dominioProrrogacaoContrato::$CD_NOVA_LEI_LICITACOES?>";
+	var isProrrogGeral = inProrrog == "<?=dominioProrrogacaoContrato::$CD_NAO_SEAPLICA?>" 
+		|| inProrrog == "<?=dominioProrrogacaoContrato::$CD_ART57_PAR_1?>" 
+		|| inProrrog == "<?=dominioProrrogacaoContrato::$CD_NOVA_LEI_LICITACOES?>";
 	if(isProrrogGeral){
 		campoProrrogacao.focus();
 		exibirMensagem("INFORMAÇÃO: Utilize o tipo de prorrogação '"+<?=$nmVarJSInProrrogacao?>[inProrrog]+"' apenas de forma SUBSIDIÁRIA às outras opções.");

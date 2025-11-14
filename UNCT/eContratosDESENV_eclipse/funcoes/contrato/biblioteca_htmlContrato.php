@@ -4110,7 +4110,12 @@ function validarItensContrato($vocontratoTemp, $vocontratoinfo=null, $levantaExc
 					//varDumpAdmin($vocontratoeventotemp);
 					//varDumpAdmin($vocontratoeventotemp->vocontrato);
 					//PORQUE ESSE AQUI TAMBEM NAO EH PRA CONSULTAR OS ASSINADOS??????
-					$arrayvlAtual = getValorReferencialContratoArray($vocontratoeventotemp->vocontrato, $vocontratoinfo);
+					//lembrar que deve excluir o contrato que esta em processo de alteracao, pra pegar o anterior a ele e validar
+					
+				    $vocontratoconsulta = $vocontratoeventotemp->vocontrato;
+					//$arrayvlAtual = getValorReferencialContratoArray($vocontratoeventotemp->vocontrato, $vocontratoinfo);
+					$arrayvlAtual = getValorReferencialContratoArray($vocontratoconsulta, $vocontratoinfo, null, false, false, true);					
+					
 					$vlAcomparar = $arrayvlAtual[0];
 					$numMesesVlAcomparar = $arrayvlAtual[1];
 					$infoComplementar = ", para '$numMesesVlAcomparar' meses.";
@@ -5407,9 +5412,18 @@ function getValorReferencialContrato($vocontrato, $voContratoInfoPK = null, $vlG
 	return getValorReferencialContratoArray($vocontrato, $voContratoInfoPK, $vlGlobalPAraConverterEmReferencial)[0];
 }
 
-function getValorReferencialContratoArray($vocontrato, $voContratoInfoPK = null, $vlGlobalPAraConverterEmReferencial=null, $inTrazerUltimoSeVigenciaEncerrada=false, $inTrazerSomenteAssinados=false){
-	$array = getNumMesesUltimaProrrogContratoEventoArray($vocontrato, $vocontrato->dtVigenciaInicial, false, true, $voContratoInfoPK, $inTrazerUltimoSeVigenciaEncerrada, true, $inTrazerSomenteAssinados);
-	 
+/**
+ * 
+ * @param vocontrato $vocontrato
+ * @param voContratoInfo $voContratoInfoPK
+ * @param string $vlGlobalPAraConverterEmReferencial
+ * @param boolean $inTrazerUltimoSeVigenciaEncerrada
+ * @param boolean $inTrazerSomenteAssinados
+ * @param boolean $excluirTermoDaConsulta 
+ * @return number[]
+ */
+function getValorReferencialContratoArray($vocontrato, $voContratoInfoPK = null, $vlGlobalPAraConverterEmReferencial=null, $inTrazerUltimoSeVigenciaEncerrada=false, $inTrazerSomenteAssinados=false, $excluirTermoDaConsulta=false){  
+    $array = getNumMesesUltimaProrrogContratoEventoArray($vocontrato, $vocontrato->dtVigenciaInicial, $excluirTermoDaConsulta, true, $voContratoInfoPK, $inTrazerUltimoSeVigenciaEncerrada, true, $inTrazerSomenteAssinados);		 
 	$numMeses = $array[0];
 	$vocontratoTemp = $array[1];
 	
@@ -7395,7 +7409,7 @@ function validaValorItemContrato($vocontrato, $levantarExcecao = true, $msgCompl
 		//traz os dados convertidos pra HTML
 		//$vocontrato = new vocontrato();
 		if($vocontratoeventoatual == null){
-			throw new excecaoGenerica("Inexiste evento, nada data consultada, para o termo : " . $vocontrato->getMensagemRetornoTelaSucesso());
+			throw new excecaoGenerica("Inexiste evento, na data consultada, para o termo : " . $vocontrato->getMensagemRetornoTelaSucesso());
 		}
 		$vocontratoeventoatual->setDadosParaHTML();
 		//$vocontratoeventoatual = new voContratoEvento();

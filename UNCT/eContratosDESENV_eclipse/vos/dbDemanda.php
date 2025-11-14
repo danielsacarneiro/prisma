@@ -3500,6 +3500,11 @@ class dbDemanda extends dbprocesso {
 	    $sei = $voDemanda->prt;
 	    $seihtml = getSEIExibicaoPadraoEconti($sei);
 	    $situacaodemanda = $voDemanda->situacao;
+	    $tpDemanda = $voDemanda->tipo;
+	    $vocontrato = $voDemanda->getContrato();
+	    if(dominioTipoDemanda::isContratoObrigatorio($tpDemanda) && !isContratoValido($vocontrato)){
+	        return validaLevantaExcecao(new excecaoAtributoInvalido("Contrato não informado para a demanda em questão."), $levantarExcecao);
+	    }
 	    
 	    if(!isAtributoValido($sei)){
 	        return validaLevantaExcecao(new excecaoAtributoInvalido("SEI obrigatório para processamento da demanda."), $levantarExcecao);
@@ -3526,11 +3531,23 @@ class dbDemanda extends dbprocesso {
 	    }
 	    
 	    $unidadeAberto =  $colecaoGEAC[0];
+	    //$unidadeDestino = new stdClassSEIUnidade($ret);
 	    $unidadeDestino = $unidadeAberto->Unidade;
 	    $idunidade = $unidadeDestino->IdUnidade;
 	    $isunidadeGEAC = dominioTabelas::isUnidadeGEAC($idunidade);
+	    
 	    if(!$isunidadeGEAC){
 	        return validaLevantaExcecao(new excecaoGenerica("Processamento permitido apenas para a unidade de contratos.", 0, null, $voDemanda), $levantarExcecao);
+	    }else{
+	        $isunidadeGEAC_Apost = dominioTabelas::isUnidadeGEACApost($idunidade);
+	        //se o termo nao for apost e vier de GEAC APost, levante a exececao
+	        if($isunidadeGEAC_Apost && !in_array($vocontrato->cdEspecie, dominioEspeciesContrato::getColecaoTermosApostilamentos())){
+	            return validaLevantaExcecao(new excecaoAtributoInvalido("Erro ao tratar demanda SEM APOSTILAMENTO para o SETOR '".$unidadeDestino->Sigla."'."), $levantarExcecao);
+	        }
+	        
+	        if(!$isunidadeGEAC_Apost && in_array($vocontrato->cdEspecie, dominioEspeciesContrato::getColecaoTermosApostilamentos())){
+	            return validaLevantaExcecao(new excecaoAtributoInvalido("Erro ao tratar demanda de APOSTILAMENTO para o SETOR '".$unidadeDestino->Sigla."'."), $levantarExcecao);
+	        }	        
 	    }
 	    
 	    /*$usuAtribuicao = $unidadeAberto->UsuarioAtribuicao;

@@ -1429,7 +1429,8 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 		$nmTabAtualOld = static::$NmTabContratoATUAL;
 		
 		$arrayatributosconsolidado = static::getColecaoNomeAtributosTabelaContratoConsolidada();		
-		$nmatribAssinaturaAtual = $this->getNmAtributoConsolidado(vocontrato::$nmAtrDtAssinaturaContrato, $nmTabAtualOld, $arrayatributosconsolidado);			
+		$nmatribAssinaturaAtual = $this->getNmAtributoConsolidado(vocontrato::$nmAtrDtAssinaturaContrato, $nmTabAtualOld, $arrayatributosconsolidado);
+		
 		$nmatribFimVigencia = $this->getNmAtributoConsolidado(vocontrato::$nmAtrDtVigenciaFinalContrato, $nmTabAtualOld, $arrayatributosconsolidado);
 		$nmatribVlGlobal = $this->getNmAtributoConsolidado(vocontrato::$nmAtrVlGlobalContrato, $nmTabAtualOld, $arrayatributosconsolidado);
 		
@@ -1968,9 +1969,12 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 				$arrayatributosconsolidado = static::getColecaoNomeAtributosTabelaContratoConsolidada();
 			}
 			//o nome correto do contrato atual consolidado
-			$retorno = $arrayatributosconsolidado[$nmatributo];
-			
+			$retorno = $arrayatributosconsolidado[$nmatributo];			
 			//varDumpAdmin($retorno);
+		}
+		
+		if(!isAtributoValido($retorno)){
+		    echoo("Atributo ordenação '$nmatributo' não encontrado.");
 		}
 	
 		return $retorno;
@@ -2004,6 +2008,7 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 		$arrayAtribTermoAtual[$nmTabOpcional.vocontrato::$nmAtrVlGlobalContrato] =filtroConsultarContratoConsolidacao::$NmColVlGlobalConsolidado;
 		$arrayAtribTermoAtual[$nmTabOpcional.vocontrato::$nmAtrNumEmpenhoContrato] =filtroConsultarContratoConsolidacao::$NmColEmpenhoConsolidado;
 		$arrayAtribTermoAtual[$nmTabOpcional.vocontrato::$nmAtrInCaracteristicas] =filtroConsultarContratoConsolidacao::$NmColInCaracteristicasConsolidado;
+		$arrayAtribTermoAtual[$nmTabOpcional.vocontrato::$nmAtrDtAssinaturaContrato] =filtroConsultarContratoConsolidacao::$NmColDtAssinaturaConsolidado;
 		
 		return $arrayAtribTermoAtual;		
 	}

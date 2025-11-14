@@ -53,11 +53,17 @@ Class dominioTabelas extends dominio{
 	static $CD_UNID_AUTORIDADE_ASSINANTE_SEFAZ = 7;
 	
 	
-	private static function getColecaoCdUnidadeGEAC(){
+	private static function getColecaoCdUnidadeGEAC($trazersomenteApost=false){
 	    $colecao = static::getColecaoUnidades();
-	    $retorno[] = $colecao[STATIC::$CD_UNID_GEAC];
+	    if(!$trazersomenteApost){
+	        $retorno[] = $colecao[STATIC::$CD_UNID_GEAC];
+	    }	    
 	    $retorno[] = $colecao[STATIC::$CD_UNID_GEAC_APOST];
 	    return $retorno;
+	}
+	
+	static function isUnidadeGEACApost($idunidade){
+	    return in_array($idunidade, dominioTabelas::getColecaoCdUnidadeGEAC(true));	    
 	}
 	
 	static function isUnidadeGEAC($idunidade){

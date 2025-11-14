@@ -15,6 +15,8 @@ setCabecalho($titulo);
 $voContrato = new vocontrato();
 
 $filtro  = new filtroManterContrato();
+$filtro->isTrazerApostSeProrrog = false;
+
 $filtro->voPrincipal = $voContrato;
 $nmMetodoExportarPlanilha = "consultarFiltroManterContrato";
 $arrayObjetosExportarPlanilha = array($voContrato, $nmMetodoExportarPlanilha);

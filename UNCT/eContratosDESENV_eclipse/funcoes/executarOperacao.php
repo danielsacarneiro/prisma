@@ -59,6 +59,7 @@ if(isAtributoValido($nmFiltroExportar)){
     }
     
 }else{
+    //throw new excecaoGenerica("CAAAAAAAAAALMA! A sra Danielle Lins detectou necessidade de ajustes por conta do SEI 1500000201.000095/2025-66!");
     //para o caso de receber demandas
     $textoDemanda = getAtributoHTMLGETouPOST(voDemanda::$nmAtrTexto);    
     if(isAtributoValido($textoDemanda)){
