@@ -800,6 +800,13 @@ function getDecimalSQL($param, $setaStrNullSeNulo=true) {
 	
 	return $retorno;
 }
+function getSQLConcatenar($string1, $string2, $separador="", $alias=null){
+    $retorno = "CONCAT($string1, '$separador', $string2)";
+    if(isAtributoValido($alias)){
+        $retorno = "$retorno AS $alias";
+    }
+    return $retorno;
+}
 function getDataSQLFormatada($ano, $mes, $dia) {
 	return " CONCAT($ano,'-', RIGHT(CONCAT ('0',$mes),2), '-', RIGHT(CONCAT ('0',$dia),2)) ";
 }

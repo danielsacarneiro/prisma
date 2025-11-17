@@ -56,6 +56,7 @@ class dbDemanda extends dbprocesso {
 		$nmTabelaPessoa = vopessoa::getNmTabelaStatic ( false );
 		$nmTabelaTramitacao = voDemandaTramitacao::getNmTabela ();
 		$nmTabelaContratoInfo = voContratoInfo::getNmTabelaStatic ( false );
+		$nmTabelaPessoaGestor = filtroManterContratoInfo::$NmTabelaPessoaGestor;
 		// $nmTabelaPAAP = voPA::getNmTabelaStatic ( false );
 		$nmTabelaContratadaPAAP = filtroManterDemanda::$NM_TABELA_CONTRATADA_PAAP;
 		$nmTabelaNumContratoEmpenho = filtroManterContrato::$NM_TAB_CONTRATO_EMPENHO; 
@@ -113,7 +114,7 @@ class dbDemanda extends dbprocesso {
 				$nmTabelaProcLic . "." . voProcLicitatorio::$nmAtrCdCPL,
 				getSQLNmContratada ( true, true, vocontrato::$nmAtrContratadaContrato ),
 		        static::getSQLAtributoCdSetorAtualDemanda($nmTabela, $nmTabelaTramitacao),
-				//"COALESCE ($nmTabelaTramitacao." . voDemandaTramitacao::$nmAtrCdSetorDestino . ",$nmTabela." . voDemanda::$nmAtrCdSetor . ") AS " . voDemanda::$nmAtrCdSetorAtual 
+		        getSQLConcatenar("$nmTabelaPessoaGestor." . vopessoa::$nmAtrEmail, filtroManterGestor::$NmColEmailOrgaoPai, ";", filtroManterContratoInfo::$NmColEmailGestor)
 		);
 		
 		$pArrayColunasExtrasNmContratada = array (
@@ -209,7 +210,9 @@ class dbDemanda extends dbprocesso {
 		
 		$queryJoin .= "\n LEFT JOIN " . $nmTabelaPessoa;
 		$queryJoin .= "\n ON ";
-		$queryJoin .= $nmTabelaPessoa . "." . vopessoa::$nmAtrCd . "=" . $nmTabelaContrato . "." . vocontrato::$nmAtrCdPessoaContratada;
+		$queryJoin .= $nmTabelaPessoa . "." . vopessoa::$nmAtrCd . "=" . $nmTabelaContrato . "." . vocontrato::$nmAtrCdPessoaContratada;	
+	
+		$queryJoin .= dbContratoInfo::getJoinTabelaPessoaGestao($nmTabelaContratoInfo, $nmTabelaPessoaGestor, voContratoInfo::$nmAtrCdPessoaGestor);
 		
 		/*
 		 * $queryJoin .= "\n LEFT JOIN " . $nmTabelaPAAP;

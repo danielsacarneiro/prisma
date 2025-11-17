@@ -1088,6 +1088,13 @@ function getEmailConvocacaoAssinatura($registro, $isAssinaturaSEI=false, $isEmai
 		$retorno .= getCorpoEmailAssinatura($pArrayCamposSubstituicao);
 	}
 	
+	$emailGestor = $registro[filtroManterContratoInfo::$NmColEmailGestor];
+	if(isAtributoValido($emailGestor)){
+	    $emailGestor = getEmailArrayFormatado($emailGestor);
+	    $emailGestorstr = getArrayComoStringCampoSeparador($emailGestor, ";");
+	    $retorno .= getTextoHTMLDestaqueAmarelo("<br><br>ATENÇÃO: Recomenda-se incluir no envio os emails do gestor contratual a seguir: $emailGestorstr", "red");
+	}
+	    
 	return $retorno;
 }
 
