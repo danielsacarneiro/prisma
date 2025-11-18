@@ -159,6 +159,13 @@ Class dominioSituacaoDemanda extends dominio{
 	    );
 	}	
 	
+	static function getColecaoPermiteAlteracaoSistemasExternos(){
+	    return array(
+	            self::$CD_SITUACAO_AGUARDANDO_LICON,
+	            self::$CD_SITUACAO_DEMANDA_ASSINATURA,
+	    );
+	}
+	
 	static function getCorLinha($voAtual, $voContratoDadosDemandaAtual=null, $registro=null){
 		if(isAtributoValido($voAtual->tpDemandaContrato)){
 			$isreajuste = existePeloMenosUmItemNoArrayOuString(array_keys(dominioTipoDemandaContrato::getColecaoAlteraVLUnitario()), $voAtual->tpDemandaContrato);

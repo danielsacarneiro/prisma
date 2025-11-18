@@ -75,6 +75,8 @@ $existeExecucaoAcomparar = false;
 	//$dbcontratoinfo = new dbContratoInfo();$dbcontratoinfo->consultarPorChaveVO($vocontratoinfo)
 	//faz mais uma consulta pra trazer os dados gerais, ver se consegue eliminar isso no futuro
 	$vocontratoinfo = $vocontratoinfo->dbprocesso->consultarPorChaveVO($vocontratoinfo);
+	//$vocontratoinfo = new voContratoInfo();
+	$dtBaseReajusteInfo = $vocontratoinfo->getDtBaseReajuste();
 	$vlPercenAcrescimoLegal = getPercentualAcrescimoLegal($vocontratoinfo);
 	
 	try {
@@ -85,8 +87,7 @@ $existeExecucaoAcomparar = false;
 	}
 		
 	$chaveContratoReajuste = $vocontratotemp->getValorChaveHTML(); // "hist*" + document.frm_principal.rdb_consulta.value + "CM*1";
-	$linkForm = "det.acrescimo.php?lupa=S&chave=$chave&chaveReajuste=$chaveContratoReajuste&funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&".voContratoEvento::$CD_FUNCAO_SITUACAO_CONTRATO."=S";
-	
+	$linkForm = "det.acrescimo.php?lupa=S&chave=$chave&chaveReajuste=$chaveContratoReajuste&funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&".voContratoEvento::$CD_FUNCAO_SITUACAO_CONTRATO."=S";	
 	
 	//var_dump($vo);
 	$voconsulta = clone $vo;
@@ -166,6 +167,16 @@ function isPeriodoDataValido(){
 }
 
 function confirmar() {
+	var campodt1 = getElementByIdValido('<?=$nmdt1?>');
+	var campodt2 = getElementByIdValido('<?=$nmdt2?>');
+	
+	if(campodt2!=null && !isAtributoValido(campodt2.value) && isAtributoValido(campodt1.value)){
+		if(confirm("Deseja complementar o período para 1 ano a frente?")){
+			campodt2.value=getDataComoString(avancarDataComQtMeses(campodt1.value, 11));
+			return false;
+		}		
+	}
+	
 	return confirm("Confirmar Alteracoes?");    
 }
 
@@ -173,7 +184,7 @@ function confirmar() {
 
 </HEAD>
 <BODY class="paginadados" onload="">
-<FORM name="frm_principal" method="post" action="<?=$linkForm?>">
+<FORM name="frm_principal" method="post" action="<?=getFuncaoFormSubmit($linkForm)?>>" onSubmit="return confirmar(event);">
 
 <INPUT type="hidden" id="funcao" name="funcao" value="<?=$funcao?>"> 
 <TABLE id="table_conteiner" class="conteiner" cellpadding="0" cellspacing="0">
@@ -213,18 +224,26 @@ function confirmar() {
             	</TD>
             	<TD class="conteinerfiltro" colspan=3>
             	<?php
+            	//$vocontratoinfo = new voContratoInfo();            	
             	$setarDataFim = "var campodata2=getElementByIdValido('$nmdt2');if(campodata2!=null && isAtributoValido(this.value)){campodata2.value=getDataComoString(avancarDataComQtMeses(this.value, 11));}";
             	$jsReajusteData1 =  " onChange=\"javascript:$setarDataFim if(isPeriodoDataValido()){document.frm_principal.submit();}\"";
             	$jsReajusteData2 =  " onChange='javascript:if(isPeriodoDataValido()){document.frm_principal.submit();}'";
             	$jsReajuste =  " onChange='javascript:if(isAtributoValido(this.value)){document.frm_principal.submit();}'";
             	echo "Índice: " . getInputText($idCampoPercentual, $idCampoPercentual, $vlPercentualReajuste, "camponaoobrigatorioalinhadodireita"
             	        , 10, null, " onkeyup='formatarCampoMoedaComSeparadorMilhar(this, 6, event, true);' $jsReajuste ")
-            	        . "<b>%</b>";            	        
+            	        . "<b>%</b>";           
+            	
+            	$dtBaseReajusteInfoHTML = getData($dtBaseReajusteInfo);
+            	if(!isAtributoValido($dt1) && isAtributoValido($dtBaseReajusteInfoHTML)){
+            	    $dtBaseReajusteInfoHTML = getDataAnoDiferente($dtBaseReajusteInfoHTML, getAnoHoje()-1);
+            	    $dt1 = $dtBaseReajusteInfoHTML;            	    
+            	}            	
             	 
             	$campodt1 = getInputTextData($nmdt1, $nmdt1, $dt1, null, $jsReajusteData1);
             	$campodt2 = getInputTextData($nmdt2, $nmdt2, $dt2, null, $jsReajusteData2);
             	echo " <b>ou Período: </b> $campodt1 a $campodt2" ;
             	echo getBorracha(array($idCampoPercentual,$nmdt1,$nmdt2), "document.frm_principal.submit();");
+            	echo getBotao("teste", "Buscar.Índice", $classe, true, "");
             	$texto = "";
             	if($temIndiceReajusteSimulacao){
             	    $texto = getTextoHTMLDestaqueAmarelo("<br>ATENÇÃO: ÍNDICE INDICADO APLICADO PARA SIMULAÇÃO. $textoReajusteOpcional ");

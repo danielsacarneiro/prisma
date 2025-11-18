@@ -6,6 +6,7 @@ class stdClassSEIProcesso extends stdClassSEI{
     //ESTRUTURA SEI RetornoConsultaProcedimento
     
     public $UltimoAndamento;
+    public $AndamentoConclusao;
     public $UnidadesProcedimentoAberto = "";
     public $IdProcedimento = "";       
     public $ProcedimentoFormatado = "";
@@ -19,6 +20,7 @@ class stdClassSEIProcesso extends stdClassSEI{
         parent::__construct($ret);
         $this->colecaoUnidadesProcedimentoAberto = $this->getUnidadesProcedimentoAberto();
         $this->UltimoAndamento = new stdClassSEIAndamento($this->UltimoAndamento);
+        $this->AndamentoConclusao = new stdClassSEIAndamento($this->AndamentoConclusao);
     }
     
     /**

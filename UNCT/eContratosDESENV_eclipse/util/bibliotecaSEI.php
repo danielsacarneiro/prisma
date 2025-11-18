@@ -393,7 +393,11 @@ function consultarProcessoSEIArray($pArray){
     $idUnd=$pArray[2];
     $SinRetornarUltimoAndamento=$pArray[3];
     $SinRetornarUnidadesProcedimentoAberto=$pArray[4];
+    $SinRetornarAndamentoConclusao=$pArray[5];    
     
+    if(!isAtributoValido($SinRetornarAndamentoConclusao)){
+        $SinRetornarAndamentoConclusao = "N";
+    }
     if(!isAtributoValido($SinRetornarUltimoAndamento)){
         $SinRetornarUltimoAndamento = "N";
     }
@@ -418,7 +422,7 @@ function consultarProcessoSEIArray($pArray){
 					, "N"
 					, "N"
 					, "N"
-					, "N"
+			        , $SinRetornarAndamentoConclusao
 			        , $SinRetornarUltimoAndamento
 			        , $SinRetornarUnidadesProcedimentoAberto
 					);
@@ -439,7 +443,7 @@ function consultarProcessoSEIArray($pArray){
  * @throws excecaoServicoSEIIndisponivel
  * @return string
  */
-function consultarProcessoSEIVariasUnidades($objWS, $SEI, $SinRetornarUltimoAndamento=null, $SinRetornarUnidadesProcedimentoAberto=null){
+function consultarProcessoSEIVariasUnidades($objWS, $SEI, $SinRetornarUltimoAndamento=null, $SinRetornarUnidadesProcedimentoAberto=null, $SinRetornarAndamentoConclusao=null){
 	if(dominioTabelas::isServicoSEIDisponivel()){
 		try{
 			$arrayret =  getIdUnidadeSEIUsuarioArray(false);
@@ -451,6 +455,7 @@ function consultarProcessoSEIVariasUnidades($objWS, $SEI, $SinRetornarUltimoAnda
 				    $array = array($objWS, $SEI, $idUnid);
 				    $array[3] = $SinRetornarUltimoAndamento;
 				    $array[4] = $SinRetornarUnidadesProcedimentoAberto;
+				    $array[5] = $SinRetornarAndamentoConclusao;
 				    $ret = consultarProcessoSEIArray($array);
 					$achou = true;
 					break;
@@ -891,13 +896,13 @@ function getDadosDocumentoSEI($numDoc, $objWS = null){
  * @param string $objWS
  * @return string
  */
-function getDadosConsultarSEI($SEI, $objWS=null, $SinRetornarUltimoAndamento=null, $SinRetornarUnidadesProcedimentoAberto=null){
+function getDadosConsultarSEI($SEI, $objWS=null, $SinRetornarUltimoAndamento=null, $SinRetornarUnidadesProcedimentoAberto=null, $SinRetornarAndamentoConclusao=null){
     try{
         if(isAtributoValido($SEI)){
             if($objWS == null){
                 $objWS = getObjetoComunicacaoSEI();
             }                        
-            $ret = consultarProcessoSEIVariasUnidades($objWS, $SEI, $SinRetornarUltimoAndamento, $SinRetornarUnidadesProcedimentoAberto); 
+            $ret = consultarProcessoSEIVariasUnidades($objWS, $SEI, $SinRetornarUltimoAndamento, $SinRetornarUnidadesProcedimentoAberto, $SinRetornarAndamentoConclusao); 
         }
     }catch(Exception $ex){
         tratarExcecaoSEI($ex);
@@ -911,8 +916,8 @@ function getDadosConsultarSEI($SEI, $objWS=null, $SinRetornarUltimoAndamento=nul
  * @param SoapClient $objWS
  * @return stdClassSEIProcesso
  */
-function getStdClassSEIProcesso($SEI, $objWS=null, $SinRetornarUltimoAndamento=null, $SinRetornarUnidadesProcedimentoAberto=null){
-    $ret = getDadosConsultarSEI($SEI, $objWS, $SinRetornarUltimoAndamento, $SinRetornarUnidadesProcedimentoAberto);
+function getStdClassSEIProcesso($SEI, $objWS=null, $SinRetornarUltimoAndamento=null, $SinRetornarUnidadesProcedimentoAberto=null, $SinRetornarAndamentoConclusao=null){  
+    $ret = getDadosConsultarSEI($SEI, $objWS, $SinRetornarUltimoAndamento, $SinRetornarUnidadesProcedimentoAberto,$SinRetornarAndamentoConclusao);
     return new stdClassSEIProcesso($ret);
 }
 

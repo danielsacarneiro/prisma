@@ -1077,7 +1077,8 @@ function getEmailConvocacaoAssinatura($registro, $isAssinaturaSEI=false, $isEmai
  		$numSEI = $a_preencher;
  	}else{
  		//echo $numSEI;
- 		$numSEI = getSEIExibicaoPadraoEconti($numSEI, true,null, "", $classlink);
+ 		//$numSEI = getSEIExibicaoPadraoEconti($numSEI, true,null, "", $classlink);
+ 		$numSEI = getSEIExibicaoPadraoEconti($numSEI, true); 		 
  	}
  	$str_confirmar = getTextoEmailAConfirmar();
 	
@@ -1089,10 +1090,11 @@ function getEmailConvocacaoAssinatura($registro, $isAssinaturaSEI=false, $isEmai
 	}
 	
 	$emailGestor = $registro[filtroManterContratoInfo::$NmColEmailGestor];
+	//varDumpAdmin($emailGestor);
 	if(isAtributoValido($emailGestor)){
 	    $emailGestor = getEmailArrayFormatado($emailGestor);
 	    $emailGestorstr = getArrayComoStringCampoSeparador($emailGestor, ";");
-	    $retorno .= getTextoHTMLDestaqueAmarelo("<br><br>ATENÇÃO: Recomenda-se incluir no envio os emails do gestor contratual a seguir: $emailGestorstr", "red");
+	    $retorno .= "<br><br>" . getTextoHTMLDestaqueAmarelo("ATENÇÃO: Recomenda-se incluir na convocação para assinatura os emails do gestor contratual a seguir: $emailGestorstr", "red");
 	}
 	    
 	return $retorno;
@@ -1125,8 +1127,7 @@ function getCorpoEmailAssinatura($pArrayCamposSubstituicao){
 	$retorno = "<br>A ".getTextoHTMLNegrito($dsPessoa).",
 	<br><br>
 	ASSUNTO: ".getTextoHTMLNegrito("ASSINATURA DO $codigoContratoCompleto")."
-	<br><br>".getTextoHTMLDestacado("Ref. SEI nº $numSEI", "blue")
-	
+	<br><br>Ref. SEI nº $numSEI"	
 		. "<br><br><br>Prezado(s) Senhor(es),<br><br><br>
 		A Gerência de Contratos da Secretaria da Fazenda-PE, vem, por este e-mail, encaminhar para assinatura o supramencionado contrato, em anexo 'pdf',
 		cujo objeto é ".getTextoHTMLNegrito($vocontrato->objeto)."$str_confirmar, com vigência a partir de ".getTextoHTMLNegrito($dtInicioVigencia).".
@@ -1213,8 +1214,7 @@ function getCorpoEmailAssinaturaSEI($pArrayCamposSubstituicao){
 	$retorno = "<br>A ".getTextoHTMLNegrito($dsPessoa).",
 	<br><br>
 	ASSUNTO: ".getTextoHTMLNegrito("ASSINATURA DO $codigoContratoCompleto")."
-	<br><br>Ref. SEI nº ".getTextoHTMLDestacado("$numSEI", "blue")
-				
+	<br><br>Ref. SEI nº $numSEI"				
 		. "<br><br><br>A Gerência de Contratos-".dominioSetor::$DS_SETOR_GEAC."/SEFAZ, vem, por meio deste, convocar para a assinatura do termo supramencionado, cujo objeto é ".getTextoHTMLNegrito($vocontrato->objeto)
 		."$str_confirmar, com vigência a partir de ".getTextoHTMLNegrito($dtInicioVigencia);
 		

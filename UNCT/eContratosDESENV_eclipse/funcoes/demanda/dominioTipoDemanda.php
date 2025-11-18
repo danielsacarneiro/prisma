@@ -159,7 +159,7 @@ Class dominioTipoDemanda extends dominio{
 	static function isContratoObrigatorio($cdTipoDemanda){
 		$retorno = false;
 		
-		if($cdTipoDemanda != null && in_array($cdTipoDemanda, self::getColecaoTipoDemandaContrato())){
+		if($cdTipoDemanda != null && in_array($cdTipoDemanda, array_keys(self::getColecaoTipoDemandaContrato()))){
 			$retorno = true;
 		}
 		

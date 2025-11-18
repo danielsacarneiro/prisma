@@ -902,6 +902,14 @@ Class voContratoInfo extends voentidade{
 		return isContratoValido($vosessao);
 	}
 	
+	function getDtBaseReajuste(){
+	    $retorno = $this->dtBaseReajuste;
+	    if(!isAtributoValido($retorno)){
+	        $retorno = $this->dtProposta;
+	    }
+	    return $retorno;
+	}
+	
 	function validaCNPJ(){
 	    $contratoPNCP = $this->contratoPNCP;
 	    if(isAtributoValido($contratoPNCP)){

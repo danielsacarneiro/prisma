@@ -114,7 +114,12 @@ class dbDemanda extends dbprocesso {
 				$nmTabelaProcLic . "." . voProcLicitatorio::$nmAtrCdCPL,
 				getSQLNmContratada ( true, true, vocontrato::$nmAtrContratadaContrato ),
 		        static::getSQLAtributoCdSetorAtualDemanda($nmTabela, $nmTabelaTramitacao),
-		        getSQLConcatenar("$nmTabelaPessoaGestor." . vopessoa::$nmAtrEmail, filtroManterGestor::$NmColEmailOrgaoPai, ";", filtroManterContratoInfo::$NmColEmailGestor)
+		        getSQLCASEIsNULL(filtroManterGestor::$NmColEmailOrgaoPai
+		                , "$nmTabelaPessoaGestor." . vopessoa::$nmAtrEmail
+		                , getSQLConcatenar("$nmTabelaPessoaGestor." . vopessoa::$nmAtrEmail
+		                ,filtroManterGestor::$NmColEmailOrgaoPai
+		                , ";"), filtroManterContratoInfo::$NmColEmailGestor)
+		        
 		);
 		
 		$pArrayColunasExtrasNmContratada = array (
@@ -253,6 +258,7 @@ class dbDemanda extends dbprocesso {
 	    }
 	    $isHistorico = ("S" == $filtro->cdHistorico);
 	    $nmTabela = $vo->getNmTabelaEntidade($isHistorico);
+	    $nmTabelaDemandaContrato = voDemandaContrato::getNmTabela();
 	    $nmTabelaTramitacao = voDemandaTramitacao::getNmTabela();
 	    $nmTabelaMAXTramitacao = "nmTabelaMAXTramitacao";
 	    
@@ -260,6 +266,7 @@ class dbDemanda extends dbprocesso {
 	            "COUNT(*) AS " . filtroManterDemanda::$NmColQtdDemandas,
 	            static::getSQLAtributoCdSetorAtualDemanda($nmTabela, $nmTabelaTramitacao),
 	            "$nmTabela.*",
+	            "$nmTabelaDemandaContrato.*",
 	            "$nmTabelaWPUsersUNCT." . vousuario::$nmAtrName . " AS " . filtroManterDemanda::$NM_COL_NOME_RESP_UNCT,
 	    );
 	    
@@ -278,6 +285,11 @@ class dbDemanda extends dbprocesso {
 	    $queryJoin .= "\n ON " . $nmTabelaTramitacao . "." . voDemandaTramitacao::$nmAtrAno . " = $nmTabelaMAXTramitacao." . voDemandaTramitacao::$nmAtrAno;
 	    $queryJoin .= "\n AND " . $nmTabelaTramitacao . "." . voDemandaTramitacao::$nmAtrCd . " = $nmTabelaMAXTramitacao." . voDemandaTramitacao::$nmAtrCd;
 	    $queryJoin .= "\n AND " . $nmTabelaTramitacao . "." . voDemandaTramitacao::$nmAtrSq . " = $nmTabelaMAXTramitacao." . voDemandaTramitacao::$nmAtrSq;
+	    
+	    $queryJoin .= "\n LEFT JOIN ";
+	    $queryJoin .= $nmTabelaDemandaContrato;
+	    $queryJoin .= "\n ON " . $nmTabela . "." . voDemanda::$nmAtrAno . " = " . $nmTabelaDemandaContrato . "." . voDemandaContrato::$nmAtrAnoDemanda;
+	    $queryJoin .= "\n AND " . $nmTabela . "." . voDemanda::$nmAtrCd . " = " . $nmTabelaDemandaContrato . "." . voDemandaContrato::$nmAtrCdDemanda;	    
 	    
 	    // pega o usuario responsavel da UNCT
 	    $tabelaUsuario = dbUsuarioInfo::getSelectUsuarioInfo ();
@@ -3375,7 +3387,7 @@ class dbDemanda extends dbprocesso {
 	        $dbcontrato->alterarVOAtributosEspecificos($vocontrato, $pArrayNmAtributos, false);
 	        
 	        //altera situacao demanda para em andamento
-	        if($vo->situacao == dominioSituacaoDemanda::$CD_SITUACAO_AGUARDANDO_LICON){
+	        if(in_array($vo->situacao, dominioSituacaoDemanda::getColecaoPermiteAlteracaoSistemasExternos())){
 	            $pArrayNmAtributosDemanda[voDemanda::$nmAtrSituacao] = array("situacao", dominioTpDadosSQL::$CD_TP_DADO_NUMERO, dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_EM_ANDAMENTO);
 	            $this->alterarVOAtributosEspecificos($vo, $pArrayNmAtributosDemanda, false);
 	            $vo->acrescentarMsgComplementarRetornoTela("Alterando situacao demanda.");
@@ -3519,7 +3531,7 @@ class dbDemanda extends dbprocesso {
 	    
 	    $objWS = getObjetoComunicacaoSEI();
 	    /** 1 - ABRE A DEMANDA/CONSULTA O SEI **/
-	    $stdClassSEI = getStdClassSEIProcesso($sei, $objWS, "S", "S");
+	    $stdClassSEI = getStdClassSEIProcesso($sei, $objWS, "S", "S","S");
 	    $unidadesAberto = $stdClassSEI->colecaoUnidadesProcedimentoAberto;
 	    $colecaoGEAC = getColecaoUnidadesAbertasGEAC($unidadesAberto);
 	    
@@ -3543,7 +3555,7 @@ class dbDemanda extends dbprocesso {
 	        return validaLevantaExcecao(new excecaoGenerica("Processamento permitido apenas para a unidade de contratos.", 0, null, $voDemanda), $levantarExcecao);
 	    }else{
 	        $isunidadeGEAC_Apost = dominioTabelas::isUnidadeGEACApost($idunidade);
-	        //se o termo nao for apost e vier de GEAC APost, levante a exececao
+	        //se o termo nao for apost e vier de GEAC APost, levante a exececao	        
 	        if($isunidadeGEAC_Apost && !in_array($vocontrato->cdEspecie, dominioEspeciesContrato::getColecaoTermosApostilamentos())){
 	            return validaLevantaExcecao(new excecaoAtributoInvalido("Erro ao tratar demanda SEM APOSTILAMENTO para o SETOR '".$unidadeDestino->Sigla."'."), $levantarExcecao);
 	        }
@@ -3553,15 +3565,28 @@ class dbDemanda extends dbprocesso {
 	        }	        
 	    }
 	    
-	    /*$usuAtribuicao = $unidadeAberto->UsuarioAtribuicao;
+	    $usuAtribuicao = $unidadeAberto->UsuarioAtribuicao;
 	    $isSEIAtribuido = $usuAtribuicao->isUsuarioAtribuido();
 	    if($isSEIAtribuido){
 	        $nome = $usuAtribuicao->Nome;
 	        return validaLevantaExcecao(new excecaoGenerica("SEI $seihtml JÁ <b>RECEBIDO</b> e ATRIBUÍDO a '$nome'.", 0, null, $voDemanda), $levantarExcecao);
-	    }*/	   
+	    }	   
 	    
 	    $datahora = $stdClassSEI->UltimoAndamento->DataHora;
 	    $despacho = $stdClassSEI->UltimoAndamento->Descricao;
+	    if(existeStr1NaStr2PHP("Processo recebido na unidade", $despacho)){
+	        return validaLevantaExcecao(new excecaoGenerica("BUSCA POR ULTIMO ANDAMENTO! INFORMAR AO EXCELENTISSIMO!", 0, null, $voDemanda), $levantarExcecao);
+	        
+	        $stdClassAndamentoConclusao = $stdClassSEI->AndamentoConclusao;
+	        if(isAtributoSEIValido($stdClassAndamentoConclusao)){
+	            $datahoratemp = $stdClassAndamentoConclusao->DataHora;
+	            $despachoTemp = $stdClassAndamentoConclusao->Descricao;
+	            if(isAtributoSEIValido($despachoTemp)){
+	                $datahora = $datahoratemp;
+	                $despacho = $despachoTemp;
+	            }
+	        }	        
+	    }
 	    if(!isAtributoValido($despacho)){
 	        return validaLevantaExcecao(new excecaoGenerica("Despacho SEI não reconhecido.", 0, null, $voDemanda), $levantarExcecao);
 	    }	    
