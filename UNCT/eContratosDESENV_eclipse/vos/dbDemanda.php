@@ -2317,10 +2317,7 @@ class dbDemanda extends dbprocesso {
 							throw new excecaoGenerica ( "Fechamento não permitido: ausente análise $setorVistoExterno. $msgVistoExternoValor|" . $vocontratoDemanda->getCodigoContratoFormatado ( true ) . $msgtemp );
 						}
 					}
-					
-					//valida se o SEI deve permanecer aberto na GEAC ou encerrado
-					validaFechamentoDemandaSEI($vo, $this);
-					
+										
 				} else if ($isDemandaATA) {
 					$this->validarDadosATA ( $vo );
 				}
@@ -2366,6 +2363,9 @@ class dbDemanda extends dbprocesso {
 				    }
 				}				
 			}
+			
+			//valida se o SEI deve permanecer aberto na GEAC ou encerrado
+			validaFechamentoDemandaSEI($vo, $this);			
 							
 		}
 		

@@ -1646,8 +1646,20 @@ function imprimeColecao($colecao){
 	}
 }
 
-function getNmDILCExportacaoPlanilha(){
-	return "Jorge Ulisses Sobreira Cysneiros";
+function getNmDILCExportacaoPlanilha($isGestorFiscal=false){
+    return getDadosExportacaoPlanilhaPorAutoridadeArray($isGestorFiscal)[0];
+}
+function getDadosExportacaoPlanilhaPorAutoridadeArray($isGestorFiscal=false){
+    $nome = "Jorge Ulisses Sobreira Cysneiros";
+    $cdSetor = dominioSetor::$CD_SETOR_DILC;
+    $cdSetorSEI = vocontrato::$CD_SETOR_SEI_ENVIO_APOSTILAMENTO;
+
+    if($isGestorFiscal){
+        $nome = "Carlos Eduardo Araujo Pereira";
+        $cdSetor = dominioSetor::$CD_SETOR_SUAD;
+        $cdSetorSEI = vocontrato::$CD_SETOR_SEI_ENVIO_APOST_GESTOR_FISCAL;
+    }    
+    return array($nome, $cdSetor, $cdSetorSEI);
 }
 
 function getStringSemAcento($string){	

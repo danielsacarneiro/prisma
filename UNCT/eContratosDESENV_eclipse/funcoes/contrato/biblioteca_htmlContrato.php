@@ -1655,13 +1655,13 @@ function getDadosContratoItemConsumo($chave, $tpdoc = null) {
 		$valores[] = $vocontratoeventoitembanco->fator;
 		$valores[] = $colecao[1];
 		
-		//varDumpAdmin($valores);
-		
 		$msgOrientacao = $colecao[3]; 
 
 		$idText = voContratoEventoItem::$ID_REQ_ValoresItemBanco;
 		//$vocontratoeventoitembanco = new voContratoEventoItem();
-		$retorno = $msgcomplementar . $msgOrientacao . getInputHidden($idText, $idText, getStringDoArrayComSeparador($valores)) . getLinkTexto("Carregar.Dados", "#", "onClick='copiaDadosContratoEventoItem()'");
+		$vlValoresItemBanco = getStringDoArrayComSeparador($valores);
+		//varDumpAdmin($vlValoresItemBanco);
+		$retorno = $msgcomplementar . $msgOrientacao . getInputHidden($idText, $idText, $vlValoresItemBanco) . getLinkTexto("Carregar.Dados", "#", "onClick='copiaDadosContratoEventoItem()'");
 
 	}catch(Exception $ex){
 		$retorno =  $ex->getMessage();
@@ -6012,6 +6012,75 @@ function validaConsultaSaldo($filtro, $colecao, $levantarExcecao = true){
 	return $retorno;
 }
 
+/**
+ * 
+ * @param voContratoConsumoItem $vocontratoconsumoitem
+ * @param boolean $levantarExcecao
+ * @return void|string|array
+ */
+function consultaSaldoComprometido($vocontratoconsumoitem, $levantarExcecao = true){    
+    $votermo = $vocontratoconsumoitem->vocontratoeventoitem->vocontratoevento->vocontrato;
+    $cdItem=$vocontratoconsumoitem->vocontratoeventoitem->cdItem;
+    $inArea=$vocontratoconsumoitem->inArea;
+    
+    $temRetornoTotalizador = true;
+    $filtro = new filtroManterContratoConsumoItem($temRetornoTotalizador,false);
+    $vocontratoevento = new voContratoEvento();
+    $vocontratoevento->vocontrato = $votermo;
+    $filtro->voContratoEvento = $vocontratoevento;
+    $filtro->tpDocConsumo = dominioTpDocConsumo::$CD_DOC_COMPROMETIDO;
+    $filtro->cdItem = $cdItem;
+    
+    if(getAtributoComoBooleano($vocontratoconsumoitem->inAutorizacaoSaldo)){
+        $inArea = null;
+    }
+    $filtro->inArea = $inArea;
+    
+    $dbconsumo = new dbContratoConsumoItem();
+    $retorno = $dbconsumo->consultarTelaConsultaFiltro($filtro);    
+    
+    $juntarOsSaldos = !isAtributoValido($inArea);    
+    if(!isColecaoVazia($retorno)){
+        $registro = $retorno[0];
+        $arrayTotalizadores = $filtro->getColecaoTotalizadores();
+        //selecionada a area ou nao, os valores abaixo '$qtdconsumo'  e '$valorconsumo' estarao corretos, posto sao pegos direto da consulta
+        $qtdconsumo = $arrayTotalizadores[voContratoConsumoItem::$nmAtrQtd];        
+        $valorconsumo = $arrayTotalizadores[voContratoConsumoItem::$nmAtrVlConsumo];
+
+        $qtdOriginal = 0;
+        $valorOriginal = 0;
+        if($juntarOsSaldos){
+            //se for pra juntar os saldos, soma o valor original para todas as areas
+            foreach ($retorno as $registrobanco){
+                $vo = new voContratoConsumoItem();
+                $vo->getDadosBanco($registrobanco);
+                if(isColecaoSemQualquerValor($qtdArea) || !in_array($vo->inArea, $qtdArea)){
+                    //guarda a qtd e valor original por area
+                    $qtdArea[$vo->inArea] = $vo->vocontratoeventoitem->qtd;
+                    $valorArea[$vo->inArea] = $vo->vocontratoeventoitem->vlItem;                    
+                }
+            }            
+            
+            foreach ($qtdArea as $inarea => $value){
+                $qtdOriginal += $value;
+                $valorOriginal += $valorArea[$inarea];
+            }            
+        }else{
+            //se nao for p somar, pega o valor original apenas da area selecionada, ou seja, aquela do item ja filtrado por area
+            $qtdOriginal = $registro[voContratoEventoItem::$nmAtrQtd];
+            $valorOriginal = $registro[voContratoEventoItem::$nmAtrVlItem];            
+        }
+        
+        $retorno[filtroManterContratoConsumoItem::$nmColSALDOQtdTotal] = $qtdOriginal - $qtdconsumo;
+        $retorno[filtroManterContratoConsumoItem::$nmColSALDOVlConsumoTotal] = $valorOriginal - $valorconsumo;
+    }    
+    //array_shift($arrayTotalizadores);   
+    
+    //$qtd = $retorno[];    
+    //validaConsultaSaldo($filtro, $retorno, $levantarExcecao);
+    return $retorno;
+}
+
 function consultaSaldoUsadoPorAmbasAsAreas($filtro, $levantarExcecao = true){
 	$dbconsumo = new dbContratoConsumoItem();
 	$retorno = $dbconsumo->consultarTelaConsultaFiltroSaldoSCIAtual($filtro);
@@ -6097,55 +6166,27 @@ function getArraySaldoOSItem($vocontratoconsumoitem, $levantarExcecao=true, $isE
 	$qtdConsumoAConsiderar = $qtdFaturado + $qtdNAOFaturado;
 	$vlConsumoAConsiderar = $vlFaturado + $vlNAOFaturado;
 	$msgAuxiliarSaldo .= "**********************<BR>";
-	$msgAuxiliarSaldo .= getTextoHTMLNegrito("VALORES PARA O ITEM SELECIONADO:<br>");
-	$msgAuxiliarSaldo .= getTextoHTMLNegrito("QTD. CONSUMO: " . getMoeda($qtdConsumoAConsiderar) . "<br>");
-	$msgAuxiliarSaldo .= getTextoHTMLNegrito("VALOR CONSUMO: " . getMoeda($vlConsumoAConsiderar) . "<br>");
+	$msgAuxiliarSaldo .= getTextoHTMLDestacado("VALORES FONTE DE RECURSO PARA O ITEM SELECIONADO:<br>");
+	$msgAuxiliarSaldo .= getTextoHTMLDestacado("QTD. CONSUMO: " . getMoeda($qtdConsumoAConsiderar) . "<br>");
+	$msgAuxiliarSaldo .= getTextoHTMLDestacado("VALOR CONSUMO: " . getMoeda($vlConsumoAConsiderar) . "<br>");
 	$msgAuxiliarSaldo .= "**********************<BR>";
 	
 	$msgcompl = $msgAuxiliarSaldo; 
 	
 	$filtro = new filtroConsultarContratoConsumoItemSaldo(false);
 	//$filtro->inArea = 1;
-	setFiltroContratoConsumo($filtro, $vocontratoconsumoitem, $isEscopo, true);
+	setFiltroContratoConsumo($filtro, $vocontratoconsumoitem, $isEscopo, true); 
 	//varDumpAdmin(voentidade::getAtributosNaoEstaticos($filtro, false, true));
 	//CORRECAO REAJUSTE CENTRAL IT
 	//SETAR ESPECIE PORQUE TODAS AS ESPECIES SAO TRAZIDAS, AQUELAS COM E SEM VALORES DE CONSUMO
 	//pra isso a consulta do saldo aqui nao sera cumulavel por termo
-	$filtro->isSaldoTACumulavel = false;
-	//$colecao = $dbconsumo->consultarTelaConsultaFiltroSaldoSCIAtual($filtro);	
-	$colecao = consultaSaldoUsadoPorAmbasAsAreas($filtro, $levantarExcecao);
-
-		$registro = $colecao[0];
-		//varDumpAdmin($colecao);
-		$saldoqtd = $registro[filtroManterContratoConsumoItem::$nmColSALDOQtdTotal];
-		$saldovalor = $registro[filtroManterContratoConsumoItem::$nmColSALDOVlConsumoTotal];
-		//varDumpAdmin($saldoqtd);
-		
-		//$qtdItemRemanescenteTermo = $registro[filtroManterContratoConsumoItem::$nmColQtdOriginalArea];
-		
-		$qtdConsumoArea = $registro[filtroManterContratoConsumoItem::$nmColQtdTotal];
-		$qtConsumoAExibir = $qtdConsumoArea;
-		$qtdItemTermo = $registro[voContratoEventoItem::$nmAtrQtd];
-
-		if(isAtributoValidoNumerico($qtdItemRemanescenteTermo)){
-		    if(!isAtributoValido($qtConsumoAExibir)){
-		        $qtConsumoAExibir = $qtdItemRemanescenteTermo - $saldoqtd ;
-		    }
-		    
-		    if(isAtributoValido($qtdItemTermo)){
-		        $qtdComprometida = $qtdItemTermo - $qtdItemRemanescenteTermo;
-		        $qtdItemTermo = getMoeda($qtdItemTermo);
-		        $descricaosaldo = "(A partir do 3TA)";
-		    }else{
-		        $qtdItemTermo = "'SALDO CONSOLIDADO'";
-		        $descricaosaldo = "(saldo anterior não comprometido)";
-		    }
-		    $msgcompl .= "<br>TERMO: QTD: " . $qtdItemTermo . "| " . "QTD.Utilizável$descricaosaldo: " . getMoeda($qtdItemRemanescenteTermo) ."<br>";
-		    if(isAtributoValido($qtdComprometida)){
-		        $msgcompl .= "Qtd.Comprometida anterior: " . getMoeda($qtdComprometida) ."<br>";
-		    }		    		    
-		}
-		//$msgcompl .= "Qtd.Consumida:" . getMoeda($qtConsumoAExibir) ."<br>";
+	$filtro->isSaldoTACumulavel = false;		
+	//$colecao = consultaSaldoUsadoPorAmbasAsAreas($filtro, $levantarExcecao);	
+	$colecao  = consultaSaldoComprometido($vocontratoconsumoitem);
+	$registro = $colecao[0];	
+	
+	$saldoqtd = $colecao[filtroManterContratoConsumoItem::$nmColSALDOQtdTotal];
+	$saldovalor = $colecao[filtroManterContratoConsumoItem::$nmColSALDOVlConsumoTotal];				
 				
 		if(isItemCompatilhadoCentralIt($cditem) && !$isPermissaoSaldoTotal){
 			//$msgcompl .= getTagHtmlJavaScript("alert(1);");

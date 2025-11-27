@@ -760,7 +760,7 @@ class dbContratoInfo extends dbprocesso {
 	        $cdmodalidade = $vo->cdModalidadePLTCE;
 	    }
 	    
-	    if(isAtributoValido($cdmodalidade)){
+	    /*if(isAtributoValido($cdmodalidade)){	    
 	        $ismodalidadePROFISCO = existeItemNoArrayOuString($cdmodalidade, array_keys(dominioModalidadeProcLicitatorio::getColecaoPROFISCO()));
 	        if($ismodalidadePROFISCO){
 	            if($cdRegramento != dominioLeiRegramentoPL::$CD_LEI_BID_BIRD){
@@ -769,8 +769,14 @@ class dbContratoInfo extends dbprocesso {
 	                throw new excecaoAtributoInvalido("A modalidade da contratação '$dsmodalidade' não está de acordo com o regramento '$regramento' selecionado.", null, $vo);
 	            }	             
 	        }
-	    }	    
-	    dominioLeiRegramentoPL::validarRegramentoArtigoProrrogacao($cdRegramento, $vo->inPrazoProrrogacao);	    
+	    }*/	
+	    //Modalidade PROFISCO pode aceitar qq regramento de prorrogacao de forma subsidiaria	    
+	    if(isAtributoValido($cdmodalidade)){
+	        $ismodalidadePROFISCO = existeItemNoArrayOuString($cdmodalidade, array_keys(dominioModalidadeProcLicitatorio::getColecaoPROFISCO()));
+	        if(!$ismodalidadePROFISCO){
+	            dominioLeiRegramentoPL::validarRegramentoArtigoProrrogacao($cdRegramento, $vo->inPrazoProrrogacao);
+	        }	       
+	    }
 	}
 
 	/**

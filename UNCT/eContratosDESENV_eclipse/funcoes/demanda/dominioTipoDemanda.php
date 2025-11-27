@@ -50,7 +50,7 @@ Class dominioTipoDemanda extends dominio{
 	static $DS_TIPO_DEMANDA_GESTAO_PESSOAS = "Gestao Pessoas";
 	static $DS_TIPO_DEMANDA_TAC = "TAC.Sem.Contrato";
 	static $DS_TIPO_DEMANDA_SOLIC_COMPRA = 'Compra';
-	static $DS_TIPO_DEMANDA_SUBSIDIOS = "Subsídios|Info.";
+	static $DS_TIPO_DEMANDA_SUBSIDIOS = "Subsídios|Registro";
 	static $DS_TIPO_DEMANDA_MINUTA = "Minuta";
 	
 	// ...............................................................

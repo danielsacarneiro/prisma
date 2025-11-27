@@ -994,8 +994,12 @@ inserirInputsFormConsultar($numTotalRegistros);
                                  , null
                                  , true);
                          $arraylinkcontrato[8] = array(17,17);
-                         //$linkdetalhar = getLinkPesquisa ( "../contrato/detalharContrato.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&chave=" . $chavecontrato);
                          $linkdetalhar = getImagemLinkArray ($arraylinkcontrato);
+                         
+                         $textoDetalhar = $voContratoAtual->getTextoDadosLinkDetalhar(false);
+                         if(isAtributoValido($textoDetalhar)){
+                             $textoDetalhar = " ($textoDetalhar)";
+                         }                         
                          
                          //$voContratoAtual->cdPessoaContratada = $registro[];                         
                          $contratolink = getLinkMovimentacoesContrato($voContratoAtual, true, true, "", '15', false);
@@ -1003,7 +1007,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                          $contratolink .= $linkdetalhar;
                            
                          $contratolink = getHTMLSpan($contratocodigo, "onClick=\"copiarFiltroTermoContrato('$chavecontrato',$nmvartermocontratojs);\""
-                                 , "destaque-borda-arredondada_brancofixo_bold", null,"Clique para filtrar")
+                                 , "destaque-borda-arredondada_brancofixo_bold", null,"Clique para filtrar$textoDetalhar")
                          . "<br>$contratolink";
                          $contrato = $contratolink;
                          

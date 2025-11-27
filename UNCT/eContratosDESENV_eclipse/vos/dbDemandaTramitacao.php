@@ -1866,22 +1866,27 @@ class dbDemandaTramitacao extends dbprocesso {
 		$registro = $array[0];
 		$despachoalternativo = $array[1];
 		$reportarerro = getAtributoComoBooleano($array[2]);
+		$cdSetorDEstinoFim = $array[3];
 		
 		$vodemanda = new voDemanda();
 		$vodemanda->getDadosBanco($registro);
 		$ismonitorar = getAtributoComoBooleano($vodemanda->inMonitorar);
-		
+				
 		$vodemandatemp = voDemandaTramitacao::getVODeRegistroBanco($registro);
-		//$vodemandatemp = new voDemandaTramitacao();
+
+		//a regra sera permanecer no mesmo setor, salvo se for nao monitorada
+		$cdSetorDEstino = $vodemandatemp->cdSetorAtual;
+		if(!$ismonitorar){
+		    if(!isAtributoValido($cdSetorDEstinoFim)){		     
+		      throw new excecaoAtributoObrigatorio("Indique o setor ao qual será encaminhada a demanda!");
+		    }		        
+		    $cdSetorDEstino = $cdSetorDEstinoFim;
+		}		
 		
 		$vodemandaaux = new voDemandaTramitacao();
 		if(!$reportarerro){
 			//pra demanda monitorada o funcionamento difere
-			if(!$ismonitorar){
-				$cdSetorDEstino = dominioSetor::$CD_SETOR_DILC;			
-			}else{
-				//nao tramita para outro setor
-				$cdSetorDEstino = $vodemandatemp->cdSetorAtual;
+			if($ismonitorar){
 				$msgauxiliar = "\nDemanda monitorada. Setor não alterado.";
 			}		
 			$despacho = voMensageria::getMsgTramitacaoIdUserRobo() . "Segue para assinatura.$msgauxiliar";
@@ -1889,12 +1894,7 @@ class dbDemandaTramitacao extends dbprocesso {
 			if(!isAtributoValido($despachoalternativo)){
 				throw new excecaoAtributoObrigatorio("Despacho da demanda para execuçâo do robô é obrigatório.");
 			}
-			$cdSetorDEstino = $vodemandatemp->cdSetorAtual;
-			/*$vodemandaaux->situacao = dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_EM_ANDAMENTO;
-			$despacho = voMensageria::getMsgTramitacaoIdUserRobo() . "Alterando situação => $despachoalternativo";*/
 			$despacho = voMensageria::getMsgTramitacaoIdUserRobo() . $despachoalternativo;
-			
-			;			
 		}		
 		$vodemandaaux->textoTram = $despacho;
 		$vodemandaaux->cdSetorDestino = $cdSetorDEstino;

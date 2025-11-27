@@ -70,6 +70,8 @@ if(isAtributoValido($nmFiltroExportar)){
         $vodemanda->situacao = array_keys(dominioSituacaoDemanda::getColecaoAFazer());
         $filtroDemanda->cdSetorAtualExcludente = dominioSetor::$CD_SETOR_GEAC;
         $filtroDemanda->vodemanda = $vodemanda;
+        //recebe apenas aquelas demandas que passaram pela GEAC, caso contrario eh demanda nova e deve ser recebida manualmente
+        $filtroDemanda->cdSetorPassagem = dominioSetor::$CD_SETOR_GEAC;
         
         $dbdemanda = new dbDemanda();        
         $colecaoPlanilha = $dbdemanda->consultarDemandasAReceber($filtroDemanda);

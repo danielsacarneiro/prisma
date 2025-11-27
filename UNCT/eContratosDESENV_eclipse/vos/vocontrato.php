@@ -52,6 +52,7 @@ include_once ("voProcLicitatorio.php");
   	
   	//"SEFAZ - DILC";
   	static $CD_SETOR_SEI_ENVIO_APOSTILAMENTO = "SEFAZ - SULIC SECRETARIA";
+  	static $CD_SETOR_SEI_ENVIO_APOST_GESTOR_FISCAL = "SEFAZ - GGAD (antiga SUAD) - GERENCIA GERAL ADMINISTRATIVA";
   	static $ID_REQ_VOCONTRATO_SESSAO = "ID_REQ_VOCONTRATO_SESSAO";  	
 
   	static $ID_REQ_NUM_EMPENHO_AUX = "ID_REQ_NUM_EMPENHO_AUX";
@@ -1139,14 +1140,14 @@ include_once ("voProcLicitatorio.php");
 		return $this->getValorChaveHTML();
 	}
 	
-	function getTextoDadosLinkDetalhar(){
+	function getTextoDadosLinkDetalhar($comValor=true){
 	    $conectorTemp = "| ";	    
 	    if(isAtributoValido($this->dtAssinaturaSQL)){
 	        $retorno .= $conector . "Ass.:" . getData($this->dtAssinaturaSQL);
 	        $conector = $conectorTemp;
 	    }
 	    
-	    if(isAtributoValido($this->dtAssinaturaSQL)){
+	    if($comValor && isAtributoValido($this->vlGlobalSQL)){
 	        $retorno .= $conector . "Vl.Global: " . getMoeda($this->vlGlobalSQL);
 	        $conector = $conectorTemp;
 	    }

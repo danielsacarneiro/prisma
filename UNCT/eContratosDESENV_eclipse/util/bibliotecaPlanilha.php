@@ -1130,13 +1130,18 @@ function setConteudoCelulaApostilamentoRobo($planilha, $registro, $numlinha){
 			//vai incluir na planilha com dados diferentes, levantando erro para o analista verificar o que houve
 			$conector = "<br>";
 		}		
-		
+						
 		//tipo padrao, por ser mais complexo		
 		if($isgestorfiscal){
 			$tipo = "gestor/fiscal";
 			//$vocontratoinfo = voContratoInfo::getVODeRegistroBanco($registro);
 			$dados_apost = getConteudoGestorFiscal($vocontrato);
 		}
+		
+		$arrayDadosAutoridade = getDadosExportacaoPlanilhaPorAutoridadeArray($isgestorfiscal);
+		$nmAutoridade = $arrayDadosAutoridade[0];
+		$cdSetorDestinoEconti = $arrayDadosAutoridade[1];
+		$cdSetorDestinoSEI = $arrayDadosAutoridade[2];		
 		
 		if($temempenho){
 			if(!$isgestorfiscalempenho){
@@ -1148,19 +1153,22 @@ function setConteudoCelulaApostilamentoRobo($planilha, $registro, $numlinha){
 		
 		//encaminhar econti pra DILC
 		if($encaminhar){
-			$dbdemandatram->atualizarDemandaExportacaoRoboApostilamento($registro);
+			//$dbdemandatram->atualizarDemandaExportacaoRoboApostilamento($registro);
+		    $arrayDemanda[] = $registro;
+		    $arrayDemanda[3] = $cdSetorDestinoEconti;
+		    $dbdemandatram->atualizarDemandaExportacaoRoboApostilamentoArray($arrayDemanda);			
 		}
 
-		$dados_apost = converterFormatoString($dados_apost);
+		$dados_apost = converterFormatoString($dados_apost);		
 				
 		//uso novo metodo inclusao linha
 		$numcoluna = 0;		
 		setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $tipo);
 		setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $contrato);
 		setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $sei);
-		setaValorPlanilha($planilha, ++$numcoluna, $numlinha, getNmDILCExportacaoPlanilha());
+		setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $nmAutoridade);
 		setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $dados_apost);
-		setaValorPlanilha($planilha, ++$numcoluna, $numlinha, vocontrato::$CD_SETOR_SEI_ENVIO_APOSTILAMENTO);
+		setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $cdSetorDestinoSEI);
 		setaValorPlanilha($planilha, ++$numcoluna, $numlinha, $opcaoencaminhar);
 		setaValorPlanilha($planilha, ++$numcoluna, $numlinha, vocontrato::$CD_BLOCO_ASSINATURA_APOST);  
 		
@@ -1179,6 +1187,7 @@ function setConteudoCelulaApostilamentoRobo($planilha, $registro, $numlinha){
 		$arrayerro[] = $registro;
 		$arrayerro[] = "ERRO: $log";
 		$arrayerro[] = true;
+		$arrayerro[] = $cdSetorDestinoEconti;
 		$dbdemandatram->atualizarDemandaExportacaoRoboApostilamentoArray($arrayerro);
 		
 		$incluiuplanilha = $forcarinclusaoplanilha;

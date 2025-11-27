@@ -64,7 +64,9 @@ Class dominioLeiRegramentoPL extends dominio{
             $erro = !$retorno;
            
             if($erro && $levantarexcecao){
-                throw new excecaoAtributoInvalido("Dispositivo da prorrogação não condiz com o Regramento informado ao contrato.");
+                $dsregramento = static::getDescricao($cdRegramento);
+                $dsprorrog = dominioProrrogacaoContrato::getDescricao($cdProrrog);
+                throw new excecaoAtributoInvalido("Dispositivo da prorrogação '$dsprorrog' não condiz com o regramento '$dsregramento' informado ao contrato.");
             }            
         }
         return $retorno;

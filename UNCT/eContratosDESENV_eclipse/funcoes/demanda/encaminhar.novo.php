@@ -1487,6 +1487,7 @@ echo getInputHidden(voDemanda::$ID_REQ_InExibirDemandasAConsolidar, voDemanda::$
 <?php
 }catch(Exception $ex){
 	putObjetoSessao("vo", $vo);
-	tratarExcecaoHTML($ex);	
+	//tratarExcecaoHTML($ex);
+	throw $ex;
 }
 ?>

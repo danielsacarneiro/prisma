@@ -1235,8 +1235,8 @@ function getImagemLinkArray($array) {
 		$href = "javascript:abrirJanelaAuxiliar('" . $href . "',true, false, false);";
 	}
 	
-	$width=22;
-	$height=22;
+	$width=20;
+	$height=20;
 	if(!isColecaoVazia($arrayDimensoesImagem)){
 		$width = $arrayDimensoesImagem[0];
 		$height = $arrayDimensoesImagem[1];

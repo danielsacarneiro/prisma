@@ -2668,105 +2668,6 @@ function getDespachoPadraoDemandaUsuarioAut($texto, $ishtml=true){
 }
 
 /**
- * TEMPORARIO
- * @param voDemanda $voDemanda
- * @param dbDemanda $dbconexaoDemandaOpcional
- */
-function validaFechamentoDemandaSEI($voDemanda, $dbconexaoDemandaOpcional = null){
-    if(false){
-        return validaFechamentoDemandaSEIOld($voDemanda, $dbconexaoDemandaOpcional);
-    }else{
-        return validaFechamentoDemandaSEIAlterna($voDemanda, $dbconexaoDemandaOpcional);
-    }
-}
-/**
- * 
- * @param vodemanda $voDemanda
- * @param dbDemanda $dbconexaoDemandaOpcional
- */
-function validaFechamentoDemandaSEIOld($voDemanda, $dbconexaoDemandaOpcional = null){
-	//varDumpAdmin($voDemanda);
-	//$voDemanda = new voDemanda();
-	$SEI = $voDemanda->prt;
-	
-	$filtro = new filtroManterDemanda(false);
-	$vodemandafiltro = new voDemanda();
-	$vodemandafiltro->prt = $SEI;
-	$vodemandafiltro->tipo = dominioTipoDemandaContrato::$CD_TIPO_DEMANDA_CONTRATO;
-	$vodemandafiltro->situacao = dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_A_FAZER;
-	
-	$filtro->vodemanda = $vodemandafiltro; 
-	$filtro->vodemandaExceto = $voDemanda;
-	$dbconexaoDemanda = $dbconexaoDemandaOpcional;
-	$isoutraconexao = $dbconexaoDemandaOpcional != null && !($dbconexaoDemandaOpcional instanceof dbDemanda);
-	if($dbconexaoDemanda == null || $isoutraconexao){
-		$dbconexaoDemanda = new dbDemanda();		
-		if($isoutraconexao){
-			$dbconexaoDemanda->copiarConexao($dbconexaoDemandaOpcional);
-		}
-	}
-	
-	$consulta = $dbconexaoDemanda->consultarTelaConsultaFiltro($filtro);
-	$permiteSEIAberto = !isColecaoVazia($consulta);
-	
-	$vocontratoDemanda = $voDemanda->getContrato();
-	$isTipoExcecaoRegistro = $vocontratoDemanda->tipo == dominioTipoContrato::$CD_TIPO_ADESAO_SAD;
-	
-	$seiregistro = $vocontratoDemanda->getSEIRegistro();
-	if(!isAtributoValido($seiregistro)){
-	    throw new excecaoAtributoInvalido("Erro ao determinar SEI de registro!", null, $vocontratoDemanda);
-	}
-	
-	$objWS = getObjetoComunicacaoSEI();
-	$retRegistro = getDadosConsultarSEI($seiregistro, $objWS);
-	$temSEIDeRegistro = $retRegistro !== false;
-	
-	$isContratoRegistradoSEI = (isAtributoValido ( $voDemanda->fase ) && existeItemNoArrayOuString ( dominioFaseDemanda::$CD_REGISTRADO, $voDemanda->fase ));
-	$isContratoRegistradoSEI = $isContratoRegistradoSEI && $temSEIDeRegistro;
-	$isContratoRegistradoSEI = $isTipoExcecaoRegistro || $isContratoRegistradoSEI;
-	
-	if (! $isContratoRegistradoSEI) {
-	    if($temSEIDeRegistro){
-	        $msgtemp = "existente";
-	    }
-	    throw new excecaoGenerica ( "Fechamento não permitido: inclua os documentos no SEI de registro $msgtemp '$seiregistro', conforme item 'Como REGISTRAR um termo' no manual ECONTI.
-									<br>Após, indique na demanda que o termo foi '" . dominioFaseDemanda::$DS_REGISTRADO . "', fechando-a em seguida | Fase demanda: '".$voDemanda->fase."' .", null, null, $voDemanda);
-	}	
-		
-	if(!$permiteSEIAberto && isAtributoValido($SEI)){
-		//o SEI deve ser fechado tambem, porque eh a unica demanda relacionada a ele, entao ele nao pode ficar aberto
-	    $ret = getDadosConsultarSEI($SEI, $objWS);
-		$array = getIdUnidadesRetornoSEIConsulta($ret);		
-		//varDumpAdmin($array);
-		if(!isColecaoVazia($array)){
-		    
-			$arrayUnidades = dominioTabelas::getColecaoUnidades();
-			$colecaoUnidadeAVerificar[] = $arrayUnidades[dominioTabelas::$CD_UNID_GEAC];
-			$colecaoUnidadeAVerificar[] = $arrayUnidades[dominioTabelas::$CD_UNID_GEAC_APOST];
-			foreach ($array as $unid){
-				$seiAbertoGEAC = in_array($unid, $colecaoUnidadeAVerificar);
-				$chave = array_search($unid, $arrayUnidades);
-				//varDumpAdmin("chave " . $chave);
-				
-				if($chave !== false){
-				    $setores = dominioTabelas::getDescricaoStatic($chave, dominioTabelas::getColecaoNmSetorSEI());				    
-				}
-				//varDumpAdmin($seiAbertoGEAC);
-				if($seiAbertoGEAC){
-				    if(!isAtributoValido($setores)){
-				        $setores = "GEAC|GEAC-APOSTILAMENTO";
-				    }
-					throw new excecaoGenerica("Fechamento não permitido: o SEI '$SEI' da demanda encontra-se aberto nos setores relacionados ($setores), sem outra demanda associada.
-							<br>Encerre-o também nos setores relacionados OU inclua nova demanda associada ao mesmo SEI.");
-				}				
-			}
-		}		
-	}
-	
-	//throw new excecaoGenerica("CAAAAAAAAAAAAALmA $SEI ");
-}
-
-/**
  *  
  * @param array $colecaoDocs colecao de VODocumento
  * @return string
@@ -2802,7 +2703,7 @@ function retirarDocDemandaBlocoSEI($colecaoDocs){
  * @param voDemanda $voDemanda
  * @param dbDemanda $dbconexaoDemandaOpcional
  */
-function validaFechamentoDemandaSEIAlterna($voDemanda, $dbconexaoDemandaOpcional = null){
+function validaFechamentoDemandaSEI($voDemanda, $dbconexaoDemandaOpcional = null){
     //varDumpAdmin($voDemanda);
     //$voDemanda = new voDemanda();
     $SEI = $voDemanda->prt;
@@ -2835,37 +2736,39 @@ function validaFechamentoDemandaSEIAlterna($voDemanda, $dbconexaoDemandaOpcional
     $log = retirarDocDemandaBlocoSEI($colecaoDocs);
     $voDemanda->acrescentarMsgComplementarRetornoTela($log);
     
-    $vocontratoDemanda = $voDemanda->getContrato();
-    $isTipoExcecaoRegistro = $vocontratoDemanda->tipo == dominioTipoContrato::$CD_TIPO_ADESAO_SAD;
-    
-    $seiregistro = $vocontratoDemanda->getSEIRegistro();
-    if(!isAtributoValido($seiregistro)){
-        throw new excecaoAtributoInvalido("Erro ao determinar SEI de registro!", null, $vocontratoDemanda);
-    }
-    
     $objWS = getObjetoComunicacaoSEI();
-    $retRegistro = getDadosConsultarSEI($seiregistro, $objWS);
-    $temSEIDeRegistro = $retRegistro !== false;
     
-    $isContratoRegistradoSEI = (isAtributoValido ( $voDemanda->fase ) && existeItemNoArrayOuString ( dominioFaseDemanda::$CD_REGISTRADO, $voDemanda->fase ));
-    $isContratoRegistradoSEI = $isContratoRegistradoSEI && $temSEIDeRegistro;
-    $isContratoRegistradoSEI = $isTipoExcecaoRegistro || $isContratoRegistradoSEI;
-    
-    if (! $isContratoRegistradoSEI) {
-        if($temSEIDeRegistro){
-            $msgtemp = "existente";
+    $vocontratoDemanda = $voDemanda->getContrato();
+    if(isContratoValido($vocontratoDemanda)){
+        $isTipoExcecaoRegistro = $vocontratoDemanda->tipo == dominioTipoContrato::$CD_TIPO_ADESAO_SAD;
+        
+        $seiregistro = $vocontratoDemanda->getSEIRegistro();
+        if(!isAtributoValido($seiregistro)){
+            throw new excecaoAtributoInvalido("Erro ao determinar SEI de registro!", null, $vocontratoDemanda);
         }
-        throw new excecaoGenerica ( "Fechamento não permitido: inclua os documentos no SEI de registro $msgtemp '$seiregistro', conforme item 'Como REGISTRAR um termo' no manual ECONTI.
+
+        $retRegistro = getDadosConsultarSEI($seiregistro, $objWS);
+        $temSEIDeRegistro = $retRegistro !== false;
+        
+        $isContratoRegistradoSEI = (isAtributoValido ( $voDemanda->fase ) && existeItemNoArrayOuString ( dominioFaseDemanda::$CD_REGISTRADO, $voDemanda->fase ));
+        $isContratoRegistradoSEI = $isContratoRegistradoSEI && $temSEIDeRegistro;
+        $isContratoRegistradoSEI = $isTipoExcecaoRegistro || $isContratoRegistradoSEI;
+        
+        if (! $isContratoRegistradoSEI) {
+            if($temSEIDeRegistro){
+                $msgtemp = "existente";
+            }
+            throw new excecaoGenerica ( "Fechamento não permitido: inclua os documentos no SEI de registro $msgtemp '$seiregistro', conforme item 'Como REGISTRAR um termo' no manual ECONTI.
 									<br>Após, indique na demanda que o termo foi '" . dominioFaseDemanda::$DS_REGISTRADO . "', fechando-a em seguida | Fase demanda: '".$voDemanda->fase."' .", null, null, $voDemanda);
-    }
-    
+        }        
+    }    
+            
     if(!$permiteSEIAberto && isAtributoValido($SEI)){
         //o SEI deve ser fechado tambem, porque eh a unica demanda relacionada a ele, entao ele nao pode ficar aberto
         $ret = getDadosConsultarSEI($SEI, $objWS);
         $array = getIdUnidadesRetornoSEIConsulta($ret);
         //varDumpAdmin($array);
-        if(!isColecaoVazia($array)){
-            
+        if(!isColecaoVazia($array)){            
             $arrayUnidades = dominioTabelas::getColecaoUnidades();
             $colecaoUnidadeAVerificar[] = $arrayUnidades[dominioTabelas::$CD_UNID_GEAC];
             $colecaoUnidadeAVerificar[] = $arrayUnidades[dominioTabelas::$CD_UNID_GEAC_APOST];
@@ -2888,8 +2791,6 @@ function validaFechamentoDemandaSEIAlterna($voDemanda, $dbconexaoDemandaOpcional
             }
         }
     }
-    
-    //throw new excecaoGenerica("CAAAAAAAAAAAAALmA $SEI ");
 }
 
 function distribuirUsuRespFila($parray) {

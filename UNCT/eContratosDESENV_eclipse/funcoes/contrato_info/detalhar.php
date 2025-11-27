@@ -285,20 +285,20 @@ function iniciar(){
 			<TR>
 	            <TH class="campoformulario" nowrap width="1%">Gestor/Fiscal:</TH>
 	            <TD class="campoformulario" colspan="3">
-                    Código:<INPUT type="text" id="<?=voContratoInfo::$nmAtrCdPessoaGestor?>" name="<?=voContratoInfo::$nmAtrCdPessoaGestor?>" value="<?=complementarCharAEsquerda($vopessoagestor->cd, "0", TAMANHO_CODIGOS)?>"  class="camporeadonly" size="5" readonly>
+                    Cd.:<INPUT type="text" id="<?=voContratoInfo::$nmAtrCdPessoaGestor?>" name="<?=voContratoInfo::$nmAtrCdPessoaGestor?>" value="<?=complementarCharAEsquerda($vopessoagestor->cd, "0", TAMANHO_CODIGOS)?>"  class="camporeadonly" size="5" readonly>
                     Nome: <INPUT type="text" id="<?=voContratoInfo::$IDREQNmPessoaGestor?>" name="<?=voContratoInfo::$IDREQNmPessoaGestor?>" value="<?=$colecao[voContratoInfo::$IDREQNmPessoaGestor]?>"   class="camporeadonly" size="30" readonly> 
                     <?php
-                    echo "Doc: " . getDetalhamentoHTML("", "", documentoPessoa::getNumeroDocFormatado($colecao[filtroManterContratoInfo::$NmColDocGestor]));
-                    echo getTextoHTMLNegrito("GESTOR");
+                    echo "Doc: " . getDetalhamentoHTML("", "", documentoPessoa::getNumeroDocFormatado($colecao[filtroManterContratoInfo::$NmColDocGestor]));                    
                     echo getLinkPesquisaVO($vopessoagestor, null, "pessoa.png");
+                    echo getTextoHTMLNegrito("&nbsp;GESTOR");
                     ?>
                     <BR>
-                    Código:<INPUT type="text" id="<?=voContratoInfo::$nmAtrCdPessoaFiscal?>" name="<?=voContratoInfo::$nmAtrCdPessoaFiscal?>" value="<?=complementarCharAEsquerda($colecao[voContratoInfo::$nmAtrCdPessoaFiscal], "0", TAMANHO_CODIGOS)?>"  class="camporeadonly" size="5" readonly>
+                    Cd.:<INPUT type="text" id="<?=voContratoInfo::$nmAtrCdPessoaFiscal?>" name="<?=voContratoInfo::$nmAtrCdPessoaFiscal?>" value="<?=complementarCharAEsquerda($colecao[voContratoInfo::$nmAtrCdPessoaFiscal], "0", TAMANHO_CODIGOS)?>"  class="camporeadonly" size="5" readonly>
                     Nome: <INPUT type="text" id="<?=voContratoInfo::$IDREQNmPessoaFiscal?>" name="<?=voContratoInfo::$IDREQNmPessoaFiscal?>" value="<?=$colecao[voContratoInfo::$IDREQNmPessoaFiscal]?>"   class="camporeadonly" size="30" readonly>
                     <?php
-                    echo "Doc: " . getDetalhamentoHTML("", "", documentoPessoa::getNumeroDocFormatado($colecao[filtroManterContratoInfo::$NmColDocFiscal]));
-                    echo getTextoHTMLNegrito("FISCAL");                    
+                    echo "Doc: " . getDetalhamentoHTML("", "", documentoPessoa::getNumeroDocFormatado($colecao[filtroManterContratoInfo::$NmColDocFiscal]));                    
                     echo getLinkPesquisaVO($vopessoafiscal, null, "pessoa.png");
+                    echo getTextoHTMLNegrito("&nbsp;FISCAL");
 
                     $emailsAlter = voContratoInfo::$nmAtrEmailsAlternativosGestao;
                     ?>
