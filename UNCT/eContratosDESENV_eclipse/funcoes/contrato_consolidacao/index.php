@@ -771,6 +771,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                         true,
                         ""
                 );
+                $pArrayPendencias[16] = true;
                 $pArrayPendencias[19] = "Pendências";
                 echo dominioAutorizacao::getHtmlChecksBoxArray($pArrayPendencias);                
                 ?>                        			

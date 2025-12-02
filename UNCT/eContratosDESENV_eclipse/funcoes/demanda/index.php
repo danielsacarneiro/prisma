@@ -760,6 +760,22 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	            		filtroConsultarContratoConsolidacao::$ID_REQ_InNLC,
 	            		$filtro->inNLC, true, "camponaoobrigatorio", false,
 	            		"");
+	            
+	            		$nmCampoPendenciasHTML = voContratoInfo::$nmAtrInPendencias . "[]";
+	            		$pArrayPendencias = array(
+	            		        $nmCampoPendenciasHTML,
+	            		        $filtro->inPendenciasInfo,
+	            		        dominioAutorizacao::getColecaoPendencias(),
+	            		        1,
+	            		        true,
+	            		        "",
+	            		        true,
+	            		        ""
+	            		);
+	            		$pArrayPendencias[16] = true;
+	            		$pArrayPendencias[19] = "Pendências";
+	            		echo dominioAutorizacao::getHtmlChecksBoxArray($pArrayPendencias);
+	            		
 	            ?>
 	            </TD>
 			</TR>

@@ -888,7 +888,7 @@ class dbDemandaTramitacao extends dbprocesso {
 	 * @param voDemandaTramitacao $voDemandaTramitacao
 	 * @return boolean
 	 */
-	function atualizarSEIDistribuicao(&$vo, $voDemandaTramitacao, $levantarExcecao = true){
+	function atualizarSEIDistribuicao(&$vo, $voDemandaTramitacao, $enviarEmailTramitacao=false, $levantarExcecao = true){
 	    $retorno = false;
 	    //try{
 	        if($voDemandaTramitacao != null){
@@ -959,12 +959,13 @@ class dbDemandaTramitacao extends dbprocesso {
     	                                    $status = atribuirProcessoUsuarioSEI($arrayatribuicao);
     	                                    if($status){
     	                                        $vo->acrescentarMsgComplementarRetornoTela("SEI atribuído ao usuário '$nome($loginusu)'.");
-    	                                        try {
-    	                                            $this->confirmarEnvioEmailTramitacao($voDemandaTramitacao);
-    	                                        } catch (Exception $e) {
-    	                                            $vo->acrescentarMsgComplementarRetornoTela("Erro ao enviar email de atribuição ao usuário '$nome($loginusu)'.");
-    	                                        }
-    	                                        
+    	                                        if($enviarEmailTramitacao){
+    	                                            try {
+    	                                                $this->confirmarEnvioEmailTramitacao($voDemandaTramitacao);
+    	                                            } catch (Exception $e) {
+    	                                                $vo->acrescentarMsgComplementarRetornoTela("Erro ao enviar email de atribuição ao usuário '$nome($loginusu)'.");
+    	                                            }    	                                            
+    	                                        }    	                                        
     	                                    }else{
     	                                        $msgFim = "Falha ao atribuir SEI ao usuário '$nome($loginusu)'.";
     	                                        //$vo->acrescentarMsgComplementarRetornoTela($msgFim);

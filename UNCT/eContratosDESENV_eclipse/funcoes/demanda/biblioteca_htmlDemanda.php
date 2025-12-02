@@ -2718,23 +2718,32 @@ function validaFechamentoDemandaSEI($voDemanda, $dbconexaoDemandaOpcional = null
     $dbDocumento = new dbDocumento();
     if($dbconexaoDemandaOpcional != null){
         $dbDocumento->copiarConexao($dbconexaoDemandaOpcional);
-    }    
-    $consulta = $dbDocumento->consultarDocumentoDemanda($filtro);
-    $existedemanda = !isColecaoVazia($consulta);
-    if(!$existedemanda){
-        throw new excecaoGenerica ( "Não há demanda para validar fechamento", 0, null, $voDemanda);        
     }
     
-    $colecaoDemanda = getColecaoVOEntidadeDeUMAColecaoRegistroArray(array($consulta, new voDemanda()));
-    //o SEI poderá permanecer aberto se o tamanho da colecao for > 1, contando, inclusive, a demanda que se deseja fechar
-    $permiteSEIAberto = sizeof($colecaoDemanda)>1;
+    $cdTipoDemanda = $voDemanda->tipo;
+    $isDocObrigatorio = dominioTipoDemanda::isContratoObrigatorio($cdTipoDemanda);
     
-    //busca agora os docs relacionados a demanda para retirar do bloco de assinatura
-    $arrayparam = array($consulta, new voDocumento());
-    $arrayparam[6] = array(voDemanda::$nmAtrAno => $voDemanda->ano, voDemanda::$nmAtrCd => $voDemanda->cd);
-    $colecaoDocs = getColecaoVOEntidadeDeUMAColecaoRegistroArray($arrayparam);
-    $log = retirarDocDemandaBlocoSEI($colecaoDocs);
-    $voDemanda->acrescentarMsgComplementarRetornoTela($log);
+    $consulta = $dbDocumento->consultarDocumentoDemanda($filtro);
+    $existedemanda = !isColecaoVazia($consulta);
+    
+    $colecaoDemanda = array();    
+    if(!$existedemanda){
+        if($isDocObrigatorio){
+            throw new excecaoGenerica ( "Não há demanda com documentos para validar fechamento", 0, null, $voDemanda);
+        }
+    }else{
+        $colecaoDemanda = getColecaoVOEntidadeDeUMAColecaoRegistroArray(array($consulta, new voDemanda()));
+        
+        //busca agora os docs relacionados a demanda para retirar do bloco de assinatura
+        $arrayparam = array($consulta, new voDocumento());
+        $arrayparam[6] = array(voDemanda::$nmAtrAno => $voDemanda->ano, voDemanda::$nmAtrCd => $voDemanda->cd);
+        $colecaoDocs = getColecaoVOEntidadeDeUMAColecaoRegistroArray($arrayparam);
+        $log = retirarDocDemandaBlocoSEI($colecaoDocs);
+        $voDemanda->acrescentarMsgComplementarRetornoTela($log);
+    }    
+    
+    //o SEI poderá permanecer aberto se o tamanho da colecao for > 1, contando, inclusive, a demanda que se deseja fechar
+    $permiteSEIAberto = sizeof($colecaoDemanda)>1;    
     
     $objWS = getObjetoComunicacaoSEI();
     

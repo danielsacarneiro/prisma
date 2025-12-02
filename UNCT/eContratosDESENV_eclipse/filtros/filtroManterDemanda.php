@@ -114,6 +114,7 @@ class filtroManterDemanda extends filtroManter{
 	
 	var $inAtributosContratoInfo;
 	var $inMaoDeObra = "";
+	var $inPendenciasInfo = "";
 	var $inContratoComDtPropostaVencida;
 	var $inComPAAPInstaurado;
 	var $cdSetorImplementacaoEconti;
@@ -244,6 +245,7 @@ class filtroManterDemanda extends filtroManter{
 		$this->inPrazoProrrogacao = @$_POST [voContratoInfo::$nmAtrInPrazoProrrogacao];
 		
 		$this->inMaoDeObra = @$_POST [voContratoInfo::$nmAtrInMaoDeObra];
+		$this->inPendenciasInfo = @$_POST [voContratoInfo::$nmAtrInPendencias];
 		$this->inOR_AND = @$_POST[self::$NmAtrInOR_AND];
 		$this->inOR_AND_Fase = @$_POST[self::$NmAtrInOR_AND_Fase];
 		$this->inOR_AND_Fase_compra = @$_POST[self::$NmAtrInOR_AND_Fase_Compra];
@@ -1034,22 +1036,7 @@ class filtroManterDemanda extends filtroManter{
 		    $filtro = $filtro . $conector . $filtrofonterecurso;
 		    $conector = "\n AND ";		    
 		}
-		
-		/*$inFonteRecurso = $this->inFonteRecurso;
-		if (isAtributoValido($inFonteRecurso)) {
-		    $atributotemp = "$nmTabelaContrato." . vocontrato::$nmAtrTipoContrato;
-		    $colecaoTpContrato = dominioTipoFonteRecurso::getColecaoTpContratoPorFonte($inFonteRecurso);
-		    if(!isColecaoVazia($colecaoTpContrato)){
-		        if (is_array ($colecaoTpContrato)){
-		            $comparar = " $atributotemp IN (" . getSQLStringFormatadaColecaoIN ($colecaoTpContrato, true ) . ")";
-		        }else{
-		            $comparar =  " $atributotemp = " . getVarComoString ($tpcontratotemp);
-		        }		        
-		        $filtro = $filtro . $conector . $comparar;		        
-		        $conector = "\n AND ";
-		    }
-		}*/		
-		
+				
 		$tpcontratoexcludente = $this->tipoContratoExcludente; 
 		if (isAtributoValido($tpcontratoexcludente)) {
 			$comparar = " <> '$tpcontratoexcludente'";
@@ -1079,6 +1066,7 @@ class filtroManterDemanda extends filtroManter{
 		
 					$conector  = "\n AND ";
 		}
+		
 		
 		//echo $this->vocontrato->cdAutorizacao; 
 		if(isAtributoValido($this->vocontrato->cdAutorizacao)){
@@ -1190,10 +1178,22 @@ class filtroManterDemanda extends filtroManter{
 		
 		}		
 		
-		if ($this->inMaoDeObra != null) {
+		$pendencias = $this->inPendenciasInfo;
+		if (isAtributoValido($pendencias)) {
+		    if(!is_array($pendencias)){
+		        $pendencias = explode("*", $pendencias);
+		    }
+		    
+		    $strFiltroPendencias = getSQLBuscarStringCampoSeparador($pendencias,
+		            voContratoInfo::$nmAtrInPendencias,
+		            constantes::$CD_OPCAO_OR);
+		    $filtro = $filtro . $conector . $strFiltroPendencias;
+		    $conector  = "\n AND ";
+		}
 		
-			$filtro = $filtro . $conector . $nmTabelaContratoInfo . "." . voContratoInfo::$nmAtrInMaoDeObra . " = " . getVarComoString ( $this->inMaoDeObra);
 		
+		if ($this->inMaoDeObra != null) {		
+			$filtro = $filtro . $conector . $nmTabelaContratoInfo . "." . voContratoInfo::$nmAtrInMaoDeObra . " = " . getVarComoString ( $this->inMaoDeObra);		
 			$conector = "\n AND ";
 		}
 		

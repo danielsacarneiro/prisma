@@ -68,7 +68,8 @@ function getModeloPublicacaoPreenchido($registrobanco, $isARP=false, $usarValorA
 		
 		$voContratoInfo = new voContratoInfo();
 		$voContratoInfo->getDadosBanco($registrobanco);
-		$isEscopo = getAtributoComoBooleano($voContratoInfo->inEscopo);		
+		$isEscopo = getAtributoComoBooleano($voContratoInfo->inEscopo);
+		$caracInfo = $voContratoInfo->inCaracteristicas;
 		
 		$empresa = $registrobanco[vocontrato::$nmAtrContratadaContrato];
 		$docBase = $termo->docContratada;
@@ -86,6 +87,7 @@ function getModeloPublicacaoPreenchido($registrobanco, $isARP=false, $usarValorA
 		$isReajuste = isAtributoValido($carac) && existePeloMenosUmItemNoArrayOuString(array_keys(dominioTipoDemandaContrato::getColecaoAlteraVLUnitario()), $carac);
 		$isEncerramento = in_array($termo->cdEspecie, dominioEspeciesContrato::getColecaoTermosEncerramento());
 		$isAumentaValor = isAtributoValido($carac) && existePeloMenosUmItemNoArrayOuString(array_keys(dominioTipoDemandaContrato::getColecaoAumentoDespesa()), $carac);
+		$isSemImpactoFinanceiro = isAtributoValido($caracInfo) && existeItemNoArrayOuString(dominioCaracteristicasContratoInfo::$CD_CONTRATO_SEM_IMPACTO_FIN, $caracInfo);
 		
 		$objeto = $termo->objeto;
 		$resumirobjeto = $isprorrog || $isAcrescimo || $isSupressao || $isReajuste || $isEncerramento;
@@ -167,8 +169,8 @@ function getModeloPublicacaoPreenchido($registrobanco, $isARP=false, $usarValorA
 	$dsValor = "Valor$dsValorTemp: ".$formatoMoeda."$valor ";
 	$semcusto = constantes::$DS_SEM_CUSTO_PUBLICACAO;
 	$isSemEmpenho = !isTemEmpenhoContrato($termo);
-	
-	if($isEscopo && (($isprorrog && !$isAumentaValor) || $isSemEmpenho)){
+			
+	if($isSemImpactoFinanceiro || ($isEscopo && (($isprorrog && !$isAumentaValor) || $isSemEmpenho))){
 		$dsValor = $semcusto;// . getTextoHTMLDestacado("[ATENCAO: CONFIRME SE PRORROG POR ESCOPO ou CONTRATO SEM EMPENHO/CUSTO]");
 	}else if(!isAtributoValido($valor) || $valor=="0,00"){
 		$dsValor = $semcusto . getTextoHTMLDestacado("[ATENCAO: CONFIRME SE O TERMO DE FATO NÃO TEM VALOR]");		
@@ -436,14 +438,8 @@ function getDadosPublicacaoContratoArray($array) {
 			}
 		}
 						
-		//$publicacao = getModeloPublicacaoPreenchido($registrobanco);
 		$publicacao .= getModeloPublicacaoPreenchido($registrobanco, false, $usarValorAnual);		
-		
-		//varDumpAdmin("tamanho $tamanho data " . $registrobanco[vocontrato::$nmAtrDtPublicacaoContrato] . " anodemanda " .$registrobanco[voContratoLicon::$nmAtrAnoDemanda] );
-		/*if ($tamanho > 1 
-				|| isDataValidaNaoVazia($registrobanco[vocontrato::$nmAtrDtPublicacaoContrato]) 
-				|| $registrobanco[voContratoLicon::$nmAtrAnoDemanda] != null){*/
-		
+				
 		if (isDataValidaNaoVazia($registrobanco[vocontrato::$nmAtrDtPublicacaoContrato])){
 			$data = getData($registrobanco[vocontrato::$nmAtrDtPublicacaoContrato]);
 			//caso tenha demanda LICON preenchida, significa que ja houve pelo menos uma tentativa de publicacao

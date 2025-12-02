@@ -694,7 +694,13 @@ async function isFormularioValido() {
 		/** INDICACAO DAS UNIDADES DE ENVIO SEI*/
 		var campoUnidadeSeiEnvio = getElementByIdValido("<?=voDemandaTramitacao::$nmAtrIdUnidadeSEIEnvio?>");
 		var temEnvioSEI = campoUnidadeSeiEnvio != null && isAtributoValido(campoUnidadeSeiEnvio.value); 
-		var colecaoUnidades = <?=$nmVarJSColecaoUnidadesSEI?>;
+		var colecaoUnidades = null;
+		try{
+			colecaoUnidades = <?=$nmVarJSColecaoUnidadesSEI?>;
+		}catch(ex){
+			;
+		}
+		
 		var mensagemSEI = null;
 		if(temEnvioSEI){
 			//valida o SEI informado por questao de seguranca
@@ -707,13 +713,16 @@ async function isFormularioValido() {
 			var tamunidades = arrayIdsUnidades.length; 
 			//alert(tamunidades);
 			if(tamunidades>0){
-				var descricaounidades = "";
-				for(var indiceunid=0; indiceunid<tamunidades;indiceunid++){
-					var unidadeds = colecaoUnidades[arrayIdsUnidades[indiceunid]];
-					if(isAtributoValido(unidadeds)){
-						descricaounidades += "<br>" + unidadeds;
-					}
+				var descricaounidades = "Erro ao recuperar unidades SEI!";
+				if(colecaoUnidades != null){
+					for(var indiceunid=0; indiceunid<tamunidades;indiceunid++){
+						var unidadeds = colecaoUnidades[arrayIdsUnidades[indiceunid]];
+						if(isAtributoValido(unidadeds)){
+							descricaounidades += "<br>" + unidadeds;
+						}
+					}						
 				}
+
 				// INCLUSAO EM BLOCO ASSINATURA 
 				var temDocSelecionado = isPeloMenosUMDocumentoSelecionado();
 				//alert(temDocSelecionado);
@@ -1350,11 +1359,15 @@ echo getInputHidden(voDemanda::$ID_REQ_InExibirDemandasAConsolidar, voDemanda::$
 	             	echo getInputHidden($idInfoDocAutomatico, $idInfoDocAutomatico);
 	             }	  
 	             
-	             $array = getColecaoUnidadesSEIFormatada();
-	             $varjs =  getColecaoComoVariavelJS($array, $nmVarJSColecaoUnidadesSEI);
-	             echo getTagHtmlJavaScript($varjs);	             
-	             
-	             echo retornaObjetoSEIValido("<br>".exibirHTMLConsultaUnidadesSEI());	             
+	             try{
+	                 $array = getColecaoUnidadesSEIFormatada();
+	                 $varjs =  getColecaoComoVariavelJS($array, $nmVarJSColecaoUnidadesSEI);
+	                 echo getTagHtmlJavaScript($varjs);
+	                 
+	                 echo retornaObjetoSEIValido("<br>".exibirHTMLConsultaUnidadesSEI());	                 
+	             }catch (Exception $ex){
+	                 echo "<br>Erro: ".$ex->getMessage();
+	             }
 	             ?>
 				</TD>
 	        </TR>	        

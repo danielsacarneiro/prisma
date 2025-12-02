@@ -762,12 +762,16 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 		
 		$pendencias = $this->vocontratoinfo->inPendencias;
 		if (isAtributoValido($pendencias)) {
+		    if(!is_array($pendencias)){
+		        $pendencias = explode("*", $pendencias);
+		    }
+		    
 		    $strFiltroPendencias = getSQLBuscarStringCampoSeparador($pendencias,
 		            voContratoInfo::$nmAtrInPendencias,
-		            $this->InOR_AND);
+		            constantes::$CD_OPCAO_OR);
 		    $filtro = $filtro . $conector . $strFiltroPendencias;
 		    $conector  = "\n AND ";
-		}
+		}		        
 		
 		$faseDemanda = $this->faseDemanda;
 		//var_dump($faseDemanda);

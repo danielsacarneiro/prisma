@@ -466,18 +466,19 @@ include_once ("voProcLicitatorio.php");
     		$retorno["Indicador.PGE.Modelo"] = $this->inPGEModeloPadrao;
     	}
     	    	
-    	if(!in_array($this->tipo, dominioTipoContrato::getColecaoConvenios())){
+    	if($vocontratoinfo != null){
+    	    //$vocontratoinfo = new voContratoInfo();
+    	    $arrayContratoInfo = $vocontratoinfo->getValoresAtributosObrigatorios($this, $vodemanda);
+    	    $isEscopo = getAtributoComoBooleano($vocontratoinfo->inEscopo);
+    	    $isSUiGeneres = existeItemNoArrayOuString(dominioCaracteristicasContratoInfo::$CD_CONTRATO_SUIGENERIS, $vocontratoinfo->inCaracteristicas);
+    	    $isSemImpactoFin = existeItemNoArrayOuString(dominioCaracteristicasContratoInfo::$CD_CONTRATO_SEM_IMPACTO_FIN, $vocontratoinfo->inCaracteristicas);
+    	}
+    	
+    	if(!in_array($this->tipo, dominioTipoContrato::getColecaoConvenios()) && !$isSemImpactoFin){
     		$retorno["Vl.Mensal"] = $this->vlMensal;
     		$retorno["Vl.Global"] = $this->vlGlobal;    		
     	}
-    	    	
-    	if($vocontratoinfo != null){
-    		//$vocontratoinfo = new voContratoInfo();
-    		$arrayContratoInfo = $vocontratoinfo->getValoresAtributosObrigatorios($this, $vodemanda);
-    		$isEscopo = getAtributoComoBooleano($vocontratoinfo->inEscopo);    
-    		$isSUiGeneres = existeItemNoArrayOuString(dominioCaracteristicasContratoInfo::$CD_CONTRATO_SUIGENERIS, $vocontratoinfo->inCaracteristicas);
-    	}
-    	
+    	    	    	
     	//conforme boletim PGE TAC nao publicamos
     	//Considerando que o boletim PGE 10/2022 sumariza o TAC e nada menciona a respeito da obrigatoriedade da publicação, manteremos sem publicacao
     	$isPublicaTermo = in_array($this->cdEspecie, dominioEspeciesContrato::getColecaoTermosPublicacao($this->inCaracteristicas)) && $this->tipo != dominioTipoContrato::$CD_TIPO_TAC;    	   	

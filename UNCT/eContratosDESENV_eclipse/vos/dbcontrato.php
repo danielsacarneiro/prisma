@@ -755,6 +755,7 @@ class dbcontrato extends dbprocesso {
 				"$nmTabelaContratoInfo." . voContratoInfo::$nmAtrDtProposta,
 				"$nmTabelaContratoInfo." . voContratoInfo::$nmAtrInEscopo,
 				"$nmTabelaContratoInfo." . voContratoInfo::$nmAtrInPrazoProrrogacao,
+		        "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrInCaracteristicas,
 				"$nmTabelaContratoLicon." . voContratoLicon::$nmAtrAnoDemanda, //usado para saber se ha contrato_licon relacionado
 				"$nmTabelaContratoLicon." . voContratoLicon::$nmAtrCdDemanda,
 				"$nmTabelaContratoLicon." . voContratoLicon::$nmAtrSituacao,
@@ -959,8 +960,14 @@ class dbcontrato extends dbprocesso {
 		isTipoContratoValido($vo, $naovalidadata);
 
 		$tratarComoApost = $isApost && !$isApostComoTA; 
-		if($isContratoAssinado && $tratarComoApost && !isAtributoValido($dtfimvigencia)){ 
-			throw new excecaoAtributoObrigatorio("Indique a data de fim de vigência para o apostilamento.", null, null, $vo);
+		if($isContratoAssinado){
+		    if(!isAtributoValido($dtiniciovigencia) || !isAtributoValido($dtfimvigencia)){
+		        throw new excecaoAtributoObrigatorio("Período de vigência obrigatório!");
+		    }
+		    
+		    if($tratarComoApost && !isAtributoValido($dtfimvigencia)){
+			     throw new excecaoAtributoObrigatorio("Indique a data de fim de vigência para o apostilamento.", null, null, $vo);
+		    }			
 		}
 		
 		try{
@@ -982,11 +989,18 @@ class dbcontrato extends dbprocesso {
 		    }
 		    if(!$naovalidadata){
 		        //quando for inclusao, procura o ultimo termo mesmo que em data futura pra validar
-		        //CONFIRMAR SE O USO DO $isAlteracao ESTÁ CORRETO
-		        //COMENTÁRIO INSERIDO EM 19/11/2024 quando andrielle tentava fechar a demanda do 6 TA ao CSAFI 39/19
-		        try{
-		            //getColecaoUltimoContratoDaExecucaoAssinado($vocontrato, $dataVigencia, $trazerProrrog=false, $excluirTermo=false, $trazervigenciafuturaassinada=false){
-		            $registrotemp =  getColecaoUltimoContratoDaExecucaoAssinado($vo, $vo->dtAssinatura, true, true, !$isAlteracao);
+		        try{		            
+		            //ALTERACAO EM 28/11/2025
+		            $isTrazerVigenciaDataFutura = true;
+		            //entender a implicacao acima, posto que para validar o valor correto do apostilamento a data futura deve ser considerada
+		            //mas para validar dados vigentes, DEPENDERÁ DA NECESSIDADE da alteracao, se implica em validar o valor ou nao
+		            //SERA PRECISO OBSERVAR MELHOR OS IMPACTOS
+		            
+		            //ANTES ERA $isTrazerVigenciaDataFutura = !$isAlteracao ;
+		            //CONFIRMAR SE O USO DO $isAlteracao ESTÁ CORRETO		            
+		            //COMENTÁRIO INSERIDO EM 19/11/2024 quando andrielle tentava fechar a demanda do 6 TA ao CSAFI 39/19
+		            
+		            $registrotemp =  getColecaoUltimoContratoDaExecucaoAssinado($vo, $vo->dtAssinatura, true, true, $isTrazerVigenciaDataFutura); 
 		            //$registrotemp =  getColecaoUltimoContratoDaExecucaoAssinado($vo, $vo->dtAssinatura, true, true, true);
 		            //varDumpAdmin($registrotemp);
 		        }catch (excecaoChaveRegistroInexistente $ex){
@@ -994,6 +1008,8 @@ class dbcontrato extends dbprocesso {
 		        }
 		        //varDumpAdmin($registrotemp);
 		        //$registrotemp = getRegistroContratoVigenteValido($vo, $vo->dtAssinatura, true, FALSE, true);
+		        //varDumpAdmin($registrotemp);
+		        
 		        $registrocontrato = $registrotemp[0];
 		        $vocontratotemp = vocontrato::getVODeRegistroBanco($registrocontrato);
 		        //varDumpAdmin($vocontratotemp);
@@ -1027,8 +1043,8 @@ class dbcontrato extends dbprocesso {
 			    if(!isAtributoValido($dtfimvigenciaAtualValida)){
 			        throw new excecaoGenerica("Não encontrado período de vigência válido para o termo em questão!", null, null, $vo);			        
 			    }			    
-				throw new excecaoGenerica("Data de fim de vigência '$dtfimvigencia' diverge de '$dtfimvigenciaAtualValida'$dsTermoUltProrrog. 
-						Para mudança da data de fim de vigência, verifique se o termo não se trata de uma 'PRORROGAÇÃO' ou 'MOD.VIGÊNCIA'.", null, null, $vocontratotemp);
+				throw new excecaoGenerica("Data de fim de vigência '$dtfimvigencia' diverge de '$dtfimvigenciaAtualValida' atualmente válida $dsTermoUltProrrog. 
+						<br>Para mudança da data de fim de vigência, verifique se o termo não se trata de uma 'PRORROGAÇÃO' ou 'MOD.VIGÊNCIA'.", null, null, $vocontratotemp);
 			}
 		}
 								

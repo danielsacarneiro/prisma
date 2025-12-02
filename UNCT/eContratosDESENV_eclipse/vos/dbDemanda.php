@@ -1893,8 +1893,14 @@ class dbDemanda extends dbprocesso {
 		
 		$vocontratoDemanda = $vo->getContrato ();
 		
+		$isTermoQuitacao = $vocontratoDemanda != null && $vocontratoDemanda->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOQUITACAO;
 		$isApostilamento = $vocontratoDemanda != null && $vocontratoDemanda->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO;
-		$isReajuste = dominioTipoDemandaContrato::existePeloMenosUmaChaveColecaoNoArrayOuStrSeparador ( array_keys ( dominioTipoDemandaContrato::getColecaoReajustamento () ), $vo->tpDemandaContrato );		
+		$isReajuste = dominioTipoDemandaContrato::existePeloMenosUmaChaveColecaoNoArrayOuStrSeparador ( array_keys ( dominioTipoDemandaContrato::getColecaoReajustamento () ), $vo->tpDemandaContrato );
+		
+		if($isTermoQuitacao && !$isReajuste){
+		    $dsquitacao = dominioEspeciesContrato::$DS_ESPECIE_CONTRATO_TERMOQUITACAO;
+		    throw new excecaoGenerica ( "'$dsquitacao' exige características de REAJUSTAMENTO e deve ser INTEMPESTIVO!" );
+		}
 		
 		$isAumentoDespesa = dominioTipoDemandaContrato::existePeloMenosUmaChaveColecaoNoArrayOuStrSeparador ( array_keys ( dominioTipoDemandaContrato::getColecaoAumentoDespesa () ), $vo->tpDemandaContrato );
 		$isProrrog = isAtributoValido ( $tpDemandaContrato ) && existeItemNoArrayOuString ( dominioTipoDemandaContrato::$CD_TIPO_PRORROGACAO, $tpDemandaContrato );
@@ -2032,7 +2038,6 @@ class dbDemanda extends dbprocesso {
 					// }else if($isSituacaoARevisar){
 				} else {
 					// se a situacao eh arevisar, indica os campos obrigatorios
-					$isTermoQuitacao = $vocontratoDemanda->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOQUITACAO;
 					// valida para os casos possíveis quando a demanda tiver especie do contrato como MATER
 					$isDemandaValida = ! $isEspecieContratoMater || $isTpDemandaEspecieContratoMaterPossivel;
 					if (! $isDemandaValida) {
@@ -3131,7 +3136,7 @@ class dbDemanda extends dbprocesso {
 	        	        
 	        if($ispublicacaoTCE){
 	            $fundamentacao = $vocontrato->fundamentacaoLegal;
-	            $vochecagem = $vo;
+	            $vochecagem = $vocontrato;
 	            if(isMaterContrato($vocontrato)){
 	                $fundamentacao = $vocontratoinfo->cdRegramentoPL;
 	                $fundamentacao = dominioLeiRegramentoPL::getDescricao($fundamentacao);
