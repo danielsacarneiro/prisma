@@ -185,7 +185,6 @@ function iniciar(){
              <TBODY>
                 <TR>
                   <TH class="headertabeladados" width="1%"><?=getXGridConsulta("rdb_consulta", true)?></TH>
-                  <!--  <TH class="headertabeladados" width="1%">&nbsp;&nbsp;X</TH>-->
                   <?php 
                   if($isHistorico){					                  	
                   	?>
@@ -246,7 +245,7 @@ function iniciar(){
                 <TR class="dados">
                     <TD class="tabeladados">
                     <?php
-                    echo getHTMLCheckBoxConsulta("rdb_consulta", "rdb_consulta", $voAtual);                    
+                    //echo getHTMLCheckBoxConsulta("rdb_consulta", "rdb_consulta", $voAtual);                    
                     ?>					
                     </TD>
                   <?php                  

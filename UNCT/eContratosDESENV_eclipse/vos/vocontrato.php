@@ -1197,6 +1197,16 @@ include_once ("voProcLicitatorio.php");
 	    
 	     return $contrato;
 	}
+	
+	/**
+	 * FUNCAO QUE DETERMINAR A CONFIGURACAO DOS ATRIBUTOS DO VO
+	 * @return stdClassAtributoEntidade[] Lista de atributos
+	 */
+	static function getHashAtributos(){
+	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrSqContrato, "sq", true, array(dominioTpDadosSQL::$CD_TP_DADO_NUMERO));
+	    return $hashAtributos;
+	}
+	
 		
 }
 

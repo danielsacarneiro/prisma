@@ -279,7 +279,7 @@ function getCorpoMensagemPorColecaoArray($pArray) {
 									$contrato .= $strtemp;
 								}
 								//$link = getLinkPesquisaVOListarFuncoes($vocontratoinfo);																
-								$link = getLinkImagemVO($vocontratoinfo, null, "lupa.png", "_blank", true);
+								$link = getLinkImagemVO($vocontratoinfo, null, "lupa.png", "email", true);
 																
 								$contrato = getTextoHTMLNegrito($contrato) . $link;																
 								
@@ -1226,7 +1226,8 @@ function formatarSEICorTextoBranco($sei){
 	return formatarSEI($sei, true, "linkbrancomenor");
 }
  
-function formatarSEI($sei, $comMascara=true, $classlink="linkNormal"){
+//function formatarSEI($sei, $comMascara=true, $classlink="linkNormal"){
+function formatarSEI($sei, $comMascara=true, $classlink="linkSEIOficial"){    
 	if($comMascara){
 		$retorno = voDemandaTramitacao::getNumeroPRTComMascara($sei, false);
 		$retorno = getSEIExibicaoPadraoEconti($retorno, true,null, "", $classlink);  

@@ -46,7 +46,7 @@ class excecaoGenerica extends Exception
      * @param Exception $previous
      * @param voentidade $voentidade
      */
-	public function __construct($message, $code = 0, Exception $previous = null, $voentidade=null, $exibirtrace = false) {
+	public function __construct($message, $code = 0, Exception $previous = null, $voentidade=null, $exibirtrace = false, $exibirMsgRetornoVOEntidadeDetalhes=true) {
     	if($message == null || $message == ""){
     		$message = "Exceção Genérica.";
     	}
@@ -58,7 +58,7 @@ class excecaoGenerica extends Exception
     	$this->mensagemSozinha = $message;
     	
     	if($voentidade != null){
-    	    $link_entidade = $voentidade->getTituloJSPComLinkPesquisa();
+    	    $link_entidade = $voentidade->getTituloJSPComLinkPesquisa($exibirMsgRetornoVOEntidadeDetalhes);
     	    $message .= " |$link_entidade|";
     	}
     	

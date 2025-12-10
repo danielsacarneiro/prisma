@@ -1104,14 +1104,14 @@ function getURLPesquisaVO($voEntidade, $nmPagina=null, $caminhoWebCompleto=false
  * @param string $imagem
  * @return string
  */
-function getLinkPesquisaVO($voEntidade, $nmPagina=null, $imagem = "lupa.png") {
+function getLinkPesquisaVO($voEntidade, $nmPagina=null, $imagem = "lupa.png", $exibirMsgRetornoVOEntidadeDetalhes=true) {
 	$retorno = "";
 	if($voEntidade != null){
 	    $isEntidadeVazia = $voEntidade->isChaveVazia();
 	    if($isEntidadeVazia){
 	        $retorno = getLinkPesquisa (getURLConsultaVO($voEntidade, true), $imagem, true, "_blank");
 	    }else{
-	        $retorno = $voEntidade->getMsgComplementarRetornoTela() . getLinkPesquisa (getURLPesquisaVO($voEntidade,$nmPagina, true), $imagem, true); 
+	        $retorno = getLinkPesquisa (getURLPesquisaVO($voEntidade,$nmPagina, true), $imagem, true) . $voEntidade->getMensagemDadosChave($exibirMsgRetornoVOEntidadeDetalhes);  
 	    }
 	}
 	
@@ -1229,8 +1229,11 @@ function getImagemLinkArray($array) {
 		$pasta = getEnderecoImagens(true);
 	}
 	
-	if(is_string($isJanelaAuxiliar)){
-		$href = "javascript:getChamadaLinkJS('" . $href . "',true, '_blank');";
+	if(is_string($isJanelaAuxiliar)){	
+	    //se igual a email usa o link sem chamada JS para abrir normalmente via app de email externo, hj sem isso o link nao eh aberto pelo outlook 
+	    if($isJanelaAuxiliar != "email"){
+	        $href = "javascript:getChamadaLinkJS('" . $href . "',true, '_blank');";
+	    }
 	}else if($isJanelaAuxiliar){
 		$href = "javascript:abrirJanelaAuxiliar('" . $href . "',true, false, false);";
 	}

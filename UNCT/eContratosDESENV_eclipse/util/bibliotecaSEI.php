@@ -325,6 +325,10 @@ function imprimelistarUsuarioSEI($pArray=null){
     return $retorno;    
 }
 
+function isUsuarioSEIIgualEcontiPorLogin($loginEconti, $loginSEI){
+    $retorno = existeStr1NaStr2PHP($loginEconti, $loginSEI);
+    return $retorno;
+}
 /**
  * 
  * @param array $pArray
@@ -345,7 +349,8 @@ function consultarStdClassUsuarioSEI($pArray){
         $nome = $stClass->Nome;
         $login = $stClass->Sigla;
         
-        $achou = existeStr1NaStr2PHP($loginEconti, $login);
+        //$achou = existeStr1NaStr2PHP($loginEconti, $login);
+        $achou = isUsuarioSEIIgualEcontiPorLogin($loginEconti, $login);
         //varDumpAdmin("$loginEconti, $login");
         if($achou){
           $retorno = $stClass;
@@ -1304,6 +1309,46 @@ function lancarAndamentoSEI($SEI, $andamento, $parray=null){
         $array[] = $arrayandamento;
         
         $ret = executarComandoManual($objWS, "lancarAndamento", $array);
+        
+    }catch(Exception $ex){
+        tratarExcecaoSEI($ex);
+    }
+    
+    return $ret;
+}
+
+/**
+ * 
+ * @param string $SEI
+ * @param array $parray
+ * @return stdClass|array
+ */
+function listarAndamentos($SEI, $parray=null){
+    if($parray != null){
+        $objWS = $parray[0];
+        $idUnidade = $parray[1];
+    }
+    
+    try{
+        if($objWS == null){
+            $objWS = getObjetoComunicacaoSEI();
+        }
+        
+        if(!isAtributoValido($idUnidade)){
+            throw new excecaoErroSEI("Id. Unidade obrigatório para inclusão de andamento!");
+            //$idUnidade = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC);
+        }
+        
+        $array = array($idUnidade);
+        $array[] = $SEI;
+        $array[] = "N";
+        //$array[] = array(655544432);
+        $array[] = null;
+        $array[] = array(dominioTabelas::$ID_TAREFA_LANCAR_ANDAMENTO);
+        //$idTarefa = 65; //tarefa que indica atualizar andamento ver MANUAL SEI
+        //$array[] = $idTarefa;
+        
+        $ret = executarComandoManual($objWS, "listarAndamentos", $array);
         
     }catch(Exception $ex){
         tratarExcecaoSEI($ex);

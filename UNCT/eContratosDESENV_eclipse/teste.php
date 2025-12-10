@@ -13,6 +13,7 @@ try{
 	setCabecalho($titulo);
 	
 	include_once(caminho_util. "dominioTabelas.php");
+	include_once(caminho_vos. "stdClassSEIProcesso.php");
 	
 	//$objWS = getObjetoComunicacaoSEI();
 	
@@ -21,7 +22,19 @@ try{
 	// EXECUTANDO A BUSCA
 	// -------------------------------------------------------------------------
 	
-	echo getTxObservacaoIndiceReajuste();
+	
+	/*$objWS = getObjetoComunicacaoSEI();
+	$idunidadegeac = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC);	
+	$ret = listarAndamentos('1500000070.001383/2025-71', array($objWS, $idunidadegeac));
+	
+	$std = new stdClassSEIAndamento($ret[0]);*/
+	
+	$vo = new vocontrato();
+	$vo->sq = 2025;
+	//$vo->ano = 2025;
+	$vo->cd = 1;
+	
+	echo $vo->getMensagemDadosChave();
 	
 	?>
 

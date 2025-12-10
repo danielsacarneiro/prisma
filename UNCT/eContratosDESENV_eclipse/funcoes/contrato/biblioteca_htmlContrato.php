@@ -1913,8 +1913,17 @@ function getContratoConsolidacao($vocontrato, $pArray=null){
 	return $recordset;
 }
 
-function getContratoVigentePorData($vocontrato, $pData = null, $isTpVigenciaMAxSq=false, $inTrazerVigenciaFutura = false, $isLevantarExcecao=true){
-	$pArray = array($vocontrato, $pData, $isTpVigenciaMAxSq, $inTrazerVigenciaFutura);
+/**
+ * 
+ * @param vocontrato $vocontrato
+ * @param String $pData
+ * @param boolean $isTpVigenciaMAxSq
+ * @param boolean $inTrazerVigenciaFutura
+ * @param boolean $isLevantarExcecao
+ * @return string|void|array
+ */
+function getContratoVigentePorData($vocontrato, $pDataHTML = null, $isTpVigenciaMAxSq=false, $inTrazerVigenciaFutura = false, $isLevantarExcecao=true){
+    $pArray = array($vocontrato, $pDataHTML, $isTpVigenciaMAxSq, $inTrazerVigenciaFutura);
 	$retorno = getContratoVigentePorArray($pArray, $isLevantarExcecao);
 	//varDumpAdmin($retorno);
 	return $retorno;
@@ -2009,7 +2018,7 @@ function getVOContratoExecucao($votermo, $dataVigencia=null){
  * @param string $pArray
  * @throws excecaoChaveRegistroInexistente
  * @throws excecaoMaisDeUmRegistroRetornado
- * @return string|void|string
+ * @return string|void|array
  */
 function getContratoVigentePorArray($pArray, $isLevantarExcecao = true){
 	$vocontrato = $pArray[0];

@@ -141,8 +141,7 @@ class voDemanda extends voentidade {
 				self::$nmAtrDhInclusao,
 				self::$nmAtrDhUltAlteracao,		
 		);
-		$this->setaAtributosRemocaoEInclusaoDBDefault(null, $arrayAtribInclusaoDBDefault);
-		
+		$this->setaAtributosRemocaoEInclusaoDBDefault(null, $arrayAtribInclusaoDBDefault);		
 	}
 	public static function getNomeObjetoJSP(){
 		return "Demanda";
@@ -239,7 +238,7 @@ class voDemanda extends voentidade {
 		
 		return $retorno;
 	}
-	
+		
 	function temContratoParaIncluir() {
 		$retorno = $this->colecaoContrato != null && $this->colecaoContrato != "" && (count ( $this->colecaoContrato ) > 0);
 		//var_dump($this->colecaoContrato);
@@ -813,6 +812,16 @@ class voDemanda extends voentidade {
 				static::$nmAtrAno => "ano",
 				static::$nmAtrCd => "cd",
 		);
+	}
+	
+	/** 
+	 * FUNCAO QUE DETERMINAR A CONFIGURACAO DOS ATRIBUTOS DO VO
+	 * @return stdClassAtributoEntidade[] Lista de atributos
+	 */
+	static function getHashAtributos(){
+	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrCd, "cd", true, array(dominioTpDadosSQL::$CD_TP_DADO_NUMERO, constantes::$TAMANHO_CODIGOS));
+	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrAno, "ano", true, array(dominioTpDadosSQL::$CD_TP_DADO_NUMERO));
+	    return $hashAtributos;
 	}	
 	
 }

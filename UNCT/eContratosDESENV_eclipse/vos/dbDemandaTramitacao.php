@@ -981,6 +981,13 @@ class dbDemandaTramitacao extends dbprocesso {
     	                                $idusu = $usuAtribuicao->IdUsuario;
     	                                $sigla = $usuAtribuicao->Sigla;
     	                                
+    	                                $isUsuSEIDiferenteEconti = !isUsuarioSEIIgualEcontiPorLogin($loginusu, $sigla);
+    	                                if($isUsuSEIDiferenteEconti){
+    	                                    $msgFim = "Usuário '$sigla' atribuído no SEI é distinto daquele '$loginusu' atribuído no sistema.";
+    	                                    $msgFim .= "<br>Se necessário, informe ao " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR;
+    	                                    return validaLevantaExcecao(new excecaoGenerica($msgFim, 0, null, $vo, false, false), $levantarExcecao);
+    	                                }
+    	                                
     	                                $vo->acrescentarMsgComplementarRetornoTela("SEI '$sei' atribuído ao usuário '$nome' na unidade.");
     	                            }
     	                        }else{

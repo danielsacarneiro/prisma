@@ -1582,12 +1582,33 @@ class dbDemanda extends dbprocesso {
 			$vopessoa->validaRepresentante ();
 		}
 	}
+	
+	/**
+	 * 
+	 * @param voDemanda $vo
+	 * @return boolean
+	 */
 	static function validarInclusao($vo) {
 		// $vo = new voDemanda();
-		$tpDemandaContrato = $vo->tpDemandaContrato; 
+		$tpDemandaContrato = $vo->tpDemandaContrato;
+		$termo = $vo->getContrato ();
+		$temContrato = isContratoValido($termo);		
+		if($temContrato){
+		    $isTACContrato = $termo->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOAJUSTE;
+		    if($isTACContrato){
+		        $colecao = getContratoVigentePorData($termo, getDataHoje());
+		        $isContratoVigente = !isColecaoVazia($colecao);
+		        
+		        if($isContratoVigente){
+		            $dsTAC = dominioEspeciesContrato::$DS_ESPECIE_CONTRATO_TERMOAJUSTE;
+		            throw new excecaoGenerica("Demanda '$dsTAC' não permitida para contrato vigente.", 0, null, $termo);
+		        }
+		        
+		    }
+		}
 		$isProrrog = isAtributoValido ( $tpDemandaContrato ) && existeItemNoArrayOuString ( dominioTipoDemandaContrato::$CD_TIPO_PRORROGACAO, $tpDemandaContrato );
-		if ($isProrrog) {
-			$termo = $vo->getContrato ();
+		
+		if ($isProrrog) {			
 			$isOP = $termo->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_ORDEM_PARALISACAO;
 			if($isOP){
 				//para ordem de paralisacao, permite-se varias demandas de prorrog
@@ -3514,7 +3535,7 @@ class dbDemanda extends dbprocesso {
         3° Coloca o despacho para o apoio fechar a demanda. E coloca o doc. expresso. 
         4° Volta no SEI e atribui a demanda ao apoio responsável. 
 	 */
-	function receberSEIDemanda($voDemanda, $levantarExcecao=true){
+	function receberSEIDemanda($voDemanda, $isConsultarAndamentos = true, $levantarExcecao=true){
 	    //PENSAR EM MUDAR O VODEMANDA PARA REGISTRO, QUE PERMITIRA TRAZER OS DADOS NECESSARIOS PARA A OPERACAO
 	    //COMO POR EX O LOGIN DO USU RESPONSAVEL USADO NA ATRIBUICAO AUTOMATICA DO SEI
 	    $sei = $voDemanda->prt;
@@ -3535,8 +3556,8 @@ class dbDemanda extends dbprocesso {
 	    }
 	    
 	    $objWS = getObjetoComunicacaoSEI();
-	    /** 1 - ABRE A DEMANDA/CONSULTA O SEI **/
-	    $stdClassSEI = getStdClassSEIProcesso($sei, $objWS, "S", "S","S");
+	    /** 1 - ABRE A DEMANDA/CONSULTA O SEI **/	    
+	    $stdClassSEI = getStdClassSEIProcesso($sei, $objWS, "S", "S");
 	    $unidadesAberto = $stdClassSEI->colecaoUnidadesProcedimentoAberto;
 	    $colecaoGEAC = getColecaoUnidadesAbertasGEAC($unidadesAberto);
 	    
@@ -3578,20 +3599,17 @@ class dbDemanda extends dbprocesso {
 	    }	   
 	    
 	    $datahora = $stdClassSEI->UltimoAndamento->DataHora;
-	    $despacho = $stdClassSEI->UltimoAndamento->Descricao;
-	    if(existeStr1NaStr2PHP("Processo recebido na unidade", $despacho)){
-	        return validaLevantaExcecao(new excecaoGenerica("BUSCA POR ULTIMO ANDAMENTO! INFORMAR AO EXCELENTISSIMO!", 0, null, $voDemanda), $levantarExcecao);
-	        
-	        $stdClassAndamentoConclusao = $stdClassSEI->AndamentoConclusao;
-	        if(isAtributoSEIValido($stdClassAndamentoConclusao)){
-	            $datahoratemp = $stdClassAndamentoConclusao->DataHora;
-	            $despachoTemp = $stdClassAndamentoConclusao->Descricao;
-	            if(isAtributoSEIValido($despachoTemp)){
-	                $datahora = $datahoratemp;
-	                $despacho = $despachoTemp;
-	            }
-	        }	        
-	    }
+	    $despacho = $stdClassSEI->UltimoAndamento->Descricao;	    
+	    if($isConsultarAndamentos){
+	        $idunidadegeac = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC);
+	        $retAndamentos = listarAndamentos($sei, array($objWS, $idunidadegeac));
+	        if(isAtributoSEIValido($retAndamentos)){
+	            $stdAndamento = new stdClassSEIAndamento($retAndamentos[0]);
+	            $datahora = $stdAndamento->DataHora;
+	            $despacho = $stdAndamento->Descricao;
+	        }
+	    }//caso contrario permanece o andamento anterior
+	    
 	    if(!isAtributoValido($despacho)){
 	        return validaLevantaExcecao(new excecaoGenerica("Despacho SEI não reconhecido.", 0, null, $voDemanda), $levantarExcecao);
 	    }	    

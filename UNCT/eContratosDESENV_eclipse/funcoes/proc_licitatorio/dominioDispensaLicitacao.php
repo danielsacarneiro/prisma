@@ -41,7 +41,7 @@ class dominioDispensaLicitacao extends dominio {
 	static $DS_ART24_II = "Art.24_II.Lei8666/93";
 	static $DS_ART74 = "Art.74-Lei14133/21-Inexigibilidade";
 	static $DS_ART75_XV = "Art.75_XV.Lei14.133/21";
-	static $DS_ART75_IX = "Art.75_IX.Lei14.133/21-";
+	static $DS_ART75_IX = "Art.75_IX.Lei14.133/21";
 	static $DS_ART79_Credenciamento_NLC = "Art.79.Lei 14.133/21-Orgaos.Adm.Publica";	
 	
 	static function getColecao() {

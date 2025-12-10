@@ -2,6 +2,7 @@
 include_once (caminho_util . "bibliotecaFuncoesPrincipal.php");
 include_once (caminho_util . "bibliotecaHTML.php");
 include_once (caminho_util . "biblioteca_htmlArquivo.php");
+include_once (caminho_vos ."stdClassAtributoEntidade.php");
 
 class voentidade extends multiplosConstrutores {
 	static $ID_ENTIDADE = "ID_ENTIDADE";
@@ -46,6 +47,7 @@ class voentidade extends multiplosConstrutores {
 	var $varAtributos;
 	var $varAtributosARemover;
 	var $varAtributosDBDefault;
+	
 	var $temTabHistorico;
 	var $dbprocesso = "";
 	var $dhInclusao;
@@ -105,7 +107,7 @@ class voentidade extends multiplosConstrutores {
 		 * $this->dbprocesso= new $class();
 		 */
 	}
-	
+		
 	function isAlertaComplementarRetornoTelaValido(){
 		return isAtributoValido($this->getAlertaComplementarRetornoTela());		
 	}
@@ -503,9 +505,10 @@ class voentidade extends multiplosConstrutores {
 		}*/	
 		return $retorno ; 
 	}
-	
+		
 	function getMensagemInfoRegistroTelaSucesso() {
-	    return $this->getMensagemComplementarTelaSucesso();
+	    $retorno = $this->getMensagemComplementarTelaSucesso();
+	    return $retorno;
 	}
 	
 	function getMensagemComplementarTelaSucesso() {
@@ -1145,9 +1148,9 @@ class voentidade extends multiplosConstrutores {
 	 * Serve para indicar na tela de mensagem o link direto para a funcao especifica
 	 * @return string
 	 */
-	function getTituloJSPComLinkPesquisa() {
+	function getTituloJSPComLinkPesquisa($exibirMsgRetornoVOEntidadeDetalhes=true) {
 	    $retorno = $this->getTituloJSP();
-	    $retorno .= getLinkPesquisaVO($this);
+	    $retorno .= getLinkPesquisaVO($this, null, "lupa.png", $exibirMsgRetornoVOEntidadeDetalhes);	    
 	    return $retorno;
 	}
 	
@@ -1326,5 +1329,43 @@ class voentidade extends multiplosConstrutores {
 	    return $nmCampoCarac;
 	}
 	
+	/**
+	 * inciar a hash de atributos pra cada vo entidade
+	 */
+	function getHashAtributosEntidade(){
+	    $nmMetodo = "getHashAtributos";
+	    if (method_exists ( $this, $nmMetodo)) {
+	        return $this->$nmMetodo();
+	    }
+	    return null;
+	}
+	
+	/**
+	 * usada para exibir de forma mais direta o id da entidade
+	 * @return string
+	 */
+	function getMensagemDadosChave($exibirMsgRetornoVOEntidadeDetalhes = false) {
+	    $retorno = $this->getMsgComplementarRetornoTela();
+	    $hashatributos = $this->getHashAtributosEntidade();
+	    if(!$exibirMsgRetornoVOEntidadeDetalhes && isAtributoValido($hashatributos)){
+	        $conector = "/";
+	        $retorno = "";
+	        foreach ($hashatributos as $stdClass){
+	            $ischave = $stdClass->isChave;
+	            if($ischave){
+	                $atributo = $stdClass->nmPropriedade;
+	                $vlatributo = $this->$atributo;
+	                //varDumpAdmin($stdClass);
+	                if(isAtributoValido($stdClass->qtdDigitos)){
+	                    $vlatributo = complementarZerosAEsquerda($vlatributo, $stdClass->qtdDigitos);
+	                }
+	                $retorno.= $vlatributo  . $conector;
+	            }
+	        }
+	        
+	        $retorno = removerUltimaString($conector, $retorno);
+	    }
+	    return $retorno;
+	}	
 }
 ?>
