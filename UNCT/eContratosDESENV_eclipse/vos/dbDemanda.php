@@ -391,7 +391,7 @@ class dbDemanda extends dbprocesso {
 				$nmTabelaDadosContratoDemanda . "." . vocontrato::$nmAtrObjetoContrato,
 				$nmTabelaDadosContratoDemanda . "." . vocontrato::$nmAtrVlGlobalContrato,
 				$nmTabelaDadosContratoDemanda . "." . vocontrato::$nmAtrInCaracteristicas,
-				//$nmTabelaDadosContratoDemanda . "." . vocontrato::$nmAtrCdPessoaContratada,
+		        $nmTabelaDadosContratoDemanda . "." . voDocumento::$nmAtrCdDocSEI,
 				
 				$atributoDataLimiteDemandaContratoAVencer,
 				$nmTabelaDemandaProcLic . "." . voDemandaPL::$nmAtrCdProcLic,
@@ -420,7 +420,7 @@ class dbDemanda extends dbprocesso {
 		$pArrayColunasExtrasNmContratada = array (
 				"$nmTabelaContratadaPAAP." . vopessoa::$nmAtrNome 
 		);
-		$arrayColunasRetornadas [] = getSQLNmContratadaArray ( $pArrayColunasExtrasNmContratada );
+		$arrayColunasRetornadas [] = getSQLNmContratadaArray ( $pArrayColunasExtrasNmContratada );		
 		
 		// $filtro = new filtroManterDemanda();
 		if (isAtributoValido ( $filtro->qtDiasLimiteAssinaturaPrazoProposta )) {
@@ -448,7 +448,12 @@ class dbDemanda extends dbprocesso {
 		$queryJoin .= $nmTabelaDemandaContrato;
 		$queryJoin .= "\n ON " . $nmTabela . "." . voDemanda::$nmAtrAno . " = " . $nmTabelaDemandaContrato . "." . voDemandaContrato::$nmAtrAnoDemanda;
 		$queryJoin .= "\n AND " . $nmTabela . "." . voDemanda::$nmAtrCd . " = " . $nmTabelaDemandaContrato . "." . voDemandaContrato::$nmAtrCdDemanda;
-		
+			
+
+		//if(isUsuarioAdmin()){
+		    $sqlJoinContratoDocumento = dbDocumento::getSQLTabelaDocumentoContrato($nmTabelaDemandaContrato, $nmTabelaDadosContratoDemanda);
+		    $queryJoin .= "\n LEFT JOIN $sqlJoinContratoDocumento ";		    
+		/*}else{
 		// o proximo join eh p pegar os dados do contrato relacionado a demanda
 		$queryJoin .= "\n LEFT JOIN $nmTabelaContrato $nmTabelaDadosContratoDemanda ";
 		$queryJoin .= "\n ON ";
@@ -462,6 +467,7 @@ class dbDemanda extends dbprocesso {
 		$queryJoin .= "\n AND ";
 		$queryJoin .= $nmTabelaDemandaContrato . "." . voDemandaContrato::$nmAtrSqEspecieContrato . "=" . $nmTabelaDadosContratoDemanda . "." . vocontrato::$nmAtrSqEspecieContrato;
 		$queryJoin .= " AND $nmTabelaDadosContratoDemanda." . vocontrato::$nmAtrInDesativado . "='N'";
+		}*/
 		
 		// agora pega dos dados do MAX contrato
 		// o proximo join eh p pegar o registro de contrato mais atual na planilha
@@ -1467,17 +1473,16 @@ class dbDemanda extends dbprocesso {
 	            throw new excecaoAtributoObrigatorio("As características do termo são de informação obrigatória!");
 	        }
 	        
+	        $isTAC = isTAC($voContrato);
 	        $cdEspecie = $voContrato->cdEspecie;
-	        //NAO CADASTRA TERMO DE QUITACAO POR ENQT
-	        /*$isEspecieCadastrarLicon = $cdEspecie != dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOQUITACAO && (in_array ( $cdEspecie, array_keys ( dominioEspeciesContrato::getColecaoLicon () ) )
-	                || existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraValorContrato()), $inCaracteristicas)
-	                || existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraVigencia(false, false)), $inCaracteristicas)
-	                );*/
-	        $isEspecieCadastrarLicon = $cdEspecie != dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOQUITACAO 
+	        /*$isEspecieCadastrarLicon = $isTAC
+	        || ($cdEspecie != dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOQUITACAO 
 	        && (
 	                existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraValorContrato()), $inCaracteristicas)
 	                || existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraVigencia(false, false)),$inCaracteristicas)
-	                );
+	                )
+	        );*/	        
+	        $isEspecieCadastrarLicon = isIncluirSistemaExterno($voContrato);
 	        
 	        //conforme art 14 RESOLUÇÃO tricunal de contas pe TC Nº 231, DE 27 DE MARÇO DE 2024
 	        //$vocontratoInfo = new voContratoInfo();
@@ -2153,7 +2158,7 @@ class dbDemanda extends dbprocesso {
 			
 			// throw new excecaoGenerica("CAAAAAAALMA");
 		} else if ($isSituacaoEmPublicacao) {
-			$isTAC = $cdEspecieContrato == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOAJUSTE || $tpDemanda == dominioTipoDemanda::$CD_TIPO_DEMANDA_TAC;
+		    $isTAC = isTAC($vocontratoDemanda) || $tpDemanda == dominioTipoDemanda::$CD_TIPO_DEMANDA_TAC;
 			
 			if ($isSituacaoEmPublicacao && $isTAC) {
 				$msgExcecao = "Considerando o boletim PGE 10/2022 que sumariza o TAC e nada menciona a respeito da obrigatoriedade da publicação, pode seguir para o fechamento da demanda.
@@ -3313,53 +3318,59 @@ class dbDemanda extends dbprocesso {
 	    
 	    $isconvenio = isConvenioEAFins($vocontrato);
 	    $ismater = isMaterContrato($vocontrato);
-	    $isInstrumentoJuridicoAutonomo = $ismater || isTAC($vocontrato);
+	    $isTAC = isTAC($vocontrato);
+	    $isInstrumentoJuridicoAutonomo = isTermoAutonomo($vocontrato);
 	    
 	    if(!$isconvenio){
     	    if($isInstrumentoJuridicoAutonomo){
-    	       try{    	           
-    	           $array = consultarProcessoContratacaoTCE(array($token, $registro));
-    	           $dados = $array[2];
-    	           $sucesso = !isColecaoSemQualquerValor($dados);
-    	           if(!$sucesso){
-    	               throw new excecaoAtributoObrigatorio("Id. Contratação não encontrado via consulta direta!", null, $vocontratoinfo);
-    	           }    	           
-    	           //varDumpAdmin($array);
-    	           $nmatributoretorno_pl = "id";
-    	       }catch(Exception $ex){
-    	           //varDumpAdmin(2);
-    	           $cdorgaopl = $vocontratoinfo->cdOrgaoPL;
-    	           if(!isAtributoValido($cdorgaopl)){
-    	               throw new excecaoAtributoObrigatorio("Informe o órgão do PL!", null, $vocontratoinfo);
-    	           }
-    	           
-    	           $isOrgaoSEFAZ = isOrgaoSEFAZ($cdorgaopl);
-    	           $isOrgaosEstaduaisPermitidos = $isOrgaoSEFAZ || isOrgaoSAD($cdorgaopl);
-    	           if($isOrgaosEstaduaisPermitidos){
-    	               //varDumpAdmin(3);
-    	               $idpl = $vocontratoinfo->cdPlContratacaoRemessaTCE;
-    	               $isIdPLInvalido = !isAtributoValido($idpl ) || !is_numeric($idpl);    	               
-    	               if($isIdPLInvalido){
-    	                   $msg = "Id.TCE do processo de contratação obrigatório.";
-    	                   $msg .= "<br>Acaso desconheça o id., consulte-o através do RemessaTCE, informando-o na sequência em " . $vocontratoinfo->getTituloJSPComLinkPesquisa();
-    	                   
-    	                   if($isOrgaoSEFAZ){
-    	                       $ex->acrescentarMsgExcecao("Processo de contratação SEFAZ não encontrado no Remessa TCE!");    	                       
-    	                   }    	                   
-    	                   
-    	                   $ex->acrescentarMsgExcecao($msg);
-    	                   throw $ex;
-    	               }
-    	           }else {
-    	               $temATA = isContratoARP($vocontratoinfo);
-    	               //so levanta a excecao se nao for contrato de ATA
-    	               //se for de ATA, o orgao eh externo e nao eh nenhum daqueles acima tratados
-    	               if(!$temATA){
-    	                   $ex->acrescentarMsgExcecao("Órgão PL '$cdorgaopl' não identificado para o cadastro no Remessa TCE!");
-    	                   throw $ex;	                   
-    	               }
-    	           }
-    	       }	       	       
+    	        //so busca processo de contratacao se for diferente de TAC
+    	        if(!$isTAC){
+    	            try{
+    	                $array = consultarProcessoContratacaoTCE(array($token, $registro));
+    	                $dados = $array[2];
+    	                $sucesso = !isColecaoSemQualquerValor($dados);
+    	                if(!$sucesso){
+    	                    throw new excecaoAtributoObrigatorio("Id. Contratação não encontrado via consulta direta!", null, $vocontratoinfo);
+    	                }
+    	                //varDumpAdmin($array);
+    	                $nmatributoretorno_pl = "id";
+    	            }catch(Exception $ex){
+    	                //varDumpAdmin(2);
+    	                $cdorgaopl = $vocontratoinfo->cdOrgaoPL;
+    	                if(!isAtributoValido($cdorgaopl)){
+    	                    throw new excecaoAtributoObrigatorio("Informe o órgão do PL!", null, $vocontratoinfo);
+    	                }
+    	                
+    	                $isOrgaoSEFAZ = isOrgaoSEFAZ($cdorgaopl);
+    	                $isOrgaosEstaduaisPermitidos = $isOrgaoSEFAZ || isOrgaoSAD($cdorgaopl);
+    	                if($isOrgaosEstaduaisPermitidos){
+    	                    //varDumpAdmin(3);
+    	                    $idpl = $vocontratoinfo->cdPlContratacaoRemessaTCE;
+    	                    $isIdPLInvalido = !isAtributoValido($idpl ) || !is_numeric($idpl);
+    	                    if($isIdPLInvalido){
+    	                        $msg = "Id.TCE do processo de contratação obrigatório.";
+    	                        $msg .= "<br>Acaso desconheça o id., consulte-o através do RemessaTCE, informando-o na sequência em " . $vocontratoinfo->getTituloJSPComLinkPesquisa();
+    	                        
+    	                        if($isOrgaoSEFAZ){
+    	                            $ex->acrescentarMsgExcecao("Processo de contratação SEFAZ não encontrado no Remessa TCE!");
+    	                        }
+    	                        
+    	                        $ex->acrescentarMsgExcecao($msg);
+    	                        throw $ex;
+    	                    }
+    	                }else {
+    	                    $temATA = isContratoARP($vocontratoinfo);
+    	                    //so levanta a excecao se nao for contrato de ATA
+    	                    //se for de ATA, o orgao eh externo e nao eh nenhum daqueles acima tratados
+    	                    if(!$temATA){
+    	                        $ex->acrescentarMsgExcecao("Órgão PL '$cdorgaopl' não identificado para o cadastro no Remessa TCE!");
+    	                        throw $ex;
+    	                    }
+    	                }
+    	            }    	            
+    	        }else{
+    	            $vo->acrescentarMsgComplementarRetornoTela(getTextoHTMLDestacado("TAC prescinde de processo de contratação!"), "red", false, "yellow");
+    	        }
     	    }else{
     	        //presume que os dados do MATER ja possam ser recuperados no proprio remessa da UG responsavel
     	        $array = consultarContratoTCE(array($token, $registro));

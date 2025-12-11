@@ -443,7 +443,7 @@ include_once ("voProcLicitatorio.php");
     	
     	//a validacao do remessa se dá com o fechamento da demanda
     	//para verificar se o id eh obrigatorio ou nao
-    	if(isIncluirRemessaTCE($this)){
+    	if(isIncluirSistemaExterno($this)){
     	    $colecao = consultarDadosContratoEcontiTCE($this);
     	    $temlicon = !isColecaoVazia($colecao);
     	    if($temlicon){

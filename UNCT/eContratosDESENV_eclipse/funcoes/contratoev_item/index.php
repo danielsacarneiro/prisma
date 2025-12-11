@@ -362,7 +362,9 @@ inserirInputsFormConsultar($numTotalRegistros);
                             //echo getBotoesRodape();
                             //nao vai ter o selecionar porque ja inclui direto
                             $arrayBotoesARemover = array(constantes::$CD_FUNCAO_ALTERAR);
-                            echo getBotoesRodapeComRestricao($arrayBotoesARemover, true);
+                            echo getBotoesRodapeComRestricao($arrayBotoesARemover, true, null, $vo);
+                            
+                            //getBotoesRodapeComRestricao($arrayBotoesARemover, $restringeBotaoSemValidarPermissao = false, $arrayBotoesImprimirLupa=null, $voentidade=null) {
                             ?>
                          </TR>
                          </TABLE>

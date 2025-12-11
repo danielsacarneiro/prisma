@@ -936,6 +936,8 @@ class dbcontrato extends dbprocesso {
 		$isTermoQuitacao = $vo->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOQUITACAO;
 		$isTACOuAfins = isTAC($vo) || $isTermoQuitacao;
 		
+		$isTermoAutonomo = isTermoAutonomo($vo);
+		
 		$tipo = $vo->tipo;
 		$dtAssinatura = $vo->dtAssinatura;	
 		$isContratoAssinado = isAtributoValido($dtAssinatura);
@@ -983,7 +985,7 @@ class dbcontrato extends dbprocesso {
 		
 		if(!$isMater){
 		    $fundamentacaolegal = $vo->fundamentacaoLegal;
-		    if(!existeStr1NaStr2PHP("art", $fundamentacaolegal)){
+		    if($isContratoAssinado && !existeStr1NaStr2PHP("art", $fundamentacaolegal)){
 		        //quando nao eh mater, eh necessario indicar os artivos que fundamentam o termo
 		        throw new excecaoAtributoObrigatorio("Para 'aditivos', indique o dispositivo legal(artigo) da fundamentação legal.", null, $vo);		        
 		    }
@@ -1052,8 +1054,9 @@ class dbcontrato extends dbprocesso {
 			validarEmpenhosContrato($vo);
 				
 			//$naovalidadata = false;			
-			if(!$naovalidadata){				 
-				if(!$isMater){
+			if(!$naovalidadata){		
+			    //if(!$isMater){
+			    if(!$isTermoAutonomo){
 					try{
 					    /*$arraycontratoVigente = array($vo, $dtAssinatura, true);
 					    $arraycontratoVigente[7] = true;					    

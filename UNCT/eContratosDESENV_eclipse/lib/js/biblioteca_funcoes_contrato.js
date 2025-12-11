@@ -489,6 +489,11 @@ function setaValorCampoPorFator(pArray){
 	return true;
 }
 
+function isTermoAutonomo(pCdTipo,pCdEspecie){
+	var isTermoAutonomo = pCdEspecie == "CM" || pCdEspecie == "AJ" || pCdTipo == "J";
+	return isTermoAutonomo;
+}
+
 /**
  * pega o valor a corrigir baseado no campo informado e periodo de vigencia ou ultima prorrog
  * @param pArray
@@ -508,6 +513,7 @@ function getValorCampoPorFator(pArray, pSemMensagem){
 	var pIdCampoCdEspecieContrato = pArray[10];
 	var pNmCampoTpContagemPrazo = pArray[11];
 	var pIdCampoVlPrazo = pArray[12];
+	var pIdCampoTpContrato = pArray[13];
 
 	//biblio.checkbox.js
 	var isProrrogacao = isItemCheckBoxSelecionado(pIdCheckCaracteristica, pCdItemProrrogacao);
@@ -518,9 +524,18 @@ function getValorCampoPorFator(pArray, pSemMensagem){
 	var pCampoACorrigir = document.getElementById(pIdCampoACorrigir);
 	var pCampoPrazoUltProrrog = document.getElementById(pIdCampoPrazoUltProrrog);	
 	var pCampoCdEspecieContrato = getElementByIdValido(pIdCampoCdEspecieContrato);
+	var pCampoTpContrato = getElementByIdValido(pIdCampoTpContrato);
+	var tpContrato = null;
+	if(pCampoTpContrato != null){
+		tpContrato = pCampoTpContrato.value; 
+	}
+	
 	//$CD_ESPECIE_CONTRATO_ORDEM_PARALISACAO
 	var isOrdemParalisacao = pCampoCdEspecieContrato.value == "OP";
-	var isMater = pCampoCdEspecieContrato.value == "CM";
+	var cdEspecie = pCampoCdEspecieContrato.value;
+	var isMater = cdEspecie == "CM";
+	
+	var isTermoAut = isTermoAutonomo(tpContrato, cdEspecie);
 	
 	var campoInEscopo = getElementByIdValido(pIdCampoInContratoEscopo);
 	var inEscopo = null;
@@ -538,9 +553,10 @@ function getValorCampoPorFator(pArray, pSemMensagem){
 	var numMesesPeriodoAtual = getNumMesesNoPeriodo(pIdCampoDataInicial, pIdCampoDataFinal, true, pSemMensagem);	
 	//alert(numMesesPeriodoAtual);
 	var numMesesUltProrrog = null;
-	if(!isMater && pCampoPrazoUltProrrog != null && pCampoPrazoUltProrrog.value != null && pCampoPrazoUltProrrog.value != "" && pCampoPrazoUltProrrog.value != 0){
+		
+	//if(!isMater && pCampoPrazoUltProrrog != null && pCampoPrazoUltProrrog.value != null && pCampoPrazoUltProrrog.value != "" && pCampoPrazoUltProrrog.value != 0){
+	if(!isTermoAut && pCampoPrazoUltProrrog != null && pCampoPrazoUltProrrog.value != null && pCampoPrazoUltProrrog.value != "" && pCampoPrazoUltProrrog.value != 0){
 		numMesesUltProrrog = pCampoPrazoUltProrrog.value;
-		//alert(numMesesUltProrrog);
 	}
 	
 	//alert(numMesesUltProrrog);
@@ -553,8 +569,13 @@ function getValorCampoPorFator(pArray, pSemMensagem){
 		//alert(numMesesUltProrrog);
 	}
 	
-	if(isModVigencia){
+	if(isModVigencia || isTermoAut){
 		pFator = numMesesPeriodoAtual;
+		
+		if(!isSemAlerta && isTermoAut){
+			exibirMensagem("Termo autônomo: aplicação de "+pFator+" mês(es) para cálculo do valor.");
+		}
+
 	}else if(isProrrogacao){
 		if(isEscopo){
 			if(numMesesUltProrrog != null){
@@ -624,10 +645,9 @@ function getValorCampoPorFator(pArray, pSemMensagem){
 						pFator = vlprazo*12;
 					}								
 			}			
-		}		
-		//exibirMensagem("Prazo considerado da última prorrogação, na função 'execução', de "+pFator+" mês(es), para cálculo do valor.");			
+		}
+					
 	}	
-	
 	//alert(pFator);
 	if(!isAtributoValido(pFator) || pFator <= 0 || isNaN(pFator)){		
 		if(!isSemAlerta){

@@ -94,7 +94,7 @@ include_once(caminho_util."dominio.class.php");
 		
 		if($vodemanda->prioridade == dominioPrioridadeDemanda::$CD_PRIORI_ALTA){
 			$retorno = static::$CD_PRIORIDADE;
-		}else if($tpdemanda == dominioTipoDemanda::$CD_TIPO_DEMANDA_TAC){
+		}else if(isTAC($vocontrato)){
 			$retorno = static::$CD_TAC;
 		}else if($tpdemanda == dominioTipoDemanda::$CD_TIPO_DEMANDA_MINUTA){
 			$retorno = static::$CD_MINUTA;

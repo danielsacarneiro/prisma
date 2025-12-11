@@ -350,9 +350,12 @@ class dbContratoInfo extends dbprocesso {
 		}else{
 			$nmatribuloValorContrato = "$nmTabContratoATUAL." . filtroConsultarContratoConsolidacao::$NmColVlGlobalConsolidado;
 		}
-	
-		$nmatribuloValorMensalContrato .= " AS " . vocontrato::$nmAtrVlMensalContrato;
-		$nmatribuloValorContrato .= " AS " . vocontrato::$nmAtrVlGlobalContrato;
+
+		$nmAtributoVlMater_Global = "$nmTabContratoMater." . vocontrato::$nmAtrVlGlobalContrato;
+		$nmAtributoVlMater_Mensal = "$nmTabContratoMater." . vocontrato::$nmAtrVlMensalContrato;
+		
+		$nmatribuloValorMensalContrato = getSQLCOALESCE(array($nmatribuloValorMensalContrato, $nmAtributoVlMater_Mensal), vocontrato::$nmAtrVlMensalContrato);
+		$nmatribuloValorContrato = getSQLCOALESCE(array($nmatribuloValorContrato, $nmAtributoVlMater_Global), vocontrato::$nmAtrVlGlobalContrato);
 	
 		$arrayColunasRetornadas = array (
 				$nmTabelaContratoInfo . "." . vocontrato::$nmAtrAnoContrato,
@@ -361,12 +364,12 @@ class dbContratoInfo extends dbprocesso {
 		        $nmTabelaContratoInfo . "." . voContratoInfo::$nmAtrInEscopo,
 				
 				$nmTabContratoMater . "." . vocontrato::$nmAtrSqContrato . " AS " . filtroConsultarContratoConsolidacao::$NmColSqContratoMater,				
-				"$nmTabContratoATUAL." . filtroConsultarContratoConsolidacao::$NmColSqContratoAtual,
+		        getSQLCOALESCE(array("$nmTabContratoATUAL." . filtroConsultarContratoConsolidacao::$NmColSqContratoAtual, "$nmTabContratoMater." . vocontrato::$nmAtrSqContrato),filtroConsultarContratoConsolidacao::$NmColSqContratoAtual),
 				
 				$nmTabContratoMater . "." . vocontrato::$nmAtrObjetoContrato,
 				$nmTabContratoMater . "." . vocontrato::$nmAtrDtAssinaturaContrato,
-				$nmTabContratoMater . "." . vocontrato::$nmAtrVlGlobalContrato . " AS " . filtroConsultarContratoConsolidacao::$NmColVlGlobalMater,
-				$nmTabContratoMater . "." . vocontrato::$nmAtrVlMensalContrato . " AS " . filtroConsultarContratoConsolidacao::$NmColVlMensalMater,
+				"$nmAtributoVlMater_Global AS " . filtroConsultarContratoConsolidacao::$NmColVlGlobalMater,
+				"$nmAtributoVlMater_Mensal AS " . filtroConsultarContratoConsolidacao::$NmColVlMensalMater,
 				voContratoInfo::$nmAtrProcLicitatorio . " AS " . vocontrato::$nmAtrProcessoLicContrato,
 				
 				$nmatribuloValorMensalContrato,
@@ -374,8 +377,8 @@ class dbContratoInfo extends dbprocesso {
 				
 				$nmTabContratoATUAL . "." . vocontrato::$nmAtrNumEmpenhoContrato,
 		        $nmTabContratoATUAL . "." . vocontrato::$nmAtrCdPessoaContratada,
-				filtroConsultarContratoConsolidacao::$NmColCdEspecieContratoAtual,
-				filtroConsultarContratoConsolidacao::$NmColSqEspecieContratoAtual,
+		        getSQLCOALESCE(array(filtroConsultarContratoConsolidacao::$NmColCdEspecieContratoAtual, "$nmTabContratoMater." . vocontrato::$nmAtrCdEspecieContrato), filtroConsultarContratoConsolidacao::$NmColCdEspecieContratoAtual),
+		        getSQLCOALESCE(array(filtroConsultarContratoConsolidacao::$NmColSqEspecieContratoAtual, "$nmTabContratoMater." . vocontrato::$nmAtrSqEspecieContrato), filtroConsultarContratoConsolidacao::$NmColSqEspecieContratoAtual),
 	
 				"$nmTabelaPessoaGestorContratoInfo." . vopessoa::$nmAtrNome . " AS " . vocontrato::$nmAtrGestorContrato,
 				"$nmTabelaPessoaFiscalContratoInfo." . vopessoa::$nmAtrNome . " AS " . vocontrato::$nmAtrFiscalContrato,
@@ -413,6 +416,7 @@ class dbContratoInfo extends dbprocesso {
 				$filtro->getSqlAtributoCoalesceAutorizacao($nmTabContratoATUAL) . " AS " . filtroManterContratoInfo::$NmColAutorizacao,
 				getSQLNmContratada(true, false, null, false, $nmTabContratoATUAL),				
 				$nmTabelaPessoaContrato . "." . vopessoa::$nmAtrDoc,
+		        voDocumento::$nmAtrCdDocSEI,
 		);
 	
 		if ($isHistorico) {
@@ -1774,11 +1778,26 @@ class dbContratoInfo extends dbprocesso {
 
 		//por fim, inclui o filtro para pegar o sq mais atual ainda que com datas de assinaturas iguais		
 		$sqlSQMAX = filtroConsultarContratoConsolidacao::getSqlFiltroSQMAximoContrato("A", "B", " AND $strFiltroAdicionalAtual");
-		//$sqlSQMAX = filtroConsultarContratoConsolidacao::getSqlFiltroSQMAximoContrato("A", "B");
 		
-		//varDumpAdmin("$queryJoinMAxDataAssATUAL WHERE $sqlSQMAX");
+		$nmTabContratoDoc = $nmTabContratoInterna;
+		$sqlJoinContratoDocumento = dbDocumento::getSQLTabelaDocumentoContrato(null, $nmTabContratoDoc, false);		
 		//pega os maters
-		$queryJoinMATER .= "SELECT $nmTabContratoInterna.*,$strAtributosTermoAtual FROM $nmTabContratoInterna ";
+		$queryJoinMATER .= "SELECT $nmTabContratoDoc.*,$strAtributosTermoAtual FROM $sqlJoinContratoDocumento ";
+		$queryJoinMATER .= " LEFT JOIN ($queryJoinMAxDataAssATUAL WHERE $sqlSQMAX) $nmTabContratoMAXSq ";
+		$queryJoinMATER .= " ON $nmTabContratoDoc." . vocontrato::$nmAtrAnoContrato . "=" . $nmTabContratoMAXSq . "." . vocontrato::$nmAtrAnoContrato;
+		$queryJoinMATER .= "\n AND $nmTabContratoDoc." . vocontrato::$nmAtrCdContrato . "=" . $nmTabContratoMAXSq . "." . vocontrato::$nmAtrCdContrato;
+		$queryJoinMATER .= "\n AND $nmTabContratoDoc." .vocontrato::$nmAtrTipoContrato . "=" . $nmTabContratoMAXSq . "." . vocontrato::$nmAtrTipoContrato;
+		
+		$queryJoinMATER .= " LEFT JOIN $nmTabelaContratoInfo ";
+		$queryJoinMATER .= " \nON $nmTabelaContratoInfo.".vocontrato::$nmAtrAnoContrato." = $nmTabContratoDoc." . vocontrato::$nmAtrAnoContrato;
+		$queryJoinMATER .= " \nAND $nmTabelaContratoInfo.".vocontrato::$nmAtrCdContrato ." = $nmTabContratoDoc." . vocontrato::$nmAtrCdContrato;
+		$queryJoinMATER .= " \nAND $nmTabelaContratoInfo.".vocontrato::$nmAtrTipoContrato ." = $nmTabContratoDoc." . vocontrato::$nmAtrTipoContrato;
+		$queryJoinMATER .= " \nAND $nmTabelaContratoInfo.".voContratoInfo::$nmAtrInDesativado ." = 'N'";
+		
+		$queryJoinMATER .= " WHERE $strFiltroAdicionalMATER ";
+		$queryJoinMATER .= "\n ";
+		
+		/*$queryJoinMATER .= "SELECT $nmTabContratoInterna.*,$strAtributosTermoAtual FROM $nmTabContratoInterna ";
 		$queryJoinMATER .= " LEFT JOIN ($queryJoinMAxDataAssATUAL WHERE $sqlSQMAX) $nmTabContratoMAXSq ";
 		$queryJoinMATER .= " ON $nmTabContratoInterna." . vocontrato::$nmAtrAnoContrato . "=" . $nmTabContratoMAXSq . "." . vocontrato::$nmAtrAnoContrato;
 		$queryJoinMATER .= "\n AND $nmTabContratoInterna." . vocontrato::$nmAtrCdContrato . "=" . $nmTabContratoMAXSq . "." . vocontrato::$nmAtrCdContrato;
@@ -1791,7 +1810,7 @@ class dbContratoInfo extends dbprocesso {
 		$queryJoinMATER .= " \nAND $nmTabelaContratoInfo.".voContratoInfo::$nmAtrInDesativado ." = 'N'";
 		
 		$queryJoinMATER .= " WHERE $strFiltroAdicionalMATER ";
-		$queryJoinMATER .= "\n ";
+		$queryJoinMATER .= "\n ";*/		
 		/****************/
 		//echo $queryJoinMATER;
 		return $queryJoinMATER;

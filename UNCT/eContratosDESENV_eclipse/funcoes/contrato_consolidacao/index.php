@@ -877,7 +877,6 @@ inserirInputsFormConsultar($numTotalRegistros);
                 }
                 
                 $dominioTipoContrato = new dominioTipoContrato();
-                $dominioAutorizacao = new dominioAutorizacao();
                 
                 for ($i=0;$i<$tamanho;$i++) {
                 		$registro = $colecao[$i];
@@ -986,6 +985,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                          $votermoatual = clone $voContratoAtual;
                          $votermoatual->cdEspecie = $cdEspeciaAtual;
                          $votermoatual->sqEspecie = $sqEspeciaAtual;
+                         $votermoatual->sq = $registro[filtroConsultarContratoConsolidacao::$NmColSqContratoAtual];
                                                   
                          $chavecontrato = $votermoatual->getValorChaveHTML();                         
                          $arraylinkcontrato = array("../contrato/detalharContrato.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&chave=" . $chavecontrato
@@ -1003,7 +1003,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                          }                         
                          
                          //$voContratoAtual->cdPessoaContratada = $registro[];                         
-                         $contratolink = getLinkMovimentacoesContrato($voContratoAtual, true, true, "", '15', false);
+                         $contratolink = getLinkMovimentacoesContrato($registro, true, true, "", '15', false);
                          //getLinkMovimentacoesContrato($voContrato, $comcontratada=true,$semdescricao=false, $separador="|", $dimensaoquadrada = 17, $comConsolidacao=true){
                          $contratolink .= $linkdetalhar;
                            

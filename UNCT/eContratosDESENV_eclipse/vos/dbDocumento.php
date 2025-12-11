@@ -118,6 +118,70 @@ include_once 'voDocumento.php';
   	    return parent::consultarMontandoQueryTelaConsulta ( $voentidade, $filtro, $arrayColunasRetornadas, $queryFrom );
   	}
   	
+  	static function getSQLTabelaDocumentoContrato($nmTabelaContratoConsulta, $NMTAB_FIM, $comOnEmbutido = true, $join = "LEFT JOIN"){
+  	    // static::$FLAG_PRINTAR_SQL = true;  	    
+  	    $retorno = ""; 	
+  	    $nmTabelaContrato = vocontrato::getNmTabela();
+  	    $nmTabelaDoc = voDocumento::getNmTabela();
+  	    $nmTabelaDemandaContrato = voDemandaContrato::getNmTabelaStatic(false);
+  	    $nmTabelaDemandaDoc = voDemandaTramDoc::getNmTabelaStatic(false);  	    
+  	    $nmAtribSqDoc = voDocumento::$nmAtrSq;
+  	    $nmAtribSqDocTRAM = voDemandaTramDoc::$nmAtrSqDoc;
+  	    
+  	    $nmAtribDocSEI = voDocumento::$nmAtrCdDocSEI;
+  	    $array_groupbycontrato = vocontrato::getAtributosChaveLogica($nmTabelaContrato);
+  	    $groupbycontrato = getArrayComoStringCampoSeparador($array_groupbycontrato, ",");
+  	    
+  	    $retorno = "SELECT $nmAtribDocSEI, $nmTabelaContrato.* FROM $nmTabelaContrato ";  	    
+  	    $retorno .= "\n $join ". $nmTabelaDemandaContrato;
+  	    $retorno .= "\n ON $nmTabelaContrato.". vocontrato::$nmAtrAnoContrato . "= $nmTabelaDemandaContrato." . voDemandaContrato::$nmAtrAnoContrato;
+  	    $retorno .= "\n AND $nmTabelaContrato.". vocontrato::$nmAtrTipoContrato . "= $nmTabelaDemandaContrato." . voDemandaContrato::$nmAtrTipoContrato;
+  	    $retorno .= "\n AND $nmTabelaContrato.". vocontrato::$nmAtrCdContrato . "= $nmTabelaDemandaContrato." . voDemandaContrato::$nmAtrCdContrato;
+  	    $retorno .= "\n AND $nmTabelaContrato.". vocontrato::$nmAtrCdEspecieContrato . "= $nmTabelaDemandaContrato." . voDemandaContrato::$nmAtrCdEspecieContrato;
+  	    $retorno .= "\n AND $nmTabelaContrato.". vocontrato::$nmAtrSqEspecieContrato . "= $nmTabelaDemandaContrato." . voDemandaContrato::$nmAtrSqEspecieContrato;
+  	      	      	    
+  	    $nmAtSQTram = voDemandaTramDoc::$nmAtrSqDemandaTram;  	    
+  	    $retornoTRamDoc[] = voDemandaTramDoc::$nmAtrAnoDemanda;
+  	    $retornoTRamDoc[] = voDemandaTramDoc::$nmAtrCdDemanda;
+  	    $groupbyTRAMDOC = getArrayComoStringCampoSeparador($retornoTRamDoc, ",");  	    
+  	    //pega somente as tramitacoes com documento contrato QUE DEVE SER APENAS 1 DOC, MESMO QUE REPETIDO
+  	    $retornoMAXDoc .= "SELECT MAX($nmAtSQTram) AS $nmAtSQTram, $groupbyTRAMDOC FROM $nmTabelaDemandaDoc";
+  	    $retornoMAXDoc .= "\n WHERE " . voDemandaTramDoc::$nmAtrTpDoc . "=" . getVarComoString(dominioTpDocumento::$CD_TP_DOC_CONTRATO);
+  	    $retornoMAXDoc .= "\n GROUP BY $groupbyTRAMDOC";
+  	    
+  	    $retorno .= "\n $join ($retornoMAXDoc) A ";
+  	    $retorno .= "\n ON A.". voDemandaTramDoc::$nmAtrAnoDemanda . "= $nmTabelaDemandaContrato." . voDemandaContrato::$nmAtrAnoDemanda;
+  	    $retorno .= "\n AND A.". voDemandaTramDoc::$nmAtrCdDemanda . "= $nmTabelaDemandaContrato." . voDemandaContrato::$nmAtrCdDemanda;
+  	    
+  	    //agora faz o join com as tramitacoes pra trazer os dados do documento, com o MAX tramitacao ja determinado acima
+  	    $retorno .= "\n $join ". $nmTabelaDemandaDoc;
+  	    $retorno .= "\n ON A.". voDemandaTramDoc::$nmAtrAnoDemanda . "= $nmTabelaDemandaDoc." . voDemandaTramDoc::$nmAtrAnoDemanda;
+  	    $retorno .= "\n AND A.". voDemandaTramDoc::$nmAtrCdDemanda . "= $nmTabelaDemandaDoc." . voDemandaTramDoc::$nmAtrCdDemanda;
+  	    $retorno .= "\n AND A.". voDemandaTramDoc::$nmAtrSqDemandaTram . "= $nmTabelaDemandaDoc." . voDemandaTramDoc::$nmAtrSqDemandaTram;  	    
+  	    
+  	    $retorno .= "\n $join ". $nmTabelaDoc;
+  	    $retorno .= "\n ON $nmTabelaDemandaDoc.". voDemandaTramDoc::$nmAtrAnoDoc . "= $nmTabelaDoc." . voDocumento::$nmAtrAno;
+  	    $retorno .= "\n AND $nmTabelaDemandaDoc.". voDemandaTramDoc::$nmAtrTpDoc . "= $nmTabelaDoc." . voDocumento::$nmAtrTp;
+  	    $retorno .= "\n AND $nmTabelaDemandaDoc.". voDemandaTramDoc::$nmAtrCdSetorDoc . "= $nmTabelaDoc." . voDocumento::$nmAtrCdSetor;
+  	    $retorno .= "\n AND $nmTabelaDemandaDoc.". voDemandaTramDoc::$nmAtrSqDoc . "= $nmTabelaDoc." . voDocumento::$nmAtrSq;
+  	    
+  	    $retorno .= "\n\n WHERE $nmTabelaDoc." . voDocumento::$nmAtrTp . "=" . getVarComoString(dominioTpDocumento::$CD_TP_DOC_CONTRATO);
+  	    $retorno .= "\n AND $nmTabelaContrato." . vocontrato::$nmAtrInDesativado . "='N'";  	    
+  	    $retorno .= "\n GROUP BY $groupbycontrato";
+
+  	    $retorno = "($retorno) $NMTAB_FIM ";
+  	    if($comOnEmbutido){
+  	    $retorno .= "\n ON $NMTAB_FIM.". vocontrato::$nmAtrAnoContrato . "= $nmTabelaContratoConsulta." . vocontrato::$nmAtrAnoContrato;
+  	    $retorno .= "\n AND $NMTAB_FIM.". vocontrato::$nmAtrTipoContrato . "= $nmTabelaContratoConsulta." . vocontrato::$nmAtrTipoContrato;
+  	    $retorno .= "\n AND $NMTAB_FIM.". vocontrato::$nmAtrCdContrato . "= $nmTabelaContratoConsulta." . vocontrato::$nmAtrCdContrato;
+  	    $retorno .= "\n AND $NMTAB_FIM.". vocontrato::$nmAtrCdEspecieContrato . "= $nmTabelaContratoConsulta." . vocontrato::$nmAtrCdEspecieContrato;
+  	    $retorno .= "\n AND $NMTAB_FIM.". vocontrato::$nmAtrSqEspecieContrato . "= $nmTabelaContratoConsulta." . vocontrato::$nmAtrSqEspecieContrato;
+  	    }  	    
+  	    //varDumpAdmin($retorno);
+  	     	    
+  	    return $retorno;
+  	}
+  	
   	function consultarDocumento($voentidade, $filtro){
   		$isHistorico = ("S" == $filtro->cdHistorico);
   		$nmTabela = $voentidade->getNmTabelaEntidade($isHistorico);

@@ -291,15 +291,12 @@ function getContratoDetalhamentoParam($arrayParametro) {
 				echo getLinkPesquisa ( "../contrato/detalharContrato.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&chave=" . $chaveContrato ) . "&nbsp;";
 				echo getLinkMovimentacoesContrato($voContrato, false, true);
 								
-				echo " | " . getLinkTexto("Eventos", "../" .voContratoEvento::getNmTabela()."/index.php?funcao=" . constantes::$CD_FUNCAO_LISTAR . "&chave=" . $voContratoInfo->getValorChaveHTML(), null, true);
-				echo " | " . getLinkTexto("Itens", "../" .voContratoEventoItem::getNmTabela()."/index.php?funcao=" . constantes::$CD_FUNCAO_LISTAR . "&chave=" . $voContrato->getValorChaveHTML(), null, true);
-				$vocontratoconsumo = new voContratoConsumoItem();
-				$vocontratoeventoitem = new voContratoEventoItem();
-				$vocontratoconsumo->vocontratoeventoitem = $vocontratoeventoitem;
-				$vocontratoconsumo->vocontratoeventoitem->vocontratoevento = new voContratoEvento();
-				$vocontratoconsumo->vocontratoeventoitem->vocontratoevento->vocontrato = $voContrato;
-				echo " | " . getLinkTexto("Consumo", "../" .voContratoConsumoItem::getNmTabela()."/indexSaldoSCI.php?funcao=" . constantes::$CD_FUNCAO_LISTAR . "&chave=" . $voContrato->getValorChaveHTML(), null, true);
-				
+				$strcombotaoMAnterLupa = constantes::$ID_REQ_PERMITE_BOTAO_GERAL_LUPA . "=S";
+				$strcombotaoMAnterLupa = "&$strcombotaoMAnterLupa";
+								
+				echo " | " . getLinkTexto("Eventos", "../" .voContratoEvento::getNmTabela()."/index.php?funcao=" . constantes::$CD_FUNCAO_LISTAR . "$strcombotaoMAnterLupa&chave=" . $voContratoInfo->getValorChaveHTML(), null, true);
+				echo " | " . getLinkTexto("Itens", "../" .voContratoEventoItem::getNmTabela()."/index.php?funcao=" . constantes::$CD_FUNCAO_LISTAR . "$strcombotaoMAnterLupa&chave=" . $voContrato->getValorChaveHTML(), null, true);
+								
 				$nmPaginaChamada = $_SERVER['PHP_SELF'];
 				$isPaginaExecucao = existeStr1NaStr2("acrescimo", $nmPaginaChamada);
 				
@@ -608,8 +605,12 @@ function getInfoContratoEnvioSADPGEDemanda($arrayparam){
 		//$vodemanda = new voDemanda();
 		//conforme art.3-A decreto SAD
 		$colecaoAVerificar = array_keys(dominioTipoDemandaContrato::getColecaoAumentoDespesa());
-		$isReajusteSADNaoFormalizado = isDemandaReajustamentoNaoNumerado($vodemanda, true, $colecaoAVerificar);
-		$isReajusteSADNaoFormalizado = $isReajusteSADNaoFormalizado && ($isLocacaoVeiculo || $isEstudoTecnico || $isARPVigente2023);		
+		try{
+		    $isReajusteSADNaoFormalizado = isDemandaReajustamentoNaoNumerado($vodemanda, true, $colecaoAVerificar);
+		    $isReajusteSADNaoFormalizado = $isReajusteSADNaoFormalizado && ($isLocacaoVeiculo || $isEstudoTecnico || $isARPVigente2023);		    
+		}catch(Exception $ex){
+		    echo "<br>" . $ex->getMessage();
+		}
 		//echooAdmin(" isso $isReajusteSADNaoFormalizado ");
 	}
 	
@@ -7686,7 +7687,7 @@ function validaApostilamentoEmpenhoSemVigencia($vocontrato, $levantaexcecao = tr
 
 /**
  * compoente atalho das consultas relacionadas ao contato
- * @param vocontrato $voContrato
+ * @param vocontrato|array $voContratoRegistro
  * @param boolean $comcontratada
  * @param boolean $semdescricao
  * @param string $separador
@@ -7694,7 +7695,17 @@ function validaApostilamentoEmpenhoSemVigencia($vocontrato, $levantaexcecao = tr
  * @param boolean $comConsolidacao
  * @return string
  */
-function getLinkMovimentacoesContrato($voContrato, $comcontratada=true,$semdescricao=false, $separador="|", $dimensaoquadrada = 17, $comConsolidacao=true){
+function getLinkMovimentacoesContrato($voContratoRegistro, $comcontratada=true,$semdescricao=false, $separador="|", $dimensaoquadrada = 17, $comConsolidacao=true){
+    $voContrato = new vocontrato();
+    if($voContratoRegistro instanceof vocontrato){
+        $voContrato = $voContratoRegistro;
+    }else{        
+        //quando for do tipo registro, permite recuperar eventual docSEI relacionado ao contrato
+        $cdDocSEI = $voContratoRegistro[voDocumento::$nmAtrCdDocSEI];
+        //varDumpAdmin($cdDocSEI);
+        $voContrato->getDadosBanco($voContratoRegistro);
+    }    
+    
 	$descricaoIMAGEMMov = "Movimentações";
 	$descricaoIMAGEMConso = "Consolidação";
 	$descricaoIMAGEMGeral = "Geral";
@@ -7769,6 +7780,14 @@ function getLinkMovimentacoesContrato($voContrato, $comcontratada=true,$semdescr
 	    $arrayimagemlink[6] = $importartooltips;
 	    $retorno .= $separador . getImagemLinkArray($arrayimagemlink);
 	    /** TRECHO PARA BUSCAR A ULTIMA MENSAGERIA **/
+	    
+	    /** TRECHO DOCUMENTO **/
+	    $linkDocSEI = getDocExibicaoPadraoEconti($cdDocSEI, false, "novomenu/s01.documento.png", "", "Documento");
+	    if(isAtributoValido($linkDocSEI)){
+	        $retorno .= $linkDocSEI;
+	    }	    
+	    /** TRECHO DOCUMENTO **/
+	    
 		
 	return $retorno;	
 }
@@ -7957,12 +7976,19 @@ function getRetornoHTMLSetoresSEI($SEI){
     return $retorno;
 }
 
+/** 
+ * @param vocontrato $vocontrato
+ * @return boolean
+ */
 function isTAC($vocontrato){
     $cdespecie = $vocontrato->cdEspecie;
     $tipo = $vocontrato->tipo;
     $retorno = false;
     $retorno = $cdespecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOAJUSTE
-            || $tipo == dominioTipoContrato::$CD_TIPO_TAC;    
+            || $tipo == dominioTipoContrato::$CD_TIPO_TAC;
+    
+           // varDumpAdmin($tipo);
+    
     return $retorno;
 }
 
@@ -8069,18 +8095,29 @@ function exibirHTMLAjaxJSDivGenerico($chave, $nmfuncaojs="", $nmDiv="div_generic
     return $html;
 }
 
-function isIncluirRemessaTCE($votermo){
+/**
+ * 
+ * @param vocontrato $votermo
+ * @return boolean
+ */
+function isIncluirSistemaExterno($votermo){
     $isAdesaoSAD = $votermo->tipo == dominioTipoContrato::$CD_TIPO_ADESAO_SAD;
     $inCaracteristicas = $votermo->inCaracteristicas;
     if(!isAtributoValido($inCaracteristicas)){
         throw new excecaoAtributoObrigatorio("As características do termo são de informação obrigatória!");
     }    
+    $isTAC = isTAC($votermo);
     $cdEspecie = $votermo->cdEspecie;
 
-    $isEspecieCadastrarLicon = $cdEspecie != dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOQUITACAO
-    && (
-    existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraValorContrato()), $inCaracteristicas)
-    || existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraVigencia(false, false)),$inCaracteristicas)
+    $isEspecieCadastrarLicon = 
+    $isTAC
+    || 
+    (
+      $cdEspecie != dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOQUITACAO
+        && (
+        existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraValorContrato()), $inCaracteristicas)
+        || existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraVigencia(false, false)),$inCaracteristicas)
+        )
     );    
     
     $iscadastrarlicon = ! $isAdesaoSAD &&  $isEspecieCadastrarLicon && $votermo->anoContrato >= 2013;// && !$isDispensaValorCadastroRemessaTCE;

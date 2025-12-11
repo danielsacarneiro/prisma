@@ -1181,7 +1181,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                         		//$linkdetalhar = getLinkPesquisa ( "../contrato/detalharContrato.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&chave=" . $chavecontrato);
                         		$linkdetalhar = getImagemLinkArray ($arraylinkcontrato);
                         		
-                        		$contratolink = getLinkMovimentacoesContrato($voContratoDadosDemandaAtual, true, true);
+                        		$contratolink = getLinkMovimentacoesContrato($registro, true, true);
                         		$contratolink .= $linkdetalhar                         		
                         		. getHTMLSpan($contratocodigo, "onClick=\"copiarFiltroTermo('$chavecontrato');\"", "destaque-borda-arredondada_brancofixo_bold", null,"Clique para filtrar$textoDetalhar");
                         		

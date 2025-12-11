@@ -345,7 +345,7 @@ function isFormularioValido() {
 
 function isValoresCorretos(){
 	//passa o arrayvalorglobal pra retornar o vlmensal correto
-	pArray = pArrayCalcularValorGlobal;
+	var pArray = pArrayCalcularValorGlobal;
 
 	var pCampoVlMensal =  document.frm_principal.<?=vocontrato::$nmAtrVlMensalContrato?>;
 	var pCampoVlGlobal =  document.frm_principal.<?=vocontrato::$nmAtrVlGlobalContrato?>;	
@@ -357,6 +357,7 @@ function isValoresCorretos(){
 		return true;
 	}
 
+	pArray[13] = "<?=vocontrato::$nmAtrTipoContrato?>"; 
 	//biblio.contrato
 	var vlMensalAValidar = getValorCampoPorFator(pArray, true);
 	vlMensal = getValorCampoMoedaComoNumero(pCampoVlMensal);
