@@ -1003,7 +1003,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                          }                         
                          
                          //$voContratoAtual->cdPessoaContratada = $registro[];                         
-                         $contratolink = getLinkMovimentacoesContrato($registro, true, true, "", '15', false);
+                         $contratolink = getLinkMovimentacoesContrato($votermoatual, true, true, "", '15', false);
                          //getLinkMovimentacoesContrato($voContrato, $comcontratada=true,$semdescricao=false, $separador="|", $dimensaoquadrada = 17, $comConsolidacao=true){
                          $contratolink .= $linkdetalhar;
                            

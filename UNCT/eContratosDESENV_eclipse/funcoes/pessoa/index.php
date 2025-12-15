@@ -112,8 +112,9 @@ function selecionar() {
 		cd = array[0];
 		nome = array[1];
 		doc = array[3];
+		mail = array[4];
 				
-		window.opener.transferirDadosPessoa(cd, nome, doc);
+		window.opener.transferirDadosPessoa(cd, nome, doc, mail);
 		window.close();
 	}
 }

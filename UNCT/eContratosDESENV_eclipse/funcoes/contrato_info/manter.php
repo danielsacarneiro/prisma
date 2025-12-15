@@ -49,6 +49,8 @@ try{
 	$idCheckNenhumInterveniente = select::getIDCheckExceto(voContratoInfo::$nmAtrCdOrgaoInterveniente);
 	$idCheckNenhumARP = select::getIDCheckExceto(voARP::$nmAtrCdOrgaoGestor);
 	$iddsOrgaoInterveniente = filtroManterContratoInfo::$NmColDsOrgaoInterveniente;
+	
+	$idCampoIndicacaoInterveniencia = "idCampoIndicacaoInterveniencia";
 ?>
 <!DOCTYPE html>
 <HEAD>
@@ -81,7 +83,7 @@ function isFormularioValido() {
 	var campoEstudoTecnicoSAD = document.frm_principal.<?=voContratoInfo::$nmAtrInEstudoTecnicoSAD?>;
 	var inEstudoTecnicoSAD = campoEstudoTecnicoSAD.value;
 
-	var pcampocdorgao = getElementByIdValido("<?=voContratoInfo::$nmAtrCdOrgaoInterveniente?>");
+	var pcampocdorgaoInterveniente = getElementByIdValido("<?=voContratoInfo::$nmAtrCdOrgaoInterveniente?>");
 	var pcampochecknenhumorgao = getElementByIdValido("<?=$idCheckNenhumInterveniente?>");
 	var pcampocdorgaoARP = getElementByIdValido("<?=voARP::$nmAtrCdOrgaoGestor?>");
 	var pcampocdARP = getElementByIdValido("<?=voARP::$nmAtrCd?>");
@@ -100,13 +102,21 @@ function isFormularioValido() {
 		exibirMensagem("Informação da ARP obrigatória!");
 		return false;
 	}
-
-	//alert(pcampocdorgaoARP.value);
-
-	if(!pcampocheckresp.checked && !isAtributoValido(pcampocdorgao.value) && !pcampochecknenhumorgao.checked){
+		
+	if(!pcampocheckresp.checked && !isAtributoValido(pcampocdorgaoInterveniente.value) && !pcampochecknenhumorgao.checked){
 		exibirMensagem("Informação do órgão interveniente obrigatória!");
 		return false;
 	}
+
+	var pcampoindicadorInterviencia = getElementByIdValido("<?=$idCampoIndicacaoInterveniencia?>");
+	var naoTemOrgaoInterveniente = pcampochecknenhumorgao.checked || !isAtributoValido(pcampocdorgaoInterveniente.value);	
+	if(pcampoindicadorInterviencia.value == "S" && naoTemOrgaoInterveniente){
+		var confirma = confirm("Gestor/Fiscal é usuário externo a SEFAZ, resultando na indicação de possível interveniência ao contrato, embora não informada! Deseja continuar?");
+		if(!confirma){
+			return false;
+		}
+	}
+	
 
 	<?php
 		$nmVarJSInProrrogacao = "nmVarColecaoInProrrogacao";
@@ -308,7 +318,28 @@ function transferirDadosARP(ano, cd, cdorgao, dsorgao, dtfimvigencia, anodemanda
 	}	
 }
 
-function transferirDadosPessoa(cd, nm) {		
+function transferirDadosPessoa(cd, nm, doc, mail) {
+
+	var pcampocdorgaoInterveniente = getElementByIdValido("<?=voContratoInfo::$nmAtrCdOrgaoInterveniente?>");
+	var pcampochecknenhumorgao = getElementByIdValido("<?=$idCheckNenhumInterveniente?>");
+	var naoTemOrgaoInterveniente = pcampochecknenhumorgao.checked || !isAtributoValido(pcampocdorgaoInterveniente.value);
+	//alert(mail);
+	if(naoTemOrgaoInterveniente && isAtributoValido(mail)){
+		try{
+    		var array = mail.split("@");
+    		var strorgao = array[1]; 
+    		strorgao = strorgao.split(".");
+    		strorgao = strorgao[0];
+    		if(strorgao != "sefaz"){
+    			exibirMensagem("Considerando tratar-se de pessoa externa à SEFAZ, verifique se tratar de contrato com interveniência!");
+    			var pcampoindicador = getElementByIdValido("<?=$idCampoIndicacaoInterveniencia?>");
+    			pcampoindicador.value = "S";
+        	}
+		}catch(ex){
+			exibirMensagem("Erro ao validar órgão do gestor/fiscal.");
+		}
+	}
+
 	var pcampoindadospessoa = getElementByIdValido("<?=voContratoInfo::$IDREQInConsultaDadosPessoa?>");
 	var pcampocdpessoa = getElementByIdValido("<?=voContratoInfo::$nmAtrCdPessoaGestor?>");
 	var pcampodspessoa = getElementByIdValido("<?=voContratoInfo::$IDREQNmPessoaGestor?>");
@@ -627,6 +658,19 @@ function iniciar(){
 	            	<?php
 	            	$cdPessoaGestor = voContratoInfo::$nmAtrCdPessoaGestor;
 	            	$cdPessoaFiscal = voContratoInfo::$nmAtrCdPessoaFiscal;
+	            	$mailgestor = $colecao[filtroManterContratoInfo::$NmColEmailGestor];
+	            	if(isAtributoValido($mailgestor)){
+	            	    $arrayMail = explode("@", $mailgestor);
+	            	    if(sizeof($arrayMail)>1){
+	            	        $orgaomailgestor = $arrayMail[1];
+	            	        $arrayMail = explode(".", $orgaomailgestor);
+	            	        $orgaomailgestor = $arrayMail[0];
+	            	        if(isAtributoValido($orgaomailgestor) && $orgaomailgestor != "sefaz"){
+	            	            $valueindicadorInter = "S";
+	            	        }
+	            	    }
+	            	}
+	            	echo getInputHidden($idCampoIndicacaoInterveniencia, $idCampoIndicacaoInterveniencia, $valueindicadorInter);
 	            	?>
                     Código:<INPUT type="text" id="<?=$cdPessoaGestor?>" name="<?=$cdPessoaGestor?>" value="<?=complementarCharAEsquerda($colecao[voContratoInfo::$nmAtrCdPessoaGestor], "0", TAMANHO_CODIGOS)?>"  class="camporeadonly" size="5" readonly>
                     Nome: <INPUT type="text" id="<?=voContratoInfo::$IDREQNmPessoaGestor?>" name="<?=voContratoInfo::$IDREQNmPessoaGestor?>" value="<?=$colecao[voContratoInfo::$IDREQNmPessoaGestor]?>"   class="camporeadonly" size="30" readonly>

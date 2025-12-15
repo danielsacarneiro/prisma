@@ -46,14 +46,28 @@ $lupa = getAtributoHTMLGETouPOST(constantes::$ID_REQ_CD_LUPA);
         if($voMensageria != null){
             //$retorno .= " - " . getTextoHTMLDestacado("Mensageria", "blue", false) . getLinkPesquisa ( "../".voMensageria::getNmTabela()."/detalhar.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&chave=" . $voMensageria->getValorChaveHTML() );
             $link = "../".caminho_funcoesHTML .voMensageria::getNmTabela()."/detalhar.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&lupa=$lupa&chave=" . $voMensageria->getValorChaveHTML();
-            //varDumpAdmin($link);
-            redirecionarPagina($link, true);
+            //varDumpAdmin($link);            
         }else{
             throw new excecaoConsultaVazia("Não existe mensageria registrada!");
+        }
+    }elseif($funcao == voDocumento::$CD_FUNCAO_EXIBIR_DOC_SEI){
+        $vocontrato = new vocontrato();
+        $vocontrato->getChavePrimariaVOExplodeParam($chave);
+        $registrobanco = consultarDocumentoContrato($vocontrato);
+        if($registrobanco != null){
+            $vodoc = new voDocumento();
+            $vodoc->getDadosBanco($registrobanco);
+            $link = getLinkSEIAcessoDiretoDocumento($vodoc->cdDocSEI);
         }
     }else{
        // echo getTagHtmlJavaScript("window.close();");
     }
+    
+    if(isAtributoValido($link)){
+        redirecionarPagina($link, true);
+    }else{
+        throw new excecaoConsultaVazia("Link de redirecionamento inexistente!");
+    }    
 
 }catch (Exception $ex){        
     $pagina = "mensagemErro.php";    

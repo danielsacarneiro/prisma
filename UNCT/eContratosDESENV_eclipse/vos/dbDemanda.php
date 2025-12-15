@@ -391,7 +391,7 @@ class dbDemanda extends dbprocesso {
 				$nmTabelaDadosContratoDemanda . "." . vocontrato::$nmAtrObjetoContrato,
 				$nmTabelaDadosContratoDemanda . "." . vocontrato::$nmAtrVlGlobalContrato,
 				$nmTabelaDadosContratoDemanda . "." . vocontrato::$nmAtrInCaracteristicas,
-		        $nmTabelaDadosContratoDemanda . "." . voDocumento::$nmAtrCdDocSEI,
+		        //$nmTabelaDadosContratoDemanda . "." . voDocumento::$nmAtrCdDocSEI,
 				
 				$atributoDataLimiteDemandaContratoAVencer,
 				$nmTabelaDemandaProcLic . "." . voDemandaPL::$nmAtrCdProcLic,
@@ -450,10 +450,10 @@ class dbDemanda extends dbprocesso {
 		$queryJoin .= "\n AND " . $nmTabela . "." . voDemanda::$nmAtrCd . " = " . $nmTabelaDemandaContrato . "." . voDemandaContrato::$nmAtrCdDemanda;
 			
 
-		//if(isUsuarioAdmin()){
+		/*if(isUsuarioAdmin()){
 		    $sqlJoinContratoDocumento = dbDocumento::getSQLTabelaDocumentoContrato($nmTabelaDemandaContrato, $nmTabelaDadosContratoDemanda);
 		    $queryJoin .= "\n LEFT JOIN $sqlJoinContratoDocumento ";		    
-		/*}else{
+		/*}else{*/
 		// o proximo join eh p pegar os dados do contrato relacionado a demanda
 		$queryJoin .= "\n LEFT JOIN $nmTabelaContrato $nmTabelaDadosContratoDemanda ";
 		$queryJoin .= "\n ON ";
@@ -466,8 +466,8 @@ class dbDemanda extends dbprocesso {
 		$queryJoin .= $nmTabelaDemandaContrato . "." . voDemandaContrato::$nmAtrCdEspecieContrato . "=" . $nmTabelaDadosContratoDemanda . "." . vocontrato::$nmAtrCdEspecieContrato;
 		$queryJoin .= "\n AND ";
 		$queryJoin .= $nmTabelaDemandaContrato . "." . voDemandaContrato::$nmAtrSqEspecieContrato . "=" . $nmTabelaDadosContratoDemanda . "." . vocontrato::$nmAtrSqEspecieContrato;
-		$queryJoin .= " AND $nmTabelaDadosContratoDemanda." . vocontrato::$nmAtrInDesativado . "='N'";
-		}*/
+		$queryJoin .= " AND $nmTabelaDadosContratoDemanda." . vocontrato::$nmAtrInDesativado . "='N'";		
+		//}
 		
 		// agora pega dos dados do MAX contrato
 		// o proximo join eh p pegar o registro de contrato mais atual na planilha
@@ -1601,7 +1601,8 @@ class dbDemanda extends dbprocesso {
 		if($temContrato){
 		    $isTACContrato = $termo->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOAJUSTE;
 		    if($isTACContrato){
-		        $colecao = getContratoVigentePorData($termo, getDataHoje());
+		        //sem levantar excecao
+		        $colecao = getContratoVigentePorData($termo, getDataHoje(), false, false, false);		        
 		        $isContratoVigente = !isColecaoVazia($colecao);
 		        
 		        if($isContratoVigente){

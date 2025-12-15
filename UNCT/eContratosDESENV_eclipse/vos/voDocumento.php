@@ -7,6 +7,8 @@ include_once (caminho_funcoes . "documento/biblioteca_htmlDocumento.php");
 include_once (caminho_util . "dominioSetor.php");
 
 class voDocumento extends voentidade {
+    
+    static $CD_FUNCAO_EXIBIR_DOC_SEI = "CD_FUNCAO_EXIBIR_DOC_SEI"; 
 	
 	static $NM_DOC_EXPRESSO = "Doc.Expresso";
 	

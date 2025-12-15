@@ -849,6 +849,12 @@ function getLinkSEIAcessoDiretoDocumento($numDoc, $objWS = null){
     return $href->LinkAcesso;
 }
 
+/**
+ * 
+ * @param string $numDoc
+ * @param $objWS
+ * @return stdClass
+ */
 function getDadosDocumentoSEI($numDoc, $objWS = null){ 
 	try{
 		if(isAtributoValido($numDoc)){
@@ -856,7 +862,8 @@ function getDadosDocumentoSEI($numDoc, $objWS = null){
 				$objWS = getObjetoComunicacaoSEI();
 			}			
 			//busca as unidades relacionadas
-			$colecaoIdUnidadeUSU = getColecaoIdUnidadeSEIUsuario();	
+			$colecaoIdUnidadeUSU = getColecaoIdUnidadeSEIUsuario();
+			//varDumpAdmin($colecaoIdUnidadeUSU);
 			$msgorientacao .= "<br>Buscando acesso nas unidades ". getArrayComoStringCampoSeparador($colecaoIdUnidadeUSU);
 			foreach ($colecaoIdUnidadeUSU as $idUnidadeUSU){
 				try{
@@ -1149,18 +1156,29 @@ function getAssinaturasDocString($numDoc){
  * @return boolean|array
  */
 function getArrayDadosAssinaturasDoc($numDoc){
-    $arrayassinaturas = false;
+    $arrayassinaturas = false;    
+    $ret = getDadosSEIAssinaturasDoc($numDoc);
+    if($ret != null){
+        $arrayassinaturas = $ret->Assinaturas;
+    }
+    return $arrayassinaturas;
+}
+
+/** 
+ * @param string $numDoc
+ * @return string|boolean
+ */
+function getDadosSEIAssinaturasDoc($numDoc){
     if(isAtributoValido($numDoc)){
         try{
-            $array = getDadosDocumentoSEI($numDoc);            
-            $arrayassinaturas = $array->Assinaturas;
-            //varDumpAdmin($arrayassinaturas);
+            $ret = getDadosDocumentoSEI($numDoc);
         }catch(Exception $ex){
             return $ex->getMessage();
         }
-    } 
-    return $arrayassinaturas;
+    }
+    return $ret;
 }
+
 
 /**
  * Ordena um array de objetos por sua propriedade 'DataHora' em ordem decrescente.

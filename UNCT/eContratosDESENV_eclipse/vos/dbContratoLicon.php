@@ -175,7 +175,7 @@ include_once 'voContratoLicon.php';
   			   throw new excecaoGenerica("Termo está dispensado de cadastro no Remessa TCE (Verificar se a previsão legal está atualizada!).");
   		    }
   		}else if($CDSITUACAO == dominioSituacaoContratoLicon::$CD_SITUACAO_DISPENSADO_VALOR){
-  		    throw new excecaoGenerica("Termo não permite dispensa de cadastro no Remessa TCE.");
+  		    throw new excecaoGenerica("Termo não fundamentado como dispensa de licitação, sendo, portanto, obrigatório o cadastro no Remessa TCE.");
   		}
   		
   		//throw new excecaoGenerica("CAAAAAAAAAAAAALMA. " . in_array($cddispensa, $arraydispensa));

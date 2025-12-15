@@ -480,50 +480,8 @@ function compilarHTMLDadosDocEmpenho($texto){
     return $html;
 }
 
-function lerdadosempenhoHTMLInfoDocEmpenho($cdDocSEI, $nmDiv="assinatura_doc"){
-    $link = getCaminhoServidorFuncoes() . "contrato/campoDadosAssinaturaTermo.php";
-    //varDumpAdmin($link);
-    $script = "
-        			function selecionaDadosDocEmpenho(pNmCampoDiv, chave){
-        			    if(isAtributoValido(chave)){
-        			        var link = '$link';
-        			        //biblio ajax
-        			        getDadosPorChaveGenerica(chave, link, pNmCampoDiv);
-        			    }else{
-        			        //limpa o campodiv da contratada
-        			        limpaCampoDiv(pNmCampoDiv);
-        			    }
-        			}";
-
-    $script .= "\nselecionaDadosDocEmpenho('$nmDiv', '$cdDocSEI');";
-
-    $caminho = "C:/xampp/htdocs/wordpress/UNCT/eContratosDESENV_eclipse/downloads";
-    $nmarquivo = "teste.pdf";    
-    /*$url = getLinkSEIAcessoDiretoDocumento($cdDocSEI);
-    salvarPDFdeURL($url, $caminho, $nmarquivo);*/
-    
-    $textodoc = lerPdfEExibirConteudoTexto("$caminho/$nmarquivo");
-    //$textodoc = base64_encode($textodoc);
-    $retorno = extrairDadosTexto($textodoc);
-    //$retorno = extrairDadosTextoSemZero($textodoc);
-    $data = $retorno["datas"][0]["valor"];
-    $doc = $retorno["cnpjs"][0]["valor"];
-    if(!isAtributoValido($doc)){
-        $doc = $retorno["cpfs"][0]["valor"];
-    }
-    
-    $valor = $retorno["valores_financeiros"][1]["valor"];
-    //$valor = $retorno["valores_financeiros"];
-    
-    varDumpAdmin($data);    
-    varDumpAdmin($doc);
-    varDumpAdmin($valor);
-    
-    $script = getTagHtmlJavaScript($script);
-    $html .= "<br><b>Assinatura.SEI</b>: ".getDivHtmlExpansivel($nmDiv, "", true). "\n";
-    $html .= $script;
-    
-    return $html;
+function getLabelUnidadesEmAberto(){
+    return "<b>Unidades em aberto</b>";
 }
 
 function exibirHTMLSetoresSEI($SEI, $nmDiv="setores_SEI"){
@@ -532,7 +490,7 @@ function exibirHTMLSetoresSEI($SEI, $nmDiv="setores_SEI"){
     $script .= "\nrealizarOperacao(() => getDadosAJAXPorChaveGenerica('$nmDiv', '$SEI', '$link'));";
     
     $script = getTagHtmlJavaScript($script);
-    $html .= "&nbsp;&nbsp;<b>Unidades em aberto</b>: ".getDivHtmlExpansivel($nmDiv, "", true). "\n";
+    $html .= "<br>" .getLabelUnidadesEmAberto(). " : ".getDivHtmlExpansivel($nmDiv, "", true). "\n";
     $html .= $script;
     return $html;        
 }

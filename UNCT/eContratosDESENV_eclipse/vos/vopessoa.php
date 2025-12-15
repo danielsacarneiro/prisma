@@ -183,6 +183,7 @@ include_once (caminho_funcoes . "pessoa/dominioPessoaCaracteristicas.php");
 		. constantes::$CD_CAMPO_SEPARADOR . $this->nome
 		. constantes::$CD_CAMPO_SEPARADOR . $this->sqHist
 		. constantes::$CD_CAMPO_SEPARADOR . $this->doc
+		. constantes::$CD_CAMPO_SEPARADOR . $this->email
 		;
 	
 		return $chave;

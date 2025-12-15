@@ -416,7 +416,7 @@ class dbContratoInfo extends dbprocesso {
 				$filtro->getSqlAtributoCoalesceAutorizacao($nmTabContratoATUAL) . " AS " . filtroManterContratoInfo::$NmColAutorizacao,
 				getSQLNmContratada(true, false, null, false, $nmTabContratoATUAL),				
 				$nmTabelaPessoaContrato . "." . vopessoa::$nmAtrDoc,
-		        voDocumento::$nmAtrCdDocSEI,
+		        //voDocumento::$nmAtrCdDocSEI,
 		);
 	
 		if ($isHistorico) {
@@ -1779,7 +1779,7 @@ class dbContratoInfo extends dbprocesso {
 		//por fim, inclui o filtro para pegar o sq mais atual ainda que com datas de assinaturas iguais		
 		$sqlSQMAX = filtroConsultarContratoConsolidacao::getSqlFiltroSQMAximoContrato("A", "B", " AND $strFiltroAdicionalAtual");
 		
-		$nmTabContratoDoc = $nmTabContratoInterna;
+		/*$nmTabContratoDoc = $nmTabContratoInterna;
 		$sqlJoinContratoDocumento = dbDocumento::getSQLTabelaDocumentoContrato(null, $nmTabContratoDoc, false);		
 		//pega os maters
 		$queryJoinMATER .= "SELECT $nmTabContratoDoc.*,$strAtributosTermoAtual FROM $sqlJoinContratoDocumento ";
@@ -1795,9 +1795,9 @@ class dbContratoInfo extends dbprocesso {
 		$queryJoinMATER .= " \nAND $nmTabelaContratoInfo.".voContratoInfo::$nmAtrInDesativado ." = 'N'";
 		
 		$queryJoinMATER .= " WHERE $strFiltroAdicionalMATER ";
-		$queryJoinMATER .= "\n ";
+		$queryJoinMATER .= "\n ";*/
 		
-		/*$queryJoinMATER .= "SELECT $nmTabContratoInterna.*,$strAtributosTermoAtual FROM $nmTabContratoInterna ";
+		$queryJoinMATER .= "SELECT $nmTabContratoInterna.*,$strAtributosTermoAtual FROM $nmTabContratoInterna ";
 		$queryJoinMATER .= " LEFT JOIN ($queryJoinMAxDataAssATUAL WHERE $sqlSQMAX) $nmTabContratoMAXSq ";
 		$queryJoinMATER .= " ON $nmTabContratoInterna." . vocontrato::$nmAtrAnoContrato . "=" . $nmTabContratoMAXSq . "." . vocontrato::$nmAtrAnoContrato;
 		$queryJoinMATER .= "\n AND $nmTabContratoInterna." . vocontrato::$nmAtrCdContrato . "=" . $nmTabContratoMAXSq . "." . vocontrato::$nmAtrCdContrato;
@@ -1810,7 +1810,7 @@ class dbContratoInfo extends dbprocesso {
 		$queryJoinMATER .= " \nAND $nmTabelaContratoInfo.".voContratoInfo::$nmAtrInDesativado ." = 'N'";
 		
 		$queryJoinMATER .= " WHERE $strFiltroAdicionalMATER ";
-		$queryJoinMATER .= "\n ";*/		
+		$queryJoinMATER .= "\n ";		
 		/****************/
 		//echo $queryJoinMATER;
 		return $queryJoinMATER;

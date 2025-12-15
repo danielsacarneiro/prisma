@@ -7782,10 +7782,18 @@ function getLinkMovimentacoesContrato($voContratoRegistro, $comcontratada=true,$
 	    /** TRECHO PARA BUSCAR A ULTIMA MENSAGERIA **/
 	    
 	    /** TRECHO DOCUMENTO **/
-	    $linkDocSEI = getDocExibicaoPadraoEconti($cdDocSEI, false, "novomenu/s01.documento.png", "", "Documento");
+	    $funcao = voDocumento::$CD_FUNCAO_EXIBIR_DOC_SEI;
+	    $chave = $voContrato->getValorChaveHTML();
+	    $arrayimagemlink = array("../redirecionamentoVO.php?funcao=$funcao&chave=$chave"
+	            , "novomenu/s01.documento.png", null, "Documento", null, "_blank");
+	    $arrayimagemlink[8] = array(20,20);
+	    $arrayimagemlink[6] = $importartooltips;
+	    $linkDoc = getImagemLinkArray($arrayimagemlink);
+	    $retorno .= $separador . $linkDoc;	    	    
+	    /*$linkDocSEI = getDocExibicaoPadraoEconti($cdDocSEI, false, "novomenu/s01.documento.png", "", "Documento");
 	    if(isAtributoValido($linkDocSEI)){
 	        $retorno .= $linkDocSEI;
-	    }	    
+	    }*/	    
 	    /** TRECHO DOCUMENTO **/
 	    
 		
@@ -7912,11 +7920,15 @@ function isEmailAutoridadeAssinante($email){
     }
     return $isemailautoridade;
 }
-function getRetornoHTMLAssinaturaTermo($numDoc){    
+function getRetornoHTMLAssinaturaTermo($numDoc, $trazerUnidadesAbertas=true){    
     try{        
         if(isAtributoValido($numDoc)){
             //$isemailautoridade = isEmailAutoridadeAssinante($email);
-            $arrayassinaturas = getArrayDadosAssinaturasDoc($numDoc);
+            $ret = getDadosSEIAssinaturasDoc($numDoc);
+            $stdClassRetornoConsultaDoc = new stdClassSEIRetornoDocumento($ret);            
+            $arrayassinaturas = $stdClassRetornoConsultaDoc->Assinaturas;
+            $sei = $stdClassRetornoConsultaDoc->sei;            
+            
             if(is_array($arrayassinaturas)){
                 $arrayassinaturas = ordenarPorDataHoraDecrescente($arrayassinaturas);            
                 $dtUltima = $arrayassinaturas[0]->DataHora;
@@ -7937,6 +7949,11 @@ function getRetornoHTMLAssinaturaTermo($numDoc){
             $retorno = getTextoHTMLDestacado($assinaturas, "blue", false);
             $idText = vocontrato::$ID_REQ_DtUltimaAssinaturaSEI;
             $retorno .= getInputHidden($idText, $idText, $dtUltima);
+            
+            if($trazerUnidadesAbertas && isAtributoSEIValido($sei)){
+                $textoSEI = "<br><br>".getLabelUnidadesEmAberto() . ":<br>" . getRetornoHTMLSetoresSEI($sei);
+                $retorno .= $textoSEI;
+            }
         }   
     }catch(Exception $ex){
         $retorno = $ex->getMessage();
@@ -8231,6 +8248,24 @@ function getHTMLLinhaLoteTelaPercentuais($sqlote, $sqloteAtual, $arrayLoteMater=
         $html .= "</TR>";
     }
     return $html;
+}
+
+/**
+ * 
+ * @param vocontrato $vocontrato
+ * @return string|array
+ */
+function consultarDocumentoContrato($vocontrato){
+    $filtro = new filtroManterDocumento(false);
+    $filtro->vocontrato = $vocontrato;
+    $filtro->tp = dominioTpDocumento::$CD_TP_DOC_CONTRATO;
+    
+    $db = new dbDocumento();
+    $colecao = $db->consultarDocumentoDemanda($filtro);
+    if(!isColecaoVazia($colecao)){
+        $retorno = $colecao[0];
+    }
+    return $retorno;
 }
 
 ?>

@@ -25,21 +25,38 @@ setCabecalho($titulo);
             			<TD class="conteinerconteudodados">
 
 <?php
-$chave = getAtributoHTMLGETouPOST("chave");
-$array = explode(CAMPO_SEPARADOR, $chave);
-$chave = $array[0];
-if(sizeof($array)>1){
-	$tp = $array[1];
-}
-
-if(dominioTabelas::$IN_DOC_GERADO == $tp){
-	//quer dizer que eh um doc e nao um sei
-	$linkSEI = getLinkSEIAcessoDiretoDocumento($chave);
-}else{
-	$linkSEI = getLinkSEIAcessoDireto($chave);
-}
-
-redirecionarPagina($linkSEI, true);
+    $chave = getAtributoHTMLGETouPOST("chave");
+    $funcao = getAtributoHTMLGETouPOST("funcao");
+    
+    if($funcao == voDocumento::$CD_FUNCAO_EXIBIR_DOC_SEI){
+        $vocontrato = new vocontrato();
+        $vocontrato->getVOExplodeChave();
+        $registrobanco = consultarDocumentoContrato($vocontrato);
+        if($registrobanco != null){
+            $vodoc = new voDocumento();
+            $vodoc->getDadosBanco($registrobanco);
+            $linkSEI = getLinkSEIAcessoDiretoDocumento($vodoc->cdDocSEI);
+        }
+    }else{
+        $array = explode(CAMPO_SEPARADOR, $chave);
+        $chave = $array[0];
+        if(sizeof($array)>1){
+            $tp = $array[1];
+        }
+        
+        if(dominioTabelas::$IN_DOC_GERADO == $tp){
+            //quer dizer que eh um doc e nao um sei
+            $linkSEI = getLinkSEIAcessoDiretoDocumento($chave);
+        }else{
+            $linkSEI = getLinkSEIAcessoDireto($chave);
+        }
+    }
+    varDumpAdmin("LINK " . $linkSEI);
+    if(isAtributoValido($linkSEI)){
+        redirecionarPagina($linkSEI, true);
+    }else{
+        throw new excecaoGenerica("Link inexistente!");
+    }
 
 }catch (Exception $ex){        
     $pagina = "mensagemErro.php";    
