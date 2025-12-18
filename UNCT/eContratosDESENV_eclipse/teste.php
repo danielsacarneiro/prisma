@@ -29,13 +29,15 @@ try{
 	
 	$std = new stdClassSEIAndamento($ret[0]);*/
 	
-	$vo = new vocontrato();
-	$vo->sq = 2025;
-	//$vo->ano = 2025;
-	$vo->cd = 1;
+	$colecao = consultarContratosAlerta();
+	$registro = $colecao[0];
+	$vocontrato = vocontrato::getVOContratoConsolidacaoTermoATUAL($registro);
+	varDumpAdmin($vocontrato);
 	
-	echo $vo->getMensagemDadosChave();
-	
+	$naoIncluirAlerta = isMaterContrato($vocontrato) && getQtdDiasEntreDatas($vocontrato->dtVigenciaInicial, $vocontrato->dtVigenciaFinal) > 181;
+	varDumpAdmin($naoIncluirAlerta);
+	varDumpAdmin(getQtdDiasEntreDatas($vocontrato->dtVigenciaInicial, $vocontrato->dtVigenciaFinal));
+	varDumpAdmin($registro[filtroConsultarContratoConsolidacao::$NmColQtdDiasParaVencimento]);
 	?>
 
 <HTML>

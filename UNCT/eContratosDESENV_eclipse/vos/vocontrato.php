@@ -899,7 +899,7 @@ include_once ("voProcLicitatorio.php");
 		return $link;
 	}
 	
-	function getEspecieFormatada($isDescricaoSimples=false,$vodemanda = null) {
+	function getEspecieFormatada($isDescricaoSimples=false,$vodemanda = null, $comCaracterGrau=true) {
 		$istermonaonumerado = isContratoTermoNaoNumerado($this, $vodemanda);
 		//so indica a especie se for termo numerado
 		if(!$istermonaonumerado){
@@ -907,7 +907,10 @@ include_once ("voProcLicitatorio.php");
 				if($this->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER){
 					$complemento = "Mater";
 				}else{
-					$complemento = $this->sqEspecie . "º";
+				    $complemento = $this->sqEspecie;
+				    if($comCaracterGrau){
+					   $complemento.= "º";
+				    }
 					$ds = $this->cdEspecie;
 					if(!$isDescricaoSimples){
 						$ds = dominioEspeciesContrato::getDescricaoStatic($this->cdEspecie);
@@ -1207,7 +1210,39 @@ include_once ("voProcLicitatorio.php");
 	    return $hashAtributos;
 	}
 	
-		
+	/**
+	 * 
+	 * @param array $registrobanco
+	 * @return vocontrato
+	 */
+	static function getVOContratoConsolidacaoTermoATUAL($registrobanco){
+	    $vocontrato = static::getVOContratoConsolidacao($registrobanco);
+	    $vocontrato->cdEspecie = $registrobanco[filtroConsultarContratoConsolidacao::$NmColCdEspecieContratoAtual];
+	    $vocontrato->sqEspecie = $registrobanco[filtroConsultarContratoConsolidacao::$NmColSqEspecieContratoAtual];
+	    $vocontrato->inCaracteristicas = $registrobanco[filtroConsultarContratoConsolidacao::$NmColInCaracteristicasConsolidado];
+	    
+	    $vocontrato->dtVigenciaFinalSQL = $registrobanco[vocontrato::$nmAtrDtVigenciaFinalContrato];
+	    $vocontrato->dtVigenciaInicialSQL = $registrobanco[filtroConsultarContratoConsolidacao::$NmColDtInicioVigenciaAtual];	    
+	    $vocontrato->dtVigenciaFinal = getData($vocontrato->dtVigenciaFinalSQL);
+	    $vocontrato->dtVigenciaInicial = getData($vocontrato->dtVigenciaInicialSQL);	    
+	    
+	    return $vocontrato;
+	}
+	
+	static function getVOContratoConsolidacao($registrobanco){
+	    $vocontrato = new vocontrato();
+	    $vocontrato->getDadosBanco($registrobanco);
+	    $vocontrato->cdEspecie = $registrobanco[filtroConsultarContratoConsolidacao::$NmColCdEspecieContratoAtual];
+	    $vocontrato->sqEspecie = $registrobanco[filtroConsultarContratoConsolidacao::$NmColSqEspecieContratoAtual];
+	    $vocontrato->dtVigenciaFinalSQL = $registrobanco[filtroConsultarContratoConsolidacao::$NmColDtFimVigencia];
+	    $vocontrato->dtVigenciaInicialSQL = $registrobanco[filtroConsultarContratoConsolidacao::$NmColDtInicioVigencia];
+	    $vocontrato->dtVigenciaFinal = getData($vocontrato->dtVigenciaFinalSQL);
+	    $vocontrato->dtVigenciaInicial = getData($vocontrato->dtVigenciaInicialSQL);
+	    
+	    return $vocontrato;
+	}
+	
+	
 }
 
 ?>

@@ -110,7 +110,8 @@ function filtrarPalavras(texto, tamanhosPermitidos) {
 			            		<TD class="campoformulario" colspan="3">
 								<textarea rows=8 cols="90" id="<?=voDemanda::$nmAtrTexto?>" name="<?=voDemanda::$nmAtrTexto?>"
 										onBlur="contarRegistros();" 
-										class="camponaoobrigatorio" <?=getMsgPlaceHolder("Insira os SEI´s que deseja processar.")?>></textarea>  
+										class="camponaoobrigatorio" <?=getMsgPlaceHolder("Insira os SEI´s que deseja processar.")?>></textarea> 
+										<br>* O recebimento das demandas exige que elas estejam em setores distintos da GEAC. 
 								</TD>
 			        			</TR>								
 			        			</TR>			                    

@@ -83,6 +83,7 @@ class dbDemanda extends dbprocesso {
 				$nmTabelaContrato . "." . vocontrato::$nmAtrCdModalidadeProcessoLicContrato,
 				$nmTabelaContrato . "." . vocontrato::$nmAtrInPGEModeloPadrao,
 				$nmTabelaContrato . "." . vocontrato::$nmAtrCdPessoaContratada,
+		        $nmTabelaContrato . "." . vocontrato::$nmAtrIdRemessaTCE,
 				getSQLCOALESCE ( $arrayatribempenhos, $nmColContratoEmpenho ),
 				$nmTabelaContratoInfo . "." . voContratoInfo::$nmAtrInTemGarantia,
 				$nmTabelaPessoa . "." . vopessoa::$nmAtrDoc,
@@ -2787,13 +2788,30 @@ class dbDemanda extends dbprocesso {
 		
 		return $retorno;
 	}
+	
+	/**
+	 * 
+	 * @param voDemanda $voDemanda
+	 */
 	function incluirColecaoDemandaContrato($voDemanda) {
 		$colecao = $voDemanda->colecaoContrato;
 		
-		foreach ( $colecao as $voContrato ) {
+		foreach ( $colecao as $vocontrato ) {
 			if (! $this->isDemandaTermoExistente ( $voDemanda )) {
 				$voDemContrato = new voDemandaContrato ();
-				$voDemContrato = $voDemanda->getVODemandaContrato ( $voContrato );
+				$voDemContrato = $voDemanda->getVODemandaContrato ( $vocontrato );
+				
+				if(isContratoValido($vocontrato)){
+				    //$vocontrato = new vocontrato();
+				    $tpcontrato = $vocontrato->tipo;
+				    $ano = $vocontrato->anoContrato;
+				    $array = dominioTipoContrato::getColecaoContratosDescontinuados();
+				    if(isMaterContrato($vocontrato, $voDemanda) && in_array($tpcontrato, $array) && $ano >=2025){
+				        throw new excecaoAtributoInvalido("Tipo de instrumento '".dominioTipoContrato::getDescricao($tpcontrato)
+				                ."' descontinuado a partir de 2025. <br>Contacte, se necessário, o " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR . ".");
+				    }
+				}				
+				
 				$this->incluirDemandaContrato ( $voDemContrato );
 			}
 		}
@@ -3404,7 +3422,11 @@ class dbDemanda extends dbprocesso {
 	            $array = acessoRemessaTCE::inserirContratadoTermo($token, $cnpj, $idContratoRemessaTCE, $registro[vopessoa::$nmAtrDoc]);
 	            
 	            if($vodoc->isDocValido()){
-	                acessoRemessaTCE::inserirDocumentoInstrumentoJuridico($token, $cnpj, $vocontrato, $vodoc, "Mater");
+	                try{
+	                   acessoRemessaTCE::inserirDocumentoInstrumentoJuridico($token, $cnpj, $vocontrato, $vodoc, "Mater");
+	                }catch (Exception $e){
+	                    $vo->acrescentarMsgComplementarRetornoTela(getTextoHTMLDestacado("Erro ao inserir documento do termo: " . $e->getMessage()), "red", false, "yellow");
+	                }
 	            }	            
 	            
 	            if($isconvenio){
@@ -3449,6 +3471,7 @@ class dbDemanda extends dbprocesso {
 	        $this->FINALIZA_CONTROLE_TRANSACAO();	        
 	        
 	    }catch(Exception $ex){
+	        //varDumpAdmin($ex->getTraceAsString());
 	        $this->DESFAZ_TRANSACAO();
 	        $ex->acrescentarMsgExcecao(getTextoHTMLDestaqueAmarelo("ATENÇÃO: Termo publicado COM SUCESSO em sistemas externos, mas o erro indicado deve ser observado!"));
 	        throw $ex;	        
@@ -3617,8 +3640,11 @@ class dbDemanda extends dbprocesso {
 	        $retAndamentos = listarAndamentos($sei, array($objWS, $idunidadegeac));
 	        if(isAtributoSEIValido($retAndamentos)){
 	            $stdAndamento = new stdClassSEIAndamento($retAndamentos[0]);
-	            $datahora = $stdAndamento->DataHora;
-	            $despacho = $stdAndamento->Descricao;
+	            //so usa ultimo andamento se nao for da GEAC
+	            if($stdAndamento->Unidade->IdUnidade != $idunidadegeac){
+	                $datahora = $stdAndamento->DataHora;
+	                $despacho = $stdAndamento->Descricao;	                
+	            }
 	        }
 	    }//caso contrario permanece o andamento anterior
 	    

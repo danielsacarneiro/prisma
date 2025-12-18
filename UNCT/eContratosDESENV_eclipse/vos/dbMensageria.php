@@ -68,7 +68,7 @@ include_once(caminho_lib. "dbprocesso.obj.php");
   	 * @see dbprocesso::consultarTelaConsulta()
   	 */
   	function consultarTelaConsulta($vo, $filtro, $ignorar1=null) {
-  		//echo "<BR>SOMENTE ESSA INTERESSA";
+  		//static::$FLAG_PRINTAR_SQL = true;
   		$isHistorico = $filtro->isHistorico();
   		$nmTabela = $vo->getNmTabelaEntidade ( $isHistorico );  		
   		$nmTabelaContrato = filtroManterMensageria::$NM_TAB_CONTRATO_MAX;

@@ -234,6 +234,15 @@ function detalhar(isExcluir) {
                         $especie = getDsEspecie($voAtual, false, false, true);                                            
                     
                            $dtAssinatura = $registroAtual[vocontrato::$nmAtrDtAssinaturaContrato];
+                           $prazo = $prazoAnos = $prazoMeses = "";
+                           $dtInicio = getData($registroAtual[vocontrato::$nmAtrDtVigenciaInicialContrato]);
+                           $dtFim = getData($registroAtual[vocontrato::$nmAtrDtVigenciaFinalContrato]);
+                           
+                           if(!$primeiraDataOK && isAtributoValido($dtAssinatura) && isAtributoValido($dtInicio)){
+                               $primeiraDataOK = true;
+                               $dtInicialContratoConsolidado = $dtInicio;
+                           }
+                           
                            $classColuna = "tabeladados";
                             
                             $tipo = $dominioTipoContrato->getDescricao($registroAtual["ct_tipo"]);                            
@@ -252,12 +261,10 @@ function detalhar(isExcluir) {
                             //echo $dsCaracteristicas;                            
                             $dsCaracteristicas = dominioCaracteristicasContrato::getDescricaoColecaoChave($dsCaracteristicas, false,dominioCaracteristicasContrato::getColecaoConsulta(), false, true, dominioCaracteristicasContrato::getColecaoCores());                                                    
                             
-                            $prazo = $prazoAnos = $prazoMeses = "";
-                            $dtInicio = getData($registroAtual[vocontrato::$nmAtrDtVigenciaInicialContrato]);
-                            $dtFim = getData($registroAtual[vocontrato::$nmAtrDtVigenciaFinalContrato]);                                                        
                             if(isAtributoValido($dtInicio) && isAtributoValido($dtFim)){
                             	$prazo = getQtdDiasEntreDatas($dtInicio, $dtFim);
-                            	$prazoMeses = getQtdMesesEntreDatas($dtInicio, $dtFim, true, false, 1);
+                            	//$prazoMeses = getQtdMesesEntreDatas($dtInicio, $dtFim, true, false, 1);
+                            	$prazoMeses = getQtdMesesEntreDatas($dtInicio, $dtFim);
                             	
                             	$prazoDiasTotal += $prazo;                            	
                             	$prazoMesesTotal += $prazoMeses;
@@ -306,7 +313,15 @@ function detalhar(isExcluir) {
                         <TD class='tabeladados' nowrap width=1%><?=exibirLinksDocumentoTela($voAtual)?></TD>
                     </TR>
                     <?php
-                    	}                    	
+                    	} 
+                    	
+                    	$dtFinalContratoConsolidado = $dtFim;
+                    	if(!isAtributoValido($dtFinalContratoConsolidado)){
+                    	    $dtFinalContratoConsolidado = getDataHoje();
+                    	}
+                    	$prazoDiasTotal = getQtdDiasEntreDatas($dtInicialContratoConsolidado, $dtFinalContratoConsolidado);
+                    	$prazoMesesTotal = getQtdMesesEntreDatas($dtInicialContratoConsolidado, $dtFinalContratoConsolidado);
+                    	
                     	echo "<TR>
                     			<TD class='totalizadortabeladadosalinhadodireita' colspan=".($colspan-2).">Total: </TD>
                     			<TD class='totalizadortabeladadosalinhadodireita'>$prazoDiasTotal(dias)<br>$prazoMesesTotal(meses)</TD>

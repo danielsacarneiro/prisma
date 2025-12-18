@@ -863,6 +863,7 @@ class dbcontrato extends dbprocesso {
 		//$query .= $this->getSQLSequencialPorTabela ( $nmColunaSq, $voDemandaContrato, false, $arrayColunasRetornadas);
 		$query .= $this->getSQLSequencialPorTabela ( $nmColunaSq, $voDemandaContrato, false, $arrayColunasRetornadas, $sqlContratoDemanda);
 		$query .= ") TAB ";
+		$query .= " WHERE $nmColunaSq <> " . constantes::$SQ_TERMO_URGENTE_A_VERIFICAR;
 		
 		//echo $query;
 		

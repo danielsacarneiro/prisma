@@ -46,8 +46,9 @@ Class dominioTpDocumentoTermoSistemasExternos extends dominio{
 	static function getTipoDocumento($vocontrato){
 	    //$vocontrato = new vocontrato();
 	    $cdespecie = $vocontrato->cdEspecie;
-	    if($cdespecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER){
-	        $retorno = self::$CD_CONTRATO;	        
+	    $isAutonomo = isTermoAutonomo($vocontrato);
+	    if($isAutonomo){
+	        $retorno = self::$CD_CONTRATO;
 	    }else if($cdespecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO){
 	        $retorno = self::$CD_APOST;	        
 	    }else if(in_array($cdespecie, dominioTpTermoContratoSistemasExternos::getColecaoAditivosPermitidosPNCP())){
@@ -56,7 +57,7 @@ Class dominioTpDocumentoTermoSistemasExternos extends dominio{
 	        $retorno = self::$CD_RESCISAO;
 	    }else{
 	        throw new excecaoGenerica("Tipo do documento Sistemas Externos não reconhecido.");
-	    }
+	    }	    
 	    
 	    return $retorno;
 	}

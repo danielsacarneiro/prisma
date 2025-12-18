@@ -1020,7 +1020,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                          $qtdAnosMaximo =  $registro[filtroConsultarContratoConsolidacao::$NmColPeriodoEmAnosMaximo];
                          if(is_numeric($qtdAnosMaximo)){
                          	$qtdAnosMaximo =  getMoeda($qtdAnosMaximo,1);
-                         }                         
+                         }
                    ?>
                 <TR class="<?=$classLinha?>" <?=getJSLinhaSelecionarRegistro($voAtual)?>>                
                     <TD class="tabeladados" width=1%>

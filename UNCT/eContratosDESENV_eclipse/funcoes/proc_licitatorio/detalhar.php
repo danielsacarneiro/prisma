@@ -105,6 +105,15 @@ function confirmar() {
 					echo getTextoHTMLDestacado("Sem demanda relacionada");
 				}
             ?>
+           	<TR>
+		        <TH class="campoformulario" nowrap width="1%">Órgão Gestor:</TH>
+		        <TD class="campoformulario" colspan=3>
+		        <INPUT type="text" id="<?=voProcLicitatorio::$nmAtrCdOrgaoResponsavel?>" name="<?=voProcLicitatorio::$nmAtrCdOrgaoResponsavel?>" 
+		        	value="<?=complementarCharAEsquerda($vo->cdOrgaoResponsavel, "0", TAMANHO_CODIGOS)?>"  class="camporeadonly" size="5" readonly>
+	            <?php 
+	            echo "Descrição: " . getDetalhamentoHTML(vogestor::$nmAtrDescricao, vogestor::$nmAtrDescricao, $colecao[vogestor::$nmAtrSigla]);	            
+			    ?>			    
+	        </TR>            
             <TR>
 		         <TH class="campoformulario" nowrap width="1%"><?=voSolicCompra::getNomeObjetoJSP()?>:</TH>
 		         <TD class="campoformulario" colspan=3>

@@ -143,11 +143,13 @@ class filtroManterMensageria extends filtroManter {
 		
 		$inTemDemandaProrrogacao = $this->inTemDemandaProrrogacao;
 		if (isAtributoValido($inTemDemandaProrrogacao)) {			
-			$arraysql = filtroConsultarContratoConsolidacao::getSQLFiltroTemDemandaProrrogacao($inTemDemandaProrrogacao, null, $nmTabContratoATUAL, $nmTabDemandaContratoATUAL, $nmTabelaDemanda);
-			$sqlFiltroTemp = $arraysql[0];
-			$this->faseDemanda = $arraysql[1];
+			$arraysql = filtroConsultarContratoConsolidacao::getSQLFiltroTemDemandaProrrogacao($inTemDemandaProrrogacao, null, "TAB_CONTRATO", "TAB_DEMANDA_CONTRATO", "TAB_DEMANDA");
+			varDumpAdmin($arraysql);
 			
-			$filtro = $filtro . $conector . $sqlFiltroTemp;
+			//$sqlFiltroTemp = $arraysql[0];
+			//$this->faseDemanda = $arraysql[1];
+			
+			//$filtro = $filtro . $conector . $sqlFiltroTemp;
 			//echoo ($filtro);
 			$conector  = "\n AND ";
 		}

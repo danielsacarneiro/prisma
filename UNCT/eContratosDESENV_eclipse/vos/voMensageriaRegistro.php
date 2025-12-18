@@ -296,8 +296,9 @@ class voMensageriaRegistro extends voentidade {
 		//<br><br>A resposta deve ser enviada para o seguinte correio eletrônico: <b><u>$emailPrincipal</u></b>, com cópia para <u>$emailCopia</u> .
 		$msgALERTA = getTextoHTMLDestaqueAmarelo("É DE EXTREMA IMPORTÂNCIA indicar, no email em resposta:")
 					 . "<br>&nbsp;&nbsp;". getTextoHTMLDestaqueAmarelo("a) se NÃO haverá continuidade, OU;")
-				     . "<br>&nbsp;&nbsp;". getTextoHTMLDestaqueAmarelo("b) se a continuidade da contratação se refere a NOVO PROCESSO LICITATÓRIO ou PRORROGAÇÃO CONTRATUAL, quando cabível, E;")
-				     . "<br>&nbsp;&nbsp;". getTextoHTMLDestaqueAmarelo("c) o número do SEI que trata da referida solicitação");		
+				     . "<br>&nbsp;&nbsp;". getTextoHTMLDestaqueAmarelo("b) se a continuidade da contratação se refere a NOVO PROCESSO LICITATÓRIO ou PRORROGAÇÃO CONTRATUAL, quando cabível;")
+				     . "<br>&nbsp;&nbsp;". getTextoHTMLDestaqueAmarelo("c) o número do SEI que trata da referida solicitação, e;")		
+				     . "<br>&nbsp;&nbsp;". getTextoHTMLDestaqueAmarelo("d) outro assunto pertinente.");
 		$msgALERTA = getTextoHTMLDestacado("ATENÇÃO") . ":" . $msgALERTA;
 		
 		$linkmensageria = getLinkMensageriaJanela($vomensageria->sq);

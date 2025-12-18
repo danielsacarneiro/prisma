@@ -211,7 +211,7 @@ class voProcLicitatorio extends voentidade {
 		return $retorno;
 	}
 	function getValorChavePrimaria() {
-		return $this->ano . CAMPO_SEPARADOR . $this->cd . CAMPO_SEPARADOR . $this->cdModalidade . CAMPO_SEPARADOR . $this->sqHist . CAMPO_SEPARADOR . $this->cdCPL;
+	    return $this->ano . CAMPO_SEPARADOR . $this->cd . CAMPO_SEPARADOR . $this->cdModalidade . CAMPO_SEPARADOR . $this->sqHist . CAMPO_SEPARADOR . $this->cdCPL . CAMPO_SEPARADOR . $this->cdOrgaoResponsavel;
 	}
 	function getChavePrimariaVOExplode($array) {
 		$this->ano = $array [0];

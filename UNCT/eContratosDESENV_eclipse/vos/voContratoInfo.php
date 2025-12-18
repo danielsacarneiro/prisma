@@ -425,7 +425,7 @@ Class voContratoInfo extends voentidade{
 		}
 		
 		if($isSUiGeneres){
-			$this->acrescentarMsgComplementarRetornoTela("Contrato '".dominioCaracteristicasContratoInfo::$DS_CONTRATO_SUIGENERIS."'. Algumas validações foram desativadas.");
+			$this->acrescentarMsgComplementarRetornoTela("Contrato '".dominioCaracteristicasContratoInfo::$DS_CONTRATO_SUIGENERIS."'. Algumas validações foram desativadas.<br>");
 		}
 		$NAOValidaDadosComplementares = $isTQ || $isapost || $isSUiGeneres;  
 		if(!$isAdesaoSAD){			

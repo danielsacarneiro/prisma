@@ -2,7 +2,8 @@
 include_once 'normativos.php';
 
   Class constantes {    
-  	static $IN_USAR_MENU_NOVO = TRUE;
+    static $SQ_TERMO_URGENTE_A_VERIFICAR = 99;
+  	static $IN_USAR_MENU_NOVO = true;
   	
   	//static $CD_CODIFICACAO_PADRAO_ECONTI = 'ISO-8859-1';
   	static $CD_CODIFICACAO_PADRAO_ECONTI = 'utf-8';

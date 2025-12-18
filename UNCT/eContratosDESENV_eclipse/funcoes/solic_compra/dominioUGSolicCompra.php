@@ -5,6 +5,7 @@ class dominioUGSolicCompra extends dominio {
 	static $CD_UG_150101 = 150101;
 	static $CD_UG_150110 = 150110;
 	static $CD_UG_290301 = 290301;	
+	static $CD_UG_150106 = 150106;
 	
 	// ...............................................................
 	// Construtor
@@ -16,6 +17,7 @@ class dominioUGSolicCompra extends dominio {
 				self::$CD_UG_150101 => self::$CD_UG_150101,
 				self::$CD_UG_150110 => self::$CD_UG_150110,
 				self::$CD_UG_290301 => self::$CD_UG_290301,
+		        self::$CD_UG_150106 => self::$CD_UG_150106,
 		);
 		
 		return $retorno;

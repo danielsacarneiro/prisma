@@ -1169,18 +1169,29 @@ function criarAlertasEmailGestorColecaoContratos($filtro=null, $log=null, $tipoM
 			$msgIdContrato = $vocontratoinfo->toString();
 			try{
 				if(!existeAlertaVigenteGestorContrato($vocontratoinfo)){
-					//so inclui se nao houver alerta vigente
-					$db->incluir($voAlerta);
-					$log .= "<br>Alerta incluído com sucesso: $msgIdContrato";
-					$countAlertasIncluidos++;
+					//so inclui se nao houver alerta vigente					
+				    $vocontratoValidarPeriodo = vocontrato::getVOContratoConsolidacaoTermoATUAL($registrobanco);
+				    //se o termo atual nao muda vigencia, nao ha como saber se a ultima prorrog ocorreu recentemente
+				    $isMudancaVigencia = existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraVigencia(false,false)), $vocontratoValidarPeriodo->inCaracteristicas);
+				    $qtdDiasPeriodoTermoAtual = getQtdDiasEntreDatas($vocontratoValidarPeriodo->dtVigenciaInicial, $vocontratoValidarPeriodo->dtVigenciaFinal);
+				    $qtdDiasVencimento = $registrobanco[filtroConsultarContratoConsolidacao::$NmColQtdDiasParaVencimento];
+				    $isPeriodoCurtoTermoAtual = $isMudancaVigencia && intval($qtdDiasPeriodoTermoAtual) < 190;
+				    $isAlertarFimProximo = intval($qtdDiasVencimento) < 30;
+				    //se o termo atual for um periodo curto, so inclui alerta se faltar menos de 30 dias pro fim
+				    $naoIncluirAlerta = $isPeriodoCurtoTermoAtual && !$isAlertarFimProximo; 
+				    if($naoIncluirAlerta){
+				        throw new excecaoGenerica("Termo RECENTEMENTE prorrogado!");
+				    }else{
+    					$db->incluir($voAlerta);
+    					$log .= "<br>Alerta incluído com sucesso: $msgIdContrato";
+    					$countAlertasIncluidos++;
+				    }
 				}else{
 					//havendo alerta vigente, deve seguir a indicacao do alerta ja existente
 					//$log .= "<br>Já existe alerta vigente ao contrato:";
 					$countAlertasExistentes++;
-				}			
-				
-				//$log .= " $msgIdContrato.";
-				
+				}							
+				//$log .= " $msgIdContrato.";				
 				$alertasVerificados[]=$registrobanco;
 				
 			}catch(excecaoGenerica $ex){

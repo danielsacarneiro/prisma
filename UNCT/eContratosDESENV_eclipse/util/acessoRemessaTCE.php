@@ -536,7 +536,12 @@ ${BASE_URL}/api/webservice/processo-licitatorios/incluir-contratos?numeroModalid
                         
             }
             $retorno["objetoContrato"]= $objeto;
-            $retorno["numero"]= complementarZerosAEsquerda($vocontrato->cdContrato);
+            $numeroTermo = complementarZerosAEsquerda($vocontrato->cdContrato);            
+            $isEspecieTAC = $vocontrato->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOAJUSTE;
+            if($isEspecieTAC){
+                $numeroTermo.= ".".$vocontrato->sqEspecie;
+            }            
+            $retorno["numero"]= $numeroTermo;
         }
         
         /*
@@ -841,6 +846,10 @@ ${BASE_URL}/api/webservice/processo-licitatorios/incluir-contratos?numeroModalid
         return $retorno;
     }
     
+    /** 
+     * @param vocontrato $vocontrato
+     * @return string
+     */
     static function getNumeroTermo($vocontrato){
         if(!isAtributoValido($vocontrato->cdEspecie)){
             throw new excecaoAtributoInvalido("Campo Cd.Especie contrato nao pode ser nulo!");
@@ -850,7 +859,8 @@ ${BASE_URL}/api/webservice/processo-licitatorios/incluir-contratos?numeroModalid
         }
         if(!isAtributoValido($vocontrato->dtAssinatura)){
             throw new excecaoAtributoInvalido("Campo Dt.Assinatura contrato nao pode ser nulo!");
-        }        
-        return $vocontrato->cdEspecie . '.' . complementarZerosAEsquerda($vocontrato->sqEspecie) . "/" . getAnoData($vocontrato->dtAssinatura);   
+        }
+        $retorno = $vocontrato->cdEspecie . '.' . complementarZerosAEsquerda($vocontrato->sqEspecie) . "/" . getAnoData($vocontrato->dtAssinatura);
+        return $retorno;
     }    
 }

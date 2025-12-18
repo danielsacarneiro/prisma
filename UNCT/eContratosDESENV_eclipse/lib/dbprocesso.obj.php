@@ -1184,18 +1184,19 @@ class dbprocesso {
 			$query .= " UNION ";
 			$query .= $this->getSQLSequencialPorTabela ( $nmColunaSq, $voEntidade, true, $pArrayColunasAlternativas );
 		}
+		//$query .= " WHERE $nmColunaSq <> " . constantes::$SQ_TERMO_URGENTE_A_VERIFICAR;
+		
 		$query .= ") TAB_SQ";
-
-		//echoFlag($query);
+		//
+		//varDumpAdmin($query);
 		$registro = $this->consultarEntidade ( $query, false );
 
-		if ($registro != "")
+		if ($registro != ""){
 			$retorno = $registro [0] [$nmColunaSq];
-			else
-				$retorno = 1;
-					
-				// echo $retorno;
-
+		}else{
+			$retorno = 1;
+		}					
+		// echo $retorno;
 		return $retorno;
 	}
 

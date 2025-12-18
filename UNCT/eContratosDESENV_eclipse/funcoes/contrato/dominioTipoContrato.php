@@ -156,6 +156,7 @@ include_once(caminho_util."dominio.class.php");
 		return array(
 				dominioUGSolicCompra::$CD_UG_150101,
 				dominioUGSolicCompra::$CD_UG_290301,
+		        dominioUGSolicCompra::$CD_UG_150106,
 		);
 	}
 	

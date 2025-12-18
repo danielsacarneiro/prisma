@@ -328,7 +328,7 @@ function getContratoDetalhamentoParam($arrayParametro) {
 				}
 				echo " | " . $linkSistemasExternos;				
 				//$voContrato = new vocontrato();				
-				if(isTAC($voContrato) && !isAtributoValido($idRemessaTCEMater)){
+				if(isTermoAutonomo($voContrato)){
 				    $idRemessaTCEMater = $voContrato->idRemessaTCE; 
 				} 
 				
@@ -554,7 +554,7 @@ function getInfoContratoEnvioSADPGEDemanda($arrayparam){
 			try {
 			    $registroArp = $voarp->dbprocesso->consultarPorChaveTela($voarp, false);
 			} catch (Exception $e) {
-			    echo "Erro exibindo ARP: " . $e->getMessage();
+			    echo "<br>Erro exibindo ARP: " . $e->getMessage();
 			}
 			
 			//varDumpAdmin($registroArp);
@@ -7906,8 +7906,15 @@ function isTermoAutonomo($voContrato){
     return $isInstrumentoJuridicoAutonomo;
 }
 
-function isMaterContrato($voContrato){    
-    return isEspecieContrato($voContrato, dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER);
+function isMaterContrato($voContrato, $voDemanda=null){
+    $isDemandaMATER = true;
+    if($voDemanda != null){
+        $tpDemandaContrato = $voDemanda->tpDemandaContrato;
+        $isDemandaMATER = existeItemNoArrayOuString(dominioTipoDemandaContrato::$CD_TIPO_MATER, $tpDemandaContrato);
+    }
+    
+    $retorno = isEspecieContrato($voContrato, dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER) && $isDemandaMATER;
+    return $retorno;
 }
 
 function isEmailAutoridadeAssinante($email){

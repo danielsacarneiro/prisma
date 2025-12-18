@@ -862,15 +862,15 @@ function getLinkContratoTCE($vocontrato, $idRemessaTCEMater){
 function getLinkContratoTCEArray($vocontrato, $idRemessaTCEMater){
     try{
         $cdsistema = acessoRemessaTCE::getCdSistemaTelaConsulta($vocontrato);
-        
+        $idremessa = $idRemessaTCEMater;        
         //TAC tem proprio id
-        if(isTAC($vocontrato) && !isAtributoValido($idRemessaTCEMater)){
-            $idRemessaTCEMater = $vocontrato->idRemessaTCE;
+        if(isTermoAutonomo($vocontrato)){
+            $idremessa = $vocontrato->idRemessaTCE;
+            //varDumpAdmin($idRemessaTCEMater);
         }
         //EXEMPLO location: https://treina.pncp.gov.br/api/pncp/v1/orgaos/10000000000003/contratos/2021/1
         //$urlbase = acessoRemessaTCE::getLinkServidor();
-        $retorno = "https://portal.tcepe.tc.br/remessatcepe/contrato/alterar/$cdsistema/$idRemessaTCEMater";
-        
+        $retorno = "https://portal.tcepe.tc.br/remessatcepe/contrato/alterar/$cdsistema/$idremessa";        
     }catch(Exception $ex){
         $retorno = "Erro ao definir link TCE: " . $ex->getMessage();
         $erro = true;

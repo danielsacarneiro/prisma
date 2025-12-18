@@ -45,6 +45,7 @@ include_once (caminho_funcoes."pa/dominioSituacaoPA.php");
   		$nmTabelaDemandaPL = voDemandaPL::getNmTabela();
   		$nmTabelaDemanda = voDemanda::getNmTabela();
   		$nmTabelaSolicCompra = voSolicCompra::getNmTabelaStatic(false);
+  		$nmTabelaGestor = vogestor::getNmTabelaStatic ( false );
   	
   		$arrayColunasRetornadas = array (
   				$nmTabela . ".*",  
@@ -53,6 +54,7 @@ include_once (caminho_funcoes."pa/dominioSituacaoPA.php");
   				$nmTabelaDemanda . "." . voDemanda::$nmAtrTipo,
   				$nmTabelaSolicCompra . "." . voSolicCompra::$nmAtrUG,
   				$nmTabelaSolicCompra . "." . voSolicCompra::$nmAtrTipo,
+  		        vogestor::$nmAtrSigla,
   		);
   		
   		//$nmTabelaDemandaEdital = "NM_TAB_DEMANDA_EDITAL";
@@ -84,6 +86,11 @@ include_once (caminho_funcoes."pa/dominioSituacaoPA.php");
   		$queryFrom .= "\n AND " . $nmTabela . "." . voSolicCompra::$nmAtrCd . "=" . $nmTabelaSolicCompra . "." . voSolicCompra::$nmAtrCd;
   		$queryFrom .= "\n AND $nmTabelaSolicCompra." . voSolicCompra::$nmAtrInDesativado . "='N'";
   		
+  		$queryFrom .= "\n left JOIN " . $nmTabelaGestor;
+  		$queryFrom .= "\n ON ";
+  		$queryFrom .= "$nmTabelaGestor." . vogestor::$nmAtrCd . "=$nmTabela." . voProcLicitatorio::$nmAtrCdOrgaoResponsavel;
+  		
+  		
   		$atributoDesativadoDemanda = "$nmTabelaDemanda." . voDemanda::$nmAtrInDesativado; 
   		
   		$queryWhere = " WHERE ";
@@ -101,7 +108,8 @@ include_once (caminho_funcoes."pa/dominioSituacaoPA.php");
   		//return $this->consultarPorChaveMontandoQuery ( $vo, $arrayColunasRetornadas, $queryFrom, $isHistorico );
   	}
     
-    function consultarTelaConsulta($vo, $filtro, $ignorar1=null){    	
+    function consultarTelaConsulta($vo, $filtro, $ignorar1=null){
+        //static::$FLAG_PRINTAR_SQL = true;
     	$isHistorico = ("S" == $filtro->cdHistorico);
     	$nmTabela = $vo->getNmTabelaEntidade($isHistorico);    	
     	$nmTabelaContrato = vocontrato::getNmTabelaStatic(false);

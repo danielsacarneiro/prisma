@@ -93,6 +93,16 @@ function transferirDadosCompra(ano, cd){
 	document.getElementById("<?=voSolicCompra::$nmAtrCd?>").value = cd;
 }
 
+function transferirDadosOrgaoGestor(cdGestor, dsGestor, inLicitante) {
+	if(inLicitante != "S"){
+		exibirMensagem("Órgão selecionado não é licitante.");
+		return;	
+	}
+
+	document.getElementsByName("<?=voProcLicitatorio::$nmAtrCdOrgaoResponsavel?>").item(0).value = completarNumeroComZerosEsquerda(cdGestor, <?=TAMANHO_CODIGOS?>);
+	document.getElementsByName("<?=vogestor::$nmAtrDescricao?>").item(0).value = dsGestor;	
+}
+
 function setCdPregoeiro(){
 	var colecao=<?=$varColecaoCdPregoeiroPorCPL?>;
 	var cpl = document.frm_principal.<?=voProcLicitatorio::$nmAtrCdCPL?>.value;
@@ -129,15 +139,25 @@ function setCdPregoeiro(){
 	            getCampoDadosSolicCompra($vo->vosoliccompra, constantes::$CD_CLASS_CAMPO_OBRIGATORIO);
 	            ?>
 	            </TD>
-	        </TR>            
+	        </TR>
+			<TR>
+		        <TH class="campoformulario" nowrap width="1%">Órgão Gestor:</TH>
+		        <TD class="campoformulario" colspan=3>
+		        <INPUT type="text" id="<?=voProcLicitatorio::$nmAtrCdOrgaoResponsavel?>" name="<?=voProcLicitatorio::$nmAtrCdOrgaoResponsavel?>" 
+		        	value="<?=complementarCharAEsquerda($vo->cdOrgaoResponsavel, "0", TAMANHO_CODIGOS)?>"  class="camporeadonly" size="5" readonly>
+	            <?php 
+	            echo "Descrição: " . getDetalhamentoHTML(vogestor::$nmAtrDescricao, vogestor::$nmAtrDescricao, $colecao[vogestor::$nmAtrSigla]);	            
+	            if($isInclusao){
+	            	echo getLinkPesquisa("../gestor");
+	            	$nmCampos = array(voProcLicitatorio::$nmAtrCdOrgaoResponsavel,
+	            			vogestor::$nmAtrDescricao
+	            	);
+	            	echo getBorracha($nmCampos);
+	            }
+			    ?>			    
+	        </TR>
 	        <?php
-	        $selectExercicio = new selectExercicio();
-	        $procAdm = formatarCodigoAno($colecao[voProcLicitatorio::$nmAtrCd],
-	        		$colecao[voProcLicitatorio::$nmAtrAno]);
-	        
-	        //por enquanto o orgao de PL eh fixo e somente sefaz
-	        echo getInputHidden(voProcLicitatorio::$nmAtrCdOrgaoResponsavel, voProcLicitatorio::$nmAtrCdOrgaoResponsavel, voProcLicitatorio::$CD_ORGAO_LICITANTE_SEFAZ);
-	        
+	        $selectExercicio = new selectExercicio();	        
 	        if(!$isInclusao){
 	        ?>	        	        
 			<TR>
@@ -165,8 +185,7 @@ function setCdPregoeiro(){
 			<TR>
 		        <TH class="campoformulario" nowrap width="1%">P.L.:</TH>
 		        <TD class="campoformulario" colspan=3>		        
-		        <?php
-		        echo getDetalhamentoHTML("", "", "SEFAZ");		        		        
+		        <?php		        		        
 		        echo "Ano: " . $selectExercicio->getHtmlCombo(voProcLicitatorio::$nmAtrAno,voProcLicitatorio::$nmAtrAno, $vo->ano, true, "campoobrigatorio", false, " required ");
 		        ?>			            
 			    Número: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voProcLicitatorio::$nmAtrCd?>" name="<?=voProcLicitatorio::$nmAtrCd?>"  value="<?php echo(complementarCharAEsquerda($vo->cd, "0", 3));?>"  class="camponaoobrigatorioalinhadodireita" size="6" maxlength="5" required>

@@ -47,6 +47,11 @@ class stdClassSEIAndamento extends stdClassSEI{
     public $Unidade = "";
     public $Usuario = "";
     
+    function __construct($ret) {
+        parent::__construct($ret);
+        $this->Unidade = new stdClassSEIUnidade($this->Unidade);
+    }
+    
 }
 
 ?>

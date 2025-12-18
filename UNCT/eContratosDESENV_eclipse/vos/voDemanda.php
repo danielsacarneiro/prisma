@@ -258,7 +258,7 @@ class voDemanda extends voentidade {
 		$retorno = $this->voSolicCompra != null && $this->voSolicCompra->cd != null;
 		return $retorno;
 	}
-	/*
+	/**
 	 * function getVODemandaContrato(){
 	 * $voDemanda = new voDemandaContrato();
 	 * $voDemanda->anoDemanda = $this->ano;
@@ -267,6 +267,9 @@ class voDemanda extends voentidade {
 	 *
 	 * return $voDemanda;
 	 * }
+	 * 
+	 * @param vocontrato $voContrato
+	 * @return voDemandaContrato $voDemanda
 	 */
 	function getVODemandaContrato($voContrato) {
 		$voDemanda = new voDemandaContrato ();

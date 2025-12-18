@@ -273,7 +273,7 @@ function alterar() {
 	        				. dominioModalidadeProcLicitatorio::getDescricaoStatic($voAtual->cdModalidade); 
                         
                 ?>
-                <TR class="dados">
+                <TR class="dados" <?=getJSLinhaSelecionarRegistro($voAtual)?>>
                     <TD class="tabeladados">
                     <?=getHTMLRadioButtonConsulta("rdb_consulta", "rdb_consulta", $voAtual);?>					
                     </TD>

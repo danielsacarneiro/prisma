@@ -1918,7 +1918,7 @@ function incluirDemandaContratoProrrogMonitoramento($vocontrato, $registro=null)
 	$vodemanda->cdSetorOrigem = dominioSetor::$CD_SETOR_GEAC;
 	$vodemanda->prioridade = dominioPrioridadeDemanda::$CD_PRIORI_ALTA;
 	$vocontrato->cdEspecie = dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOADITIVO;
-	$vocontrato->sqEspecie = 99;
+	$vocontrato->sqEspecie = constantes::$SQ_TERMO_URGENTE_A_VERIFICAR;
 	
 	$vodemanda->setContrato($vocontrato);
 	//$vodemanda->colecaoContrato = array($vocontrato);

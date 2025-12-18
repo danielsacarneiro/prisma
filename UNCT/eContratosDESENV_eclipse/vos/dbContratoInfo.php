@@ -376,7 +376,7 @@ class dbContratoInfo extends dbprocesso {
 				$nmatribuloValorContrato,
 				
 				$nmTabContratoATUAL . "." . vocontrato::$nmAtrNumEmpenhoContrato,
-		        $nmTabContratoATUAL . "." . vocontrato::$nmAtrCdPessoaContratada,
+		        $nmTabContratoATUAL . "." . vocontrato::$nmAtrCdPessoaContratada, 
 		        getSQLCOALESCE(array(filtroConsultarContratoConsolidacao::$NmColCdEspecieContratoAtual, "$nmTabContratoMater." . vocontrato::$nmAtrCdEspecieContrato), filtroConsultarContratoConsolidacao::$NmColCdEspecieContratoAtual),
 		        getSQLCOALESCE(array(filtroConsultarContratoConsolidacao::$NmColSqEspecieContratoAtual, "$nmTabContratoMater." . vocontrato::$nmAtrSqEspecieContrato), filtroConsultarContratoConsolidacao::$NmColSqEspecieContratoAtual),
 	
@@ -392,6 +392,8 @@ class dbContratoInfo extends dbprocesso {
 				//repete as colunas para trazer com outro nome - usado na consulta por chave de contratoinfo quando precisar consolidar
 				" $nmTempAtributoDtVigenciaInicio AS " . vocontrato::$nmAtrDtVigenciaInicialContrato,
 				" $nmTempAtributoDtVigenciaFim AS " . vocontrato::$nmAtrDtVigenciaFinalContrato,
+		        filtroConsultarContratoConsolidacao::$NmColDtInicioVigenciaAtual,
+		        filtroConsultarContratoConsolidacao::$NmColInCaracteristicasConsolidado,
 	
 				getDataSQLDiferencaDias(getVarComoDataSQL(getDataHoje()), $nmTabContratoATUAL . "." . filtroConsultarContratoConsolidacao::$NmColDtFimVigencia) . " AS " . filtroConsultarContratoConsolidacao::$NmColQtdDiasParaVencimento,
 	
@@ -1796,6 +1798,11 @@ class dbContratoInfo extends dbprocesso {
 		
 		$queryJoinMATER .= " WHERE $strFiltroAdicionalMATER ";
 		$queryJoinMATER .= "\n ";*/
+
+		/*$arrayAtribMAxSQ[] = "$nmTabContratoMAXSq." . vocontrato::$nmAtrDtVigenciaInicialContrato; 
+		$arrayAtribMAxSQ[] = "$nmTabContratoMAXSq." . vocontrato::$nmAtrDtVigenciaFinalContrato;		
+		$strArrayAtribMAxSQ = getSQLStringFormatadaColecaoIN($arrayAtribMAxSQ);
+		varDumpAdmin($strArrayAtribMAxSQ);*/
 		
 		$queryJoinMATER .= "SELECT $nmTabContratoInterna.*,$strAtributosTermoAtual FROM $nmTabContratoInterna ";
 		$queryJoinMATER .= " LEFT JOIN ($queryJoinMAxDataAssATUAL WHERE $sqlSQMAX) $nmTabContratoMAXSq ";
@@ -1812,6 +1819,7 @@ class dbContratoInfo extends dbprocesso {
 		$queryJoinMATER .= " WHERE $strFiltroAdicionalMATER ";
 		$queryJoinMATER .= "\n ";		
 		/****************/
+		
 		//echo $queryJoinMATER;
 		return $queryJoinMATER;
 	}

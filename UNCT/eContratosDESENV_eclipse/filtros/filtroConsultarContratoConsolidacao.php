@@ -71,6 +71,7 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 	static $NmColDsOrgaoInterveniente = "NmColDsOrgaoInterveniente";
 	
 	static $NmColDtFimVigencia = "NmColDtFimVigencia";
+	static $NmColDtInicioVigenciaAtual = "NmColDtInicioVigenciaAtual";
 	static $NmColSqContratoMater = "NmColSqContratoMater";
 	static $NmColSqContratoAtual = "NmColSqContratoAtual";
 	static $NmColCdEspecieContratoAtual = "NmColCdEspecieContratoAtual";
@@ -2007,6 +2008,7 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 		$arrayAtribTermoAtual[$nmTabOpcional.vocontrato::$nmAtrCdEspecieContrato] = filtroConsultarContratoConsolidacao::$NmColCdEspecieContratoAtual;
 		$arrayAtribTermoAtual[$nmTabOpcional.vocontrato::$nmAtrSqEspecieContrato] = filtroConsultarContratoConsolidacao::$NmColSqEspecieContratoAtual;
 		$arrayAtribTermoAtual[$nmTabOpcional.vocontrato::$nmAtrDtVigenciaFinalContrato] = filtroConsultarContratoConsolidacao::$NmColDtFimVigencia;
+		$arrayAtribTermoAtual[$nmTabOpcional.vocontrato::$nmAtrDtVigenciaInicialContrato] = filtroConsultarContratoConsolidacao::$NmColDtInicioVigenciaAtual;
 		$arrayAtribTermoAtual[$nmTabOpcional.vocontrato::$nmAtrDtExecucaoFinalContrato] =filtroConsultarContratoConsolidacao::$NmColDtExecucaoFinalConsolidado;
 		$arrayAtribTermoAtual[$nmTabOpcional.vocontrato::$nmAtrVlMensalContrato] =filtroConsultarContratoConsolidacao::$NmColVlMensalConsolidado;
 		$arrayAtribTermoAtual[$nmTabOpcional.vocontrato::$nmAtrVlGlobalContrato] =filtroConsultarContratoConsolidacao::$NmColVlGlobalConsolidado;

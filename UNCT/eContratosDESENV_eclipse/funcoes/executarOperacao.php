@@ -41,7 +41,6 @@ if(isAtributoValido($nmFiltroExportar)){
     $filtro = getObjetoSessao($nmFiltroExportar);
     $colecaoPlanilha = $filtro->consultarExportarPlanilha();    
 }elseif($funcao == vodemanda::$NM_FUNCAO_MONITORAR_SEI){
-    //para o caso de receber demandas
     $textoDemanda = getAtributoHTMLGETouPOST(voDemanda::$nmAtrTexto);
     if(isAtributoValido($textoDemanda)){
         $filtroDemanda = new filtroManterDemanda(false);

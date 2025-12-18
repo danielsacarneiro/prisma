@@ -126,12 +126,12 @@ function isFormularioValido() {
 	var nmCampoCheckCarac = '<?=$nmCampoCarac?>';
 	var isCheckEnvioEmail = realizarOperacao(() => isItemCheckBoxSelecionado(nmCampoCheckCarac, <?=dominioCaracteristicasMensageria::$CD_ENVIAR_EMAIL_GESTOR?>));
 	
-	if(!isCheckEnvioEmail){
+	/*if(!isCheckEnvioEmail){
 		var confirma = confirm("Confirma alteração sem envio de email à gestão contratual?");
 		if(!confirma){
 			return false;
 		}			
-	}
+	}*/
 
 	return true;
 }
