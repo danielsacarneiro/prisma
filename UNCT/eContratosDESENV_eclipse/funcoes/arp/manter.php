@@ -372,56 +372,10 @@ function iniciar(){
             $arraydoccontratada = explode(constantes::$CD_CAMPO_SEPARADOR, $doccontratada);
             $ismultiplosfornecedores = sizeof($arraydoccontratada)>1;
             //if(!$ismultiplosfornecedores){
-            if(false){
-            $nmlupa = "teste1";
-            $nmBorracha = "teste2";
-            
-            $arrayparamnovocomponentecontratada[] = $nmCampoDocPessoa;
-            $arrayparamnovocomponentecontratada[] = $nmCampoPessoaDs;
-            $arrayparamnovocomponentecontratada[] = $nmlupa;
-            $arrayparamnovocomponentecontratada[] = $nmBorracha;
-            
-            $nmcolecaoComponentecontratada = "arrayVarContratada";
-            
-            $colecaocomponente = getJSColecaoComoVariavel($arrayparamnovocomponentecontratada, $nmcolecaoComponentecontratada);
-            echo getTagHtmlJavaScript($colecaocomponente);
-            
-            //$jsonclickContratada = "onclick=\"criarNovoComponenteContratada('contratada', $nmcolecaoComponentecontratada)\"";
-            $jsonclickContratada = "criarNovoComponenteContratada('contratada', $nmcolecaoComponentecontratada)\"";            
-            
-            ?>            
-	            <INPUT type="text" id="<?=vocontrato::$nmAtrContratadaContrato?>" name="<?=$nmCampoPessoaDsArray?>"  
-	            value="<?php echo($nmEmpresa);?>"  class="camporeadonly" size="50" readonly required>
-	            | CNPJ/CNPF:
-	            <INPUT type="text" id="<?=voARP::$nmAtrCdDocPessoaContratada?>" name="<?=$nmCampoDocPessoaArray?>"  
-	            value="<?php echo(documentoPessoa::getNumeroDocFormatado($vo->cdDocPessoaContratada));?>"  
-	            onkeyup="formatarCampoCNPFouCNPJ(this, event);" class="camporeadonly" size="20" maxlength="40"  readonly required>
-	                    <?php 
-	                    //echo getLinkPesquisa("../pessoa");	                    
-	                    
-	                    $link = "../pessoa";
-	                    $link = "javascript:" . $jsOpcional . "abrirJanelaAuxiliar('$link',true, false, false);\" ";	                    
-	                    echo getImagemLinkArray(array($link, "lupa.png", $nmlupa));
-	                    $nmCamposDocApagar = array(
-	                    		vocontrato::$nmAtrContratadaContrato,
-	                    		voARP::$nmAtrCdDocPessoaContratada,
-	                    );
-	                    //echo getBorracha($nmCamposDocApagar, "");
-	                    
-	                    echo getBorrachaArray(array($nmCamposDocApagar, $nmBorracha));
-	                    	                    
-	                    echo "&nbsp;" . getImagemLink ("javascript:$jsonclickContratada", "sinal_mais.gif" );
-	                    echo "&nbsp;" . getImagemLink ("javascript:limparDiv('contratada')", "sinal_menos.gif" );
-	                    ?>
-	         <div id='contratada'>           
-             </div> 
-             <?php
-            }else{				
             	//varDumpAdmin($doccontratada);
 				$array = array($nmCampoPessoaDs, $nmCampoDocPessoa, $nmEmpresa, $doccontratada, $nmCampoPessoaDsArray, $nmCampoDocPessoaArray);            	
             	$html = getComponenteHTMLContratada($array);
             	echo $html;
-            }
              ?>
             </TD>
         </TR>	                	        

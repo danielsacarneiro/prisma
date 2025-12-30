@@ -943,8 +943,27 @@ class dbDemandaTramitacao extends dbprocesso {
     	                        if(isAtributoSEIValido($objetoUnidade)){
     	                            $usuAtribuicao = $objetoUnidade->UsuarioAtribuicao;
     	                            $idusutemp = $usuAtribuicao->IdUsuario;    	                            
-    	                            $isSEIAtribuido = isAtributoSEIValido($idusutemp);    	                            
-    	                            if(!$isSEIAtribuido){
+    	                            $isSEIAtribuido = isAtributoSEIValido($idusutemp);    
+    	                            
+    	                            $atribuirUsuarioSEI = true;
+    	                            if($isSEIAtribuido){
+    	                                $nome = $usuAtribuicao->Nome;
+    	                                $idusu = $usuAtribuicao->IdUsuario;
+    	                                $sigla = $usuAtribuicao->Sigla;
+    	                                
+    	                                $isUsuSEIDiferenteEconti = !isUsuarioSEIIgualEcontiPorLogin($loginusu, $sigla);
+    	                                if($isUsuSEIDiferenteEconti){
+    	                                    $msgFim = "Usuário '$sigla' atribuído no SEI é distinto daquele '$loginusu' atribuído no sistema.";
+    	                                    $msgFim .= "<br>Usuário registrado no SEI alterado.";
+    	                                    $vo->acrescentarMsgComplementarRetornoTela($msgFim);    	                                    
+    	                                }else{
+    	                                    //se o usu econti for igual ao SEI esta correto, nao precisa trocar
+    	                                    $atribuirUsuarioSEI = false;
+    	                                    $vo->acrescentarMsgComplementarRetornoTela("SEI '$sei' já registrado para o usuário '$nome' na unidade.");
+    	                                }
+    	                            }
+    	                            
+    	                            if($atribuirUsuarioSEI){
     	                                $parrayatrib[0] = $objWS;
     	                                $parrayatrib[3] = $loginusu;    	                                
     	                                $stClassUsu = consultarStdClassUsuarioSEI($parrayatrib);
@@ -977,18 +996,7 @@ class dbDemandaTramitacao extends dbprocesso {
     	                                    return validaLevantaExcecao(new excecaoGenerica($msgFim, 0, null, $vo), $levantarExcecao);
     	                                }    	                                
     	                            }else{
-    	                                $nome = $usuAtribuicao->Nome;
-    	                                $idusu = $usuAtribuicao->IdUsuario;
-    	                                $sigla = $usuAtribuicao->Sigla;
-    	                                
-    	                                $isUsuSEIDiferenteEconti = !isUsuarioSEIIgualEcontiPorLogin($loginusu, $sigla);
-    	                                if($isUsuSEIDiferenteEconti){
-    	                                    $msgFim = "Usuário '$sigla' atribuído no SEI é distinto daquele '$loginusu' atribuído no sistema.";
-    	                                    $msgFim .= "<br>Se necessário, informe ao " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR;
-    	                                    return validaLevantaExcecao(new excecaoGenerica($msgFim, 0, null, $vo, false, false), $levantarExcecao);
-    	                                }
-    	                                
-    	                                $vo->acrescentarMsgComplementarRetornoTela("SEI '$sei' atribuído ao usuário '$nome' na unidade.");
+    	                                $vo->acrescentarMsgComplementarRetornoTela("Não houve atribuição de usuário.");
     	                            }
     	                        }else{
     	                            $msgFim = "Unidade aberta não autorizada para atribuição automática no SEI.";
@@ -1111,11 +1119,12 @@ class dbDemandaTramitacao extends dbprocesso {
 	                                            }
 	                                        }	                                        
 	                                    }
-	                                    incluirDocumentoBlocoSEI($numDocSEI, dominioTabelas::$CD_BLOCO_SEI_ECONTI, $arrayatribuicao);
+	                                    $numBloco = dominioTabelas::$CD_BLOCO_SEI_ECONTI;
+	                                    incluirDocumentoBlocoSEI($numDocSEI, $numBloco, $arrayatribuicao);
 	                                    $cddoc = $vodoc->getMensagemInfoRegistroTelaSucesso();
-	                                    $voDemandaTramitacao->acrescentarMsgComplementarRetornoTela("Doc. '$cddoc' ($numDocSEI) disponibilizado em bloco com sucesso!");
+	                                    $voDemandaTramitacao->acrescentarMsgComplementarRetornoTela(getMsgHTMLSucesso("Doc. '$cddoc' ($numDocSEI) disponibilizado no bloco '$numBloco' com sucesso!"));
 	                                } catch (Exception $e) {
-	                                    $voDemandaTramitacao->acrescentarMsgComplementarRetornoTela("Erro ao disponibilizar '$numDocSEI' em bloco:<br>" . $e->getMessage());
+	                                    $voDemandaTramitacao->acrescentarMsgComplementarRetornoTela(getMsgHTMLErro("Erro ao disponibilizar '$numDocSEI' em bloco:<br>" . $e->getMessage()));
 	                                    throw $e;
 	                                }	                                
 	                            }

@@ -400,7 +400,7 @@ class dbContratoInfo extends dbprocesso {
 				filtroConsultarContratoConsolidacao::getSQLQtdAnosVigenciaContrato(1, $nmTempAtributoDtVigenciaInicio, $nmTempAtributoDtVigenciaFim) . " AS " . filtroConsultarContratoConsolidacao::$NmColPeriodoEmAnos,
 				filtroConsultarContratoConsolidacao::getSQLPrazoProrrogacao(voContratoInfo::$nmAtrInPrazoProrrogacao, filtroConsultarContratoConsolidacao::$NmColPeriodoEmAnosMaximo),
 	
-				$atributoProrrogavel . " AS " . filtroConsultarContratoConsolidacao::$NmColInProrrogavel,
+				"$atributoProrrogavel" . " AS " . filtroConsultarContratoConsolidacao::$NmColInProrrogavel,
 				$atributoProrrogavelExcepcional . " AS " . filtroConsultarContratoConsolidacao::$NmColInProrrogacaoExcepcional,
 	
 				filtroConsultarContratoConsolidacao::getDataBaseReajuste($nmTabelaContratoInfo, $nmTabContratoATUAL) . "AS " . voContratoInfo::$nmAtrDtProposta,
@@ -815,7 +815,7 @@ class dbContratoInfo extends dbprocesso {
 		if(!$isMaterAssinado && $exigeDtLimite){
 			$dtLimiteAssinatura = $vo->dtLimiteContrato;
 			if(!isAtributoValido($dtLimiteAssinatura)){
-				throw new excecaoGenerica ( "Para contratos não assinados, sob pena de perda do prazo para contratação, a data limite da contratação deve ser informada." );
+				throw new excecaoGenerica ( "Para contratos NÃO assinados, sob pena de perda do prazo para contratação, a data limite da contratação deve ser informada." );
 			}
 		}
 

@@ -324,7 +324,10 @@ function getDataCabecalho(){
     
     $hour = date ( "H" );
     $minute = date ( "i" );
-    $diaExtenso = strftime ( '%A, %d de %B de %Y', strtotime ( 'today' ) ) . ", " . $hour . ":" . $minute;    
+    $diaExtenso = strftime ( '%A, %d de %B de %Y', strtotime ( 'today' ) ) . ", " . $hour . ":" . $minute;
+    
+    //primeira letra maiuscula
+    $diaExtenso = ucfirst($diaExtenso);
     
     // CONVERTE A STRING OBTIDA PARA UTF-8
     $diaExtenso = utf8_encode($diaExtenso);
@@ -341,7 +344,7 @@ function setCabecalhoPorNivel($titulo, $qtdNiveisAcimaEmSeEncontraPagina, $mail 
 		$titulo = " - " . $titulo;
 	}
 	
-	$diaExtenso = getDataCabecalho();
+	$diaExtenso = "&nbsp;&nbsp;". getDataCabecalho();
 	
 	$ehMontagemPorEmail = $mail != null; 
 	
@@ -378,14 +381,7 @@ function setCabecalhoPorNivel($titulo, $qtdNiveisAcimaEmSeEncontraPagina, $mail 
 			$linkmenu .= "<a href='$linkQlikSenseEconti' target='_blank'>$imagemQlik</a>";			
 		}		
 	}
-	
-	$nmSetor = "<br>&nbsp;&nbsp;".dominioSetor::$DS_SETOR_SUAD."/LICITAÇÕES E CONTRATOS";
-	
-	/*$numcolspan = 1; 
-	if(!$ehMontagemPorEmail){
-		$numcolspan = 2;
-	}*/
-	
+		
 	$letreiro = exibirMensagemTemporaria();
 	$vousuinfologado = getVOUsuarioInfoLogado();
 	$ispaginaConfirmar = existeStringNoNomeDaPagina("confirma");
@@ -413,7 +409,7 @@ function setCabecalhoPorNivel($titulo, $qtdNiveisAcimaEmSeEncontraPagina, $mail 
 		$cabecalho .= "		<TABLE id='table_conteiner' class='conteiner' cellpadding='0' cellspacing='0'>
 		<TBODY>
 		<TR class=headertabeladadospreto>
-		<TH valign=bottom> $nmSetor, $diaExtenso </TH>
+		<TH valign=bottom> $diaExtenso </TH>
 		<TH  width=30% valign=bottom> $letreiro </TH>
 		<TH  valign=bottom> $imagemSefaz</TH>		
 		</TR>
@@ -427,7 +423,7 @@ function setCabecalhoPorNivel($titulo, $qtdNiveisAcimaEmSeEncontraPagina, $mail 
 		$cabecalho .= "<TABLE id='table_conteiner' class='conteiner' cellpadding='0' cellspacing='0'>
 		<TBODY>
 		<TR class=headertabeladadospreto>
-		<TH colspan=3> $imagemSefaz $nmSetor, $diaExtenso </TH>
+		<TH colspan=3> $imagemSefaz $diaExtenso </TH>
 		</TR>
 		<TR>
 		<TH class=headertabeladados colspan=2>&nbsp;$titulosistema $titulo</TH>
@@ -1532,6 +1528,7 @@ function getBorrachaArray($array) {
 	$nmCampos = $array[0];
 	$idLink =$array[1];
 	$jsComplementar=$array[2];
+	$semEspacoInicio = getAtributoComoBooleano($array[3]);
 	
 	if(isAtributoValido($idLink)){
 		$idLink = " id='$idLink' ";	
@@ -1539,7 +1536,10 @@ function getBorrachaArray($array) {
 	
 	$js = getJSBorracha($nmCampos, $jsComplementar);
 	
-	$html = "&nbsp;&nbsp;<a $idLink onClick=\"javascript:" . $js . "\" ><img  title='Limpar' src='" . caminho_imagens . "borracha.jpg' width='15' height='15' A style='CURSOR: POINTER'></a>\n";
+	if(!$semEspacoInicio){
+	    $html = "&nbsp;&nbsp;";
+	}	
+	$html .= "<a $idLink onClick=\"javascript:" . $js . "\" ><img  title='Limpar' src='" . caminho_imagens . "borracha.jpg' width='15' height='15' A style='CURSOR: POINTER'></a>\n";
 
 	return $html;
 }
@@ -2327,11 +2327,11 @@ function getTagHTMLFechaDIV(){
 	return "</div>";
 }
 
-function getTagDivHTML($nmDiv){
-    return getTagHTMLDIV($nmDiv);
+function getTagDivHTML($nmDiv,$htmlComplementar=null, $conteudo=null){
+    return getTagHTMLDIV($nmDiv,$conteudo);
 }
-function getTagHTMLDIV($nmDiv){
-	return "<div id='$nmDiv'></div>";	
+function getTagHTMLDIV($nmDiv, $htmlComplementar=null, $conteudo=null){
+	return "<div id='$nmDiv' $htmlComplementar>$conteudo</div>";	
 }
 function getTagHtmlJavaScript($script, $id=null){
     return getTagHTMLAbreJavaScript($id) . "\n" . $script . "\n". getTagHTMLFechaJavaScript();
@@ -3515,6 +3515,15 @@ function getHTMLLinhaTituloSeparacaoColecao($titulo, $fatoratual, $fatorcomparac
     }
     return $html;
 }
+
+function getMsgHTMLSucesso($texto){
+    return getTextoHTMLDestacado($texto, "blue");    
+}
+
+function getMsgHTMLErro($texto){
+    return getTextoHTMLDestacado($texto, "red");
+}
+
 
 
 

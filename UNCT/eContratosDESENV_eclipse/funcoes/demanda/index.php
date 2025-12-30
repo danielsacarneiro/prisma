@@ -1144,7 +1144,8 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                         $cdTipoDemanda = $voAtual->tipo;
                         $tipo = dominioTipoDemanda::getDescricaoStatic($cdTipoDemanda);
                         $dsTpDemandaContrato = $voAtual->tpDemandaContrato;
-                        $dsTpDemandaContrato = dominioTipoDemandaContrato::getDescricaoColecaoChave($dsTpDemandaContrato, false, dominioTipoDemandaContrato::getColecaoAntiga());
+                        //$dsTpDemandaContrato = dominioTipoDemandaContrato::getDescricaoColecaoChave($dsTpDemandaContrato, false, dominioTipoDemandaContrato::getColecaoAntiga());
+                        $dsTpDemandaContrato = dominioTipoDemandaContrato::getDescricaoChaveArrayOuComSeparador($dsTpDemandaContrato, null, false, true, false, dominioTipoDemandaContrato::getColecaoImagens());
                         
                         $vocontratodematual = $voDemandaContrato->voContrato;
                         if(isContratoValido($vocontratodematual) && $voAtual->tipo == dominioTipoDemanda::$CD_TIPO_DEMANDA_CONTRATO){

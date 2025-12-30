@@ -565,6 +565,19 @@ function getComponenteHTMLContratada($array){
 	$required = "";	
 	$botoes = "";
 	
+	$arraydoccontratada = explode(constantes::$CD_CAMPO_SEPARADOR, $docContratada);
+	$tam = sizeof($arraydoccontratada);
+	$doc = $arraydoccontratada[0];
+	$nome = "";
+	$nmdivcontratada = "contratada";
+	if(isAtributoValido($doc)){
+	    $registropessoa = consultarPessoaDocumento($doc);
+	    $nome = $registropessoa[vopessoa::$nmAtrNome];
+	    
+	    $vopessoa = new vopessoa();
+	    $vopessoa->getDadosBanco($registropessoa);	    
+	}
+			
 	if(!$isDetalhamento){
 		//inclui os botoes pra clonar
 		$arrayparamnovocomponentecontratada[] = $nmlupa;
@@ -573,44 +586,35 @@ function getComponenteHTMLContratada($array){
 		$colecaocomponente = getJSColecaoComoVariavel($arrayparamnovocomponentecontratada, $nmcolecaoComponentecontratada);
 		$html .= getTagHtmlJavaScript($colecaocomponente);	
 		
-		$jsonclickContratada = "criarNovoComponenteContratada('contratada', $nmcolecaoComponentecontratada)\"";
+		$jsonclickContratada = "criarNovoComponenteContratada('$nmdivcontratada', $nmcolecaoComponentecontratada)\"";
 			
-			//echo getLinkPesquisa("../pessoa");
-		$link = "../pessoa";
-		$link = "javascript:" . $jsOpcional . "abrirJanelaAuxiliar('$link',true, false, false);\" ";
-	
-		$botoes .= getImagemLinkArray(array($link, "lupa.png", $nmlupa));
 		$nmCamposDocApagar = array(
 		$nmCampoPessoaDsArray,
 		$nmCampoDocPessoaArray,
 		);
 		//echo getBorracha($nmCamposDocApagar, "");
-	
-		$botoes .=  getBorrachaArray(array($nmCamposDocApagar, $nmBorracha));
+		$link = "../pessoa";
+		$link = "javascript:" . $jsOpcional . "abrirJanelaAuxiliar('$link',true, false, false);\" ";
+		$botoes .= "&nbsp;".getImagemLinkArray(array($link, "lupa.png", $nmlupa));	
+		$botoes .=  getBorrachaArray(array($nmCamposDocApagar, $nmBorracha, "",true));
 		
 		$botoes .="\n&nbsp;" . getImagemLink ("javascript:$jsonclickContratada", "sinal_mais.gif" )
 		. "&nbsp;" . getImagemLink ("javascript:limparDiv('contratada')", "sinal_menos.gif" );
 		$required = "required";		
+	}elseif($vopessoa != null){
+	    $botoes = getLinkPesquisaVO($vopessoa);
 	}	
 	
-    $arraydoccontratada = explode(constantes::$CD_CAMPO_SEPARADOR, $docContratada);
-    $tam = sizeof($arraydoccontratada);	
-    $doc = $arraydoccontratada[0];
-    $nome = ""; 
-    if(isAtributoValido($doc)){
-    	$registropessoa = consultarPessoaDocumento($doc);
-    	$nome = $registropessoa[vopessoa::$nmAtrNome];
-    }
 	$html .= "<INPUT type='text' id='$idNomeContratada' name='$nmCampoPessoaDsArray'
 	            value='$nome'  class=camporeadonly size=50 readonly $required>
 	            | CNPJ/CNPF:
 	            <INPUT type='text' id='$idDocContratada' name='$nmCampoDocPessoaArray'  
 	            value='" . documentoPessoa::getNumeroDocFormatado($doc) . "'  
-	            onkeyup='formatarCampoCNPFouCNPJ(this, event);' class='camporeadonly' size='20' maxlength='40'  readonly $required>";
+	            onkeyup='formatarCampoCNPFouCNPJ(this, event);' class='camporeadonly' size='20' maxlength='40'  readonly $required>";	
+	$html .=  $botoes;
 	
-	$html .=  $botoes;	
-
-	$html .=  "<div id='contratada'>$complementoDIV</div>";
+	$html .= getTagHTMLDIV($nmdivcontratada, "style='padding: 0; margin: 0;'");
+			    
 	
 	if($tam > 1){
 		$indice=1;
@@ -628,7 +632,7 @@ function getComponenteHTMLContratada($array){
 			$arraydadoscomplementares[4] = documentoPessoa::getNumeroDocFormatado($doc); 
 			$arraydadoscomplementares[5] = $nome;
 			$scriptjsexecutar .=  getJSColecaoComoVariavel($arraydadoscomplementares, $nmcolecaoComponentecontratadanova) . "\n\n";
-			$scriptjsexecutar .= "criarNovoComponenteContratada('contratada', $nmcolecaoComponentecontratadanova);\n\n";
+			$scriptjsexecutar .= "criarNovoComponenteContratada('$nmdivcontratada', $nmcolecaoComponentecontratadanova);\n\n";
 		}		
 		//executa js
 		$html .= getTagHtmlJavaScript($scriptjsexecutar);	

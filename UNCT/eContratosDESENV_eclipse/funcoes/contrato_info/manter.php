@@ -159,8 +159,8 @@ function isFormularioValido() {
 		if(isAtributoValido(vlcampoContratoPEI)){
 			var confirma = confirm("O contratoPEI inserido encontra-se vigente no sistema externo?");
 			if(!confirma){
-				campoContratoPEI.value = "";
-				exibirMensagem("O campo somente será preenchido em caso de regularidade no sistema externo!");
+				//campoContratoPEI.value = "";
+				exibirMensagem("O campo somente deve ser preenchido em caso de regularidade no sistema externo!");
 				return false;
 			}
 		}			
@@ -193,6 +193,7 @@ function formataFormCampoProrrogacao() {
 function formataFormEscopo() {
 	campoInEscopo = document.frm_principal.<?=voContratoInfo::$nmAtrInEscopo?>;
 	campoProrrogacao = document.frm_principal.<?=voContratoInfo::$nmAtrInPrazoProrrogacao?>;
+	campoRegramento = document.frm_principal.<?=voContratoInfo::$nmAtrCdRegramentoPL?>;
 
 	var isEscopo =  false;
 	try{
@@ -208,13 +209,14 @@ function formataFormEscopo() {
 	var colecaoChavesEscopo = Object.keys(<?=$nmVarJSEscopo?>);
 
 	var isContratoExcecao = isItemCheckBoxSelecionado("<?=$nmCampoCaracteristicasHtml?>", "<?=dominioCaracteristicasContratoInfo::$CD_CONTRATO_SUIGENERIS?>");
+	var isRegramentoBID = campoRegramento.value == <?=dominioLeiRegramentoPL::$CD_LEI_BID_BIRD?>;
 	//alert(isContratoExcecao);
 	if(!isContratoExcecao){
 		var cdProrrog = campoProrrogacao.value;
 		var dsProrrog = "<?=dominioProrrogacaoContrato::$DS_ART57_PAR_1 . " ou " . dominioProrrogacaoContrato::$DS_ART57_I_PPA . " ou " . dominioProrrogacaoContrato::$DS_NOVA_LEI_LICITACOES_ESCOPO_ART111?>";
 		//alert(isEscopo);
-		if(isEscopo){
-			if(campoProrrogacao.required && colecaoChavesEscopo.indexOf(cdProrrog) == -1){
+		if(isEscopo){			
+			if(!isRegramentoBID && campoProrrogacao.required && colecaoChavesEscopo.indexOf(cdProrrog) == -1){
 				exibirMensagem("A prorrogação do contrato por escopo fundamenta-se no "+dsProrrog+".");
 				campoProrrogacao.focus();
 				campoProrrogacao.value = "";

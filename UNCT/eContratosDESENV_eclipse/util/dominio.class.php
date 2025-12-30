@@ -99,9 +99,14 @@ class dominio extends multiplosConstrutores {
 					$descricao = constantes::$DS_OPCAO_NENHUM;
 				}
 				
-				if(!isColecaoVazia($pColecaoCoresPorItem)){
+				if(!isColecaoVazia($pColecaoCoresPorItem)){				   
 					$classcores = $pColecaoCoresPorItem[$item];
+					$isimagem = existeStr1NaStr2PHP(".png", $classcores);
 					$descricao = "<span class='$classcores'>$descricao</span>";
+					if($isimagem){
+					    $strSeparador = "";
+					    $descricao = $classcores;
+					}					
 				}
 				
 				$retorno .= $descricao . $strSeparador;			
@@ -121,6 +126,11 @@ class dominio extends multiplosConstrutores {
 			if(!isColecaoVazia($pColecaoCoresPorItem)){
 				$classcores = $pColecaoCoresPorItem[$item];
 				$descricao = "<span class='$classcores'>$descricao</span>";
+				$isimagem = existeStr1NaStr2PHP(".png", $classcores);
+				if($isimagem){
+				    $strSeparador = "";
+				    $descricao = $classcores;
+				}				
 			}
 				
 			$retorno = $descricao;
@@ -551,8 +561,13 @@ class dominio extends multiplosConstrutores {
 			$descricao = static::getDescricaoStatic($chave,$colecao);
 			if(!isColecaoVazia($pColecaoCoresPorItem)){
 				$classcores = $pColecaoCoresPorItem[$chave];
+				$colecaoimagens = static::getColecaoImagens();
+				$imagemitem = "";
+				if($colecaoimagens != null){
+				    $imagemitem = $colecaoimagens[$chave];
+				}
 				$jsclick = "onClick=\"javascript:getElementById('$id').checked=!getElementById('$id').checked;\"";
-				$descricao = "<span class='$classcores' $jsclick>$descricao</span>"; 
+				$descricao = "<span class='$classcores' $jsclick>$descricao$imagemitem</span>"; 
 			}
 			if(!$comOpcaoSimNao){
 				//sem o simnao, a validacao segue o rito normal
@@ -981,6 +996,10 @@ class dominio extends multiplosConstrutores {
 	    }	
 	    
 	    return $retorno;
-	}	
+	}
+	
+	static function getColecaoImagens(){
+	    return null;	    
+	}
 }
 ?>

@@ -180,14 +180,17 @@ Class dominioSituacaoDemanda extends dominio{
 		
 		$classLinha = "dados";
 		$isSetorGEAC = $registro != null && $registro[voDemandaTramitacao::$nmAtrCdSetorDestino] == dominioSetor::$CD_SETOR_GEAC;
-				
-		if($voAtual->prioridade == dominioPrioridadeDemanda::$CD_PRIORI_ALTA){		
-			$classLinha = "dadosdestacadoconvertida";
+		
+		//se o termo ja for assinado, n precisa sinalizar mais a urgencia
+		$exibirCorDemandaPrioridade = $voAtual->prioridade == dominioPrioridadeDemanda::$CD_PRIORI_ALTA && ($voContratoDadosDemandaAtual == null || !isAtributoValido($voContratoDadosDemandaAtual->dtAssinatura));				
+		if($exibirCorDemandaPrioridade){		
+			/*$classLinha = "dadosdestacadoconvertida";
 			if(!in_array($voAtual->situacao, dominioSituacaoDemanda::getColecaoDemandasNaoPrioritarias())){
 				if($voContratoDadosDemandaAtual == null || !isAtributoValido($voContratoDadosDemandaAtual->dtAssinatura) || $isdemandanaonumerada){
 					$classLinha = "dadosdestacado";
 				}
-			}
+			}*/			
+			$classLinha = "dadosdestacado";
 		}else{
 			if(array_key_exists($voAtual->situacao, dominioSituacaoDemanda::getColecaoAFazer())){
 				if($isacrescimo){

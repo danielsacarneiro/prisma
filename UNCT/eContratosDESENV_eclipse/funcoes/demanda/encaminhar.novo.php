@@ -715,6 +715,7 @@ async function isFormularioValido() {
 			if(tamunidades>0){
 				var descricaounidades = "Erro ao recuperar unidades SEI!";
 				if(colecaoUnidades != null){
+					descricaounidades = "";
 					for(var indiceunid=0; indiceunid<tamunidades;indiceunid++){
 						var unidadeds = colecaoUnidades[arrayIdsUnidades[indiceunid]];
 						if(isAtributoValido(unidadeds)){

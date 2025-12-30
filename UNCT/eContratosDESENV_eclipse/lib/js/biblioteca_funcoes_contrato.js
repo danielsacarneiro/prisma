@@ -1822,14 +1822,20 @@ function criarNovoComponenteContratada(nmdiv, arrayInfoCampoOriginal) {
 	}
 	
 	var colecao = document.getElementsByName(nmcampoDocOriginal);
-	var qtd = colecao.length;
-
-	if(qtd>=2){
-	    var label = document.createElement("labelpulo");    
-	    label.innerText = "\n";
-	    //input.insertAdjacentElement('afterend', label);    
-	    incluirCampoNoDiv(nmdiv, label);		
+	var buscarnovamente = colecao == null || colecao.length == 0;
+	if(buscarnovamente){
+		//se nao achou, eh pq o nome do componente considera um array
+		colecao = document.getElementsByName(nmcampoDocOriginal + "[]");		
 	}
+	qtd = colecao.length;
+	
+	if(qtd!=1){
+		//evita o primeiro pulo de linha
+		var labelpulo = document.createElement("labelpulo");    
+		labelpulo.innerText = "\n";    
+		incluirCampoNoDiv(nmdiv, labelpulo);		
+	}
+
 	var indice = qtd+1;
 	var nmCampoDs = nmcampoDsOriginal + "*" + indice;
 	var nmCampoDoc = nmcampoDocOriginal + "*" + indice;
@@ -1859,19 +1865,6 @@ function criarNovoComponenteContratada(nmdiv, arrayInfoCampoOriginal) {
 		    	limparCamposColecaoDeCamposFormulario([inputDoc,inputDs]);
 		    	};
     	}
-	    /*const script = document.createElement('script');
-	    script.textContent = "
-	      function lupadinamica(parametro1, parametro2) {
-	        // Seu código aqui, usando parametro1 e parametro2
-	        console.log("Parâmetro 1:", parametro1);
-	        console.log("Parâmetro 2:", parametro2);
-	      }
-	    ";
-	    document.getElementById('meuElemento').appendChild(script);*/
-	    
-	    //limparCamposColecaoDeCamposFormulario(campos)    
-	    //inputBorracha.addEventListener('click', limparCamposColecaoDeCamposFormulario([inputDoc,inputDs]));
-	    //var input = criarCampoClonadoHTML(nmdiv, nmCampoLupaOriginal);    
  }
  
  function copiarFiltroTermoContrato(chave, pArray) {

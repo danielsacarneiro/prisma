@@ -2687,7 +2687,7 @@ function validaFechamentoDemandaSEI($voDemanda, $dbconexaoDemandaOpcional = null
     $colecaoDemanda = array();    
     if(!$existedemanda){
         if($isDocObrigatorio){
-            throw new excecaoGenerica ( "Não há demanda com documentos para validar fechamento", 0, null, $voDemanda);
+            throw new excecaoGenerica ( "Não há demanda com documentos para validar fechamento. Verifique utilizar uma situação distinta, repetindo, na sequência, a operação desejada.", 0, null, $voDemanda);
         }
     }else{
         $colecaoDemanda = getColecaoVOEntidadeDeUMAColecaoRegistroArray(array($consulta, new voDemanda()));

@@ -1323,6 +1323,8 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 			//echo " $filtroPorrogacao teste";
 			if($filtroPorrogacao == dominioProrrogacaoFiltroConsolidacao::$CD_PRORROGAVEL){
 				$sinal = "<";
+				$strFiltroAlternativoEscopo = voContratoInfo::$nmAtrInEscopo . "='S'";
+				$strFiltroAlternativoEscopo = "$strFiltroAlternativoEscopo OR ";
 			}else{
 				$sinal = ">=";
 			}
@@ -1330,7 +1332,7 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 			$STR_SUBSTITUIR_IND_PROR = constantes::$CD_CAMPO_SUBSTITUICAO . "INDICADOR_PROR";
 			$STR_SUBSTITUIR_VALOR_PRAZO = constantes::$CD_CAMPO_SUBSTITUICAO . "VALOR_PRAZO";
 			
-			$filtroTemp = voContratoInfo::$nmAtrInPrazoProrrogacao 
+			$filtroTemp = $strFiltroAlternativoEscopo . voContratoInfo::$nmAtrInPrazoProrrogacao 
 				. " = $STR_SUBSTITUIR_IND_PROR AND $nmAtributoAcomparar >=0 AND $nmAtributoAcomparar $sinal " 
 						. $STR_SUBSTITUIR_VALOR_PRAZO;
 			$operadorSQL = " OR ";
@@ -1344,6 +1346,7 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 			}
 				
 			// tamanho da string retirada do fim do retorno
+			//varDumpAdmin($retorno);
 			$retorno = removerUltimaString($operadorSQL, $retorno);
 				
 		}else{

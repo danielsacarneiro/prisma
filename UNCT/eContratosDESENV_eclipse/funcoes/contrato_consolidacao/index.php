@@ -936,7 +936,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                         	$inSeraProrrogado = getTextoHTMLTagMouseOver(getTextoHTMLDestacado(constantes::$DS_SIM)
                         			, voMensageria::$MSG_IN_VERIFICAR_SERA_PRORROGADO);                        	 
                         }else{
-                            if($strSeraProrrogado == filtroConsultarContratoConsolidacao::$CD_ATENCAO){
+                            if($strSeraProrrogado == filtroConsultarContratoConsolidacao::$CD_ATENCAO){                              
                                 $inSeraProrrogado = getTextoHTMLDestacado($inSeraProrrogado, "red", false);
                         	    $inSeraProrrogado = getTextoHTMLTagMouseOver($inSeraProrrogado
 	                        				, voMensageria::$MSG_IN_VERIFICAR_SERA_PRORROGADO);

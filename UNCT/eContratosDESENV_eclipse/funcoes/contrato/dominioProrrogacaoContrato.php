@@ -80,7 +80,7 @@ Class dominioProrrogacaoContrato extends dominio{
 	}
 	
 	static function getColecaoExibirAlertaSeProrrog(){
-		$retorno = array_keys(static::getColecaoFundamentacaoEscopo());
+		//$retorno = array_keys(static::getColecaoFundamentacaoEscopo());
 		$retorno[] = static::$CD_IMPRORROGAVEL;
 		return $retorno;
 	}

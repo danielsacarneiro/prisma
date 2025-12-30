@@ -157,7 +157,6 @@ function confirmar() {
 				$array[8] = true;            	
             	$html = getComponenteHTMLContratada($array);
             	echo $html;
-            
             ?>
             <!--  <INPUT type="text" id="<?=vocontrato::$nmAtrContratadaContrato?>" name="<?=vocontrato::$nmAtrContratadaContrato?>"  
             value="<?php echo($nmEmpresa);?>"  class="camporeadonly" size="50" readonly readonly>

@@ -290,20 +290,40 @@ class dominioTipoDemandaContrato extends dominio {
 		return $arrayPossivelMater;		
 	}
 	
-	static function getColecaoCores(){		
+	static function getColecaoCores(){
+	    foreach (array_keys(static::getColecaoAlteraVLUnitario()) as $item){
+	        //$retorno[$item] = static::$class_cor_reajuste;
+	        $retorno[$item] = getCorClassDestaqueBordaRedonda("_azul");
+	    }
+	    
+	    foreach (array_keys(static::getColecaoAlteraVigencia(FALSE,FALSE)) as $item){
+	        //$retorno[$item] = static::$class_cor_mater;
+	        $retorno[$item] = getCorClassDestaqueBordaRedonda("_vermelho");
+	    }
+	    
+	    foreach (array_keys(static::getColecaoAlteraQuantidade()) as $item){
+	        //$retorno[$item] = static::$class_cor_acrescimo;
+	        $retorno[$item] = getCorClassDestaqueBordaRedonda("_verde");
+	    }
+	    
+	    return $retorno;
+	}
+	
+	static function getColecaoImagens($tam=17){
 		foreach (array_keys(static::getColecaoAlteraVLUnitario()) as $item){
-			//$retorno[$item] = static::$class_cor_reajuste;
-			$retorno[$item] = getCorClassDestaqueBordaRedonda("_azul");			
+		    $retorno[$item] = getImagem("ico_reajuste.png", $tam, static::getDescricao($item));
 		}
-		
+				
 		foreach (array_keys(static::getColecaoAlteraVigencia(FALSE,FALSE)) as $item){
-			//$retorno[$item] = static::$class_cor_mater;
-			$retorno[$item] = getCorClassDestaqueBordaRedonda("_vermelho");
+		    if($item == static::$CD_TIPO_MATER){
+		        $retorno[$item] = getImagem("ico_mater.png", $tam, static::getDescricao($item));
+		    }else{
+		        $retorno[$item] = getImagem("ico_prazo.png", $tam, static::getDescricao($item));
+		    }
 		}
 		
 		foreach (array_keys(static::getColecaoAlteraQuantidade()) as $item){
-			//$retorno[$item] = static::$class_cor_acrescimo;
-			$retorno[$item] = getCorClassDestaqueBordaRedonda("_verde");
+		    $retorno[$item] = getImagem("ico_qtd.png", $tam, static::getDescricao($item));
 		}
 		
 		return $retorno;

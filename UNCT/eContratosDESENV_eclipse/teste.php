@@ -29,7 +29,7 @@ try{
 	
 	$std = new stdClassSEIAndamento($ret[0]);*/
 	
-	$colecao = consultarContratosAlerta();
+	/*$colecao = consultarContratosAlerta();
 	$registro = $colecao[0];
 	$vocontrato = vocontrato::getVOContratoConsolidacaoTermoATUAL($registro);
 	varDumpAdmin($vocontrato);
@@ -37,7 +37,11 @@ try{
 	$naoIncluirAlerta = isMaterContrato($vocontrato) && getQtdDiasEntreDatas($vocontrato->dtVigenciaInicial, $vocontrato->dtVigenciaFinal) > 181;
 	varDumpAdmin($naoIncluirAlerta);
 	varDumpAdmin(getQtdDiasEntreDatas($vocontrato->dtVigenciaInicial, $vocontrato->dtVigenciaFinal));
-	varDumpAdmin($registro[filtroConsultarContratoConsolidacao::$NmColQtdDiasParaVencimento]);
+	varDumpAdmin($registro[filtroConsultarContratoConsolidacao::$NmColQtdDiasParaVencimento]);*/
+	
+	//limparBlocoDocumento('1033443', true, array(null, dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC_APOST)));
+	limparBlocoDocumento('1033433');
+	
 	?>
 
 <HTML>

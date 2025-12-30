@@ -21,14 +21,13 @@ class email_sefaz extends multiplosConstrutores{
 	static $REMETENTE_ATJA_TITULAR = "maira.duarte@sefaz.pe.gov.br";
 	
 	static $REMETENTE_UNCT = "unct@sefaz.pe.gov.br";
-	//static $REMETENTE_DILC = "jorge.cysneiros@sefaz.pe.gov.br";
 	static $REMETENTE_DILC = "dilc@sefaz.pe.gov.br";
 			
 	static $REMETENTE_SAFI = "carlos.pereira@sefaz.pe.gov.br";
 	static $REMETENTE_AUTORIDADE_GERAL = "carlos.pereira@sefaz.pe.gov.br";
 	static $REMETENTE_AUTORIDADE_EXECUTIVA = "fabio.soares@sefaz.pe.gov.br";
 	static $REMETENTE_AUTORIDADE_SEFAZ = "wilson.jose@sefaz.pe.gov.br";
-	//static $REMETENTE_SAFI = "ana.c-costa@sefaz.pe.gov.br";	
+	static $REMETENTE_AUTORIDADE_SULIC = "jorge.cysneiros@sefaz.pe.gov.br"; 	
 	
 	static $REMETENTE_GERENTE_GEAC = "daniel.ribeiro@sefaz.pe.gov.br";
 	static $REMETENTE_CHEFE_UNCT = "daniel.ribeiro@sefaz.pe.gov.br";
@@ -92,6 +91,8 @@ class email_sefaz extends multiplosConstrutores{
 	            static::$REMETENTE_AUTORIDADE_GERAL,
 	            static::$REMETENTE_AUTORIDADE_EXECUTIVA,
 	            static::$REMETENTE_AUTORIDADE_SEFAZ,
+	            static::$REMETENTE_AUTORIDADE_SULIC,
+	            "frederico.britto@sefaz.pe.gov.br"
 	    );
 	}
 	
