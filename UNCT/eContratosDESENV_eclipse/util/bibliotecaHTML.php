@@ -3517,7 +3517,7 @@ function getHTMLLinhaTituloSeparacaoColecao($titulo, $fatoratual, $fatorcomparac
 }
 
 function getMsgHTMLSucesso($texto){
-    return getTextoHTMLDestacado($texto, "blue");    
+    return getTextoHTMLDestacado($texto, "blue", false);    
 }
 
 function getMsgHTMLErro($texto){

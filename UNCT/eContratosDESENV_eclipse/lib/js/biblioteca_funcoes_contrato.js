@@ -530,6 +530,18 @@ function getValorCampoPorFator(pArray, pSemMensagem){
 		tpContrato = pCampoTpContrato.value; 
 	}
 	
+	var campoTpContagemPrazo = null;
+	var campoVlPrazo = null;
+	var vlprazo = 0;
+	if(isAtributoValido(pIdCampoVlPrazo)){
+		//quer dizer que o prazo foi informado ainda que sem o periodo de vigencia
+		campoTpContagemPrazo = getElementByIdValido(pNmCampoTpContagemPrazo);
+		campoVlPrazo = getElementByIdValido(pIdCampoVlPrazo);		
+		if(campoVlPrazo != null){
+			vlprazo = campoVlPrazo.value;
+		}		
+	}
+	
 	//$CD_ESPECIE_CONTRATO_ORDEM_PARALISACAO
 	var isOrdemParalisacao = pCampoCdEspecieContrato.value == "OP";
 	var cdEspecie = pCampoCdEspecieContrato.value;
@@ -559,8 +571,7 @@ function getValorCampoPorFator(pArray, pSemMensagem){
 		numMesesUltProrrog = pCampoPrazoUltProrrog.value;
 	}
 	
-	//alert(numMesesUltProrrog);
-	var pFator = null;
+	//alert(numMesesUltProrrog);	
 	if(numMesesUltProrrog != null && numMesesPeriodoAtual == null){
 		numMesesPeriodoAtual = numMesesUltProrrog;
 		if(!isSemAlerta){
@@ -569,11 +580,16 @@ function getValorCampoPorFator(pArray, pSemMensagem){
 		//alert(numMesesUltProrrog);
 	}
 	
-	if(isModVigencia || isTermoAut){
-		pFator = numMesesPeriodoAtual;
-		
+	var pFator = 0;
+	var numMesesReferencial = getNumMesesFatorValorReferencial(pNmCampoTpContagemPrazo, pIdCampoVlPrazo);	
+	if(!isAtributoValido(numMesesPeriodoAtual)){		
+		numMesesPeriodoAtual = numMesesReferencial;
+	}	
+	
+	if(isModVigencia || isTermoAut){		
+		pFator = numMesesPeriodoAtual;		
 		if(!isSemAlerta && isTermoAut){
-			exibirMensagem("Termo autônomo: aplicação de "+pFator+" mês(es) para cálculo do valor.");
+			exibirMensagem("Termo autônomo: aplicação de "+pFator+" mês(es) para cálculo do valor."); 
 		}
 
 	}else if(isProrrogacao){
@@ -620,30 +636,8 @@ function getValorCampoPorFator(pArray, pSemMensagem){
 			numMesesUltProrrog = numMesesPeriodoAtual;
 			pFator = numMesesUltProrrog;
 			//se ainda for nulo, levanta aviso
-			if(!isAtributoValido(numMesesUltProrrog) && isAtributoValido(pIdCampoVlPrazo)){
-					//quer dizer que o prazo foi informado ainda que sem o periodo de vigencia
-					var campoTpContagemPrazo = getElementByIdValido(pNmCampoTpContagemPrazo);
-					var campoVlPrazo = getElementByIdValido(pIdCampoVlPrazo);
-					var vlprazo = campoVlPrazo.value;
-					var tpprazo = null;		
-					if(campoTpContagemPrazo.type=="radio"){
-						tpprazo = retornarValorRadioButtonSelecionado(pNmCampoTpContagemPrazo);
-					}else{
-						tpprazo = campoTpContagemPrazo.value;
-					}	
-					//padrao eh mes
-					vlprazo = parseInt(vlprazo);
-					pFator = vlprazo;
-				
-					var isDia = isTpContagemPrazoDia(tpprazo); 
-					var isAno = isTpContagemPrazoAno(tpprazo);
-					//caso nao seja mes, transforma tudo em MES 
-					if(isDia){
-						pFator = vlprazo/30;
-						pFator = arredondarValorMoeda(pFator, 0);  
-					}else if(isAno){
-						pFator = vlprazo*12;
-					}								
+			if(isAtributoValido(numMesesReferencial)){
+				pFator = numMesesReferencial;
 			}			
 		}
 					
@@ -658,11 +652,6 @@ function getValorCampoPorFator(pArray, pSemMensagem){
 			}					
 		}		
 		return false;
-		
-		/*pFator = 12;
-		if(!isSemAlerta){
-			exibirMensagem("Prazo não informado: considerado o padrão de "+pFator+" meses");
-		}*/
 	}
 
 	//guarda o num de meses antes que ele seja invertido para o caso de ser uma divisao
@@ -1890,4 +1879,38 @@ function criarNovoComponenteContratada(nmdiv, arrayInfoCampoOriginal) {
  	//campoCdEspecie.value = arrayChave[1];
  	//campoSqEspecie.value = arrayChave[1];
  }
+ 
+ //recupera o prazo indicado na tela de contrato em meses
+ function getNumMesesFatorValorReferencial(pNmCampoTpContagemPrazo, pIdCampoVlPrazo){
+	var campoTpContagemPrazo = getElementByIdValido(pNmCampoTpContagemPrazo);
+	var campoVlPrazo = getElementByIdValido(pIdCampoVlPrazo);
+	var retorno = 0;
+	
+	 if(campoTpContagemPrazo != null && campoVlPrazo != null){		
+	 		//quer dizer que o prazo foi informado ainda que sem o periodo de vigencia
+	 		var tpprazo = null;		
+	 		if(campoTpContagemPrazo.type=="radio"){
+	 			tpprazo = retornarValorRadioButtonSelecionado(pNmCampoTpContagemPrazo);
+	 		}else{
+	 			tpprazo = campoTpContagemPrazo.value;
+	 		}	
+
+	 		//padrao eh mes
+			var vlprazo = campoVlPrazo.value;
+	 		vlprazo = parseInt(vlprazo);
+	 		retorno = vlprazo;
+	 	
+	 		var isDia = isTpContagemPrazoDia(tpprazo); 
+	 		var isAno = isTpContagemPrazoAno(tpprazo);
+	 		//caso nao seja mes, transforma tudo em MES 
+	 		if(isDia){
+	 			retorno = vlprazo/30;
+	 			retorno = arredondarValorMoeda(pFator, 0);  
+	 		}else if(isAno){
+	 			retorno = vlprazo*12;
+	 		}										
+	 }
+	 return retorno;
+ }			
+
 

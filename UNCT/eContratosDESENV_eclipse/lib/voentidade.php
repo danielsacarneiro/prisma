@@ -381,20 +381,67 @@ class voentidade extends multiplosConstrutores {
 	function isIgualChavePrimaria($voentidade) {
 		return $this->isChavePrimariaIgual($voentidade);		
 	}
-	function isChavePrimariaIgual($voentidade) {
+	/**
+	 * 
+	 * @param string $string1
+	 * @param string $string2
+	 * considera os atributos inteiro para remover os zeros a esquerda e comparara corretamente
+	 * @return boolean
+	 */
+	static function compararChavesPrimarias($string1, $string2) {
+	    // 1. Transforma as strings em arrays separando pelo caractere '*'
+	    $partes1 = explode('*', $string1);
+	    $partes2 = explode('*', $string2);
+	    
+	    // 2. Se a quantidade de atributos for diferente, as chaves não são iguais
+	    if (count($partes1) !== count($partes2)) {
+	        return false;
+	    }
+	    
+	    // 3. Itera sobre os atributos para comparar um a um
+	    foreach ($partes1 as $index => $valor1) {
+	        $valor2 = $partes2[$index];
+	        
+	        // 4. Verifica se ambos são numéricos para ignorar zeros à esquerda
+	        // Usamos is_numeric para garantir que "007" e "7" sejam tratados como iguais
+	        if (is_numeric($valor1) && is_numeric($valor2)) {
+	            if (floatval($valor1) !== floatval($valor2)) {
+	                return false;
+	            }
+	        } else {
+	            // 5. Se não forem numéricos, faz a comparação comum de string
+	            if ($valor1 !== $valor2) {
+	                return false;
+	            }
+	        }
+	    }
+	    
+	    // Se passou por todas as verificações, as strings são equivalentes
+	    return true;
+	}
+	
+	function isChavePrimariaIgual($voentidade, $usarChaveLogica=true) {
 		$chaveEntidade = "";
 		
-		if ($voentidade != null) {
+		if ($voentidade != null) {		    
 			// $chaveEntidade = call_user_func_array(array($voentidade,$nmMetodo),array(""));
-			$chaveEntidade = $voentidade->getValorChaveLogica ();
+		    $chaveEntidade = $voentidade->getValorChavePrimaria ();
+		    if($usarChaveLogica){
+		        $chaveEntidade = $voentidade->getValorChaveLogica ();
+		    }			
 		}
 		
-		$chaveAComparar = $this->getValorChaveLogica ();
+		$chaveAComparar = $this->getValorChavePrimaria ();
+		if($usarChaveLogica){
+		    $chaveAComparar = $this->getValorChaveLogica ();
+		}else{
+		    //artificio usado
+		}
 				
-		 /*echooAdmin("chave PASSADA no parametro:" . $chaveEntidade);
-		 echooAdmin("chave referencia:" . $chaveAComparar);	*/	 
+		 //varDumpAdmin("chave PASSADA no parametro:" . $chaveEntidade);
+		 //varDumpAdmin("chave referencia:" . $chaveAComparar);		 
 		
-		return $chaveAComparar == $chaveEntidade;
+		return static::compararChavesPrimarias($chaveAComparar,$chaveEntidade);
 	}
 	
 	function getValorChavePrimariaComTipos($comTiposExplicitos=false) {

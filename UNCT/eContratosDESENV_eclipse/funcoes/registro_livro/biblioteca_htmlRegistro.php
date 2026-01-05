@@ -247,7 +247,7 @@ function getTextoPublicacaoARPArray($cdusuresp=null){
 	$voarp->vodemanda = $vodemanda;
 	//atas ainda a publicar
 	$voarp->dtPublicacao = constantes::$CD_CAMPO_NULO;
-	$voarp->cdOrgaoGestor = voorgao::$CD_ORGAO_SEFAZ;
+	//$voarp->cdOrgaoGestor = voorgao::$CD_ORGAO_SEFAZ;
 	$voarp->dtAssinatura = constantes::$CD_CAMPO_NAO_NULO;	
 
 	$colecao = getColecaoFiltroManterARP($voarp);
@@ -429,7 +429,7 @@ function getDadosPublicacaoContratoArray($array) {
 			$vocontratoremessa->getDadosBanco($registrobanco);
 			$isIncluidoSistemaExterno = in_array($vocontratoremessa->situacao, array_keys(dominioSituacaoContratoLicon::getColecaoIncluidoSucesso()));
 			if(!$isIncluidoSistemaExterno){
-				throw new excecaoGenerica("Obrigatório o registro em $dsSistemaExterno: $id");
+				throw new excecaoGenerica("Indique o registro do '$id' em $dsSistemaExterno ou fundamente a dispensa do cadastro.");
 			}
 		}else{
 			if($vodemandaoriginal != null){

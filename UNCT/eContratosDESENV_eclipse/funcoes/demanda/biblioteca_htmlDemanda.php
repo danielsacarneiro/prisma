@@ -1592,20 +1592,21 @@ function isDemandaComAnexoContratoRegistrado($vodemanda){
 	return $retorno;
 }
 
+/** 
+ * @param voDemanda $vodemanda
+ * @param dbDemanda $dbConexao
+ * @return boolean
+ */
 function isAnexoDemandaContratoPermitido($vodemanda, $dbConexao=null){
 	$vodocparam = $vodemanda->voDoc;
 	//varDumpAdmin($vodemanda);
 	if($vodocparam != null){
 		$colecao = getColecaoAnexoContratoRegistradoDemanda($vodemanda, $dbConexao);
-		//varDumpAdmin($colecao);
 		if(!isColecaoVazia($colecao)){
-			$vodoc = voDocumento::getVODeRegistroBanco($colecao[0]);
+			$vodoc = new voDocumento();
+			$vodoc->getDadosBanco($colecao[0]);
 		}
-		//$vodoc  = new voDocumento();		
-		$retorno = $vodoc == null || $vodoc->isChavePrimariaIgual($vodocparam);
-		
-		/*varDumpAdmin($retorno);
-		throw new excecaoGenerica("CAAAAAAAAAAAALMA");*/
+		$retorno = $vodoc == null || $vodoc->isChavePrimariaIgual($vodocparam, false);		
 		return $retorno; 
 	}
 	return true;

@@ -7900,9 +7900,14 @@ function getComponenteCamposSisteasExternos($vo, $isDetalhamento=false, $require
     return getHTMLTABLE($arrayBidimensionalLinhaXCelula);    
 }
 
+/**
+ * 
+ * @param vocontrato $voContrato
+ * @return boolean
+ */
 function isTermoAutonomo($voContrato){
     $ismater = isMaterContrato($voContrato);
-    $isInstrumentoJuridicoAutonomo = $ismater || isTAC($voContrato);    
+    $isInstrumentoJuridicoAutonomo = $ismater || isTAC($voContrato) || $voContrato->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOQUITACAO;    
     return $isInstrumentoJuridicoAutonomo;
 }
 
