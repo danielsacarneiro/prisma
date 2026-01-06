@@ -687,18 +687,7 @@ Class voContratoInfo extends voentidade{
 			$this->cdOrgaoInterveniente = $interveniente;
 		}		
 	}
-	
-	/*function setCarimboObsParaIncluirNoBanco(){
-		$novaObs = $this->obs;
-		if($novaObs != null && $novaObs != ""){
-			$nmUsuario = name_user;
-			$dhAlteracao = getDataHoraAtual();
-			$novaObs = "\n[$nmUsuario, em $dhAlteracao]: " . $novaObs;
-			
-			$this->obs = $novaObs;
-		}		 
-	}*/
-	 
+		 
 	function toString(){
 		/*$retorno.= $this->ano;
 		$retorno.= "," . $this->tipo;

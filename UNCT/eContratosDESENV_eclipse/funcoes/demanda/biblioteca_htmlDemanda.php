@@ -481,7 +481,7 @@ function compilarHTMLDadosDocEmpenho($texto){
 }
 
 function getLabelUnidadesEmAberto($textoopcional=null){
-    return "<b>Unidades em aberto $textoopcional</b>";
+    return "<b>Unidades em aberto</b>$textoopcional";
 }
 
 function exibirHTMLSetoresSEI($SEI, $nmDiv="setores_SEI"){

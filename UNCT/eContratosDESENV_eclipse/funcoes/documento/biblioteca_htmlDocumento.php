@@ -272,6 +272,7 @@ function getHTMLDocumentosContrato($voContrato, $isVersaoResumida=false, $vodema
 		$arrayparam = array($voContrato, !$isVersaoResumida);
 		$arrayparam[7] = $mostrarAssinaturaSEIDoc;
 		$docHtml = getHtmlDocumentoArray($arrayparam);
+		//echo $docHtml;
 		if(isAtributoValido($docHtml)){
 			if(!$isVersaoResumida){
 				$decricao = getTextoHTMLDestacado("|Formalizado", "red", false) . ": ";

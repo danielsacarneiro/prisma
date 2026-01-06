@@ -713,6 +713,7 @@ function iniciar(){
 	            <TD class="campoformulario" colspan=3>
 	            <?php
 	            echo getComponenteCamposSisteasExternos($vo);
+	            $obs = $vo->obs;
 				?>
 	            </TD>
 	            </TR>
@@ -720,8 +721,8 @@ function iniciar(){
 			<TR>
 	            <TH class="campoformulario" nowrap width="1%">Observação:</TH>
 	            <TD class="campoformulario" colspan="3">
-	            <textarea rows="5" cols="80" id="<?=voContratoInfo::$nmAtrObs?>" name="<?=voContratoInfo::$nmAtrObs?>" class="camponaoobrigatorio"><?=$vo->obs?>
-	            </textarea><br>
+	            <textarea rows="5" cols="80" id="<?=voContratoInfo::$nmAtrObs?>" name="<?=voContratoInfo::$nmAtrObs?>" class="camponaoobrigatorio"><?=$obs?></textarea>
+	            <br>
 	            <?php
 	           	$pArrayCamposResponsabilidade = array(
 	           	        voContratoInfo::$nmAtrProcLicitatorio,

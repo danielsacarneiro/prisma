@@ -192,15 +192,42 @@ function getHTMLComponenteARP($pArray, $isObrigatorio=false, $isDetalhamento=fal
  * @return boolean
  */
 function isARPValida($voARP, $permiteInCaracteristicasVazio=true, $permitePeriodoVigenciaNulo=true) {
+    return isARPValidaArray($voARP, $permiteInCaracteristicasVazio, $permitePeriodoVigenciaNulo);
+}
+
+/**
+ *
+ * @param voARP $voARP
+ * @param boolean $permiteInCaracteristicasVazio
+ * @return array
+ */
+function isARPValidaArray($voARP, $permiteInCaracteristicasVazio=true, $permitePeriodoVigenciaNulo=true) {
+    //varDumpAdmin($voARP);
+    if(!isAtributoValido($voARP->cdOrgaoGestor)){
+        $arrayErro[] = "Órgão Gestor";
+    }
+        
     $retorno = $voARP != null && isAtributoValido($voARP->cdOrgaoGestor) && isAtributoValido($voARP->cd);
     if(!$permiteInCaracteristicasVazio){
-        $retorno = $retorno && isAtributoValido($voARP->inCaracteristicas);
-    }    
+        $valid_carc = isAtributoValido($voARP->inCaracteristicas);
+        $retorno = $retorno && $valid_carc;
+        if(!$valid_carc){
+            $arrayErro[] = "Características";
+        }           
+    }
     
     if(!$permitePeriodoVigenciaNulo){
-        $retorno = $retorno && isAtributoValido($voARP->dtVigenciaInicio) && isAtributoValido($voARP->dtVigenciaFim);
+        $valid_periodo = isAtributoValido($voARP->dtVigenciaInicio) && isAtributoValido($voARP->dtVigenciaFim);
+        $retorno = $retorno && $valid_periodo;
+        if(!$valid_periodo){
+            $arrayErro[] = "Período.Vigência";
+        }                
     }
-    return $retorno;
+    //se true, nao tem erro
+    /*if($retorno){
+        $arrayErro = null;
+    }*/
+    return array($retorno, $arrayErro);
 }
 
 ?>

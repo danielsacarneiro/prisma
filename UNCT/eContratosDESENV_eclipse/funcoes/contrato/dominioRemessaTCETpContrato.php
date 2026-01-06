@@ -66,8 +66,16 @@ Class dominioRemessaTCETpContrato extends dominio{
 	static function getTpInstrumentoJuridico($vocontrato, $voarp){
 	    if($voarp != null){
 	        //varDumpAdmin($voarp);
-	        if(!isARPValida($voarp, false)){
-	            throw new excecaoAtributoObrigatorio("Dados da ARP para publicação em sistemas externos inválido! Verifique se o campo de Características foi preenchido corretamente.");
+	        $arrayARPValida = isARPValidaArray($voarp, false);
+	        $isARPValida = $arrayARPValida[0];
+	        if(!$isARPValida){
+	            $erro = $arrayARPValida[1];
+	            if(isAtributoValido($erro)){
+	                $erro = "Verifique os campos: <br>" . getArrayComoStringCampoSeparador($erro, "<br>");	                
+	            }else{
+	                $erro = "";
+	            }
+	            throw new excecaoAtributoObrigatorio("Dados da ARP para publicação em sistemas externos inválido!$erro", null, $voarp);
 	        }	        
 	        $isARPCorporativa = existeItemNoArrayOuString(dominioCaracteristicasARP::$CD_CONTRATO_ARP_CORPORATIVA, $voarp->inCaracteristicas);
 	        $isUGParticipante = $isARPCorporativa || existeItemNoArrayOuString(dominioCaracteristicasARP::$CD_UG_PARTICIPANTE, $voarp->inCaracteristicas);
