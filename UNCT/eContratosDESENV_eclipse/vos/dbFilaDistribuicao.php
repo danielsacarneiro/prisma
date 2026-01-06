@@ -349,20 +349,28 @@ class dbFilaDistribuicao extends dbprocesso {
 		return $retorno;
 	}
 	
+	/**
+	 * 
+	 * @param voFilaDistribuicao $vo
+	 * @return string
+	 */
 	function getSQLValuesUpdate($vo) {
 		$retorno = "";
-		throw new excecaoGenerica("Evento nao permitido.");
+		if(!isUsuarioAdmin()){
+		    //varDumpAdmin($vo);
+		  throw new excecaoGenerica("Evento nao permitido.");    
+		}		
 		$sqlConector = "";
 		 
 		//$vo = new voContratoConsumoItem();
-		if ($vo->tpDoc != null) {
-			$retorno .= $sqlConector . voContratoConsumoItem::$nmAtrTpDoc . " = " . $this->getVarComoString($vo->tpDoc);
+		if (isAtributoValido($vo->idfila)){
+		    $retorno .= $sqlConector . voFilaDistribuicao::$nmAtrIdFila . " = " . $this->getVarComoString($vo->idfila);
 			$sqlConector = ",";
 		}
 		
-		if ($vo->numDoc != null) {
-			$retorno .= $sqlConector . voContratoConsumoItem::$nmAtrNumDoc . " = " . $this->getVarComoNumero($vo->numDoc);
-			$sqlConector = ",";
+		if (isAtributoValido($vo->tpfila)){
+		    $retorno .= $sqlConector . voFilaDistribuicao::$nmAtrTpFila . " = " . $this->getVarComoNumero($vo->tpfila);
+		    $sqlConector = ",";
 		}
 		
 		$retorno = $retorno . $vo->getSQLValuesEntidadeUpdate ();

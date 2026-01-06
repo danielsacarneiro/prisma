@@ -6,7 +6,7 @@ try{
 	//inicia os parametros
 	inicioComValidacaoUsuario(true);
 
-	$vo = new voUsuarioInfo();
+	$vo = new voFilaDistribuicao();
 	$funcao = @$_GET["funcao"];
 
 	$readonly = "";
@@ -24,21 +24,20 @@ try{
 
 		$readonly = "readonly";
 		$vo->getVOExplodeChave();
-		$isHistorico = ($voContrato->sqHist != null && $voContrato->sqHist != "");
+		$isHistorico = ($vo->sqHist != null && $vo->sqHist != "");
 
 		$dbprocesso = $vo->dbprocesso;
 		//pode vir mais de um registro porque pode ter mais de um setor associado
 		$colecao = $dbprocesso->consultarPorChaveTela($vo, $isHistorico);
-		$vo->getDadosBanco($colecao[0]);
-		$vo->setColecaoSetorRegistroBanco($colecao);
-
+		$vo->getDadosBanco($colecao);
+		
 		putObjetoSessao($vo->getNmTabela(), $vo);
 
 		$nmFuncao = "ALTERAR ";
 	}
 
 
-	$titulo = voUsuarioInfo::getTituloJSP();
+	$titulo = $vo::getTituloJSP();
 	$titulo = $nmFuncao . $titulo;
 	setCabecalho($titulo);
 	
@@ -65,14 +64,13 @@ function isFormularioValido() {
 }
 
 function cancelar() {
-	//history.back();
-	location.href="index.php?consultar=S";	
+	location.href="<?=getLinkRetornoConsulta()?>";
 }
 
 function confirmar() {
-	if(!isFormularioValido())
+	if(!isFormularioValido()){
 		return false;
-
+	}
 	return confirm("Confirmar Alteracoes?");    
 }
 
@@ -85,8 +83,7 @@ function formatarFormNovoUsuarioPadrao() {
 <?=setTituloPagina($vo->getTituloJSP())?>
 </HEAD>
 <BODY class="paginadados" onload="">
-	  
-<FORM name="frm_principal" method="post" action="confirmar.php" onSubmit="return confirmar();">
+<FORM name="frm_principal" method="post" action="<?=getFuncaoFormSubmit()?>" onSubmit="return confirmar();">
 
 <INPUT type="hidden" id="funcao" name="funcao" value="<?=$funcao?>">
  
@@ -101,70 +98,31 @@ function formatarFormNovoUsuarioPadrao() {
             <TABLE id="table_filtro" class="filtro" cellpadding="0" cellspacing="0">
             <TBODY>
 	        <?php	        	        
-	        $complementoHTML = "";
-	        
-	        $comboSetor = new select(dominioSetor::getColecao());
+	        $complementoHTML = "";	        
 	        if(!$isInclusao){
 	        	$id = $vo->id;
+	        	echo getInputHidden(voFilaDistribuicao::$nmAtrSq, voFilaDistribuicao::$nmAtrSq, $vo->sq);
 	        }
 	        ?>
-	        <TR>
-	            <TH class="campoformulario" nowrap width="1%">ID:</TH>
-				<TD class="campoformulario" nowrap width="1%"><INPUT type="text" id="<?=voUsuarioInfo::$nmAtrID?>" name="<?=voUsuarioInfo::$nmAtrID?>" value="<?php echo complementarCharAEsquerda($vo->id, "0", TAMANHO_CODIGOS);?>"  class="camporeadonly" size="7" readonly></TD>
-				<TH class="campoformulario" >Nome:</TH>
-				<TD class="campoformulario"><INPUT type="text" id="<?=voUsuarioInfo::$nmAtrName?>" name="<?=voUsuarioInfo::$nmAtrName?>" value="<?php echo $vo->name;?>"  class="camporeadonly" size="30" readonly>
-				<?php
-				//echo "Setor.Vínculo:" . $comboSetor->getHtmlCombo(voUsuarioInfo::$nmAtrCdSetorVinculo,voUsuarioInfo::$nmAtrCdSetorVinculo, $vo->cdSetorVinculo, true, "camponaoobrigatorio", false, " required ");
-				$idSetorVinculo = voUsuarioInfo::$nmAtrCdSetorVinculo;
-				$arraySetor = array($idSetorVinculo,$idSetorVinculo, $vo->cdSetorVinculo, true, true, "camponaoobrigatorio", false, " required ", null, false, constantes::$CD_NAO);
-				echo "Setor.Vínculo:" . $comboSetor->getHtmlComboArray($arraySetor);						
-				?>
-				</TD>
-	        </TR>			
-		<TR>
-	            <TH class="campoformulario" nowrap width="1%">Características:</TH>
-	            <TD class="campoformulario" colspan=3>
-	            <?php 
-	            $arrayParamCarac = array($nmCampoCarac, $vo->inCaracteristicas, null, 1, false, "$jsOnClickAdicional", false, " ");
-	            //$arrayParamCarac[12] = true;
-	            echo dominioUsuarioCaracteristicas::getHtmlChecksBoxArray($arrayParamCarac);
-	             ?>
-	            </TD>            
-        </TR>	        
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">Setor:</TH>
-	            <TD class="campoformulario" colspan=3>
-	            <?php
-	            echo $comboSetor->getHtmlComboMultiplo($ID_REQ_CDSETOR_ORIGEM, $ID_REQ_CDSETOR_DESTINO, $vo->colecaoSetor, "camponaoobrigatorio", 10, " ");	             
-	            ?>
-			    </TD>
-	        </TR>
-	        <?php
-	            if(!$isInclusao){
-	        ?>
-	       	<TR>
-	            <TH class="campoformulario" nowrap width="1%">Desativado?:</TH>
-	            <TD class="campoformulario" colspan=3>
-	            <?php
-            	include_once(caminho_util. "dominioSimNao.php");
-            	$comboSimNao = new select(dominioSimNao::getColecao());
-            	//varDumpAdmin($vo);
-            	echo $comboSimNao->getHtmlCombo(voContratoInfo::$nmAtrInDesativado,voContratoInfo::$nmAtrInDesativado, $vo->inDesativado, true, "campoobrigatorio", false,
-	            			" required ");
-	            ?>
-	            	            <SCRIPT language="JavaScript" type="text/javascript">
-	            	colecaoIDCamposRequired = [
-	            		"<?=voUsuarioInfo::$nmAtrCdSetorVinculo?>",		            	
-		            	];
-	            </SCRIPT>
-	            
-	            <INPUT type="checkbox" id="checkResponsabilidade" name="checkResponsabilidade" value="" onClick="validaFormRequiredCheckBox(this, colecaoIDCamposRequired);"> <?=voMensageria::$DS_RESPONSABILIDADE_CAMPO_OBR?>
-			    </TD>
-	        </TR>	        
-	        <?php
-	            }
-	        ?>
-	        	        
+                <TH class="campoformulario" nowrap>Fila:</TH>
+                <TD class="campoformulario" width="95%" colspan=3>
+                <?php                
+                $comboSetor = new select(dominioSetor::getColecao());
+                $comboIdFila = new select(dominioFilaUsuarioDistribuicao::getColecao());
+                $idFila = voFilaDistribuicao::$nmAtrIdFila;
+                echo " |ID.Fila :". $comboIdFila->getHtmlComboArray(array($idFila,$idFila, $vo->idfila, true, false, "camponaoobrigatorio", false, "", null, false));
+                
+                $comboTpFila = new select(dominioTpFila::getColecao());
+                $tpFila = voFilaDistribuicao::$nmAtrTpFila;
+                echo " |Tp.Fila :". $comboTpFila->getHtmlComboArray(array($tpFila,$tpFila, $vo->tpfila, true, false, "camponaoobrigatorio", false, "", null, false));
+                
+                $idSetorFila = voFilaDistribuicao::$nmAtrCdSetor;
+                $arraySetor = array($idSetorFila,$idSetorFila, $vo->cdSetor, true, true, "camponaoobrigatorio", false, "", null, false, constantes::$CD_NAO);
+                echo " |Setor.Fila:" . $comboSetor->getHtmlComboArray($arraySetor);                
+        		?>                
+                </TD>
+            </TR>	        	        
 <TR>
 	<TD halign="left" colspan="4">
 	<DIV class="textoseparadorgrupocampos">&nbsp;</DIV>

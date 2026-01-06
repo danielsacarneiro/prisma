@@ -4,16 +4,7 @@ include_once(caminho_util."bibliotecaHTML.php");
 
 inicioComValidacaoUsuario(true);
 
-$vo = new voUsuarioInfo();
+$vo = new voFilaDistribuicao();
 $vo->getDadosFormulario();
-
-//echo $vo->id;
-//var_dump($vo->colecaoSetor);
-
-//var_dump($vo->setor);
-
-
-putObjetoSessao("vo", $vo);
-
-header("Location: ../confirmar.php?class=".$vo->getNmClassProcesso(),TRUE,307);
+redirecionarConfirmarVO($vo);
 ?>

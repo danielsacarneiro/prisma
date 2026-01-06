@@ -260,9 +260,9 @@ inserirInputsFormConsultar($numTotalRegistros);
                         
                         $dsCarac = dominioUsuarioCaracteristicas::getDescricaoColecaoChave($voAtual->inCaracteristicas, false);
                 ?>
-                <TR class="dados">
+                <TR class="dados" <?=getJSLinhaSelecionarRegistro($voAtualFila)?>>
                     <TD class="tabeladados">
-                    <?=getHTMLRadioButtonConsulta("rdb_consulta", "rdb_consulta", $voAtual);?>					
+                    <?=getHTMLRadioButtonConsulta("rdb_consulta", "rdb_consulta", $voAtualFila);?>					
                     </TD>
                     <TD class="tabeladados" width="1%" nowrap><?php echo complementarZerosAEsquerda($voAtualFila->sq);?></TD>
                     <TD class="tabeladados" width="1%" nowrap><?php echo strtoupper(dominioFilaUsuarioDistribuicao::getDescricao($voAtualFila->idfila));?></TD>
@@ -304,12 +304,15 @@ inserirInputsFormConsultar($numTotalRegistros);
                             <?php
                             $arrayBotoesARemover = array(
                             		constantes::$CD_FUNCAO_INCLUIR,
-                            		constantes::$CD_FUNCAO_EXCLUIR,
-                            		
-                            );
-                            
-                            echo getBotoesRodapeComRestricao($arrayBotoesARemover, true);                            
-                            ?></TD>                            
+                            		constantes::$CD_FUNCAO_EXCLUIR,                            		
+                                    constantes::$CD_FUNCAO_ALTERAR,
+                            );                            
+                            echo getBotoesRodapeComRestricao($arrayBotoesARemover, true, null, $voAtualFila);                            
+                            ?>
+                            </TD>
+                            <?php
+                            echo "<TD class='botaofuncao'>". getBotaoAlterar(false, null, $voAtualFila) . "</TD>";
+                            ?>                                                        
                          </TR>
                          </TABLE>
 	                   </TD>
