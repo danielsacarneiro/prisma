@@ -3516,12 +3516,12 @@ function getHTMLLinhaTituloSeparacaoColecao($titulo, $fatoratual, $fatorcomparac
     return $html;
 }
 
-function getMsgHTMLSucesso($texto){
-    return getTextoHTMLDestacado($texto, "blue", false);    
+function getMsgHTMLSucesso($texto, $cordefundo="yellow"){
+    return getTextoHTMLDestacado($texto, "blue", false, $cordefundo);    
 }
 
-function getMsgHTMLErro($texto){
-    return getTextoHTMLDestacado($texto, "red");
+function getMsgHTMLErro($texto, $cordefundo="yellow"){
+    return getTextoHTMLDestacado($texto, "red", true, $cordefundo);
 }
 
 

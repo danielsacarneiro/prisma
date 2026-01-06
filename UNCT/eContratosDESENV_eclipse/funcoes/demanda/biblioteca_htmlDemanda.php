@@ -480,8 +480,8 @@ function compilarHTMLDadosDocEmpenho($texto){
     return $html;
 }
 
-function getLabelUnidadesEmAberto(){
-    return "<b>Unidades em aberto</b>";
+function getLabelUnidadesEmAberto($textoopcional=null){
+    return "<b>Unidades em aberto $textoopcional</b>";
 }
 
 function exibirHTMLSetoresSEI($SEI, $nmDiv="setores_SEI"){
@@ -495,7 +495,7 @@ function exibirHTMLSetoresSEI($SEI, $nmDiv="setores_SEI"){
     return $html;        
 }
 
-function exibirHTMLAssinaturasDocumento($voDoc, $nmDiv="assinatura_doc"){
+function exibirHTMLAssinaturasDocumento($voDoc, $nmDiv="assinatura_doc", $exibirSei=false){
     $link = getCaminhoServidorFuncoes() . "contrato/campoDadosAssinaturaTermo.php";
     //varDumpAdmin($link);
         $script = "
@@ -574,7 +574,7 @@ function getHtmlDocumentoArray($pArray) {
 			$html .= $linkdoc;			 
 			
 			if($isMostrarAssinaturaDoc && $voDoc->tp == dominioTpDocumento::$CD_TP_DOC_CONTRATO){			    
-			    $html .= exibirHTMLAssinaturasDocumento($voDoc, "assinatura_doc");;			    
+			    $html .= exibirHTMLAssinaturasDocumento($voDoc, "assinatura_doc");
 			}
 			
 		}else{			
@@ -2112,9 +2112,17 @@ function getColecaoDemandasAtualizarPublicacao(){
  * @return string
  */
 function atualizarArquivoPublicacaoContratoTexto($datahtmlpublicacao, $arquivopublic = null, $texto=null){
+    $conector = "<br>";
+    $levantarErro = !isAtributoValido($arquivopublic) && !isAtributoValido($texto);
+    if(!isAtributoValido($arquivopublic)){
+        $msgerro = $conector . "Arquivo não encontrado!";
+    }    
+    if(!isAtributoValido($texto)){
+        $msgerro .= $conector . "Texto não enviado!";
+    }
     
-    if(!isAtributoValido($arquivopublic) && !isAtributoValido($texto)){
-        throw new excecaoAtributoInvalido("Verifique o conteúdo a publicar!");
+    if($levantarErro){
+        throw new excecaoAtributoInvalido("Erro ao processar publicação: $msgerro");
     }
     
     if(isAtributoValido($arquivopublic)){
@@ -2188,11 +2196,8 @@ function atualizarArquivoPublicacaoContratoTexto($datahtmlpublicacao, $arquivopu
 					$chave = getTextoGridContratoPublicacao($vocontratotemp);
 					//$log .= $chave;
 					$isadesaoSAD = $vocontratotemp->tipo == dominioTipoContrato::$CD_TIPO_ADESAO_SAD;						
-				}else if(dominioTipoDemanda::$CD_TIPO_DEMANDA_ARP == $vodemandatemp->tipo){
-					throw new excecaoGenerica("Tipo de demanda não permite atualização automática da publicação.");
-					$vocontratotemp = vocontrato::getVODeRegistroBanco($registro);
-					$chave = getTextoGridContratoPublicacao($vocontratotemp);						
-				}else{
+				/*}else if(dominioTipoDemanda::$CD_TIPO_DEMANDA_ARP == $vodemandatemp->tipo){					
+				*/}else{
 					throw new excecaoGenerica("Tipo de demanda não permite atualização automática da publicação.");
 				}				
 				
@@ -2231,7 +2236,8 @@ function atualizarArquivoPublicacaoContratoTexto($datahtmlpublicacao, $arquivopu
 					}
 				}				
 			}catch(Exception $ex){
-				$log .= "<br>$iddemanda<br>ERRO:". getTextoHTMLDestacado($ex->getMessage(), "white", false);
+				//$log .= "<br>$iddemanda<br>ERRO:". getTextoHTMLDestacado($ex->getMessage(), "white", false);				
+				$log .= getMsgHTMLErro("<br>$iddemanda<br>ERRO:". $ex->getMessage(), "yellow");
 			}
 			$log .= "<br>";			
 		}

@@ -1334,7 +1334,8 @@ class dbDemandaTramitacao extends dbprocesso {
 		        $msgcompl = getTextoHTMLDestacado("<br><br>ATENÇÃO: É IMPRESCINDÍVEL a assinatura do $numDocSEIUpload para que se permita a visualização pública!", "red", false, "yellow");
 		    }		    
 		}else{
-		    $msgcompl = getTextoHTMLDestacado("<br>Documento físico '$nmarquivo' selecionado para envio.", "red", false, "yellow");
+		    //$msgcompl = getTextoHTMLDestacado("<br>Documento físico '$nmarquivo' selecionado para envio.", "red", false, "yellow");
+		    $msgcompl = getMsgHTMLSucesso("<br>Documento físico '$nmarquivo' selecionado para envio.", "yellow");
 		}
 
 		$vo->acrescentarMsgComplementarRetornoTela("Upload ". $numDocSEIUpload ." ao SEI '$seiupload' realizado com sucesso!$msgcompl");
@@ -1663,7 +1664,7 @@ class dbDemandaTramitacao extends dbprocesso {
 			if(!$enviado){
 				$log .= $arraytemp[1];
 			}else{
-				$log .= getTextoHTMLDestacado("<br>Email enviado com sucesso aos responsáveis pela demanda.");
+				$log .= "<br>".getMsgHTMLSucesso("Email enviado com sucesso aos responsáveis pela demanda.");
 			}
 		}								
 				

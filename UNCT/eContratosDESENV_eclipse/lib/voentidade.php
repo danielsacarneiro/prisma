@@ -479,18 +479,20 @@ class voentidade extends multiplosConstrutores {
 		return str_replace ( "db", "vo", $classProcesso );
 	}
 	function getVOExplodeChave() {
-		$chave = @$_GET ["chave"];
+	    $chave = @$_GET ["chave"];	
 		//echo $chave;
 		$this->getChavePrimariaVOExplodeParam ( $chave );
 	}
+	function getVOExplodeChaveParam($chave, $usarAspasEmString=false, $separador = "*") {
+	    $array = explode ( $separador, $chave );
+	    if($usarAspasEmString){
+	        $array = formatarArrayTpDadosSQL($array);
+	    }
+	    $this->getChavePrimariaVOExplode ( $array );
+	}
+	
 	function getChavePrimariaVOExplodeParam($chave, $usarAspasEmString=false, $separador = "*") {
-		$array = explode ( $separador, $chave );
-		if($usarAspasEmString){
-			$array = formatarArrayTpDadosSQL($array);
-			/*varDumpAdmin($array);
-			throw new excecaoGenerica("CAAAAAAAAAAAALMA");*/
-		}
-		$this->getChavePrimariaVOExplode ( $array );
+	    return $this->getVOExplodeChaveParam($chave, $usarAspasEmString, $separador);
 	}
 	static function getAtributosComIdentificacaoTabela($colecaoAtributos, $isHistorico=false, $nmTabelaAlternativa=null) {		
 		if(!isAtributoValido($nmTabelaAlternativa)){

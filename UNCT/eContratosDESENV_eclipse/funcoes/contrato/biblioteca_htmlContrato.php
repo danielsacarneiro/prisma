@@ -7963,7 +7963,7 @@ function getRetornoHTMLAssinaturaTermo($numDoc, $trazerUnidadesAbertas=true){
             $retorno .= getInputHidden($idText, $idText, $dtUltima);
             
             if($trazerUnidadesAbertas && isAtributoSEIValido($sei)){
-                $textoSEI = "<br><br>".getLabelUnidadesEmAberto() . ":<br>" . getRetornoHTMLSetoresSEI($sei);
+                $textoSEI = "<br><br>".getLabelUnidadesEmAberto(getSEIExibicaoPadraoEconti($sei)) . ":<br>" . getRetornoHTMLSetoresSEI($sei);
                 $retorno .= $textoSEI;
             }
         }   
