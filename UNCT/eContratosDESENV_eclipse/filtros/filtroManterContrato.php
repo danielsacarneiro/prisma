@@ -92,6 +92,7 @@ class filtroManterContrato extends filtroManter {
 	
 	var $dtAssinaturaInicial;
 	var $dtAssinaturaFinal;
+	var $dtAssinaturaMaxima;
 	
 	var $dtPublicacaoInicial;
 	var $dtPublicacaoFinal;
@@ -135,6 +136,10 @@ class filtroManterContrato extends filtroManter {
 	
 	//considerando a possibilidade de prorrog por apost na nova lei
 	var $isTrazerApostSeProrrog=true;
+	var $inTrazerUltimoContratoAteADtAssinaturaInformada = false;
+	
+	//usado para guardar o filtro a ser utilizado quando precisar buscar pelo maior sq
+	var $filtroInternoMaiorSq;
 	
 	// ...............................................................
 	// construtor
@@ -500,6 +505,11 @@ class filtroManterContrato extends filtroManter {
 			$conector = "\n AND ";
 		}
 		
+		if (isAtributoValido($this->dtAssinaturaMaxima)){
+		    $filtro = $filtro . $conector . $nmTabela . "." . vocontrato::$nmAtrDtAssinaturaContrato . "<'" . getDataSQL ( $this->dtAssinaturaMaxima ) . "'";
+		    $conector = "\n AND ";
+		}
+		
 		if ($this->dtPublicacaoInicial != null) {
 			$filtro = $filtro . $conector . $nmTabela . "." . vocontrato::$nmAtrDtPublicacaoContrato . ">='" . getDataSQL ( $this->dtPublicacaoInicial ) . "'";
 		
@@ -834,6 +844,7 @@ class filtroManterContrato extends filtroManter {
 		if($filtro != null){
 			//ATENCAO PARA NAO MUDAR A ORDEM DESSE TRECHO PORQUE EH O FILTRO QUE SEGUE NA CONSULTA DO MAX SQ CONTRATO
 			$sqlFiltroInternoMaiorSq = " WHERE $filtro ";
+			$this->filtroInternoMaiorSq = $filtro;
 		}
 		
 		$pChaveTuplaComparacaoSemSequencial = array(
@@ -898,7 +909,7 @@ class filtroManterContrato extends filtroManter {
 				
 			//echo $filtro;
 			$conector = "\n AND ";
-		}else{		    
+		}else{		
 			//so traz o o ultimo vigente de forma independente se a dtvigencia nao foi passada
 			//porque no filtro por dtvigencia, ja eh considerado se deve ser trazido o ultimo registro vigente
 			if($isTrazerMaiorSqVigente){

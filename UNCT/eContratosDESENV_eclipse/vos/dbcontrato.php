@@ -167,6 +167,31 @@ class dbcontrato extends dbprocesso {
 		$queryJoin .= " AND " . $nmTabelaContratoMATER . "." . vocontrato::$nmAtrCdContrato. "=" . $nmTabela . "." . vocontrato::$nmAtrCdContrato;
 		$queryJoin .= " AND " . $nmTabelaContratoMATER . "." . vocontrato::$nmAtrTipoContrato . "=" . $nmTabela . "." . vocontrato::$nmAtrTipoContrato;
 		
+		//19.01.2026 
+		//ARTIFICIO PARA MELHORAR A PERFORMANCE DA CONSULTA DO MAIOR SQ DE CONTRATO NUMA DATA DE ASSINATURA ESPECIFICA
+		$inTrazerUltimoContratoAteADtAssinaturaInformada = $filtro->inTrazerUltimoContratoAteADtAssinaturaInformada;
+		if($inTrazerUltimoContratoAteADtAssinaturaInformada){		    
+		    //$filtro = new filtroManterContrato();
+		    $filtroInternoMaiorSq = $filtro->getSQLFiltroPreenchido(false);
+		    $selectMAIOR_sq = "SELECT 
+                                contrato.ct_numero,
+                                    contrato.ct_exercicio,
+                                    contrato.ct_tipo,
+                                    contrato.ct_cd_especie,
+                                    contrato.ct_sq_especie,
+                                    contrato.sq
+                            FROM
+                                contrato
+            ";
+		    if(isAtributoValido($filtroInternoMaiorSq)){
+		        $selectMAIOR_sq .= " WHERE $filtroInternoMaiorSq ";
+		    }
+		    $selectMAIOR_sq .= " ORDER BY " . vocontrato::$nmAtrDtAssinaturaContrato . " DESC LIMIT 1";
+		    $nmTabMaiorSQ = "TAB_MAIOR_SQ";		    
+		    //throw new excecaoGenerica($selectMAIOR_sq);		    
+		    $queryJoin .= " JOIN ($selectMAIOR_sq) $nmTabMaiorSQ ON $nmTabMaiorSQ.SQ = $nmTabela.sq";
+		}
+		
 		//$filtro = new filtroManterContrato();
 		if($filtro->inFiltroLAI){
 			$nmTabContratoDadosComplementares = "NMTAB_DADOS_COMPLEMENTARES_CONTRATO";
@@ -1003,7 +1028,9 @@ class dbcontrato extends dbprocesso {
 		            //CONFIRMAR SE O USO DO $isAlteracao ESTÁ CORRETO		            
 		            //COMENTÁRIO INSERIDO EM 19/11/2024 quando andrielle tentava fechar a demanda do 6 TA ao CSAFI 39/19
 		            
-		            $registrotemp =  getColecaoUltimoContratoDaExecucaoAssinado($vo, $vo->dtAssinatura, true, true, $isTrazerVigenciaDataFutura); 
+		            //19.01.2026 incluido o filtro $inTrazerUltimoContratoAteADtAssinaturaInformada para retornar o termo anterior imediato 
+		            //varDumpAdmin($vo->dtAssinatura . " dtfutura $isTrazerVigenciaDataFutura");
+		            $registrotemp =  getColecaoUltimoContratoDaExecucaoAssinado($vo, $vo->dtAssinatura, true, true, $isTrazerVigenciaDataFutura, true); 
 		            //$registrotemp =  getColecaoUltimoContratoDaExecucaoAssinado($vo, $vo->dtAssinatura, true, true, true);
 		            //varDumpAdmin($registrotemp);
 		        }catch (excecaoChaveRegistroInexistente $ex){
@@ -1015,6 +1042,9 @@ class dbcontrato extends dbprocesso {
 		        
 		        $registrocontrato = $registrotemp[0];
 		        $vocontratotemp = vocontrato::getVODeRegistroBanco($registrocontrato);
+		        $dsContratoUltimaProrrog = $vocontratotemp->getCodigoContratoFormatado(true);
+		        $vo->acrescentarMsgComplementarRetornoTela("<br>Verifique se o termo anterior considerado está correto: $dsContratoUltimaProrrog");
+		        
 		        //varDumpAdmin($vocontratotemp);
 		        //$vocontratotemp = new vocontrato();
 		        $isEscopo = getAtributoComoBooleano($vocontratoinfotemp->inEscopo);

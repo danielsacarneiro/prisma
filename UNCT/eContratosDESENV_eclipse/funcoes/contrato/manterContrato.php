@@ -439,7 +439,7 @@ function confirmar() {
 		}
 			
 	}catch(ex){
-		alert("Erro de sistema. Atualize a página e tente novamente: " + ex.message);
+		alert("Erro de sistema. Atualize as bibliotecas do sistema utilizando as teclas 'ctrl + f5' e tente novamente: " + ex.message);
 		return false;
 	}
 	

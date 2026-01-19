@@ -2211,7 +2211,7 @@ class dbDemanda extends dbprocesso {
 						$temDocPDF = $temDocPDF || $isdocautdemContrato;
 					}
 					
-					$naovalidaDocs = isAtributoValido ( $vo->inCaracteristicas ) && in_array ( dominioCaracteristicasDemanda::$CD_NAO_VALIDA_DOCS, $vo->inCaracteristicas );
+					$naovalidaDocs = isAtributoValido ( $vo->inCaracteristicas ) && existeItemNoArrayOuString( dominioCaracteristicasDemanda::$CD_NAO_VALIDA_DOCS, $vo->inCaracteristicas );
 					
 					if(!$naovalidaDocs){
 						if (!$temDocPDF) {

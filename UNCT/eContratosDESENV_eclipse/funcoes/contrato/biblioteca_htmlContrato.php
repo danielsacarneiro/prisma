@@ -1984,8 +1984,11 @@ function getRegistroContratoVigenteValido($vocontrato, $dataVigencia, $levantarE
  * @param boolean $trazervigenciafuturaassinada
  * @return string|void
  */
-function getColecaoUltimoContratoDaExecucaoAssinado($vocontrato, $dataVigencia, $trazerProrrog=false, $excluirTermo=false, $trazervigenciafuturaassinada=false){
-	$pArrayContratoRetorno = array($vocontrato, $dataVigencia, true, $trazervigenciafuturaassinada, dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOADITIVO, true);
+function getColecaoUltimoContratoDaExecucaoAssinado($vocontrato, $dataVigencia, $trazerProrrog=false, $excluirTermo=false, $trazervigenciafuturaassinada=false, $inTrazerUltimoContratoAteADtAssinaturaInformada=false){
+    //SO TRAZ VIGENCIA MAXIMA SQ na condicao abaixo posto que a estrutura da query muda se $inTrazerUltimoContratoAteADtAssinaturaInformada = true
+    $isTpVigenciaMAxSq = !$inTrazerUltimoContratoAteADtAssinaturaInformada;
+    
+    $pArrayContratoRetorno = array($vocontrato, $dataVigencia, $isTpVigenciaMAxSq, $trazervigenciafuturaassinada, dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOADITIVO, true); 
 	//trazer assinados
 	$pArrayContratoRetorno[7] = true;//trazer assinados
 	$pArrayContratoRetorno[8] = true;
@@ -1993,6 +1996,7 @@ function getColecaoUltimoContratoDaExecucaoAssinado($vocontrato, $dataVigencia, 
 	if($excluirTermo){
 		$pArrayContratoRetorno[9] = clone $vocontrato;
 	}
+	$pArrayContratoRetorno[11] = $inTrazerUltimoContratoAteADtAssinaturaInformada;
 	return getContratoVigentePorArray($pArrayContratoRetorno);	
 }
 
@@ -2033,6 +2037,8 @@ function getContratoVigentePorArray($pArray, $isLevantarExcecao = true){
 	$inTrazerDeContratoExecucao = $pArray[8];
 	$voTermoExcludente = $pArray[9];		
 	$inTrazerProrrogacao = getAtributoComoBooleano($pArray[10]);
+	$inTrazerUltimoContratoAteADtAssinaturaInformada = getAtributoComoBooleano($pArray[11]);
+	
 	//$cdEspecie = $pArray[5];
 	//echo "data:" . $pData;
 	
@@ -2042,6 +2048,7 @@ function getContratoVigentePorArray($pArray, $isLevantarExcecao = true){
 	
 	//$vocontrato = new vocontrato();	
 	$filtro = new filtroManterContrato(false);
+	$filtro->inTrazerUltimoContratoAteADtAssinaturaInformada = $inTrazerUltimoContratoAteADtAssinaturaInformada;
 	$filtro->tipo = $vocontrato->tipo;
 	$filtro->cdContrato = $vocontrato->cdContrato;
 	$filtro->anoContrato = $vocontrato->anoContrato;
@@ -2079,7 +2086,12 @@ function getContratoVigentePorArray($pArray, $isLevantarExcecao = true){
 	}	
 		
 	$filtro->isTpVigenciaMAxSq = $isTpVigenciaMAxSq;
-	$filtro->dtVigencia = $pData;
+	if(!$inTrazerUltimoContratoAteADtAssinaturaInformada){
+	    $filtro->dtVigencia = $pData;
+	}else{
+	    $filtro->dtAssinaturaMaxima = $pData;
+	}
+	
 	if(isAtributoValido($pData)){
 		$msgnadata = " na data " . getData($pData) . ".";
 	}
