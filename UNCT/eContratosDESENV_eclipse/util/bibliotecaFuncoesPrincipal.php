@@ -2131,4 +2131,100 @@ function isZero($float1){
     return compararFloats($float1, 0) == 0;    
 }
 
+/**
+ * Encontra o valor máximo ou mínimo em uma lista de objetos.
+ * * @param array $colecao Array de instâncias de stdClass.
+ * @param string $atributo O nome do atributo que contém o valor numérico.
+ * @param bool $buscarMaximo Se true retorna o máximo, se false retorna o mínimo.
+ * @return mixed O valor encontrado ou null se o array estiver vazio.
+ */
+function getStdClassExtremo(array $colecao, string $atributo, bool $buscarMaximo)
+{
+    if (empty($colecao)) {
+        return null;
+    }
+    
+    // Extrai apenas os valores do atributo desejado de todos os objetos
+    $valores = array_column($colecao, $atributo);
+    
+    // Retorna o máximo ou o mínimo baseado no parâmetro booleano
+    return $buscarMaximo ? max($valores) : min($valores);
+}
+
+/**
+ * Filtra uma coleção de objetos stdClass com base em múltiplos critérios.
+ * * @param array $colecao Array de objetos stdClass.
+ * @param array $nomesAtributos Array com os nomes das propriedades (ex: ['ano', 'status']).
+ * @param array $valoresCriterio Array com os valores esperados (ex: [2022, 'Ativo']).
+ * @return array Lista de objetos que atendem a todos os critérios.
+ */
+/*function getColecaoStdClassPorFiltro(array $colecao, array $nomesAtributos, array $valoresCriterio): array
+{
+    
+    if (empty($colecao) || count($nomesAtributos) !== count($valoresCriterio)) {
+        return [];
+    }
+    
+    // 1. Combinamos os nomes e valores para criar um "mapa de filtros"
+    $filtros = array_combine($nomesAtributos, $valoresCriterio);
+    //varDumpAdmin($filtros);
+    
+    // 2. Aplicamos o filtro na coleção
+    $resultado = array_filter($colecao, function($objeto) use ($filtros) {
+        foreach ($filtros as $atributo => $valorEsperado) {
+            //varDumpAdmin($atributo);
+            // Verifica se o atributo existe e se o valor é igual
+            // Usamos == para permitir comparações flexíveis (ex: "2026" == 2026)
+            if (!isset($objeto->{$atributo}) || $objeto->{$atributo} != $valorEsperado) {
+                return false; // Se um critério falhar, descarta o objeto
+            }
+        }
+        return true; // Passou em todos os filtros
+    });
+        
+        // 3. Resetamos os índices para retornar um array limpo (0, 1, 2...)
+        return array_values($resultado);
+}*/
+
+function getColecaoStdClassPorFiltro(array $colecao, array $nomesAtributos, array $valoresCriterio): array
+{
+    if (count($nomesAtributos) !== count($valoresCriterio)) {
+        throw new Exception("Erro: O número de valores não coincide com o número de nomes de atributos.");
+    }
+    
+    if (empty($colecao) || count($nomesAtributos) !== count($valoresCriterio)) {
+        return [];
+    }
+    
+    // Criamos o mapa de filtros
+    $filtros = array_combine($nomesAtributos, $valoresCriterio);
+    
+    $resultado = array_filter($colecao, function($objeto) use ($filtros) {
+        foreach ($filtros as $atributo => $valorAlvo) {
+            // Se o objeto não tem o atributo, já descarta
+            if (!isset($objeto->{$atributo})) {
+                return false;
+            }
+            
+            $valorDoObjeto = $objeto->{$atributo};
+            
+            // SE o critério for um ARRAY, verifica se o valor do objeto está dentro dele (Lógica IN)
+            if (is_array($valorAlvo)) {
+                if (!in_array($valorDoObjeto, $valorAlvo)) {
+                    return false;
+                }
+            }
+            // CASO CONTRÁRIO, faz a comparação simples de igualdade
+            else {
+                if ($valorDoObjeto != $valorAlvo) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    });
+        
+        return array_values($resultado);
+}
+
 

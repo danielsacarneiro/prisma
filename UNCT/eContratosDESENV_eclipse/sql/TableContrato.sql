@@ -236,7 +236,7 @@ CREATE TABLE contrato_info (
     ctinf_ex_contratoefisco INT NULL,
     ctinf_ug_contratoefisco INT NULL,
     
-    ctinf_contratopeintegrado VARCHAR(30) NULL,    
+    ctinf_contratopeintegrado VARCHAR(30) NULL,
     ctinf_emails_alter VARCHAR(100) NULL,
     
     ctinf_processo_remessaTCE_cd VARCHAR(30),

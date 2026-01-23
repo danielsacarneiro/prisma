@@ -25,7 +25,7 @@ include_once(caminho_util."dominio.class.php");
   	static $DS_TIPO_CESSAO_USO = "CS-SAFI";
   	//static $DS_TIPO_TERMOAJUSTE = "TAC";
   	static $DS_TIPO_SEFAZ = "C-SEFAZ";
-  	static $DS_TIPO_CONTRATO_GESTAO  = "CG-SAFI";
+  	static $DS_TIPO_CONTRATO_GESTAO  = "CG-SEFAZ";
   	static $DS_TIPO_ADESAO_SAD = "ADESAO.SAD";
   	
   	static $DS_TIPO_INSTRUMENTO_CONTRATO = "Contrato";

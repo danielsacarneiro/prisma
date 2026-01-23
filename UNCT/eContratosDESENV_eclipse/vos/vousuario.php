@@ -100,6 +100,12 @@ Class vousuario extends voentidade{
 		$this->name = $registrobanco[vocontrato::$nmAtrName];
 		$this->email = $registrobanco[static::$nmAtrEmail];		
 	}
+	
+	function toString(){
+	    $retorno.= $this->id;
+	    $retorno.= "," . $this->login;
+	    return $retorno;
+	}
 
 }
 ?>

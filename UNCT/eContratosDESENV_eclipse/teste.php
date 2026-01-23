@@ -13,7 +13,7 @@ try{
 	setCabecalho($titulo);
 	
 	include_once(caminho_util. "dominioTabelas.php");
-	include_once(caminho_vos. "stdClassSEIProcesso.php");
+	include_once(caminho_vos. "stdClassArray.php");
 	
 	//$objWS = getObjetoComunicacaoSEI();
 	
@@ -40,7 +40,12 @@ try{
 	varDumpAdmin($registro[filtroConsultarContratoConsolidacao::$NmColQtdDiasParaVencimento]);*/
 	
 	//limparBlocoDocumento('1033443', true, array(null, dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC_APOST)));
-	limparBlocoDocumento('1033433');
+	//limparBlocoDocumento('1033433');
+	
+	
+	listarContratosProgramaIntegridadeObrigatorio();
+	
+	//imprimeColecao($reteorno);
 	
 	?>
 

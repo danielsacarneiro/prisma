@@ -1550,7 +1550,12 @@ class dbDemanda extends dbprocesso {
 	            }else{
 	                throw new excecaoGenerica("ERRO MONITORADO: contrato MATER obrigatorio para validacao do estagio do termo no Remessa TCE!");
 	            }	            
-	        }	        
+	        }	
+	        
+	        $isProgramaIntegridadeObrigatorio = isContratoProgramaIntegridadeObrigatorio($voContrato, $vocontratoInfo);
+	        if($isProgramaIntegridadeObrigatorio){
+	            throw new excecaoAtributoObrigatorio("Obrigatório informar a existência do plano de integridade para o contrato.", null, $vocontratoInfo);
+	        }
 	    }else{
 	        throw new excecaoAtributoObrigatorio("Contrato obrigatório para análise dos dados.");
 	    }

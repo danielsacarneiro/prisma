@@ -23,10 +23,10 @@ try{
 		$readonlyChaves = "readonly";
 
 		$readonly = "readonly";
-		$vo->getVOExplodeChave();
-		$isHistorico = ($vo->sqHist != null && $vo->sqHist != "");
+		$vo->getVOExplodeChave();		
+		$isHistorico = false;
 
-		$dbprocesso = $vo->dbprocesso;
+		$dbprocesso = new dbUsuarioInfo();
 		//pode vir mais de um registro porque pode ter mais de um setor associado
 		$colecao = $dbprocesso->consultarPorChaveTela($vo, $isHistorico);
 		$vo->getDadosBanco($colecao[0]);

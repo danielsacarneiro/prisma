@@ -9,6 +9,7 @@ require_once (caminho_funcoes . "contrato/dominioEspeciesContrato.php");
 include_once (caminho_funcoes . "pessoa/biblioteca_htmlPessoa.php");
 require_once (caminho_vos . "voProcLicitatorio.php");
 require_once (caminho_vos . "voMensageria.php");
+require_once (caminho_vos . "stdClassContratoProgramaIntegridade.php");
 
 /**
  * indica se o contrato eh de arp
@@ -3992,7 +3993,9 @@ function getArrayColecaoVOItensContratoAtualizadoPorEvento($vocontrato, $vocontr
 		$voitemmateratual = new voContratoEventoItem();
 		$voitemmateratual->getDadosBanco($registro);
 		$vlcontratoatual += $voitemmateratual->vlItem;
+		//varDumpAdmin($voitemmateratual->vlItem);
 	}
+	//varDumpAdmin("total " . $vlcontratoatual);
 	
 	$colecaoChave = getColecaoVOEntidadeDeUMAColecaoRegistro($colecao, new voContratoEventoItem(),
 			voContratoEventoItem::getColecaoNomeAtributosChaveItemIsolado());
@@ -4268,15 +4271,71 @@ function isEspecieContrato($vocontrato, $especie){
 	return 	$vocontrato->cdEspecie == $especie;
 }
 
+/**
+ * 
+ * @param voContratoEvento $vocontratoevento
+ * @param boolean $levantarExcecao
+ * @param boolean $usarDataAtual
+ * @param boolean $pegarDataHojeSeDtReferenciaNula
+ * @return string
+ */
 function getContratoEventoTermoAnterior($vocontratoevento, $levantarExcecao = true, $usarDataAtual=false, $pegarDataHojeSeDtReferenciaNula = false){
-	//$vocontratoevento = new voContratoEvento();
-	//$vocontratoeventoitem = new voContratoEventoItem();
+    //para resolver o problema eh pegar todos os eventos com data de assinatura menor ou igual ao evento parametro
+    //ordenando por sq e data assinatura
+    $tpEvento = $vocontratoevento->tp;
+    $vocontrato = $vocontratoevento->vocontrato;
+    if(!isContratoValido($vocontrato)){
+        return "";
+    }    
+    $db = new dbContratoEvento();
+    $filtro = new filtroManterContratoEvento(false);
+    $vocontratoeventotemp = new voContratoEvento();
+    
+    $vocontratoeventotemp->vocontrato = clone $vocontrato;
+    $vocontratoeventotemp->vocontrato->cdEspecie = null;
+    $vocontratoeventotemp->vocontrato->sqEspecie = null;
+    
+    $ismater = isEspecieContrato($vocontrato, dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER);
+    if($usarDataAtual){
+        //echo "aqui1";
+        $dtReferencia = getDataHoje();
+    }else{
+        //echo "aqui2";
+        $dtReferencia = getData($vocontratoeventotemp->dtReferencia);
+        $dtReferencia = getData($vocontrato->dtAssinatura);
+        //varDumpAdmin($dtReferencia);        
+        if(!isAtributoValido($dtReferencia)){
+            if($pegarDataHojeSeDtReferenciaNula){
+                $dtReferencia = getDataHoje();
+            }else if(!$ismater && $levantarExcecao){
+                throw new excecaoAtributoObrigatorio("Indique a data de efeitos para consultar TERMO anterior.");
+            }
+        }
+    }
+    //echo $dtReferencia;
+    $filtro->dtReferenciaParaTermoAnterior = $dtReferencia;    
+    $filtro->voContratoEvento = $vocontratoeventotemp;
+    
+    $nmAtributoSqEvento = voContratoEvento::getNmTabela() . "." . voContratoEvento::$nmAtrSq;
+    $nmAtributoData = voContratoEvento::getNmTabela() . "." . voContratoEvento::$nmAtrDtReferencia;
+    //$nmAtributoData = vocontrato::getNmTabela() . "." . vocontrato::$nmAtrDtAssinaturaContrato;
+    
+    $filtro->cdAtrOrdenacao = "$nmAtributoData DESC, $nmAtributoSqEvento DESC";
+    $colecao = $db->consultarTelaConsultaFiltro($filtro);
+    
+    return $colecao;
+}
+
+/*function getContratoEventoTermoAnterior($vocontratoevento, $levantarExcecao = true, $usarDataAtual=false, $pegarDataHojeSeDtReferenciaNula = false){
+    //para resolver o problema eh pegar todos os eventos com data de assinatura menor ou igual ao evento parametro
+    //ordenando por sq e data assinatura
 	$tpEvento = $vocontratoevento->tp;
 	$vocontrato = $vocontratoevento->vocontrato;
 	if(!isContratoValido($vocontrato)){
 		return "";
 	}
 	$db = new dbContratoEventoItem();
+	//$db = new dbContratoEvento();
 	$filtro = new filtroManterContratoEventoItem(false);
 	$vocontratoeventotemp = clone $vocontratoevento;
 	$vocontratoeventotemp->vocontrato = clone $vocontratoevento->vocontrato;
@@ -4308,15 +4367,15 @@ function getContratoEventoTermoAnterior($vocontratoevento, $levantarExcecao = tr
 
 	$filtro->voContratoEvento = $vocontratoeventotemp;
 
-	//$nmAtributoSqEvento = vocontrato::getNmTabela() . "." . vocontrato::$nmAtrDtAssinaturaContrato;
 	$nmAtributoSqEvento = voContratoEvento::getNmTabela() . "." . voContratoEvento::$nmAtrSq;
 	$nmAtributoData = voContratoEvento::getNmTabela() . "." . voContratoEvento::$nmAtrDtReferencia;
+	//$nmAtributoData = vocontrato::getNmTabela() . "." . vocontrato::$nmAtrDtAssinaturaContrato;
 
 	$filtro->cdAtrOrdenacao = "$nmAtributoData DESC, $nmAtributoSqEvento DESC";
 	$colecao = $db->consultarTelaConsultaFiltro($filtro);
 
 	return $colecao;
-}
+}*/
 /**
  * retorna em formato de array os percentuais por item
  * PASSOU A USAR VALOR PQ O QUANTITATIVO NEM SEMPRE EH EXATO
@@ -4558,12 +4617,15 @@ function getPercentuaisExecucaoContratoSimples($vocontratoinfo, $vlMaterAtualiza
         
     $colecao = $arraycolecao[0];
     $colecaoItemTermo = $arraycolecao[1];
+    //2026.01.21
+    //um artificio que podeeria ser usado para idenfiticar a supressao total...mas por enquanto nao funciona
+    $qtdMaximaEvento = $arraycolecao[2];
     
     if(!isColecaoVazia($colecao)){        
         $arrayChaveQTD = array_keys($colecao);
         $arrayEventosPorItemInicial = $colecaoItemTermo[$arrayChaveQTD[0]];        
         $qtdEventosPorItemInicial = sizeof($arrayEventosPorItemInicial);
-        
+
         for ($iqtd=0; $iqtd < sizeof($colecao);$iqtd++){            
             $chaveitem = $arrayChaveQTD[$iqtd];
             //varDumpAdmin($chaveitem);
@@ -4588,7 +4650,9 @@ function getPercentuaisExecucaoContratoSimples($vocontratoinfo, $vlMaterAtualiza
             //mas esquece de analisar a sequencia, pq mesmo com 1 evento a menos, esse item pode ter sido acrescido de forma qualitativa - ENTAO NAO FUNCIONA
             $isAcrescimoQualitativo = false;
             
-            if($qtdEventosPorItemAtual < $qtdEventosPorItemInicial){                
+            //varDumpAdmin($voitemMater->toString() . " $qtdEventosPorItemAtual < $qtdEventosPorItemInicial" );
+            if($qtdEventosPorItemAtual < $qtdEventosPorItemInicial){
+            //if($qtdEventosPorItemAtual < $qtdMaximaEvento){
                 $voiteminicialtemp = $arrayEvolucao[0];                
                 
                 $colecaoitemqlt = consultarItemEventoAlteracaoQualitativa($voiteminicialtemp);
@@ -4660,7 +4724,7 @@ function getPercentuaisExecucaoContratoSimples($vocontratoinfo, $vlMaterAtualiza
                     $QTDRelativaItemATUALTemp = 0;
                     //$vlItemATUALTemp = 0;
                 }
-            }            
+            }
 
             if($arrayItemAcrescidoQLT != null){
                 $isAcresciomQLTItem = in_array($chaveitem, $arrayItemAcrescidoQLT);
@@ -4817,6 +4881,7 @@ function getColecaoExecucaoItensPorContratoInfoArray($vocontratoinfo, $trazerass
 	
 	//varDumpAdmin($colecao);
 	//ordena os itensXlote inserindo no array cada alteracao sofrida
+	$qtMaximaEvento = 0;
 	if(!isColecaoVazia($colecao)){
 		$registro = $colecao[0];
 		$voitem = voContratoEventoItem::getVODeRegistroBanco($registro, false);
@@ -4850,11 +4915,15 @@ function getColecaoExecucaoItensPorContratoInfoArray($vocontratoinfo, $trazerass
 						
 		}
 
+		$qtEventoAtual = sizeof($arraytemp);
+		if($qtMaximaEvento < $qtEventoAtual){
+		    $qtMaximaEvento = $qtEventoAtual;
+		}
 		$retorno[$chavePrincipal] = $arraytemp;
 		$retornoItemTermo[$chavePrincipal] = $arraytempItemTermo;
 	}
 	
-	return array($retorno, $retornoItemTermo);
+	return array($retorno, $retornoItemTermo, $qtMaximaEvento);
 }
 
 function getContratoInfoItensAtual($vocontratoinfo, $trazerSomenteAssinados=true, $trazerApenasMaterE_Atual =true){
@@ -7898,18 +7967,18 @@ function getComponenteCamposSisteasExternos($vo, $isDetalhamento=false, $require
             getTextoHTMLTagMouseOver("", "Informação encontrada, geralmente, na nota de empenho. " . voContratoInfo::$MSG_FORMATO_CONTRATOEFISCO. ")"). $campoefisco,
         );
         
-        $msgAlternaticaProfisco = "* Ao cadastrar o contrato no PEIntegrado, atentar para o fato de que apenas a modalidade PREGÃO tem o PL processado no sistema.";
+        $msgAlternaticaProfisco = "*Ao cadastrar o contrato no PEIntegrado, atentar para o fato de que apenas a modalidade PREGÃO tem o PL processado no sistema.";
         if($vo->tipo != dominioTipoContrato::$CD_TIPO_PROFISCO){
             $msgAlternaticaProfisco = "";
         }
         
         $arrayBidimensionalLinhaXCelula[] = array(
             "&nbsp;<b>PEIntegrado</b>.Contrato:",
-            getTextoHTMLTagMouseOver("", "Número do contrato cadastrado no PEIntegrado"). $campoPEI . $msgAlternaticaProfisco,
+            getTextoHTMLTagMouseOver("", "Número do contrato cadastrado no PEIntegrado"). $campoPEI,
         );
     }
     
-    return getHTMLTABLE($arrayBidimensionalLinhaXCelula);    
+    return getHTMLTABLE($arrayBidimensionalLinhaXCelula).$msgAlternaticaProfisco;    
 }
 
 /**
@@ -8290,6 +8359,240 @@ function consultarDocumentoContrato($vocontrato){
     if(!isColecaoVazia($colecao)){
         $retorno = $colecao[0];
     }
+    return $retorno;
+}
+
+/**
+ * funcao que lista os contratos cujo programa de integridade eh obrigatorio
+ * @return vocontrato
+ */
+function listarContratosProgramaIntegridadeObrigatorio(){
+    $filtro = new filtroConsultarContratoConsolidacao(false);
+    //$filtro->setCdHistorico("N", $vo);
+    $filtro->isValidarConsulta = false;
+    $filtro->setaFiltroConsultaSemLimiteRegistro ();
+    $filtro->tpVigencia = dominioTpVigencia::$CD_OPCAO_VIGENTES;
+    $filtro->faseDemanda = array(dominio::getChaveCheckSimNaoHtml(dominioFaseDemanda::$CD_ASSINADO, constantes::$CD_SIM));
+    
+    $colecaoClassificacaoComTodosEmGeral = dominioClassificacaoContrato::getColecaoComDescricaoTodos();
+    $colecaoStdClass = getHashDadosValorProgramaIntegridade();
+    $valor = getStdClassExtremo($colecaoStdClass, "vlMinimo", false);
+    $filtro->valorInicial = $valor;
+    
+    $dbprocesso = new dbContratoInfo();
+    $nmTabelaContratoInfo = voContratoInfo::getNmTabela();
+    $nmTabelaContrato = vocontrato::getNmTabela();
+    $nmTabContratoMater = filtroConsultarContratoConsolidacao::$NmTabContratoConsolidado;
+    
+    $filtro->cdAtrOrdenacao =
+    "$nmTabContratoMater." . vocontrato::$nmAtrDtAssinaturaContrato
+    . ", $nmTabelaContratoInfo." . voContratoInfo::$nmAtrTipoContrato
+    . ",$nmTabelaContratoInfo." . voContratoInfo::$nmAtrAnoContrato
+    . ",$nmTabelaContratoInfo." . voContratoInfo::$nmAtrCdContrato
+    ;
+    
+    $colecao = $dbprocesso->consultarTelaConsultaConsolidacao ($filtro);
+
+    if(!isColecaoVazia($colecao )){        
+        echoo("Encontrados para validar " . sizeof($colecao) . " registros:");        
+        foreach ($colecao  as $registrobanco){            
+            $arrayRet = isContratoProgramaIntegridadeObrigatorioArray($registrobanco, $colecaoStdClass, $colecaoClassificacaoComTodosEmGeral);
+            $flag = $arrayRet[0];                        
+            if($flag){
+                $log = $arrayRet[2];
+                $vocontrato = new vocontrato();
+                $vocontrato->getDadosBanco($registrobanco);
+                echoo($log. "<br>");
+                $retorno[] = $vocontrato;	        
+            }
+        } 
+        
+        if(!isColecaoVazia($retorno)){
+            echoo("HÁ " .sizeof($retorno). " CONTRATOS QUE EXIGEM O PROGRAMA!");
+        }
+    }else{
+        echoo("NÃO HÁ CONTRATOS ENCONTRADOS!");
+    }    
+    
+    return $retorno ;
+}
+
+/**
+ * 
+ * @param vocontrato $vocontrato
+ * @param voContratoInfo $vocontratoinfo
+ */
+function isContratoProgramaIntegridadeObrigatorio($vocontrato, $vocontratoinfo){
+    return isContratoProgramaIntegridadeObrigatorioArray(null, null, null, $vocontrato, $vocontratoinfo)[0];    
+}
+/**
+ * @param array $registrobanco 
+ * @param $vlAtual string 
+ * @return boolean
+ */
+function isContratoProgramaIntegridadeObrigatorioArray($registrobanco,  $arrayStdClassPIntegridadeOpcional=null, $colecaoClassificacaoComTodosEmGeral = null, $vocontratoopcional=null, $vocontratoinfoopcional=null){
+     if(!isAtributoValido($arrayStdClassPIntegridadeOpcional)){
+         $arrayStdClassPIntegridadeOpcional = getHashDadosValorProgramaIntegridade();
+     }
+     if(!isAtributoValido($colecaoClassificacaoComTodosEmGeral)){
+         $colecaoClassificacaoComTodosEmGeral = dominioClassificacaoContrato::getColecaoComDescricaoTodos();
+     }
+     if($registrobanco != null){
+         $vocontrato = new vocontrato();
+         $vocontrato->getDadosBanco($registrobanco);
+         
+         $vocontratoinfo = new voContratoInfo();
+         $vocontratoinfo->getDadosBanco($registrobanco);
+         $vocontratoinfo = $vocontratoinfo->dbprocesso->consultarPorChaveVO($vocontratoinfo);         
+     }else{
+         if($vocontratoopcional == null || $vocontratoinfoopcional == null){
+             throw new excecaoAtributoObrigatorio("Informe o contrato que deseja verificar o programa de integridade!");
+         }         
+         $vocontrato = clone $vocontratoopcional;
+         $vocontratoinfo = clone $vocontratoinfoopcional;
+     }
+     
+     $cdNaturezaServico = $vocontratoinfo->cdClassificacao;
+     if(!isAtributoValido($cdNaturezaServico)){
+         throw new excecaoAtributoObrigatorio("Informe a natureza do serviço do contrato para verificar o programa de integridade!");
+     }
+     $stcl = new stdClassContratoProgramaIntegridade();
+     $nomesAtributos = voentidade::getAtributosNaoEstaticos($stcl);
+     //remove o criterio do valor, que eh o ultimo, ja que a comparacao nao eh igual, e sim maior ou menor que
+     array_pop($nomesAtributos);
+     $valoresCriterio = array(array($cdNaturezaServico, constantes::$CD_OPCAO_TODOS), $vocontratoinfo->anoContrato);     
+     
+     $colecaoStdCriterio = getColecaoStdClassPorFiltro($arrayStdClassPIntegridadeOpcional, $nomesAtributos, $valoresCriterio);
+     $flag = !isColecaoVazia($colecaoStdCriterio); 
+     $isProgramaObrigatorio = false;
+     if($flag){
+         //verifica o criterio do valor minimo
+        foreach ($colecaoStdCriterio  as $stdPrograma){
+                 $vlminimo = $stdPrograma->vlMinimo;
+                 $atendeCriterioValor = compararFloats($vocontrato->vlGlobalSQL, $vlminimo) != -1;
+                 if($atendeCriterioValor){
+                     //$stdPrograma = new stdClassContratoProgramaIntegridade();
+                     $criterio = "<br>Critério: Natureza.Servico:[" . dominioClassificacaoContrato::getDescricaoStatic($stdPrograma->cdNaturezaContrato, $colecaoClassificacaoComTodosEmGeral). "]"
+                    . " Ano:[" . $stdPrograma->ano . "]"
+                    . " Valor.Minimo:[" . getMoeda($vlminimo) . "]"
+	           ;
+	        
+	           $dtAssinatura = $vocontrato->dtAssinatura;
+    	        $vopessoaContratada = new vopessoa();
+    	        $vopessoaContratada->getDadosBanco($registrobanco);
+    	        $numDoc = $vopessoaContratada->doc;
+    	        $nmPessoa = $vopessoaContratada->nome;
+    	        $log .= $vocontrato->getMensagemInfoRegistroTelaSucesso() . " Assinatura: $dtAssinatura ". " Doc.Contratada: " . documentoPessoa::getNumeroDocFormatado($numDoc) . "|$nmPessoa";
+    	        $log .= $criterio;
+    	        $isProgramaObrigatorio = true;
+    	        break;
+            }
+        }
+     }
+         
+     return array($isProgramaObrigatorio, $colecaoStdCriterio, $log);
+}
+
+/**
+ * funcao para estruturar as validacoes necessarias quanto aos valores dos contratos que 
+ * devem exigir plano de integridade de acordo com o doc SEI 79932809
+ * @return stdClassContratoProgramaIntegridade
+ */
+function getHashDadosValorProgramaIntegridade(){
+    $vl_1 = 10000000;
+    $vl_2 = 12232928.10;
+    $vl_3 = 6116416.55;
+    $vl_4 = 6714890.59;
+    $vl_5 = 13429781.18;
+    $vl_6 = 7014494.35;
+    $vl_7 = 14028988.70;    
+    
+    $array[0] = dominioClassificacaoContratoRemessaTCE::$CD_SERVICOS_ENGENHARIA;
+    $array[1] = 2022;
+    $array[2] = $vl_1;
+    $retorno[] = new stdClassContratoProgramaIntegridade($array);
+    
+    $array[0] = dominioClassificacaoContratoRemessaTCE::$CD_SERV_REFORMA_EDIFICIO;
+    $array[1] = 2022;
+    $array[2] = $vl_1;
+    $retorno[] = new stdClassContratoProgramaIntegridade($array);
+    
+    $array[0] = dominioTipoContrato::$CD_TIPO_CONTRATO_GESTAO;
+    $array[1] = 2022;
+    $array[2] = $vl_1;
+    $retorno[] = new stdClassContratoProgramaIntegridade($array);
+    
+    $array[0] = dominioClassificacaoContratoRemessaTCE::$CD_SERVICOS_ENGENHARIA;
+    $array[1] = 2023;
+    $array[2] = $vl_2;
+    $retorno[] = new stdClassContratoProgramaIntegridade($array);
+    
+    $array[0] = dominioClassificacaoContratoRemessaTCE::$CD_SERV_REFORMA_EDIFICIO;
+    $array[1] = 2023;
+    $array[2] = $vl_2;
+    $retorno[] = new stdClassContratoProgramaIntegridade($array);
+    
+    $array[0] = dominioTipoContrato::$CD_TIPO_CONTRATO_GESTAO;
+    $array[1] = 2023;
+    $array[2] = $vl_2;
+    $retorno[] = new stdClassContratoProgramaIntegridade($array);
+    
+    $array[0] = dominioClassificacaoContratoRemessaTCE::$CD_SERVICOS_ENGENHARIA;
+    $array[1] = 2024;
+    $array[2] = $vl_3;
+    $retorno[] = new stdClassContratoProgramaIntegridade($array);
+    
+    $array[0] = dominioClassificacaoContratoRemessaTCE::$CD_SERV_REFORMA_EDIFICIO;
+    $array[1] = 2024;
+    $array[2] = $vl_3;
+    $retorno[] = new stdClassContratoProgramaIntegridade($array);
+    
+    $array[0] = dominioTipoContrato::$CD_TIPO_CONTRATO_GESTAO;
+    $array[1] = 2024;
+    $array[2] = $vl_3;
+    $retorno[] = new stdClassContratoProgramaIntegridade($array);
+    
+    $array[0] = dominioClassificacaoContratoRemessaTCE::$CD_SERVICOS_ENGENHARIA;
+    $array[1] = 2025;
+    $array[2] = $vl_4;
+    $retorno[] = new stdClassContratoProgramaIntegridade($array);
+    
+    $array[0] = dominioClassificacaoContratoRemessaTCE::$CD_SERV_REFORMA_EDIFICIO;
+    $array[1] = 2025;
+    $array[2] = $vl_4;
+    $retorno[] = new stdClassContratoProgramaIntegridade($array);
+    
+    $array[0] = dominioTipoContrato::$CD_TIPO_CONTRATO_GESTAO;
+    $array[1] = 2025;
+    $array[2] = $vl_4;
+    $retorno[] = new stdClassContratoProgramaIntegridade($array);
+    
+    $array[0] = dominioClassificacaoContratoRemessaTCE::$CD_SERVICOS_ENGENHARIA;
+    $array[1] = 2026;
+    $array[2] = $vl_6;
+    $retorno[] = new stdClassContratoProgramaIntegridade($array);
+    
+    $array[0] = dominioClassificacaoContratoRemessaTCE::$CD_SERV_REFORMA_EDIFICIO;
+    $array[1] = 2026;
+    $array[2] = $vl_6;
+    $retorno[] = new stdClassContratoProgramaIntegridade($array);
+    
+    $array[0] = dominioTipoContrato::$CD_TIPO_CONTRATO_GESTAO;
+    $array[1] = 2026;
+    $array[2] = $vl_6;
+    $retorno[] = new stdClassContratoProgramaIntegridade($array);
+
+    //CONTRATOS EM GERAL
+    $array[0] = constantes::$CD_OPCAO_TODOS;
+    $array[1] = 2025;
+    $array[2] = $vl_5;
+    $retorno[] = new stdClassContratoProgramaIntegridade($array);
+    
+    $array[0] = constantes::$CD_OPCAO_TODOS;
+    $array[1] = 2026;
+    $array[2] = $vl_7;
+    $retorno[] = new stdClassContratoProgramaIntegridade($array);
+    
     return $retorno;
 }
 

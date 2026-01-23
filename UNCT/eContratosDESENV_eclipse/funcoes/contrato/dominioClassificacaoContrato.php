@@ -71,6 +71,16 @@ Class dominioClassificacaoContrato extends dominio{
 	// ...............................................................
 	// FunÃ§Ãµes ( Propriedades e mÃ©todos da classe )
 
+	static function getColecaoComDescricaoTodos(){
+	    $retorno = static::getColecao();
+	    $retorno = array_merge_keys($retorno, array(
+	            constantes::$CD_OPCAO_TODOS => "Contratos em GERAL",
+	            
+	    ));
+	    
+	    return $retorno;	    
+	}
+	
 	static function getColecaoComumRemessaTCE(){
 	    return array(
 	            self::$CD_CESSAO => "Cessão",

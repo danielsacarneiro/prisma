@@ -1159,6 +1159,7 @@ class dbDemandaTramitacao extends dbprocesso {
                                     $voDemandaTramitacao->acrescentarMsgComplementarRetornoTela("Falha ao tramitar SEI pelo usuário '$loginusu'.");
                                 }
 	                        }else{
+	                            throw new excecaoErroSEI("Inclusão em bloco não permitida para a unidade '($idunidtemp)".$colDescricao[$idunidtemp]."' !");
 	                            $voDemandaTramitacao->acrescentarMsgComplementarRetornoTela("Necessário que o SEI '$sei' esteja aberto em unidades autorizadas para envio automático.");
 	                        }
 	                    }else{

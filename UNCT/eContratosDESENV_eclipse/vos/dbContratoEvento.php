@@ -171,8 +171,9 @@ class dbContratoEvento extends dbprocesso {
 			//$filtro = new filtroManterContratoEvento();
 			$voEventoATUAL = $filtro->voContratoEvento;
 			$voEventoATUALOpcional = $filtro->voContratoEventoATUALOpcional;
-			//var_dump($voEventoATUALOpcional);
-			//$voEventoATUALOpcional = new voContratoEvento();
+			/*varDumpAdmin($voEventoATUAL->toString());
+			varDumpAdmin($voEventoATUALOpcional->toString());*/
+
 			$nmTabContratoEventoITEMVlUniAtualizado = $nmTabelaContratoEventoItem . "ATUALIZADO";
 			$nmTabContratoEventoVlUniAtualizado = $nmTabelaContratoEvento . "ATUALIZADO";
 						
@@ -180,6 +181,8 @@ class dbContratoEvento extends dbprocesso {
 			$queryVLUnitAtualizado .= "\n LEFT JOIN $nmTabelaContratoEventoItem $nmTabContratoEventoITEMVlUniAtualizado ";
 			$queryONJOINItemAtualizado .= "\n ON ";
 			$queryONJOINItemAtualizado .= $voEventoATUALOpcional->getValoresWhereSQLChaveComOutraTabela(false, $nmTabContratoEventoITEMVlUniAtualizado);
+			//varDumpAdmin($queryONJOINItemAtualizado);
+			
 			$queryONJOINItemAtualizado .= " AND " . $nmTabelaContratoEventoItem . "." . voContratoEventoItem::$nmAtrCdItem . "=" . $nmTabContratoEventoITEMVlUniAtualizado . "." . voContratoEventoItem::$nmAtrCdItem;
 			$queryONJOINItemAtualizado .= " AND " . $nmTabelaContratoEventoItem . "." . voContratoEventoItem::$nmAtrSqLote . "=" . $nmTabContratoEventoITEMVlUniAtualizado . "." . voContratoEventoItem::$nmAtrSqLote;
 			

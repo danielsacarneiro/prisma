@@ -723,6 +723,12 @@ function getSecao($array){
     $colecaoMenuAdm['Manual PEINTEGRADO'] = array(dominioIcones::$ID_ICONE => dominioIcones::$check
     		, dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"https://drive.google.com/file/d/14RsY1lx7kaPACTiNWVlVpOJUCYJH9j44/view?usp=drive_link%27\",true,false,false);");
     
+    $vodocumento = new voDocumento(array(2026, dominioSetor::$CD_SETOR_GEAC,dominioTpDocumento::$CD_TP_DOC_OUTROS, 1));
+    $dbdoc = new dbDocumento();
+    $vodocumento = $dbdoc->consultarPorChaveVO($vodocumento);
+    $colecaoMenuAdm['Manual 2 PEINTEGRADO'] = array(dominioIcones::$ID_ICONE => dominioIcones::$check
+            , dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"".$vodocumento->getEnderecoVirtual()."\",true,false,false);") ;    
+    
     $colecaoMenuAdm['Boletins SCGE'] = array(dominioIcones::$ID_ICONE => dominioIcones::$martelo
     		, dominioMenu::$LINK => getLinkJanelaAuxiliar("http://www.scge.pe.gov.br/?page_id=781"));
     $colecaoMenuAdm['SCGEOrienta'] = array(dominioIcones::$ID_ICONE => dominioIcones::$martelo

@@ -17,8 +17,9 @@ $vo = new voContratoEvento();
 	$colecao = $dbprocesso->consultarPorChaveTela($vo, $isHistorico);
 	$vo->getDadosBanco($colecao);
 	putObjetoSessao($vo->getNmTabela(), $vo);	
-	
+
 	$voconsulta = clone $vo;
+	
 	$voconsulta->dtReferencia = null;
 	$colecao = getColecaoContratoItens($voconsulta);
 
@@ -154,18 +155,18 @@ function confirmar() {
 	<?php
 	$vocontrato = clone $vo->vocontrato;
 	$voeventoanterior = new voContratoEvento();
-	/*$voeventoanterior = clone $vo;
-	 $voeventoanterior->dtReferencia = somarOuSubtrairDiasNaData(getData($vo->dtReferencia), 1, "-");*/
+
 	$colecaoanterior = getContratoEventoTermoAnterior($vo, true, false, true);
-	//getContratoEventoTermoAnterior($vocontratoevento, $levantarExcecao = true, $usarDataAtual=false, $pegarDataHojeSeDtReferenciaNula = false)
+	
 	if(!isColecaoVazia($colecaoanterior)){ 
 		foreach ($colecaoanterior as $registrobanco){
 			$votemp = new voContratoEvento();
 			$votemp->getDadosBanco($registrobanco);
+			//varDumpAdmin($votemp->toString());
 			if($votemp->sq < $vo->sq){
 				break;
-			}
-			//varDumpAdmin($votemp->toString());
+				//varDumpAdmin("break");
+			}			
 		}
 		
 	/*$registroanterior = $colecaoanterior[0];
@@ -225,19 +226,19 @@ function confirmar() {
                 $vocontratomater->cdEspecie = dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER;
                 $vocontratomater->sqEspecie = 1;
                 
-                if(!$isExclusao){
-                
+                if(!$isExclusao){                    
                 $arrayevento = getArrayColecaoVOItensContratoAtualizadoPorEvento($vocontratomater, $vo);
                 $colecaoItensMaterAtualizadoEvento = $arrayevento[0]; 
-                $vlmateratual = $arrayevento[1];
+                $vlmateratualComAcrescimosQualitativos = $vlmateratual = $arrayevento[1];
                 //varDumpAdmin($vo);
                         
-               
+                $vlcontratoAcres = $vlContratoAtual = 0;
                 for ($i=0;$i<$tamanho;$i++) {
                 		$registro = $colecao[$i];
                         $voAtual = new voContratoEventoItem();
                         $voAtual->getDadosBanco($registro);
-                                                                                                
+                        $vlContratoAtual += $voAtual->vlItem;
+                        
                         $vocontratoAtual = $voAtual->vocontratoevento->vocontrato;
                         $vlItem = $voAtual->vlItem;
                         $vlTotalAtual += $vlItem;
@@ -247,35 +248,55 @@ function confirmar() {
                         $vlTotalAtualAnterior += $vlitemAnterior;
                         
                         $voitemmateratual = $colecaoItensMaterAtualizadoEvento[getChaveVOPorArrayAtributos($voAtual, voContratoEventoItem::getColecaoNomeAtributosChaveItemIsolado())];
-                        //$voitemmateratual = new voContratoEventoItem();
-                        //varDumpAdmin($voAtualAtualizado->fator);
-                        //$vlitemmateratual = $voitemmateratual->vlItem;
-                        $vlitemmateratual = $voitemmateratual->getVlItemOpcional(null,null,$voAtual->fator);
+                        //ver se o nome do boolean abaixo esta adequado
+                        $temItemAnteriorAtualizado = $voitemmateratual != null && !isZero($voitemmateratual->vlItem);
+                        if($temItemAnteriorAtualizado){
+                            //varDumpAdmin("TEM ITEM MATER ATUAL");
+                            $vlitemmateratual = $voitemmateratual->getVlItemOpcional(null,null,$voAtual->fator);                            
+                            $voAtualAtualizado = clone $voAtual;
+                            $voAtualAtualizado->setVlItemAtualizado($voitemmateratual->vlUnitario);
+                            $vlItemAtualizado = $voAtualAtualizado->vlItem;                            
+                        }else{
+                            $vlitemmateratual = 0;
+                            //$vlitemAnterior = 0;
+                            $vlItemAtualizado = $voAtual->vlItem;                            
+                        }                        
                         
-                        
-                        $voAtualAtualizado = clone $voAtual;
-                        $voAtualAtualizado->setVlItemAtualizado($voitemmateratual->vlUnitario);
-                        $vlItemAtualizado = $voAtualAtualizado->vlItem;
-                        //varDumpAdmin($vlitemmateratual);
-                        
-                        if($vlitemAnterior != 0){
-                        	$perc = 100*($vlItem-$vlitemAnterior)/$vlitemAnterior;
-                        }
+                        $perc = 0;
                         $percAcres = 0;
                         $percSupres = 0;
+                        if($temItemAnteriorAtualizado && $vlitemAnterior != 0){
+                        	$perc = 100*($vlItem-$vlitemAnterior)/$vlitemAnterior;
+                        }
                         $vldiferencaatual = $vlItemAtualizado -  $vlitemmateratual;
-                        
+                        if(isZero($vldiferencaatual)){
+                            $vldiferencaatual = 0;
+                        }
                         //varDumpAdmin($voitemmateratual);
                         //varDumpAdmin("$vlItemAtualizado -  $vlitemmateratual");
-                        if($vlitemmateratual != 0){
+                        if($temItemAnteriorAtualizado && $vlitemmateratual != 0){
 	                        if($vldiferencaatual > 0){
 	                        	$percAcres = 100*($vldiferencaatual)/$vlitemmateratual;
-	                        	$vlcontratoAcres += $vldiferencaatual; 
+	                        	/*varDumpAdmin("acresc $percAcres %");
+	                        	varDumpAdmin("$vlItemAtualizado -  $vlitemmateratual");*/
+	                        	$vlcontratoAcres += $vldiferencaatual;
 	                        }else{
 	                        	$percSupres = 100*($vldiferencaatual)/$vlitemmateratual;
 	                        	$vlcontratoSupres += $vldiferencaatual;
 	                        }    
+                        }else{                            
+                            //2026.01.22
+                            //presume-se que o item foi acrescido qualitativamente em relacao ao evento anterior
+                            //ele nao existia no evento anterior
+                            //acrescenta o item inexistente ao saldo do mater para dar o percentual correto acresc e supress
+                            //varDumpAdmin($vlItemAtualizado);
+                            $percAcres = 100;
+                            $vlmateratualComAcrescimosQualitativos += $vlItemAtualizado;
+                            $vlcontratoAcres += $vlItemAtualizado;
                         }
+                       /*varDumpAdmin("<BR>".$voAtual->toString());
+                        varDumpAdmin("DIFERENCA " . $vldiferencaatual);
+                        varDumpAdmin($percAcres . "%");*/
                         
                         $nmclassvlanterior = "tabeladadosalinhadodireita";
                         if(compararFloats($vlItem, $vlitemAnterior) != 0){
@@ -300,26 +321,21 @@ function confirmar() {
         </TR>        
         	<?php
                 }
-                      
+                
                 if(intval($vlmateratual) != 0){
-                    $vlContratoAtual = $vo->vlGlobal;
-                    /*varDumpAdmin($vlContratoAtual);
-                    varDumpAdmin($vlmatertermoanterior);
-                    varDumpAdmin($vlmateratual);*/
+                    //$vlContratoAtual = $vo->vlGlobal;
                     $vldiferenca = $vlContratoAtual-$vltermoanterior;
-                    $vldiferencaLegal = $vlContratoAtual-$vlmateratual;
-                    
-                    //varDumpAdmin("$vlcontratoAcres)/$vlmateratual");
-                    
+                    $vldiferencaLegal = $vlContratoAtual-$vlmateratual;                    
                     $percAcresTotal = 100*($vlcontratoAcres)/$vlmateratual;
                     $percSupresTotal = 100*($vlcontratoSupres)/$vlmateratual;
                     
-                    //varDumpAdmin("$vldiferenca  $vlmateratual");
-                    
-                    //echo $vldiferenca;
-                    //echo $vlmateratual;
+                    /*varDumpAdmin("MATER ATUALIZADO $vlmateratual");
+                    varDumpAdmin("VL ACRESCIDO $vlcontratoAcres");*/                    
+
+                    //em relacao ao termo anterior
                     if($tamanho>0){
-                    	$percTotal = 100*($vldiferenca)/$vlmateratual;
+                        //varDumpAdmin("$vldiferenca  $vltermoanterior");
+                        $percTotal = 100*($vldiferenca)/$vltermoanterior;
                     }
                 }
 

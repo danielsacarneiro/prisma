@@ -1435,6 +1435,7 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 	function getAtributosOrdenacao() {
 		$nmTabela = $this->getNmTabelaContrato();
 		$nmTabAtualOld = static::$NmTabContratoATUAL;
+		$nmTabContratoMater = filtroConsultarContratoConsolidacao::$NmTabContratoConsolidado;
 		
 		$arrayatributosconsolidado = static::getColecaoNomeAtributosTabelaContratoConsolidada();		
 		$nmatribAssinaturaAtual = $this->getNmAtributoConsolidado(vocontrato::$nmAtrDtAssinaturaContrato, $nmTabAtualOld, $arrayatributosconsolidado);
@@ -1446,8 +1447,9 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 				"$nmTabela.".vocontrato::$nmAtrAnoContrato => "Ano",
 				"$nmTabela.".vocontrato::$nmAtrCdContrato => "Número",
 				"$nmTabela.".vocontrato::$nmAtrTipoContrato => "Tipo",
-				
-				$nmatribAssinaturaAtual => "Assinatura",
+								
+		        "$nmTabContratoMater.".vocontrato::$nmAtrTipoContrato => "Assinatura.MATER",
+		        $nmatribAssinaturaAtual => "Assinatura.Atual",
 				"$nmTabela." . vocontrato::$nmAtrDtVigenciaInicialContrato => "Inicio.Vigencia",
 				$nmatribFimVigencia => "Fim.Vigencia",
 				$nmatribVlGlobal => "Valor",

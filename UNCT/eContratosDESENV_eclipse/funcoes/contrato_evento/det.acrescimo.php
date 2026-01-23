@@ -254,6 +254,7 @@ function confirmar() {
 	          </TR>
 <TR>
 	<TD halign="left" colspan="4">
+	<DIV class="textoseparadorgrupocampos">&nbsp;<?=getTextoHTMLDestacado("SUPRESSÃO DE 100% DE ITEM AINDA EM IMPLEMENTAÇÃO", "red", false)?></DIV>
 	<DIV class="textoseparadorgrupocampos">&nbsp;Item(ns) - <?=$tamanho?> registros (com valores unitários ATUALIZADOS, <?=getTextoHTMLDestacado($textotitulo, "red", false)?>):</DIV>
 	<DIV class="">&nbsp; *Lembrando que o % do lote é que fará a diferença no percentual acrescido ao contrato, posto que o lote faz as vezes de item para fins de acréscimo/supressão.</DIV>	
 	</TD>
@@ -371,21 +372,17 @@ function confirmar() {
                         		//varDumpAdmin($colecaoPercentuaisPorItem);
                         		$arrayPercentuais = $colecaoPercentuaisPorItem[$chaveItem];
                         		//varDumpAdmin($arrayPercentuais);
-                        		$vlPercenAcrescimoUsado = $arrayPercentuais[0];
-                        		$vlPercenSupressaoUsado = $arrayPercentuais[1];
+                        		$vlPercenAcrescimoUsado = $arrayPercentuais[0];                        		
+                        		$vlPercenSupressaoUsado = $arrayPercentuais[1];                        		
                         		$vlPercenAcrescimoContrato = $arrayPercentuais[2];
-                        		$vlPercenSupressaoContrato = $arrayPercentuais[3];
-                        		//varDumpAdmin($arrayPercentuais);
+                        		$vlPercenSupressaoContrato = $arrayPercentuais[3];                        		
                         		
                         		//echoo($vlPercenAcrescimoUsado);
                         		//echoo($vlPercenAcrescimoContrato);
                         		//varDumpAdmin($vlPercenAcrescimoContrato);
                         		$vlPercAcrescimoTotal += $vlPercenAcrescimoContrato;
                         		$vlPercSupressaoTotal += $vlPercenSupressaoContrato;                        		
-                        		
-                        		//$vlPercCompensado = $vlPercenAcrescimoUsado - $vlPercenSupressaoUsado;
-                        		//varDumpAdmin("item $chaveItem|acrescimo $vlPercenAcrescimoUsado e compensado $vlPercCompensado");
-                        		
+                        		                        		
                         		$vlPercenAcrescimoRestante = $vlPercenAcrescimoLegal - $vlPercenAcrescimoUsado;                        
                         		
                         		$nmClassQtd = $nmClassVlUnitario = $nmClassFator = $nmClassVlItem = $nmClasseValoresPadrao;
@@ -399,7 +396,14 @@ function confirmar() {
                         		}                        		
                         		                        		
                         		//if($voItemAtual!=null){
-	                        		if($qtdMater != $qtdAtual){
+                        		$temQTDDiferenteDoMATER = $qtdMater != $qtdAtual;
+                        		$temAcrescimoQualitativo = $temQTDDiferenteDoMATER && isZero($qtdMater);                        		
+                        		$msghtml = "";
+                        		if($temAcrescimoQualitativo){
+                        		    $msghtml = getTextoHTMLTagMouseOver("", "Atenção ao Acréscimo Qualitativo que pode influenciar no PERCENTUAL!");
+                        		}
+                        		
+                        		if($temQTDDiferenteDoMATER){
 	                        		    if($qtdMater > $qtdAtual){
 	                        		        $nmClasseSupresao = $nmClasseDiferente;
 	                        		    }else if($nmClasseAcrescimo != $nmClasseAtencao){
@@ -422,7 +426,7 @@ function confirmar() {
 	                        		    }
 	                        		}
 	                        		
-	                        		$strInfoPercentuais = "<TD class='$nmClasseAcrescimo' nowrap>".getMoeda($vlPercenAcrescimoUsado)."%</TD>\n";
+	                        		$strInfoPercentuais = "<TD class='$nmClasseAcrescimo' nowrap>".getMoeda($vlPercenAcrescimoUsado)."%$msghtml</TD>\n";
 	                        		$strInfoPercentuais .= "<TD class='$nmClasseSupresao' nowrap>".getMoeda($vlPercenSupressaoUsado)."%</TD>\n";
 	                        		$strInfoPercentuais .= "<TD class='$nmClasseAcrescimoRestante' nowrap>".getMoeda($vlPercenAcrescimoRestante)."%</TD>\n";
 	                        		
