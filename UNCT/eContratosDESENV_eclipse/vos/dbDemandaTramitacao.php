@@ -1045,6 +1045,9 @@ class dbDemandaTramitacao extends dbprocesso {
 	 */
 	function enviarSEIDemanda($voDemandaTramitacao, $unidadedestino = null){
 	    $retorno = false;
+	    $isusuarioadm = isUsuarioAdmin();
+	    $isEnvioViaSULIC = $voDemandaTramitacao->cdSetorOrigem != dominioSetor::$CD_SETOR_GEAC;	    
+	    //$isEnvioDestinoGEACApost = existeStr1NaStr2PHP("GEAC-APOST", $voDemandaTramitacao->textoTram) && $voDemandaTramitacao->cdSetorDestino == dominioSetor::$CD_SETOR_GEAC;
 	    //try{	        
 	        if(!isAtributoValido($unidadedestino)){
 	            $unidadedestino = $voDemandaTramitacao->unidadedestino;
@@ -1070,7 +1073,7 @@ class dbDemandaTramitacao extends dbprocesso {
 	        $vousuarioinfo = getVOUsuarioInfoLogado(false);	        
 	        $isResponsavelSelecionado = $vousuarioinfo != null;
 	        if($isResponsavelSelecionado){
-	            if($vousuarioinfo->cdSetorVinculo != dominioSetor::$CD_SETOR_GEAC){
+	            if(!$isusuarioadm && $vousuarioinfo->cdSetorVinculo != dominioSetor::$CD_SETOR_GEAC){
 	                $msg = "Função permitida apenas para o setor ".dominioSetor::$DS_SETOR_GEAC." .";
 	                $msg .= "<br>Solicite ao " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR. " a liberação desta funcionalidade.";
 	                throw new excecaoAtributoObrigatorio($msg);
@@ -1088,13 +1091,19 @@ class dbDemandaTramitacao extends dbprocesso {
 	                    $ret = getDadosConsultarSEI($sei, $objWS);
 	                    if(isAtributoSEIValido($ret)){
 	                        $arrayunidades = $ret->UnidadesProcedimentoAberto;
-	                        $temunidades = isAtributoSEIValido($arrayunidades);
-	                        $idGEAC[] = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC);
-	                        $idGEAC[] = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC_APOST);
+	                        $temunidades = isAtributoSEIValido($arrayunidades);	                        	                        
+	                        if($isEnvioViaSULIC){
+	                            $idGEAC[] = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_DILC);
+	                            $idGEAC[] = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_DILC_SEC);
+	                        }else{
+	                            $idGEAC[] = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC);
+	                            $idGEAC[] = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC_APOST);	                            
+	                        }
 	                        //$idGEAC = "110007702"
 	                        $objetoUnidadeArray = getRegistroPorIdUnidade($arrayunidades, $idGEAC);	                        
 	                        $objetoUnidade = $objetoUnidadeArray[0];
 	                        $idunidtemp = $objetoUnidade->Unidade->IdUnidade;
+	                        
 	                        if($temunidades && isAtributoSEIValido($idunidtemp)){
 	                            $arrayatribuicao = array($objWS, $idunidtemp);
 	                            
@@ -1159,7 +1168,8 @@ class dbDemandaTramitacao extends dbprocesso {
                                     $voDemandaTramitacao->acrescentarMsgComplementarRetornoTela("Falha ao tramitar SEI pelo usuário '$loginusu'.");
                                 }
 	                        }else{
-	                            throw new excecaoErroSEI("Inclusão em bloco não permitida para a unidade '($idunidtemp)".$colDescricao[$idunidtemp]."' !");
+	                            //throw new excecaoErroSEI("Inclusão em bloco não permitida para a unidade '($idunidtemp)".$colDescricao[$idunidtemp]."' !");
+	                            throw new excecaoErroSEI("Necessário que o SEI '$sei' esteja aberto em unidades autorizadas para envio automático.");
 	                            $voDemandaTramitacao->acrescentarMsgComplementarRetornoTela("Necessário que o SEI '$sei' esteja aberto em unidades autorizadas para envio automático.");
 	                        }
 	                    }else{

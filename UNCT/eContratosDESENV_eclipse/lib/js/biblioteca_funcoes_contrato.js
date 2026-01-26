@@ -1905,7 +1905,7 @@ function criarNovoComponenteContratada(nmdiv, arrayInfoCampoOriginal) {
 	 		//caso nao seja mes, transforma tudo em MES 
 	 		if(isDia){
 	 			retorno = vlprazo/30;
-	 			retorno = arredondarValorMoeda(pFator, 0);  
+	 			retorno = arredondarValorMoeda(retorno, 0);  
 	 		}else if(isAno){
 	 			retorno = vlprazo*12;
 	 		}										
