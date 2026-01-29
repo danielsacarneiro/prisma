@@ -3809,8 +3809,10 @@ class dbDemanda extends dbprocesso {
 	        $despachoGEAC = " À $dsGEAC, para apostilamento doc(s). $notas";
 	        $despachoGEAC = getDespachoSEI($despachoGEAC, $loginusu);
 	        //varDumpAdmin($dados);	        
-	        if($isDemandaApostilamento && $temSetorDespachoDILC){
+	        if($isDemandaApostilamento && $temSetorDespachoDILC){	            
 	            enviarProcessoSEI($sei, $unidadedestino, $despachoGEAC, array($objWS, $idunidadeDILCEnvio));
+	            //o processo deve ser concluido porque o envio nao implica no recebimento no SULIC
+	            concluirProcessoSEI($objWS, $sei, $idunidadeDILCEnvio);
 	        }else{
 	            if(!$temSetorDespachoDILC){
 	                $erro = "<br>Nao há indicacao da Unidade SULIC no despacho.";
