@@ -3212,7 +3212,19 @@ class dbDemanda extends dbprocesso {
 	                $vocontratoMATER = getContratoMaterVO($vocontrato, true, false);
 	                if(!isAtributoValido($idRemessaTCEMater)){
 	                    throw new excecaoErroPublicacaoTCE("Informe o Id.RemessaTCE do contrato MATER " . $vocontratoMATER->getTituloJSPComLinkPesquisa());
-	                }	                	                
+	                }	                	               
+	                
+	                //pega termo atual
+	                //verificar se a consulta ja eh feita em outro local para evitar dupla consulta
+	                $vocontratoatual = getVOContratoUltimoVigente($vocontrato);
+	                $dtFimVigenciaTermoAtualizado = getData($vocontratoatual->dtVigenciaFinalSQL);
+	                $dtFimVigenciaTermo = getData($vocontrato->dtVigenciaFinalSQL);	                
+	                $dsContratoUltimaProrrog = $vocontratoatual->getCodigoContratoFormatado(true);
+	                //para o caso do termo atual estar com data diversa da atual, e prejudicar o cadastro no remessa
+	                $isDtFimVigenciaIgualTermoAtual = compararDatas($dtFimVigenciaTermo, $dtFimVigenciaTermoAtualizado) == 0;
+	                if(!$isDtFimVigenciaIgualTermoAtual){
+	                    throw new excecaoErroPublicacaoTCE("Data de FIM de vigência '$dtFimVigenciaTermo' distinta daquela do termo atual '$dtFimVigenciaTermoAtualizado' $dsContratoUltimaProrrog.", null, $vocontrato);
+	                }
 	            }
 	            
 	            $fiscaldoc = $registro[filtroManterContratoInfo::$NmColDocFiscal];
@@ -3695,6 +3707,116 @@ class dbDemanda extends dbprocesso {
 	    
 	    /** 4 - ATRIBUIR USUARIO RESPONSAVEL NO SEI **/
 	    return $dbdemandatram->atualizarEncaminhamentoDemanda(null, $votramitacao, true, false, $levantarExcecao, $pArrayNmAtributosEspecificos);
+	}
+	
+	/**
+	 * 
+	 * @param array $colecaosei
+	 * @param boolean $levantarExcecao
+	 */
+	function enviarColecaoSEIParaApostilamento($colecaosei, $levantarExcecao=true){
+	    $log = "";	    
+	    $vousuarioinfo = getVOUsuarioInfoLogado(false);
+	    
+	    foreach ($colecaosei as $sei){
+	        try {
+	            $log .= $this->enviarSEIParaApostilamento($sei, $vousuarioinfo, $levantarExcecao);
+	            $log .= "Tramitação '$sei' efetuada com SUCESSO!<br><br>";
+	        } catch (Exception $e) {
+	            $log .= getTextoHTMLDestacado($e->getMessage()) . "<br><br>";
+	        }
+	    }
+	    return $log;
+	}
+	/**
+	 * valida o SEI verificando se eh SEI de encaminhamento da DILC para a GEAC pedindo apostilamento simples
+	 * @param string $sei
+	 * @param boolean $levantarExcecao
+	 * @return boolean
+	 */
+	function enviarSEIParaApostilamento($sei, $vousuarioinfo, $levantarExcecao=true){
+	        $seihtml = getSEIExibicaoPadraoEconti($sei);
+	        if(!isAtributoValido($sei)){
+	            return validaLevantaExcecao(new excecaoAtributoInvalido("SEI obrigatório para processamento da demanda."), $levantarExcecao);
+	        }	        
+	        //consultar SEI para ver se tem demanda aberta com outra finalidade??
+	        $objWS = getObjetoComunicacaoSEI();
+	        /** 1 - ABRE A DEMANDA/CONSULTA O SEI **/
+	        $arrayParamSEI = array($sei, $objWS, "S", "S");
+	        //manda buscar na unidade dilc
+	        $idunidadeDILCEnvio = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_DILC);
+	        $ret = getDadosConsultarSEIArray($arrayParamSEI, $idunidadeDILCEnvio);
+	        $stdClassSEI = new stdClassSEIProcesso($ret);
+	        
+	        $unidadesAberto = $stdClassSEI->colecaoUnidadesProcedimentoAberto;
+	        $colecaoDILC = getColecaoUnidadesAbertasDILC($unidadesAberto);
+	        
+	        $qtdUnidades = 0;
+	        if(!isColecaoVazia($colecaoDILC)){
+	            $qtdUnidades = sizeof($colecaoDILC);
+	        }
+	        
+	        //por enqt permite para apenas uma unidade aberta
+	        if($qtdUnidades > 1){
+	            return validaLevantaExcecao(new excecaoGenerica("Processamento permitido para apenas UMA unidade de contratos.",0, null, $voDemanda), $levantarExcecao);
+	        }
+	        
+	        $unidadeAberto =  $colecaoDILC[0];
+	        //$unidadeDestino = new stdClassSEIUnidade($ret);
+	        $unidadeDestino = $unidadeAberto->Unidade;
+	        $idunidade = $unidadeDestino->IdUnidade;
+	        $isunidadeDILC = dominioTabelas::isUnidadeDILC($idunidade);
+	        
+	        if(!$isunidadeDILC){
+	            return validaLevantaExcecao(new excecaoGenerica("Processamento permitido apenas para a unidade '$idunidade'.", 0, null, $voDemanda), $levantarExcecao);
+	        }
+	        
+	        $usuAtribuicao = $unidadeAberto->UsuarioAtribuicao;
+	        $isSEIAtribuido = $usuAtribuicao->isUsuarioAtribuido();
+	        if($isSEIAtribuido){
+	            $nome = $usuAtribuicao->Nome;
+	            return validaLevantaExcecao(new excecaoGenerica("SEI $seihtml JÁ <b>RECEBIDO</b> e ATRIBUÍDO a '$nome'.", 0, null, $voDemanda), $levantarExcecao);
+	        }
+	        	        
+	        //pega o ultimo andamento para validar
+	        $retAndamentos = listarAndamentos($sei, array($objWS, $idunidade));
+	         
+	         $stdAndamento = new stdClassSEIAndamento($retAndamentos[0]);
+	         //so usa ultimo andamento se nao for da DILC
+	         if($stdAndamento->Unidade->IdUnidade != $idunidade){
+    	         $datahora = $stdAndamento->DataHora;
+    	         $despacho = $stdAndamento->Descricao;
+	         }	         
+	        
+	        if(!isAtributoValido($despacho)){
+	            return validaLevantaExcecao(new excecaoGenerica("Despacho SEI não reconhecido.", 0, null, $voDemanda), $levantarExcecao);
+	        }
+	        
+	        $loginusu = getLoginDeEmail($vousuarioinfo->email);
+	        if(!isAtributoValido($loginusu )){
+	            return validaLevantaExcecao(new excecaoGenerica("Login do usuário SEI não identificado", 0, null, $voDemanda), $levantarExcecao);
+	        }
+	        // FORMATA DESPACHO DO SEI CONSULTADO
+	        $dados = analisarDespachoApostilamento($despacho);
+	       
+	        $isDemandaApostilamento = $dados->isApostilamento;
+	        $colecaoSetores = $dados->Setores;
+	        $temSetorDespachoDILC = $colecaoSetores!=null && in_array("SULIC", $colecaoSetores);
+	        $unidadedestino = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC_APOST);
+	        $dsGEAC = dominioSetor::$DS_SETOR_GEAC;
+	        $notas = getColecaoComoStringFormatada($dados->DocumentosSEI);	         
+	        
+	        $despachoGEAC = " À $dsGEAC, para apostilamento doc(s). $notas";
+	        $despachoGEAC = getDespachoSEI($despachoGEAC, $loginusu);
+	        //varDumpAdmin($dados);	        
+	        if($isDemandaApostilamento && $temSetorDespachoDILC){
+	            enviarProcessoSEI($sei, $unidadedestino, $despachoGEAC, array($objWS, $idunidadeDILCEnvio));
+	        }else{
+	            if(!$temSetorDespachoDILC){
+	                $erro = "<br>Nao há indicacao da Unidade SULIC no despacho.";
+	            }
+	            return validaLevantaExcecao(new excecaoGenerica("SEI $seihtml não se trata de demanda de apostilamento.$erro", 0, null, $voDemanda), $levantarExcecao);
+	        }
 	}
 	
 	static function getSQLAtributoCdSetorAtualDemanda($nmTabelaDemanda, $nmTabelaTramitacao, $nmAtrbOpcional = null){

@@ -612,10 +612,26 @@ async function isFormularioValido() {
 
 		//encerra as msgs de orientacao apos selecao dos reponsaveis
 		if(isInclusao){
-			if(isApostilamentoSelecionado && !isProrrog){
-				var msg = "Para demandas de apostilamento, certifique-se que o mesmo já tenha pagamento autorizado. Caso contrário, a demanda deve ser criada como 'contrato MATER', para posterior numeração.";			
-				msg += "\nATENÇÃO: lembrar de indicar se a demanda se trata de 'Reajuste'.";
-				exibirMensagem(msg);
+			//o dado abaixo vem das msgs das demandas ainda em aberto que podem ser reaproveitadas
+			//sao demandas levantadas pelo metodo getTextoHTMLInformacoesDemandasArray, que presumem termos nao assinados
+			//entao a regra eh que esse atributo, quando existir, seja sempre vazio
+			var campoDtAssinaturaMater = getElementByIdValido("<?=vocontrato::$ID_REQ_DTASSINATURA_MATER?>");				
+			var isNovoTermoDeContratoNaoAssinado = campoDtAssinaturaMater != null && !isAtributoValido(campoDtAssinaturaMater.value); 
+			if(isNovoTermoDeContratoNaoAssinado){
+				var campoIdDemandaMater = getElementByIdValido("<?=voDemanda::$ID_REQ_IdDemanda?>");
+				var iddemandaMater = campoIdDemandaMater.value;
+				var resultconfirm = await meuConfirmPersonalizado("Para novas demandas de contrato MATER ainda não ASSINADO, recomenda-se utilizar a demanda MATER '"+iddemandaMater+"'. Deseja continuar?"); 
+				if(!resultconfirm){						
+						return false;	 
+				}
+			}
+		
+			if(isApostilamentoSelecionado){
+				if(!isProrrog){
+					var msg = "Para demandas de apostilamento, certifique-se que o mesmo já tenha pagamento autorizado. Caso contrário, a demanda deve ser criada como 'contrato MATER', para posterior numeração.";			
+					msg += "\nATENÇÃO: lembrar de indicar se a demanda se trata de 'Reajuste'.";
+					exibirMensagem(msg);
+				}									
 			}
 		}
 				

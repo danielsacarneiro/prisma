@@ -6,12 +6,20 @@ include_once(caminho_util."constantes.class.php");
 try{
 	//inicia os parametros
     inicioComValidacaoUsuario(true);
-
-	$titulo = "RECEBER DEMANDA";
-	setCabecalho($titulo);	
+	
 	
 	$idCampoCaracteristicasDemTramHtml = voDemandaTramitacao::$nmAtrInCaracteristicas;
 	$nmCampoCaracteristicasDemTramHtml = $idCampoCaracteristicasDemTramHtml."[]";	
+	
+	$funcao = getAtributoHTMLGETouPOST(constantes::$ID_REQ_CD_FUNCAO);
+	$titulo = "RECEBER DEMANDA";
+	if(!isAtributoValido($funcao)){
+	    $funcao = voDemanda::$NM_FUNCAO_RECEBER_SEI;
+	}elseif ($funcao == voDemanda::$NM_FUNCAO_TRAMITAR_APOST){
+	    $titulo = "TRAMITAR APOSTILAMENTO";
+	}
+	
+	setCabecalho($titulo);
 	?>
 
 <!DOCTYPE html>
@@ -96,7 +104,7 @@ function filtrarPalavras(texto, tamanhosPermitidos) {
 	
 		<INPUT type="hidden" id="id_contexto_sessao" name="id_contexto_sessao" value=""> 
 		<INPUT type="hidden" id="evento" name="evento" value="">
-		<INPUT type="hidden" id="<?=constantes::$ID_REQ_CD_FUNCAO?>" name="<?=constantes::$ID_REQ_CD_FUNCAO?>" value="<?=voDemanda::$NM_FUNCAO_RECEBER_SEI?>">
+		<INPUT type="hidden" id="<?=constantes::$ID_REQ_CD_FUNCAO?>" name="<?=constantes::$ID_REQ_CD_FUNCAO?>" value="<?=$funcao?>">
 		
 			<TABLE id="table_conteiner" class="conteiner" cellpadding="0" cellspacing="0">
     			<TBODY>

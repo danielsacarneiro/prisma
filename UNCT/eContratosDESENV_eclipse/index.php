@@ -677,16 +677,24 @@ function getSecao($array){
     $colecaoMenuLateral[voContratoEmpenho::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$assinatura);    
     $colecaoMenuLateral["Contratos a vencer|Ano"] = array(dominioIcones::$ID_ICONE => dominioIcones::$prancheta);
     
-    if(isUsuarioAdmin()){
-    	$colecaoMenuLateralDemanda[voDemandaTramitacao::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$engrenagem);
-    	$colecaoMenuLateralTabelas[voMensageriaRegistro::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$carta);
-    }
-     
     $colecaoMenuLateralDemanda["Receber Demandas"] = array(dominioIcones::$ID_ICONE => dominioIcones::$engrenagem
-            , dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"".caminho_funcoesHTML . "demanda/receberDemanda.php\",true,false,false);");
-    
+            , dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"".caminho_funcoesHTML . "demanda/receberDemanda.php\",true,false,false);");    
     $colecaoMenuLateralDemanda["Monitorar SEI/Demandas"] = array(dominioIcones::$ID_ICONE => dominioIcones::$engrenagem
             , dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"".caminho_funcoesHTML . "demanda/monitorarSEI.php\",true,false,false);");
+    
+    $colecaoMenuLateralDemanda[constantes::$CD_CAMPO_SEPARADOR] = array(dominioIcones::$ID_ICONE => "");
+    if(isUsuarioAdmin()){
+        $colecaoMenuLateralDemanda[voDemandaTramitacao::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$engrenagem);
+        $colecaoMenuLateralTabelas[voMensageriaRegistro::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$carta);
+        $colecaoMenuLateralDemanda[constantes::$CD_CAMPO_SEPARADOR] = array(dominioIcones::$ID_ICONE => "");
+        
+        $nmatribFuncao = constantes::$ID_REQ_CD_FUNCAO;
+        $CDfUNCAO = voDemanda::$NM_FUNCAO_TRAMITAR_APOST;
+        $PARAMETROS = "$nmatribFuncao=$CDfUNCAO";
+        $colecaoMenuLateralDemanda["Tramitar Apostilamento"] = array(dominioIcones::$ID_ICONE => dominioIcones::$engrenagem
+                , dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"".caminho_funcoesHTML . "demanda/receberDemanda.php?$PARAMETROS\",true,false,false);");
+        $colecaoMenuLateralDemanda[constantes::$CD_CAMPO_SEPARADOR] = array(dominioIcones::$ID_ICONE => "");
+    }
     
     $colecaoMenuLateralDemanda["Demanda por Usuário"] = array(dominioIcones::$ID_ICONE => dominioIcones::$usuarios
             , dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"".caminho_funcoesHTML."demanda_gestao/detalharDemandaUsuario.php\",true,false,false);");    

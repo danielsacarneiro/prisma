@@ -40,6 +40,12 @@ $nmFiltroExportar = @$_GET [filtroManter::$ID_REQ_NmFiltroExportar];
 if(isAtributoValido($nmFiltroExportar)){
     $filtro = getObjetoSessao($nmFiltroExportar);
     $colecaoPlanilha = $filtro->consultarExportarPlanilha();    
+}elseif($funcao == vodemanda::$NM_FUNCAO_TRAMITAR_APOST){
+    $isOperacaoSemConsultaDemanda = true;
+    $textoDemanda = getAtributoHTMLGETouPOST(voDemanda::$nmAtrTexto);
+    if(isAtributoValido($textoDemanda)){
+        $colecaoPlanilha = explode(";", $textoDemanda);
+    }    
 }elseif($funcao == vodemanda::$NM_FUNCAO_MONITORAR_SEI){
     $textoDemanda = getAtributoHTMLGETouPOST(voDemanda::$nmAtrTexto);
     if(isAtributoValido($textoDemanda)){
@@ -83,35 +89,39 @@ if(!isColecaoVazia($colecaoPlanilha)){
     echoo(getTextoHTMLNegrito($str));
     
     $dbdemanda = new dbDemanda();
-    $qtdprocessadas = 0;
-    foreach ($colecaoPlanilha as $registrobanco){
-        $vodemanda = new voDemanda();
-        $vodemanda->getDadosBanco($registrobanco);
-        
-        try {
-            $chavestr = $vodemanda->getMensagemRetornoTelaSucesso();
-            $numDemandasPorSEI = $registrobanco[filtroManterDemanda::$NmColQtdDemandas];
-            $sei = $vodemanda->prt;
-            $sei = voDemanda::getNumeroPRTComMascara($sei);
-            if($numDemandasPorSEI != 1){
-                throw new excecaoGenerica("Erro operação: $numDemandasPorSEI demandas encontradas para o SEI '$sei'.");
-            }            
+    if($isOperacaoSemConsultaDemanda){
+        echo $dbdemanda->enviarColecaoSEIParaApostilamento($colecaoPlanilha);
+    }else{        
+        $qtdprocessadas = 0;
+        foreach ($colecaoPlanilha as $registrobanco){
+            $vodemanda = new voDemanda();
+            $vodemanda->getDadosBanco($registrobanco);
             
-            if($funcao == vodemanda::$NM_FUNCAO_MONITORAR_SEI){
-                echoo("DEMANDA NÃO SE ENCONTRA NA GEAC! Resp.: " . getTextoHTMLDestacado($registrobanco[filtroManterDemanda::$NM_COL_NOME_RESP_UNCT]));
-                echoo("Setor: " . getTextoHTMLDestacado(dominioSetor::getDescricao($vodemanda->cdSetorAtual)));
-                echoo("Situacao: " . getTextoHTMLDestacado(dominioSituacaoDemanda::getDescricao($vodemanda->situacao)));
-            }else{
-                $vodemanda = $dbdemanda->receberSEIDemanda($vodemanda);
+            try {
+                $chavestr = $vodemanda->getMensagemRetornoTelaSucesso();
+                $numDemandasPorSEI = $registrobanco[filtroManterDemanda::$NmColQtdDemandas];
+                $sei = $vodemanda->prt;
+                $sei = voDemanda::getNumeroPRTComMascara($sei);
+                if($numDemandasPorSEI != 1){
+                    throw new excecaoGenerica("Erro operação: $numDemandasPorSEI demandas encontradas para o SEI '$sei'.");
+                }
+                
+                if($funcao == vodemanda::$NM_FUNCAO_MONITORAR_SEI){
+                    echoo("DEMANDA NÃO SE ENCONTRA NA GEAC! Resp.: " . getTextoHTMLDestacado($registrobanco[filtroManterDemanda::$NM_COL_NOME_RESP_UNCT]));
+                    echoo("Setor: " . getTextoHTMLDestacado(dominioSetor::getDescricao($vodemanda->cdSetorAtual)));
+                    echoo("Situacao: " . getTextoHTMLDestacado(dominioSituacaoDemanda::getDescricao($vodemanda->situacao)));
+                }else{
+                    $vodemanda = $dbdemanda->receberSEIDemanda($vodemanda);
+                }
+                
+                echoo($vodemanda->getMensagemRetornoTelaSucesso());
+                $qtdprocessadas++;
+            } catch (Exception $e) {
+                echoo($chavestr);
+                echoo(getTextoHTMLDestaqueAmarelo($e->getMessage()));
             }
-            
-            echoo($vodemanda->getMensagemRetornoTelaSucesso());
-            $qtdprocessadas++;
-        } catch (Exception $e) {
-            echoo($chavestr);
-            echoo(getTextoHTMLDestaqueAmarelo($e->getMessage()));
+            echoo("");
         }
-        echoo("");
     }
     $qtdprocessadas = complementarZerosAEsquerda($qtdprocessadas);
     echoo("<br>".getTextoHTMLNegrito("$qtdprocessadas demandas processadas!"));

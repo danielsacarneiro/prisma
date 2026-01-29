@@ -440,7 +440,18 @@ function consultarProcessoSEIArray($pArray){
 	return $ret;
 }
 
-/**
+function consultarProcessoSEIUmaUnidade($objWS, $SEI, $idUnid, $SinRetornarUltimoAndamento=null, $SinRetornarUnidadesProcedimentoAberto=null, $SinRetornarAndamentoConclusao=null){
+    if(dominioTabelas::isServicoSEIDisponivel()){
+        $array = array($objWS, $SEI, $idUnid);
+        $array[3] = $SinRetornarUltimoAndamento;
+        $array[4] = $SinRetornarUnidadesProcedimentoAberto;
+        $array[5] = $SinRetornarAndamentoConclusao;
+        $ret = consultarProcessoSEIArray($array);
+    }else{
+        throw new excecaoServicoSEIIndisponivel();
+    }
+    return $ret;
+}/**
  * faz a consulta dos processos SEIs em todas as unidades do usuario registrado no econti
  * @param $objWS
  * @param string $SEI
@@ -450,18 +461,13 @@ function consultarProcessoSEIArray($pArray){
  */
 function consultarProcessoSEIVariasUnidades($objWS, $SEI, $SinRetornarUltimoAndamento=null, $SinRetornarUnidadesProcedimentoAberto=null, $SinRetornarAndamentoConclusao=null){
 	if(dominioTabelas::isServicoSEIDisponivel()){
-		try{
 			$arrayret =  getIdUnidadeSEIUsuarioArray(false);
 			$arrayidund = $arrayret[0]; 
 					
 			foreach ($arrayidund as $idUnid){
 				try{
 				    $log.= "<br>Buscando na unidade '$idUnid'";
-				    $array = array($objWS, $SEI, $idUnid);
-				    $array[3] = $SinRetornarUltimoAndamento;
-				    $array[4] = $SinRetornarUnidadesProcedimentoAberto;
-				    $array[5] = $SinRetornarAndamentoConclusao;
-				    $ret = consultarProcessoSEIArray($array);
+				    $ret = consultarProcessoSEIUmaUnidade($objWS, $SEI, $idUnid, $SinRetornarUltimoAndamento, $SinRetornarUnidadesProcedimentoAberto, $SinRetornarAndamentoConclusao);
 					$achou = true;
 					break;
 				}catch (excecaoUnidadeSemAcessoSEI $ex){
@@ -472,12 +478,7 @@ function consultarProcessoSEIVariasUnidades($objWS, $SEI, $SinRetornarUltimoAnda
 			if(!$achou){
 			    $exnova = new excecaoServicoSEIIndisponivel($log, null, true);
 			    tratarExcecaoSEI($exnova);
-			}
-				
-		}catch(Exception $ex){
-		    throw $ex;
-		}
-				
+			}								
 	}else{
 		throw new excecaoServicoSEIIndisponivel();
 	}
@@ -909,12 +910,31 @@ function getDadosDocumentoSEI($numDoc, $objWS = null){
  * @return string
  */
 function getDadosConsultarSEI($SEI, $objWS=null, $SinRetornarUltimoAndamento=null, $SinRetornarUnidadesProcedimentoAberto=null, $SinRetornarAndamentoConclusao=null){
+    return getDadosConsultarSEIArray(array($SEI, $objWS, $SinRetornarUltimoAndamento, $SinRetornarUnidadesProcedimentoAberto, $SinRetornarAndamentoConclusao));
+}
+/**
+ * 
+ * @param array $pArray
+ * @param string $idUnidadeOperacaoSEI
+ * @return stdClass 
+ */
+function getDadosConsultarSEIArray($pArray, $idUnidadeOperacaoSEI=null){
+    $SEI = $pArray[0];
+    $objWS = $pArray[1];
+    $SinRetornarUltimoAndamento = $pArray[2];
+    $SinRetornarUnidadesProcedimentoAberto = $pArray[3];
+    $SinRetornarAndamentoConclusao = $pArray[4];
+    
     try{
         if(isAtributoValido($SEI)){
             if($objWS == null){
                 $objWS = getObjetoComunicacaoSEI();
-            }                        
-            $ret = consultarProcessoSEIVariasUnidades($objWS, $SEI, $SinRetornarUltimoAndamento, $SinRetornarUnidadesProcedimentoAberto, $SinRetornarAndamentoConclusao); 
+            }
+            if(isAtributoValido($idUnidadeOperacaoSEI)){
+                $ret = consultarProcessoSEIUmaUnidade($objWS, $SEI, $idUnidadeOperacaoSEI, $SinRetornarUltimoAndamento, $SinRetornarUnidadesProcedimentoAberto, $SinRetornarAndamentoConclusao);
+            }else{
+                $ret = consultarProcessoSEIVariasUnidades($objWS, $SEI, $SinRetornarUltimoAndamento, $SinRetornarUnidadesProcedimentoAberto, $SinRetornarAndamentoConclusao);
+            }
         }
     }catch(Exception $ex){
         tratarExcecaoSEI($ex);
@@ -1894,6 +1914,11 @@ function retirarDocumentoBloco($idbloco, $iddoc, $manterBloco=true, $parray=null
     
     $retorno = $passo1 && $passo2 && $passo3;
     return $retorno;
+}
+
+
+function getDespachoSEI($texto, $loginusu){
+    return "$texto". "\nProcesso remetido pelo usuário '$loginusu'.";
 }
 
 

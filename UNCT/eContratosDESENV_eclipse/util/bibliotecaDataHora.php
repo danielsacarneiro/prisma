@@ -612,6 +612,14 @@ function compararDataHora($dataHora1, $dataHora2) {
 	return $retorno;
 }
 
+/**
+ *  0 SE IGUAL
+ *  1 SE INICIO MENOR QUE FIM
+ *  -1 SE INICIO MAIOR QUE FIM
+ * @param string $datainihtml
+ * @param string $datafimhtml
+ * @return number
+ */
 function compararDatas($datainihtml, $datafimhtml){
 	//$timeZone = new DateTimeZone('UTC');
 	

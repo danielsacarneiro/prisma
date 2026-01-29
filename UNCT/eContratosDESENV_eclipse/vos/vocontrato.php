@@ -56,6 +56,7 @@ include_once ("voProcLicitatorio.php");
   	static $ID_REQ_VOCONTRATO_SESSAO = "ID_REQ_VOCONTRATO_SESSAO";  	
 
   	static $ID_REQ_NUM_EMPENHO_AUX = "ID_REQ_NUM_EMPENHO_AUX";
+  	static $ID_REQ_DTASSINATURA_MATER = "ID_REQ_DTASSINATURA_MATER";
   	
   	static $NM_PLANILHA_EXPORTACAO_ROBO_APOST = "Planilha.apost";
   	static $NM_PLANILHA_EXPORTACAO_CONTRATOS_GESTOR_FISCAL = "Anexo_Gestor_fiscal";

@@ -1295,6 +1295,21 @@ function getTextoHTMLInformacoesDemandasArray($colecao, $cor="blue", $sublinhado
 				}				
 				$retorno .= "<br>$texto"
 				. getLinkPesquisa ( "../".$vodemanda::getNmTabela()."/detalhar.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&chave=" . $vodemanda->getValorChaveHTML());
+				
+				$vocontrato = $vodemanda->getContrato();
+				$isMater = isMaterContrato($vocontrato, $vodemanda);
+				//se for MATER, insere a data de assinatura do mater para ser usada como validacao na tela de inclusao de demanda
+				if($isMater){
+				    //como a colecao para info adicionais na tela de demanda se refere a demandas ainda em aberto NAO ASSINADAS
+				    //a regra eh que a data de assinatura aqui SEJA SEMPRE NULA
+				    $dtAssinaturaMater = $vocontrato->dtAssinaturaSQL;
+				    $retorno .= getInputHidden(vocontrato::$ID_REQ_DTASSINATURA_MATER, vocontrato::$ID_REQ_DTASSINATURA_MATER, $dtAssinaturaMater);
+				    $retorno .= getInputHidden(voDemanda::$ID_REQ_IdDemanda, voDemanda::$ID_REQ_IdDemanda, $vodemanda->getIdDemanda());
+				    
+				    if(isAtributoValido($dtAssinaturaMater)){
+				        $retorno .= "<br>".getTextoHTMLDestacado("Data de assinatura DO MATER deveria ser NULA. Informe ao " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR,$cor , false, $cordefundo);
+				    }				    
+				}
 			}
 		}	
 	}
@@ -2993,5 +3008,60 @@ function getColecaoUnidadesAbertasGEAC($colecao){
     return $retorno;
 }
 
+/** 
+ * @param stdClassSEIUnidadeProcedimentoAberto[] $colecao
+ * * @return stdClassSEIUnidadeProcedimentoAberto
+ */
+function getColecaoUnidadesAbertasDILC($colecao){
+    $retorno = null;
+    if(!isColecaoVazia($colecao)){
+        foreach ($colecao as $unidadeAberto){
+            if(dominioTabelas::isUnidadeDILC($unidadeAberto->Unidade->IdUnidade)){
+                $retorno[] = $unidadeAberto;
+            }        
+        }
+    }
+    return $retorno;
+}
 
+/**
+ * analisa o despacho e formata as informacoes para identificar a finalidade do SEI
+ * @param string $texto
+ * @return stdClassAnaliseDespachoApostilamento
+ */
+function analisarDespachoApostilamento(string $texto): stdClassAnaliseDespachoApostilamento
+{
+    include_once ("stdClassAnaliseDespachoApostilamento.php");
+    $resultado = new stdClassAnaliseDespachoApostilamento();
+    
+    // 1. Atributo: isApostilamento
+    // Busca pelas duas expressões exatas mencionadas
+    $patternApostilamento = '/QUANTO (ÀS|À|à|AS|a|A) Nota de Empenho/iu';
+    $resultado->isApostilamento = (bool)preg_match($patternApostilamento, $texto);
+    
+    // 2. Atributo: Empenhos
+    // Busca o padrão "Nota de Empenho" até fechar o parênteses com o número
+    $patternEmpenhos = '/Nota de Empenho .*?\(\d+\)/iu';
+    preg_match_all($patternEmpenhos, $texto, $matchesEmpenhos);
+    $resultado->Empenhos = $matchesEmpenhos[0] ?? [];
+    
+    // 3. Atributo: DocumentosSEI
+    // Captura apenas os dígitos que estão dentro de parênteses
+    $patternSEI = '/\((\d+)\)/';
+    preg_match_all($patternSEI, $texto, $matchesSEI);
+    $resultado->DocumentosSEI = $matchesSEI[1] ?? [];
+    
+    // 4. Atributo: Setores
+    // Captura o que está entre "À" e "PARA"
+    if (preg_match('/À\s+(.*?)\s+PARA/iu', $texto, $matchSetores)) {
+        // Limpamos "E", "," e espaços extras para isolar as siglas
+        $limpo = str_replace([',', ' E ', ' e '], ' ', $matchSetores[1]);
+        $setoresArray = array_filter(explode(' ', $limpo));
+        $resultado->Setores = array_values($setoresArray);
+    } else {
+        $resultado->Setores = [];
+    }
+    
+    return $resultado;
+}
 ?>

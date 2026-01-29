@@ -65,12 +65,23 @@ Class dominioTabelas extends dominio{
 	    return $retorno;
 	}
 	
+	private static function getColecaoCdUnidadeDILC(){
+	    $colecao = static::getColecaoUnidades();
+	    $retorno[] = $colecao[STATIC::$CD_UNID_DILC];	    
+	    $retorno[] = $colecao[STATIC::$CD_UNID_DILC_SEC];
+	    return $retorno;
+	}
+	
 	static function isUnidadeGEACApost($idunidade){
 	    return in_array($idunidade, dominioTabelas::getColecaoCdUnidadeGEAC(true));	    
 	}
 	
 	static function isUnidadeGEAC($idunidade){
 	    return in_array($idunidade, dominioTabelas::getColecaoCdUnidadeGEAC());
+	}
+	
+	static function isUnidadeDILC($idunidade){
+	    return in_array($idunidade, dominioTabelas::getColecaoCdUnidadeDILC());
 	}
 	
 	static function getColecaoNmSetorSEI(){

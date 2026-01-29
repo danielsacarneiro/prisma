@@ -22,9 +22,11 @@ class voDemanda extends voentidade {
 	
 	static $NM_FUNCAO_MONITORAR_SEI = "NM_FUNCAO_MONITORAR_SEI";
 	static $NM_FUNCAO_RECEBER_SEI = "NM_FUNCAO_RECEBER_SEI";
+	static $NM_FUNCAO_TRAMITAR_APOST = "NM_FUNCAO_TRAMITAR_APOST";
 	
 	static $ID_REQ_InNumeracaoTermo = "InNumeracaoTermo";
 	
+	static $ID_REQ_IdDemanda = "ID_REQ_IdDemanda";
 	static $ID_REQ_ColecaoContrato = "ID_REQ_ColecaoContrato";
 	static $ID_REQ_InExibirDemandasAConsolidar = "ID_REQ_InExibirDemandasAConsolidar";
 	static $ID_REQ_InDemandasAConsolidar = "ID_REQ_InDemandasAConsolidar";
@@ -675,8 +677,12 @@ class voDemanda extends voentidade {
 		return $retorno;
 	}
 	
+	function getIdDemanda() {
+	    return formatarCodigoAnoComplementoArgs ( $this->cd, $this->ano, TAMANHO_CODIGOS, null );
+	}
+	
 	function getMensagemComplementarTelaSucesso($registroBanco=null, $comSEIHTML=true, $cominforeduzida=false) {
-		$retorno = "Demanda: " . formatarCodigoAnoComplementoArgs ( $this->cd, $this->ano, TAMANHO_CODIGOS, null );
+	    $retorno = "Demanda: " . $this->getIdDemanda();
 		$vocontrato = $this->getContrato();
 		$tipoDemanda = $this->tipo;
 		$dsTipo = dominioTipoDemanda::getDescricao($tipoDemanda); 

@@ -1977,7 +1977,25 @@ function getRegistroContratoVigenteValido($vocontrato, $dataVigencia, $levantarE
 }
 
 /**
+ * METODO PARA TRAZER O CONTRATO ATUAL / TERMO ATUAL
+ * @param vocontrato $votermo
+ * @param string $dtVigenciahtml
+ * @return vocontrato 
+ */
+function getVOContratoUltimoVigente($votermo, $dtVigenciahtml=null){
+    if(!isAtributoValido($dtVigenciahtml)){
+        $dtVigenciahtml = getDataHoje();
+    }
+    $registrotemp =  getColecaoUltimoContratoDaExecucaoAssinado(clone $votermo, $dtVigenciahtml, true, true, true, true);
+    $registrocontrato = $registrotemp[0];
+    $vocontratoatual = new vocontrato();
+    $vocontratoatual->getDadosBanco($registrocontrato);
+    
+    return $vocontratoatual;    
+}
+/**
  * se $trazerProrrog for true, a consulta retorna inclusive o apost de prorrogacao, novidade na NLCC
+ * METODO PARA TRAZER O CONTRATO ATUAL / TERMO ATUAL
  * @param vocontrato $vocontrato
  * @param string $dataVigencia
  * @param boolean $trazerProrrog
@@ -3234,35 +3252,6 @@ function getNumMesesPrazoTotalContrato($votermo){
 	
 	return $retorno;	
 }
-
-/**usar o getNumMesesUltimaProrrogContratoEventoArray ????
- * pega o termo da ultima prorrogacao
- * @param string $votermo
- * @param string $dtVigencia
- * @return number
- * @deprecated
- */
-function getVOContratoUltimaProrrogacao($votermo, $dtVigencia=null){
-	$filtro = getFiltroContratoModUltimaProrrogacao($votermo, $dtVigencia);	
-	$dbContratoMod = new dbContratoModificacao();	
-	//echooAdmin("DATA VIGENCIA: '$dtVigencia'");
-	$colecao = $dbContratoMod->consultarTelaConsultaFiltro($filtro);
-		
-	if(!isColecaoVazia($colecao)){
-		//var_dump($colecao);
-		//echo "NAO  eh vazia";
-		//var_dump($colecao);
-		$registro = $colecao[0];		
-		$vocontrato = new vocontrato();
-		$vocontrato->getDadosBanco($registro);
-	}else{
-		//echo " eh vazia " . $votermo->sqEspecie;
-		$vocontrato = getContratoMaterVO($votermo);
-	}
-	return $vocontrato;
-}
-
-
 
 /**
  * verifica se existe algum lembrete a exibir do contrato na demanda
