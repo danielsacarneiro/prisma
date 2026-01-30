@@ -82,6 +82,7 @@ include_once ("voProcLicitatorio.php");
   	static $DS_ESPECIE_MATER = "Mater"; 
   		static $ID_REQ_NumDias = "ID_REQ_NumDias";
   		static $ID_REQ_NumDiasExecucao = "ID_REQ_NumDiasExecucao";
+  		static $ID_REQ_NumDiasGarantia = "ID_REQ_NumDiasGarantia";
   		static $ID_REQ_NumMesesUltimaProrrogacao = "ID_REQ_NumMesesUltimaProrrogacao";
   		static $ID_REQ_CAMPO_CONTRATO = "ID_REQ_CAMPO_CONTRATO";
   		static $matrizImportacao;
@@ -115,6 +116,9 @@ include_once ("voProcLicitatorio.php");
 
 		static $nmAtrDtExecucaoInicialContrato =  "ct_dt_execucao_inicio";
 		static $nmAtrDtExecucaoFinalContrato =  "ct_dt_execucao_fim";
+		
+		static $nmAtrDtGarantiaInicial =  "ct_dt_garantia_inicio";
+		static $nmAtrDtGarantiaFinal =  "ct_dt_garantia_fim";
 		
 		static $nmAtrContratadaContrato =  	"ct_contratada";
 		static $nmAtrDocContratadaContrato =  	"ct_doc_contratada";
@@ -160,6 +164,9 @@ include_once ("voProcLicitatorio.php");
 
 		var $dtExecucaoInicialSQL;
 		var $dtExecucaoFinalSQL;
+		
+		var $dtGarantiaInicialSQL;
+		var $dtGarantiaFinalSQL;
 		
 		var $vlMensal;
 		var $vlMensalSQL;
@@ -373,7 +380,10 @@ include_once ("voProcLicitatorio.php");
     			self::$nmAtrDtExecucaoInicialContrato,
     			self::$nmAtrDtExecucaoFinalContrato,    			 
     			
-            self::$nmAtrContratadaContrato,
+    	        self::$nmAtrDtGarantiaInicial,
+    	        self::$nmAtrDtGarantiaFinal,
+    	        
+    	        self::$nmAtrContratadaContrato,
             self::$nmAtrDocContratadaContrato,
             self::$nmAtrNumEmpenhoContrato,
             self::$nmAtrTipoAutorizacaoContrato,
@@ -425,19 +435,23 @@ include_once ("voProcLicitatorio.php");
         return isTermoAutonomo($this);
     }
     
+
     /**
      * utilizada para validar a inclusao dos campos obrigatorios
-     * @return string[]
+     * @param voContratoInfo $vocontratoinfo
+     * @param voDemanda $vodemanda
+     * @return array 
      */
     function getValoresAtributosObrigatorios($vocontratoinfo=null, &$vodemanda = null){    	
     	
+        $caracteristicasTermo = $this->inCaracteristicas;
         $isTermoAutonomo = $this->isTermoAutonomo();
         $isApost = $this->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO;
     	$dtAssinatura = $this->dtAssinatura;
     	
     	$retorno = array(
     			"Dt.Assinatura" => $dtAssinatura,
-    			"Características" => $this->inCaracteristicas,
+    	        "Características" => $caracteristicasTermo,
     			"Dt.Vigencia.Inicial" => $this->dtVigenciaInicial,
     			//"Proc.Licitatorio"=> $this->procLic,
     	);
@@ -471,9 +485,10 @@ include_once ("voProcLicitatorio.php");
     	    //$vocontratoinfo = new voContratoInfo();
     	    $arrayContratoInfo = $vocontratoinfo->getValoresAtributosObrigatorios($this, $vodemanda);
     	    $isEscopo = getAtributoComoBooleano($vocontratoinfo->inEscopo);
+    	    $temGarantia = getAtributoComoBooleano($vocontratoinfo->inTemGarantia);
     	    $isSUiGeneres = existeItemNoArrayOuString(dominioCaracteristicasContratoInfo::$CD_CONTRATO_SUIGENERIS, $vocontratoinfo->inCaracteristicas);
     	    $isSemImpactoFin = existeItemNoArrayOuString(dominioCaracteristicasContratoInfo::$CD_CONTRATO_SEM_IMPACTO_FIN, $vocontratoinfo->inCaracteristicas);
-    	}
+    	}    	
     	
     	if(!in_array($this->tipo, dominioTipoContrato::getColecaoConvenios()) && !$isSemImpactoFin){
     		$retorno["Vl.Mensal"] = $this->vlMensal;
@@ -483,7 +498,7 @@ include_once ("voProcLicitatorio.php");
     	//conforme boletim PGE TAC nao publicamos
     	//Considerando que o boletim PGE 10/2022 sumariza o TAC e nada menciona a respeito da obrigatoriedade da publicação, manteremos sem publicacao
     	//apostilamento nao publica, eh mera declaracao 
-    	$isPublicaTermo = !$isApost && in_array($this->cdEspecie, dominioEspeciesContrato::getColecaoTermosPublicacao($this->inCaracteristicas)) && $this->tipo != dominioTipoContrato::$CD_TIPO_TAC;    	   	
+    	$isPublicaTermo = !$isApost && in_array($this->cdEspecie, dominioEspeciesContrato::getColecaoTermosPublicacao($caracteristicasTermo)) && $this->tipo != dominioTipoContrato::$CD_TIPO_TAC;    	   	
     	
     	if($isSUiGeneres){
     		$this->acrescentarMsgComplementarRetornoTela("Contrato '".dominioCaracteristicasContratoInfo::$DS_CONTRATO_SUIGENERIS."' não valida Dt.Publicação.");
@@ -502,6 +517,13 @@ include_once ("voProcLicitatorio.php");
     	if($isValidarPrazoExecucao){
     		$retorno["Dt.Execução.Inicial"] = $this->dtExecucaoInicialSQL;
     		$retorno["Dt.Execução.Final"] = $this->dtExecucaoFinalSQL;
+    	}
+    	
+    	$isAtualizarGarantia = isAtributoValido($caracteristicasTermo)
+    	&& existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoGarantiaObrigatoria($isEscopo)), $caracteristicasTermo);    	
+    	if($isAtualizarGarantia && $temGarantia){
+    	    $retorno["Dt.Garantia.Inicial"] = $this->dtGarantiaInicialSQL;
+    	    $retorno["Dt.Garantia.Final"] = $this->dtGarantiaFinalSQL;    	    
     	}
     	
     	$retorno = $this->getValoresAtributosObrigatoriosPorEntidade($retorno);
@@ -561,6 +583,9 @@ include_once ("voProcLicitatorio.php");
 		$this->dtExecucaoInicialSQL = $registrobanco[self::$nmAtrDtExecucaoInicialContrato];
 		$this->dtExecucaoFinalSQL = $registrobanco[self::$nmAtrDtExecucaoFinalContrato];
 		
+		$this->dtGarantiaInicialSQL = $registrobanco[self::$nmAtrDtGarantiaInicial];
+		$this->dtGarantiaFinalSQL = $registrobanco[self::$nmAtrDtGarantiaFinal];
+				
 		$this->vlMensal = getMoeda($registrobanco[self::$nmAtrVlMensalContrato]);
 		$this->vlGlobal = getMoeda($registrobanco[self::$nmAtrVlGlobalContrato]);
 		
@@ -651,6 +676,9 @@ include_once ("voProcLicitatorio.php");
 		
 		$this->dtExecucaoInicialSQL = @$_POST[self::$nmAtrDtExecucaoInicialContrato];
 		$this->dtExecucaoFinalSQL = @$_POST[self::$nmAtrDtExecucaoFinalContrato];
+		
+		$this->dtGarantiaInicialSQL = @$_POST[self::$nmAtrDtGarantiaInicial];
+		$this->dtGarantiaFinalSQL = @$_POST[self::$nmAtrDtGarantiaFinal];
 		
 		$this->vlMensal = @$_POST[self::$nmAtrVlMensalContrato];
 		if(isAtributoValido($this->vlMensal)){
@@ -978,6 +1006,9 @@ include_once ("voProcLicitatorio.php");
 		$retorno[self::$nmAtrDtExecucaoInicialContrato]=$this->dtExecucaoInicialSQL;
 		$retorno[self::$nmAtrDtExecucaoFinalContrato]=$this->dtExecucaoFinalSQL;
 		
+		$retorno[self::$nmAtrDtGarantiaInicial]=$this->dtGarantiaInicialSQL;
+		$retorno[self::$nmAtrDtGarantiaFinal]=$this->dtGarantiaFinalSQL;
+		
 		$vlMensal = $this->vlMensalSQL;
 		$vlGlobal = $this->vlGlobalSQL;
 		
@@ -1023,7 +1054,7 @@ include_once ("voProcLicitatorio.php");
 		/*. constantes::$CD_CAMPO_SEPARADOR
 		. "1";*/
 		
-		return $retorno;		
+		return $retorno;
 	}
 	
 	/**

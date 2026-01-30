@@ -1196,17 +1196,21 @@ function existeItemNoArrayOuString($item, $arrayOuString, $casesensitive = true)
 }
 
 function existePeloMenosUmItemNoArrayOuString($item, $arrayOuString, $casesensitive = true){
-	if(!is_array($item)){
-		return existeItemNoArrayOuString($item, $arrayOuString, $casesensitive);
-	}else{
-		foreach ($item as $item_atual){
-			$retorno = existeItemNoArrayOuString($item_atual, $arrayOuString, $casesensitive);
-			if($retorno){
-				break;
-			}
-		}
-	}
-
+    if($arrayOuString == null){
+        return false;
+    }
+    
+    if(!is_array($item)){
+            return existeItemNoArrayOuString($item, $arrayOuString, $casesensitive);
+        }else{
+            foreach ($item as $item_atual){
+                $retorno = existeItemNoArrayOuString($item_atual, $arrayOuString, $casesensitive);
+                if($retorno){
+                    break;
+                }
+            }
+        }        
+    
 	return $retorno;
 }
 

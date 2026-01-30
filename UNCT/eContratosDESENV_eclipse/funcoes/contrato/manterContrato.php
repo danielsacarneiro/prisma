@@ -963,6 +963,27 @@ function iniciar(){
             			readonly> (dias aprox.)
 			</TD>
 			</TR>			
+			
+			<TR>
+            <TH class="campoformulario" nowrap>Garantia:</TH>
+            <TD class="campoformulario" colspan=3>
+            <?php 
+            $nmAtrib = vocontrato::$nmAtrDtGarantiaInicial;
+            echo getInputTextData($nmAtrib, $nmAtrib, $voContrato->dtGarantiaInicialSQL);
+            $nmAtrib = vocontrato::$nmAtrDtGarantiaFinal;
+            echo " a " . getInputTextData($nmAtrib, $nmAtrib, $voContrato->dtGarantiaFinalSQL);            
+            $numDiasGarantia = getQtdDiasEntreDatas($voContrato->dtExecucaoInicialSQL, $voContrato->dtExecucaoFinalSQL, false);
+            ?>		
+            	<INPUT type="text" 
+            	       id="<?=vocontrato::$ID_REQ_NumDiasGarantia?>" 
+            	       name="<?=vocontrato::$ID_REQ_NumDiasGarantia?>" 
+            			value="<?php echo($numDiasGarantia);?>" 
+            			class="camporeadonly" 
+            			size="4" 
+            			readonly> (dias aprox.)
+			</TD>
+			</TR>			
+						
 			<TR>
 			<TH class="campoformulario" nowrap>Dt.Publicacao:</TH>
              <TD class="campoformulario" colspan=3>

@@ -1421,6 +1421,11 @@ class dbcontrato extends dbprocesso {
 	 	 	 	 	 
 	 }	 
 	
+	 /**
+	  * 
+	  * @param vocontrato $voContrato
+	  * @return string
+	  */
 	function getSQLValuesInsert($voContrato) {
 		//$voContrato = new vocontrato();
 		
@@ -1451,6 +1456,9 @@ class dbcontrato extends dbprocesso {
 		
 		$retorno .= $this->getVarComoData ( $voContrato->dtExecucaoInicialSQL ) . ",";
 		$retorno .= $this->getVarComoData ( $voContrato->dtExecucaoFinalSQL ) . ",";
+		
+		$retorno .= $this->getVarComoData ( $voContrato->dtGarantiaInicialSQL) . ",";
+		$retorno .= $this->getVarComoData ( $voContrato->dtGarantiaFinalSQL) . ",";
 		
 		$retorno .= $this->getVarComoString ( $voContrato->contratada ) . ",";
 		$retorno .= $this->getVarComoString ( $voContrato->docContratada ) . ",";
@@ -1485,6 +1493,11 @@ class dbcontrato extends dbprocesso {
 		return $retorno;
 	}
 	
+	/**
+	 * 
+	 * @param vocontrato $voContrato
+	 * @return string
+	 */
 	function getSQLValuesUpdate($voContrato) {
 		$retorno = "";
 		$sqlConector = "";
@@ -1567,6 +1580,12 @@ class dbcontrato extends dbprocesso {
 			$retorno .= $sqlConector . vocontrato::$nmAtrDtExecucaoFinalContrato . " = " . $this->getVarComoData($voContrato->dtExecucaoFinalSQL );
 			$sqlConector = ",";
 				
+			$retorno .= $sqlConector . vocontrato::$nmAtrDtGarantiaInicial . " = " . $this->getVarComoData($voContrato->dtGarantiaInicialSQL);
+			$sqlConector = ",";
+			
+			$retorno .= $sqlConector . vocontrato::$nmAtrDtGarantiaFinal . " = " . $this->getVarComoData($voContrato->dtGarantiaFinalSQL);
+			$sqlConector = ",";
+			
 			$retorno .= $sqlConector . vocontrato::$nmAtrDtAssinaturaContrato . " = " . $this->getVarComoData ( $voContrato->dtAssinatura );
 			$sqlConector = ",";
 

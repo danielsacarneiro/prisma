@@ -3758,7 +3758,7 @@ class dbDemanda extends dbprocesso {
 	        
 	        //por enqt permite para apenas uma unidade aberta
 	        if($qtdUnidades > 1){
-	            return validaLevantaExcecao(new excecaoGenerica("Processamento permitido para apenas UMA unidade de contratos.",0, null, $voDemanda), $levantarExcecao);
+	            return validaLevantaExcecao(new excecaoGenerica("Processamento $seihtml permitido para apenas UMA unidade de contratos.",0, null, $voDemanda), $levantarExcecao);
 	        }
 	        
 	        $unidadeAberto =  $colecaoDILC[0];
@@ -3768,7 +3768,7 @@ class dbDemanda extends dbprocesso {
 	        $isunidadeDILC = dominioTabelas::isUnidadeDILC($idunidade);
 	        
 	        if(!$isunidadeDILC){
-	            return validaLevantaExcecao(new excecaoGenerica("Processamento permitido apenas para a unidade '$idunidade'.", 0, null, $voDemanda), $levantarExcecao);
+	            return validaLevantaExcecao(new excecaoGenerica("Processamento $seihtml permitido apenas para a unidade '$idunidade'.", 0, null, $voDemanda), $levantarExcecao);
 	        }
 	        
 	        $usuAtribuicao = $unidadeAberto->UsuarioAtribuicao;
@@ -3789,12 +3789,12 @@ class dbDemanda extends dbprocesso {
 	         }	         
 	        
 	        if(!isAtributoValido($despacho)){
-	            return validaLevantaExcecao(new excecaoGenerica("Despacho SEI não reconhecido.", 0, null, $voDemanda), $levantarExcecao);
+	            return validaLevantaExcecao(new excecaoGenerica("Despacho SEI $seihtml não reconhecido.", 0, null, $voDemanda), $levantarExcecao);
 	        }
 	        
 	        $loginusu = getLoginDeEmail($vousuarioinfo->email);
 	        if(!isAtributoValido($loginusu )){
-	            return validaLevantaExcecao(new excecaoGenerica("Login do usuário SEI não identificado", 0, null, $voDemanda), $levantarExcecao);
+	            return validaLevantaExcecao(new excecaoGenerica("Login do usuário SEI $seihtml não identificado", 0, null, $voDemanda), $levantarExcecao);
 	        }
 	        // FORMATA DESPACHO DO SEI CONSULTADO
 	        $dados = analisarDespachoApostilamento($despacho);

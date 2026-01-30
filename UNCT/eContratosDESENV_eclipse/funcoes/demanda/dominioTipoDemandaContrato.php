@@ -264,6 +264,15 @@ class dominioTipoDemandaContrato extends dominio {
 	
 		return $retorno;
 	}
+		
+	static function getColecaoGarantiaObrigatoria($isEscopo=false) {
+	    $array1 = static::getColecaoAumentoDespesa();	    	    
+	    //o array_merge da erro nao detectado
+	    $retorno = array_merge_keys($array1, static::getColecaoAlteraVigencia(false, false, $isEscopo));
+	    	    
+	    return $retorno;
+	}
+	
 	
 	/**
 	 * usado para retornar os contratos que venvcem em breve no relatorio diario
