@@ -273,7 +273,7 @@ function confirmar() {
             			size="4" 
             			readonly> (dias aprox.)
 			</TD>
-            <TH class="campoformulario" nowrap>Data.Publicação:</TH>
+            <TH class="campoformulario" nowrap>Data.Publicação:<br>Garantia:</TH>
             <TD class="campoformulario" colspan="1">
             	<INPUT type="text" 
             	       id="<?=vocontrato::$nmAtrDtPublicacaoContrato?>" 
@@ -282,6 +282,23 @@ function confirmar() {
             			class="camporeadonly" 
             			size="10" 
             			maxlength="10" <?=$readonly?>>
+            
+            <?php 
+            $nmAtrib = vocontrato::$nmAtrDtGarantiaInicial;
+            echo "<br>" 
+                . getInputTextData($nmAtrib, $nmAtrib, $voContrato->dtGarantiaInicialSQL, "camporeadonly");
+            $nmAtrib = vocontrato::$nmAtrDtGarantiaFinal;
+            echo " a " . getInputTextData($nmAtrib, $nmAtrib, $voContrato->dtGarantiaFinalSQL, "camporeadonly");            
+            $numDiasGarantia = getQtdDiasEntreDatas($voContrato->dtExecucaoInicialSQL, $voContrato->dtExecucaoFinalSQL, false);
+            ?>		
+            	<INPUT type="text" 
+            	       id="<?=vocontrato::$ID_REQ_NumDiasGarantia?>" 
+            	       name="<?=vocontrato::$ID_REQ_NumDiasGarantia?>" 
+            			value="<?php echo($numDiasGarantia);?>" 
+            			class="camporeadonly" 
+            			size="4" 
+            			readonly> (dias aprox.)
+			
 			</TD>			
         </TR>       
 		<TR>

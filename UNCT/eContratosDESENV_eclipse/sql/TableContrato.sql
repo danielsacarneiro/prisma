@@ -31,6 +31,9 @@ CREATE TABLE contrato (
     ct_dt_vigencia_fim DATE,    
     ct_dt_execucao_inicio DATE,
 	ct_dt_execucao_fim DATE,
+    
+    ct_dt_garantia_inicio DATE,
+    ct_dt_garantia_fim DATE,
 
 	ct_dt_proposta DATE NULL,
     ct_contratada VARCHAR(300),
@@ -73,6 +76,12 @@ CREATE TABLE contrato (
 	ON DELETE RESTRICT
 	ON UPDATE RESTRICT
 );
+
+ALTER TABLE contrato ADD COLUMN ct_dt_garantia_inicio DATE AFTER ct_dt_execucao_fim;
+ALTER TABLE contrato ADD COLUMN ct_dt_garantia_fim DATE AFTER ct_dt_garantia_inicio;
+ALTER TABLE contrato_hist ADD COLUMN ct_dt_garantia_inicio DATE AFTER ct_dt_execucao_fim;
+ALTER TABLE contrato_hist ADD COLUMN ct_dt_garantia_fim DATE AFTER ct_dt_garantia_inicio;
+
 ALTER TABLE contrato ADD COLUMN in_desativado CHAR(1) NOT NULL DEFAULT 'N' AFTER cd_usuario_ultalt;
 ALTER TABLE contrato ADD COLUMN ct_in_caracteristicas VARCHAR(150) AFTER ct_in_importacao;
 ALTER TABLE contrato ADD COLUMN ct_in_pge_padronizado CHAR(1) NOT NULL AFTER ct_in_caracteristicas;
@@ -154,6 +163,9 @@ CREATE TABLE contrato_hist (
     ct_dt_vigencia_fim DATE,    
     ct_dt_execucao_inicio DATE,
 	ct_dt_execucao_fim DATE,
+    
+	ct_dt_garantia_inicio DATE,
+    ct_dt_garantia_fim DATE,
 
 	ct_dt_proposta DATE NULL,
     ct_contratada VARCHAR(300),
@@ -189,11 +201,6 @@ CREATE TABLE contrato_hist (
     
     CONSTRAINT pk PRIMARY KEY (hist)
 );
-ALTER TABLE contrato_hist ADD COLUMN ct_in_caracteristicas VARCHAR(150) AFTER ct_in_importacao;
-ALTER TABLE contrato_hist ADD COLUMN ct_in_pge_padronizado CHAR(1) NOT NULL AFTER ct_in_caracteristicas;
-alter table contrato_hist modify ct_cdmod_processo_lic VARCHAR(4) NULL;
-alter table contrato_hist modify ct_in_pge_padronizado CHAR(1) NULL;
-
 ALTER TABLE contrato_hist ADD COLUMN ct_dt_execucao_inicio DATE NULL AFTER ct_dt_vigencia_fim;
 ALTER TABLE contrato_hist ADD COLUMN ct_dt_execucao_fim DATE NULL AFTER ct_dt_execucao_inicio;
 alter table contrato_hist modify ct_num_empenho VARCHAR(450);
