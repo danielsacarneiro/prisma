@@ -45,11 +45,8 @@ try{
 	
 	//listarContratosProgramaIntegridadeObrigatorio();
 	
-	$textoExemplo = "À COI, SULIC E UNCE PARA CONHECIMENTO E PROVIDÊNCIAS, para anexar ao contrato as Nota de Empenho 2026NE000080 PROAR ARCONDICIONADOS LTDA-ME (111122) + Nota de Empenho 2026NE000081 PROAR ARCONDICIONADOS LTDA-ME (222233) E Nota de Empenho 2026NE000082 A. DE GUSMAO LYRA NETO LTDA (44455).";
 	
-	$dados = analisarDespachoApostilamento($textoExemplo);
-	
-	varDumpAdmin($dados);
+	varDumpAdmin(dominioCaracteristicasContrato::getColecaoGarantiaObrigatoria());
 	
 	
 	//imprimeColecao($reteorno);

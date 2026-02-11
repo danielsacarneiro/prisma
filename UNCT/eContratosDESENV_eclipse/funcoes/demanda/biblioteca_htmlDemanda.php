@@ -731,7 +731,7 @@ function mostrarGridDemanda($colecaoTramitacao, $isDetalhamento) {
 				$html .= "<TD class='tabeladados' nowrap>$seilink</TD> \n";
 				$html .= "<TD class='tabeladados'>" . $respUNCT . "</TD> \n";
 				$html .= "<TD class='tabeladados' nowrap>" . getData ( $voAtual->dtReferencia ) . "</TD> \n";
-				$html .= "<TD class='tabeladados' nowrap>" . getData ( $voAtual->dhInclusao ) . "</TD> \n";
+				$html .= "<TD class='tabeladados'>" . getDataHora($voAtual->dhInclusao ) . "</TD> \n";
 				
 				$html .= "</TR> \n";
 				
@@ -2146,12 +2146,14 @@ function atualizarArquivoPublicacaoContratoTexto($datahtmlpublicacao, $arquivopu
         $datas = converterDatasExtensoParaPadrao($texto);
         $datas = array_unique($datas);
         
-        if(sizeof($datas) != 1){
-            $colecaodatas = getColecaoComoStringFormatada($datas, true);
-            throw new excecaoAtributoInvalido("Mais de uma data de publicação reconhecida no texto. Favor informar a data correta manualmente!<br>Datas: $colecaodatas");
-        } 
-        
-        $datahtmlpublicacao = $datas[0];
+        if(!isAtributoValido($datahtmlpublicacao)){
+            if(sizeof($datas) != 1){
+                $colecaodatas = getColecaoComoStringFormatada($datas, true);
+                throw new excecaoAtributoInvalido("Mais de uma data de publicação reconhecida no texto. Favor informar a data correta manualmente!<br>Datas: $colecaodatas");
+            }            
+        }else{
+            $datahtmlpublicacao = $datas[0];
+        }        
         
         if($texto === false){
             throw new excecaoGenerica("Erro ao recuperar dados do arquivo de publicação!");
@@ -2682,10 +2684,14 @@ function retirarDocDemandaBlocoSEI($colecaoDocs){
  * 
  * @param voDemanda $voDemanda
  * @param dbDemanda $dbconexaoDemandaOpcional
+ * @param voDemandaTramitacao $vodemandatram
  */
-function validaFechamentoDemandaSEI($voDemanda, $dbconexaoDemandaOpcional = null){
+function validaFechamentoDemandaSEI($voDemanda, $dbconexaoDemandaOpcional = null, $vodemandatram=null){
     //varDumpAdmin($voDemanda);
     //$voDemanda = new voDemanda();
+    if($vodemandatram == null && $voDemanda instanceof voDemandaTramitacao){
+        $vodemandatram = clone $voDemanda;
+    }
     $SEI = $voDemanda->prt;
     
     $filtro = new filtroManterDocumento(false);
@@ -2751,31 +2757,59 @@ function validaFechamentoDemandaSEI($voDemanda, $dbconexaoDemandaOpcional = null
 									<br>Após, indique na demanda que o termo foi '" . dominioFaseDemanda::$DS_REGISTRADO . "', fechando-a em seguida | Fase demanda: '".$voDemanda->fase."' .", null, null, $voDemanda);
         }        
     }    
-            
+          
+    $isSituacaoEncerrarSEI = existeItemNoArrayOuString($voDemanda->situacao, array_keys(dominioSituacaoDemanda::getColecaoEncerrada()));
+    $isTramMesmoSetor = isDemandaTramitacaoMesmoSetor($voDemanda, $vodemandatram);
+    $arraySetorDestinoSEI = getUnidadeSEIDestinoDemanda($vodemandatram);
+    $arraySetorDestinoSEI = removerItensVaziosArray($arraySetorDestinoSEI);
+    $permiteFechamentoSEIAutomatico = $isSituacaoEncerrarSEI && $isTramMesmoSetor && $arraySetorDestinoSEI != null && sizeof($arraySetorDestinoSEI) == 1;
+    if($permiteFechamentoSEIAutomatico){
+        $idUnidadeFechamento = $arraySetorDestinoSEI[0];
+    }
+    
     if(!$permiteSEIAberto && isAtributoValido($SEI)){
         //o SEI deve ser fechado tambem, porque eh a unica demanda relacionada a ele, entao ele nao pode ficar aberto
         $ret = getDadosConsultarSEI($SEI, $objWS);
         $array = getIdUnidadesRetornoSEIConsulta($ret);
-        //varDumpAdmin($array);
-        if(!isColecaoVazia($array)){            
-            $arrayUnidades = dominioTabelas::getColecaoUnidades();
-            $colecaoUnidadeAVerificar[] = $arrayUnidades[dominioTabelas::$CD_UNID_GEAC];
-            $colecaoUnidadeAVerificar[] = $arrayUnidades[dominioTabelas::$CD_UNID_GEAC_APOST];
-            foreach ($array as $unid){
-                $seiAbertoGEAC = in_array($unid, $colecaoUnidadeAVerificar);
-                $chave = array_search($unid, $arrayUnidades);
-                //varDumpAdmin("chave " . $chave);
-                
-                if($chave !== false){
-                    $setores = dominioTabelas::getDescricaoStatic($chave, dominioTabelas::getColecaoNmSetorSEI());
-                }
-                //varDumpAdmin($seiAbertoGEAC);
-                if($seiAbertoGEAC){
-                    if(!isAtributoValido($setores)){
-                        $setores = "GEAC|GEAC-APOSTILAMENTO";
+        $isSEIAbertoUnidadeFechamento = $array != null && isAtributoValido($idUnidadeFechamento) && in_array($idUnidadeFechamento, $array);        
+        //TENTA FECHAR AUTOMATICAMENTE BASEADO NOS PARAMETROS DETERMINADOS ACIMA
+        $permiteFechamentoSEIAutomatico = $permiteFechamentoSEIAutomatico && $isSEIAbertoUnidadeFechamento;        
+        
+        if($permiteFechamentoSEIAutomatico){
+            //throw new excecaoGenerica("CAAAAAAAALMA permite $permiteFechamentoSEIAutomatico idunid $idUnidadeFechamento mesmosetor $isTramMesmoSetor");
+            $despachoSEI = $vodemandatram->textoTram;
+            if(!isAtributoValido($despachoSEI)){
+                $despachoSEI = "Ciência da conclusão.";
+            }
+            lancarAndamentoSEI($SEI, $despachoSEI, array($objWS, $idUnidadeFechamento));
+            $ret = concluirProcessoSEI($objWS, $SEI, $idUnidadeFechamento);
+            $msgFechamentoSEI = getMsgHTMLSucesso("SEI '$SEI' encerrado automaticamente na unidade '$idUnidadeFechamento'.");
+            if(!$ret){
+                $msgFechamentoSEI = getMsgHTMLErro("ERRO ao encerrar automaticamente '$SEI' na unidade '$idUnidadeFechamento'.");
+            }
+            $voDemanda->acrescentarMsgComplementarRetornoTela($msgFechamentoSEI);
+            
+        }else{
+            if(!isColecaoVazia($array)){
+                $arrayUnidades = dominioTabelas::getColecaoUnidades();
+                $colecaoUnidadeAVerificar[] = $arrayUnidades[dominioTabelas::$CD_UNID_GEAC];
+                $colecaoUnidadeAVerificar[] = $arrayUnidades[dominioTabelas::$CD_UNID_GEAC_APOST];
+                foreach ($array as $unid){
+                    $seiAbertoGEAC = in_array($unid, $colecaoUnidadeAVerificar);
+                    $chave = array_search($unid, $arrayUnidades);
+                    //varDumpAdmin("chave " . $chave);
+                    
+                    if($chave !== false){
+                        $setores = dominioTabelas::getDescricaoStatic($chave, dominioTabelas::getColecaoNmSetorSEI());
                     }
-                    throw new excecaoGenerica("Fechamento não permitido: o SEI '$SEI' da demanda encontra-se aberto nos setores relacionados ($setores), sem outra demanda associada.
+                    //varDumpAdmin($seiAbertoGEAC);
+                    if($seiAbertoGEAC){
+                        if(!isAtributoValido($setores)){
+                            $setores = "GEAC|GEAC-APOSTILAMENTO";
+                        }
+                        throw new excecaoGenerica("Fechamento não permitido: o SEI '$SEI' da demanda encontra-se aberto nos setores relacionados ($setores), sem outra demanda associada.
 							<br>Encerre-o também nos setores relacionados OU inclua nova demanda associada ao mesmo SEI.");
+                    }
                 }
             }
         }
@@ -3063,5 +3097,42 @@ function analisarDespachoApostilamento(string $texto): stdClassAnaliseDespachoAp
     }
     
     return $resultado;
+}
+
+/**
+ * 
+ * @param voDemanda $vo
+ * @param voDemandaTramitacao $vodemandatram
+ * @return boolean
+ */
+function isDemandaTramitacaoMesmoSetor($vo, $vodemandatram){
+    $cdSetorDestino = $vo->cdSetorDestino;
+    $cdSetorAtual =  $vo->cdSetorOrigem;
+    if($vodemandatram != null){
+        $cdSetorAtual = $vodemandatram->cdSetorOrigem;
+    }
+    $isTramMesmoSetor = $cdSetorDestino == $cdSetorAtual;
+    return $isTramMesmoSetor;
+}
+
+/**
+ * 
+ * @param voDemandaTramitacao $voDemandaTramitacao
+ * @return array
+ */
+function getUnidadeSEIDestinoDemanda($voDemandaTramitacao){    
+    $unidadedestino = $voDemandaTramitacao->unidadedestino;
+    if(!isAtributoValido($unidadedestino)){
+        $unidadedestino = getAtributoHTMLGETouPOST(voDemandaTramitacao::$nmAtrIdUnidadeSEIEnvio);        
+    }    
+    if(!isAtributoValido($unidadedestino)){
+        return null;
+    }
+    
+    if(!is_array($unidadedestino)){
+        $unidadedestino = explode(voDemandaTramitacao::$CD_CAMPO_SEPARADOR_UNIDADES_SEI, $unidadedestino);
+    }   
+    
+    return $unidadedestino;
 }
 ?>

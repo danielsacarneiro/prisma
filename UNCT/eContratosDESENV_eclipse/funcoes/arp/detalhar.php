@@ -228,35 +228,27 @@ function confirmar() {
             class="camporeadonly" size="15" readonly>
             </TD>
         </TR>
-        <?php
-        if(!$isInclusao){
-        ?>
-			<TR>
-		        <TH class="campoformulario" nowrap width="1%">Documento:</TH>
-		        <?php
-		        //$arrayRetorno = getHTMLDocumentosContrato($voContrato, false, true);
-		        $temDocsAExibir = $arrayRetorno[0];
-		        $docsAexibir = $arrayRetorno[1];
-		        ?>
-				<TD class="campoformulario" colspan=3>
-				<TABLE id="table_filtro" class="filtro" cellpadding="0" cellspacing="0">
-					<TR>
-				<?php
-				echo $docsAexibir;
-				?>			
-					</TR>
-			    </TABLE>
-				</TD>								
-			</TR>	
-        <?php
-        }
-        ?>					
 			<TR>
             <TH class="campoformulario" nowrap>Objeto:</TH>
             <TD class="campoformulario" colspan="3">
 				<textarea rows=5 cols="80" id="<?=voARP::$nmAtrObs?>" name="<?=voARP::$nmAtrObs?>" class="camporeadonly" readonly><?php echo($vo->obs);?></textarea>
 			</TD>
-        </TR>  
+        </TR>
+		<TR>
+		     <TH class="campoformulario" nowrap width="1%">Documento:</TH>
+		        <?php
+		        /*$endereco = $voContrato->getLinkDocumento();
+		        $enderecoMinuta = $voContrato->getLinkMinutaDocumento();
+		        $isContratoPlanilha = $voContrato->importacao != constantes::$CD_NAO;
+		        
+		        $arrayRetorno = getHTMLDocumentosContratoAssinaturaSEI($voContrato);
+		        $temDocsAExibir = $arrayRetorno[0];
+		        $docsAexibir = $arrayRetorno[1]; 
+		        $temdocPDF = $arrayRetorno[3];*/
+		        $docsAexibir = "Em construção";
+		        echo "<TD class='campoformulario' colspan=3>" .  $docsAexibir . "</TD>"; 
+				?>													
+			</TR>  
 <TR>
 	<TD halign="left" colspan="4">
 	<DIV class="textoseparadorgrupocampos">&nbsp;</DIV>

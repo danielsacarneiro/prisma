@@ -96,7 +96,7 @@ function getDataHora($dataSQL) {
 }
 
 function getData($dataSQL) {
-	return getDataHoraParam($dataSQL, false);
+    return getDataHoraParam($dataSQL, false);
 }
 
 function isDataValidaNaoVazia($dataSQL, $temHora=false) {

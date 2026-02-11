@@ -973,6 +973,18 @@ function removerItensVaziosColecao($recordset){
 	return $retorno;
 }
 
+/**
+ * MAIS SIMPLES QUE A removerItensVaziosColecao
+ * @param array $recordset
+ * @return array
+ */
+function removerItensVaziosArray($recordset){
+    if($recordset != null){
+        $resultado = array_filter($recordset);
+    }    
+    return $resultado;
+}
+
 function getArrayComoStringCampoSeparador($array, $campoSeparador = CAMPO_SEPARADOR) {
 	return voentidade::getArrayComoStringCampoSeparador($array, $campoSeparador);
 }

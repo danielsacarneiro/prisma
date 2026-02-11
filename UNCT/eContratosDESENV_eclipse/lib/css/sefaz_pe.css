@@ -1771,6 +1771,25 @@ DIV.headertabeladados, DIV.headertabeladadosazulescuro {
 	vertical-align: top;
 }
 
+DIV.moldura-texto {
+        /* Bordas circulares e Moldura */
+        border: 2px solid #333;
+        border-radius: 15px;
+        padding: 5px 8px;
+        
+        /* Preserva quebras de linha e espaços do PHP */
+        /* white-space: pre-wrap;*/ 
+        word-wrap: break-word;
+        
+        /* Cores e Estética */
+        background-color: #f0f8ff; /* Altere aqui a cor de fundo */
+        color: #333;
+        font-family: sans-serif;
+        display: inline-block; /* Faz a moldura envolver apenas o conteúdo */
+        min-width: 100px;
+        max-width: 80%;
+        }
+
 DIV.headertabeladadosazulescuro {
 		/* old #003366*/
 	background-color: #1A2D57;

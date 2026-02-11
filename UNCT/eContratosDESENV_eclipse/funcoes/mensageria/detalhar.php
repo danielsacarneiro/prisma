@@ -178,8 +178,7 @@ function confirmar() {
 	        </TR>	        
 			<TR>
 	            <TH class="campoformulario" nowrap width="1%">Observação:</TH>
-	            <TD class="campoformulario" colspan="3"><textarea rows="5" cols="80" id="<?=voMensageria::$nmAtrObs?>" name="<?=voMensageria::$nmAtrObs?>" class="camporeadonly" readonly><?=$vo->obs?></textarea>
-				</TD>
+	            <TD class="campoformulario" colspan="3" width="80%"><div class="moldura-texto" style="background-color: #e8f5e9;"><?=exibirTextoHTMLFormatado($vo->obs)?></div></TD>
 	        </TR>				        
 <TR>
 	<TD halign="left" colspan="4">

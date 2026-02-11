@@ -146,7 +146,18 @@ function isFormularioValido() {
 		exibirMensagem("<?=voContratoInfo::getTextoAlertaContratoMaodeObra()?>");
 		campoTemGarantia.focus();
 		return false;			
+	}
+
+	var campoSeraProrrog = getElementByIdValido("<?=voContratoInfo::$nmAtrInSeraProrrogado?>");
+	var isSeraProrrog = campoSeraProrrog.value;
+	if(isSeraProrrog == "N"){
+		var confirma = confirm("ATENÇÃO: contratos 'NÃO PRORROGÁVEIS' devem ser exceção. Deseja continuar com a indicação de não prorrogação?");
+		if(!confirma){
+			campoSeraProrrog.focus();
+			return false;
+		}
 	}	
+		
 
 	if(!isCheckBoxSelecionado(nmCampoCaracteristicas, true)){
 		exibirMensagem("Selecione pelo menos um item no 'checkbox' 'Características'.");		

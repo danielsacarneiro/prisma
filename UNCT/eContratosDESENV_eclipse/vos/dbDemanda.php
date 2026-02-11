@@ -1836,11 +1836,12 @@ class dbDemanda extends dbprocesso {
 	
 	/**
 	 * so sera permitido alterar dados da demanda (e nao da tramitacao) se as condicionantes forem resolvidas
-	 *         	
+	 * @param voDemanda $vo        	
+	 * @param voDemanda $voDemandaBase
 	 * @throws excecaoGenerica
 	 */
 	function validaCondicionantesJuridicas($vo, $voDemandaBase) {
-		$isSituacaoPermiteTramitacaoCondicionada = ! (in_array ( $vo->situacao, dominioSituacaoDemanda::getColecaoNaoPermiteTramitacaoCondicionada () ));
+		$isSituacaoPermiteTramitacaoCondicionada = ! in_array($vo->situacao, dominioSituacaoDemanda::getColecaoNaoPermiteTramitacaoCondicionada () );
 		$isCondicionanteVistoBase = isAtributoValido ( $voDemandaBase->fase ) && existeItemNoArrayOuString ( dominioFaseDemanda::$CD_VISTO_JURIDICO_CONDICIONADO, $voDemandaBase->fase );
 		$temVistoATJACondicionado = isAtributoValido ( $vo->fase ) && existeItemNoArrayOuString ( dominioFaseDemanda::$CD_VISTO_JURIDICO_CONDICIONADO, $vo->fase );
 		$retirouCondicionante = $isCondicionanteVistoBase && ! $temVistoATJACondicionado;
@@ -1858,16 +1859,16 @@ class dbDemanda extends dbprocesso {
 			}
 		}
 		
-		if (! $isAutoridadeTramitacao) {
+		if (! $isAutoridadeTramitacao && !$isSituacaoPermiteTramitacaoCondicionada) {
 			if ($incluiuCondicionante || $retirouCondicionante) {
 				throw new excecaoGenerica ( "Usuário não tem permissão para alteração da condicionante. Verifique com a autoridade superior." );
 			}
 			// if(!$isAutoridadeTramitacao && $temVistoATJACondicionado && !$isSituacaoPermiteTramitacaoCondicionada){
 			if ($temVistoATJACondicionado) {
-				throw new excecaoGenerica ( "Alteração de demanda inválido. Resolva as condicionantes ao visto jurídico, solicitando, posteriormente, liberação à '" . dominioSetor::$DS_SETOR_GEAC . "'." );
+				throw new excecaoGenerica ( "Alteração de demanda não permitida: resolva as condicionantes ao visto jurídico, solicitando, posteriormente, liberação ao analista responsável." );
 			}
 		} elseif ($temVistoATJACondicionado) {
-			$vo->setMsgComplementarRetornoTela ( "<br>ATENÇÃO: Há condicionantes a serem atendidas.", false );
+		    $vo->acrescentarMsgComplementarRetornoTela(getMsgHTMLErro("ATENÇÃO: Há condicionantes a serem atendidas."));
 		}
 	}
 	function validarAlteracao($vo) {
@@ -1966,11 +1967,12 @@ class dbDemanda extends dbprocesso {
 		
 		//$vo = new voDemandaTramitacao();
 		$cdSetorDestino = $vo->cdSetorDestino;
-		$cdSetorAtual = $cdSetorOrigem = $vo->cdSetorOrigem;
+		$cdSetorAtual = $vo->cdSetorOrigem;
 		if($vodemandatram != null){
 			$cdSetorAtual = $vodemandatram->cdSetorOrigem;
 		}
-		$isTramMesmoSetor = $cdSetorDestino == $cdSetorAtual;
+		//$isTramMesmoSetor = $cdSetorDestino == $cdSetorAtual;		
+		$isTramMesmoSetor = isDemandaTramitacaoMesmoSetor($vo, $vodemandatram);
 		
 		//varDumpAdmin($vodemandatram);
 		
@@ -2403,7 +2405,7 @@ class dbDemanda extends dbprocesso {
 			}
 			
 			//valida se o SEI deve permanecer aberto na GEAC ou encerrado
-			validaFechamentoDemandaSEI($vo, $this);			
+			validaFechamentoDemandaSEI($vo, $this, $vodemandatram);			
 							
 		}
 		

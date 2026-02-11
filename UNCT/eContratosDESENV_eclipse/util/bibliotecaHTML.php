@@ -3524,6 +3524,7 @@ function getMsgHTMLErro($texto, $cordefundo="yellow"){
     return getTextoHTMLDestacado($texto, "red", true, $cordefundo);
 }
 
-
-
+function exibirTextoHTMLFormatado($texto){
+    return nl2br(htmlspecialchars($texto));
+}
 

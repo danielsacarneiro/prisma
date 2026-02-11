@@ -1440,7 +1440,7 @@ class dbDemandaTramitacao extends dbprocesso {
 					if($isenvioSEIDemanda){
 					    $seiupload = $seiDemanda;
 						$arraytemp = $this->enviarDocSEIVODoc($objWS, $vo, $vodoc, $seiupload);   
-						$numDocSEIUpload = $arraytemp[0]; 
+						$numDocSEIDemanda = $numDocSEIUpload = $arraytemp[0]; 
 						$nmarquivoupload = $arraytemp[3];
 						$envioSEIDemandaOK = true;
 					}
@@ -1471,9 +1471,9 @@ class dbDemandaTramitacao extends dbprocesso {
 							    $arraytemp = $this->enviarDocSEIVODoc($objWS, $vo, $vodoc, $seiregistro, null,$concluirSEI,$criarSEISENaoExistir, $seiDemanda); 
 								//enviarDocSEIVODoc($objWS, $voPrincipal, $vodoc, $SEI, $serieDocSEI=null,$concluirSEIAOFinal=false, $criarSEISeNaoExistir=false, $SEIRelacionado=null) 
 							}
-							$numDocSEI = $arraytemp[0];	
+							$numDocSEIRegistro = $arraytemp[0];
 						}catch(Exception $ex){
-							$msgSEIRegistro = "ERRO SEI.REGISTRO: verifique se é necessário refazer a operação.";
+						    $msgSEIRegistro = getMsgHTMLErro("ERRO SEI.REGISTRO: verifique se é necessário refazer a operação.");
 							if($envioSEIDemandaOK){
 								//isso quer dizer que houve envio com sucesso dE DOCUMENTO anterior
 								//e que qq erro posterior nao deve ser capaz de retroceder com os dados já persistidos 
@@ -1483,7 +1483,20 @@ class dbDemandaTramitacao extends dbprocesso {
 								throw $ex;
 							}
 						}
-					}				
+					}						    					
+					//atualiza o numdocSEI
+				    $numDocUploadFim = $numDocSEIDemanda;
+				    if(!isAtributoValido($numDocUploadFim)){
+					    $numDocUploadFim = $numDocSEIRegistro;
+					}
+					
+					if(isAtributoValido($numDocUploadFim)){
+					    $vodoc->cdDocSEI = $numDocUploadFim;
+					    $dbdoc->alterar($vodoc);
+					    $vo->acrescentarMsgComplementarRetornoTela(getMsgHTMLSucesso("Número do documento SEI '$numDocUploadFim' atualizado ao documento utilizado."));    					    
+					}else{
+					    $vo->acrescentarMsgComplementarRetornoTela(getMsgHTMLErro("Erro ao atualizar número do documento SEI."));
+					}    					
 				}else{
 					$msg = "Erro no upload automático ao SEI.";
 					throw new excecaoGenerica("Documento inválido.<br>ORIENTAÇÃO:$msg");
@@ -1624,7 +1637,8 @@ class dbDemandaTramitacao extends dbprocesso {
 					
 				//$vo = new voDemanda();				
 				if(getAtributoComoBooleano($vo->inEnvioEmailApoio)){
-					$assunto = "Solicitação APOIO/ANALISTA";
+					//$assunto = "Solicitação APOIO/ANALISTA";
+					$assunto = "ATENÇÃO LEITURA OBRIGATÓRIA";
 					$this->enviarEmailPadraoApoio($vo, $assunto);  
 				}
 								

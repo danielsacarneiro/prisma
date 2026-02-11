@@ -8483,6 +8483,26 @@ function isContratoProgramaIntegridadeObrigatorioArray($registrobanco,  $arraySt
 }
 
 /**
+ * 
+ * @param stdClassContratoProgramaIntegridade $stdClassPlanoIntegridade
+ * @return string
+ */
+function getinfoRegistroPlanoIntegridade($stdClassPlanoIntegridade, $colecaoClassificacaoComTodosEmGeral=null){
+    if(!isAtributoValido($colecaoClassificacaoComTodosEmGeral)){
+        $colecaoClassificacaoComTodosEmGeral = dominioClassificacaoContrato::getColecaoComDescricaoTodos();
+    }
+    
+    if($stdClassPlanoIntegridade != null){    
+        //$stdPrograma = new stdClassContratoProgramaIntegridade();
+        $criterio = "<br>Critério: Natureza.Servico:[" . dominioClassificacaoContrato::getDescricaoStatic($stdClassPlanoIntegridade->cdNaturezaContrato, $colecaoClassificacaoComTodosEmGeral). "]"
+			        . " Ano:[" . $stdClassPlanoIntegridade->ano . "]"
+			        . " Valor.Minimo:[" . getMoeda($stdClassPlanoIntegridade->vlMinimo) . "]";
+    }
+    
+    return $criterio;			        
+}
+
+/**
  * funcao para estruturar as validacoes necessarias quanto aos valores dos contratos que 
  * devem exigir plano de integridade de acordo com o doc SEI 79932809
  * @return stdClassContratoProgramaIntegridade

@@ -202,7 +202,8 @@ function confirmar() {
 		<TR>
             <TH class="campoformulario" nowrap>Unid.Demandante:</TH>
             <TD class="campoformulario" colspan="3">
-			<INPUT type="text" id="<?=vocontrato::$nmAtrGestorContrato?>" name="<?=vocontrato::$nmAtrGestorContrato?>"  value="<?php echo($nmGestor);?>"  class="camporeadonly" size="50" readonly></TD>                </TD>
+			<INPUT type="text" id="<?=vocontrato::$nmAtrGestorContrato?>" name="<?=vocontrato::$nmAtrGestorContrato?>"  value="<?php echo($nmGestor);?>"  class="camporeadonly" size="50" readonly>
+			</TD>			
         </TR>
 		<TR>
             <TH class="campoformulario" nowrap>Objeto:</TH>
@@ -289,7 +290,7 @@ function confirmar() {
                 . getInputTextData($nmAtrib, $nmAtrib, $voContrato->dtGarantiaInicialSQL, "camporeadonly");
             $nmAtrib = vocontrato::$nmAtrDtGarantiaFinal;
             echo " a " . getInputTextData($nmAtrib, $nmAtrib, $voContrato->dtGarantiaFinalSQL, "camporeadonly");            
-            $numDiasGarantia = getQtdDiasEntreDatas($voContrato->dtExecucaoInicialSQL, $voContrato->dtExecucaoFinalSQL, false);
+            $numDiasGarantia = getQtdDiasEntreDatas($voContrato->dtGarantiaInicialSQL, $voContrato->dtGarantiaFinalSQL, false);
             ?>		
             	<INPUT type="text" 
             	       id="<?=vocontrato::$ID_REQ_NumDiasGarantia?>" 

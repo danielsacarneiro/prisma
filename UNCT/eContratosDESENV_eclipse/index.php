@@ -667,6 +667,10 @@ function getSecao($array){
     	return $retorno;
     }    
     
+    
+    $colecaoMenuLateral["Valores Plano Integridade"] = array(dominioIcones::$ID_ICONE => dominioIcones::$engrenagem
+            , dominioMenu::$LINK => getLinkJanelaAuxiliar(caminho_funcoesHTML . "contrato/valores.PlanoIntegridade.php", true, "Integridade")) ;
+    
     if(isUsuarioChefia()){
     	$colecaoMenuLateral["CRIAR Publicação"] = array(dominioIcones::$ID_ICONE => dominioIcones::$balao
     	, dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"".caminho_funcoesHTML . "contrato/apublicar.php\",true,false,false);");

@@ -214,7 +214,8 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                <TD class="campoformulario">
 				<?php 
 				$comboProrrogacaoContrato = new select(dominioProrrogacaoContrato::getColecao());
-				echo $comboProrrogacaoContrato->getHtmlCombo(voContratoInfo::$nmAtrInPrazoProrrogacao,voContratoInfo::$nmAtrInPrazoProrrogacao, $filtro->inPrazoProrrogacao, true, "camponaoobrigatorio", false,"");
+				echo $comboProrrogacaoContrato->getHtmlCombo(voContratoInfo::$nmAtrInPrazoProrrogacao,voContratoInfo::$nmAtrInPrazoProrrogacao, $filtro->inPrazoProrrogacao, true, "camponaoobrigatorio", false,"");				
+				echo " |Será?: " . $comboSimNao->getHtmlCombo(voContratoInfo::$nmAtrInSeraProrrogado,voContratoInfo::$nmAtrInSeraProrrogado, $filtro->inSeraProrrogado, true, "camponaoobrigatorio", false,"");				
 				?>
                 </TD>
 	            <TH class="campoformulario" nowrap width="1%">Gestor:</TH>
