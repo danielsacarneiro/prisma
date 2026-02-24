@@ -1417,3 +1417,113 @@ function definirCabecalhoDownloadArquivo($nmarquivo=null){
 	header("Content-Disposition: attachment; filename=$nmarquivo");
 		
 }
+ 
+
+function manterDadosContratoPEIntegrado() {
+        $pasta = caminho_documentos . "\Importacao\PEI_REGULARIZAR.xlsx";
+        $inputFileName = $pasta;
+        //$inputFileName = dbcontrato::getCaminhoArquivoPlanilha ( dominioTipoContrato::$CD_TIPO_CONTRATO );
+        $objPHPExcel = IOFactory::load ( $inputFileName );
+        $objPHPExcel->setActiveSheetIndexByName ("Importar");
+        $sheetData = $objPHPExcel->getActiveSheet ()->toArray ( null, true, true, true );
+        
+        echoo ( "IMPORTAÇÃO INICIADA." );
+        echo 'Lendo planilha ', pathinfo ( $inputFileName, PATHINFO_BASENAME ), '<br />';
+        echo '<hr />';
+        
+        $totalResultado = count ( $sheetData );
+        // $totalResultado = 15;
+        
+        if ($totalResultado <= 0) {
+            echoo ( "Planilha vazia." );
+        } else {
+            echo "A planilha tem " . $totalResultado . " linhas <br>";
+            echo "iMPORTANDO... <br><br>";
+            
+            $dbprocesso = new dbContratoInfo();
+            for($k = 2; $k <= $totalResultado; $k ++) {
+                $linha = $sheetData [$k];
+                $coluna = "A";
+                if (!isAtributoValido($linha[$coluna])){
+                    echoo("Item '$coluna' vazio...linha $k...Encerrando ... <br><br>");
+                    break;
+                }
+                $vocontratoinfo = new voContratoInfo();
+                $vocontratoinfo->anoContrato = $linha ["B"];
+                $vocontratoinfo->cdContrato = $linha ["C"];
+                $vocontratoinfo->tipo = dominioTipoContrato::getChaveDeUmaStringPorExtenso($linha ["D"]);
+                $contratoPEI = $linha ["A"];
+                                
+                try {
+                    $vocontratoinfo = $dbprocesso->consultarPorChaveVO($vocontratoinfo);                    
+                    if(!isAtributoValido($contratoPEI)){
+                        throw new excecaoAtributoInvalido("contrato PEI invalido");
+                    }
+                    
+                    $contratoPEIBanco = $vocontratoinfo->contratoPEIntegrado;
+                    if(isAtributoValido($contratoPEIBanco)){
+                        throw new excecaoAtributoInvalido("contrato ja possui PEI $contratoPEIBanco ");
+                    }
+                    
+                    //remove a pendencia do PEIntegrado
+                    $pendencias = null;
+                    $pArrayNmAtributos = array();
+                    $pendencias = $vocontratoinfo->inPendencias;
+                    if(isAtributoValido($pendencias)){
+                        if(!is_array($pendencias)){
+                            $pendencias = voentidade::getStringCampoSeparadorComoArray($pendencias);
+                        }
+                        
+                        if(existeItemNoArrayOuString(dominioAutorizacao::$CD_PENDENCIA_PEINTEGRADO, $pendencias)){                        
+                            $pendencias = removerItemArray($pendencias, dominioAutorizacao::$CD_PENDENCIA_PEINTEGRADO);
+                                                        
+                            if(!isColecaoVazia($pendencias)){
+                                $pendencias = implode("*", $pendencias);
+                                $pArrayNmAtributos[voContratoInfo::$nmAtrInPendencias] = array("inPendencias", dominioTpDadosSQL::$CD_TP_DADO_STRING, $pendencias);
+                            }
+                            
+                            //return false;
+                        }
+                    }                    
+                    
+                    $pArrayNmAtributos[voContratoInfo::$nmAtrContratoPEIntegrado] = array("contratoPEIntegrado", dominioTpDadosSQL::$CD_TP_DADO_STRING, $contratoPEI);                    
+                                        
+                    $retorno = $dbprocesso->alterarVOAtributosEspecificos ( $vocontratoinfo, $pArrayNmAtributos, true, true, true);
+                    echoo("Sucesso: " . $vocontratoinfo->getMensagemRetornoTelaSucesso() . "|Contrato PEI '$contratoPEI' .");
+                    
+                    //varDumpAdmin($vocontratoinfo->getMensagemInfoRegistroTelaSucesso());
+                    $qtd++;
+                    //return ;
+                    
+                    
+                } catch ( excecaoFimImportacaoContrato $ex ) {
+                    // encerra a busca
+                    break;
+                } catch ( Exception $e ) {
+                    $msgErro = $e->getMessage ();
+                    echoo($msgErro . "<br>" . "linha $k.<br>");
+                }
+                
+                if (! $result) {
+                    if (dbcontrato::$FLAG_PRINTAR_LOG_IMPORTACAO) {
+                        imprimeLinha ( $linha );
+                    }
+                }
+                
+                if (dbcontrato::$FLAG_PRINTAR_LOG_IMPORTACAO_NUM_LINHA) {
+                    echo "linha registro" . $k . ",";
+                }
+            }
+            
+            // $objPHPExcel->disconnectCells();
+            $objPHPExcel->disconnectWorksheets ();
+            $objPHPExcel->garbageCollect ();
+            echoo("$qtd registros mantidos com sucesso");
+            
+            // libera memoria
+            unset ( $objPHPExcel );
+            unset ( $sheetData );
+            $dbprocesso->finalizar ();
+        }
+        echo "FIM... <br><br>";
+    }

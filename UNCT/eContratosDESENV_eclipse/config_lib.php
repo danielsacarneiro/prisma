@@ -108,6 +108,7 @@ define('caminho_excecoes', "$base/excecoes/");
 define('caminho_funcoesHTML', "funcoes/");
 define('caminho_funcoes', "$base/funcoes/");
 define('caminho_documentos', "$base/Documentos/");
+define('caminho_documentosHTML', "Documentos/");
 define('caminho_funcoes_alertas', "$base/funcoes/alertas");
 
 

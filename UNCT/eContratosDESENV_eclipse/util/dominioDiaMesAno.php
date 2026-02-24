@@ -20,8 +20,8 @@ Class dominioDiaMesAno extends dominio{
 	
 	/**
 	 * permite o retorno da descricao tanto para numero como para booleano
-	 * @param unknown $chave
-	 * @return unknown|string
+	 * @param string $chave
+	 * @return string
 	 */
 	/*static function getDescricao($chave){
 		//echo $chave;
@@ -43,8 +43,8 @@ Class dominioDiaMesAno extends dominio{
 	
 	/**
 	 * o DescricaoStatic foi reimplementado aqui para tambem fazer efeito nos relatorios dos alertas diarios
-	 * @param unknown $chave
-	 * @param unknown $colecao
+	 * @param string $chave
+	 * @param array $colecao
 	 * @param string $isDescricaoMaiuscula
 	 */
 	static function getDescricaoStatic($chave, $colecao = null, $isDescricaoMaiuscula=false) {

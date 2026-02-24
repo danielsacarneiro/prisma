@@ -220,6 +220,7 @@ class select extends multiplosConstrutores {
 				if(isAtributoValido($tam)){
 					$ds = truncarStringHTML($ds, $tam, true, false);
 				}
+				//varDumpAdmin("cd $cd | ds $ds");
 				$retorno [$cd] = $ds;
 				// $atual = array($cd => $ds);
 				// $retorno = array_merge($retorno, $atual);

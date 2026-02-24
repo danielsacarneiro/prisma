@@ -32,6 +32,7 @@ include_once (caminho_util."bibliotecaFuncoesPrincipal.php");
 	 * @see dbprocesso::consultarTelaConsulta()
 	 */
 	function consultarTelaConsulta($filtro, $ignorar1=null, $ignorar2=null){
+	    //static::$FLAG_PRINTAR_SQL = true;
 		$vo = new vogestor();
 		$isHistorico = $filtro->isHistorico;
 		$nmTabela = $vo->getNmTabelaEntidade ( $isHistorico );

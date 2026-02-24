@@ -49,9 +49,12 @@ class dominioTpDocumento extends dominio {
 	static $CD_TP_DOC_TERMO_CONVALIDACAO = "TV";
 	static $CD_TP_DOC_TERMO_QUITACAO = "TQ";
 	static $CD_TP_DOC_TERMO_COMPROMISSO = "TM";
-	static $CD_TP_DOC_TERMO_REFERENCIA = "TR";
+	static $CD_TP_DOC_TERMO_REFERENCIA = "TR";	
 	
 	static $CD_TP_DOC_CIENCIAGESTOR_FISCAL = "TG";
+	static $CD_TP_DOC_PLANO_INTEGRIDADE = "PI";
+	
+	static $DS_TP_DOC_PLANO_INTEGRIDADE = "Plano.Integridade";	
 	static $DS_TP_DOC_CIENCIAGESTOR_FISCAL = "Termo.Ciencia";
 	
 	static $CD_TP_DOC_GARANTIA = "GA";
@@ -171,6 +174,7 @@ class dominioTpDocumento extends dominio {
 				self::$CD_TP_DOC_PROPOSTA_PRECOS => self::$DS_TP_DOC_PROPOSTA_PRECOS,
 				self::$CD_TP_DOC_PUBLICACAO_PAAP => self::$DS_TP_DOC_PUBLICACAO_PAAP,
 				self::$CD_TP_DOC_COTA => self::$DS_TP_DOC_COTA,
+		        self::$CD_TP_DOC_PLANO_INTEGRIDADE => self::$DS_TP_DOC_PLANO_INTEGRIDADE,
 		);
 		
 		ksort ( $retorno );

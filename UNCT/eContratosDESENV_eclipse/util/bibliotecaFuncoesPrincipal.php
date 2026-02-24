@@ -2243,4 +2243,11 @@ function getColecaoStdClassPorFiltro(array $colecao, array $nomesAtributos, arra
         return array_values($resultado);
 }
 
+function removerItemArray($array, $item){
+    if(!is_array($item)){
+        $item = array($item);
+    }
+    return array_diff($array, $item);
+}
+
 

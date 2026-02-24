@@ -320,7 +320,7 @@ function iniciar(){
 	        </TR>
 			<TR>
 	            <TH class="campoformulario" nowrap width="1%">Observação:</TH>	            
-	            <TD class="campoformulario" colspan="3" ><div class="moldura-texto" style="background-color: #e8f5e9;"><?=exibirTextoHTMLFormatado($vo->obs)?></div></TD>		
+	            <TD class="campoformulario" colspan="3" ><?=getTextoHTMLEmMoldura($vo->obs)?></TD>
 	        </TR>
 				<?php 
 				if(!$isHistorico){

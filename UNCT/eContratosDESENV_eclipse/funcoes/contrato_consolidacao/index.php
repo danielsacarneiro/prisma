@@ -261,6 +261,7 @@ inserirInputsFormConsultar($numTotalRegistros);
 	            $arrayParamOrgao[] = $idCdORgaoInterveniente;
 	            $arrayParamOrgao[] = $filtro->cdOrgaoInterveniente;
 	            $arrayParamOrgao[5] = true;
+	            $arrayParamOrgao[8] = true;
 	            echo " Interveniente: ".getComponenteHTMLOrgao($arrayParamOrgao) . "&nbsp";	            
 	            ?>
 	            </TD>

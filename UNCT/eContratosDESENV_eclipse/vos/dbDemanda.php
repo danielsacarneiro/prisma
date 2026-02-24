@@ -1553,8 +1553,11 @@ class dbDemanda extends dbprocesso {
 	        }	
 	        
 	        $isProgramaIntegridadeObrigatorio = isContratoProgramaIntegridadeObrigatorio($voContrato, $vocontratoInfo);
-	        if($isProgramaIntegridadeObrigatorio){
-	            throw new excecaoAtributoObrigatorio("Obrigatório informar a existência do plano de integridade para o contrato.", null, $vocontratoInfo);
+	        if($isProgramaIntegridadeObrigatorio && $iscadastrarlicon){	            
+	            $existeDocPlanoIntegridade = getDocumentoContrato ( $voContrato, dominioTpDocumento::$CD_TP_DOC_PLANO_INTEGRIDADE) != null;
+	            if (!$existeDocPlanoIntegridade) {
+	                throw new excecaoAtributoObrigatorio ( "Plano de Integridade obrigatório: inclua o documento/evidência '" . dominioTpDocumento::$DS_TP_DOC_PLANO_INTEGRIDADE . "' na demanda.", null, $vodemanda );
+	            }
 	        }
 	    }else{
 	        throw new excecaoAtributoObrigatorio("Contrato obrigatório para análise dos dados.");

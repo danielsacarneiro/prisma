@@ -1986,7 +1986,9 @@ function getVOContratoUltimoVigente($votermo, $dtVigenciahtml=null){
     if(!isAtributoValido($dtVigenciahtml)){
         $dtVigenciahtml = getDataHoje();
     }
-    $registrotemp =  getColecaoUltimoContratoDaExecucaoAssinado(clone $votermo, $dtVigenciahtml, true, true, true, true);
+    //como se trata de trazer o contrato atual, o termo usado para consulta NAO DEVE SER EXCLUIDO
+    //2026.02.23
+    $registrotemp =  getColecaoUltimoContratoDaExecucaoAssinado(clone $votermo, $dtVigenciahtml, true, false, true, true);
     $registrocontrato = $registrotemp[0];
     $vocontratoatual = new vocontrato();
     $vocontratoatual->getDadosBanco($registrocontrato);

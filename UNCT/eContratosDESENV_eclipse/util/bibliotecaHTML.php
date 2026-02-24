@@ -3528,3 +3528,6 @@ function exibirTextoHTMLFormatado($texto){
     return nl2br(htmlspecialchars($texto));
 }
 
+function getTextoHTMLEmMoldura($texto, $bckgroundcolor="#e8f5e9"){
+    return "<div class='moldura-texto' style='background-color: $bckgroundcolor;'>" . exibirTextoHTMLFormatado($texto) ."</div>";
+}

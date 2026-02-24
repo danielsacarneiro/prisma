@@ -46,7 +46,7 @@ try{
 	//listarContratosProgramaIntegridadeObrigatorio();
 	
 	
-	varDumpAdmin(dominioCaracteristicasContrato::getColecaoGarantiaObrigatoria());
+	//manterDadosContratoPEIntegrado();
 	
 	
 	//imprimeColecao($reteorno);

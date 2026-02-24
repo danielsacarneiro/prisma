@@ -51,6 +51,8 @@ try{
 	$iddsOrgaoInterveniente = filtroManterContratoInfo::$NmColDsOrgaoInterveniente;
 	
 	$idCampoIndicacaoInterveniencia = "idCampoIndicacaoInterveniencia";
+	
+	$nmCampoPendenciasHtml = voContratoInfo::$nmAtrInPendencias ."[]";
 ?>
 <!DOCTYPE html>
 <HEAD>
@@ -165,13 +167,14 @@ function isFormularioValido() {
 	}
 
 	var campoContratoPEI = document.frm_principal.<?=voContratoInfo::$nmAtrContratoPEIntegrado?>;
+	var isPendenciaPEI = isItemCheckBoxSelecionado("<?=$nmCampoPendenciasHtml?>", "<?=dominioAutorizacao::$CD_PENDENCIA_PEINTEGRADO?>");
 	if(campoContratoPEI != null){
 		var vlcampoContratoPEI = campoContratoPEI.value;
-		if(isAtributoValido(vlcampoContratoPEI)){
+		if(isAtributoValido(vlcampoContratoPEI) && !isPendenciaPEI){
 			var confirma = confirm("O contratoPEI inserido encontra-se vigente no sistema externo?");
 			if(!confirma){
 				//campoContratoPEI.value = "";
-				exibirMensagem("O campo somente deve ser preenchido em caso de regularidade no sistema externo!");
+				exibirMensagem("O campo somente deve ser preenchido em caso de regularidade no sistema externo, salvo existir indicação de pendência!");
 				return false;
 			}
 		}			
@@ -595,8 +598,7 @@ function iniciar(){
 	            </TD>
 	            <TH class="campoformulario" nowrap width="1%">Pendências:</TH>
 	            <TD class="campoformulario" colspan=1>
-	            <?php 
-	            $nmCampoPendenciasHtml = voContratoInfo::$nmAtrInPendencias ."[]";
+	            <?php
 	            $arrayParamPendencias = array($nmCampoPendenciasHtml, $vo->inPendencias, dominioAutorizacao::getColecaoPendencias(), 1, false, "", false, " ");
 	            //$arrayParamPendencias[11] = true;
 	            //$arrayParamPendencias[15] = vocontratoinfo::$nmAtrInPendenciasBANCO;

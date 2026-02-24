@@ -51,8 +51,9 @@ function getComponenteHTMLOrgao($pArray){
 	if(!$montaLupaObrigatorio){
 		$filtro = new filtroManterGestor(false);
 		$filtro->inIsInterveniente = $cdInterveniente;
+		$filtro->inNaoTrazerNenhum = constantes::$CD_SIM;
 		$filtro->groupby = vogestor::$nmAtrCd;
-		$filtro->cdAtrOrdenacao = vogestor::$nmAtrDescricao;
+		$filtro->cdAtrOrdenacao = vogestor::$nmAtrSigla . " ASC, " . vogestor::$nmAtrDescricao;
 		$colecao = $dbprocesso->consultarTelaConsulta($filtro);
 		//varDumpAdmin($colecao);		
 		$iscomponenteLupa = sizeof($colecao) > 10;
@@ -65,7 +66,8 @@ function getComponenteHTMLOrgao($pArray){
 	//varDumpAdmin($nomeRegistro);
 	if(!$iscomponenteLupa){
 		$select = new select(array());
-		$select->getRecordSetComoColecaoSelect(vogestor::$nmAtrCd, vogestor::$nmAtrDescricao, $colecao);		
+		//varDumpAdmin($colecao);
+		$select->getRecordSetComoColecaoSelect(vogestor::$nmAtrCd, vogestor::$nmAtrSigla, $colecao);
 		
 		$pArraySelect[] = $pArray[0];
 		$pArraySelect[] = $pArray[1];
@@ -73,7 +75,7 @@ function getComponenteHTMLOrgao($pArray){
 		$pArraySelect[] = true;		
 		$pArraySelect[8] = $tamDescricaoSelect;
 		$pArraySelect[13] = $comOpcaoTem;
-		//$pArraySelect[4] = true;
+		$pArraySelect[4] = $comCheckNenhum;
 		if($isDetalhamento){
 			$pArraySelect[7] = "disabled";
 		}
@@ -83,7 +85,7 @@ function getComponenteHTMLOrgao($pArray){
 		if(!$temSelecionadoComDescricao){
 			if(isAtributoValido($cdSelecionado)){
 				//$filtro->id = $cdSelecionado;
-				$arrayVOUSU = getColecaoVOEntidadeDeUMAColecaoRegistro($colecao, $voentidade, "cd", "descricao");
+				$arrayVOUSU = getColecaoVOEntidadeDeUMAColecaoRegistro($colecao, $voentidade, "cd", "sigla");
 				//varDumpAdmin($colecao);
 				$nomeRegistro = $arrayVOUSU[$cdSelecionado];
 				//echo "$nomeRegistro NOME";
@@ -120,7 +122,7 @@ function getComponenteHTMLOrgao($pArray){
 			$html .= "\n".getTagHtmlJavaScript($script) ."\n";										
 		}
 		
-		if($comCheckNenhum){			
+		if($comCheckNenhum){	
 			$jsapagar = getJSBorracha($nmCamposBorracha);
 			$jsCheckOnClick = "onClick=\"javascript:$jsapagar\"";			
 				

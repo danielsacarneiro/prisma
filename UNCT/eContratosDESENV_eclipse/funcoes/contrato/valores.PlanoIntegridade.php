@@ -24,11 +24,24 @@ setCabecalho($titulo);
             			<TD class="conteinerconteudodados">
 
 <?php
+echoo("CONTRATOS COM PLANO DE INTEGRIDADE OBRIGATÓRIO:");
+$colecao = listarContratosProgramaIntegridadeObrigatorio();
+if(!isColecaoVazia($colecao )){
+    foreach ($colecao as $vocontrato){
+        //$vocontrato = new vocontrato();
+        echoo ($vocontrato->getMensagemRetornoTelaSucesso() );
+    }    
+}else{
+    echoo("NÃO HÁ CONTRATOS A LISTAR!");
+}
+
+echoo("<br>VALORES PLANO INTEGRIDADE:");
 $colecaoClassificacaoComTodosEmGeral = dominioClassificacaoContrato::getColecaoComDescricaoTodos();
 $hashdados= getHashDadosValorProgramaIntegridade();
 foreach ($hashdados as $stdClassPlanoIntegridade){
     echoo (getinfoRegistroPlanoIntegridade($stdClassPlanoIntegridade, $colecaoClassificacaoComTodosEmGeral));
 }
+
 ?>
             			</TD>
         			</TR>        			

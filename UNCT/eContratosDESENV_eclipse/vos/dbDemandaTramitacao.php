@@ -1095,9 +1095,11 @@ class dbDemandaTramitacao extends dbprocesso {
 	                        if($isEnvioViaSULIC){
 	                            $idGEAC[] = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_DILC);
 	                            $idGEAC[] = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_DILC_SEC);
+	                            $dsSetorConsiderado = dominioSetor::$DS_SETOR_DILC;
 	                        }else{
 	                            $idGEAC[] = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC);
-	                            $idGEAC[] = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC_APOST);	                            
+	                            $idGEAC[] = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC_APOST);
+	                            $dsSetorConsiderado = dominioSetor::$DS_SETOR_GEAC;
 	                        }
 	                        //$idGEAC = "110007702"
 	                        $objetoUnidadeArray = getRegistroPorIdUnidade($arrayunidades, $idGEAC);	                        
@@ -1167,10 +1169,10 @@ class dbDemandaTramitacao extends dbprocesso {
                                 }else{
                                     $voDemandaTramitacao->acrescentarMsgComplementarRetornoTela("Falha ao tramitar SEI pelo usuário '$loginusu'.");
                                 }
-	                        }else{
-	                            //throw new excecaoErroSEI("Inclusão em bloco não permitida para a unidade '($idunidtemp)".$colDescricao[$idunidtemp]."' !");
-	                            throw new excecaoErroSEI("Necessário que o SEI '$sei' esteja aberto em unidades autorizadas para envio automático.");
-	                            $voDemandaTramitacao->acrescentarMsgComplementarRetornoTela("Necessário que o SEI '$sei' esteja aberto em unidades autorizadas para envio automático.");
+	                        }else{	                            
+	                            $msg = "Necessário que o SEI '$sei' esteja aberto em unidades autorizadas da '$dsSetorConsiderado' para envio automático.";
+	                            throw new excecaoErroSEI($msg);
+	                            //$voDemandaTramitacao->acrescentarMsgComplementarRetornoTela($msg);
 	                        }
 	                    }else{
 	                        $voDemandaTramitacao->acrescentarMsgComplementarRetornoTela("SEI '$sei' inexistente.");

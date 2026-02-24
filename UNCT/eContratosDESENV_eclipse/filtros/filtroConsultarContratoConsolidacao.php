@@ -160,6 +160,7 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 	function __construct1($pegarFiltrosDaTela) {
 		parent::__construct1($pegarFiltrosDaTela);
 		$this->cdEspecie = dominioEspeciesContrato::getColecaoTermosQuePodemAlterarVigenciaEValor();
+		//varDumpAdmin(dominioEspeciesContrato::getColecaoTermosQuePodemAlterarVigenciaEValor());
 		//echo "chamou construtor ok";
 	}
 	
@@ -739,7 +740,7 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 			if($this->cdOrgaoInterveniente == constantes::$CD_OPCAO_TEM){				
 				$filtro = $filtro . $conector . "($nmatributotemp IS NOT NULL AND $nmatributotemp <> ".constantes::$CD_OPCAO_NENHUM_INTEIRO.")";				
 			}elseif($this->cdOrgaoInterveniente == constantes::$CD_OPCAO_NENHUM){
-				$filtro = $filtro . $conector . " $nmatributotemp IS NULL ";
+				$filtro = $filtro . $conector . " ($nmatributotemp IS NULL OR $nmatributotemp = ".constantes::$CD_OPCAO_NENHUM_INTEIRO.")";
 			}else{
 				$filtro = $filtro . $conector . " $nmatributotemp = " . getVarComoNumero($this->cdOrgaoInterveniente);
 			}
@@ -779,23 +780,35 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 		if (isAtributoValido($faseDemanda)) {
 		    //varDumpAdmin($faseDemanda);
 			$arrayDominioFaseGeral = static::getDadosContratoDemandaColecaoCheckBox($nmTabContratoATUAL); 
-			$arrayDominioFaseInterno = static::getDadosContratoDemandaColecaoCheckBox($nmTabelaContrato);			 
-			//o trecho abaixo considera que mesmo que o filtro peca apenas os termos PUBLICADOS, os apostilamentos devem ser trazidos (posto que nao tem publicacao)
-			//o trecho abaixo foi comentado para permitir que a consulta consolidacao faca essa distincao: se pedir os publicados, os apostilamentos nao serao retornados (posto que nao sao publicados)
-			//$arrayCondicaoExtraGeral = static::getArrayCondicaoEspecialApostilamentoPorChave(dominioFaseDemanda::$CD_PUBLICADO,static::$NmTabContratoATUAL);
-			//$arrayCondicaoExtraInterno = static::getArrayCondicaoEspecialApostilamentoPorChave(dominioFaseDemanda::$CD_PUBLICADO,vocontrato::getNmTabela());
+			$arrayDominioFaseInterno = static::getDadosContratoDemandaColecaoCheckBox($nmTabelaContrato);
 			
-			/*function getSQLBuscarAtributoSimOuNaoOuSeNulo(
-			    $colecaoAtributos, 
-			    $nmAtributoColecao, 
-			    $operador = "OR", 
-			    $isTpOperacaoSeNulo = true, 
-			    $arrayCondicaoSubstPorAtributo=null, 
-			    $arrayValorAverificarPorAtributo=null) {*/
-			
-			 
 			$arrayCondicaoAdicional = static::getSQLFiltroConsultaCheckSimNaoComOpcaoNenhum(dominioFaseDemanda::$CD_PNCP, voContratoInfo::$nmAtrPlContratacaoPNCP, $faseDemanda);
-			$arrayCondicaoAdicional = static::getSQLFiltroConsultaCheckSimNaoComOpcaoNenhum(dominioFaseDemanda::$CD_PNCP_Contrato, voContratoInfo::$nmAtrContratoPNCP, $faseDemanda, $arrayCondicaoAdicional);			
+			$arrayCondicaoAdicional = static::getSQLFiltroConsultaCheckSimNaoComOpcaoNenhum(dominioFaseDemanda::$CD_PNCP_Contrato, voContratoInfo::$nmAtrContratoPNCP, $faseDemanda, $arrayCondicaoAdicional);
+
+			//outra forma de inserir consultas mais elaboradas
+			//consulta que servira p identificar os termos incluidos no remessa tce
+			
+			$nmTabelaLicon = voContratoLicon::getNmTabela();
+			$queryExists = "\n SELECT 'X' FROM  $nmTabelaLicon";			
+			$queryExists .= " WHERE ";
+			$queryExists .= "$nmTabelaLicon." . vocontrato::$nmAtrAnoContrato . "=$nmTabContratoATUAL." . vocontrato::$nmAtrAnoContrato;
+			$queryExists .= "\n AND ";
+			$queryExists .= "$nmTabelaLicon." . vocontrato::$nmAtrCdContrato . "=$nmTabContratoATUAL." . vocontrato::$nmAtrCdContrato;
+			$queryExists .= "\n AND ";
+			$queryExists .= "$nmTabelaLicon." . vocontrato::$nmAtrTipoContrato . "=$nmTabContratoATUAL." . vocontrato::$nmAtrTipoContrato ;
+			$queryExists .= "\n AND ";
+			$queryExists .= "$nmTabelaLicon." . vocontrato::$nmAtrCdEspecieContrato . "=$nmTabContratoATUAL." . vocontrato::$nmAtrCdEspecieContrato;
+			$queryExists .= "\n AND ";
+			$queryExists .= "$nmTabelaLicon." . vocontrato::$nmAtrSqEspecieContrato . "=$nmTabContratoATUAL." . vocontrato::$nmAtrSqEspecieContrato;
+			$queryExists .= "\n AND ";
+			$queryExists .= "$nmTabelaLicon." . voContratoLicon::$nmAtrInDesativado . "='N'";
+			$queryExists .= "\n AND ";
+			$queryExists .= "$nmTabelaLicon." . voContratoLicon::$nmAtrSituacao . " IN " . getColecaoComoStringFormatada(array_keys(dominioSituacaoContratoLicon::getColecaoIncluidoSucesso(false)), false, true);
+			
+			$nmatributoRemessa = vocontrato::$nmAtrIdRemessaTCE;
+			$arraytempRemessa[constantes::$CD_SIM] = " $nmatributoRemessa IS NOT NULL OR EXISTS ($queryExists) ";
+			$arraytempRemessa[constantes::$CD_NAO] = " $nmatributoRemessa IS NULL AND NOT EXISTS ($queryExists) ";
+			$arrayCondicaoAdicional[dominioFaseDemanda::$CD_REMESSA_TCE] = $arraytempRemessa;						 
 					    
 			//varDumpAdmin($arrayCondicaoAdicional);
 		    $strFiltroFase = getSQLBuscarAtributoSimOuNaoOuSeNulo (

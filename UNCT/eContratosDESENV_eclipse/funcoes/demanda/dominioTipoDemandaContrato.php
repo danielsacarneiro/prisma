@@ -159,7 +159,7 @@ class dominioTipoDemandaContrato extends dominio {
 	
 		return $retorno;
 	}
-	
+		
 	static function getColecaoReducaoDespesa() {
 		$retorno = array (
 				static::$CD_TIPO_SUPRESSAO => static::$DS_TIPO_SUPRESSAO,
@@ -256,8 +256,7 @@ class dominioTipoDemandaContrato extends dominio {
 	 * @return string[]|string[]
 	 */
 	static function getColecaoPermissaoCaracteristicasUsuario() {
-		//$colecaoNaoValidaData = array(dominioUsuarioCaracteristicas::$CD_CHEFE,dominioUsuarioCaracteristicas::$CD_AUTORIZACAO_NIVEL1, dominioUsuarioCaracteristicas::$CD_ASSESSOR_GEAC);
-		$colecaoNaoValidaData = array(dominioUsuarioCaracteristicas::$CD_CHEFE, dominioUsuarioCaracteristicas::$CD_ASSESSOR_GEAC);
+	    $colecaoNaoValidaData = array(dominioUsuarioCaracteristicas::$CD_CHEFE, dominioUsuarioCaracteristicas::$CD_ASSESSOR_GEAC, dominioUsuarioCaracteristicas::$CD_AUTORIZACAO_NIVEL1);
 		$retorno = array (
 				static::$CD_NAO_VALIDA_DATA => getArrayComoStringCampoSeparador($colecaoNaoValidaData),
 		);

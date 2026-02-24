@@ -666,8 +666,7 @@ function getSecao($array){
     	}
     	return $retorno;
     }    
-    
-    
+        
     $colecaoMenuLateral["Valores Plano Integridade"] = array(dominioIcones::$ID_ICONE => dominioIcones::$engrenagem
             , dominioMenu::$LINK => getLinkJanelaAuxiliar(caminho_funcoesHTML . "contrato/valores.PlanoIntegridade.php", true, "Integridade")) ;
     
@@ -723,6 +722,10 @@ function getSecao($array){
 			$colecaoMenuAdm["Página TESTE"] = array(dominioIcones::$ID_ICONE => dominioIcones::$administrador, dominioMenu::$LINK => $link) ;			
 	}    
 	    
+    $colecaoMenuAdm[constantes::$CD_CAMPO_SEPARADOR] = array(dominioIcones::$ID_ICONE => "");
+    $nmfuncaoVideoRemessa = "Achar.IdRemessa.Contratacao";
+    $colecaoMenuAdm[$nmfuncaoVideoRemessa] = array(dominioIcones::$ID_ICONE => dominioIcones::$engrenagem
+            , dominioMenu::$LINK => getLinkJanelaAuxiliar(caminho_documentosHTML . "Videos/Buscar.Id.Contratacao-remessaTCE.mp4", true, $nmfuncaoVideoRemessa)) ;
     $colecaoMenuAdm[constantes::$CD_CAMPO_SEPARADOR] = array(dominioIcones::$ID_ICONE => "");
     
     $colecaoMenuAdm['Estrutura-SEFAZ'] = array(dominioIcones::$ID_ICONE => dominioIcones::$tabela

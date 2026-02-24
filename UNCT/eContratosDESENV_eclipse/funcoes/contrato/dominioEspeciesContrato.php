@@ -217,6 +217,11 @@ include_once(caminho_util. "dominio.class.php");
 	    return $retorno;
 	}
 	
+	static function getColecaoTermosForaVigenciaConsolidacao(){
+	    $retorno[] = self::$CD_ESPECIE_CONTRATO_TERMOAJUSTE;
+	    $retorno[] = self::$CD_ESPECIE_CONTRATO_TERMOQUITACAO;
+	    return $retorno;
+	}
 	
 }
 

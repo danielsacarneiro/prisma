@@ -178,7 +178,7 @@ function confirmar() {
 	        </TR>	        
 			<TR>
 	            <TH class="campoformulario" nowrap width="1%">Observação:</TH>
-	            <TD class="campoformulario" colspan="3" width="80%"><div class="moldura-texto" style="background-color: #e8f5e9;"><?=exibirTextoHTMLFormatado($vo->obs)?></div></TD>
+	            <TD class="campoformulario" colspan="3" width="80%"><?=getTextoHTMLEmMoldura($vo->obs, '#e8f5e9')?></TD>	            
 	        </TR>				        
 <TR>
 	<TD halign="left" colspan="4">

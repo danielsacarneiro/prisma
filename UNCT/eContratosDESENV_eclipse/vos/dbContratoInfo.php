@@ -1719,10 +1719,15 @@ class dbContratoInfo extends dbprocesso {
 		$sqlVigenciaValidaInterna = "($sqlVigenciaValidaInterna)";*/
 		
 		/***************/
-		$sqlTermosValidos = getSQLBuscarStringCampoSeparador(array_keys(dominioCaracteristicasContrato::getColecaoDemandaContratoExecucaoObrigatorio()), $nmAtributoCaracteristicasContrato);
+		$listaEspeciesNaoValidas = dominioEspeciesContrato::getColecaoTermosForaVigenciaConsolidacao();
+		$listaEspeciesValidas = dominioCaracteristicasContrato::getColecaoDemandaContratoExecucaoObrigatorio();
+		//varDumpAdmin($listaEspeciesValidas);
+		$sqlTermosValidos = getSQLBuscarStringCampoSeparador(array_keys($listaEspeciesValidas), $nmAtributoCaracteristicasContrato);
 		//varDumpAdmin($sqlTermosValidos);
 		$sqlMATER = "$nmAtributoCdEspecie=".getVarComoString(dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER);
-		$sqlTermosValidos = "($sqlMATER OR ($sqlTermosValidos))";		
+		$sqlEspecieNaoValido = "$nmAtributoCdEspecie NOT IN ".getColecaoComoStringFormatada($listaEspeciesNaoValidas, true, true);
+		//varDumpAdmin($sqlEspecieNaoValido);
+		$sqlTermosValidos = "($sqlEspecieNaoValido AND ($sqlMATER OR ($sqlTermosValidos)))";		
 		$sqlVigenciaValida = getSQLFiltroDataValidaNaoVazia($nmAtributoDtVigenciaValidaFinal);
 		//para o caso de nao haver termo valido
 		$sqlVigenciaINVALIDASubsidiaria= "($nmAtributoTpContrato IN (".getSQLStringFormatadaColecaoIN(dominioTipoContrato::getColecaoConvenios(),true)
