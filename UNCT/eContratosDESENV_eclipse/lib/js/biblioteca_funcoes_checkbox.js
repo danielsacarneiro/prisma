@@ -488,9 +488,18 @@ function marcarCheckBoxNameId(pNmCheckBox, pArrayIdItens, pMarcar) {
 // Verifica se APENAS UM "checkbox" esta selecionado na colecao com nome "pNmCheckBox" passado como parametro.
 // Se  pSemMensagem igual a true, não exibe mensagem.
 // Utilizado em telas de consulta.
-function isApenasUmCheckBoxSelecionado(pNmCheckBox, pSemMensagem) {
+function isApenasUmCheckBoxSelecionado(pNmCheckBox, pSemMensagem, pValorOpcionalAVerificar) {
+		
+	/*try{
+		var checkBox = eval(pNmCheckBox);	
+	}catch(ex){
+		//remove os 2 []
+		//pNmCheckBox = pNmCheckBox.slice(0, -2);
+		checkBox = document.getElementsByName(pNmCheckBox);		
+	}*/
+	//biblio.principal
+	var checkBox = getElementoPorNome(pNmCheckBox);
 	
-	checkBox = eval(pNmCheckBox);
 	var contador = 0;
 	
 	if (checkBox == null) {
@@ -500,9 +509,10 @@ function isApenasUmCheckBoxSelecionado(pNmCheckBox, pSemMensagem) {
 		return false;
 	}
 
+	var retorno = false;
 	if (checkBox.checked) {
-		// Quando existe apenas um checkbox no formulario
-		return true;
+		// Quando existe apenas um checkbox no formulario 
+		retorno = true;
 	}
 	
 	for (i = 0; i < checkBox.length; i++) {
@@ -512,14 +522,19 @@ function isApenasUmCheckBoxSelecionado(pNmCheckBox, pSemMensagem) {
 	}
 	
 	if (contador == 1) {
-		return true;
+		retorno = true;
+	}
+		
+	if(retorno && isAtributoValido(pValorOpcionalAVerificar)){
+		//valida se  valor passado como parametro eh aquele selecionado		
+		retorno = retorno && isItemCheckBoxSelecionado(pNmCheckBox, pValorOpcionalAVerificar); 
 	}
 	
 	if (!pSemMensagem) {
 		exibirMensagem(mensagemGlobal(212));  
 	}
 
-	return false;
+	return retorno;
 }
 
 function marcaApenasUmCheckBox(checkBox, pSemMensagem) {

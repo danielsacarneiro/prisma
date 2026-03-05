@@ -2518,6 +2518,12 @@ HR.protocolosmenu {
     filter: brightness(50%) !important;*/ 
     filter: grayscale(100%) !important;
 }
+
+.campo-focado {
+    /*background-color: red;*/
+    border: 2px solid #FF2c2c !important;
+    outline: none !important; /* Remove o contorno azul original */
+}
   
 			
 		

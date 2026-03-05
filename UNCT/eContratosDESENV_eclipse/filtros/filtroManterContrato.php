@@ -563,7 +563,7 @@ class filtroManterContrato extends filtroManter {
 				$strTemp = "$nmTabela." . vocontrato::$nmAtrCdEspecieContrato . "=" . getVarComoString($cdEspecieMater);
 				$strFiltroCaracteristicas = "(($strFiltroCaracteristicas) OR $strTemp)";
 			}
-			//echo $strFiltroTpDemanda;
+			//varDumpAdmin($strFiltroCaracteristicas);
 			$filtro = $filtro . $conector . $strFiltroCaracteristicas;
 			$conector  = "\n AND ";
 		}
@@ -994,12 +994,12 @@ class filtroManterContrato extends filtroManter {
 	}
 	function getAtributosOrdenacao() {
 		$varAtributos = array (
+		        vocontrato::$nmAtrDtAssinaturaContrato => "Dt.Assinatura",
 				"ct_exercicio" => "Ano",
 				"ct_numero" => "Numero",
 				"ct_tipo" => "Tipo",
 				vocontrato::$nmAtrCdEspecieContrato => "Especie",
 				"ct_contratada" => "Contratada",
-				vocontrato::$nmAtrDtAssinaturaContrato => "Dt.Assinatura",
 				vocontrato::$nmAtrDtPublicacaoContrato => "Dt.Publicação",
 				vocontrato::$nmAtrDtVigenciaInicialContrato => "Inicio.Vigência",
 				vocontrato::$nmAtrDtVigenciaFinalContrato => "Fim.Vigência",

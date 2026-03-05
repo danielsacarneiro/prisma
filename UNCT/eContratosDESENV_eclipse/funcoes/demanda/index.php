@@ -186,9 +186,17 @@ async function publicar(funcao){
 	var idCampoRB = "rdb_consulta";
 	var chave = document.frm_principal.rdb_consulta.value;
 
-	if(!isSituacaoDemandaValida(chave, "Situação da demanda não permite a operação!")){
-		return false;
-	}
+	var isadmin = <?=getJSExpressaoBoolean(isUsuarioAdmin())?>;
+   	if(!isSituacaoDemandaValida(chave, "Situação da demanda não permite a operação!")){
+   		if(isadmin){
+   	    	resultconfirm = await meuConfirmPersonalizado("Deseja continuar como ADMIN?");
+   	    	if(!resultconfirm){
+   	    		return false;	 
+   	    	} 		
+   		}else{
+   			return false;
+   	   	}   		
+   	}
 
 	var isTCE = funcao == "<?=constantes::$CD_FUNCAO_PUBLICAR_TCE?>";
 	var isPNCP = !isTCE;

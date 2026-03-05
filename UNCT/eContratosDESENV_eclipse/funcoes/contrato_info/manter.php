@@ -153,9 +153,11 @@ function isFormularioValido() {
 	var campoSeraProrrog = getElementByIdValido("<?=voContratoInfo::$nmAtrInSeraProrrogado?>");
 	var isSeraProrrog = campoSeraProrrog.value;
 	if(isSeraProrrog == "N"){
-		var confirma = confirm("ATENÇÃO: contratos 'NÃO PRORROGÁVEIS' devem ser exceção. Deseja continuar com a indicação de não prorrogação?");
-		if(!confirma){
-			campoSeraProrrog.focus();
+		var confirma = confirm("ATENÇÃO: contratos com indicação de 'NÃO PRORROGAÇÃO' são exceção. Deseja continuar?");
+		if(!confirma){			
+			//focarCampoCSS(campoSeraProrrog);
+			campoSeraProrrog.focus();			
+			
 			return false;
 		}
 	}	

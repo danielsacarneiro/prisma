@@ -20,4 +20,12 @@ class dominioCaracteristicasContrato extends dominioTipoDemandaContrato {
 	static function getColecao() {		
 		return dominioTipoDemandaContrato::getColecaoCaracteristicasContrato();
 	}	
+	
+	static function getColecaoNaoPermitidaApost(){
+	    $colecaoValidaCaracTermo = dominioTipoDemandaContrato::getColecaoDemandaContratoExecucaoObrigatorio(false, false, false);
+	    $colecaoValidaCaracTermo = array_diff($colecaoValidaCaracTermo, dominioTipoDemandaContrato::getColecaoAlteraVLUnitario());
+	    $colecaoValidaCaracTermo = array_keys($colecaoValidaCaracTermo);	    
+	    return $colecaoValidaCaracTermo;
+	}
+	
 }

@@ -617,8 +617,9 @@ function getInfoContratoEnvioSADPGEDemanda($arrayparam){
 	
 	//echo "teste $cdModalidadeLic";
 	if(!isAtributoValido($cdModalidadeLic)){
+	    $permiteLicitacao = !(isTAC($voContrato) || $isConvenio); 
 		$cdModalidadeLic = $voContratoVerificar->cdModalidadeLic;		
-		if(!$isConvenio && !isAtributoValido($cdModalidadeLic)){
+		if($permiteLicitacao && !isAtributoValido($cdModalidadeLic)){
 			$msgComplementar = $conectormsg."Preencha a modalidade da licitação para informação correta.";
 			$conectormsg = "<br>";
 		}
@@ -2558,6 +2559,13 @@ function isReajusteAAplicarContratoMod($voContratoAModificar, $registroModificac
 }
 
 /**
+ * 
+ * @param vocontrato $vocontrato
+ */
+function isModificacaoVigencia($vocontrato){
+    return isAtributoValido($vocontrato->inCaracteristicas) && existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraVigencia()), $vocontrato->inCaracteristicas);
+}
+/**
  * registra a prorrogacao para que seja exibida na execucao
  * @param string $voContratoModificacao
  * @return boolean
@@ -4081,14 +4089,10 @@ function validarItensContrato($vocontratoTemp, $vocontratoinfo=null, $levantaExc
 		
 		//valida para aqueles termos que nao mudam valor do contrato
 		if($validarTermoOrdinario){
-			//$vocontratoTemp = new vocontrato();
-			$dtConsultar = $vocontratoTemp->dtVigenciaInicial;
-			/*if($isAlteracaoVigencia){
-				//$vocontratoTemp = new vocontrato();
-				$dtConsultar = $vocontratoTemp->dtVigenciaInicial;
-			}*/
-			//confirma se o valor está de acordo com o ultimo incluso no item
-			//$vocontratoeventotemp = new voContratoEvento();
+		    //$vocontratoTemp = new vocontrato();
+		    //era data de inicio de vigencia, mas faz mais sentido ser data de assinatura
+		    //logica alterada em 05.03.2026 por conta do 4ºTA-C-SUAD 031/23, que tem vigencia FUTURA...pode ser essa questao de vigencia futura
+			$dtConsultar = $vocontratoTemp->dtAssinatura;
 			if(!isAtributoValido($dtConsultar)){
 				$dtConsultar = getDataHoje();
 				//throw new excecaoAtributoObrigatorio("Preencha a data de início de vigência do termo.");				

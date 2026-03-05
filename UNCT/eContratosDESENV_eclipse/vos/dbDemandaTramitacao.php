@@ -1045,8 +1045,7 @@ class dbDemandaTramitacao extends dbprocesso {
 	 */
 	function enviarSEIDemanda($voDemandaTramitacao, $unidadedestino = null){
 	    $retorno = false;
-	    $isusuarioadm = isUsuarioAdmin();
-	    $isEnvioViaSULIC = $voDemandaTramitacao->cdSetorOrigem != dominioSetor::$CD_SETOR_GEAC;	    
+	    $isusuarioadm = isUsuarioAdmin();	    	    
 	    //$isEnvioDestinoGEACApost = existeStr1NaStr2PHP("GEAC-APOST", $voDemandaTramitacao->textoTram) && $voDemandaTramitacao->cdSetorDestino == dominioSetor::$CD_SETOR_GEAC;
 	    //try{	        
 	        if(!isAtributoValido($unidadedestino)){
@@ -1091,7 +1090,14 @@ class dbDemandaTramitacao extends dbprocesso {
 	                    $ret = getDadosConsultarSEI($sei, $objWS);
 	                    if(isAtributoSEIValido($ret)){
 	                        $arrayunidades = $ret->UnidadesProcedimentoAberto;
-	                        $temunidades = isAtributoSEIValido($arrayunidades);	                        	                        
+	                        $temunidades = isAtributoSEIValido($arrayunidades);
+	                        $colecaoIdUnidades = getColecaoIdUnidades($arrayunidades);
+	                        $isUnidSULICSEIAberto = dominioTabelas::isUnidadeDILC($colecaoIdUnidades);
+	                        
+	                        //considera que o SEI sera enviado pela SULIC somente se o econti tiver SULIC como origem e o SEI estiver tambem aberto na SULIC
+	                        $isEnvioViaSULIC = $voDemandaTramitacao->cdSetorOrigem != dominioSetor::$CD_SETOR_GEAC;
+	                        $isEnvioViaSULIC = $isEnvioViaSULIC && $isUnidSULICSEIAberto;
+	                        
 	                        if($isEnvioViaSULIC){
 	                            $idGEAC[] = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_DILC);
 	                            $idGEAC[] = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_DILC_SEC);

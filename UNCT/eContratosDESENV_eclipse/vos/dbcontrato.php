@@ -247,6 +247,7 @@ class dbcontrato extends dbprocesso {
 	    $nmTabelaContratoInfo = voContratoInfo::getNmTabelaStatic(false);
 	    $nmTabelaPessoa = vopessoa::getNmTabelaStatic ( false );
 	    $nmTabelaOrgaoGestor = vogestor::getNmTabelaStatic ( false );
+	    $nmTabARP = voARP::getNmTabela();
 	    
 	    $nmTabelaPessoaGestor = filtroManterContrato::$NM_TAB_PESSOA_GESTOR;
 	    $nmTabelaPessoaFiscal = filtroManterContrato::$NM_TAB_PESSOA_FISCAL;
@@ -294,6 +295,7 @@ class dbcontrato extends dbprocesso {
 	            voARP::$nmAtrDtVigenciaFim,
 	            voARP::$nmAtrDtVigenciaInicio,
 	            
+	            "$nmTabelaOrgaoGestor." . vogestor::$nmAtrCd,
 	            vogestor::$nmAtrNumDoc,
 	    );	   	    
 
@@ -328,7 +330,6 @@ class dbcontrato extends dbprocesso {
 	    $queryJoin .= " AND " . $nmTabelaContratoInfo . "." . vocontrato::$nmAtrTipoContrato . "=" . $nmTabela . "." . vocontrato::$nmAtrTipoContrato;
 	    $queryJoin .= " AND $nmTabelaContratoInfo." . vocontrato::$nmAtrInDesativado . "='N'";
 	    	    
-	    $nmTabARP = voARP::getNmTabela();
 	    $queryJoin .= "\n LEFT JOIN " . $nmTabARP;
 	    $queryJoin .= "\n ON ";
 	    $queryJoin .= "$nmTabelaContratoInfo." . voARP::$nmAtrAno . "=$nmTabARP." . voARP::$nmAtrAno;
@@ -948,6 +949,7 @@ class dbcontrato extends dbprocesso {
 		$caracteristicas  = $vo->inCaracteristicas;
 		$isProrrog = existeItemNoArrayOuString(dominioTipoDemandaContrato::$CD_TIPO_PRORROGACAO, $caracteristicas);
 		$isModVigencia = existeItemNoArrayOuString(dominioTipoDemandaContrato::$CD_TIPO_ALTERACAO_VIGENCIA, $caracteristicas);
+		$isCaracteristicasTermoNenhum = !isAtributoValido($caracteristicas) || $caracteristicas == constantes::$CD_OPCAO_NENHUM;
 		
 		$isAlteraValorContrato = existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraValorContrato()), $caracteristicas);
 		$isReajuste = existeItemNoArrayOuString(dominioTipoDemandaContrato::$CD_TIPO_REAJUSTE, $caracteristicas);
@@ -986,17 +988,6 @@ class dbcontrato extends dbprocesso {
 		//$naovalidadata = $naovalidadata || !$isContratoAssinado;
 		
 		isTipoContratoValido($vo, $naovalidadata);
-
-		$tratarComoApost = $isApost && !$isApostComoTA; 
-		if($isContratoAssinado){
-		    if(!isAtributoValido($dtiniciovigencia) || !isAtributoValido($dtfimvigencia)){
-		        throw new excecaoAtributoObrigatorio("Período de vigência obrigatório!");
-		    }
-		    
-		    if($tratarComoApost && !isAtributoValido($dtfimvigencia)){
-			     throw new excecaoAtributoObrigatorio("Indique a data de fim de vigência para o apostilamento.", null, null, $vo);
-		    }			
-		}
 		
 		try{
 		    $vocontratobase = clone $vo;
@@ -1052,7 +1043,30 @@ class dbcontrato extends dbprocesso {
 		        $dsTermoUltProrrog = "($dsTermoUltProrrog)";
 		        $dtfimvigenciaAtualValida = $vocontratotemp->dtVigenciaFinal;
 		    }
-		}		
+		}	
+		
+		$tratarComoApost = $isApost && !$isApostComoTA;
+		if($isContratoAssinado){
+		    if(!isAtributoValido($dtiniciovigencia) || !isAtributoValido($dtfimvigencia)){
+		        throw new excecaoAtributoObrigatorio("Período de vigência obrigatório!");
+		    }
+		    
+		    if($tratarComoApost){
+		        $colecaoValidaCaracTermo = dominioCaracteristicasContrato::getColecaoNaoPermitidaApost();		        
+		        $isCaracNAOPermitida = existePeloMenosUmItemNoArrayOuString($colecaoValidaCaracTermo, $caracteristicas);
+		        
+		        //throw new excecaoAtributoInvalido("caaaaaaaalma " .  toString($colecaoValidaCaracTermo));
+		        
+		        if(!isAtributoValido($dtfimvigencia)){
+		            throw new excecaoAtributoObrigatorio("Indique a data de fim de vigência para o apostilamento.", null, null, $vo);
+		        }		        
+		        		        
+		        if($isCaracNAOPermitida){
+		            throw new excecaoAtributoInvalido("Características do termo não permitidas.", null, $vo);
+		        }
+		    }
+		}
+		
 		if($isProrrog){
 			if(!$naovalidadata && isAtributoValido($dtiniciovigencia)){				
 				$dtiniciocorreta = getData($vocontratotemp->dtVigenciaFinal);
@@ -1080,7 +1094,8 @@ class dbcontrato extends dbprocesso {
 						<br>Para mudança da data de fim de vigência, verifique se o termo não se trata de uma 'PRORROGAÇÃO' ou 'MOD.VIGÊNCIA'.", null, null, $vocontratotemp);
 			}
 		}
-								
+						
+		$permiteTermoSemContratoVigente = $isApost && $isCaracteristicasTermoNenhum;
 		if($isContratoAssinado){
 			validarEmpenhosContrato($vo);
 				
@@ -1094,12 +1109,14 @@ class dbcontrato extends dbprocesso {
 						$colecao = getContratoVigentePorArray($arraycontratoVigente);*/						
 						//MUDANCA RECENTE 07.11.2025 por erro de Vivi que nao trazia o apostilamento de prorrogacao, ao usar o metodo comentado acima
 						$colecao =  getColecaoUltimoContratoDaExecucaoAssinado($vo, $dtAssinatura, true);
-					}catch (excecaoGenerica $ex){
-						$msg = getTextoHTMLSublinhado("Erro ao buscar,na data de assinatura informada, contrato vigente e ASSINADO na função '".vocontrato::getTituloJSP() ."'. Regularize-a.");
-						$msg .= getTextoHTMLSublinhado("<br>Verifique, inclusive, se os dados do termo supostamente vigente estão completos, como datas de assinatura e publicação.");
-						$msg .= getTextoHTMLSublinhado("<br>Ex.: se o termo vigente, na data de assinatura informada, é o 1 TA, verifique se as datas de assinatura e publicação do 1 TA foram preenchidas corretamente.");
-						$msg .= getTextoHTMLSublinhado("<br><br>ATENÇÃO: em se tratando de RERRa com vigência anterior ao próprio mater, contate o ".voMensageria::$EXCELENTISSIMO_SR_DOUTOR.".");
-						throw new excecaoGenerica("$msg<br><br>" . $ex->getMsgEconti());
+					}catch (excecaoGenerica $ex){					    
+					    if(!$permiteTermoSemContratoVigente){
+					        $msg = getTextoHTMLSublinhado("Erro ao buscar,na data de assinatura informada, contrato vigente e ASSINADO na função '".vocontrato::getTituloJSP() ."'. Regularize-a.");
+					        $msg .= getTextoHTMLSublinhado("<br>Verifique, inclusive, se os dados do termo supostamente vigente estão completos, como datas de assinatura e publicação.");
+					        $msg .= getTextoHTMLSublinhado("<br>Ex.: se o termo vigente, na data de assinatura informada, é o 1 TA, verifique se as datas de assinatura e publicação do 1 TA foram preenchidas corretamente.");
+					        $msg .= getTextoHTMLSublinhado("<br><br>ATENÇÃO: em se tratando de RERRa com vigência anterior ao próprio mater, contate o ".voMensageria::$EXCELENTISSIMO_SR_DOUTOR.".");
+					        throw new excecaoGenerica("$msg<br><br>" . $ex->getMsgEconti(), 0, null, $vo);
+					    }
 					}
 				}						
 				
@@ -1132,7 +1149,7 @@ class dbcontrato extends dbprocesso {
 			}
 			
 			if($tratarComoApost){ 
-				if(isAtributoValido($dtiniciovigencia)){ 
+			    if(isAtributoValido($dtiniciovigencia) && !$permiteTermoSemContratoVigente){ 
 					if(compararDatas($dtAssinatura, $dtiniciovigencia) != 0){
 						$msg = "O início de vigência deve ser igual à data de assinatura do '" .dominioEspeciesContrato::$DS_ESPECIE_CONTRATO_APOSTILAMENTO . "'.";
 						//$msg .= "<br><u>ATENÇÃO</u>: em caso de alteração de valor retroativo, seus efeitos devem ser registrados na funcao '".voContratoModificacao::getTituloJSP()."'.";

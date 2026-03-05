@@ -831,6 +831,7 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 			
 			//indicar no filtro que se for apostilamento nao deve validar se foi publicado			
 			$filtro = $filtro . $conector . $strFiltroFase;
+			//varDumpAdmin($strFiltroFase);
 			//o filtro abaixo serve para fazer valer tambem nas consultas internas de vigencia principalmente
 			$sqlSubstituicaoJoinContratoATUAL .= " $conector $strFiltroFaseTabInterna ";
 			$conector = "\n AND ";

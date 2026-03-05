@@ -13,6 +13,17 @@ $titulo = "CONSULTAR " . voContratoInfo::getTituloJSPConsolidacao();
 setCabecalho($titulo);
 
 $filtro  = new filtroConsultarContratoConsolidacao();
+$cdOrdn = $filtro->cdOrdenacao;
+if(!isAtributoValido($cdOrdn)){
+    $filtro->cdOrdenacao = constantes::$CD_ORDEM_DECRESCENTE;
+}
+$cdAtribOrdn = $filtro->cdAtrOrdenacao;
+if(!isAtributoValido($cdAtribOrdn)){    
+    $nmatribAssinaturaAtual = $filtro->getNmAtributoConsolidado(vocontrato::$nmAtrDtAssinaturaContrato, filtroConsultarContratoConsolidacao::$NmTabContratoATUAL, filtroConsultarContratoConsolidacao::getColecaoNomeAtributosTabelaContratoConsolidada());    
+    $filtro->cdAtrOrdenacao = $nmatribAssinaturaAtual;
+}
+
+
 //$filtro->voPrincipal = $vo;
 $nmMetodoExportarPlanilha = "consultarTelaConsultaConsolidacao";
 $arrayObjetosExportarPlanilha = array($vo, $nmMetodoExportarPlanilha);

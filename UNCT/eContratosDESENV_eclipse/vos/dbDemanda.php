@@ -1666,7 +1666,8 @@ class dbDemanda extends dbprocesso {
 		}
 		
 		if ($isDemandaTpContrato) {
-			$isProrrog = isAtributoValido ( $tpDemandaContrato ) && existeItemNoArrayOuString ( dominioTipoDemandaContrato::$CD_TIPO_PRORROGACAO, $tpDemandaContrato );
+			$isProrrog = isAtributoValido ( $tpDemandaContrato ) && existeItemNoArrayOuString ( dominioTipoDemandaContrato::$CD_TIPO_PRORROGACAO, $tpDemandaContrato );						
+			
 			$isDemandaReajuste = isAtributoValido ( $tpDemandaContrato ) && existePeloMenosUmItemNoArrayOuString(array_keys(dominioTipoDemandaContrato::getColecaoAlteraVLUnitario()), $tpDemandaContrato);
 			$isDemandaMater = isAtributoValido ( $tpDemandaContrato ) && existePeloMenosUmItemNoArrayOuString(dominioTipoDemandaContrato::$CD_TIPO_MATER, $tpDemandaContrato);
 			$isTermoMater = isMaterContrato($vocontrato);
@@ -1751,6 +1752,13 @@ class dbDemanda extends dbprocesso {
 				if (! $seraprorrog && ! $isContratoAssinado && !$isSituacaoArquivar) {
 					throw new excecaoAtributoInvalido ( "Prorrogação inválida: contrato não será prorrogado conforme função '" . voContratoInfo::getTituloJSP () 
 							. "'.<br>Confirme a informação antes de prosseguir |" . $vocontrato->getCodigoContratoFormatado ( true ), null, $vocontratoinfotemp );
+				}
+				
+				if($isApost){
+				    $isLeiNAOPermiteProrrogApost = $vocontratoinfotemp->cdRegramentoPL != dominioLeiRegramentoPL::$CD_LEI_14133;
+				    if($isLeiNAOPermiteProrrogApost){
+				        throw new excecaoAtributoInvalido ( "Contrato não permite prorrogação via apostilamento. Verifique o regramento registrado em ", null, $vocontratoinfotemp);				        
+				    }
 				}
 			}
 		}else if($isDemandaTACSemContrato){
@@ -1887,7 +1895,7 @@ class dbDemanda extends dbprocesso {
 	    $istpdemandacontrato = $vocontrato != null;
 	    if($istpdemandacontrato){
     	    if(!isAtributoValido($vocontrato->dtAssinaturaSQL) && in_array($situacao, dominioSituacaoDemanda::getColecaoAssinaturaContratoObrigatoria())){
-    	        throw new excecaoGenerica("Situação da demanda exige assinatura do contrato.");
+    	        throw new excecaoGenerica("Situação da demanda exige data de assinatura do termo obrigatória.");
     	        $retorno = false;	        
     	    }
 	    }
@@ -3188,6 +3196,7 @@ class dbDemanda extends dbprocesso {
 	        
 	        $dbcontrato = new dbcontrato();
 	        $dbcontrato->validarObjeto($vocontrato);
+	        $isModVigencia = isModificacaoVigencia($vocontrato);
 	        	        
 	        if($ispublicacaoTCE){
 	            $fundamentacao = $vocontrato->fundamentacaoLegal;
@@ -3199,7 +3208,7 @@ class dbDemanda extends dbprocesso {
 	            }
 	            
 	            if(!isAtributoValido($fundamentacao)){
-	                throw new excecaoErroPublicacaoTCE("Informe a fundamentação Legal do termo.", null, $vochecagem);
+	                throw new excecaoErroPublicacaoTCE("Informe o regramento/fundamentação Legal do termo.", null, $vochecagem);
 	            }
 	            
 	            $classificacaoinfo = $vocontratoinfo->cdClassificacao;
@@ -3227,7 +3236,7 @@ class dbDemanda extends dbprocesso {
 	                $dsContratoUltimaProrrog = $vocontratoatual->getCodigoContratoFormatado(true);
 	                //para o caso do termo atual estar com data diversa da atual, e prejudicar o cadastro no remessa
 	                $isDtFimVigenciaIgualTermoAtual = compararDatas($dtFimVigenciaTermo, $dtFimVigenciaTermoAtualizado) == 0;
-	                if(!$isDtFimVigenciaIgualTermoAtual){
+	                if(!$isModVigencia && !$isDtFimVigenciaIgualTermoAtual){
 	                    throw new excecaoErroPublicacaoTCE("Data de FIM de vigência '$dtFimVigenciaTermo' distinta daquela do termo atual '$dtFimVigenciaTermoAtualizado' $dsContratoUltimaProrrog.", null, $vocontrato);
 	                }
 	            }
@@ -3246,8 +3255,11 @@ class dbDemanda extends dbprocesso {
 	            $arrayARP = array($vocontratoinfo);
 	            $arrayARP[2] = false;
 	            if(isContratoARPArray($arrayARP)){
+	                if(!isAtributoValido($voorgao->cd)){
+	                    throw new excecaoAtributoInvalido("Órgão da ARP é obrigatório.", null, $vocontratoinfo);
+	                }
 	                if(!isAtributoValido($voorgao->numdoc)){
-	                    throw new excecaoAtributoInvalido("CNPJ do órgão da ARP na função '". $voorgao->getTituloJSPComLinkPesquisa() ."' é obrigatório.");
+	                    throw new excecaoAtributoInvalido("CNPJ do órgão da ARP na função '". $voorgao::getTituloJSP() ."' é obrigatório.", null, $voorgao);
 	                }
 	                if(!isAtributoValido($vocontratoinfo->cdRegramentoPL)){
 	                    throw new excecaoAtributoInvalido("Campo na função '".$vocontratoinfo->getTituloJSPComLinkPesquisa()."' da LEI/Regramento que fundamento o contrato é obrigatório.");

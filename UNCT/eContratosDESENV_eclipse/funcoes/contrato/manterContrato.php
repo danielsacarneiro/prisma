@@ -248,9 +248,12 @@ function isFormularioValido() {
 	var strTipoContratoPermitemRetro = "<?=dominioTipoContrato::$CD_TIPO_TAC?>";
 	var isTipoContratoPermitemRetro = campoTipoContrato.value == strTipoContratoPermitemRetro;
 	var strTermosPermitemRetro = "<?=getStringDoArrayComSeparador(dominioEspeciesContrato::getColecaoTermosPermitemRetroativo())?>";
-	var isTermoPermiteRetro = strTermosPermitemRetro.indexOf(campoEspecieContrato.value) != -1 || isTipoContratoPermitemRetro || isprorrogacaoEscopo;
-	var permiteDataRetroativa = isTermoPermiteRetro || isApostilamentoReajuste;
-	
+
+	var isTermoPermiteRetro = strTermosPermitemRetro.indexOf(campoEspecieContrato.value) != -1 || isTipoContratoPermitemRetro || isprorrogacaoEscopo;	
+	var isCaracTermoApenasNenhum = isApenasUmCheckBoxSelecionado(nmCampoCaracteristicas, true, "<?=constantes::$CD_OPCAO_NENHUM?>");
+	//tambem permitira nao validar data pra apostilamentos apenas de reforco de empenho
+	var permiteDataRetroativa = isTermoPermiteRetro || isApostilamentoReajuste || isCaracTermoApenasNenhum;
+
 	var isConvalidacao = isItemCheckBoxSelecionado(nmCampoCaracteristicas, "<?=dominioTipoDemandaContrato::$CD_TIPO_CONVALIDADO?>");
 	var naoValidaData = isItemCheckBoxSelecionado(nmCampoCaracteristicas, "<?=dominioTipoDemandaContrato::$CD_NAO_VALIDA_DATA?>");
 	if(!naoValidaData){

@@ -18,6 +18,11 @@ $filtro  = new filtroManterContrato();
 $filtro->isTrazerApostSeProrrog = false;
 
 $filtro->voPrincipal = $voContrato;
+$cdOrdn = $filtro->cdOrdenacao;
+if(!isAtributoValido($cdOrdn)){
+    $filtro->cdOrdenacao = constantes::$CD_ORDEM_DECRESCENTE; 
+}
+
 $nmMetodoExportarPlanilha = "consultarFiltroManterContrato";
 $arrayObjetosExportarPlanilha = array($voContrato, $nmMetodoExportarPlanilha);
 $filtro->setArrayObjetosExportarPlanilha($arrayObjetosExportarPlanilha);

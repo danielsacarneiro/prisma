@@ -72,6 +72,25 @@ Class dominioTabelas extends dominio{
 	    return $retorno;
 	}
 	
+	static function isUnidadeSetor($idunidade, $unidadeseetor){
+	    if(!is_array($unidadeseetor)){
+	        $unidadeseetor = array($unidadeseetor);
+	    }
+	    
+	    if(!is_array($idunidade)){
+	        $idunidade = array($idunidade);
+	    }
+	    
+	    foreach ($idunidade as $unid){
+	        $retorno = in_array($unid, $unidadeseetor);
+	        if($retorno){
+	            break;
+	        }
+	    }
+	    
+	    return $retorno;	    
+	}
+	
 	static function isUnidadeGEACApost($idunidade){
 	    return in_array($idunidade, dominioTabelas::getColecaoCdUnidadeGEAC(true));	    
 	}
@@ -81,7 +100,7 @@ Class dominioTabelas extends dominio{
 	}
 	
 	static function isUnidadeDILC($idunidade){
-	    return in_array($idunidade, dominioTabelas::getColecaoCdUnidadeDILC());
+	    return static::isUnidadeSetor($idunidade, dominioTabelas::getColecaoCdUnidadeDILC());
 	}
 	
 	static function getColecaoNmSetorSEI(){

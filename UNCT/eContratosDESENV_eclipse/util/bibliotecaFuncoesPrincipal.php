@@ -2250,4 +2250,8 @@ function removerItemArray($array, $item){
     return array_diff($array, $item);
 }
 
+function toString($value){
+    return json_encode($value);
+}
+
 

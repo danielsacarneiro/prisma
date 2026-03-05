@@ -1921,5 +1921,16 @@ function getDespachoSEI($texto, $loginusu){
     return "$texto". "\nProcesso remetido pelo usuário '$loginusu'.";
 }
 
+/**
+ * 
+ * @param stdClassSEIUnidadeProcedimentoAberto[] $colecaoStdUnidadeAberta
+ */
+function getColecaoIdUnidades($colecaoStdUnidadeAberta){
+    foreach ($colecaoStdUnidadeAberta as $unidadeaberta){
+        $retorno[] = $unidadeaberta->Unidade->IdUnidade;
+    }
+    return $retorno;
+}
+
 
 

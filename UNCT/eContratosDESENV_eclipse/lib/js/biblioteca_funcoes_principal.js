@@ -523,13 +523,6 @@ function isTeclaAtalhoFramework(pTecla) {
 	}
 }
 
-// Coloca o foco no campo pCampo
-function focarCampo(pCampo){
-    if ((!isAcessoMovel()) && (pCampo != null) && (pCampo != "undefined") && (pCampo.type != "hidden") && (pCampo.readOnly != true) && (pCampo.disabled != true)) {
-        pCampo.focus();
-    }
-}
-
 function selecionarCampo(pCampo){
 	if (!isAcessoMovel()) {
 		pCampo.select();
@@ -3198,4 +3191,33 @@ function filtrarStringsContidas(colecaoStrings, textoBusca, caseSensitive = true
     }
     
     return resultados;
+}
+
+// Função que adiciona a classe
+// Coloca o foco no campo pCampo
+function focarCampo(pCampo){
+    if ((!isAcessoMovel()) && (pCampo != null) && (pCampo != "undefined") && (pCampo.type != "hidden") && (pCampo.readOnly != true) && (pCampo.disabled != true)) {
+        pCampo.focus();
+    }
+}
+
+// Função que insere a classe
+function focarCampoCSS(elemento) {
+    elemento.classList.add("campo-focado");
+}
+// Função que remove a classe
+function desfocarCampoCSS(elemento) {
+    elemento.classList.remove("campo-focado");
+}
+
+function getElementoPorNome(pNmCampo){
+	var campo = null;
+	try{
+		campo = eval(pNmCampo);	
+	}catch(ex){
+		//remove os 2 []
+		//pNmCheckBox = pNmCheckBox.slice(0, -2);
+		campo = document.getElementsByName(pNmCampo);		
+	}
+	return campo;
 }
