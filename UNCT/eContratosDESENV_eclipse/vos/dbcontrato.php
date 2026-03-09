@@ -1112,7 +1112,7 @@ class dbcontrato extends dbprocesso {
 					}catch (excecaoGenerica $ex){
 					    if(!$permiteTermoSemContratoVigente){
 					        $msg = getTextoHTMLSublinhado("Erro ao buscar,na data de assinatura informada, contrato vigente e ASSINADO na função '".vocontrato::getTituloJSP() ."'. Regularize-a.");
-					        $msg .= getTextoHTMLSublinhado("<br>Verifique, inclusive, se os dados do termo supostamente vigente estão completos, como datas de assinatura e publicação.");
+					        $msg .= getTextoHTMLSublinhado("<br>Verifique se tratar de ".dominioTpDocumento::$DS_TP_DOC_TERMO_CONVALIDACAO.", informando ao sistema ou se os dados do termo supostamente vigente estão completos, como datas de assinatura e publicação.");
 					        $msg .= getTextoHTMLSublinhado("<br>Ex.: se o termo vigente, na data de assinatura informada, é o 1 TA, verifique se as datas de assinatura e publicação do 1 TA foram preenchidas corretamente.");
 					        $msg .= getTextoHTMLSublinhado("<br><br>ATENÇÃO: em se tratando de RERRa com vigência anterior ao próprio mater, contate o ".voMensageria::$EXCELENTISSIMO_SR_DOUTOR.".");
 					        throw new excecaoGenerica("$msg<br><br>" . $ex->getMsgEconti(), 0, null, $vo);
