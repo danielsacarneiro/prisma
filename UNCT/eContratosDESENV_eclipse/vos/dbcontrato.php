@@ -1108,8 +1108,8 @@ class dbcontrato extends dbprocesso {
 					    $arraycontratoVigente[7] = true;					    
 						$colecao = getContratoVigentePorArray($arraycontratoVigente);*/						
 						//MUDANCA RECENTE 07.11.2025 por erro de Vivi que nao trazia o apostilamento de prorrogacao, ao usar o metodo comentado acima
-						$colecao =  getColecaoUltimoContratoDaExecucaoAssinado($vo, $dtAssinatura, true);
-					}catch (excecaoGenerica $ex){					    
+						$colecao =  getColecaoUltimoContratoDaExecucaoAssinado($vo, $dtAssinatura, true);						
+					}catch (excecaoGenerica $ex){
 					    if(!$permiteTermoSemContratoVigente){
 					        $msg = getTextoHTMLSublinhado("Erro ao buscar,na data de assinatura informada, contrato vigente e ASSINADO na função '".vocontrato::getTituloJSP() ."'. Regularize-a.");
 					        $msg .= getTextoHTMLSublinhado("<br>Verifique, inclusive, se os dados do termo supostamente vigente estão completos, como datas de assinatura e publicação.");

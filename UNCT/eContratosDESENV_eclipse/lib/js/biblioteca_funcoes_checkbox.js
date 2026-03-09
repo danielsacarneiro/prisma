@@ -530,7 +530,7 @@ function isApenasUmCheckBoxSelecionado(pNmCheckBox, pSemMensagem, pValorOpcional
 		retorno = retorno && isItemCheckBoxSelecionado(pNmCheckBox, pValorOpcionalAVerificar); 
 	}
 	
-	if (!pSemMensagem) {
+	if (!retorno && !pSemMensagem) {
 		exibirMensagem(mensagemGlobal(212));  
 	}
 
