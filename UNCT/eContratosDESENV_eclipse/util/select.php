@@ -163,6 +163,7 @@ class select extends multiplosConstrutores {
 		if($temCheckExceto){			
 			$idCheckExceto = select::getIDCheckExceto($idSelect);
 			$isCheckExcetoSelecionado = $cdOpcaoSelecionadCheckExceto == $idCheckExceto;
+			//varDumpAdmin($cdOpcaoSelecionadCheckExceto . " " . $idCheckExceto);
 			$html .= getTextoHTMLDestacado("Excp.", "red", false).getCheckBoxBoolean($idCheckExceto, $idCheckExceto, $idCheckExceto, $isCheckExcetoSelecionado);
 		}
 		

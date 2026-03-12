@@ -363,10 +363,11 @@ Class voContratoInfo extends voentidade{
 		
 		//$isConvenio = $this->tipo == dominioTipoContrato::$CD_TIPO_CONVENIO;
 		$isConvenio = dominioTipoContrato::isConvenioEAfins($this->tipo);
+		$isTAC = isTAC($this);
 		$isAdesaoSAD = dominioTipoContrato::$CD_TIPO_ADESAO_SAD == $this->tipo;
 		$isNAOCredenciamento = $this->inCredenciamento == 'N';
-		
-		if(!$isConvenio){			
+		$naovalidaPL = $isConvenio || $isTAC;
+		if(!$naovalidaPL){			
 			$retorno["Proc.Licitatório"] = $this->procLicitatorio;
 			$retorno["Órgão.PL"] = $this->cdOrgaoPL;
 			if(!$isSUiGeneres){

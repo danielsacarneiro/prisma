@@ -523,7 +523,7 @@ function getSQLBuscarUMAStringCampoSeparador($atribSQLProcurado, $atribSQLProcur
 
 /**
  * Busca dentro de um atributo string com campo separador no banco de dados
- * @param string $colecaoAtributos
+ * @param string $colecaoAtributos //NAO DEVE SER CHAVEADO...ARRAY SIMPLES
  * @param string $nmAtributo
  * @param string $operador
  * @return string

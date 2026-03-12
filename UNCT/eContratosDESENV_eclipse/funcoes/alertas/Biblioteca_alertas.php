@@ -74,7 +74,7 @@ function getCorpoMensagemDemandaContratoArray($pArray) {
 	
 	$funcaoformataSEI = "formatarSEI";
 	if($isAlertaPrioritario){
-		$funcaoformataSEI = "formatarSEICorTextoBranco";
+		//$funcaoformataSEI = "formatarSEICorTextoBranco";
 	}
 	
 	$array =array(
@@ -748,6 +748,56 @@ function enviarEmailATJA($enviarEmail, $count = 0){
 	enviarEmail($assunto, $mensagem, $enviarEmail);
 }
 
+function enviarEmailGestao($enviarEmail, $count = 0){
+    $setor = dominioSetor::$DS_SETOR_GEAC;
+    imprimeTituloalerta($enviarEmail, $setor);
+    
+    //demandas prioritarias
+    $arrayRetorno = getMensagemAltaPrioridade($count, dominioSetor::$CD_SETOR_UNCT, true);
+    $mensagemX = $arrayRetorno[0];
+    //$msgAproveitavel .= $mensagemX;
+    $mensagem .= $mensagemX;
+    
+    //demandas de MATER que precisam ser assinados por conta da data da proposta do PL q tem vencimento
+    $arrayRetorno4 = getMensagemDemandasPrazoLimitePropostaAVencer($count);
+    $mensagemX = $arrayRetorno4[0];
+    $msgAproveitavel .= $mensagemX;
+    $mensagem .= $mensagemX;
+    
+    //demandas a revisar
+    /*$arrayRetorno1 = getMensagemPorSituacao($count, null, dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_A_REVISAR);
+     $mensagemX = $arrayRetorno1[0];
+     $mensagem .= $mensagemX;*/
+    
+    //demandas com contratos a vencer
+    $arrayRetorno2 = getMensagemDemandasDeContratosAVencer($count);
+    $mensagemX = $arrayRetorno2[0];
+    $msgAproveitavel .= $mensagemX;
+    $mensagem .= $mensagemX;
+    
+    //envia demandas monitoradas
+    /*$arrayRetorno3 = getMensagemDemandasMonitoradas($count);
+     $mensagemX = $arrayRetorno3[0];
+     $mensagem .= $mensagemX;*/
+    
+    //sistemas licon portal da transparencia
+    //$mensagem .= getMensagemSistemasExternos($count);
+    /*$arrayRetorno5 = getMensagemContratosLicon($count);
+    $mensagemX = $arrayRetorno5[0];
+    //$msgAproveitavel .= $mensagemX;
+    $mensagem .= $mensagemX;*/
+    
+    echo $mensagem . getBotaoDetalharAlertas();
+    
+    $assunto = "$setor - Relatório diário";
+    $listaEMAILGEAC = getListaEmailGEAC();
+    
+    //$log = enviarEmail($assunto, $mensagem, $enviarEmail, $listaEMAILGEAC);
+    
+    $countAproveitavel = 1;
+    return array($countAproveitavel, $msgAproveitavel, $log);
+}
+
 function enviarEmailUNCT($enviarEmail, $count = 0){	
 	$setor = dominioSetor::$DS_SETOR_GEAC;
 	imprimeTituloalerta($enviarEmail, $setor);	
@@ -761,7 +811,7 @@ function enviarEmailUNCT($enviarEmail, $count = 0){
 	//demandas de MATER que precisam ser assinados por conta da data da proposta do PL q tem vencimento
 	$arrayRetorno4 = getMensagemDemandasPrazoLimitePropostaAVencer($count);
 	$mensagemX = $arrayRetorno4[0];
-	$msgAproveitavel .= $mensagemX;
+	//$msgAproveitavel .= $mensagemX;
 	$mensagem .= $mensagemX;	
 
 	//demandas a revisar
@@ -782,9 +832,19 @@ function enviarEmailUNCT($enviarEmail, $count = 0){
 		
 	//sistemas licon portal da transparencia
 	//$mensagem .= getMensagemSistemasExternos($count);
-	$arrayRetorno5 = getMensagemContratosLicon($count);
+	/*$arrayRetorno5 = getMensagemContratosLicon($count);
 	$mensagemX = $arrayRetorno5[0];	
 	//$msgAproveitavel .= $mensagemX;
+	$mensagem .= $mensagemX;*/
+	
+	$arrayRetorno5 = getMensagemPorPrazoSemAtividade($count, null, dominioSetor::$CD_SETOR_GEAC);
+	$mensagemX = $arrayRetorno5[0];
+	$msgAproveitavel .= $mensagemX;
+	$mensagem .= $mensagemX;
+	
+	$arrayRetorno6 = getMensagemPorPrazoSemAtividade($count, null, dominioSetor::$CD_SETOR_GEAC, true);
+	$mensagemX = $arrayRetorno6[0];
+	$msgAproveitavel .= $mensagemX;
 	$mensagem .= $mensagemX;
 	
 	echo $mensagem . getBotaoDetalharAlertas();
@@ -825,7 +885,7 @@ function enviarEmailDiretoria($enviarEmail, $count = 0, $msgAproveitavel = null)
 	$colecaoPrioridadeAlta = $arrayRetorno0[2];
 	
 	//mensagens nao respondidas pelo gestor
-	$arrayRetorno = getMensagemEmailsGestorNaoRespondidos($count); 
+	/*$arrayRetorno = getMensagemEmailsGestorNaoRespondidos($count); 
 	$mensagem .= $arrayRetorno[0];
 	$exibirEmailGestorNaoRespondido = $arrayRetorno[1];
 	//envia contratos a vencer SEM DEMANDA 
@@ -835,7 +895,7 @@ function enviarEmailDiretoria($enviarEmail, $count = 0, $msgAproveitavel = null)
 	//envia contratos a vencer SEM DEMANDA QUE NAO ADMITEM PRORROGACAO
 	$arrayRetorno2 = getMensagemContratosAVencerImprorrogaveisGestor($count);
 	$mensagem .= $arrayRetorno2[0];
-	$exibirContratosAVencerGestorImprorrogaveis = $arrayRetorno2[1];
+	$exibirContratosAVencerGestorImprorrogaveis = $arrayRetorno2[1];*/
 	
 	$arrayRetorno3 = getMensagemContratosAVencerSEISubstituto($count);
 	$mensagemtemp = $arrayRetorno3[0];
@@ -850,8 +910,6 @@ function enviarEmailDiretoria($enviarEmail, $count = 0, $msgAproveitavel = null)
 		}		
 		$colecaoPrioridadeAlta = array_merge($colecaoPrioridadeAlta, $arrayRetorno3[2]);
 	}
-	
-	echo $mensagem . getBotaoDetalharAlertas(new voContratoInfo());
 	 
 	$enviarEmailMensagemComRegistroRetornado = $enviarEmail && ($exibirContratosProrrogAVEncer 
 			|| $exibirEmailGestorNaoRespondido 
@@ -859,9 +917,12 @@ function enviarEmailDiretoria($enviarEmail, $count = 0, $msgAproveitavel = null)
 			|| $exibirContratosAVencerGestorImprorrogaveis
 			|| $exibirContratosAVencerSEISubstituto);
 	$enviarEmailEmCasoDeRegistroVazio = $enviarEmail && !$enviarEmailMensagemComRegistroRetornado;
-
+	
 	$assunto = "$setor - Relatório diário DILC";
 	$mensagem = $mensagem . $msgAproveitavel;
+	
+	echo $mensagem . getBotaoDetalharAlertas(new voContratoInfo());
+	
 	if($enviarEmailEmCasoDeRegistroVazio){
 		$assunto .= " - SEM REGISTRO A INFORMAR.";
 		$log = enviarEmail($assunto, $mensagem, $enviarEmailEmCasoDeRegistroVazio, array(email_sefaz::$REMETENTE_UNCT));

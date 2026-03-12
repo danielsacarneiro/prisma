@@ -132,6 +132,7 @@ class filtroManterDemanda extends filtroManter{
 	var $numPrazoMonitorar;
 	var $inDemandaContratoPresumidaNaoConcluida;
 	var $situacaoExceto;
+	var $cdSetorAtualComboExceto;
 	var $qtDiasLimiteAssinaturaPrazoProposta;
 	
 	var $qtdDiasParaVencimento = "";
@@ -177,6 +178,8 @@ class filtroManterDemanda extends filtroManter{
 		$vodemanda->texto = @$_POST[voDemanda::$nmAtrTexto];
 		$vodemanda->cdSetor = @$_POST[voDemanda::$nmAtrCdSetor];
 		$vodemanda->cdSetorDestino = @$_POST[voDemandaTramitacao::$nmAtrCdSetorDestino];
+		$this->cdSetorAtualComboExceto = @$_POST[select::getIDCheckExceto(voDemandaTramitacao::$nmAtrCdSetorDestino)];
+		
 		$this->cdSetorPassagem = @$_POST[static::$NmAtrCdSetorPassagem];
 		
 		$vodemanda->tipo = @$_POST[voDemanda::$nmAtrTipo];
@@ -581,6 +584,7 @@ class filtroManterDemanda extends filtroManter{
 				&& $tpDemandaContrato != ""
 				&& !$this->isAtributoArrayVazio($tpDemandaContrato)) {
 				
+				//varDumpAdmin($tpDemandaContrato);
 				$strFiltroTpDemanda = getSQLBuscarStringCampoSeparador($tpDemandaContrato, voDemanda::$nmAtrTpDemandaContrato, constantes::$CD_OPCAO_OR);
 								
 				//echo "teste".$strFiltroTpDemanda;
@@ -639,12 +643,22 @@ class filtroManterDemanda extends filtroManter{
 		
 		if($this->vodemanda->cdSetorDestino != null){
 			$cdSetorDestino = $this->vodemanda->cdSetorDestino;
+			$isExceto = isAtributoValido($this->cdSetorAtualComboExceto) && (is_string($this->cdSetorAtualComboExceto) || $this->cdSetorAtualComboExceto);
 			if(is_array($cdSetorDestino)){
-				$strComparacaoDestino = " IN (" . getSQLStringFormatadaColecaoIN($cdSetorDestino) . ")";
+			    $operadorDestino = "IN";
+			    if($isExceto){
+			        $operadorDestino = "NOT IN";
+			    }
+				$strComparacaoDestino = " $operadorDestino (" . getSQLStringFormatadaColecaoIN($cdSetorDestino) . ")";
 			}else{
-				$strComparacaoDestino = " = $cdSetorDestino";
+			    $operadorDestino = "=";
+			    if($isExceto){
+			        $operadorDestino = "<>";
+			    }
+			    
+				$strComparacaoDestino = " $operadorDestino $cdSetorDestino";
 			}
-			
+						
 			$filtro = $filtro . $conector . $this->getSetorAtualSQLComparacao($nmTabela, $nmTabelaTramitacao, $strComparacaoDestino);
 						
 			$conector  = "\n AND ";

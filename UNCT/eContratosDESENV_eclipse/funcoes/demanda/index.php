@@ -536,7 +536,27 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
             		<TH class="campoformulario" nowrap width="1%">Atores:</TH>
             		<TD class="campoformulario" colspan=3>
 					<?php 
-						$campoSetorAtual = $comboSetor->getHtmlCombo(voDemandaTramitacao::$nmAtrCdSetorDestino,voDemandaTramitacao::$nmAtrCdSetorDestino, $filtro->vodemanda->cdSetorDestino, true, "camponaoobrigatorio", false, "");
+						/*$campoSetorAtual = $comboSetor->getHtmlCombo(
+						        voDemandaTramitacao::$nmAtrCdSetorDestino,
+						        voDemandaTramitacao::$nmAtrCdSetorDestino, 
+						        $filtro->vodemanda->cdSetorDestino, 
+						        true, 
+						        "camponaoobrigatorio", 
+						        false, 
+						        "");*/
+						
+						$arraySetorAtual = array(
+						                voDemandaTramitacao::$nmAtrCdSetorDestino,
+						                voDemandaTramitacao::$nmAtrCdSetorDestino,
+						                $filtro->vodemanda->cdSetorDestino,
+						                true
+						        );
+				        $arraySetorAtual[5] = "camponaoobrigatorio";
+				        $arraySetorAtual[6] = false;
+				        $arraySetorAtual[11] = true;
+				        $arraySetorAtual[12] = $filtro->cdSetorAtualComboExceto;
+						
+				        $campoSetorAtual = $comboSetor->getHtmlComboArray($arraySetorAtual);						    
 						
 						$voUsuario = new voUsuarioInfo();
 						$filtroUsu = new filtroManterUsuario(false);

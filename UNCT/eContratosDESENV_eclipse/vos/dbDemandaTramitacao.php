@@ -1097,6 +1097,11 @@ class dbDemandaTramitacao extends dbprocesso {
 	                        //considera que o SEI sera enviado pela SULIC somente se o econti tiver SULIC como origem e o SEI estiver tambem aberto na SULIC
 	                        $isEnvioViaSULIC = $voDemandaTramitacao->cdSetorOrigem != dominioSetor::$CD_SETOR_GEAC;
 	                        $isEnvioViaSULIC = $isEnvioViaSULIC && $isUnidSULICSEIAberto;
+	                        	                        
+	                        $incarac = $voDemandaTramitacao->inCaracteristicas;
+	                        $vodoc = $this->getVODocSEIInclusaoBloco();
+	                        $temdoc = $vodoc != null;	                        
+	                        $incluirDocBloco = existeItemNoArrayOuString(dominioCaracteristicasDemandaTram::$CD_INCLUIR_BLOCO, $incarac) && $temdoc;
 	                        
 	                        if($isEnvioViaSULIC){
 	                            $idGEAC[] = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_DILC);
@@ -1104,8 +1109,13 @@ class dbDemandaTramitacao extends dbprocesso {
 	                            $dsSetorConsiderado = dominioSetor::$DS_SETOR_DILC;
 	                        }else{
 	                            $idGEAC[] = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC);
-	                            $idGEAC[] = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC_APOST);
-	                            $dsSetorConsiderado = dominioSetor::$DS_SETOR_GEAC;
+	                            
+	                            if(!$incluirDocBloco){
+	                                //so considera GEAC apost se nao precisar incluir em bloco, posto que o bloco criado eh da unidade GEAC
+	                                //tem que pegar a unidade correta, cujo bloco a pertence
+	                                $idGEAC[] = dominioTabelas::getIDUnidadeSEI(dominioTabelas::$CD_UNID_GEAC_APOST);
+	                            }	                            
+	                            $dsSetorConsiderado = dominioSetor::$DS_SETOR_GEAC;	                            
 	                        }
 	                        //$idGEAC = "110007702"
 	                        $objetoUnidadeArray = getRegistroPorIdUnidade($arrayunidades, $idGEAC);	                        
@@ -1113,12 +1123,7 @@ class dbDemandaTramitacao extends dbprocesso {
 	                        $idunidtemp = $objetoUnidade->Unidade->IdUnidade;
 	                        
 	                        if($temunidades && isAtributoSEIValido($idunidtemp)){
-	                            $arrayatribuicao = array($objWS, $idunidtemp);
-	                            
-	                            $incarac = $voDemandaTramitacao->inCaracteristicas;
-	                            $vodoc = $this->getVODocSEIInclusaoBloco();
-	                            $temdoc = $vodoc != null;	                             
-	                            $incluirDocBloco = existeItemNoArrayOuString(dominioCaracteristicasDemandaTram::$CD_INCLUIR_BLOCO, $incarac) && $temdoc;
+	                            $arrayatribuicao = array($objWS, $idunidtemp);	                            
 	                            $manterSEIUnidade = existeItemNoArrayOuString(dominioCaracteristicasDemandaTram::$CD_MANTER_SEI_UNIDADE, $incarac);
 	                            if($incluirDocBloco){	                                
 	                                try {	         
@@ -1503,7 +1508,7 @@ class dbDemandaTramitacao extends dbprocesso {
 					    $dbdoc->alterar($vodoc);
 					    $vo->acrescentarMsgComplementarRetornoTela(getMsgHTMLSucesso("Número do documento SEI '$numDocUploadFim' atualizado ao documento utilizado."));    					    
 					}else{
-					    $vo->acrescentarMsgComplementarRetornoTela(getMsgHTMLErro("Erro ao atualizar número do documento SEI."));
+					    $vo->acrescentarMsgComplementarRetornoTela(getMsgHTMLErro("Atualização de número/link de documento SEI desnecessária."));
 					}    					
 				}else{
 					$msg = "Erro no upload automático ao SEI.";

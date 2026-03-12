@@ -18,6 +18,7 @@ $enviarEmail = $enviarEmail && voMensageria::$ATIVADO && voMensageria::$ENVIAR_E
 // ----- GEAC
 $arrayRetorno = enviarEmailUNCT($enviarEmail);
 $count = $arrayRetorno[0];
+//varDumpAdmin(strlen($arrayRetorno[1]));
 $msgAproveitavel = $msgComplementar . $arrayRetorno[1];
 $log = $arrayRetorno[2];
 // ----- GEAC

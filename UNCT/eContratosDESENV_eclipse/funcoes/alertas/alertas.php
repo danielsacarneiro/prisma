@@ -1125,3 +1125,78 @@ function getMensagemContratosAVencerSemRespostaSAFI($prazo, &$count = 0, $coleca
 
 			return getArrayRetornoMensagem($msg, $colecao,$retornarColecao);
 }
+
+function getMensagemPorPrazoSemAtividade(&$count = 0, $cdSituacao=null, $cdSetor = null, $isExceto=false){
+    if($cdSituacao==null){
+        $cdSituacao = array_keys(dominioSituacaoDemanda::getColecaoAFazer());
+    }
+    if($isExceto){
+        $dsexcepto = " EXCETO ";
+        $dsexcepto = getTextoHTMLDestacado($dsexcepto, "red", false);
+    }
+    if(isAtributoValido($cdSetor)){
+        //$cdSetor = dominioSetor::$CD_SETOR_UNCT;
+        $dsSetor = dominioSetor::getDescricao($cdSetor);
+        $dsSetor = "($dsexcepto$dsSetor)";
+    }
+    
+    $dsSituacao = toString(dominioSituacaoDemanda::getDescricao($cdSituacao));
+    $dsSituacao = "'$dsSituacao'";
+    $numprazolimite = 5;
+    
+    $assunto = "DEMANDAS A FAZER com prazo de $numprazolimite dias de atividade ultrapassado $dsSetor:";
+    $assunto = getSequenciaAssunto($assunto, $count);
+    
+    try {
+        $filtro = new filtroManterDemanda ( false );
+        $voDemanda = new voDemanda ();
+        $dbprocesso = new dbDemanda();
+        $filtro->voPrincipal = $voDemanda;
+        $filtro->isValidarConsulta = false;
+        $filtro->setaFiltroConsultaSemLimiteRegistro ();
+        $filtro->vodemanda->cdSetorDestino = $cdSetor;
+        $filtro->cdSetorAtualComboExceto = $isExceto;
+        $filtro->vodemanda->situacao = $cdSituacao; 
+        $colecaoTpDemanda = array_keys(dominioTipoDemandaContrato::getColecaoDemandaContratoExecucaoObrigatorio(false, false, false));
+        $colecaoTpDemanda = array_values(array_diff($colecaoTpDemanda, array_keys(dominioTipoDemandaContrato::getColecaoAlteraVLUnitario())));
+        $filtro->vodemanda->tpDemandaContrato = $colecaoTpDemanda;
+                
+        //$filtro->inMonitorar = voDemanda::$CD_MONITORAR_POR_DATA;
+        //$filtro->numPrazoMonitorar = voDemanda::$NUM_PRAZO_MONITORAMENTO;
+        
+        $filtro->nuTempoVidaMinimoUltimaTram = $numprazolimite;
+        $filtro->cdAtrOrdenacao = filtroConsultarDemandaGestao::$NmColNuTempoUltimaTram . " DESC";
+        
+        $colecao = $dbprocesso->consultarTelaConsulta ( $voDemanda, $filtro );
+        
+        $array =array(
+                constantes::$CD_COLUNA_CHAVE => 'SETOR',
+                constantes::$CD_COLUNA_TP_DADO => constantes::$CD_TP_DADO_DOMINIO,
+                constantes::$CD_COLUNA_NM_CLASSE_DOMINIO => "dominioSetor",
+                constantes::$CD_COLUNA_VALOR => voDemandaTramitacao::$nmAtrCdSetorDestino,
+        );
+        $colunasAAcrescentar = incluirColunaColecaoArray($colunasAAcrescentar, $array);
+        $array =array(
+                constantes::$CD_COLUNA_CHAVE => 'RESPONSÁVEL',
+                constantes::$CD_COLUNA_VALOR => filtroManterDemanda::$NM_COL_NOME_RESP_UNCT,
+        );
+        $colunasAAcrescentar = incluirColunaColecaoArray($colunasAAcrescentar, $array);
+        
+        $array =array(
+                constantes::$CD_COLUNA_CHAVE => 'PRAZO',
+                constantes::$CD_COLUNA_VALOR => filtroConsultarDemandaGestao::$NmColNuTempoUltimaTram,
+                constantes::$CD_COLUNA_TP_DADO =>  constantes::$TAMANHO_CODIGOS_SAFI,
+                constantes::$CD_COLUNA_VL_REFERENCIA =>  voMensageria::$NUM_DIAS_AVISO_ENCERRAMENTO_CONTRATO_PADRAO,
+                constantes::$CD_COLUNA_TP_VALIDACAO =>  constantes::$CD_ALERTA_TP_VALIDACAO_MAIORQUE,
+        );
+        $colunasAAcrescentar = incluirColunaColecaoArray($colunasAAcrescentar, $array);
+        
+        $pArray = array($assunto, $colecao, $colunasAAcrescentar, false, "isAlertaFormatarCelulaDemandaMonitorada");
+        $msg = getCorpoMensagemDemandaContratoArray($pArray);
+        
+    } catch ( Exception $ex ) {
+        $msg = $ex->getMessage ();
+    }
+    
+    return getArrayRetornoMensagem($msg, $colecao);
+}

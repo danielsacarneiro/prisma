@@ -169,7 +169,11 @@ function getDiasBissextoAMAisIntervaloDatas(){
             			 <DIV id="div_conteudodados" class="conteudodados">
 							<TABLE id="table_conteudodados" class="conteudodados" cellpadding="0" cellspacing="0">
 	            <?php	
-	            echo getHTMLTextoSpanCaixa("FiltroApost.Robï¿½");
+	            $count = 0;
+	            echo getMensagemPorPrazoSemAtividade($count, null, dominioSetor::$CD_SETOR_GEAC)[0];
+	            echo getMensagemPorPrazoSemAtividade($count, null, dominioSetor::$CD_SETOR_GEAC, true)[0];
+	            
+	            echo getHTMLTextoSpanCaixa("FiltroApost");
 	            
 	            echo getInputText("asd", "asd", "daniel", null, 20, null, "onBlur=copiarTextoParaAreaTransferencia('asdasassdsasddsa','teste');");
 	            $conteudo = getInputText("teste", "teste", "daniel");
