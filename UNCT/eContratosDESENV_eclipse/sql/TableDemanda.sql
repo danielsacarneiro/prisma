@@ -18,6 +18,7 @@ CREATE TABLE demanda (
     dem_cdpessoa_revisor INT,
     dem_cdpessoa_revisor_atj INT,
     dem_fase VARCHAR(100),
+    dem_in_docs VARCHAR(100),
     dem_incaracteristicas VARCHAR(100),
     dem_inmonitorar CHAR(1) NULL,
     dem_dtmonitoramento DATE,
@@ -34,10 +35,14 @@ CREATE TABLE demanda (
     CONSTRAINT pk PRIMARY KEY (dem_ex, dem_cd)
 );
 
+ALTER TABLE demanda ADD COLUMN dem_in_docs VARCHAR(100) NULL AFTER dem_fase;
+ALTER TABLE demanda_hist ADD COLUMN dem_in_docs VARCHAR(100) NULL  AFTER dem_fase;
+
 -- ALTER TABLE demanda_contrato DROP COLUMN dem_tp_contrato;
 -- ALTER TABLE demanda CHANGE dtm_prt dem_prt VARCHAR(25);
 ALTER TABLE demanda drop COLUMN dem_prt;
 ALTER TABLE demanda ADD COLUMN dem_inlegado CHAR(1) NOT NULL DEFAULT 'S' AFTER dem_dtreferencia;
+
 ALTER TABLE demanda ADD COLUMN dem_tp_contrato VARCHAR(100) AFTER dem_tipo;
 ALTER TABLE demanda ADD COLUMN dem_tp_temreajustemontanteA CHAR(1) AFTER dem_tp_contrato;
 ALTER TABLE demanda ADD COLUMN in_desativado CHAR(1) NOT NULL DEFAULT 'N' AFTER cd_usuario_ultalt;
@@ -110,6 +115,7 @@ CREATE TABLE demanda_hist (
     dem_cdpessoa_revisor INT,
     dem_cdpessoa_revisor_atj INT,
     dem_fase VARCHAR(100),
+    dem_in_docs VARCHAR(100),
     dem_incaracteristicas VARCHAR(100),
     dem_inmonitorar CHAR(1) NULL,
     dem_dtmonitoramento DATE,

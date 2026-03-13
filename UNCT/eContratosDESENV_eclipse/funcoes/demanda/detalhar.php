@@ -179,10 +179,16 @@ function confirmar() {
 				</TD>				
 	        </TR>
 			<TR>
+	            <TH class="campoformulario" nowrap width="1%">Situação:</TH>
+	            <TD class="campoformulario" width="1%">
+	            <?php 
+	            echo $comboSituacao->getHtmlCombo("","", $vo->situacao, true, "camporeadonly", false, " disabled ");	            
+	             ?>
+	            </TD>
 	            <TH class="campoformulario" nowrap width="1%">Data.Referência:</TH>
-	            <TD class="campoformulario" colspan=3>	            	            	            
+	            <TD class="campoformulario" >	            	            	            
 	            <INPUT type="text" value="<?=getData($vo->dtReferencia);?>"  class="camporeadonly" size="12" readonly>
-            	</TD>	        
+            	</TD>
             </TR>
 			<TR>
 	            <TH class="campoformulario" nowrap width="1%">Atores:</TH>
@@ -248,17 +254,15 @@ function confirmar() {
 	            </TD>				
 	        </TR>
 			<TR>
-	            <TH class="campoformulario" nowrap width="1%">Situação:</TH>
+	            <TH class="campoformulario" nowrap width="1%">Fase:</TH>
 	            <TD class="campoformulario" width="1%">
 	            <?php 
-	            echo $comboSituacao->getHtmlCombo("","", $vo->situacao, true, "camporeadonly", false, " disabled ");	            
+	            echo dominioFaseDemanda::getHtmlChecksBoxDetalhamento("", $vo->fase, 1, false, $vo->tipo);	            
 	             ?>
-	            </TD>
-	            <TH class="campoformulario" nowrap width="1%">Fase:</TH>
-	            <TD class="campoformulario" colspan=1>
+	            <TH class="campoformulario" nowrap width="1%">Docs.CK:</TH>
+	            <TD class="campoformulario">
 	            <?php 
-	            $comboFase= new select(dominioFaseDemanda::getColecao());
-	            echo dominioFaseDemanda::getHtmlChecksBoxDetalhamento($nmCampoFaseHtml, $vo->fase, 1, false, $vo->tipo);	            
+	            echo dominioDocumentosDemanda::getHtmlChecksBoxDetalhamento("", $vo->inDocumentos, 1);	            
 	             ?>
 	            </TD>	            
 	        </TR>

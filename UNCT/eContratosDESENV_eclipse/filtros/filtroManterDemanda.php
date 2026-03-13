@@ -191,6 +191,8 @@ class filtroManterDemanda extends filtroManter{
 		
 		$vodemanda->tpDemandaContrato = @$_POST[voDemanda::$nmAtrTpDemandaContrato];
 		$vodemanda->fase = @$_POST[voDemanda::$nmAtrFase];
+		$vodemanda->inDocumentos = @$_POST[voDemanda::$nmAtrInDocumentos];
+		
 		$this->inCaracteristicasContrato = @$_POST[static::$ID_REQ_InCaracteristicasContrato];
 		$this->fasePlanilha = @$_POST[static::$NmAtrFasePlanilha];
 		$this->inAtributosContratoInfo = @$_POST[static::$ID_REQ_InAtributosContratoInfo];
@@ -550,7 +552,19 @@ class filtroManterDemanda extends filtroManter{
 					$conector  = "\n AND ";
 		}
 		
-		$nmTabelaSolicCompra = voSolicCompra::getNmTabela();
+		$indocsck = $this->vodemanda->inDocumentos;
+		if (isAtributoValido($indocsck)) {
+		    if(!is_array($indocsck)){
+		        $indocsck = explode("*", $indocsck);
+		    }
+		    
+		    $strFiltroCk = getSQLBuscarStringCampoSeparador($indocsck,
+		            voDemanda::$nmAtrInDocumentos,
+		            constantes::$CD_OPCAO_OR);
+		    $filtro = $filtro . $conector . $strFiltroCk;
+		    $conector  = "\n AND ";
+		}
+		
 		$tpSolicCompra = $this->tpSolicCompra;
 		if (isAtributoValido($tpSolicCompra)) {
 			$strFiltroCaracteristicas = getSQLBuscarStringCampoSeparador($tpSolicCompra,
@@ -1235,7 +1249,6 @@ class filtroManterDemanda extends filtroManter{
 		    $filtro = $filtro . $conector . $strFiltroPendencias;
 		    $conector  = "\n AND ";
 		}
-		
 		
 		if ($this->inMaoDeObra != null) {		
 			$filtro = $filtro . $conector . $nmTabelaContratoInfo . "." . voContratoInfo::$nmAtrInMaoDeObra . " = " . getVarComoString ( $this->inMaoDeObra);		

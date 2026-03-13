@@ -3534,3 +3534,6 @@ function exibirTextoHTMLFormatado($texto){
 function getTextoHTMLEmMoldura($texto, $bckgroundcolor="#e8f5e9"){
     return "<div class='moldura-texto' style='background-color: $bckgroundcolor;'>" . exibirTextoHTMLFormatado($texto) ."</div>";
 }
+function getCampoHTMLLabel($id, $label){
+    return "<label id='$id'>$label</label>";
+}

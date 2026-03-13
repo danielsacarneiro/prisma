@@ -2852,6 +2852,12 @@ class dbDemanda extends dbprocesso {
 		}
 		return $this->incluirQueryVO ( $vo );
 	}
+	
+	/**
+	 * 
+	 * @param voDemanda $vo
+	 * @return voDemanda
+	 */
 	function tratarDados(&$vo) {
 		$this->validarGenerico ( $vo );
 		
@@ -2869,6 +2875,10 @@ class dbDemanda extends dbprocesso {
 		if (is_array ( $fase )) {
 			$fase = voDemanda::getArrayComoStringCampoSeparador ( $fase );
 		}
+		if (is_array ( $vo->inDocumentos)) {
+		    $vo->inDocumentos = voDemanda::getArrayComoStringCampoSeparador ( $vo->inDocumentos );
+		}
+		
 		if (is_array ( $inCaracteristicas )) {
 			$inCaracteristicas = voDemanda::getArrayComoStringCampoSeparador ( $inCaracteristicas );
 		}
@@ -2953,6 +2963,7 @@ class dbDemanda extends dbprocesso {
 		$retorno .= $this->getVarComoNumero ( $vo->cdPessoaRespRevisor ) . ",";
 		$retorno .= $this->getVarComoNumero ( $vo->cdPessoaRespRevisorATJ ) . ",";
 		$retorno .= $this->getVarComoString ( $vo->fase ) . ",";
+		$retorno .= $this->getVarComoString ( $vo->inDocumentos) . ",";		
 		$retorno .= $this->getVarComoString ( $vo->inCaracteristicas ) . ",";
 		$retorno .= $this->getVarComoString ( $vo->inMonitorar ) . ",";
 		$retorno .= $this->getVarComoData ( $vo->dtMonitoramento ) . ",";
@@ -2964,6 +2975,12 @@ class dbDemanda extends dbprocesso {
 		
 		return $retorno;
 	}
+	
+	/**
+	 * 
+	 * @param voDemanda $vo
+	 * @return string
+	 */
 	function getSQLValuesUpdate($vo) {
 		$vo = $this->tratarDados ( $vo );
 		$retorno = "";
@@ -3011,6 +3028,9 @@ class dbDemanda extends dbprocesso {
 		$sqlConector = ",";
 		
 		$retorno .= $sqlConector . voDemanda::$nmAtrFase . " = " . $this->getVarComoString ( $vo->fase );
+		$sqlConector = ",";
+		
+		$retorno .= $sqlConector . voDemanda::$nmAtrInDocumentos . " = " . $this->getVarComoString ( $vo->inDocumentos );
 		$sqlConector = ",";
 		
 		$retorno .= $sqlConector . voDemanda::$nmAtrInCaracteristicas . " = " . $this->getVarComoString ( $vo->inCaracteristicas );

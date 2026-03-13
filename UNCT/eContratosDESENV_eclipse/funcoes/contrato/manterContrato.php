@@ -322,7 +322,8 @@ function isFormularioValido() {
 	
 	//if(isCheckBoxConsultaSelecionado("<?=$nmCampoCarac?>", true)){
 	if(!isCheckBoxSelecionado(nmCampoCaracteristicas, true)){
-		exibirMensagem("Selecione pelo menos um item 'Características'.");		
+		exibirMensagem("Selecione pelo menos um item 'Características'.");	
+		focarLabel('label_incarac');	
 		return false;		
 	}else if(isValidaValor){
 		var pArrayNomeCamposOriginais = [
@@ -781,7 +782,8 @@ function iniciar(){
            </TR>
 		<TR>
             </TD>
-	            <TH class="campoformulario" nowrap width="1%">Características:</TH>
+	            <TH class="campoformulario" nowrap width="1%">	            
+	            <?=getCampoHTMLLabel("label_incarac", "Características:")?></TH>
 	            <TD class="campoformulario" colspan=3>
 	            <?php 
 	            $varCamposPermiteAlteracao = "varJSCamposCaracteristicasPermitidos";

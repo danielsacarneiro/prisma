@@ -158,7 +158,7 @@ function retornarValoresCheckBoxesSelecionadosComoArray(pNmCheckBox) {
 function isPeloMenosUmItemCheckBoxSelecionado(pNmCheckBox, pColecaoValorItem) {
 	var itens = retornarValoresCheckBoxesSelecionadosComoString(pNmCheckBox);
 	if(!Array.isArray(pColecaoValorItem)){
-		alert("pColecaoValorItem n�o � array!");
+		alert("pColecaoValorItem náo é array!");
 		return false;
 	}
 	
@@ -170,12 +170,6 @@ function isPeloMenosUmItemCheckBoxSelecionado(pNmCheckBox, pColecaoValorItem) {
 		}
 	}
 	return false;
-}
-
-function isItemCheckBoxSelecionado(pNmCheckBox, pValorItem) {
-	var itens = retornarValoresCheckBoxesSelecionadosComoString(pNmCheckBox);
-	//alert(itens);
-	return 	itens.indexOf(pValorItem) != -1;
 }
 
 //Retorna uma String com os checkBoxes "pNmCheckBox" passado como parâmetro Separados por CD_CAMPO_SEPARADOR_AUX
@@ -311,6 +305,12 @@ function marcarCheckBoxId(pIdCheckBoxItem, pDesmarcar, pNmCheckBox, pInNaoDesmar
 	}*/
 }
 
+function isItemCheckBoxSelecionado(pNmCheckBox, pValorItem) {
+	var itens = retornarValoresCheckBoxesSelecionadosComoString(pNmCheckBox);
+	//alert(itens);
+	return 	itens.indexOf(pValorItem) != -1;
+}
+
 function isCheckBoxNameValorSelecionado(pNmCheckBox, pVlCheckBox) {
 	var i = 0;
 	//checkBox = eval(pNmCheckBox);
@@ -332,7 +332,7 @@ function isCheckBoxNameValorSelecionado(pNmCheckBox, pVlCheckBox) {
 	return false;
 }
 
-function isCheckBoxNameIdSelecionado(pNmCheckBox, pIdCheckBox) {
+/*function isCheckBoxNameIdSelecionado(pNmCheckBox, pIdCheckBox) {
 	var i = 0;
 	//checkBox = eval(pNmCheckBox);
 	checkBox = document.getElementsByName(pNmCheckBox);	
@@ -351,6 +351,36 @@ function isCheckBoxNameIdSelecionado(pNmCheckBox, pIdCheckBox) {
 	}
 	
 	return false;
+}*/
+
+function isCheckBoxNameIdSelecionado(pNmCheckBox, pIdCheckBox){
+	var item = getCheckBoxNameIdSelecionado(pNmCheckBox, pIdCheckBox);
+	if(item == null){
+		return false;
+	}else{
+		return item.checked;
+	}
+}
+
+function getCheckBoxNameIdSelecionado(pNmCheckBox, pIdCheckBox) {
+	var i = 0;
+	//checkBox = eval(pNmCheckBox);
+	checkBox = document.getElementsByName(pNmCheckBox);	
+	if (checkBox == null)
+		return null;
+	
+	if(isNaN(checkBox.length)){
+		return checkBox;			
+	}
+	
+	for (i = 0; i < checkBox.length; i++) {
+		var item = checkBox.item(i);
+		if(item.id == pIdCheckBox){
+			return item;
+		}
+	}
+	
+	return null;
 }
 
 function marcarCheckBoxNameValor(pNmCheckBox, pValorCheckBox, pMarcar, pDesmarcarTodos=false) {

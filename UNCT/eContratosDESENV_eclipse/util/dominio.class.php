@@ -504,7 +504,7 @@ class dominio extends multiplosConstrutores {
 		}
 		
 		if($comOpcaoExceto){
-			//echo "TESTE";
+			//echo "TESTE $nm";
 			$array3 = array (constantes::$CD_OPCAO_EXCETO => getTextoHTMLSublinhado(constantes::$DS_OPCAO_EXCETO));
 			$colecao = putElementoArray2NoArray1ComChaves ( $colecao, $array3);
 		}

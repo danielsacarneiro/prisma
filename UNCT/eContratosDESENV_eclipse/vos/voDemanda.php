@@ -7,6 +7,7 @@ include_once (caminho_util . "dominioSetor.php");
 include_once (caminho_funcoes . "demanda/dominioSituacaoDemanda.php");
 include_once (caminho_funcoes . "demanda/dominioTipoDemanda.php");
 include_once (caminho_funcoes . "demanda/dominioFaseDemanda.php");
+include_once (caminho_funcoes . "demanda/dominioDocumentosDemanda.php");
 include_once (caminho_funcoes . "demanda/dominioCaracteristicasDemanda.php");
 include_once (caminho_funcoes . "demanda/dominioTipoDemandaContrato.php");
 include_once (caminho_funcoes . "demanda/dominioPrioridadeDemanda.php");
@@ -72,6 +73,8 @@ class voDemanda extends voentidade {
 	static $nmAtrCdPessoaRespApoio = "dem_cdpessoa_apoio";
 	
 	static $nmAtrFase =  "dem_fase";
+	static $nmAtrInDocumentos =  "dem_in_docs";
+	
 	static $nmAtrInCaracteristicas =  "dem_incaracteristicas";
 	static $nmAtrInMonitorar =  "dem_inmonitorar";
 
@@ -104,6 +107,7 @@ class voDemanda extends voentidade {
 	var $cdPessoaRespRevisorATJ = "";
 	
 	var $fase = "";
+	var $inDocumentos = "";
 	var $inCaracteristicas = "";
 	var $inMonitorar = "";
 	var $dtMonitoramento = "";
@@ -209,6 +213,7 @@ class voDemanda extends voentidade {
 				self::$nmAtrCdPessoaRespRevisor,
 				self::$nmAtrCdPessoaRespRevisorATJ,
 				self::$nmAtrFase,
+		        self::$nmAtrInDocumentos,
 				self::$nmAtrInCaracteristicas,
 				self::$nmAtrInMonitorar,
 				self::$nmAtrDtMonitoramento,
@@ -321,6 +326,7 @@ class voDemanda extends voentidade {
 		$this->cdPessoaRespRevisor = $registrobanco [self::$nmAtrCdPessoaRespRevisor];
 		$this->cdPessoaRespRevisorATJ = $registrobanco [self::$nmAtrCdPessoaRespRevisorATJ];
 		$this->fase = $registrobanco [self::$nmAtrFase];
+		$this->inDocumentos = $registrobanco [self::$nmAtrInDocumentos];
 		$this->inCaracteristicas = $registrobanco [self::$nmAtrInCaracteristicas];
 		$this->inMonitorar = $registrobanco [self::$nmAtrInMonitorar];
 		$this->dtMonitoramento = $registrobanco [self::$nmAtrDtMonitoramento];
@@ -373,6 +379,7 @@ class voDemanda extends voentidade {
 		$this->cdPessoaRespRevisor = @$_POST [self::$nmAtrCdPessoaRespRevisor];
 		$this->cdPessoaRespRevisorATJ = @$_POST [self::$nmAtrCdPessoaRespRevisorATJ];
 		$this->fase = @$_POST [voDemanda::$nmAtrFase];
+		$this->inDocumentos = @$_POST [voDemanda::$nmAtrInDocumentos];
 		$this->inCaracteristicas = @$_POST [voDemanda::$nmAtrInCaracteristicas];
 		/*if(is_array($this->inCaracteristicas)){
 			$this->inCaracteristicas = static::getArrayComoStringCampoSeparador($this->inCaracteristicas);

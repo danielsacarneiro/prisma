@@ -783,6 +783,12 @@ class dbDemandaTramitacao extends dbprocesso {
     		    $dsAtributosAlterados .= "Prioridade*";
     		}
     		
+    		$isDocumentosCKAlterado = $voDemanda->setAtributoTelaSeAlterado($vo, "inDocumentos");
+    		if($isDocumentosCKAlterado){
+    		    $dsAtributosAlterados .= "Docs.CK*";
+    		}
+    		
+    		
     		//$isPrioridadeAlterada = $voDemanda->setAtributoTelaSeAlterado($vo, "prioridade", null, true);	
     		
     		//se a demanda nao tiver SEI principal, coloca o SEI da tramitacao
@@ -814,7 +820,8 @@ class dbDemandaTramitacao extends dbprocesso {
     		|| $isCdPessoaRespApoioAlterado
     		|| $isCdPessoaRevisorAlterado
     		|| $isPrioridadeAlterada
-    		|| $isSEIPrincipalAlterado;
+    		|| $isSEIPrincipalAlterado
+    		|| $isDocumentosCKAlterado;
 		
 		if($temVOAlterado){
 		      $dsAtributosAlterados = removerUltimaString("*", $dsAtributosAlterados);		

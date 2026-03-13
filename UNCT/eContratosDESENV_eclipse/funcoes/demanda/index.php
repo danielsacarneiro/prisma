@@ -45,6 +45,9 @@ $numTotalRegistros = $filtro->numTotalRegistros;
 
 $inConsultaHTML = getInConsultarHTMLString();
 $nmCampoFaseHtml = voDemanda::$nmAtrFase."[]";
+
+$nmCampoInDocsCkHTML = voDemanda::$nmAtrInDocumentos ."[]";
+
 $nmCampoFasePlanilhaHtml = filtroManterDemanda::$NmAtrFasePlanilha ."[]";
 $nmCampoInAtributosContratoInfoHTML = filtroManterDemanda::$ID_REQ_InAtributosContratoInfo ."[]";
 $nmCampoInCaracteristicasContratoHTML = filtroManterDemanda::$ID_REQ_InCaracteristicasContrato ."[]";
@@ -948,6 +951,20 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 				);
 				$pArrayFase[16] = true;
 				echo dominioFaseDemanda::getHtmlChecksBoxArray($pArrayFase);
+				
+				$pArrayDocsCheck = array(
+				        $nmCampoInDocsCkHTML,
+				        $filtro->vodemanda->inDocumentos,
+				        null,
+				        1,
+				        true,
+				        "",
+				        true,
+				        ""
+				);
+				$pArrayDocsCheck[12] = true;
+				$pArrayDocsCheck[16] = true;
+				echo dominioDocumentosDemanda::getHtmlChecksBoxArray($pArrayDocsCheck);				
 				?>
 				</TD>												
 			</TR>

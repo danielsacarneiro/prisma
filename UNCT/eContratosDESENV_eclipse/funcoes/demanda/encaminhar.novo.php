@@ -61,6 +61,9 @@ try{
 		$nmCampoTpDemandaContratoSimples = voDemanda::$nmAtrTpDemandaContrato;
 		$nmCampoTpDemandaContrato = $nmCampoTpDemandaContratoSimples."[]";
 		$nmCampoFaseHtml = voDemanda::$nmAtrFase."[]";
+		
+		$idCampoInDocumentos = voDemanda::$nmAtrInDocumentos;
+		$nmCampoInDocumentos = $idCampoInDocumentos."[]";
 
 		$vousuariologado = getVOUsuarioInfoLogado();
 		//$vousuariologado = new voUsuarioInfo();
@@ -535,6 +538,29 @@ async function isFormularioValido() {
 				carregaDadosProximoResponsavel("<?=voDemanda::$nmAtrCdPessoaRespATJA?>");
 				return false;
 			}
+		}
+
+		var nmCampoIdDocumentos = "<?=$nmCampoInDocumentos?>";
+		var isDocsCkSelecionado = isCheckBoxSelecionado(nmCampoIdDocumentos, true);
+		if(!isDocsCkSelecionado && isUsuLogadoGEAC){
+			exibirMensagem("Campo informação de 'Documentos' obrigatório!");
+			/*var itemDocCk = getCheckBoxNameIdSelecionado(nmCampoIdDocumentos, "<?=constantes::$CD_OPCAO_NENHUM?>");
+			if(item == null){
+				itemDocCk.focus();
+				//focarItem(itemDocCk);
+				//focarItemId(itemDocCk.id);
+			}*/
+			focarLabel('label_doc_ck');
+			return false;
+		}
+		var temDocsCkDDOSelecionado = isCheckBoxNameIdSelecionado(nmCampoIdDocumentos, "<?=dominioDocumentosDemanda::$CD_DDO?>");			
+		if(!isUsuLogadoGEAC && !isTermoAssinado && !temDocsCkDDOSelecionado && !confirm("Indicação da DDO precisa ser informada. Deseja continuar?")){
+			focarLabel('label_doc_ck');
+			/*var itemDocCk = getCheckBoxNameIdSelecionado(nmCampoIdDocumentos, "<?=dominioDocumentosDemanda::$CD_DDO?>");
+			if(item == null){
+				itemDocCk.focus();
+			}*/
+			return false;
 		}
 
 		//para enviar a SAFI, lembrar de manifestacao juridica
@@ -1111,7 +1137,8 @@ echo getInputHidden(voDemanda::$ID_REQ_InExibirDemandasAConsolidar, voDemanda::$
             	</TD>
             </TR>
             <?php
-	            if(dominioFaseDemanda::isTpDemandaComFase($vo->tipo)){
+            $isTpDemandaComFase = dominioFaseDemanda::isTpDemandaComFase($vo->tipo);
+            if($isTpDemandaComFase){
             ?>
 			<TR>
 	            <TH class="campoformulario" width="1%">Fase:</TH>
@@ -1128,7 +1155,7 @@ echo getInputHidden(voDemanda::$ID_REQ_InExibirDemandasAConsolidar, voDemanda::$
 	            echo getInputHidden(voDemandaTramitacao::$nmAtrFaseRegistroBanco, voDemandaTramitacao::$nmAtrFaseRegistroBanco, $vo->fase);
 	             ?>
 	            </TD>	            
-	        </TR>	        
+	        </TR>
 	        <?php
             	}
 	        }else{
@@ -1236,8 +1263,24 @@ echo getInputHidden(voDemanda::$ID_REQ_InExibirDemandasAConsolidar, voDemanda::$
 	            <INPUT type="text" id="<?=voDemanda::$nmAtrTexto?>" name="<?=voDemanda::$nmAtrTexto?>" value=""  class="campoobrigatorio" size="80" required>	            	                        	                        
 	        </TR>
 	        <?php 
-	       }	       
+	       }	        
 	       ?>
+	       <TR>
+	            <TH class="campoformulario" width="1%">
+	            <?=getCampoHTMLLabel("label_doc_ck", "Documentos.CK:")?>
+	            </TH>
+	            <TD class="campoformulario" colspan=3>
+	            <?php	
+	            $arrayDocsCheck = array($nmCampoInDocumentos, $vo->inDocumentos);	
+	            $arrayDocsCheck[4] = true;
+	            $arrayDocsCheck[6] = true;         
+	            $arrayDocsCheck[12] = true;
+	            //serve para comparar, ao enviar ao banco, se a fase foi alterada no encaminhamento, autorizando a alteracao do vodemanda
+	            //$arrayDocsCheck[15] = true;
+	            echo dominioDocumentosDemanda::getHtmlChecksBoxArray($arrayDocsCheck);	            
+	             ?>
+	            </TD>	            
+	       </TR>	       
 			<TR>
 	            <TH class="campoformulario" nowrap width="1%">Atores:
 	            </TH>

@@ -3221,3 +3221,174 @@ function getElementoPorNome(pNmCampo){
 	}
 	return campo;
 }
+
+/*function focarItem(item) {
+    const el = typeof item === 'string' ? document.getElementById(item) : item;
+    
+    if (el) {
+        el.focus();
+
+        // 1. Aumenta o tamanho para destacar (funciona em quase todos os browsers)
+        el.style.transform = "scale(1.5)";
+        el.style.transition = "transform 0.2s ease";
+
+        // 2. Aplica um filtro de inversão ou brilho (isso muda a cor do próprio box)
+        el.style.filter = "invert(50%) sepia(100%) saturate(500%) hue-rotate(190deg)"; 
+
+        // 3. Garante que o contorno apareça "para dentro" se o overflow cortar fora
+        el.style.outline = "3px solid #007bff";
+        el.style.outlineOffset = "-1px"; // O sinal de menos joga o foco para dentro do box
+
+        // Opcional: Remove o efeito após o usuário interagir ou após 2 segundos
+        setTimeout(() => {
+            el.style.transform = "";
+            el.style.filter = "";
+            el.style.outline = "";
+        }, 2000);
+    }
+}*/
+
+/*function focarItem(item) {
+    const el = typeof item === 'string' ? document.getElementById(item) : item;
+    
+    if (el) {
+        // 1. Garante o foco lógico
+        el.focus();
+
+        // 2. Estilo "Vermelho Vibrante" que não é cortado pela DIV
+        // Usamos outline interno (offset negativo) para garantir visibilidade
+        el.style.setProperty('outline', '2px solid #ff0000', 'important');
+        el.style.setProperty('outline-offset', '-2px', 'important'); 
+        
+        // 3. Filtro que muda a cor do próprio quadrado nativo (de cinza para avermelhado)
+        el.style.filter = "sepia(100%) saturate(1000%) hue-rotate(320deg)";
+        
+        // 4. Efeito de pulsação suave para chamar a atenção
+        el.style.transform = "scale(1.2)";
+        el.style.transition = "transform 0.2s ease-in-out";
+
+        // Limpeza automática ao interagir ou sair
+        const reset = () => {
+            el.style.outline = "";
+            el.style.outlineOffset = "";
+            el.style.filter = "";
+            el.style.transform = "scale(1)";
+        };
+
+        el.addEventListener('blur', reset, { once: true });
+        el.addEventListener('change', reset, { once: true });
+        
+        // Se o usuário não fizer nada, remove após 3 segundos
+        setTimeout(reset, 3000);
+    }
+}*/
+
+function focarItem(item) {
+    const el = typeof item === 'string' ? document.getElementById(item) : item;
+    
+    if (el) {
+        el.focus();
+
+        // 1. O que funcionou: O aumento físico do elemento
+        el.style.transform = "scale(1.5)";
+        el.style.transition = "transform 0.2s ease";
+
+        // 2. O FILTRO PARA VERMELHO: 
+        // Invertemos e rotacionamos a matriz de cores para chegar no tom de alerta
+        el.style.filter = "invert(20%) sepia(100%) saturate(5000%) hue-rotate(350deg)"; 
+
+        // 3. A BORDA VERMELHA INTERNA:
+        // O segredo do seu layout é o '-1px'. Se for positivo, a DIV corta.
+        el.style.outline = "3px solid #ff0000";
+        el.style.outlineOffset = "-1px"; 
+
+        // Limpeza automática para não estragar o layout permanentemente
+        setTimeout(() => {
+            el.style.transform = "";
+            el.style.filter = "";
+            el.style.outline = "";
+            el.style.outlineOffset = "";
+        }, 2500);
+    }
+}
+
+function focarItemId(id) {
+    const el = document.getElementById(id);
+    if (el) {
+        el.focus();
+        // Busca o label associado pelo atributo "for"
+        const label = document.querySelector(`label[for="${id}"]`);
+        if (label) {
+            label.style.backgroundColor = "yellow";
+            label.style.padding = "5px";
+            label.style.borderRadius = "4px";
+            
+            // Remove o destaque após 2 segundos
+            setTimeout(() => {
+                label.style.backgroundColor = "";
+            }, 2000);
+        }
+    }
+}
+
+/*function focarLabel(idLabel) {
+    const label = document.getElementById(idLabel);
+
+    if (label) {
+        // 1. Aplica o estilo de destaque (Borda vermelha e fundo leve)
+        label.style.transition = "all 0.3s ease-in-out";
+        label.style.border = "2px solid #ff0000";
+        label.style.backgroundColor = "#fff5f5";
+        label.style.padding = "2px 8px";
+        label.style.borderRadius = "4px";
+        label.style.display = "inline-block"; // Garante que a borda envolva o texto corretamente
+        label.style.fontWeight = "bold";
+        label.style.color = "#d93025"; // Tom de vermelho legível
+
+        // 2. Faz o scroll automático até o label (caso ele esteja fora da visão)
+        label.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+        // 3. Remove o destaque após 3 segundos (opcional)
+        setTimeout(() => {
+            label.style.border = "2px solid transparent";
+            label.style.backgroundColor = "transparent";
+            label.style.color = "";
+            label.style.fontWeight = "normal";
+        }, 3000);
+    }
+}*/
+function focarLabel(idLabel) {
+    const label = document.getElementById(idLabel);
+
+    if (label) {
+        // 1. Salva o alinhamento atual (caso queira garantir, mas o "" resolve)
+        // Aplicamos o destaque sem mexer no alinhamento de texto
+        label.style.transition = "all 0.3s ease-in-out";
+        label.style.border = "2px solid #ff0000";
+        label.style.backgroundColor = "#fff5f5";
+        label.style.padding = "2px 8px";
+        label.style.borderRadius = "4px";
+        label.style.fontWeight = "bold";
+        label.style.color = "#d93025";
+        
+        // Garante que o label aceite bordas sem perder o alinhamento à esquerda
+        label.style.display = "inline-block"; 
+
+        // 2. Faz o scroll até o campo
+        label.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+        // 3. O "Reset": Limpa apenas o que foi adicionado pelo destaque
+        setTimeout(() => {
+            label.style.border = "";
+            label.style.backgroundColor = "";
+            label.style.color = "";
+            label.style.fontWeight = "";
+            label.style.padding = "";
+            label.style.borderRadius = "";
+            // Não limpamos o display ou text-align para não quebrar o layout original
+        }, 3000);
+    }
+}
+
+
+

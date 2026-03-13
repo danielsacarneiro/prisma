@@ -1,3 +1,13 @@
+.foco-evidente {
+    outline: 4px solid #ffcc00 !important;
+    animation: pulsar 0.5s infinite alternate;
+}
+
+@keyframes pulsar {
+    from { opacity: 0.7; }
+    to { opacity: 1; transform: scale(1.1); }
+}
+
 input:invalid, select:invalid, textarea:invalid  {  
   border: 1px solid #b03535;  
 }
@@ -2257,7 +2267,7 @@ HR.protocolosmenu {
 }
 
 .iconeInicial {
-	*border: solid 1px gray;
+	/*border: solid 1px gray;*/
 	position: absolute !important;
 	top: 3px;
 	background-position: -576px 50%;
@@ -2524,7 +2534,5 @@ HR.protocolosmenu {
     border: 2px solid #FF2c2c !important;
     outline: none !important; /* Remove o contorno azul original */
 }
-  
-			
-		
-}
+  			
+}		

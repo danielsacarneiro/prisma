@@ -38,6 +38,10 @@ setCabecalho($titulo);
 $nmCampoTpDemandaContratoSimples = voDemanda::$nmAtrTpDemandaContrato;
 $nmCampoTpDemandaContrato = $nmCampoTpDemandaContratoSimples."[]";
 $nmCampoFaseHtml = voDemanda::$nmAtrFase."[]";
+
+$idCampoInDocumentos = voDemanda::$nmAtrInDocumentos;
+$nmCampoInDocumentos = $idCampoInDocumentos."[]";
+
 $nmCampoCaracteristicasHtml = voDemanda::$nmAtrInCaracteristicas ."[]";
 $nmDivInformacoesComplementares = voDemanda::$ID_REQ_DIV_REAJUSTE_MONTANTE_A;
 $nmCampoTpDemandaReajuste = voDemanda::$nmAtrInTpDemandaReajusteComMontanteA;
@@ -365,6 +369,20 @@ echo getInputHidden(voDemanda::$ID_REQ_InNumeracaoTermo, voDemanda::$ID_REQ_InNu
 	          	?>
 				</TD>				
 	        </TR>
+	       	<TR>
+	            <TH class="campoformulario" width="1%">Documentos.CK:</TH>
+	            <TD class="campoformulario" colspan=3>
+	            <?php	
+	            $arrayDocsCheck = array($nmCampoInDocumentos, $vo->inDocumentos);	
+	            $arrayDocsCheck[4] = true;
+	            $arrayDocsCheck[6] = true;
+	            $arrayDocsCheck[12] = true;
+	            echo dominioDocumentosDemanda::getHtmlChecksBoxArray($arrayDocsCheck);	            
+	            //serve para comparar, ao enviar ao banco, se a fase foi alterada no encaminhamento, autorizando a alteracao do vodemanda
+	            //echo getInputHidden(voDemandaTramitacao::$nmAtrFaseRegistroBanco, voDemandaTramitacao::$nmAtrFaseRegistroBanco, $vo->fase);
+	             ?>
+	            </TD>	            
+	        </TR>	        
 	        <?php
 	            }
             ?>	        
