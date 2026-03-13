@@ -2967,14 +2967,17 @@ function getDescricaoEspecieContrato($chave){
  * @param string $valign
  * @return string
  */
-function getHTMLTABLE($arrayBidimensionalLinhaXCelula, $cellpadding=0, $valign="middle", $halign="left"){	
+function getHTMLTABLE($arrayBidimensionalLinhaXCelula, $cellpadding=0, $valign="middle", $halign="left", $nowrap=false){
+    if($nowrap){
+        $nowrap = "nowrap";
+    }
 	$html = 
 	"<TABLE cellpadding=$cellpadding cellspacing=$cellpadding>";
 	
 	foreach ($arrayBidimensionalLinhaXCelula as $linha){
 		$html .= "\n<TR>";
 		foreach ($linha as $celula){
-			$html .= "\n<TD valign=$valign align=$halign>$celula\n</TD>";
+			$html .= "\n<TD valign=$valign align=$halign $nowrap>$celula\n</TD>";
 		}
 		$html .= "\n</TR>";
 	}	

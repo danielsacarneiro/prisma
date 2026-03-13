@@ -599,7 +599,8 @@ function getSQLBuscarStringCampoSeparador($colecaoValores, $nmAtributo, $operado
  * @param string $operador
  * @return string
  */
-function getSQLBuscarAtributoSimOuNaoOuSeNulo($colecaoAtributos, $nmAtributoColecao, $operador = "OR", $isTpOperacaoSeNulo = true, $arrayCondicaoSubstPorAtributo=null, $arrayValorAverificarPorAtributo=null) {
+function getSQLBuscarAtributoSimOuNaoOuSeNulo($colecaoAtributos, $nmAtributoColecao, $operador = "OR", $isTpOperacaoSeNulo = true
+        , $arrayCondicaoSubstPorAtributo=null, $arrayValorAverificarPorAtributo=null) {
 	$retorno = "";
 	$separador = "";
 	if ($colecaoAtributos != null) {
@@ -614,8 +615,9 @@ function getSQLBuscarAtributoSimOuNaoOuSeNulo($colecaoAtributos, $nmAtributoCole
 		// echo "<br> qtd registros: " . $tamanho;
 						
 		for($i = 0; $i <= $tamanho; $i ++) {
+		    $filtroselecao = null;
 			$str_comparar = "NULL";
-			$atrib = $colecaoAtributos [$i];
+			$atrib = $colecaoAtributos [$i];			
 			
 			if ($atrib != null) {
 				$arrayAtrib = explode ( CAMPO_SEPARADOR, $atrib );
@@ -625,17 +627,9 @@ function getSQLBuscarAtributoSimOuNaoOuSeNulo($colecaoAtributos, $nmAtributoCole
 				if (isAtributoValido ( $opcaoSelecionada )) {
 					if ($isTpOperacaoSeNulo) {
 
-						if($arrayValorAverificarPorAtributo != null && $arrayValorAverificarPorAtributo[$chave] != null){
-							
+						if($arrayValorAverificarPorAtributo != null && $arrayValorAverificarPorAtributo[$chave] != null){							
 							$arraycomparar = $arrayValorAverificarPorAtributo[$chave];
-							//varDumpAdmin($arraycomparar);
-							$filtroselecao = $arraycomparar[$opcaoSelecionada]; 
-							/*if (constantes::$CD_NAO == $opcaoSelecionada) {
-								$comparacaoTemp = " = $str_comparar";
-							} else {
-								$comparacaoTemp = " != $str_comparar";
-							}*/
-								
+							$filtroselecao = $arraycomparar[$opcaoSelecionada];								
 						}else{
 							//se a consulta eh pra verificar se eh nulo
 							if (constantes::$CD_NAO == $opcaoSelecionada) {

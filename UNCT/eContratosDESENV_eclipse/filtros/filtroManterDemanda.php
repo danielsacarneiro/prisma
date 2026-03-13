@@ -43,6 +43,8 @@ class filtroManterDemanda extends filtroManter{
 	static $NmAtrVlGlobalFinal = "NmAtrVlGlobalFinal";
 	static $NmAtrInOR_AND = "NmAtrInOR_AND";
 	static $NmAtrTipoExcludente = "NmAtrTipoExcludente";
+	static $ID_REQ_CdEspecieContratoExcludente = "ID_REQ_CdEspecieContratoExcludente";
+	static $ID_REQ_TipoContratoExcludente = "ID_REQ_TipoContratoExcludente";
 	static $NmAtrPrioridadeExcludente = "NmAtrPrioridadeExcludente";
 	static $NmAtrInComPAAPInstaurado = "NmAtrInComPAAPInstaurado";
 	static $NmAtrInSEI = "NmAtrInSEI";
@@ -52,6 +54,7 @@ class filtroManterDemanda extends filtroManter{
 	static $NmAtrDtReferenciaInicial = "NmAtrDtReferenciaInicial";
 	static $NmAtrDtReferenciaFinal = "NmAtrDtReferenciaFinal";
 	
+	static $ID_REQ_SituacaoExceto = "ID_REQ_SituacaoExceto";
 	static $ID_REQ_DtDocInicial = "ID_REQ_DtDocInicial";
 	static $ID_REQ_DtDocFinal = "ID_REQ_DtDocFinal";
 	
@@ -107,6 +110,7 @@ class filtroManterDemanda extends filtroManter{
 	var $inCaracteristicasContrato;
 	var $tipoExcludente;
 	var $tipoContratoExcludente;
+	var $cdEspecieContratoExcludente;
 	var $cdSetorAtualExcludente;
 	var $prioridadeExcludente;
 	var $cdClassificacaoContrato;
@@ -193,6 +197,8 @@ class filtroManterDemanda extends filtroManter{
 		$vodemanda->inTpDemandaReajusteComMontanteA = @$_POST[voDemanda::$nmAtrInTpDemandaReajusteComMontanteA];
 		//var_dump($vodemanda->tpDemandaContrato);
 		$vodemanda->situacao  = @$_POST[voDemanda::$nmAtrSituacao];		
+		$this->situacaoExceto = @$_POST[static::$ID_REQ_SituacaoExceto];
+		
 		$vodemanda->prioridade  = @$_POST[voDemanda::$nmAtrPrioridade];
 		$this->prioridadeExcludente = @$_POST[static::$NmAtrPrioridadeExcludente];
 		
@@ -213,6 +219,9 @@ class filtroManterDemanda extends filtroManter{
 		$vocontrato->tipo = @$_POST[vocontrato::$nmAtrTipoContrato];
 		$vocontrato->cdEspecie = @$_POST[vocontrato::$nmAtrCdEspecieContrato];
 		$vocontrato->sqEspecie = @$_POST[vocontrato::$nmAtrSqEspecieContrato];
+		
+		$this->tipoContratoExcludente = @$_POST[static::$ID_REQ_TipoContratoExcludente];
+		$this->cdEspecieContratoExcludente = @$_POST[static::$ID_REQ_CdEspecieContratoExcludente];
 		
 		$this->tipoExcludente = @$_POST[static::$NmAtrTipoExcludente];
 		$vocontrato->cdAutorizacao = @$_POST[vocontrato::$nmAtrCdAutorizacaoContrato];
@@ -447,9 +456,7 @@ class filtroManterDemanda extends filtroManter{
 		
 		$fasePlanilha = $this->fasePlanilha;				
 		if (isAtributoValido($fasePlanilha) && ! $this->isAtributoArrayVazio ( $fasePlanilha )) {
-			//echo "entrou2";
-			//$inOrAndFase = $this->inOR_AND_Fase;
-			//var_dump($fasePlanilha);			
+
 			$strsubstituicao = constantes::$CD_CAMPO_SUBSTITUICAO;
 			$sqlCondicaoValor[dominioFaseDemanda::$CD_TEM_EMPENHO] = 
 			array(
@@ -457,6 +464,7 @@ class filtroManterDemanda extends filtroManter{
 					, constantes::$CD_NAO =>  "$strsubstituicao = " . constantes::$CD_OPCAO_NENHUM_INTEIRO
 			);			
 				
+			//varDumpAdmin($fasePlanilha); 
 			$strFiltroFase = getSQLBuscarAtributoSimOuNaoOuSeNulo (
 					$fasePlanilha,
 					static::getDadosContratoColecaoCheckBox($this->isHistorico()),
@@ -464,12 +472,11 @@ class filtroManterDemanda extends filtroManter{
 					true,
 					null,
 					$sqlCondicaoValor);			
-			// echo $strFiltroTpDemanda;
 			
 			$fasePlanilhaAlternativo = $this->fasePlanilhaAlternativo;
 			if(isAtributoValido($fasePlanilhaAlternativo)){
 				$strFiltroFase = "($strFiltroFase $fasePlanilhaAlternativo)";				
-			}		
+			}
 			
 			$filtro = $filtro . $conector . $strFiltroFase;
 			$conector = "\n AND ";
@@ -738,11 +745,10 @@ class filtroManterDemanda extends filtroManter{
 			$conector = "\n AND ";
 		}		
 		
-		$situacaoExceto = $this->situacaoExceto;
-		//echoo("TESTE $situacaoExceto");
+		$situacaoExceto = $this->situacaoExceto;		
 		if ($situacaoExceto != null
 				&& (!is_array($situacaoExceto) || (is_array($situacaoExceto) && !$this->isAtributoArrayVazio($situacaoExceto)))) {
-		
+	
 					$comparar = " <> '" . $situacaoExceto . "'";
 					$colecaoAComparar = $situacaoExceto;
 						
@@ -1045,6 +1051,31 @@ class filtroManterDemanda extends filtroManter{
 					$conector  = "\n AND ";
 		}
 		
+		$tipoContratoExcludente = $this->tipoContratoExcludente;
+		if (isAtributoValido($tipoContratoExcludente)) {		            
+		    $comparar = " <> '" . $tipoContratoExcludente . "'";
+		    $colecaoAComparar = $tipoContratoExcludente;
+		    if(is_array($tipoContratoExcludente)){
+		        $comparar = " NOT IN (" . getSQLStringFormatadaColecaoIN($colecaoAComparar, true) . ")";
+		    }
+		    
+		    $filtro = $filtro . $conector . $nmTabelaDemandaContrato . "." . voDemandaContrato::$nmAtrTipoContrato . $comparar;
+		    $conector = "\n AND ";
+		}
+		
+		$cdEspecieContratoExcludente = $this->cdEspecieContratoExcludente;
+		if (isAtributoValido($cdEspecieContratoExcludente)) {
+		    $comparar = " <> '" . $cdEspecieContratoExcludente . "'";
+		    $colecaoAComparar = $cdEspecieContratoExcludente;
+		    if(is_array($cdEspecieContratoExcludente)){
+		        $comparar = " NOT IN (" . getSQLStringFormatadaColecaoIN($colecaoAComparar, true) . ")";
+		    }
+		    
+		    $filtro = $filtro . $conector . $nmTabelaDemandaContrato . "." . voDemandaContrato::$nmAtrCdEspecieContrato . $comparar;
+		    $conector = "\n AND ";
+		}
+		
+		        		
 		$filtrofonterecurso = static::getSQLFonteRecursoTermo($this->inFonteRecurso, $nmTabelaDemandaContrato);
 		if(isAtributoValido($filtrofonterecurso)){
 		    $filtro = $filtro . $conector . $filtrofonterecurso;

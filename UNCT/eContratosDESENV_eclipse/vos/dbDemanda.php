@@ -2027,7 +2027,7 @@ class dbDemanda extends dbprocesso {
 			$temDocPDF = $arrayRetorno [3];
 			$vodocautdem = $arrayRetorno [4];
 				
-			if($validarVlContrato){
+			if(!$isApenasTriagem && $validarVlContrato){
 				//($colecaochave, $isDescricaoMaiuscula=false, $pColecaoDominioOpcional=null, $unicalinha=false, $umporlinha=false, $pColecaoCoresPorItem=null)
 				$msgComplementar = "Se desejar retirar a validação, a situação da demanda não pode ser: " 
 						. getVarComoString(dominioSituacaoDemanda::getDescricaoColecaoChave($colecaoSituacaoValidarVlContrato, false, null, true));

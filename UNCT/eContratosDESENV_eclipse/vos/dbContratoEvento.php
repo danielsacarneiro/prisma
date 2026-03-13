@@ -147,10 +147,11 @@ class dbContratoEvento extends dbprocesso {
 		
 		$isAtualizarValorUnitario = isAtributoValido($filtro->voContratoEventoATUALOpcional);
 		
+		$arrayDtReferencia = array("$nmTabelaContratoEvento.". voContratoEvento::$nmAtrDtReferencia, "$nmTabelaContrato." . vocontrato::$nmAtrDtVigenciaInicialContrato, "DATE(NOW())");
 		$arrayColunasRetornadasComum = array (
 					"$nmTabelaContratoEventoItem.*",
 					"$nmTabelaContratoEvento.*",
-					getSQLCOALESCE(array("$nmTabelaContratoEvento.". voContratoEvento::$nmAtrDtReferencia, "DATE(NOW())"),filtroManterContratoEvento::$NmColDtReferencia_HojeSeNula),
+		            getSQLCOALESCE($arrayDtReferencia,filtroManterContratoEvento::$NmColDtReferencia_HojeSeNula),
 					"$nmTabelaContrato." . vocontrato::$nmAtrVlGlobalContrato,
 					"$nmTabelaContrato." . vocontrato::$nmAtrDtAssinaturaContrato,
 					"$nmTabelaContrato." . vocontrato::$nmAtrDtVigenciaInicialContrato,

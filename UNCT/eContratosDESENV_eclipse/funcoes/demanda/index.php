@@ -662,23 +662,77 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                 <?php 
                 
                 $camporesp =  $comboSetor->getHtmlCombo(voDemanda::$nmAtrCdSetor,voDemanda::$nmAtrCdSetor, $filtro->vodemanda->cdSetor, true, "camponaoobrigatorio", false, "");                
-                $campoapartirde = $comboSetorImplantacaoEconti->getHtmlCombo(filtroManterDemanda::$NmAtrCdSetorImplementacaoEConti,filtroManterDemanda::$NmAtrCdSetorImplementacaoEConti, $filtro->cdSetorImplementacaoEconti, true, "camponaoobrigatorio", false, "");;
-                			
-				
+                $campoapartirde = $comboSetorImplantacaoEconti->getHtmlCombo(filtroManterDemanda::$NmAtrCdSetorImplementacaoEConti,filtroManterDemanda::$NmAtrCdSetorImplementacaoEConti, $filtro->cdSetorImplementacaoEconti, true, "camponaoobrigatorio", false, "");;                			
+                
 				$arraySetor[] = array("Originário:", $camporesp);
 				$arraySetor[] = array("A partir da implementação em:", $campoapartirde);
 				
-				echo getHTMLTABLE($arraySetor);
+				echo getHTMLTABLE($arraySetor, 0, "middle", "left", true);
 				?>				
+				</TD>
 				<TD class="campoformulario" width="1%" colspan=2>
-				<?php 
-						echo "Passou.por.Setor: " . $comboSetor->getHtmlCombo(filtroManterDemanda::$NmAtrCdSetorPassagem,filtroManterDemanda::$NmAtrCdSetorPassagem."[]", $filtro->cdSetorPassagem
-						        , true, "camponaoobrigatorio", false, " multiple size=3 ");
-						
-						echo "| Tp.Demanda.Exceto: " . $comboTipo->getHtmlCombo(filtroManterDemanda::$NmAtrTipoExcludente, filtroManterDemanda::$NmAtrTipoExcludente."[]", $filtro->tipoExcludente
+				<?php 						
+				$combotpdemandaExceto = $comboTipo->getHtmlCombo(filtroManterDemanda::$NmAtrTipoExcludente, filtroManterDemanda::$NmAtrTipoExcludente."[]", $filtro->tipoExcludente
 						        , true, "camponaoobrigatorio", false, " multiple size=3");
-				?>				
+				$idSituacaoExceto = filtroManterDemanda::$ID_REQ_SituacaoExceto; 
 				
+				$comboTpContratoExceto = new select(dominioTipoContrato::getColecao());
+				$idTpContratoExceto = filtroManterDemanda::$ID_REQ_TipoContratoExcludente;
+				$strComboTpContratoExceto = $comboTpContratoExceto->getHtmlCombo($idTpContratoExceto
+				        , $idTpContratoExceto."[]"
+				        , $filtro->tipoContratoExcludente
+				        , true
+				        , "camponaoobrigatorio"
+				        , false
+				        , " multiple size=3");
+				
+				/*function getHtmlComboArray($array){
+				    $idSelect = $array[0];
+				    $nmSelect  = $array[1];
+				    $opcaoSelecionada  = $array[2];
+				    $comOpcaoSelecione  = $array[3];
+				    $comOpcaoNenhum = $array[4];
+				    $class = $array[5];
+				    $isTrazerValuenoOption = $array[6];
+				    $TagEJavaScript = $array[7];
+				    $tamMaximoDescricao = $array[8];
+				    $comCampoHiddenACompararBanco = $array[9];
+				    $inMultiplo = $array[10];
+				    $temCheckExceto = $array[11];
+				    $cdOpcaoSelecionadCheckExceto = $array[12];
+				    $comOpcaoTem = getAtributoComoBooleano($array[13]);
+				    $colecaoOpcoesDesabilitadas = $array[14];*/
+				    
+				$idCdEspecieContratoExceto = filtroManterDemanda::$ID_REQ_CdEspecieContratoExcludente;
+				$arraEspecieContratoExceto = array($idCdEspecieContratoExceto
+				            , $idCdEspecieContratoExceto."[]"
+				            , $filtro->cdEspecieContratoExcludente
+				            , true
+				            , null
+				            , "camponaoobrigatorio"
+				            , false
+				            , " multiple size=3");
+				   $arraEspecieContratoExceto[8] = 23;
+				
+				$comboCdEspecieContratoExceto = new select(dominioEspeciesContrato::getColecao());				
+				$strComboCdEspecieContratoExceto = $comboCdEspecieContratoExceto->getHtmlComboArray($arraEspecieContratoExceto);
+				
+				$combosituacaoExceto = $comboSituacao->getHtmlCombo($idSituacaoExceto
+                                , $idSituacaoExceto."[]"
+                                , $filtro->situacaoExceto
+						        , true
+                                , "camponaoobrigatorio"
+                                , false
+                                , " multiple size=3");
+						
+				$strcampoPassagem = $comboSetor->getHtmlCombo(filtroManterDemanda::$NmAtrCdSetorPassagem,filtroManterDemanda::$NmAtrCdSetorPassagem."[]", $filtro->cdSetorPassagem
+				        , true, "camponaoobrigatorio", false, " multiple size=3 ");
+				
+                $arraySetor = array();                
+                $arraySetor[] = array("Passou.por.Setor: ", "|<b>Tp.Contrato</b>.Exceto: ", "|<b>Espécie.Contrato</b>.Exceto: ", "<b>|Tp.Demanda</b>.Exceto: ", "|<b>Situação</b>.Exceto: ");
+                $arraySetor[] = array($strcampoPassagem, $strComboTpContratoExceto, $strComboCdEspecieContratoExceto, $combotpdemandaExceto, $combosituacaoExceto);                            
+                echo getHTMLTABLE($arraySetor, 0, "middle", "left", true);                       
+				?>				
 				</TD>				
             </TR>	            
             <TR>            

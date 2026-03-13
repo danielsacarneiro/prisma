@@ -3894,7 +3894,9 @@ function getVOContratoEventoPorData($vocontrato, $data=null, $chaveCompleta=fals
 	}
 	//$filtro->dtVigencia = $data;
 	$filtro->voContratoEvento = $vocontratoevento;
-	$filtro->cdAtrOrdenacao = vocontrato::getNmTabela() . "." . vocontrato::$nmAtrDtAssinaturaContrato . " DESC, " . vocontratoevento::$nmAtrDtReferencia . " DESC ";
+	$filtro->cdAtrOrdenacao = vocontrato::getNmTabela() . "." . vocontrato::$nmAtrDtAssinaturaContrato . " DESC, " 
+        . vocontratoevento::$nmAtrDtReferencia . " DESC, "
+        . voContratoEvento::getNmTabela() . ".". vocontratoevento::$nmAtrSq . " DESC ";
 	$colecao = $db->consultarContratoItens($filtro);
 		
 	//pega o mais possivel de ser retornado	
@@ -4106,6 +4108,11 @@ function validarItensContrato($vocontratoTemp, $vocontratoinfo=null, $levantaExc
 			//varDumpAdmin($dtConsultar);			
 			//echooAdmin($vocontratoTemp->toString() . " dt '$dtConsultar' naovalidata '$naovalidata' assinados? '$considerarsomenteassinados'");
 			$vocontratoeventotemp = getVOContratoEventoPorData($vocontratoTemp, $dtConsultar, false, $naovalidata, $considerarsomenteassinados);
+			if($vocontratoeventotemp == null){
+			    $dtConsultar=$vocontratoTemp->dtVigenciaInicial;
+			    //se nao encontrou, tenta na data de inicio de vigencia
+			    $vocontratoeventotemp = getVOContratoEventoPorData($vocontratoTemp, $dtConsultar, false, $naovalidata, $considerarsomenteassinados);
+			}
 			
 			$msgTemp .= "<br>Data referência utilizada '$dtConsultar'";
 			$conectormsg = "<br>";
@@ -5511,7 +5518,6 @@ function getValorReferencialContrato($vocontrato, $voContratoInfoPK = null, $vlG
 function getValorReferencialContratoArray($vocontrato, $voContratoInfoPK = null, $vlGlobalPAraConverterEmReferencial=null, $inTrazerUltimoSeVigenciaEncerrada=false, $inTrazerSomenteAssinados=false, $excluirTermoDaConsulta=false){  
     $array = getNumMesesUltimaProrrogContratoEventoArray($vocontrato, $vocontrato->dtVigenciaInicial, $excluirTermoDaConsulta, true, $voContratoInfoPK, $inTrazerUltimoSeVigenciaEncerrada, true, $inTrazerSomenteAssinados);		 
 	$numMeses = $array[0];
-	$vocontratoTemp = $array[1];
 	
 	$vlGlobal = $vlGlobalPAraConverterEmReferencial;
 	if($vlGlobal == null){
@@ -5523,8 +5529,10 @@ function getValorReferencialContratoArray($vocontrato, $voContratoInfoPK = null,
 		throw new excecaoAtributoObrigatorio("Valor global do contrato inválido: " . $vocontrato->getMensagemRetornoTelaSucesso());
 	}
 	//varDumpAdmin($vocontrato);
-	//echooAdmin($vocontrato->toString() . " MESES $numMeses e " . $vocontrato->vlGlobalSQL);
-	//echoo("NumMEses: " . $numMeses);
+	/*$mensagem = $vocontrato->toString() . " MESES $numMeses e " . $vocontrato->vlGlobalSQL;
+	$mensagem .= "NumMEses: " . $numMeses;
+	
+	throw new excecaoGenerica($mensagem);*/
 	if(!$numMeses){
 	    $numMeses=1;
 	}
