@@ -122,7 +122,6 @@ function abrirTelaContrato(){
 
 	//location.href="<?=getLinkManter("detalhar.php")?>&chave=" + chave + "&funcao=" + funcao;
 	window.open(link, "_blank");
-	//abrirJanelaAuxiliar(link,true, false, false);
 }
 
 function abrirTelaContratoEmpenhos(){

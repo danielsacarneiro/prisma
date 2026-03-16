@@ -114,7 +114,7 @@ function cancela() {
 	//location.href="index.php";	
 }
 
-function detalhar(isExcluir) {
+/*function detalhar(isExcluir) {
     if(isExcluir == null || !isExcluir)
         funcao = "<?=constantes::$CD_FUNCAO_DETALHAR?>";
     else
@@ -126,7 +126,9 @@ function detalhar(isExcluir) {
 	chave = document.frm_principal.rdb_consulta.value;
 	lupa = document.frm_principal.lupa.value;
 	location.href="detalharContrato.php?funcao=" + funcao + "&chave=" + chave + "&lupa="+ lupa;	
-}
+}*/
+
+<?=getFuncaoJSDetalhar(null, false, "detalhar", "detalharContrato.php")?>
 
 </SCRIPT>
 <?=setTituloPaginaPorNivel($titulo, null, constantes::$NM_IMAGEM_LOGO_SISTEMA_VERDE)?>

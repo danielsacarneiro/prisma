@@ -8,8 +8,8 @@ Class dominioDocumentosDemanda extends dominio{
 	static $CD_EMPENHO = 3;
 
 	static $DS_AUTORIZACAO_CPF = "Autorização.CPF";
-	static $DS_DDO = "DDO";
-	static $DS_EMPENHO = "Empenho";
+	static $DS_DDO = "DDO.Valido";
+	static $DS_EMPENHO = "Empenho.Valido";
 	
 	// ...............................................................
 	// Construtor

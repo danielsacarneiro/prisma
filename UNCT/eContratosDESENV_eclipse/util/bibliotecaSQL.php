@@ -528,7 +528,7 @@ function getSQLBuscarUMAStringCampoSeparador($atribSQLProcurado, $atribSQLProcur
  * @param string $operador
  * @return string
  */
-function getSQLBuscarStringCampoSeparador($colecaoValores, $nmAtributo, $operador = "OR", $trazerColunaNulaSeExceto = true, $trazerSeNuloOuNenhumSelecionado=false) {
+function getSQLBuscarStringCampoSeparador($colecaoValores, $nmAtributo, $operador = "OR", $trazerColunaNulaSeExceto = true) {
 	if(!isAtributoValido($operador)){
 		$operador = "OR";
 	}
@@ -536,6 +536,8 @@ function getSQLBuscarStringCampoSeparador($colecaoValores, $nmAtributo, $operado
 	//ECHO (" OPERADOR $operador ");
 	$retorno = "";
 	$separador = "";
+	$sqlcomplementar = getSQLBuscarUMAStringCampoSeparador(constantes::$CD_OPCAO_NENHUM, $nmAtributo);	
+
 	if ($colecaoValores != null) {
 
 		if(!is_array($colecaoValores)){
@@ -543,7 +545,8 @@ function getSQLBuscarStringCampoSeparador($colecaoValores, $nmAtributo, $operado
 		}
 		
 		$is_exceto = in_array(constantes::$CD_OPCAO_EXCETO, $colecaoValores);
-		if($is_exceto){			
+		if($is_exceto){
+		    //varDumpAdmin($colecaoValores);
 			$colecaoValores = removeElementoArray($colecaoValores, constantes::$CD_OPCAO_EXCETO);
 			$sql_exceto = " NOT ";
 			
@@ -552,10 +555,6 @@ function getSQLBuscarStringCampoSeparador($colecaoValores, $nmAtributo, $operado
 			}
 		}
 		
-		if($trazerSeNuloOuNenhumSelecionado){
-			$sqlcomplementar = " OR $nmAtributo = " . getVarComoString(constantes::$CD_OPCAO_NENHUM);
-		}
-
 		$tamanho = count ( $colecaoValores );
 		// echo "<br> qtd registros: " . $tamanho;
 
@@ -563,22 +562,21 @@ function getSQLBuscarStringCampoSeparador($colecaoValores, $nmAtributo, $operado
 			$atrib = $colecaoValores [$i];
 
 			if ($atrib != null) {
-				if(constantes::$CD_OPCAO_NENHUM == $atrib){
-					$retorno .= " $separador ($nmAtributo  IS NULL$sqlcomplementar)";
+				if(constantes::$CD_OPCAO_NENHUM == $atrib){				    
+					$retorno .= " $separador ($nmAtributo  IS NULL OR $sqlcomplementar)";
 				}else{
 				    $retorno .= " $separador " . getSQLBuscarUMAStringCampoSeparador($atrib, $nmAtributo);				    
 					//$retorno .= " $separador LOCATE('$atrib',$nmAtributo) ";
 				}
 				$separador = " $operador ";
 			}
-			// echo "$retorno<br>";
 		}
-
+		
 		$retorno = "$sql_exceto($retorno)$sqlTRazerColunaNula";
+		//varDumpAdmin($retorno);
 		if(isAtributoValido($sqlTRazerColunaNula)){
 			$retorno = getAtributoEntreParenteses($retorno);
 		}
-		//$retorno = substr ( $retorno, 0, count ( $retorno ) - 2 );
 	}
 	
 	if($retorno == "()"){

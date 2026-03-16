@@ -2864,8 +2864,8 @@ function getCampoIdCompostoValido(id, separador="*"){
 	return campo;
 }
 
-function isAtributoValido($valor){
-	return $valor != undefined && $valor != null && $valor != "";
+function isAtributoValido(valor){
+	return valor != undefined && valor != null && valor != "" && valor != '';
 }
 
 function tratarExcecao(ex){

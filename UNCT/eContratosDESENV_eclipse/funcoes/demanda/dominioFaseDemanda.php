@@ -36,6 +36,9 @@ class dominioFaseDemanda extends dominio {
 	static $DS_ASSINADO = "Assinado";
 	static $CD_TEM_EMPENHO = "TEM.EMPENHO";
 	static $DS_TEM_EMPENHO = "Tem.Empenho";
+	
+	static $CD_SEM_EMPENHO = "SEM.Empenho";
+	
 	static $CD_PEINTEGRADO = "PEINTEGRADO";
 	static $DS_PEINTEGRADO = "PEIntegrado";
 	static $CD_PNCP = "Pl.PNCP";
@@ -86,7 +89,7 @@ class dominioFaseDemanda extends dominio {
 	 */
 	static function getColecaoFaseContrato() {
 		$retorno = array (
-				static::$CD_TEM_EMPENHO => self::$DS_TEM_EMPENHO,
+		        static::$CD_SEM_EMPENHO => self::$CD_SEM_EMPENHO,
 				static::$CD_ASSINADO => self::$DS_ASSINADO,
 				static::$CD_PUBLICADO => self::$DS_PUBLICADO,
 				static::$CD_PEINTEGRADO => self::$DS_PEINTEGRADO,

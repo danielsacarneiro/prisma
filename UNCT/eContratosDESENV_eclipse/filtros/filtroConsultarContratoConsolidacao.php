@@ -1180,18 +1180,20 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 	 * @return string[]
 	 */
 	static function getDadosContratoDemandaColecaoCheckBox($nmTab) {
-		$retorno = array (
-				dominioFaseDemanda::$CD_TEM_EMPENHO => "$nmTab." . vocontrato::$nmAtrNumEmpenhoContrato,				
+		/*$retorno = array (
+				dominioFaseDemanda::$CD_SEM_EMPENHO => "$nmTab." . vocontrato::$nmAtrNumEmpenhoContrato,				
 		);
 		
 		$retorno = putElementoArray2NoArray1ComChaves ( $retorno, static::getDadosFiltroContratoColecaoCheckBox($nmTab));		
 	
-		return $retorno;
+		return $retorno;*/
+		return static::getDadosFiltroContratoColecaoCheckBox($nmTab);
 	}
 
 	static function getDadosFiltroContratoColecaoCheckBox($nmTab) {
 		$retorno = array (
-				dominioFaseDemanda::$CD_ASSINADO =>  "$nmTab." . vocontrato::$nmAtrDtAssinaturaContrato,
+		        dominioFaseDemanda::$CD_SEM_EMPENHO =>  "$nmTab." . vocontrato::$nmAtrNumEmpenhoContrato,
+		        dominioFaseDemanda::$CD_ASSINADO =>  "$nmTab." . vocontrato::$nmAtrDtAssinaturaContrato,
 				dominioFaseDemanda::$CD_PUBLICADO => "$nmTab." . vocontrato::$nmAtrDtPublicacaoContrato,
 		        dominioFaseDemanda::$CD_REMESSA_TCE => "$nmTab." .vocontrato::$nmAtrIdRemessaTCE,
 				dominioFaseDemanda::$CD_PEINTEGRADO => voContratoInfo::$nmAtrContratoPEIntegrado,

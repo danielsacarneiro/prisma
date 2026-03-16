@@ -289,10 +289,6 @@ class filtroManterPessoa extends filtroManter{
 		$incarac = $this->inCaracteristicas;
 		//var_dump($faseDemanda);
 		if (isAtributoValido($incarac)) {
-			/*$chaveCondicaoEspecial = dominioFaseDemanda::$CD_PUBLICADO;
-			$arrayDominioFaseGeral = static::getDadosContratoDemandaColecaoCheckBox(static::$NmTabContratoATUAL);
-			$arrayCondicaoExtraGeral = static::getArrayCondicaoEspecialApostilamentoPorChave($chaveCondicaoEspecial,static::$NmTabContratoATUAL);*/
-		
 			$strFiltroFase = getSQLBuscarAtributoSimOuNaoOuSeNulo (
 					$incarac,
 					static::getNmAtributosInCaracteristicas());

@@ -544,17 +544,11 @@ async function isFormularioValido() {
 		var isDocsCkSelecionado = isCheckBoxSelecionado(nmCampoIdDocumentos, true);
 		if(!isDocsCkSelecionado && isUsuLogadoGEAC){
 			exibirMensagem("Campo informação de 'Documentos' obrigatório!");
-			/*var itemDocCk = getCheckBoxNameIdSelecionado(nmCampoIdDocumentos, "<?=constantes::$CD_OPCAO_NENHUM?>");
-			if(item == null){
-				itemDocCk.focus();
-				//focarItem(itemDocCk);
-				//focarItemId(itemDocCk.id);
-			}*/
 			focarLabel('label_doc_ck');
 			return false;
 		}
 		var temDocsCkDDOSelecionado = isCheckBoxNameIdSelecionado(nmCampoIdDocumentos, "<?=dominioDocumentosDemanda::$CD_DDO?>");			
-		if(!isUsuLogadoGEAC && !isTermoAssinado && !temDocsCkDDOSelecionado && !confirm("Indicação da DDO precisa ser informada. Deseja continuar?")){
+		if(isTpDemandaContrato && isUsuLogadoGEAC && !isTermoAssinado && !temDocsCkDDOSelecionado && !confirm("Indicação da DDO precisa ser informada. Deseja continuar?")){
 			focarLabel('label_doc_ck');
 			/*var itemDocCk = getCheckBoxNameIdSelecionado(nmCampoIdDocumentos, "<?=dominioDocumentosDemanda::$CD_DDO?>");
 			if(item == null){

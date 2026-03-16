@@ -2143,20 +2143,26 @@ function atualizarArquivoPublicacaoContratoTexto($datahtmlpublicacao, $arquivopu
     if(isAtributoValido($arquivopublic)){
         $log .= "Publicação se dará por leitura do arquivo!";
         $texto = lerPdfDeUploadEExibirConteudoTexto($arquivopublic);
-        $datas = converterDatasExtensoParaPadrao($texto);
+                
+        
+        //throw new excecaoGenerica(toString($arquivopublic) . " texto: <br> " . $texto);
+        $datas = converterDatasExtensoParaPadrao($texto);        
         $datas = array_unique($datas);
+        //varDumpAdmin($datas);
         
         if(!isAtributoValido($datahtmlpublicacao)){
-            if(sizeof($datas) != 1){
-                $colecaodatas = getColecaoComoStringFormatada($datas, true);
-                throw new excecaoAtributoInvalido("Mais de uma data de publicação reconhecida no texto. Favor informar a data correta manualmente!<br>Datas: $colecaodatas");
+            $colecaodatas = getColecaoComoStringFormatada($datas, true);
+            if(isColecaoVazia($datas)){               
+                throw new excecaoAtributoInvalido("Não encontrada data de publicação no texto. Favor informar a data correta manualmente!");
             }            
-        }else{
+            if(sizeof($datas) > 1){                
+                throw new excecaoAtributoInvalido("Mais de uma data de publicação '".toString($colecaodatas)."' reconhecida no texto. Favor informar a data correta manualmente!<br>Datas: $colecaodatas");
+            }
             $datahtmlpublicacao = $datas[0];
         }        
         
         if($texto === false){
-            throw new excecaoGenerica("Erro ao recuperar dados do arquivo de publicação!");
+            throw new excecaoGenerica("Erro ao recuperar texto do arquivo de publicação!");
         }
         
         $texto = normalizarString($texto);
@@ -2272,7 +2278,7 @@ function atualizarArquivoPublicacaoContratoTexto($datahtmlpublicacao, $arquivopu
 		$log .= enviarEmailAtualizacaoPublicacao(false, $conteudoExtra); 
 	}
 	
-	return $log;
+	return array($log, $texto);
 }
 
 function enviarEmailAtualizacaoPublicacao($iscriacaoArquivo=false, $conteudoextra=null){

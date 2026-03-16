@@ -460,10 +460,10 @@ class filtroManterDemanda extends filtroManter{
 		if (isAtributoValido($fasePlanilha) && ! $this->isAtributoArrayVazio ( $fasePlanilha )) {
 
 			$strsubstituicao = constantes::$CD_CAMPO_SUBSTITUICAO;
-			$sqlCondicaoValor[dominioFaseDemanda::$CD_TEM_EMPENHO] = 
+			$sqlCondicaoValor[dominioFaseDemanda::$CD_SEM_EMPENHO] = 
 			array(
-					constantes::$CD_SIM =>  "($strsubstituicao <> " . constantes::$CD_OPCAO_NENHUM_INTEIRO . " OR $strsubstituicao IS NULL)"
-					, constantes::$CD_NAO =>  "$strsubstituicao = " . constantes::$CD_OPCAO_NENHUM_INTEIRO
+					constantes::$CD_NAO =>  "($strsubstituicao <> " . constantes::$CD_OPCAO_NENHUM_INTEIRO . " OR $strsubstituicao IS NULL)"
+					, constantes::$CD_SIM =>  "$strsubstituicao = " . constantes::$CD_OPCAO_NENHUM_INTEIRO
 			);			
 				
 			//varDumpAdmin($fasePlanilha); 
@@ -556,13 +556,13 @@ class filtroManterDemanda extends filtroManter{
 		if (isAtributoValido($indocsck)) {
 		    if(!is_array($indocsck)){
 		        $indocsck = explode("*", $indocsck);
-		    }
-		    
+		    }		    
 		    $strFiltroCk = getSQLBuscarStringCampoSeparador($indocsck,
 		            voDemanda::$nmAtrInDocumentos,
-		            constantes::$CD_OPCAO_OR);
+		            constantes::$CD_OPCAO_OR, true);
+		    //function getSQLBuscarStringCampoSeparador($colecaoValores, $nmAtributo, $operador = "OR", $trazerColunaNulaSeExceto = true, $trazerSeNuloOuNenhumSelecionado=false)
 		    $filtro = $filtro . $conector . $strFiltroCk;
-		    $conector  = "\n AND ";
+		    $conector  = "\n AND "; 
 		}
 		
 		$tpSolicCompra = $this->tpSolicCompra;
@@ -581,7 +581,6 @@ class filtroManterDemanda extends filtroManter{
 					$inOrAndFase = $this->inOR_AND_Fase;
 					$strFiltroCaracteristicas = getSQLBuscarStringCampoSeparador($inCaracteristicasContrato, 
 								static::$NM_TABELA_DADOS_CONTRATO_DEMANDA . "." . vocontrato::$nmAtrInCaracteristicas, $inOrAndFase);
-					//echo $strFiltroTpDemanda;
 					$filtro = $filtro . $conector . $strFiltroCaracteristicas;
 					$conector  = "\n AND ";
 		}
@@ -1618,7 +1617,7 @@ class filtroManterDemanda extends filtroManter{
 		$retorno = array (
 				dominioFaseDemanda::$CD_ASSINADO => "$nmtabContratoTermo." . vocontrato::$nmAtrDtAssinaturaContrato,
 				dominioFaseDemanda::$CD_PUBLICADO => "$nmtabContratoTermo." . vocontrato::$nmAtrDtPublicacaoContrato,
-				dominioFaseDemanda::$CD_TEM_EMPENHO => "$nmtabContratoTermo." . vocontrato::$nmAtrNumEmpenhoContrato,
+				dominioFaseDemanda::$CD_SEM_EMPENHO => "$nmtabContratoTermo." . vocontrato::$nmAtrNumEmpenhoContrato,
 				dominioFaseDemanda::$CD_PEINTEGRADO => voContratoInfo::$nmAtrContratoPEIntegrado,
 		        dominioFaseDemanda::$CD_REMESSA_TCE => "$nmtabContratoTermo." . vocontrato::$nmAtrIdRemessaTCE,
 		);

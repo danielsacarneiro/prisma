@@ -496,7 +496,7 @@ class dominio extends multiplosConstrutores {
 				
 		//var_dump($colecao);
 		
-		if($comOpcaoNenhum){
+		if($comOpcaoNenhum || existeItemNoArrayOuString(constantes::$CD_OPCAO_NENHUM, $opcaoSelecionada)){
 			$array2 = array (
 					constantes::$CD_OPCAO_NENHUM => constantes::$DS_OPCAO_NENHUM,
 			);

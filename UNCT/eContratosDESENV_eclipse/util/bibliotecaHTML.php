@@ -846,6 +846,7 @@ function getBotaoSelecionar() {
 	return getBotaoValidacaoAcesso ( "bttselecionar", "Selecionar", "botaofuncaop", false, true, false, true, "onClick='javascript:selecionar();' accesskey='s'" );
 }
 function getBotaoFechar() {
+    //varDumpAdmin(isLupa());
 	return getBotaoValidacaoAcesso ( "bttfechar", "Fechar", "botaofuncaop", false, true, false, true, "onClick='javascript:window.close();' accesskey='f'" );
 }
 
@@ -2356,7 +2357,7 @@ function getFuncaoJSDetalharEmailPorVO($vo){
 	return	getFuncaoJSDetalhar($caminhoPagina, true, $nmFuncaoJS);
 }
 
-function getFuncaoJSDetalhar($caminhoPagina=null, $isNovaGuia=false, $nmFuncaoJS = "detalhar"){
+function getFuncaoJSDetalhar($caminhoPagina=null, $isNovaGuia=false, $nmFuncaoJS = "detalhar", $nmPaginaDetalhar="detalhar.php"){
 	$retorno = "";
 	$isConsultaHML = getInConsultarHTMLString();
 	
@@ -2368,8 +2369,7 @@ function getFuncaoJSDetalhar($caminhoPagina=null, $isNovaGuia=false, $nmFuncaoJS
 						funcao = '".constantes::$CD_FUNCAO_DETALHAR. "';\n
 					}else{\n
 						funcao = '".constantes::$CD_FUNCAO_EXCLUIR."';\n
-					}\n
-			
+					}\n			
 					if (!isRadioButtonConsultaSelecionado('document.frm_principal.rdb_consulta'))\n
 							return;\n
 			
@@ -2377,16 +2377,20 @@ function getFuncaoJSDetalhar($caminhoPagina=null, $isNovaGuia=false, $nmFuncaoJS
 
 						try{\n
 							lupa = document.frm_principal.lupa.value;\n
+                            if(!isAtributoValido(lupa)){\n
+                                var lupaarray = getElementoPorNome('lupa');\n
+                                lupa = lupaarray[0].value;\n;
+                            }
 						}catch(ex){\n
 							lupa = 'N';\n
 						}\n";
-		$link= "'".$caminhoPagina . "detalhar.php?consultar=$isConsultaHML&funcao=' + funcao + '&chave=' + chave + '&lupa='+ lupa";
+		$link= "'".$caminhoPagina . $nmPaginaDetalhar . "?consultar=$isConsultaHML&funcao=' + funcao + '&chave=' + chave + '&lupa='+ lupa";
 		//$retorno.= "location.href=$link;\n";
 		$novaGuia="'_blank'";
 		if(!$isNovaGuia){
 			$novaGuia="'_self'";
 		}
-		$retorno.= "window.open($link, $novaGuia)\n;";
+		$retorno.= "window.open($link, $novaGuia);\n";
 		$retorno.= "}";
 	
 	/*$retorno = "function detalhar(isExcluir) {\n
@@ -2896,12 +2900,14 @@ function inserirInputsFormManter(){
 	$html .= getInputHidden($idPermiteBotaoGeralLupa, $idPermiteBotaoGeralLupa, getAtributoHTMLGETouPOST($idPermiteBotaoGeralLupa)). "\n";
 	$html .= getInputHidden($idLupa, $idLupa, getAtributoHTMLGETouPOST($idLupa)) . "\n";
 	
+	//varDumpAdmin(getAtributoHTMLGETouPOST($idLupa));
+	
 	echo $html;
 }
 
 function inserirInputsFormDetalhar($vo){
 	//$vo = new voARP();
-	$html = inserirInputsFormManter();
+	inserirInputsFormManter();
 	$html .= getInputHidden(voentidade::$nmAtrSqHist, voentidade::$nmAtrSqHist, $vo->sqHist) . "\n";
 	echo $html;
 }

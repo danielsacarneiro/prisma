@@ -752,6 +752,7 @@ function mesExtensoParaNumero(string $mesExtenso): ?string
             'janeiro'   => '01',
             'fevereiro' => '02',
             'março'     => '03',
+            'marco'     => '03',
             'abril'     => '04',
             'maio'      => '05',
             'junho'     => '06',
@@ -781,6 +782,41 @@ function mesExtensoParaNumero(string $mesExtenso): ?string
  * Retorna um array vazio se nenhuma data for encontrada.
  */
 function converterDatasExtensoParaPadrao(string $texto): array
+{
+    $datasEncontradas = [];
+    
+    // MUDANÇAS CRÍTICAS:
+    // 1. [\s\h\x{00A0}]+ : Isso captura espaço comum, tabulação horizontal (\h)
+    //    e o espaço inquebrável do Unicode (\x{00A0}), que é o vilão de PDFs.
+    // 2. \p{L}+ : Captura o mês independente de acentos.
+    // 3. /ui : Mantém o suporte a Unicode.
+    
+    $padrao = '/(\d{1,2})[\s\h\x{00A0}]+de[\s\h\x{00A0}]+(\p{L}+)[\s\h\x{00A0}]+de[\s\h\x{00A0}]+(\d{4})/ui';
+    
+    if (preg_match_all($padrao, $texto, $matches, PREG_SET_ORDER)) {
+        foreach ($matches as $match) {
+            $diaOriginal = (int)$match[1];            
+            $mesExtenso  = mb_strtolower($match[2], 'UTF-8'); // Normaliza para minúsculo
+            $anoOriginal = (int)$match[3];
+            
+            $mesNumero = mesExtensoParaNumero($mesExtenso);
+            //varDumpAdmin($mesExtenso);
+            
+            if ($mesNumero !== null) {
+                // Criamos a data e validamos se ela existe (ex: evita 31 de abril)
+                $dataString = sprintf('%04d-%02d-%02d', $anoOriginal, $mesNumero, $diaOriginal);
+                $dt = DateTime::createFromFormat('Y-m-d', $dataString);
+                
+                if ($dt && $dt->format('Y-m-d') === $dataString) {
+                    $datasEncontradas[] = $dt->format('d/m/Y');
+                }
+            }
+        }
+    }
+    
+    return $datasEncontradas;
+}
+/*function converterDatasExtensoParaPadrao(string $texto): array
 {
     $datasEncontradas = [];
     
@@ -827,7 +863,7 @@ function converterDatasExtensoParaPadrao(string $texto): array
     }
     
     return $datasEncontradas;
-}
+}*/
 
 /**
  * Converte uma string de data 'dd/mm/aaaa' para o formato 'aaaamm'.
