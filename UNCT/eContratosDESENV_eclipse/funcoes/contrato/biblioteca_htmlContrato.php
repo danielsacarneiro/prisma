@@ -3356,10 +3356,10 @@ function isContratadaAssinaPeloSEI($vopessoa=null, $vocontratoDemanda=null){
 	return $var;	
 }
 
-function getVOPessoaContratadaContrato($vocontratoDemanda){
+function getVOPessoaContratadaContrato($vocontratoDemanda, $retornarMaisRecente=false){
 	
 	if(isContratoValido($vocontratoDemanda)){
-		$registroContratada = getContratadaContratoRegistro($vocontratoDemanda);
+	    $registroContratada = getContratadaContratoRegistro($vocontratoDemanda, $retornarMaisRecente);
 		$vopessoa = new vopessoa();
 		$vopessoa->getDadosBanco($registroContratada);
 	}
@@ -4615,6 +4615,7 @@ function consultarItemEventoAlteracaoQualitativa($voitem){
  */
 function getPercentuaisExecucaoContratoSimples($vocontratoinfo, $vlMaterAtualizadoTela, $trazerSomenteAssinados=true){
     $arraycolecao = getColecaoExecucaoItensPorContratoInfoArray($vocontratoinfo, $trazerSomenteAssinados, true);
+    //echo toString($arraycolecao);
     $isContratoPorLote = existeItemNoArrayOuString(dominioCaracteristicasContratoInfo::$CD_CONTRATO_POR_LOTE, $vocontratoinfo->inCaracteristicas);    
         
     $colecao = $arraycolecao[0];
@@ -4685,6 +4686,7 @@ function getPercentuaisExecucaoContratoSimples($vocontratoinfo, $vlMaterAtualiza
         //varDumpAdmin($arrayItemExclusao);
                  
         $chaveitemAtual = 0;
+        //varDumpAdmin($colecao);
         foreach ($colecao as $chaveitem => $arrayEvolucao){            
             $vlTotalAcrescidoItem = 0;
             $vlTotalSuprimidoItem = 0;
@@ -4737,10 +4739,9 @@ function getPercentuaisExecucaoContratoSimples($vocontratoinfo, $vlMaterAtualiza
                         
             $tpEvento = $voitemATUALIZADO->vocontratoevento->tp;
             $qtdDiferenca = subtrair($QTDRelativaItemATUALTemp,$QTDRelativaItemMATERTemp);
-
-           //varDumpAdmin($voitemATUALIZADO);
-            //varDumpAdmin("item $chaveitem : $QTDRelativaItemATUALTemp - $QTDRelativaItemMATERTemp qtd: " . $voitemATUALIZADO->qtd);
-            
+            /*varDumpAdmin("$QTDRelativaItemATUALTemp / $QTDRelativaItemMATERTemp");
+            varDumpAdmin($qtdDiferenca);*/
+                        
             $isAcrescimo = $qtdDiferenca > 0;
             $isSupressao = $qtdDiferenca < 0;
             $isNeutro = !$isAcrescimo && !$isSupressao;
@@ -4759,8 +4760,7 @@ function getPercentuaisExecucaoContratoSimples($vocontratoinfo, $vlMaterAtualiza
             }
                         
             if(floatval($QTDRelativaItemMATERTemp) != 0){
-                $percAcrescimo = 100*$vlTotalAcrescidoItem/$QTDRelativaItemMATERTemp;
-                //varDumpAdmin($percAcrescimo);
+                $percAcrescimo = 100*$vlTotalAcrescidoItem/$QTDRelativaItemMATERTemp;                
                 $percSupressao = 100*$vlTotalSuprimidoItem/$QTDRelativaItemMATERTemp;
             }            
                         
@@ -4781,6 +4781,7 @@ function getPercentuaisExecucaoContratoSimples($vocontratoinfo, $vlMaterAtualiza
             $percSupressaoItemContrato = round($percSupressaoItemContrato, 4);
             //varDumpAdmin($percSupressaoItemContrato);
             
+            //varDumpAdmin($percAcrescimo);
             $retorno[$chaveitem]=array($percAcrescimo,$percSupressao,$percAcrescimoItemContrato,$percSupressaoItemContrato);
                         
             //$voitemMater = new voContratoEventoItem();

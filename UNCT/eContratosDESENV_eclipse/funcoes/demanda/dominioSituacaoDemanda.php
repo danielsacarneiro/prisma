@@ -29,7 +29,7 @@ Class dominioSituacaoDemanda extends dominio{
 	static $DS_SITUACAO_DEMANDA_A_REVISAR = "Revisão";
 	static $DS_SITUACAO_DEMANDA_ASSINATURA = "Assinatura";
 	static $DS_SITUACAO_EM_PUBLICACAO = "Publicação";
-	static $DS_SITUACAO_AGUARDANDO_EMPENHO = "Sem NE/DDO";
+	static $DS_SITUACAO_AGUARDANDO_EMPENHO = "Sem.Orçamento";
 	static $DS_SITUACAO_AGUARDANDO_LICON = "Sistemas Externos";
 	static $DS_SITUACAO_PARA_FECHAMENTO = "A Fechar";
 	static $DS_SITUACAO_AGR_GARANTIA = "Ag.Garantia";

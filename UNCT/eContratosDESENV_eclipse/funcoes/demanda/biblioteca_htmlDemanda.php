@@ -1176,7 +1176,7 @@ function getCorpoEmailAssinaturaSEI($pArrayCamposSubstituicao){
 		. "<br><br><br>A Gerência de Contratos-".dominioSetor::$DS_SETOR_GEAC."/SEFAZ, vem, por meio deste, convocar para a assinatura do termo supramencionado, cujo objeto é ".getTextoHTMLNegrito($vocontrato->objeto)
 		."$str_confirmar, com vigência a partir de ".getTextoHTMLNegrito($dtInicioVigencia);
 		
-		$vopessoa = getVOPessoaContratadaContrato($vocontrato);
+		$vopessoa = getVOPessoaContratadaContrato($vocontrato, true); 
 		$isEmpresaAssinaPeloSEI = isContratadaAssinaPeloSEI($vopessoa); 
 		if($isAssinanteInternoSEI || ($isEmpresaAssinaPeloSEI && $isEmailSEIAtualizado)){
 			//$vopessoa = new vopessoa();
@@ -2495,12 +2495,7 @@ function getVODocumentoInclusaoTramitacaoDespacho($vodemantram){
 
 		$retorno->cdSetor = $cdSetorDoc;
 		$retorno->cdDocSEI = $docSEI;
-		
-		/*$vocontrato = $vodemantram->getContrato();
-		if($vocontrato != null){
-			$retorno->link = $retorno->getNmArquivoFisico($vocontrato);
-		}*/
-		
+			
 	}
 	
 	return $retorno;

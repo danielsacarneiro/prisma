@@ -81,7 +81,8 @@ $existeExecucaoAcomparar = false;
 	
 	try {
 	    //$colecaoPercentuaisPorItem = getArrayPercentuaisExecucaoContrato($vocontratoMATER, $vlMaterAtualizado, $isConsultarContratosAssinados);
-	    $colecaoPercentuaisPorItem = getPercentuaisExecucaoContratoSimples($vocontratoinfo, $vlMaterAtualizado, $isConsultarContratosAssinados);	    
+	    $colecaoPercentuaisPorItem = getPercentuaisExecucaoContratoSimples($vocontratoinfo, $vlMaterAtualizado, $isConsultarContratosAssinados);
+	    //echo toString($colecaoPercentuaisPorItem);
 	} catch (mysqli_sql_exception $e) { 
 	    throw new excecaoTooManyConnections("", $e, $vo);
 	}

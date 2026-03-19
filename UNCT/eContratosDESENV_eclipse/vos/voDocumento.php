@@ -326,6 +326,60 @@ class voDocumento extends voentidade {
 	    return isAtributoValido($nmarquivo) && strtolower($extensao) == "pdf";
 	}
 	
+	function getNmArquivoFisicoGeral($array){
+	    $votermo=$array[0];
+	    $nmEmpresa=$array[1];
+	    $extensaoarquivo=$array[2];
+	    if(!isAtributoValido($extensaoarquivo)){
+	        //$extensaoarquivo = ".pdf";
+	    }
+	        
+	    if($votermo != null && $votermo instanceof vocontrato){
+	        $retorno = $this->getNmArquivoFisico($votermo, $nmEmpresa, $extensaoarquivo);
+	    }elseif(!isAtributoValido($this->link)){
+	        $retorno = $this->getNmArquivoFisicoDoc($nmEmpresa, $extensaoarquivo);
+	    }else{
+	        $retorno = $this->link;
+	    }
+	    
+	    return $retorno;
+	}
+	
+	/**
+	 * 
+	 * @param voARP $voarp
+	 * @param string $nmEmpresa
+	 * @param string $extensaoarquivo
+	 * @return string
+	 */
+	function getNmArquivoFisicoDoc($nmEmpresa=null, $extensaoarquivo=".pdf"){	    
+	    $separador = "_";
+	    $separadorPonto = ".";
+	    $separadorTraco = "-";
+	    //$vocontrato = new vocontrato();
+	    $ds .= " " . dominioTpDocumento::getDescricao($this->tp);
+	    $ds .= " " . formatarCodigoAnoComplemento ( $this->sq, $this->ano);
+	    if(isAtributoValido($nmEmpresa)){
+	        $nmEmpresa = $nmEmpresa . $separador;
+	    }	    
+	    $ds = str_replace("/", "-", $ds);
+	    
+	    $ds .= $separador
+	    . $nmEmpresa
+	    . dominioSetor::getDescricao($this->cdSetor)
+	    . $separadorPonto . $this->tp
+	    . $separadorPonto . complementarZerosAEsquerda($this->sq)
+	    . $separadorTraco . ($this->ano-2000);
+	    ;
+	    
+	    if(isAtributoValido($extensaoarquivo)){
+	        $extensaoarquivo = str_replace(".", "", $extensaoarquivo);
+	        $ds .= "." . $extensaoarquivo;
+	    }
+	    
+	    return $ds;
+	}
+	
 	function getNmArquivoFisico($vocontrato=null, $nmEmpresa=null, $extensaoarquivo=null){
 				if($vocontrato == null){
 					throw new excecaoGenerica("Informação de contrato obrigatória para nome do documento.");

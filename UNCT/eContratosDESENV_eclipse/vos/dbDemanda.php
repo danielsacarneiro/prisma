@@ -325,7 +325,7 @@ class dbDemanda extends dbprocesso {
 		$nmTabelaContrato = vocontrato::getNmTabelaStatic ( false );
 		$nmTabelaDADOSContratoATUAL = filtroManterDemanda::$NM_TABELA_DADOS_CONTRATO_ATUAL;
 		$nmTabelaContratoInfo = voContratoInfo::getNmTabelaStatic ( false );
-		$nmTabelaPessoaContratoInfo = filtroManterDemanda::$NM_TABELA_CONTRATADA_CONTRATO_INFO;
+
 		$nmTabelaPessoaContrato = $nmTabelaPessoa = vopessoa::getNmTabelaStatic ( false );
 		$nmTabelaPA = voPA::getNmTabelaStatic ( false );
 		$nmTabelaSolicCompra = voSolicCompra::getNmTabela ();
@@ -383,7 +383,8 @@ class dbDemanda extends dbprocesso {
 				$nmTabelaContrato . "." . vocontrato::$nmAtrDtVigenciaInicialContrato,
 				$nmTabelaContrato . "." . vocontrato::$nmAtrDtVigenciaFinalContrato,
 				$nmTabelaContrato . "." . vocontrato::$nmAtrSqContrato,				
-				$nmTabelaContrato . "." . vocontrato::$nmAtrCdPessoaContratada,
+				//$nmTabelaContrato . "." . vocontrato::$nmAtrCdPessoaContratada,
+		        $nmTabelaDadosContratoDemanda . "." . vocontrato::$nmAtrCdPessoaContratada,
 				
 				$nmAtributoDtVigenciaDemanda,
 				
@@ -496,6 +497,9 @@ class dbDemanda extends dbprocesso {
 		$queryJoin .= "\n LEFT JOIN $nmTabelaContrato  ";
 		$queryJoin .= "\n ON ";
 		$queryJoin .= $nmTabelaContrato . "." . vocontrato::$nmAtrSqContrato . "=" . $nmTabelaMAXContratoTEMP . "." . vocontrato::$nmAtrSqContrato;
+		$queryJoin .= "\n AND ";
+		$queryJoin .= $nmTabelaContrato . "." . vocontrato::$nmAtrInDesativado . "='N'";
+		
 		
 		$queryJoin .= "\n LEFT JOIN " . $nmTabelaContratoInfo;
 		$queryJoin .= "\n ON ";
@@ -1079,10 +1083,14 @@ class dbDemanda extends dbprocesso {
 		$queryFrom .= $nmTabelaDemandaContrato . "." . voDemandaContrato::$nmAtrCdEspecieContrato . "=" . $nmTabelaContrato . "." . vocontrato::$nmAtrCdEspecieContrato;
 		$queryFrom .= "\n AND ";
 		$queryFrom .= $nmTabelaDemandaContrato . "." . voDemandaContrato::$nmAtrSqEspecieContrato . "=" . $nmTabelaContrato . "." . vocontrato::$nmAtrSqEspecieContrato;
+		$queryFrom .= "\n AND ";
+		$queryFrom .= "$nmTabelaContrato." . vocontrato::$nmAtrInDesativado . "= 'N'";
 		
 		$queryFrom .= "\n LEFT JOIN " . $nmTabelaPessoaContrato;
 		$queryFrom .= "\n ON ";
 		$queryFrom .= $nmTabelaPessoaContrato . "." . vopessoa::$nmAtrCd . "=" . $nmTabelaContrato . "." . vocontrato::$nmAtrCdPessoaContratada;
+		$queryFrom .= "\n AND ";
+		$queryFrom .= $nmTabelaPessoaContrato . "." . vopessoa::$nmAtrInDesativado . "= 'N'";
 		
 		$queryFrom .= "\n LEFT JOIN " . $nmTabelaPAAP;
 		$queryFrom .= "\n ON " . $nmTabelaDemanda . "." . voDemanda::$nmAtrCd . "=" . $nmTabelaPAAP . "." . voPA::$nmAtrCdDemanda;

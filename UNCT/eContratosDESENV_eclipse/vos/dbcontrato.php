@@ -303,7 +303,8 @@ class dbcontrato extends dbprocesso {
         $arrayColunasRetornadas[] = "$nmTabelaContratoInfo." . voProcLicitatorio::$nmAtrCd;
         $arrayColunasRetornadas[] = "$nmTabelaContratoInfo." . voProcLicitatorio::$nmAtrAno;
         $arrayColunasRetornadas[] = "$nmTabelaContratoInfo." . voProcLicitatorio::$nmAtrNumModalidade;
-        $arrayColunasRetornadas[] = "$nmTabelaPessoaFiscal." . vopessoa::$nmAtrDoc . " AS " . filtroManterContratoInfo::$NmColDocFiscal;
+        $arraycoalesceDocFiscal = array("$nmTabelaPessoaFiscal." . vopessoa::$nmAtrDoc, "$nmTabelaPessoaGestor." . vopessoa::$nmAtrDoc);
+        $arrayColunasRetornadas[] = getSQLCOALESCE($arraycoalesceDocFiscal,filtroManterContratoInfo::$NmColDocFiscal);
         
         $arrayColunasRetornadas[] = "$nmTabDemandaContratoATUAL.".voDemandaTramDoc::$nmAtrAnoDemanda;
         $arrayColunasRetornadas[] = "$nmTabDemandaContratoATUAL.". voDemandaTramDoc::$nmAtrCdDemanda;                

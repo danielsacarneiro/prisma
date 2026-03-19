@@ -317,27 +317,39 @@ function getComboGestorResponsavel($cdGestor){
 	return $retorno;
 }
 
-function getContratadaContratoRegistro($vocontrato, $cdFuncao = null){
+function getContratadaContratoRegistro($vocontrato, $retornarMaisRecente=false){
 	$retorno = null;
 	$colecao = consultarPessoasContrato($vocontrato, false, true);
-	if(!isColecaoVazia($colecao)){				
+	$retorno = $colecao[0];
+	
+	if(!isColecaoVazia($colecao)){	    
 		if(sizeof($colecao)>1){
-			throw new excecaoGenerica("Mais de uma contratada encontrada. Regularize o contrato e tente novamente.");
+		    if($retornarMaisRecente){
+		        $retorno = $colecao[sizeof($colecao)-1];
+		    }else{
+			     throw new excecaoGenerica("Mais de uma contratada encontrada. Regularize o contrato e tente novamente.");
+		    }
 		}
 	}else{
 		//tenta uma segunda vez
 		//consulta sem dados atualizados
 		$colecao = consultarPessoasContrato($vocontrato);
+		$retorno = $colecao[0];
+						
 		if(!isColecaoVazia($colecao)){
 			if(sizeof($colecao)>1){
-				throw new excecaoGenerica("Mais de uma contratada encontrada. Regularize o contrato e tente novamente.");
+			    if($retornarMaisRecente){
+			        $retorno = $colecao[sizeof($colecao)-1];
+			    }else{
+				    throw new excecaoGenerica("Mais de uma contratada encontrada. Regularize o contrato e tente novamente.");
+			    }
 			}				
 		}else{		
 			throw new excecaoGenerica("Contratada não encontrada.");
 		}
 	}
 		
-	$retorno = $colecao[0];
+	
 	return $retorno;
 }
 

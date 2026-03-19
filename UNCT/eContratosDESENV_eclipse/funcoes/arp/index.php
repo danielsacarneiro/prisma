@@ -334,12 +334,19 @@ inserirInputsFormConsultar($numTotalRegistros);
                        <TD>
                         <TABLE class="barraacoesaux" cellpadding="0" cellspacing="0">
 	                   	<TR> 
+	                   		<TD class="botaofuncao">
+	                   	    <?php 
+	                   	    if($filtro->isHistorico()){
+	                   	        echo getBotaoReativar($vo);
+	                   	    }
+	                   	    ?>
+	                   	    </TD>
                             <?php 
                             //echo getBotoesRodape();
                             //nao vai ter o selecionar porque ja inclui direto
                             //$arrayBotoesARemover = array(constantes::$CD_FUNCAO_ALTERAR);
                             echo getBotoesRodapeComRestricao($arrayBotoesARemover, true);
-                            ?>
+                            ?>                            
                             <TD class='botaofuncao'>
                             <?php 
                             //echo getBotaoValidacaoAcesso("bttExportar", "Gerar.Planilha.Itens", "botaofuncaop", false, false,true,false,"onClick='javascript:gerarPlanilha();' accesskey='g'");

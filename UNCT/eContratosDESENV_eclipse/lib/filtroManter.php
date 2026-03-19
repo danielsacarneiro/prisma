@@ -13,6 +13,7 @@ class filtroManter extends multiplosConstrutores {
 	static $ID_REQ_NmFiltroExportar = "ID_REQ_NmFiltroExportar";
 	static $CD_CAMPO_SUBSTITUICAO = "[[[[QEEWER_CD_CAMPO_SUBSTITUICAO_EREWFDSFS]]]]";
 	static $NmColCOUNTFiltroManter = "NmColCOUNTFiltroManter";
+	static $NmColValorTotalTpDoc = "NmColValorTotalTpDoc";
 	// ...............................................................
 
 	static $nmAtrCdConsultarArquivo = "cdConsultarArquivo";

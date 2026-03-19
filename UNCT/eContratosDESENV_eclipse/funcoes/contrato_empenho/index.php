@@ -256,6 +256,8 @@ inserirInputsFormConsultar($numTotalRegistros);
                 	$colspan++;
                 }
                 
+                $vlNE = 0;
+                $vlNA = 0;
                 for ($i=0;$i<$tamanho;$i++) {
                 		$registro = $colecao[$i];
                 		$voAtual = new voContratoEmpenho();
@@ -285,6 +287,11 @@ inserirInputsFormConsultar($numTotalRegistros);
                         }
                         
                         $numempenho = $voAtual->getNumEmpenhoFormatado();
+                        if($voAtual->tipo == dominioTipoContratoEmpenho::$CD_TIPO_NE){
+                            $vlNE = $registro[filtroManterContratoEmpenho::$NmColValorTotalTpDoc];                           
+                        }else{
+                            $vlNA = $registro[filtroManterContratoEmpenho::$NmColValorTotalTpDoc];
+                        }
                         
                         echo getHTMLTRAbreConsulta($voAtual);
                 ?>
@@ -315,7 +322,11 @@ inserirInputsFormConsultar($numTotalRegistros);
 					//var_dump($arrayTotalizadores);
 					?>
 	                <TR>
-	                    <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspanTotalizador?>>TOTAL:</TD>
+	                    <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspanTotalizador?>>TOTAL NE:</TD>
+	                    <TD class="totalizadortabeladadosalinhadodireita"><?php echo getMoeda(subtrair($vlNE, $vlNA))?></TD>
+	                </TR>				
+	                <TR>
+	                    <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspanTotalizador?>>TOTAL DOCS:</TD>
 	                    <TD class="totalizadortabeladadosalinhadodireita"><?php echo getMoeda($arrayTotalizadores[voContratoEmpenho::$nmAtrValor])?></TD>
 	                </TR>				
                 <?php

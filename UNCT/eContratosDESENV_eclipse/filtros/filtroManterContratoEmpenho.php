@@ -140,7 +140,7 @@ class filtroManterContratoEmpenho extends filtroManter {
 	 * quer dizer que ele eh composto pelo atributo e seu alias
 	 */
 	static function getAtributosValoresTotalizados(){
-		return array(voContratoEmpenho::$nmAtrValor);
+	    return array(voContratoEmpenho::$nmAtrValor);
 	}	
 	
 }

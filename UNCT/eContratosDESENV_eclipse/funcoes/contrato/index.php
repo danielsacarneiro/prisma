@@ -90,44 +90,6 @@ $nmVariavelJSCaracterTermoRemessaTCE = "variavelJSCaracterTermoRemessaTCE";
 echo getColecaoComoVariavelJS($colecaoCaracTermoRemessaTCE, $nmVariavelJSCaracterTermoRemessaTCE);
 ?>
 
-
-// Verifica se o formulario esta valido para alteracao, exclusao ou detalhamento
-/*function formataForm() {
-	var campoConsultarArquivo = null;
-	try{
-		campoConsultarArquivo = document.frm_principal.cdConsultarArquivo;
-	}catch(ex){
-		var isConsultarArquivo = campoConsultarArquivo.value;
-	
-		if(isConsultarArquivo != "<?=dominioConsultaArquivoContrato::$CD_CONSULTA_COMUM?>"){
-			document.frm_principal.<?=filtroManterContrato::$nmAtrAnoArquivo?>.disabled = false;
-		}else{
-			document.frm_principal.<?=filtroManterContrato::$nmAtrAnoArquivo?>.disabled = true;
-		}
-		
-		//if(isConsultarArquivo == "<?=dominioConsultaArquivoContrato::$CD_CONSULTA_ARQUIVO_CONTRATO_ASSINADO?>"){
-		if(isConsultarArquivo != "<?=dominioConsultaArquivoContrato::$CD_CONSULTA_COMUM?>"){	
-				//por conta da estrutura de arquivos da _dag$/UNCT, deve-se obrigar o nome da contratada			
-			document.frm_principal.<?=vocontrato::$nmAtrContratadaContrato?>.required = true;
-		}else{
-			document.frm_principal.<?=vocontrato::$nmAtrContratadaContrato?>.required = false;
-		}
-	
-}
-
-function validaFormulario() {
-
-	isConsultarArquivo = document.frm_principal.cdConsultarArquivo.value;
-	if(isConsultarArquivo != "<?=dominioConsultaArquivoContrato::$CD_CONSULTA_COMUM?>"){							
-		var colecaoNmCamposForm = ["<?=vocontrato::$nmAtrCdContrato?>", "<?=vocontrato::$nmAtrContratadaContrato?>"];
-		var colecaoDescricaoCamposForm = ["Número do Contrato", " ou Nome Contratada"];
-		if(!isPeloMenosUmCampoFormularioSelecionado(colecaoNmCamposForm, colecaoDescricaoCamposForm, true))
-			return false;	
-	}
-
-	return true;			
-}*/
-
 // Transfere dados selecionados para a janela principal
 function selecionar() {
 	if (!isRadioButtonConsultaSelecionado("document.frm_principal.rdb_consulta"))

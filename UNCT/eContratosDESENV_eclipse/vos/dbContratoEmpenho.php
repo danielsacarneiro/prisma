@@ -42,7 +42,8 @@ class dbContratoEmpenho extends dbprocesso {
 		
 		$arrayColunasRetornadasComum = array (
 				"$nmTabela.*",
-				vopessoa::$nmAtrNome
+				vopessoa::$nmAtrNome,
+		        "SUM(".voContratoEmpenho::$nmAtrValor.") OVER(PARTITION BY ctempenho_tipo) AS " . filtroManterContratoEmpenho::$NmColValorTotalTpDoc
 		);
 		
 		$atributos = getSQLStringFormatadaColecaoIN ( $arrayColunasRetornadasComum, false );
@@ -62,8 +63,7 @@ class dbContratoEmpenho extends dbprocesso {
 		$queryFrom .= "\n ON ";
 		$queryFrom .= $nmTabelaPessoaContrato . "." . vopessoa::$nmAtrCd . "=" . $nmTabelaContrato . "." . vocontrato::$nmAtrCdPessoaContratada;
 		$queryFrom .= " AND $nmTabelaPessoaContrato." . vopessoa::$nmAtrInDesativado . "='N'";
-		
-		
+						
 		//$filtro = new filtroManterContratoItem();
 		return $this->consultarFiltro ( $filtro, $querySelect, $queryFrom, $filtro->isValidarConsulta);
 	}

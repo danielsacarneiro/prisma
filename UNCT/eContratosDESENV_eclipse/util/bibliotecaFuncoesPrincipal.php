@@ -1378,14 +1378,14 @@ function subtrairHTML($vl1, $vl2){
 	return getMoeda(getVarComoDecimal($vl1)-getVarComoDecimal($vl2));
 }
 
-function multiplicar($vl1, $vl2){
+function multiplicar($vl1, $vl2, $vlcasadecimal = 4){
 	return bcmul($vl1,$vl2);
 }
-function somar($vl1, $vl2){
-	return bcadd($vl1,$vl2);
+function somar($vl1, $vl2, $vlcasadecimal = 4){
+    return bcadd($vl1,$vl2, $vlcasadecimal);
 }
-function subtrair($vl1, $vl2){
-	return bcsub($vl1,$vl2);
+function subtrair($vl1, $vl2, $vlcasadecimal = 4){
+    return bcsub($vl1,$vl2, $vlcasadecimal);
 }
 
 

@@ -44,6 +44,7 @@ class dbContratoEventoItem extends dbprocesso {
 	 */
 	function consultarTelaConsultaFiltro($filtro) {
 		//static::$FLAG_PRINTAR_SQL = true;
+		//varDumpAdmin("aqui");
 		//mudando o vo para vocontrato porque esta passarah a ser a tabela base da consulta
 		$vo = new voContratoEventoItem();
 		$isHistorico = $filtro->isHistorico;
