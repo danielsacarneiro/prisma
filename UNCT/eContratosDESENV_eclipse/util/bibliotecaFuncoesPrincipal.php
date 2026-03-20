@@ -2254,4 +2254,19 @@ function toString($value){
     return json_encode($value);
 }
 
+function isPaginaNomeContemString($string){
+    return existeStr1NaStr2($string, $_SERVER['PHP_SELF']);
+}
+
+/**
+ * 
+ * @param voentidade $vo
+ * @return boolean
+ */
+function isPaginaVO($vo){
+    $string = "/" . $vo::getNmTabelaStatic(false) . "/";
+    //varDumpAdmin($string);
+    return existeStr1NaStr2($string, $_SERVER['PHP_SELF']);
+}
+
 

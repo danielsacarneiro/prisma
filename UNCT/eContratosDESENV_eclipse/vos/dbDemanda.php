@@ -2883,9 +2883,9 @@ class dbDemanda extends dbprocesso {
 		if (is_array ( $fase )) {
 			$fase = voDemanda::getArrayComoStringCampoSeparador ( $fase );
 		}
-		if (is_array ( $vo->inDocumentos)) {
-		    $vo->inDocumentos = voDemanda::getArrayComoStringCampoSeparador ( $vo->inDocumentos );
-		}
+		
+		//funcao especifica
+		$vo->tratarDadosInDocumentos();
 		
 		if (is_array ( $inCaracteristicas )) {
 			$inCaracteristicas = voDemanda::getArrayComoStringCampoSeparador ( $inCaracteristicas );

@@ -455,7 +455,7 @@ function getContratoDetalhamentoParam($arrayParametro) {
 				//$conectorInfo = "<br>";
 			}
 			echo $conectorInfo;
-			echo getInformacaoHTMLProrrogacaoContrato($voContratoInfoPK, $isTelaDetalharContratoInfo);
+			echo getInformacaoHTMLContratoInfo($voContratoInfoPK, $isTelaDetalharContratoInfo);
 			 
 		}catch (excecaoChaveRegistroInexistente $ex){
 			//echooAdmin($ex->getMessage());
@@ -3419,7 +3419,13 @@ function setFiltroConsultarContratoProrrogacaoValido($filtro, $consultaTelaConso
 	}
 }
 
-function getInformacaoHTMLProrrogacaoContrato($voContratoInfoPK, $isDetalharContratoInfo=true){
+/**
+ * 
+ * @param voContratoInfo $voContratoInfoPK
+ * @param boolean $isDetalharContratoInfo
+ * @return string
+ */
+function getInformacaoHTMLContratoInfo($voContratoInfoPK){
 	$retorno = "";
 	$inProrrogacao = $voContratoInfoPK->inPrazoProrrogacao;
 	if($voContratoInfoPK != null && isAtributoValido($inProrrogacao)){
@@ -3430,14 +3436,12 @@ function getInformacaoHTMLProrrogacaoContrato($voContratoInfoPK, $isDetalharCont
 		}
 		
 		$retorno = getTextoHTMLDestacado("Prorrog.", "black", true) . ":'$retorno'";
-		/*if($isDetalharContratoInfo){
-			$voMensageria = getUltimaMensageriaContrato($voContratoInfoPK);
-			if($voMensageria != null){
-				$retorno .= " - " . getTextoHTMLDestacado("Mensageria", "blue", false) . getLinkPesquisa ( "../".voMensageria::getNmTabela()."/detalhar.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&chave=" . $voMensageria->getValorChaveHTML() );
-			}
-			
-			$retorno .= getHTMLLembreteContrato($voContratoInfoPK, 1, "<br>", null);
-		}*/
+		//se estiver na tela de contrato info, como la ja tem um campo de escopo, nao cria o hidden para nao bugar o js
+		$isTelaContratoInfo = isPaginaVO(new voContratoInfo());
+		if(!$isTelaContratoInfo){
+		    $retorno .= getInputHidden(voContratoInfo::$nmAtrInEscopo, voContratoInfo::$nmAtrInEscopo, $voContratoInfoPK->inEscopo);
+		}		
+		$retorno .= getInputHidden(voContratoInfo::$nmAtrCdRegramentoPL, voContratoInfo::$nmAtrCdRegramentoPL, $voContratoInfoPK->cdRegramentoPL);
 	}
 	return $retorno;	
 }

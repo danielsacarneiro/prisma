@@ -375,8 +375,8 @@ async function isFormularioValido() {
 		
 		var isInclusao = "<?=$isInclusao?>"=="1";
 		var isUsuarioATJA = "<?=$isUsuATJA?>"=="1";
-	 
-		if(isInclusao){			
+
+		if(isInclusao){
 			if(!isMater && isUsuarioATJA){
 				exibirMensagem("Usuário não tem permissão para numerar o termo, Utilize o contrato \"MATER\" para registrar a demanda.");			
 				return false;			
@@ -395,7 +395,7 @@ async function isFormularioValido() {
 				exibirMensagem("Data deve pertencer ao ano selecionado.");	
 				return false;		
 			}
-
+			
 			if(isRERRA){				
 				//if(confirm("A demanda se trata de um RERRA de contrato MATER ainda não PUBLICADO?")){					
 				//if(meuConfirmPersonalizado("A demanda se trata de um RERRA de contrato MATER ainda não PUBLICADO?")){
@@ -408,6 +408,22 @@ async function isFormularioValido() {
 				}	 
 			}
 		}
+
+		//validacao de prorrog por escopo
+		var temFaseSelecionada = isCheckBoxSelecionado("<?=$nmCampoFaseHtml?>", true);
+		var isValidarApostProrrog = !temFaseSelecionada || isApenasUmCheckBoxSelecionado("<?=$nmCampoFaseHtml?>", true, "<?=dominioFaseDemanda::$CD_TRIAGEM?>");
+		//alert(isValidarApostProrrog);
+		var campoRegramentoPL = getElementByIdValido("<?=voContratoInfo::$nmAtrCdRegramentoPL?>");
+		var campoInEscopo = getElementByIdValido("<?=voContratoInfo::$nmAtrInEscopo?>");
+		var isEscopo = campoInEscopo != null && campoInEscopo.value == "S";
+		var isNLC = campoRegramentoPL != null && campoRegramentoPL.value == <?=dominioLeiRegramentoPL::$CD_LEI_14133?>;
+		if(isValidarApostProrrog && isNLC && isProrrog && isTA && isEscopo){
+			var msgtemp = "A autoridade competente autorizou o uso do 'Aditivo' no lugar do 'Apostilamento' permitido para prorrogação na NLLC 14.133?";
+			var resultconfirm = await meuConfirmPersonalizado(msgtemp);
+			if(!resultconfirm){
+				return false;
+			}			
+		}	
 
 		var isDemandaReajuste = false;
 		try{
@@ -544,7 +560,8 @@ async function isFormularioValido() {
 		var isDocsCkSelecionado = isCheckBoxSelecionado(nmCampoIdDocumentos, true);
 		if(!isDocsCkSelecionado && isUsuLogadoGEAC){
 			exibirMensagem("Campo informação de 'Documentos' obrigatório!");
-			focarLabel('label_doc_ck');
+			//focarLabel('label_doc_ck');
+			focarLabel("<?=dominio::getIdLabelCheck($nmCampoInDocumentos)?>");
 			return false;
 		}
 		var temDocsCkDDOSelecionado = isCheckBoxNameIdSelecionado(nmCampoIdDocumentos, "<?=dominioDocumentosDemanda::$CD_DDO?>");			

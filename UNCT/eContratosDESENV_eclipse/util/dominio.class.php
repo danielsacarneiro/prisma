@@ -640,7 +640,12 @@ class dominio extends multiplosConstrutores {
 			$comboOR_AND = $comboOuE->getHtmlSelect($nmComboOr_And,$nmComboOr_And, $cdOpcaoSelecionadaComboOr_And, false, "camponaoobrigatorio", false);
 		}
 		
-		$html.="$borracha $comboOR_AND\n</TD>";
+		$html.="$borracha $comboOR_AND";
+		//cria o label para animacao quando acionado o foco
+		
+		$html .= getHTMLCampoLabel(static::getIdLabelCheck($nm), "   ");		
+		
+		$html.="\n</TD>";
 		$html.="\n</TR>";
 		$html.="\n</TBODY>";
 		$html.="\n</TABLE>";
@@ -652,6 +657,10 @@ class dominio extends multiplosConstrutores {
 		return $html;
 	}
 	
+	static function getIdLabelCheck($idCampoCheck){
+	    $idCampoCheck = str_replace("[]", "", $idCampoCheck);
+	    return $idCampoCheck . "_label";
+	}
 	/**
 	 * Retorna chave formatada a ser utilizada no checkboxsimnao
 	 * @param string $chave

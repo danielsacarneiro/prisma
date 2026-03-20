@@ -3331,36 +3331,19 @@ function focarItemId(id) {
     }
 }
 
-/*function focarLabel(idLabel) {
-    const label = document.getElementById(idLabel);
-
-    if (label) {
-        // 1. Aplica o estilo de destaque (Borda vermelha e fundo leve)
-        label.style.transition = "all 0.3s ease-in-out";
-        label.style.border = "2px solid #ff0000";
-        label.style.backgroundColor = "#fff5f5";
-        label.style.padding = "2px 8px";
-        label.style.borderRadius = "4px";
-        label.style.display = "inline-block"; // Garante que a borda envolva o texto corretamente
-        label.style.fontWeight = "bold";
-        label.style.color = "#d93025"; // Tom de vermelho legível
-
-        // 2. Faz o scroll automático até o label (caso ele esteja fora da visão)
-        label.scrollIntoView({ behavior: 'smooth', block: 'center' });
-
-        // 3. Remove o destaque após 3 segundos (opcional)
-        setTimeout(() => {
-            label.style.border = "2px solid transparent";
-            label.style.backgroundColor = "transparent";
-            label.style.color = "";
-            label.style.fontWeight = "normal";
-        }, 3000);
-    }
-}*/
 function focarLabel(idLabel) {
     const label = document.getElementById(idLabel);
 
     if (label) {
+		var valorAntigo = label.innerText;
+		var novovalor = valorAntigo; 
+		//remove os espacos em branco e caracteres invisiveis
+		novovalor = novovalor.replace(/\s+/g, '');
+		var alerta = !isAtributoValido(novovalor);  
+		if(alerta){			
+			label.innerText = 'Aqui!';
+		}
+		
         // 1. Salva o alinhamento atual (caso queira garantir, mas o "" resolve)
         // Aplicamos o destaque sem mexer no alinhamento de texto
         label.style.transition = "all 0.3s ease-in-out";
@@ -3385,8 +3368,13 @@ function focarLabel(idLabel) {
             label.style.fontWeight = "";
             label.style.padding = "";
             label.style.borderRadius = "";
+			
+			if(alerta){
+				label.innerText = '';
+			}		
+
             // Não limpamos o display ou text-align para não quebrar o layout original
-        }, 3000);
+        }, 3000);				
     }
 }
 

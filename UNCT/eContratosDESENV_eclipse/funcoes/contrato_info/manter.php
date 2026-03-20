@@ -229,18 +229,19 @@ function formataFormEscopo() {
 	//alert(isContratoExcecao);
 	if(!isContratoExcecao){
 		var cdProrrog = campoProrrogacao.value;
+		var isProrrogEscopo = colecaoChavesEscopo.indexOf(cdProrrog) != -1;
 		var dsProrrog = "<?=dominioProrrogacaoContrato::$DS_ART57_PAR_1 . " ou " . dominioProrrogacaoContrato::$DS_ART57_I_PPA . " ou " . dominioProrrogacaoContrato::$DS_NOVA_LEI_LICITACOES_ESCOPO_ART111?>";
-		//alert(isEscopo);
-		if(isEscopo){			
-			if(!isRegramentoBID && campoProrrogacao.required && colecaoChavesEscopo.indexOf(cdProrrog) == -1){
+		//alert("escopo " + isEscopo + " isprorrog " + isProrrogEscopo + " campoprorog " + isAtributoValido(campoProrrogacao.value) + " valor prorrog " + cdProrrog);
+		if(isEscopo){					
+			if(!isRegramentoBID && isAtributoValido(campoProrrogacao.value) && !isProrrogEscopo){
 				exibirMensagem("A prorrogação do contrato por escopo fundamenta-se no "+dsProrrog+".");
 				campoProrrogacao.focus();
 				campoProrrogacao.value = "";
 				return false;
 			}
 		}else{
-			//if(campoProrrogacao.value == "<?=dominioProrrogacaoContrato::$CD_ART57_PAR_1?>"){
-			if(cdProrrog != null && colecaoChavesEscopo.indexOf(cdProrrog) != -1){
+			//alert(colecaoChavesEscopo);
+			if(cdProrrog != null && isProrrogEscopo){
 				exibirMensagem("Verifique se tratar de contrato por Escopo, tendo em vista a fundamentação da prorrogação no "+dsProrrog+".");
 			}			
 		}

@@ -823,6 +823,29 @@ class voDemanda extends voentidade {
 		return $this->voDemandaTramitacaoAux;
 	}
 	
+	function tratarDadosInDocumentos(){
+	    $inDocumentos = $this->inDocumentos;
+	    $colecaoValidarNenhum = array_keys(dominioDocumentosDemanda::getColecao());
+	    $colecaoValidarNenhum = removerItemArray($colecaoValidarNenhum, constantes::$CD_OPCAO_NENHUM);
+	    $isNenhumSelecionado = existeItemNoArrayOuString(constantes::$CD_OPCAO_NENHUM, $inDocumentos);
+	    $isRemoverNenhumInDocs = $isNenhumSelecionado && existePeloMenosUmItemNoArrayOuString($colecaoValidarNenhum, $inDocumentos);
+	    
+	    //somente se for pra remover o nenhum entra no if abaixo
+	    if($isRemoverNenhumInDocs){
+	        if (!is_array ($inDocumentos)) {
+	            $inDocumentos = explode("*", $inDocumentos);
+	        }
+	        //remove o opcaonenhum
+	        $inDocumentos = removerItemArray($inDocumentos, constantes::$CD_OPCAO_NENHUM);
+	    }
+	    
+	    if (is_array ($inDocumentos)) {
+	        $this->inDocumentos = voDemanda::getArrayComoStringCampoSeparador ($inDocumentos);
+	    }
+	    
+	    //throw new excecaoGenerica("caaaaaaaalma " . toString($inDocumentos));
+	}
+	
 	static function defineChave(){
 		return array(
 				static::$nmAtrAno => "ano",
@@ -838,7 +861,7 @@ class voDemanda extends voentidade {
 	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrCd, "cd", true, array(dominioTpDadosSQL::$CD_TP_DADO_NUMERO, constantes::$TAMANHO_CODIGOS));
 	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrAno, "ano", true, array(dominioTpDadosSQL::$CD_TP_DADO_NUMERO));
 	    return $hashAtributos;
-	}	
+	}
 	
 }
 ?>

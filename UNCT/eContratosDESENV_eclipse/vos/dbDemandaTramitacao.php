@@ -783,11 +783,11 @@ class dbDemandaTramitacao extends dbprocesso {
     		    $dsAtributosAlterados .= "Prioridade*";
     		}
     		
+    		$vo->tratarDadosInDocumentos();
     		$isDocumentosCKAlterado = $voDemanda->setAtributoTelaSeAlterado($vo, "inDocumentos");
     		if($isDocumentosCKAlterado){
     		    $dsAtributosAlterados .= "Docs.CK*";
     		}
-    		
     		
     		//$isPrioridadeAlterada = $voDemanda->setAtributoTelaSeAlterado($vo, "prioridade", null, true);	
     		

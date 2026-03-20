@@ -322,7 +322,7 @@ inserirInputsFormConsultar($numTotalRegistros);
 					//var_dump($arrayTotalizadores);
 					?>
 	                <TR>
-	                    <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspanTotalizador?>>TOTAL NE:</TD>
+	                    <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspanTotalizador?>>SALDO NE:</TD>
 	                    <TD class="totalizadortabeladadosalinhadodireita"><?php echo getMoeda(subtrair($vlNE, $vlNA))?></TD>
 	                </TR>				
 	                <TR>
