@@ -3331,7 +3331,7 @@ function focarItemId(id) {
     }
 }
 
-function focarLabel(idLabel) {
+function focarLabel(idLabel) { 
     const label = document.getElementById(idLabel);
 
     if (label) {

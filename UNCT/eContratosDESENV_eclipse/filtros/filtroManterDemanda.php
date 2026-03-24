@@ -1734,6 +1734,8 @@ class filtroManterDemanda extends filtroManter{
 				filtroManterDemanda::$NM_COL_NOME_RESP_UNCT => "Responsável",
 		        voDemanda::$nmAtrCdPessoaRespApoio => "Apoio",
 				filtroConsultarDemandaGestao::$NmColNuTempoUltimaTram => "Prazo Atual",
+		        filtroConsultarDemandaGestao::$NmColNuTempoVida => "Prazo Total",
+		        
 		);
 		
 		if($atributoDtReferenciaSetorAtual != null)

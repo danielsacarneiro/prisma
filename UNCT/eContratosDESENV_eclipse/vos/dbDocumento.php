@@ -315,7 +315,7 @@ include_once 'voDocumento.php';
         $sqlConector = ",";
                 
         $retorno.= $sqlConector . voDocumento::$nmAtrCdDocSEI . " = " . $this->getVarComoString($vo->cdDocSEI);
-        $sqlConector = ",";        
+        $sqlConector = ",";         
         
         $retorno = $retorno . $sqlConector . $vo->getSQLValuesUpdate();
 		        

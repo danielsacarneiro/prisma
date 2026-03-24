@@ -2994,7 +2994,10 @@ function getHTMLTABLE($arrayBidimensionalLinhaXCelula, $cellpadding=0, $valign="
 }
 
 function exibirLetreiro($texto){
-	return "<marquee>$texto</marquee>";
+	//return "<marquee>$texto</marquee>";
+	//if(isUsuarioAdmin())
+	   //return "<div class='marquee-container'><span class='marquee-text'>$texto</span></div>";	   
+	return "<div class='div-rotativa'><span class='texto-rotativo'>$texto</span></div>";
 }
 
 function getMSGComunicacaoSEI(){
@@ -3031,6 +3034,11 @@ function exibirMensagemTemporaria(){
 		    if($temerroSEI){
 		     $msg = "Mensagem AUTOMÁTICA exibida apenas no MENU inicial: $msg";
 			 $retorno = exibirLetreiro("<b>".constantes::$nomeSistema." informa: $msg</b>");
+		    }else{
+		        if(voMensageria::$ATIVADO_LETREIRO){
+		            $msg  = voMensageria::$MSG_TEMPORARIA_LETREIRO;
+		            $retorno = exibirLetreiro("<b>".constantes::$nomeSistema." informa: $msg</b>");
+		        }
 		    }
 		}
 	}

@@ -1,3 +1,66 @@
+  /* A div precisa ser um bloco com overflow oculto */
+  .div-rotativa {
+    display: block;
+    width: 100%;
+    overflow: hidden !important; /* Garante que não apareça barra de rolagem */
+    white-space: nowrap !important;
+    
+    /* REMOVEMOS: background, border, etc. para herdar da TD */
+  }
+
+  /* O span é o que se move. PRECISA do padding e display */
+  .texto-rotativo {
+    display: inline-block !important; /* Essencial para o transform funcionar */
+    padding-left: 100% !important; /* Cria o espaço inicial de rolagem */
+    
+    /* A ANIMAÇÃO (Certifique-se que o tempo está longo o suficiente, ex: 15s) */
+    animation: moveTexto 15s linear infinite !important;
+    -webkit-animation: moveTexto 15s linear infinite !important; /* Para Safari/Browsers antigos */
+
+    /* A HERANÇA DE COR E FONTE (Forçada) */
+    color: inherit !important;
+    font-family: inherit !important;
+    font-size: inherit !important;
+    font-weight: inherit !important;
+    text-transform: inherit !important;
+  }
+
+  /* A Definição do Movimento (Onde a 'mágica' acontece) */
+  @keyframes moveTexto {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-100%); }
+  }
+
+  /* Para navegadores que usam WebKit (Safari, Chrome antigos) */
+  @-webkit-keyframes moveTexto {
+    0%   { -webkit-transform: translateX(0); }
+    100% { -webkit-transform: translateX(-100%); }
+  }
+
+.marquee-wrapper {
+  overflow: hidden;
+  white-space: nowrap;
+  width: 100%;
+  /* Não definimos background ou color aqui para herdar do pai (td) */
+}
+
+.marquee-content {
+  display: inline-block;
+  padding-left: 100%;
+  animation: marquee-auto 15s linear infinite;
+  
+  /* Força a herança de cor e fonte caso existam resets no seu CSS global */
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+@keyframes marquee-auto {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-100%); }
+}
+
 .foco-evidente {
     outline: 4px solid #ffcc00 !important;
     animation: pulsar 0.5s infinite alternate;
