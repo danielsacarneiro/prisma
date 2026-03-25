@@ -59,13 +59,19 @@ class voContratoEvento extends voentidade {
 	public static function getNmClassProcesso() {
 		return "dbContratoEvento";
 	}
-	function getValoresWhereSQLChave($isHistorico) {
-		$nmTabela = $this->getNmTabelaEntidade ( $isHistorico );
-		$query = $this->getValoresWhereSQLChaveLogicaSemSQ ( $isHistorico );
-		$query .= " AND " . $nmTabela . "." . self::$nmAtrSq . "=" . $this->sq;
+	function getValoresWhereSQLChave($isHistorico, $comNomeTabela=true, $removerSqEventoSenulo=false) {
+	    if($comNomeTabela){
+	        $nmTabela = $this->getNmTabelaEntidade ( $isHistorico );
+	        $nmTabela = "$nmTabela.";
+	    }
+		
+		$query = $this->getValoresWhereSQLChaveLogicaSemSQ ( $isHistorico, $comNomeTabela);
+		if(!($removerSqEventoSenulo && !isAtributoValido($this->sq))){
+		    $query .= " AND " . $nmTabela . self::$nmAtrSq . "=" . $this->sq;
+		}		
 	
 		if ($isHistorico)
-			$query .= " AND " . $nmTabela . "." . self::$nmAtrSqHist . "=" . $this->sqHist;
+			$query .= " AND " . $nmTabela . self::$nmAtrSqHist . "=" . $this->sqHist;
 	
 		return $query;
 	}
@@ -76,14 +82,18 @@ class voContratoEvento extends voentidade {
 		}
 	}
 	
-	function getValoresWhereSQLChaveLogicaSemSQ($isHistorico) {
-		$nmTabela = $this->getNmTabelaEntidade ( $isHistorico );
-		$query = $nmTabela . "." . vocontrato::$nmAtrAnoContrato . "=" . $this->vocontrato->anoContrato;
-		$query .= " AND " . $nmTabela . "." . vocontrato::$nmAtrCdContrato . "=" . $this->vocontrato->cdContrato;
-		$query .= " AND " . $nmTabela . "." . vocontrato::$nmAtrTipoContrato . "=" . getVarComoString($this->vocontrato->tipo);
-		$query .= " AND " . $nmTabela . "." . vocontrato::$nmAtrCdEspecieContrato . "=" . getVarComoString($this->vocontrato->cdEspecie);
-		$query .= " AND " . $nmTabela . "." . vocontrato::$nmAtrSqEspecieContrato . "=" . getVarComoNumero($this->vocontrato->sqEspecie);
-		$query .= " AND " . $nmTabela . "." . voContratoEvento::$nmAtrTp . "=" . getVarComoNumero($this->tp);
+	function getValoresWhereSQLChaveLogicaSemSQ($isHistorico, $comNomeTabela=true) {
+	    if($comNomeTabela){
+	        $nmTabela = $this->getNmTabelaEntidade ( $isHistorico );
+	        $nmTabela = "$nmTabela.";
+	    }
+		
+		$query = $nmTabela . vocontrato::$nmAtrAnoContrato . "=" . $this->vocontrato->anoContrato;
+		$query .= " AND " . $nmTabela . vocontrato::$nmAtrCdContrato . "=" . $this->vocontrato->cdContrato;
+		$query .= " AND " . $nmTabela . vocontrato::$nmAtrTipoContrato . "=" . getVarComoString($this->vocontrato->tipo);
+		$query .= " AND " . $nmTabela . vocontrato::$nmAtrCdEspecieContrato . "=" . getVarComoString($this->vocontrato->cdEspecie);
+		$query .= " AND " . $nmTabela . vocontrato::$nmAtrSqEspecieContrato . "=" . getVarComoNumero($this->vocontrato->sqEspecie);
+		$query .= " AND " . $nmTabela . voContratoEvento::$nmAtrTp . "=" . getVarComoNumero($this->tp);
 			
 		return $query;
 	}

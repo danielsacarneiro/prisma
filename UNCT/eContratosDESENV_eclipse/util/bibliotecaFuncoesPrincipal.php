@@ -98,8 +98,12 @@ Class colunaPlanilha extends multiplosConstrutores{
 }
 
 
-function imprimeLinhaHTML($texto){
-	echo $texto . "<br>";
+function imprimeLinhaHTML($texto, $isJS=false){
+    $pulolinha = "<br>";
+    if($isJS){
+        $pulolinha = "\n";
+    }
+    echo $texto . $pulolinha;
 }
 
 function echoFlag($texto){
@@ -110,8 +114,8 @@ function echoFlag($texto){
 	return $retorno;
 }
 
-function echoo($texto){	 
-	$retorno = imprimeLinhaHTML($texto); 
+function echoo($texto, $isJS=false){	 
+    $retorno = imprimeLinhaHTML($texto, $isJS); 
 	return $retorno; 
 }
 

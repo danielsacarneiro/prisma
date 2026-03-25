@@ -987,7 +987,13 @@ function _abrirJanelaAuxiliarMovel(pUrlJanela, pNmJanela) {
 
 var _nmJanelaAuxiliar = NM_JANELA_AUXILIAR;
 
-function abrirJanelaAuxiliar(pUrlJanela, pInSubmeterCamposTextFormulario, pInComToolBar, pInSemParametrosFramework, pPerguntarFecharJanelaAnterior=true) {
+function abrirJanelaAuxiliar(
+	pUrlJanela
+	, pInSubmeterCamposTextFormulario
+	, pInComToolBar
+	, pInSemParametrosFramework
+	, pPerguntarFecharJanelaAnterior=true
+	, pcomMsgSemContextoSessao=true) {
 	var nova_jan = getWindowOpener();
 	if (nova_jan != null) {
 		var timeStamp = new Date();
@@ -1062,8 +1068,9 @@ function abrirJanelaAuxiliar(pUrlJanela, pInSubmeterCamposTextFormulario, pInCom
 			urlJanela += queryString;
 		}
 	}catch(ex){
-		alert("Janea auxiliar aberta sem contexto sessão!");
-		;
+		if(pcomMsgSemContextoSessao){
+			alert("Janela auxiliar aberta sem contexto sessão!");	
+		}
 	}
 
 	//var janelaAuxiliar = getJanelaAuxiliar(urlJanela, _nmJanelaAuxiliar, pInComToolBar);
@@ -3069,7 +3076,7 @@ function getChamadaLinkJS(urlJanela, pPerguntarFecharJanela=true, pNomeJanelaOpc
 	}
 }
 
-function meuConfirmPersonalizado(mensagem, textoBotaoConfirmar = 'Sim', textoBotaoCancelar = 'Nao') {
+function meuConfirmPersonalizado(mensagem, textoBotaoConfirmar = 'Sim', textoBotaoCancelar = 'Nao', pApenasBotaoFechar=false) {
   return new Promise((resolve) => {
     // 1. Criar a estrutura HTML do popup dinamicamente
     const popupContainer = document.createElement('div');
@@ -3088,16 +3095,22 @@ function meuConfirmPersonalizado(mensagem, textoBotaoConfirmar = 'Sim', textoBot
     mensagemElemento.innerHTML  = mensagem;
     popupContainer.appendChild(mensagemElemento);
 
+	if(pApenasBotaoFechar){
+		textoBotaoConfirmar = "Fechar";
+	}
+
     const botaoConfirmar = document.createElement('button');
     botaoConfirmar.textContent = textoBotaoConfirmar;
     botaoConfirmar.style.marginRight = '10px';
-
 	popupContainer.appendChild(botaoConfirmar);
 	
-	const botaoCancelar = document.createElement('button');		    
-	botaoCancelar.textContent = textoBotaoCancelar;
-	popupContainer.appendChild(botaoCancelar);	
-
+	//coloca o botao cancelar na ordem certa
+	var botaoCancelar = null;
+	if(!pApenasBotaoFechar){
+		botaoCancelar = document.createElement('button');		    
+		botaoCancelar.textContent = textoBotaoCancelar;
+		popupContainer.appendChild(botaoCancelar);
+	}
     // 2. Adicionar o popup ao body do documento
     document.body.appendChild(popupContainer);
 
@@ -3107,11 +3120,14 @@ function meuConfirmPersonalizado(mensagem, textoBotaoConfirmar = 'Sim', textoBot
       resolve(true); // Resolver a Promise com true (confirmado)
     });
 	
-	botaoCancelar.addEventListener('click', () => {
-		      document.body.removeChild(popupContainer); // Remover o popup
-		      resolve(false); // Resolver a Promise com false (cancelado)
-		    });	
-		  });  
+	if(botaoCancelar != null){
+		botaoCancelar.addEventListener('click', () => {
+			      document.body.removeChild(popupContainer); // Remover o popup
+			      resolve(false); // Resolver a Promise com false (cancelado)
+			    });		
+	}			
+			
+	});  
 }
 
 // FunÃ§Ã£o de exemplo para demonstrar o comportamento bloqueador
@@ -3376,6 +3392,10 @@ function focarLabel(idLabel) {
             // Não limpamos o display ou text-align para não quebrar o layout original
         }, 3000);				
     }
+}
+
+function isNumeroInfinito(param){
+	return !Number.isFinite(param);
 }
 
 

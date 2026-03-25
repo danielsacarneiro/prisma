@@ -771,9 +771,40 @@ function getSecao($array){
   <div class="footer">
     <small><?=getImagem("logo_bola.png", 30) . " ". constantes::$nomeSistema . " ® 2017"?></small>
   </div>
-
 <SCRIPT language="javascript">
 <?php
+$vousuarioinfo = vo_user;
+$id_user = $vousuarioinfo->id;
+
+if(!isAtributoValido($id_user)){
+    $vousuarioinfo = getVOUsuarioInfoLogado(false);
+    if($vousuarioinfo != null){
+        $id_user = $vousuarioinfo->id;
+    }
+}
+
+//$vousuarioinfo = new voUsuarioInfo();
+if(isAtributoValido($id_user) && $vousuarioinfo->cdSetorVinculo == dominioSetor::$CD_SETOR_GEAC){
+    $countAlerta = 0;
+    //$id_user = 64;
+    //$array = getMensagemPorPrazoSemAtividade($countAlerta, null, null, false, $id_user);    
+    $array = getMensagemPorPrazoSemAtividadeArray($countAlerta, array(null, array(dominioSetor::$CD_SETOR_DILC,dominioSetor::$CD_SETOR_SUAD), true, $id_user, true));
+    
+    $msgAlerta = $array[0];
+    $colecaoAlerta = $array[1];
+    //if($id_user == 1){
+    if(!isColecaoVazia($colecaoAlerta)){
+        putObjetoSessao(constantes::$ID_REQ_ID_ALERTA_INICIAL, $array);
+        
+        /*$funcao = "async function iniciar(){";
+        $funcao .= "\nvar confirmalerta = await meuConfirmPersonalizado(\"$msgAlerta\", null, null, true);\n";
+        $funcao .= "}\n\n";
+        */        
+        $funcao = "abrirJanelaAuxiliar(\"alertainicial.php\",true,false,false, false, false);";
+        echoo($funcao, true);
+    }
+}
+
 $nmVariavelJS = "_varColecaoNmSessao";
 echo getColecaoComoVariavelJS(array_keys(dominioMenu::getColecao()), $nmVariavelJS);
 ?>

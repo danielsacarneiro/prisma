@@ -1125,8 +1125,16 @@ function getMensagemContratosAVencerSemRespostaSAFI($prazo, &$count = 0, $coleca
 
 			return getArrayRetornoMensagem($msg, $colecao,$retornarColecao);
 }
-
-function getMensagemPorPrazoSemAtividade(&$count = 0, $cdSituacao=null, $cdSetor = null, $isExceto=false){
+function getMensagemPorPrazoSemAtividade(&$count = 0, $cdSituacao=null, $cdSetor = null, $isExceto=false, $cdResponsavel=null){
+    return getMensagemPorPrazoSemAtividadeArray($count, array($cdSituacao, $cdSetor, $isExceto, $cdResponsavel));
+}
+function getMensagemPorPrazoSemAtividadeArray(&$count, $array){
+    $cdSituacao=$array[0];
+    $cdSetor = $array[1];
+    $isExceto=getAtributoComoBooleano($array[2]);
+    $cdResponsavel=$array[3];
+    $isAssinados=getAtributoComoBooleano($array[4]);
+    
     if($cdSituacao==null){
         $cdSituacao = array_keys(dominioSituacaoDemanda::getColecaoAFazer());
     }
@@ -1135,8 +1143,8 @@ function getMensagemPorPrazoSemAtividade(&$count = 0, $cdSituacao=null, $cdSetor
         $dsexcepto = getTextoHTMLDestacado($dsexcepto, "red", false);
     }
     if(isAtributoValido($cdSetor)){
-        //$cdSetor = dominioSetor::$CD_SETOR_UNCT;
-        $dsSetor = dominioSetor::getDescricao($cdSetor);
+        //$dsSetor = dominioSetor::getDescricao($cdSetor);
+        $dsSetor = dominioSetor::getDescricaoChaveArrayOuComSeparador($cdSetor);        
         $dsSetor = "($dsexcepto$dsSetor)";
     }
     
@@ -1156,10 +1164,15 @@ function getMensagemPorPrazoSemAtividade(&$count = 0, $cdSituacao=null, $cdSetor
         $filtro->setaFiltroConsultaSemLimiteRegistro ();
         $filtro->vodemanda->cdSetorDestino = $cdSetor;
         $filtro->cdSetorAtualComboExceto = $isExceto;
-        $filtro->vodemanda->situacao = $cdSituacao; 
+        $filtro->vodemanda->situacao = $cdSituacao;
+        if($isAssinados){
+            //$filtro->fasePlanilha = ;
+            $filtro->vodemanda->fase = array(dominioFaseDemanda::$CD_ASSINADO . CAMPO_SEPARADOR . "N");
+        }
         $colecaoTpDemanda = array_keys(dominioTipoDemandaContrato::getColecaoDemandaContratoExecucaoObrigatorio(false, false, false));
         $colecaoTpDemanda = array_values(array_diff($colecaoTpDemanda, array_keys(dominioTipoDemandaContrato::getColecaoAlteraVLUnitario())));
         $filtro->vodemanda->tpDemandaContrato = $colecaoTpDemanda;
+        $filtro->vodemanda->cdPessoaRespUNCT = $cdResponsavel;
                 
         //$filtro->inMonitorar = voDemanda::$CD_MONITORAR_POR_DATA;
         //$filtro->numPrazoMonitorar = voDemanda::$NUM_PRAZO_MONITORAMENTO;

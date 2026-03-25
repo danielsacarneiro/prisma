@@ -178,6 +178,8 @@ include_once 'normativos.php';
     static $ID_REQ_PERMITE_BOTAO_GERAL_LUPA = "ID_REQ_PERMITE_BOTAO_GERAL_LUPA";
     static $ID_REQ_VO_ID = "ID_REQ_VO_ID";
     
+    static $ID_REQ_ID_ALERTA_INICIAL = "ID_REQ_ID_ALERTA_INICIAL";
+    
     static $NM_BOTAO_MANUTENCAO = "Alterar*";
     
     static $IN_TAGHTML_CAMPO_OBRIGATORIO = "required";

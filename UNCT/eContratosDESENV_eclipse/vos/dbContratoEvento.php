@@ -254,7 +254,12 @@ class dbContratoEvento extends dbprocesso {
 			$queryUNIAOItensTermoAtual .= "\n WHERE ";
 			$queryUNIAOItensTermoAtual .= $voEventoATUALOpcional->getValoresWhereSQLChaveComOutraTabela(false, $nmTabelaEventoItemNaoInclusoMaterTermoAtual);
 			$tuplaExcludente = voContratoEventoItem::$nmAtrCdItem.",".voContratoEventoItem::$nmAtrSqLote;
-			$queryUNIAOItensTermoAtual .= " AND ($tuplaExcludente) NOT IN (SELECT $tuplaExcludente FROM $nmTabelaContratoEventoItem WHERE ".$voEventoATUAL->getValoresWhereSQLChaveSemNomeTabela().")";
+						
+			$queryUNIAOItensTermoAtual .= " AND ($tuplaExcludente) 
+                    NOT IN (SELECT $tuplaExcludente FROM $nmTabelaContratoEventoItem WHERE "
+                            //.$voEventoATUAL->getValoresWhereSQLChaveSemNomeTabela()
+                            .$voEventoATUAL->getValoresWhereSQLChave(false, false, true)
+			             .")";
 			$queryUNIAOItensTermoAtual .= ")";				
 		}		
 		

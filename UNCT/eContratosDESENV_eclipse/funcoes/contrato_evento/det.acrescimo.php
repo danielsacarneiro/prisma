@@ -325,14 +325,11 @@ function confirmar() {
                         //var_dump($voAtual);
                         $vlItemAtual = $vlItemATUALIZADOMater = $voAtual->vlItem;                        
                         $qtdAtual = $qtdMater = $voAtual->qtd;
+                        
                         $fatorAtual = $fatorMater = $voAtual->fator;
                         $vlUnitarioAtual = $vlUnitarioMater = $voAtual->vlUnitario;
-                        /*if($voAtual->cdItem == 4731956){
-                        	var_dump($voAtual);
-                        }*/
-                        //$vlTotal += $vlItem;
-                        		//echo "teste";
-                        		$vlPercenAcrescimoUsado = 0;
+
+                        $vlPercenAcrescimoUsado = 0;
                         		$vlPercenSupressaoUsado = 0;
                         		$vlPercenAcrescimoRestante = $vlPercenAcrescimoLegal;
                         		$nmClasseAtencao = "tabeladadosdestacadovermelho";

@@ -4022,7 +4022,11 @@ function getColecaoContratoItens($vocontratoevento,$vocontratoeventoATUALopciona
 		$vocontratoeventoConsultar  = new voContratoEvento();
 		$vocontratoeventoConsultar->vocontrato = $vocontratoevento;
 		if($vocontrato->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER){
-			$vocontratoeventoConsultar->sq = 1;
+		    //alteracao feita em 25.03.2026 combatendo MARRETA COM MARRETA
+		    //a linha abaixo nao funcionava quando o sq do evento do MATER fosse diferente de 1... o que de fato estaria errado
+		    //mas que podia acontecer, como no caso do  C-SAFI 006/21, cujo sq = 3...fazendo com 1 nao era retornado nenhum registro
+		    //dai a correcao
+			//$vocontratoeventoConsultar->sq = 1;			
 			$vocontratoeventoConsultar->tp = dominioTipoContratoEvento::$CD_TIPO_MATER;
 		}
 	}
@@ -5048,8 +5052,7 @@ function getArrayColecaoContratoExecucaoItens($vocontratoMATER, $comValoresUnita
 		$vocontratoeventoAtual = $vocontratoeventoitematual->vocontratoevento;
 	}
 
-	$colecaoREGISTROItensMater = getColecaoContratoItens($vocontratoMater,$vocontratoeventoAtual);
-	//var_dump($colecaoREGISTROItensMater);	
+	$colecaoREGISTROItensMater = getColecaoContratoItens($vocontratoMater,$vocontratoeventoAtual);		
 	if(isColecaoVazia($colecaoREGISTROItensMater)){
 		$message = "Não há itens cadastrados para o contrato MATER. Regularize-os, inclusive os ".voContratoEvento::getTituloJSP()."´s seguintes, se necessário, e tente novamente.";
 		throw new excecaoGenerica($message);
@@ -5096,14 +5099,14 @@ function getArrayColecaoContratoExecucaoItens($vocontratoMATER, $comValoresUnita
 				$registro[voContratoEventoItem::$nmAtrFator] = $fator;
 				$registro[voContratoEventoItem::$nmAtrVlItem] = $vlASomar;				
 				$colecaoREGISTROItensMater[$j] = $registro;
-			}
+			}	
 			
 			$vlEventoMaterAtualizado += $vlASomar;			
 			//echo $vlEventoMaterAtualizado;
 		}
 	}
 	
-	//varDumpAdmin($vlEventoMaterAtualizado);
+	//varDumpAdmin($colecaoREGISTROItensMater);
 	return array($colecaoREGISTROItensMater, $colecaoItensAtual,$vlEventoMaterAtualizado, array($vlPercReajusteAplicado, getTxObservacaoIndiceReajuste($periodo_inicio, $periodo_fim, $vlPercReajusteInformado)));
 }
 

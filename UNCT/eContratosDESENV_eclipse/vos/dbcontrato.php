@@ -1096,7 +1096,7 @@ class dbcontrato extends dbprocesso {
 			}
 		}
 						
-		$permiteTermoSemContratoVigente = $isApost && $isCaracteristicasTermoNenhum;
+		$permiteTermoSemContratoVigente = $isApost && ($isCaracteristicasTermoNenhum || $naovalidadata); 
 		if($isContratoAssinado){
 			validarEmpenhosContrato($vo);
 				

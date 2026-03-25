@@ -1563,6 +1563,10 @@ function setValorPercentual(pCampoChamada, pArrayIdRequisicao, pArrayCampoIndica
 	var vlAlteracaoHTML = getValorMoedaHTML(vlAlteracaoFinal,numCasasDecValor,true);
 	var qtdAlteracaoHTML = getValorMoedaHTML(qtdAlteracaoFinal,numCasasDecPerc);
 	var percOperacaoContratoHTML = getValorMoedaHTML(percOperacaoContrato,numCasasDecPerc);
+	if(!Number.isFinite(percOperacaoContrato)){
+		exibirMensagem("Erro ao obter percentual. Verifique o quantitativo original do MATER.");
+		return false;
+	}
 	
 	var dsOperacao = "Operacao: ";
 	var dsAcrescimoSomente = "ACRESCIMO";

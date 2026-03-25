@@ -181,6 +181,8 @@ function inicioComValidacaoUsuario($validarPermissaoAcesso, $validarRedirecionam
 	$idUsuario = "-1";
 	// redireciona o user para o login se n tiver logado
 	if (is_user_logged_in ()) {
+	    $vousuarioinfo = getVOUsuarioInfoLogado();
+	    
 		$current_user = wp_get_current_user ();
 		$nomeUsuario = $current_user->display_name;
 		$idUsuario = get_current_user_id ();	
@@ -194,6 +196,7 @@ function inicioComValidacaoUsuario($validarPermissaoAcesso, $validarRedirecionam
 	validaCookieMenu();
 	
 	define ( 'id_user', $idUsuario );
+	define ( 'vo_user', $vousuarioinfo );
 	//echo $idUsuario;
 	define ( 'name_user', $nomeUsuario);
 	
