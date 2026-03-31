@@ -13,6 +13,16 @@ class dominioTipoReajuste extends dominio {
 	static $DS_REAJUSTE_AMBOS = 'Ambos/CCT';
 	static $DS_REAJUSTE_OUTROS = 'Outros índices';
 	
+	/*static $CD_CCT = '1';
+	static $CD_INDICE = '2';
+	static $CD_PLANILHA_OBRAS = '3';
+	static $CD_TARIFA = '4';
+	
+	static $DS_CCT = 'CCT';
+	static $DS_INDICE = 'Índice';
+	static $DS_PLANILHA_OBRAS = 'Planilha.Obras';
+	static $DS_TARIFA = 'Tarifa';*/	
+	
 	// ...............................................................
 	// Construtor
 	function __construct() {
@@ -30,4 +40,14 @@ class dominioTipoReajuste extends dominio {
 				self::$CD_REAJUSTE_OUTROS => self::$DS_REAJUSTE_OUTROS,
 		);
 	}
+	
+	/*static function getColecaoNova() {
+	    return array (
+	            self::$CD_CCT => self::$DS_CCT,
+	            self::$CD_INDICE => self::$DS_INDICE,
+	            self::$CD_PLANILHA_OBRAS => self::$DS_PLANILHA_OBRAS,
+	            self::$CD_TARIFA => self::$DS_TARIFA,
+	    );
+	}*/
+	
 }

@@ -1,4 +1,5 @@
 <?php
+include_once(caminho_funcoes."contrato_info/dominioClassificacaoReajuste.php");
 include_once (caminho_util."dominioSetor.php");
 include_once ("vocontrato.php");
 include_once ("vogestor.php");
@@ -331,6 +332,7 @@ Class voContratoInfo extends voentidade{
 				"Tem.Garantia" => $this->inTemGarantia,
 				"Check.Características" => $this->inCaracteristicas,
 		        "Regramento" => $this->cdRegramentoPL,
+		        "Classe.Reajuste" => $this->inMaoDeObra,
 		);
 		
 		if($vodemanda != null){

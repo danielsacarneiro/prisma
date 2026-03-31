@@ -811,21 +811,22 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	            <TD class="campoformulario" width="1%" colspan=3>
 	            <?php
 	            
-	            $comboTpReajuste = new select(dominioTipoReajuste::getColecao());
-	            echo "Reajuste: " . $comboTpReajuste->getHtmlComObrigatorio(
-	                    voDemanda::$nmAtrInTpDemandaReajusteComMontanteA
-	                    ,voDemanda::$nmAtrInTpDemandaReajusteComMontanteA
-	                    , $filtro->vodemanda->inTpDemandaReajusteComMontanteA
-	                    , false
-	                    ,false);
-	            
+	            $comboTpReajuste = new select(dominioClassificacaoReajuste::getColecao());
+	            echo "Reajuste: " . $comboTpReajuste->getHtmlCombo(
+	                    voContratoInfo::$nmAtrInMaoDeObra
+	                    ,voContratoInfo::$nmAtrInMaoDeObra
+	                    , $filtro->inMaoDeObra
+	                    , true
+	                    , null
+	                    ,false
+	                    ,""
+	                    , true);	            
+	           
 	            
 	            require_once (caminho_funcoes . vocontrato::getNmTabela() . "/dominioClassificacaoContrato.php");
 	            $comboClassificacao = new select(dominioClassificacaoContrato::getColecao());
 	            
 	            echo " |Classificação: " . $comboClassificacao->getHtmlCombo(voContratoInfo::$nmAtrCdClassificacao,voContratoInfo::$nmAtrCdClassificacao, $filtro->cdClassificacaoContrato, true, "camponaoobrigatorio", false, "");
-	            echo "&nbsp;&nbsp;Planilha.Custos?: ";
-	            echo $comboSimNao->getHtmlCombo(voContratoInfo::$nmAtrInMaoDeObra,voContratoInfo::$nmAtrInMaoDeObra, $filtro->inMaoDeObra, true, "camponaoobrigatorio", false,"");
 	            
 	            $comboProrrogacaoContrato = new select(dominioProrrogacaoContrato::getColecao());
 	            $arrayTemp = array(

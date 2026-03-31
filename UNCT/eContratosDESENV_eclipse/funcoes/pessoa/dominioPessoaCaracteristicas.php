@@ -2,10 +2,7 @@
 include_once(caminho_util."dominio.class.php");
 
   Class dominioPessoaCaracteristicas extends dominio{
-  	
-  	static $CD_ASSINA_SEI = "S";
-  	static $DS_ASSINA_SEI = "Usuario.SEI.Externo";
-  	
+  	  	
   	static $CD_FORNECEDOR_INTERNO = "I";
   	static $DS_FORNECEDOR_INTERNO = "Usuario.SEI.Interno";
   	 
@@ -25,7 +22,6 @@ include_once(caminho_util."dominio.class.php");
 
 	static function getColecao(){
 		return array(
-				static::$CD_ASSINA_SEI => static::$DS_ASSINA_SEI,
 				static::$CD_FORNECEDOR_INTERNO => static::$DS_FORNECEDOR_INTERNO,
 				static::$CD_RESTRICAO_CONTRATO => static::$DS_RESTRICAO_CONTRATO,
 				static::$CD_DISPENSA_PGE => static::$DS_DISPENSA_PGE,

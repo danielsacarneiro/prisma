@@ -614,19 +614,25 @@ class filtroManterDemanda extends filtroManter{
 		}
 		
 		if($this->vodemanda->inTpDemandaReajusteComMontanteA != null){
-			$reajuste = $this->vodemanda->inTpDemandaReajusteComMontanteA;
-			$clausulaReajuste = " $nmTabela." .voDemanda::$nmAtrInTpDemandaReajusteComMontanteA . " = " . getVarComoString($this->vodemanda->inTpDemandaReajusteComMontanteA);
-			
+			/*$reajuste = $this->vodemanda->inTpDemandaReajusteComMontanteA;
+			$clausulaReajuste = " $nmTabela." .voDemanda::$nmAtrInTpDemandaReajusteComMontanteA . " = " . getVarComoString($this->vodemanda->inTpDemandaReajusteComMontanteA);			
 			if($reajuste == dominioTipoReajuste::$CD_REAJUSTE_MONTANTE_A
-					|| $reajuste == dominioTipoReajuste::$CD_REAJUSTE_MONTANTE_B){
+					|| $reajuste == dominioTipoReajuste::$CD_REAJUSTE_MONTANTE_B){ 
 				
 						$clausulaReajuste .= " OR $nmTabela." .voDemanda::$nmAtrInTpDemandaReajusteComMontanteA
 									. " = "
 									. getVarComoString(dominioTipoReajuste::$CD_REAJUSTE_AMBOS)
 						;				
 			}
-			$filtro = $filtro . $conector . "($clausulaReajuste)";
-					
+			$filtro = $filtro . $conector . "($clausulaReajuste)";*/		
+			
+			$filtro = $filtro . $conector
+			. $nmTabela. "." .voDemanda::$nmAtrInTpDemandaReajusteComMontanteA;
+			
+			$temp = " = " . getVarComoString($this->vodemanda->inTpDemandaReajusteComMontanteA);
+			$temp = $this->vodemanda->inTpDemandaReajusteComMontanteA == constantes::$CD_OPCAO_NENHUM?" IS NULL "
+			        :($this->vodemanda->inTpDemandaReajusteComMontanteA == constantes::$CD_OPCAO_TEM?" IS NOT NULL ":$temp);
+			$filtro .= $temp;					
 			$conector  = "\n AND ";
 		}
 		
@@ -1249,9 +1255,15 @@ class filtroManterDemanda extends filtroManter{
 		    $conector  = "\n AND ";
 		}
 		
-		if ($this->inMaoDeObra != null) {		
-			$filtro = $filtro . $conector . $nmTabelaContratoInfo . "." . voContratoInfo::$nmAtrInMaoDeObra . " = " . getVarComoString ( $this->inMaoDeObra);		
-			$conector = "\n AND ";
+		if (isAtributoValido($this->inMaoDeObra)) {
+		    $filtro = $filtro . $conector
+		    . $nmTabelaContratoInfo. "." .voContratoInfo::$nmAtrInMaoDeObra;
+		    
+		    $temp = " = " . getVarComoString($this->inMaoDeObra);
+		    $temp = $this->inMaoDeObra == constantes::$CD_OPCAO_NENHUM?" IS NULL "
+		            :($this->inMaoDeObra == constantes::$CD_OPCAO_TEM?" IS NOT NULL ":$temp);
+		    $filtro .= $temp;
+		            $conector  = "\n AND ";
 		}
 		
 		$inNLC = $this->inNLC;
@@ -1720,6 +1732,7 @@ class filtroManterDemanda extends filtroManter{
 		if($this->isSetorAtualSelecionado()){
 			$atributoDtReferenciaSetorAtual = array(static::$NmColDtReferenciaSetorAtual => "Dt.Chegada.SetorAtual");
 		}
+		$nmTabelaContrato = vocontrato::getNmTabelaStatic ( false );
 		
 		$varAtributos = array(
 				filtroManterDemanda::$NmColDhUltimaMovimentacao => "Data.Movimentação",
@@ -1735,6 +1748,7 @@ class filtroManterDemanda extends filtroManter{
 		        voDemanda::$nmAtrCdPessoaRespApoio => "Apoio",
 				filtroConsultarDemandaGestao::$NmColNuTempoUltimaTram => "Prazo Atual",
 		        filtroConsultarDemandaGestao::$NmColNuTempoVida => "Prazo Total",
+		        "$nmTabelaContrato.".vocontrato::$nmAtrContratadaContrato => "Contratada",
 		        
 		);
 		

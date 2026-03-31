@@ -3350,8 +3350,8 @@ function isContratadaAssinaPeloSEI($vopessoa=null, $vocontratoDemanda=null){
 		$vopessoa = getVOPessoaContratadaContrato($vocontratoDemanda);
 	}
 	
-	$var = existeItemNoArrayOuString(dominioPessoaCaracteristicas::$CD_ASSINA_SEI, $vopessoa->inCaracteristicas)
-	&& isAtributoValido($vopessoa->emailSEI);
+	$var = existeItemNoArrayOuString(dominioPessoaCaracteristicas::$CD_FORNECEDOR_INTERNO, $vopessoa->inCaracteristicas)
+	|| isAtributoValido($vopessoa->emailSEI);
 	
 	return $var;	
 }

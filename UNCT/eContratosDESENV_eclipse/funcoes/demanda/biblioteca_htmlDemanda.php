@@ -84,6 +84,7 @@ function getTpDemandaContrato($nmCampoTpDemandaContrato, $nmCampoTpDemandaReajus
 	$html .= dominioTipoDemandaContrato::getHtmlChecksBoxArray($arrayTipoDemandaContrato);
 
 	//MARRETA: tipo de reajuste removido da demanda e transferido ao cadastro dos eventos do contrato
+	//$comboTpReajuste = new select(dominioTipoReajuste::getColecao());
 	//$html .= "Reajuste: " . $comboTpReajuste->getHtmlComObrigatorio($nmCampoTpDemandaReajuste,$nmCampoTpDemandaReajuste, $pCdOpcaoSelecionadaReajuste, false,false);
 	$html .= getInputHidden($nmCampoTpDemandaReajuste, $nmCampoTpDemandaReajuste, $pCdOpcaoSelecionadaReajuste);
 	$html .= "</div>";	
@@ -254,7 +255,7 @@ function getTpDemandaContratoDetalhamento($nmCampoTpDemandaContrato, $nmCampoTpD
 	if($isReajusteDemanda){
 		//echo "eh reajuste";
 		//MARRETA: informacoes do tipo de reajuste foram transferidas ao cadastro de eventos do contrato
-		//$html .= "Reajuste: " . dominioTipoReajuste::getHtmlDetalhamento($nmCampoTpDemandaReajuste, $nmCampoTpDemandaReajuste, $pCdOpcaoSelecionadaReajuste, false);
+		//$html .= "Tipo.Reajuste: " . dominioTipoReajuste::getHtmlDetalhamento($nmCampoTpDemandaReajuste, $nmCampoTpDemandaReajuste, $pCdOpcaoSelecionadaReajuste, false);
 		//$conectorAlerta = "<BR>";
 		$html .= getInputHidden($nmCampoTpDemandaReajuste, $nmCampoTpDemandaReajuste, $pCdOpcaoSelecionadaReajuste);
 		
@@ -1049,6 +1050,7 @@ function getEmailConvocacaoAssinatura($registro, $isAssinaturaSEI=false, $isEmai
 	
 	$emailGestor = $registro[filtroManterContratoInfo::$NmColEmailGestor];
 	//varDumpAdmin($emailGestor);
+	
 	if(isAtributoValido($emailGestor)){
 	    $emailGestor = getEmailArrayFormatado($emailGestor);
 	    $emailGestorstr = getArrayComoStringCampoSeparador($emailGestor, ";");

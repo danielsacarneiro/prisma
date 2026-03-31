@@ -1513,9 +1513,9 @@ class dbDemandaTramitacao extends dbprocesso {
 					if(isAtributoValido($numDocUploadFim)){
 					    $vodoc->cdDocSEI = $numDocUploadFim;
 					    $dbdoc->alterar($vodoc);
-					    $vo->acrescentarMsgComplementarRetornoTela(getMsgHTMLSucesso("Número do documento SEI '$numDocUploadFim' atualizado ao documento utilizado."));    					    
+					    $vo->acrescentarMsgComplementarRetornoTela(getMsgHTMLSucesso("Número SEI '$numDocUploadFim' atualizado ao documento utilizado."));    					    
 					}else{
-					    $vo->acrescentarMsgComplementarRetornoTela(getMsgHTMLErro("Atualização de número/link de documento SEI desnecessária."));
+					    $vo->acrescentarMsgComplementarRetornoTela(getMsgHTMLSucesso("Atualização de número/link de documento SEI desnecessária."));
 					}    					
 				}else{
 					$msg = "Erro no upload automático ao SEI.";

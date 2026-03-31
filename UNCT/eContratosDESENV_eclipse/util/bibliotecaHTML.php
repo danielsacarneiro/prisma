@@ -1765,6 +1765,14 @@ function getIdComponenteHTMLPorChave($chave, $id, $separador=null){
 	return $chave . $separador . $id;
 }
 
+function getIdBotaoHTMLPorChave($id, $chave=null, $separador=null){
+    if(!isAtributoValido($chave)){
+        $chave = "bt_";
+    }
+    return getIdComponenteHTMLPorChave($chave, $id, $separador);
+}
+
+
 function getInputTextData($idText, $nmText, $value=null,$class=null,$complementoHtml=null, $comcalendario=false){
 	if($comcalendario){
 		$retorno = getInputData($idText, $nmText, $value, $class, $complementoHtml); 
@@ -2537,9 +2545,9 @@ function getDivHtmlAreaTransferencia($dsBotao, $idInputOrigem, $jsBotao=null, $n
 	
 	if(!$comimagemlink){
 		if($jsBotao == null){
-			$jsBotao = "onClick=\"copiarParaAreaTransferencia('$idInputOrigem','$nmDiv','$nmInputTextoTransf');\"";
+			$jsBotao = "onClick=\"var campo=document.getElementById('$idInputOrigem'); if(campo != null && isAtributoValido(campo.value)){copiarParaAreaTransferencia('$idInputOrigem','$nmDiv','$nmInputTextoTransf');}\"";
 		}	
-		$botao = getBotaoValidacaoAcesso("teste", $dsBotao, null, false, true, true, true, $jsBotao);
+		$botao = getBotaoValidacaoAcesso(getIdBotaoHTMLPorChave($idInputOrigem), $dsBotao, null, false, true, true, true, $jsBotao); 
 	}else{
 		$arraylinkcopiarNMfisico = array("javascript:copiarParaAreaTransferencia('$idInputOrigem','$nmDiv','$nmInputTextoTransf');\""
 				, "copiar.png"

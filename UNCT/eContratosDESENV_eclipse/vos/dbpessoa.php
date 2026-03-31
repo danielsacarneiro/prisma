@@ -362,11 +362,23 @@ class dbpessoa extends dbprocesso {
 		return $this->consultarEntidade ( $query, false );
 	}
 		
-		
+	
+	/**
+	 * 
+	 * @param vopessoa $vopessoa
+	 * @param boolean $isAlteracao
+	 */
 	function validar($vopessoa, $isAlteracao = false){	
 		//$vopessoa = new vopessoa();
 		$numDoc = documentoPessoa::getNumeroDocSemMascara($vopessoa->doc);		
 		$isDocValido = isAtributoValido($vopessoa->doc);
+		$incaracteristicas = $vopessoa->inCaracteristicas;
+		$isAssinanteSeiINTERNO = existeItemNoArrayOuString(dominioPessoaCaracteristicas::$CD_FORNECEDOR_INTERNO, $incaracteristicas);
+		$isAssinanteSeiExterno = isAtributoValido($vopessoa->emailSEI);
+		if($isAssinanteSeiINTERNO && $isAssinanteSeiExterno){
+		    throw new excecaoAtributoInvalido("Se o fornecedor assina INTERNAMENTE pelo SEI, o campo de email 'SEI' não deve ser preenchido!");
+		}
+		
 		if(!$isDocValido){
 			if(isAtributoValido($vopessoa->email)){
 				//validar por email

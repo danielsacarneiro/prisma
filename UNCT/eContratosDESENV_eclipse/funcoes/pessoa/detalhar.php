@@ -226,8 +226,7 @@ function confirmar() {
 		                    echo getDivHtmlAreaTransferencia("copiar.lista.email", vopessoa::$nmAtrEmailSEI);
 		                    ?>
 		                    </TD>
-		                </TR>
-		                
+		                </TR>		                
 		                <?php
 						}				
 		                ?>

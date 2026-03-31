@@ -81,9 +81,6 @@ function isFormularioValido() {
 	if (!validaVinculo())
 		return false;	
 
-	if (!validaAssinaturaSEI())
-		return false;
-
 	if (!validaProcurador())
 		return false;		
 		
@@ -113,44 +110,6 @@ function confirmar() {
 		return false;
 	}
 	return confirm("Confirmar Alteracoes?");    
-}
-
-function validaAssinaturaSEI(){
-	try{
-		var isAssinaturaSEI = isItemCheckBoxSelecionado("<?=$nmCampoCaracteristicasHtml?>", "<?=dominioPessoaCaracteristicas::$CD_ASSINA_SEI?>");
-		//alert(isAssinaturaSEI);
-		if(isAssinaturaSEI){
-			var campoObs = document.frm_principal.<?=vopessoa::$nmAtrObservacao?>;
-			var obs = campoObs.value;
-			var msgassinaturaSEI = "<?=vopessoa::$MSG_INCIDENTE_PADRAO_NUMERO?>";
-			var msgincidente = "<?=vopessoa::$MSG_INCIDENTE_PADRAO?>";
-			var isIncidenteInformado = existeString1EmString2(msgincidente, obs);
-			var msgNaoInformado = "<?=voMensageria::getMSGSemIncidenteCadastroPessoaSEI()?>";
-			var isIncidenteDispensado = existeString1EmString2(msgNaoInformado, obs);
-			var msg = "Informe o número do incidente de cadastro do fornecedor externo no SEI, no campo de 'observações', no seguinte formato: \n" + msgassinaturaSEI + ".";
-			msg += "\nAcaso seja totalmente desconhecido, digite: \n"+msgNaoInformado+".";
-	
-			var numeroIncidente = "";		
-			var tamanhoStrIncidente = msgincidente.length;
-			var obsSemBraco = obs.replaceAll(" ","");
-			indiceInicial = obsSemBraco.indexOf(msgincidente);
-			numeroIncidente = obsSemBraco.substr(indiceInicial+tamanhoStrIncidente+1, <?=constantes::$TAM_NUM_INCIDENTE_PADRAO?>);
-			/*alert(obsSemBraco);
-			alert(numeroIncidente);*/
-			if(!isIncidenteDispensado && (!isIncidenteInformado || !isNumero(numeroIncidente))){
-				exibirMensagem(msg);
-				campoObs.focus();
-			    return false;			
-			}
-		}		 				
-				
-		}catch(ex){
-			alert("<?=CONSTANTES::$MSG_REFRESH_BIBLIO?>");
-			alert(ex);
-			return false;
-		}	
-	
-	return true;
 }
 
 function validaVinculo(){

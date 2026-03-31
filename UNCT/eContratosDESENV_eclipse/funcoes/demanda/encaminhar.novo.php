@@ -386,7 +386,8 @@ async function isFormularioValido() {
 			var temContratoSelecionado = !isCheckBoxConsultaSelecionado('<?=vodemanda::$ID_REQ_InTemContrato?>', true);
 			if(temContratoSelecionado && campoTipoDemanda.value == "<?=dominioTipoDemanda::$CD_TIPO_DEMANDA_CONTRATO?>"){
 				if(!isCheckBoxConsultaSelecionado('<?=$nmCampoTpDemandaContrato?>', true)){
-					exibirMensagem('Demanda de Contrato exige preenchimento das informações complementares.');			
+					exibirMensagem('Demanda de Contrato exige preenchimento das informações complementares.');
+					focarLabel("<?=dominio::getIdLabelCheck($nmCampoTpDemandaContrato)?>");			
 					return false;		
 				}
 			}
@@ -995,7 +996,8 @@ function formataFormTpDemandaContrato(){
 	//alert(arrayCheckSelecionado);		
 	var tpReajuste = '<?=dominioTipoDemandaContrato::$CD_TIPO_REAJUSTE?>';
 	var isReajusteSelecionado = arrayCheckSelecionado.indexOf(tpReajuste) != -1;
-		
+
+	//alert(1);
 	formataFormTpDemandaReajusteContrato("<?=voDemanda::$nmAtrTipo?>", 
 			"<?=voDemanda::$ID_REQ_DIV_REAJUSTE_MONTANTE_A?>", 
 			colecaoTpDemandaContrato, 
@@ -1245,8 +1247,8 @@ echo getInputHidden(voDemanda::$ID_REQ_InExibirDemandasAConsolidar, voDemanda::$
 			            		                
 			            //REMOVER: criado um tipo hidden para deixar em branco, para evitar erros de validacao
 			            //MARRETA: NO FUTURO, REMOVER ESSE ATRIBUTO POSTO QUE FOI TRANSFERIDO AO CADASTRO DE EVENTOS DO CONTRATO
-		                /*$comboTpReajuste = new select(dominioTipoReajuste::getColecao());
-		                echo "Reajuste: " . $comboTpReajuste->getHtmlComObrigatorio(voDemanda::$nmAtrInTpDemandaReajusteComMontanteA,voDemanda::$nmAtrInTpDemandaReajusteComMontanteA, "", false,false);*/
+		                //$comboTpReajuste = new select(dominioTipoReajuste::getColecao());
+		                //echo "Reajuste: " . $comboTpReajuste->getHtmlComObrigatorio(voDemanda::$nmAtrInTpDemandaReajusteComMontanteA,voDemanda::$nmAtrInTpDemandaReajusteComMontanteA, "", false,false);
 		                
 			            echo getInputHidden(voDemanda::$nmAtrInTpDemandaReajusteComMontanteA, voDemanda::$nmAtrInTpDemandaReajusteComMontanteA);
 			            ?>
@@ -1516,7 +1518,7 @@ echo getInputHidden(voDemanda::$ID_REQ_InExibirDemandasAConsolidar, voDemanda::$
 	            			
 	           	<?php
 	           	$pArrayCamposResponsabilidade = array(
-	           	        voDemanda::$nmAtrInTpDemandaReajusteComMontanteA,
+	           	        //voDemanda::$nmAtrInTpDemandaReajusteComMontanteA,
 	           	        voDemanda::$nmAtrCdPessoaRespUNCT,
 	           	        voDemanda::$nmAtrCdPessoaRespApoio,
 	           	        voDemanda::$nmAtrCdPessoaRespATJA,

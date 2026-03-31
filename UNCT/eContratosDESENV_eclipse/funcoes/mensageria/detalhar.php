@@ -154,7 +154,8 @@ function confirmar() {
 				}
 				
 				$SEiprorrog = "Nenhum";
-				echo getTextoHTMLNegrito("| SEI.Prorrogação: ");  
+				echo "<br>" . getTextoHTMLNegrito("SEI.Prorrogação: ");
+				$SEiprorrog = "Nenhum";
 				if(isAtributoValido($vo->SEIProrrogacao)){
 				    $SEiprorrog = $vo->SEIProrrogacao;				    
 				    $SEiprorrog = voDemandaTramitacao::getNumeroPRTComMascara($SEiprorrog, false);
@@ -162,6 +163,22 @@ function confirmar() {
 					//echo getTextoHTMLNegrito("| SEI.Prorrogação: "). getDetalhamentoHTML("", "", voDemandaTramitacao::getNumeroPRTComMascara($vo->SEIProrrogacao, false));
 				}
 				echo $SEiprorrog;
+				
+				echo "<br>" . getTextoHTMLNegrito("SEI.Substituto: ");
+				$SEiSubst = "Nenhum";
+				if(isAtributoValido($voContratoInfo->SEIContratoSubstituto)){
+				    $SEiSubst = voDemandaTramitacao::getNumeroPRTComMascara($voContratoInfo->SEIContratoSubstituto, false);
+				    $SEiSubst = getSEIExibicaoPadraoEcontiComDadosUnidade($SEiSubst);
+				}
+				echo $SEiSubst;
+				
+				/*$nmdivseisubs = "div_seisubs";
+				$htmlSEISubst = getInputText(voContratoInfo::$nmAtrSEIContratoSubstituto
+				        , voContratoInfo::$nmAtrSEIContratoSubstituto, voDemandaTramitacao::getNumeroPRTComMascara($voContratoInfo->SEIContratoSubstituto, false), null, $tamcampoSEI, null
+				        , " onChange=\"validarInfoSEI('$nmdivseisubs', this.value)\"");
+				$htmlSEISubst .= getTagDivHTML($nmdivseisubs);*/
+				
+				
 				?>
 				
 				</TD>

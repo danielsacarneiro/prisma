@@ -261,7 +261,7 @@ function formataFormClassificacao(pCampoChamada) {
 	var classificacao = campoClassificacao.value;
 	var tipoContrato = campoTipoContrato.value;
 
-	if(classificacao == "<?=dominioClassificacaoContrato::$CD_MAO_OBRA?>"){
+	/*if(classificacao == "<?=dominioClassificacaoContrato::$CD_MAO_OBRA?>"){
 		campoMaodeObra.value = "<?=constantes::$CD_SIM?>";
 	}
 	else if(classificacao != null 
@@ -271,7 +271,7 @@ function formataFormClassificacao(pCampoChamada) {
 	}
 	else if(pCampoChamada != null && pCampoChamada == campoClassificacao){		
 		campoMaodeObra.value = "";
-	}
+	}*/
 
 	<?php	
 	$nmvarColecaoClassObjeto = "colecaoClassObjeto";
@@ -533,9 +533,16 @@ function iniciar(){
 	            echo " |Regramento: " . (new select(dominioLeiRegramentoPL::getColecao()))->getHtmlCombo(voContratoInfo::$nmAtrCdRegramentoPL,voContratoInfo::$nmAtrCdRegramentoPL, $vo->cdRegramentoPL, true, "camponaoobrigatorio", false, " required ");
 	            
 	            echo " |Estudo Técnico: " . $comboEstudoTecnico->getHtmlCombo(voContratoInfo::$nmAtrInEstudoTecnicoSAD,voContratoInfo::$nmAtrInEstudoTecnicoSAD, $vo->inEstudoTecnicoSAD, true, "camponaoobrigatorio", false, " onChange='' required ");
-	            echo " |".getTextoHTMLTagMouseOver("Planilha de custos?", "Planilha de custos/formação de preço?") . ":";
-	            echo $comboSimNao->getHtmlCombo(voContratoInfo::$nmAtrInMaoDeObra,voContratoInfo::$nmAtrInMaoDeObra, $vo->inMaoDeObra, true, "camponaoobrigatorio", false,
-	                    " onChange='formataFormClassificacao(this);' required ");
+	            
+	            echo " |".getTextoHTMLTagMouseOver("Classe.Reajuste", "Informe CCT mesmo que haja previsão de Montante B") . ":";	            
+	            /*echo $comboSimNao->getHtmlCombo(voContratoInfo::$nmAtrInMaoDeObra,voContratoInfo::$nmAtrInMaoDeObra, $vo->inMaoDeObra, true, "camponaoobrigatorio", false,
+	                    " onChange='formataFormClassificacao(this);' required ");*/
+	            $comboTpReajuste = new select(dominioClassificacaoReajuste::getColecao());
+	            //echo $comboTpReajuste->getHtmlCombo(voContratoInfo::$nmAtrInMaoDeObra,voContratoInfo::$nmAtrInMaoDeObra, $vo->inMaoDeObra, true, "camponaoobrigatorio", false," required ");
+	            
+
+	            $arrayClassifiReajuste = array(voContratoInfo::$nmAtrInMaoDeObra, voContratoInfo::$nmAtrInMaoDeObra, $vo->inMaoDeObra, true, true, "campoobrigatorio");
+	            echo $comboTpReajuste->getHtmlComboArray($arrayClassifiReajuste);	 	                
 	            
 	            echo exibirHTMLComboClasseObjetoContrato($vo, $nmfuncaoLoadClasseObjeto, $nmDivClasseObjeto);
 	            	            	            

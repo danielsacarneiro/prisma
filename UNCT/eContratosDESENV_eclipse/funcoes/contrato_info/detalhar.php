@@ -181,12 +181,22 @@ function iniciar(){
 	            <?php 
 	            echo "Tem?: " 
 	            	. dominioSimNao::getHtmlDetalhamentoRadio(voContratoInfo::$nmAtrInTemGarantia, voContratoInfo::$nmAtrInTemGarantia, $vo->inTemGarantia);
+	            
+	            	$inPendencias = $vo->inPendencias;
+	            	varDumpAdmin($inPendencias);
+	            	$temPendencias = isAtributoValido($inPendencias);
+	            	$dsPendencias = "Pendências";
+	            	if($temPendencias){
+	            	    $dsPendencias = getMsgHTMLErro($dsPendencias);
+	            	}else{
+	            	    $dsPendencias = getMsgHTMLSucesso($dsPendencias);
+	            	}
 	            ?>
 	            </TD>					            	        	            		            
-	            <TH class="campoformulario" nowrap width="1%">Pendências:</TH>
+	            <TH class="campoformulario" nowrap width="1%"><?=$dsPendencias?>:</TH>
 	            <TD class="campoformulario" colspan=1>
 	            <?php 
-	            echo dominioAutorizacao::getHtmlChecksBoxDetalhamento("", $vo->inPendencias, 1, false, dominioAutorizacao::getColecaoPendencias());	             
+	            echo dominioAutorizacao::getHtmlChecksBoxDetalhamento("", $inPendencias, 1, false, dominioAutorizacao::getColecaoPendencias());	             
 	             ?>
 	            </TD>	            
 	        </TR>
@@ -197,10 +207,10 @@ function iniciar(){
 	            <?php
 	            echo " |Tipo: ".dominioClassificacaoContrato::getHtmlDetalhamento(voContratoInfo::$nmAtrCdClassificacao, voContratoInfo::$nmAtrCdClassificacao, $vo->cdClassificacao);
 	            echo  "|Classe.Objeto(Obra): ". dominioClassificacaoObjetoObras_Engenharia::getHtmlDetalhamento(voContratoInfo::$nmAtrCdClasseObjeto, voContratoInfo::$nmAtrCdClasseObjeto, $vo->cdClasseObjeto);
-	            $radioMaodeObra = new radiobutton ( dominioSimNao::getColecao());
+	            $radioMaodeObra = new radiobutton ( dominioClassificacaoReajuste::getColecao());
 	            echo " |Regramento" . dominioLeiRegramentoPL::getHtmlDetalhamento(voContratoInfo::$nmAtrCdRegramentoPL, voContratoInfo::$nmAtrCdRegramentoPL, $vo->cdRegramentoPL);
 	            echo "<br> |Prorrogação: " . dominioProrrogacaoContrato::getHtmlDetalhamento(voContratoInfo::$nmAtrInPrazoProrrogacao,voContratoInfo::$nmAtrInPrazoProrrogacao, $vo->inPrazoProrrogacao);
-	            echo "&nbsp;&nbsp; |Planilha de custos?: " 
+	            echo "&nbsp;&nbsp; |Class.Reajuste: " 
 						. $radioMaodeObra->getHTMLDetalhamento( 
 						voContratoInfo::$nmAtrInMaoDeObra 
 						,voContratoInfo::$nmAtrInMaoDeObra

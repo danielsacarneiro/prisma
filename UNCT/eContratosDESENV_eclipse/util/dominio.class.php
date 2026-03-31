@@ -549,6 +549,15 @@ class dominio extends multiplosConstrutores {
 		$isNenhumItemSelecionado = true;
 		//var_dump($colecaoChave);
 		
+		//cria a funcao js para clicar o cb
+		if(!isColecaoVazia($pColecaoCoresPorItem)){
+		    $colecaoimagens = static::getColecaoImagens();
+		    //$jsclick = "onClick=\"javascript:getElementById('$id').checked=!getElementById('$id').checked;\"";
+		    $nmFuncaoClickCB = "myFunctionClickLabelCb";
+		    $funcaoJsClickCB = getTagHtmlJavaScript("function $nmFuncaoClickCB(pCheckBoxId){\nconst cb=getElementByIdValido(pCheckBoxId);\nif(cb!=null){cb.click();}else{alert('Ck '+pCheckBoxId+' não encontrado!');}}\n");
+		    $html .= $funcaoJsClickCB;
+		}
+		
 		foreach ($colecaoChave as $chave){							
 			if($novaTD){
 				$conectorAntes = "</TD>\n$strABRETD\n";
@@ -561,12 +570,13 @@ class dominio extends multiplosConstrutores {
 			$descricao = static::getDescricaoStatic($chave,$colecao);
 			if(!isColecaoVazia($pColecaoCoresPorItem)){
 				$classcores = $pColecaoCoresPorItem[$chave];
-				$colecaoimagens = static::getColecaoImagens();
 				$imagemitem = "";
 				if($colecaoimagens != null){
 				    $imagemitem = $colecaoimagens[$chave];
 				}
-				$jsclick = "onClick=\"javascript:getElementById('$id').checked=!getElementById('$id').checked;\"";
+				//$jsclick = "onClick=\"javascript:getElementById('$id').checked=!getElementById('$id').checked;\""; 
+				
+				$jsclick = "onClick=\"$nmFuncaoClickCB('$id')\"";
 				$descricao = "<span class='$classcores' $jsclick>$descricao$imagemitem</span>"; 
 			}
 			if(!$comOpcaoSimNao){

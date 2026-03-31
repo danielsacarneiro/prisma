@@ -462,7 +462,7 @@ echo getInputHidden(voDemanda::$ID_REQ_InNumeracaoTermo, voDemanda::$ID_REQ_InNu
 	            <INPUT type="text" onkeyup="formatarCampoPRT(this, event);" id="<?=voDemanda::$nmAtrProtocolo?>" name="<?=voDemanda::$nmAtrProtocolo?>" value="<?=$vo->prt?>"  class="camponaoobrigatorio" size="30" required>
 	           	<?php
 	           	$pArrayCamposResponsabilidade = array(
-	           	        $nmCampoTpDemandaReajuste,
+	           	        //$nmCampoTpDemandaReajuste,
 	           	        voDemanda::$nmAtrCdPessoaRespUNCT,
 	           	        voDemanda::$nmAtrCdPessoaRespApoio,
 	           	        voDemanda::$nmAtrCdPessoaRespATJA,

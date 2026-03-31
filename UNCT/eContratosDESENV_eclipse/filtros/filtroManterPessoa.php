@@ -37,6 +37,7 @@ class filtroManterPessoa extends filtroManter{
     var $dtReferenciaContrato ="";
     
     var $inCaracteristicas ="";
+    var $inCaracPessoa ="";
     
     var $cdDemanda ="";
     var $anoDemanda ="";
@@ -56,6 +57,7 @@ class filtroManterPessoa extends filtroManter{
 		$this->inAtribuicaoPregoeiro = @$_POST[vopessoavinculo::$nmAtrInAtribuicaoPregoeiro];
 		
 		$this->inCaracteristicas = @$_POST[static::$ID_REQ_InCaracteristicas];
+		$this->inCaracPessoa = @$_POST[vopessoa::$nmAtrInCaracteristicas];
 		
 	}
 	
@@ -296,6 +298,17 @@ class filtroManterPessoa extends filtroManter{
 			//indicar no filtro que se for apostilamento nao deve validar se foi publicado
 			$filtro = $filtro . $conector . $strFiltroFase;
 			$conector = "\n AND ";
+		}
+		
+		$incaracpessoa = $this->inCaracPessoa;
+		//var_dump($faseDemanda);
+		if (isAtributoValido($incaracpessoa)) {
+		    $operador = "OR";
+		    $strFiltroCaracteristicas = getSQLBuscarStringCampoSeparador($incaracpessoa,
+		            vopessoa::$nmAtrInCaracteristicas, $operador);
+		    $filtro = $filtro . $conector . $strFiltroCaracteristicas;
+		    
+		    $conector = "\n AND ";
 		}
 		
 		if (isAtributoValido($this->tpVigencia) && $this->tpVigencia != constantes::$CD_OPCAO_TODOS) {

@@ -376,7 +376,11 @@ class dbContratoEvento extends dbprocesso {
 		
 		$tipo = $vo->tp;
 		$inCaracteristicasTermo = $vocontrato->inCaracteristicas;
-		$isMater = $tipo == dominioTipoContratoEvento::$CD_TIPO_MATER; 
+		$isMater = $tipo == dominioTipoContratoEvento::$CD_TIPO_MATER;
+		if($isMater && isAtributoValido($vo->sq) && $vo->sq != 1){
+		    throw new excecaoAtributoInvalido("O evento 'MATER' deve ser o primeiro registrado! Sequencial do evento é diferente de '001'.", null. $vo);
+		    
+		}
 		$isReajuste = existeItemNoArrayOuString($tipo, array_keys(dominioTipoContratoEvento::getColecaoAlteraVLUnitario()));
 		
 		//$isEventoValido = $isMater || dominioCaracteristicasContrato::existeItemArrayOuStrCampoSeparador($tipo,$inCaracteristicasTermo , true);

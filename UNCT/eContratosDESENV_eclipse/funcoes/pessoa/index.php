@@ -184,7 +184,15 @@ inserirInputsFormConsultar($numTotalRegistros);
                                     		true,
                                     		true
                                     );
-                      echo dominio::getHtmlChecksBoxArray($pArrayCaracter);                                        
+                      echo dominio::getHtmlChecksBoxArray($pArrayCaracter); 
+                      
+                      $idCampoCaracteristicasPessoa = vopessoa::$nmAtrInCaracteristicas;
+                      $nmCampoCaracteristicasPessoaHtml = $idCampoCaracteristicasPessoa . "[]";
+                      $arrayParamCaracteristicas = array($nmCampoCaracteristicasPessoaHtml, $filtro->inCaracPessoa, dominioPessoaCaracteristicas::getColecao(), 1, true, "", true, " ");                      
+                      $arrayParamCaracteristicas[12] = true;
+                      
+                      echo dominio::getHtmlChecksBoxArray($arrayParamCaracteristicas);
+                      
                     ?>
             </TR> 
 			<TR>
