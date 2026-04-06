@@ -690,6 +690,7 @@ function iniciar(){
 	            	        $orgaomailgestor = $arrayMail[1];
 	            	        $arrayMail = explode(".", $orgaomailgestor);
 	            	        $orgaomailgestor = $arrayMail[0];
+	            	        $orgaomailgestor = strtolower($orgaomailgestor);
 	            	        if(isAtributoValido($orgaomailgestor) && $orgaomailgestor != "sefaz"){
 	            	            $valueindicadorInter = "S";
 	            	        }

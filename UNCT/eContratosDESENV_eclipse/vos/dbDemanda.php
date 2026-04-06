@@ -2991,12 +2991,7 @@ class dbDemanda extends dbprocesso {
 	 */
 	function getSQLValuesUpdate($vo) {
 		$vo = $this->tratarDados ( $vo );
-		
-		if(isUsuarioAdmin()){
-		    throw new excecaoGenerica("reajuste " . $vo->inTpDemandaReajusteComMontanteA);
-		}
-		
-		
+				
 		$retorno = "";
 		$sqlConector = "";
 		

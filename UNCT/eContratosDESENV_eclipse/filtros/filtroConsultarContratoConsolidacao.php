@@ -1450,6 +1450,7 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 	
 	function getAtributosOrdenacao() {
 		$nmTabela = $this->getNmTabelaContrato();
+		$nmTabelaContratoInfo = voContratoInfo::getNmTabela();
 		$nmTabAtualOld = static::$NmTabContratoATUAL;
 		$nmTabContratoMater = filtroConsultarContratoConsolidacao::$NmTabContratoConsolidado;
 		
@@ -1469,6 +1470,8 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 				"$nmTabela." . vocontrato::$nmAtrDtVigenciaInicialContrato => "Inicio.Vigencia",
 				$nmatribFimVigencia => "Fim.Vigencia",
 				$nmatribVlGlobal => "Valor",
+		        
+		        "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrDhUltAlteracao => "Dh.Alt.Info.Geral"
 		);
 		return $varAtributos;
 	}

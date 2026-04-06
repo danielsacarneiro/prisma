@@ -137,6 +137,7 @@ class filtroManterDemanda extends filtroManter{
 	var $inDemandaContratoPresumidaNaoConcluida;
 	var $situacaoExceto;
 	var $cdSetorAtualComboExceto;
+	var $cdDocComboExceto;
 	var $qtDiasLimiteAssinaturaPrazoProposta;
 	
 	var $qtdDiasParaVencimento = "";
@@ -183,6 +184,7 @@ class filtroManterDemanda extends filtroManter{
 		$vodemanda->cdSetor = @$_POST[voDemanda::$nmAtrCdSetor];
 		$vodemanda->cdSetorDestino = @$_POST[voDemandaTramitacao::$nmAtrCdSetorDestino];
 		$this->cdSetorAtualComboExceto = @$_POST[select::getIDCheckExceto(voDemandaTramitacao::$nmAtrCdSetorDestino)];
+		$this->cdDocComboExceto = @$_POST[select::getIDCheckExceto(voDocumento::$nmAtrTp)];
 		
 		$this->cdSetorPassagem = @$_POST[static::$NmAtrCdSetorPassagem];
 		
@@ -330,8 +332,33 @@ class filtroManterDemanda extends filtroManter{
 		$consultaDocumento = $this->temDocumentoAnexo == constantes::$CD_SIM || $this->tpDocumento != null || $this->cdSetorDocumento != null 
 		  || $this->sqDocumento != null || $this->anoDocumento != null || $this->cdDocSEI != null;
 		if($consultaDocumento){
+		    
+		    if($this->vodemanda->cdSetorDestino != null){
+		        $cdSetorDestino = $this->vodemanda->cdSetorDestino;
+		        $isExceto = isAtributoValido($this->cdSetorAtualComboExceto) && (is_string($this->cdSetorAtualComboExceto) || $this->cdSetorAtualComboExceto);
+		        if(is_array($cdSetorDestino)){
+		            $operadorDestino = "IN";
+		            if($isExceto){
+		                $operadorDestino = "NOT IN";
+		            }
+		            $strComparacaoDestino = " $operadorDestino (" . getSQLStringFormatadaColecaoIN($cdSetorDestino) . ")";
+		        }else{
+		            $operadorDestino = "=";
+		            if($isExceto){
+		                $operadorDestino = "<>";
+		            }
+		            
+		            $strComparacaoDestino = " $operadorDestino $cdSetorDestino";
+		        }
+		        
+		        $filtro = $filtro . $conector . $this->getSetorAtualSQLComparacao($nmTabela, $nmTabelaTramitacao, $strComparacaoDestino);
+		        
+		        $conector  = "\n AND ";
+		    }
+		    
 					
-			if($this->tpDocumento != null){							
+			if($this->tpDocumento != null){	
+			    $isExcetoDoc = isAtributoValido($this->cdDocComboExceto) && (is_string($this->cdDocComboExceto) || $this->cdDocComboExceto);
 				//$filtro .= " AND " . $nmTabelaTramitacaoDoc. "." . voDemandaTramDoc::$nmAtrTpDoc. "=" . getVarComoString($this->tpDocumento);
 				//$filtroDocumento .= " AND " . $this->getFiltroAtributoSQLIgualOuNulo("$nmTabelaTramitacaoDoc." . voDemandaTramDoc::$nmAtrTpDoc, getVarComoString($this->tpDocumento));
 				$vlAtributo = $this->tpDocumento;
@@ -344,8 +371,11 @@ class filtroManterDemanda extends filtroManter{
 					if($vlAtributo == constantes::$CD_OPCAO_NENHUM){
 						$operadorNOTExists = "NOT";
 					}
-				}else{				
-					$filtroDocumento .= " AND " . $nmTabelaTramitacaoDoc. "." . voDemandaTramDoc::$nmAtrTpDoc. "=" . getVarComoString($this->tpDocumento);
+				}else{
+				    if($isExcetoDoc){
+				        $operadorNOTExists = "NOT";
+				    }
+				    $filtroDocumento .= " AND " . $nmTabelaTramitacaoDoc. "." . voDemandaTramDoc::$nmAtrTpDoc. "=" . getVarComoString($this->tpDocumento);
 				}
 			}
 

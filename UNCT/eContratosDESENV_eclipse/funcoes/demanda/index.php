@@ -1015,18 +1015,21 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	            			maxlength="10">                
                 </TD>			  		  
             </TR>
-            <?php            
-            $arraycombotpdoc[] = true; 
-            $arraycombotpdoc[] = true;
-            $comboTpDoc = new select(dominioTpDocumento::getColecaoConsultaMais($arraycombotpdoc));
-            ?>	                    
             <TR>
 				<TH class="campoformulario" nowrap width="1%">Doc.Anexo:</TH>
 				<TD class="campoformulario" colspan=3>				
 				Ano: <?php echo $selectExercicio->getHtmlCombo(voDocumento::$nmAtrAno,voDocumento::$nmAtrAno, $filtro->anoDocumento, true, "camponaoobrigatorio", false, "");?>
-				Setor: <?php 
-				echo $comboSetor->getHtmlCombo(voDocumento::$nmAtrCdSetor,voDocumento::$nmAtrCdSetor, $filtro->cdSetorDocumento, true, "camponaoobrigatorio", false, "");				
-				echo "Tipo: ". $comboTpDoc->getHtmlSelect(voDocumento::$nmAtrTp,voDocumento::$nmAtrTp, $filtro->tpDocumento, true, "camponaoobrigatorio", true);
+				Setor: <?php 				
+				echo $comboSetor->getHtmlCombo(voDocumento::$nmAtrCdSetor,voDocumento::$nmAtrCdSetor, $filtro->cdSetorDocumento, true, "camponaoobrigatorio", false, "");
+
+				//$comboTpDoc = new select(dominioTpDocumento::getColecaoConsultaMais(array(true,true)));
+				//echo "Tipo: ". $comboTpDoc->getHtmlSelect(voDocumento::$nmAtrTp,voDocumento::$nmAtrTp, $filtro->tpDocumento, true, "camponaoobrigatorio", true);
+				$comboTpDoc = new select(dominioTpDocumento::getColecao());
+				$arraycombotp = array(voDocumento::$nmAtrTp,voDocumento::$nmAtrTp, $filtro->tpDocumento, true, true, null, false);
+				$arraycombotp[11] = true;
+				$arraycombotp[12] = $filtro->cdDocComboExceto;
+				$arraycombotp[13] = true;
+				echo "Tipo: ". $comboTpDoc->getHtmlComboArray($arraycombotp);				
 				?>
 				Número: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" id="<?=voDocumento::$nmAtrSq?>" name="<?=voDocumento::$nmAtrSq?>"  value="<?php echo(complementarCharAEsquerda($filtro->sqDocumento, "0", TAMANHO_CODIGOS));?>"  class="camponaoobrigatorio" size="6" maxlength="5">
 				Doc.SEI: <INPUT type="text" onkeyup="validarCampoNumericoPositivo(this)" 
