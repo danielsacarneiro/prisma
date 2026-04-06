@@ -349,6 +349,7 @@ function transferirDadosPessoa(cd, nm, doc, mail) {
     		var strorgao = array[1]; 
     		strorgao = strorgao.split(".");
     		strorgao = strorgao[0];
+    		strorgao = strorgao.toLowerCase();
     		if(strorgao != "sefaz"){
     			exibirMensagem("Considerando tratar-se de pessoa externa à SEFAZ, verifique se tratar de contrato com interveniência!");
     			var pcampoindicador = getElementByIdValido("<?=$idCampoIndicacaoInterveniencia?>");
@@ -684,17 +685,8 @@ function iniciar(){
 	            	$cdPessoaGestor = voContratoInfo::$nmAtrCdPessoaGestor;
 	            	$cdPessoaFiscal = voContratoInfo::$nmAtrCdPessoaFiscal;
 	            	$mailgestor = $colecao[filtroManterContratoInfo::$NmColEmailGestor];
-	            	if(isAtributoValido($mailgestor)){
-	            	    $arrayMail = explode("@", $mailgestor);
-	            	    if(sizeof($arrayMail)>1){
-	            	        $orgaomailgestor = $arrayMail[1];
-	            	        $arrayMail = explode(".", $orgaomailgestor);
-	            	        $orgaomailgestor = $arrayMail[0];
-	            	        $orgaomailgestor = strtolower($orgaomailgestor);
-	            	        if(isAtributoValido($orgaomailgestor) && $orgaomailgestor != "sefaz"){
-	            	            $valueindicadorInter = "S";
-	            	        }
-	            	    }
+	            	if(!isOrgaoEmailIgual($mailgestor, "sefaz")){
+	            	    $valueindicadorInter = "S";
 	            	}
 	            	echo getInputHidden($idCampoIndicacaoInterveniencia, $idCampoIndicacaoInterveniencia, $valueindicadorInter);
 	            	?>

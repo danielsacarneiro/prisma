@@ -511,6 +511,8 @@ function getVOFilaDistribuicaoUsuResp($vodemanda, $idTiporesp, $vousuinfo=null) 
 	if(isAtributoValido($cdusu)){
 		//echo "teste";
 		$vofila = new voFilaDistribuicao();
+		$vofila->anoDemanda = $vodemanda->ano;
+		$vofila->cdDemanda = $vodemanda->cd;
 		//$vodemanda = new voDemanda();
 		$texto = $vodemanda->getMensagemComplementarTelaSucesso(null, false);
 		$vofila->idfila = dominioFilaUsuarioDistribuicao::getCdFilaDistribuicaoGeral($vodemanda, $idTiporesp);

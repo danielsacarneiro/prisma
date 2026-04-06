@@ -654,5 +654,22 @@ function getComponenteHTMLContratada($array){
 	return $html;
 }
 
+function isOrgaoEmailIgual($mailgestor, $pOrgaoComparar){
+    if(isAtributoValido($mailgestor)){
+        $arrayMail = explode("@", $mailgestor);
+        if(sizeof($arrayMail)>1){
+            $orgaomailgestor = $arrayMail[1];
+            $arrayMail = explode(".", $orgaomailgestor);
+            $orgaomailgestor = $arrayMail[0];
+            $orgaomailgestor = strtolower($orgaomailgestor);
+            if(isAtributoValido($orgaomailgestor) && $orgaomailgestor == $pOrgaoComparar){
+                return true;
+            }
+        }
+    }    
+    return false;    
+}
+
+
 
 ?>

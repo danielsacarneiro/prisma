@@ -238,6 +238,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                     <TH class="headertabeladados">Vínculo</TH>
                     <TH class="headertabeladados">Carac.</TH>
                     <TH class="headertabeladados">Obs.</TH>
+                    <TH class="headertabeladados" width="1%" nowrap>Ano/Cd.Demanda</TH>
                     <TH class="headertabeladados" width="1%" nowrap>Ult.Distrib</TH>
                 </TR>
                 <?php								
@@ -245,7 +246,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                         $tamanho = sizeof($colecao);
                 else 
                         $tamanho = 0;
-                $colspan=9;
+                $colspan=10;
                 if($isHistorico){
                 	$colspan++;
                 }
@@ -259,6 +260,10 @@ inserirInputsFormConsultar($numTotalRegistros);
                         $voAtualFila->getDadosBanco($registrotemp);                        
                         
                         $dsCarac = dominioUsuarioCaracteristicas::getDescricaoColecaoChave($voAtual->inCaracteristicas, false);
+                        if(isAtributoValido($voAtualFila->anoDemanda)){
+                            $codigoDemanda = formatarCodigoAno($voAtualFila->anoDemanda, $voAtualFila->cdDemanda);
+                        }
+                        
                 ?>
                 <TR class="dados" <?=getJSLinhaSelecionarRegistro($voAtualFila)?>>
                     <TD class="tabeladados">
@@ -273,6 +278,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                     <TD class="tabeladados"><?php echo dominioSetor::getDescricao($voAtual->cdSetorVinculo, true);?></TD>
                     <TD class="tabeladados"><?=$dsCarac;?></TD>
                     <TD class="tabeladados"><?=$voAtualFila->obs;?></TD>
+                    <TD class="tabeladados"><?=$codigoDemanda;?></TD>
                     <TD class="tabeladados" width="1%" nowrap><?php echo getDataHora($registrotemp[voFilaDistribuicao::$nmAtrDhUltDistribuicao]);?></TD>
                 </TR>					
                 <?php

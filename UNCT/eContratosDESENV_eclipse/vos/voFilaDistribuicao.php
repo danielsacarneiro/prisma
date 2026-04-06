@@ -16,6 +16,8 @@ class voFilaDistribuicao extends voentidade {
 	static $nmAtrDhUltDistribuicao = "fila_dhultdistribuicao";
 	
 	var $sq;
+	var $anoDemanda;
+	var $cdDemanda;
 	var $cdSetor;
 	var $idfila;
 	var $tpfila;
@@ -95,12 +97,18 @@ class voFilaDistribuicao extends voentidade {
 				self::$nmAtrObs,
 		);
 		$retorno = array_merge($array1, $array2);
+		
+		//adiciona no comeco
+		$retorno = array_merge(array(voDemanda::$nmAtrAno, voDemanda::$nmAtrCd), $retorno);
 	
 		return $retorno;
 	}
 
 	function getDadosRegistroBanco($registrobanco) {
 		$this->sq = $registrobanco[self::$nmAtrSq];
+		$this->anoDemanda = $registrobanco[voDemanda::$nmAtrAno];
+		$this->cdDemanda = $registrobanco[voDemanda::$nmAtrCd];
+		
 		$this->cdSetor = $registrobanco[self::$nmAtrCdSetor];
 		$this->idfila = $registrobanco[self::$nmAtrIdFila];
 		$this->tpfila = $registrobanco[self::$nmAtrTpFila];
@@ -111,6 +119,9 @@ class voFilaDistribuicao extends voentidade {
 
 	function getDadosFormulario() {		
 		$this->sq = @$_POST[self::$nmAtrSq];
+		$this->anoDemanda = @$_POST[voDemanda::$nmAtrAno];
+		$this->cdDemanda = @$_POST[voDemanda::$nmAtrCd];
+		
 		$this->cdSetor = @$_POST[self::$nmAtrCdSetor];
 		$this->idfila = @$_POST[self::$nmAtrIdFila];
 		$this->tpfila = @$_POST[self::$nmAtrTpFila];

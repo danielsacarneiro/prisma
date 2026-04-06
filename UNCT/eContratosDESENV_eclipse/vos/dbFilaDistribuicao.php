@@ -182,111 +182,7 @@ class dbFilaDistribuicao extends dbprocesso {
 		//QUANDO PASSAR A USAR A TABELA VOUSUARIOINFO, ALTERAR O METODO PARA O ABAIXO
 		//return parent::consultarMontandoQueryTelaConsulta ( $vouserwp, $filtro, $arrayColunasRetornadas, $queryJoin );
 		return parent::consultarMontandoQueryUsuarioFiltro ( new vousuario(), $nmTabelaACompararCdUsuario, $arrayColunasRetornadas, $queryJoin, $filtro, false );	
-	}
-	
-	/*function consultarTelaConsultaConsolidacao($filtro) {
-		//static::$FLAG_PRINTAR_SQL = true;
-		$vo = new vocontrato();
-		$isHistorico = $filtro->isHistorico;
-		//$isHistorico = false;
-		$nmTabela = $vo->getNmTabelaEntidade ( false );
-		$nmTabelaContratoInfo = voContratoInfo::getNmTabelaStatic ( $isHistorico );
-		$nmTabelaPessoaContrato = vopessoa::getNmTabelaStatic ( false );
-		$nmTabelaPessoaGestorContratoInfo = filtroManterContrato::$NM_TAB_PESSOA_GESTOR;
-		$nmTabelaPessoaFiscalContratoInfo = filtroManterContrato::$NM_TAB_PESSOA_FISCAL;
-		$nmTabelaOrgaoGestor = vogestor::getNmTabela();
-		$nmTabelaOrgaoInterveniente = "TAB_INTERVENIENTE";
-		$nmTabelaWPUsers = vousuario::getNmTabela();
-		//$nmTabDadosOrdemParalisacao = filtroConsultarContratoConsolidacao::$NmTABDadosOrdemParalisacao;
-		//echo "tabela vo: $nmTabela | tabela contrato_info: $nmTabelaContratoInfo";
-	
-		$arrayColunasRetornadas = array (
-				$nmTabela . "." . vocontrato::$nmAtrAnoContrato,
-				$nmTabela . "." . vocontrato::$nmAtrCdContrato,
-				$nmTabela . "." . vocontrato::$nmAtrTipoContrato,
-				$nmTabContratoMater . "." . vocontrato::$nmAtrSqContrato . " AS " . filtroConsultarContratoConsolidacao::$NmColSqContratoMater,
-				$nmTabContratoMater . "." . vocontrato::$nmAtrObjetoContrato,
-				$nmTabContratoMater . "." . vocontrato::$nmAtrDtAssinaturaContrato,
-				$nmTabContratoMater . "." . vocontrato::$nmAtrVlGlobalContrato . " AS " . filtroConsultarContratoConsolidacao::$NmColVlGlobalMater,
-		);
-	
-		if ($isHistorico) {
-			$arrayColunasRetornadas[] = "$nmTabelaContratoInfo.". voContratoInfo::$nmAtrSqHist;
-		}
-			
-		$groupbyinterno = $nmTabela . "." . vocontrato::$nmAtrAnoContrato . "," . $nmTabela . "." . vocontrato::$nmAtrCdContrato . "," . $nmTabela . "." . vocontrato::$nmAtrTipoContrato;
-	
-		$nmTabContratoInterna = $nmTabela;
-		$nmTabContratoMINSq = "TAB_CONTRATO_MIN_SQ";
-	
-		//TABELA $nmTabContratoMater
-		$queryJoin .= "\n LEFT JOIN ";
-		$queryJoin .= " (SELECT " . $groupbyinterno . ", MIN(" . vocontrato::$nmAtrSqContrato . ") AS " . vocontrato::$nmAtrSqContrato
-		. " FROM " . $nmTabContratoInterna
-		. " WHERE " . vocontrato::$nmAtrCdEspecieContrato . "=" . getVarComoString(dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER)
-		. " AND " . vocontrato::$nmAtrInDesativado . "='N'";
-		$queryJoin .= " GROUP BY " . $groupbyinterno;
-		$queryJoin .= "\n) " . $nmTabContratoMINSq;
-		$queryJoin .= "\n ON ";
-		$queryJoin .= $nmTabela . "." . vocontrato::$nmAtrAnoContrato . "=" . $nmTabContratoMINSq . "." . vocontrato::$nmAtrAnoContrato;
-		$queryJoin .= "\n AND $nmTabela." . vocontrato::$nmAtrCdContrato . "=" . $nmTabContratoMINSq . "." . vocontrato::$nmAtrCdContrato;
-		$queryJoin .= "\n AND $nmTabela." .vocontrato::$nmAtrTipoContrato . "=" . $nmTabContratoMINSq . "." . vocontrato::$nmAtrTipoContrato;
-		$queryJoin .= "\n LEFT JOIN $nmTabela $nmTabContratoMater";
-		$queryJoin .= "\n ON ";
-		$queryJoin .= $nmTabContratoMINSq . "." . vocontrato::$nmAtrSqContrato . "=" . $nmTabContratoMater . "." . vocontrato::$nmAtrSqContrato;
-	
-		//TABELA $nmTabContratoATUAL
-		//RECENTEMENTE o trecho abaixo foi alterado para INNER (estava LEFT JOIN)
-		//isto porque, quando consultado o termo atual "com efeitos", e nao houver publicacao (ou seja, sem efeitos), o contrato NAO DEVE SER RETORNADO
-		//$filtro = new filtroConsultarContratoConsolidacao();
-		$jointemp = "LEFT";
-		//$tipoJoinINNER = isAtributoValido($filtro->tpVigencia) || $filtro->inProduzindoEfeitos == dominioContratoProducaoEfeitos::$CD_VISTO_COM_EFEITOS;
-		$tipoJoinINNER = isAtributoValido($filtro->tpVigencia);
-		if($tipoJoinINNER){
-			$jointemp = "INNER";
-		}
-		$joinTabs = "\n $jointemp JOIN ";
-	
-		$queryInternaContratoTAPermitido .= $filtro->getSQLFiltroCdEspecie();
-	
-		//$filtro = new filtroConsultarContratoConsolidacao();
-	
-		$comVigenciaValida = $filtro->tpVigencia == dominioTpVigencia::$CD_OPCAO_VIGENTES;
-		$sqlJoinTabelaContratoAtual = static::getQueryContratoTermoAtualArray(array(
-				$nmTabela,
-				$nmTabContratoATUAL,
-				$joinTabs,
-				$queryInternaContratoTAPermitido,
-				true,
-				$filtro->tpVigencia == dominioTpVigencia::$CD_OPCAO_VIGENTES));
-	
-		//echooAdmin($sqlJoinTabelaContratoAtual);
-		$queryJoin .= $sqlJoinTabelaContratoAtual;
-			
-		//pega as informacos em contrato_info do contrato atual
-		$queryJoin .= "\n LEFT JOIN " . $nmTabelaContratoInfo;
-		$queryJoin .= "\n ON ";
-		$queryJoin .= $nmTabelaContratoInfo . "." . voContratoInfo::$nmAtrAnoContrato . "=" . $nmTabContratoATUAL . "." . vocontrato::$nmAtrAnoContrato;
-		$queryJoin .= "\n AND ";
-		$queryJoin .= $nmTabelaContratoInfo . "." . voContratoInfo::$nmAtrCdContrato . "=" . $nmTabContratoATUAL . "." . vocontrato::$nmAtrCdContrato;
-		$queryJoin .= "\n AND ";
-		$queryJoin .= $nmTabelaContratoInfo . "." . voContratoInfo::$nmAtrTipoContrato . "=" . $nmTabContratoATUAL . "." . vocontrato::$nmAtrTipoContrato;
-		$queryJoin .= "\n AND ";
-		$queryJoin .= "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrInDesativado . "='N'";
-	
-		$cdCampoSubstituir = $filtro->getSQLTermoMaiorSqVigencia($nmTabContratoInterna, true, $filtro->tpVigencia);
-		//substitui o sql no join do MAXCONTRATO
-		//echo "\n " . $cdCampoSubstituir . "\n";
-		$queryJoin = str_replace(constantes::$CD_CAMPO_SUBSTITUICAO, $cdCampoSubstituir . $filtro::$CD_CAMPO_SUBSTITUICAO, $queryJoin);
-		//$queryJoin = str_replace(constantes::$CD_CAMPO_SUBSTITUICAO, $cdCampoSubstituir, $queryJoin);
-	
-		//varDumpAdmin($filtro);
-		$filtro->groupby = $groupbyinterno;
-	
-		//echo $queryJoin;
-	
-		return parent::consultarMontandoQueryTelaConsulta ( $vo, $filtro, $arrayColunasRetornadas, $queryJoin );
-	}*/
+	}	
 	
 	function validarInclusao($vo) {
 		//$vo = new voFilaDistribuicao();		
@@ -325,7 +221,12 @@ class dbFilaDistribuicao extends dbprocesso {
 		$retorno = $vo;			
 		return $retorno;
 	}
-		
+	
+	/**
+	 * 
+	 * @param voFilaDistribuicao $vo
+	 * @return string
+	 */
 	function getSQLValuesInsert($vo) {
 		//$vo = new voContratoConsumoItem();
 		$retorno = "";
@@ -336,6 +237,9 @@ class dbFilaDistribuicao extends dbprocesso {
 		
 		//$vo = new voFilaDistribuicao();
 		$retorno .= $this->getVarComoNumero ($sq) . ",";*/
+		$retorno .= $this->getVarComoNumero ($vo->anoDemanda) . ",";
+		$retorno .= $this->getVarComoNumero ($vo->cdDemanda) . ",";
+		
 		$retorno .= $this->getVarComoNumero ($vo->cdSetor) . ",";		
 		$retorno .= $this->getVarComoString($vo->idfila) . ",";
 		$retorno .= $this->getVarComoString($vo->tpfila) . ",";
