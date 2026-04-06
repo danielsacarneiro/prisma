@@ -216,6 +216,17 @@ class filtroManterFilaDistribuicao extends filtroManterUsuario {
 				if($this->vofila != null){
 				 $tpfila = $this->vofila->tpfila;
 				 $idfila = $this->vofila->idfila;
+				 
+				 if (isAtributoValido($this->vofila->anoDemanda)) {
+				     $filtro = $filtro .  $this->getSQLFiltroPorAtributoComOuSemFila("$nmTabelafila." . voDemanda::$nmAtrAno, getVarComoNumero($this->vofila->anoDemanda), $conector);
+				     $conector = "\n AND ";
+				 }
+				 
+				 if (isAtributoValido($this->vofila->cdDemanda)) {
+				     $filtro = $filtro .  $this->getSQLFiltroPorAtributoComOuSemFila("$nmTabelafila." . voDemanda::$nmAtrCd, getVarComoNumero($this->vofila->cdDemanda), $conector);
+				     $conector = "\n AND ";
+				 }
+				 
 				 if($this->isConsultarHTML() && $isconsultaproximo && isAtributoValido($idfila) && isAtributoValido($tpfila)){
 				 //$sqltpfila = dominioUsuarioCaracteristicas::getColecaoTipoUsuario($idfila);
 				 //$filtro .= $conector . getSQLBuscarStringCampoSeparador($inCarac, dominioTpFila::getColunaRespPorTpFila($tpfila), "AND");				 

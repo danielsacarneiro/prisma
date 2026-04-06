@@ -282,9 +282,11 @@ select * from demanda_solic_compra
 
 drop table if exists fila_distribuicao;
 CREATE TABLE fila_distribuicao (
-	fila_sq INT NOT NULL AUTO_INCREMENT,
+	fila_sq INT NOT NULL AUTO_INCREMENT,	
+    dem_ex INT,
+    dem_cd INT,
+    
     fila_cdsetor INT NOT NULL,
-
     fila_id VARCHAR(3) NOT NULL,
     fila_tp CHAR(1) NOT NULL,
     fila_idusu INT NOT NULL,
@@ -298,6 +300,8 @@ CREATE TABLE fila_distribuicao (
     
     CONSTRAINT pk PRIMARY KEY (fila_sq)
 );
+ALTER TABLE fila_distribuicao ADD COLUMN dem_ex INT AFTER fila_sq;
+ALTER TABLE fila_distribuicao ADD COLUMN dem_cd INT AFTER dem_ex;
 
 /** INCLUSAO DEMANDAS */
 DELIMITER $$
