@@ -34,6 +34,8 @@ class voMensageria extends voentidade {
 	static $ATIVADO = true;
 	//ativa o envio do email do relatorio diario ANALISTAS
 	static $ENVIAR_EMAIL_RELATORIO_DIARIO = true;
+	//disparo de mensagem por pesquisa de satisfacao realizada
+	static $ENVIAR_EMAIL_PESQUISA_REALIZADA = true;
 	//ativa o envio do email da mensageria ao gestor apenas para a UNCT
 	static $ENVIAR_EMAIL_GESTOR_UNCT = true;
 	//ativa o envio do email da mensageria ao gestor

@@ -410,15 +410,20 @@ class voMensageriaRegistro extends voentidade {
 	    $vodemandatemp = clone $vo;
 	    $vodemandatemp->limparMsgComplementarRetornoTela();
 	    
-	    $msgConteudoGeral = "<br>Prezado,<br><br>Informamos a conclusão da demanda ". $vodemandatemp->getMensagemRetornoTelaSucesso() . ".";	    
-	    $msgConteudoGeral .= "<br>" . getLinkTextoVO("Link.opcional", $vodemandatemp);	    	    
+	    $sei = $vodemandatemp->prt;
+	    if(isAtributoValido($sei)){
+	        $sei = getSEIExibicaoPadraoEconti($sei, true);
+	        $sei = " SEI $sei";
+	    }
 	    
-	    //ATENCAO!! ver possibilidad de fazer laço para enviar emails separados para os gestores e fiscais
-	    //ja que o link da pesquisa serah personalizado	 
-	  
-	    //INICIALMENTE VAI APENAS PARA A GESTAO!
-	    $arrayemail = array("carlos.pereira@sefaz.pe.gov.br", "jorge.cysneiros@sefaz.pe.gov.br");
-	    $arrayemail[] = "daniel.ribeiro@sefaz.pe.gov.br";
+	    $msgConteudoGeral = "<br>Prezado,<br><br>Informamos a conclusão da demanda$sei ". $vodemandatemp->getMensagemRetornoTelaSucesso() . ".";	    
+	    $msgConteudoGeral .= "<br>" . getLinkTextoVO("Link.opcional", $vodemandatemp);	    
+
+	    //inclui a gestao
+	    $arrayemail[] = email_sefaz::$REMETENTE_SAFI;
+	    $arrayemail[] = email_sefaz::$REMETENTE_AUTORIDADE_SULIC;
+	    $arrayemail[] = email_sefaz::$REMETENTE_GERENTE_GEAC;	    
+	    
 	    $msgAux = getMsgHTMLSucesso("<br>PESQUISA DE SATISFAÇÃO enviada à gestão contratual: ");
 	    foreach ($arrayemail as $email){
 	        $linkpesquisa = getLinkPesquisaSatisfacao($vodemandatemp, $email, "CLICANDO.AQUI");

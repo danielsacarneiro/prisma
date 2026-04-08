@@ -722,7 +722,16 @@ function getSecao($array){
 			$colecaoMenuAdm["Página TESTE"] = array(dominioIcones::$ID_ICONE => dominioIcones::$administrador, dominioMenu::$LINK => $link) ;			
 	}    
 	    
+	
     $colecaoMenuAdm[constantes::$CD_CAMPO_SEPARADOR] = array(dominioIcones::$ID_ICONE => "");
+    $nmfuncaoCertidoes = "Link.Certidoes-CND";    
+    $vodocumento = new voDocumento(array(2026, dominioSetor::$CD_SETOR_GEAC,dominioTpDocumento::$CD_TP_DOC_OUTROS, 22));
+    $dbdoc = new dbDocumento();
+    $vodocumento = $dbdoc->consultarPorChaveVO($vodocumento);
+    $colecaoMenuAdm[$nmfuncaoCertidoes] = array(dominioIcones::$ID_ICONE => dominioIcones::$check
+            , dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"".$vodocumento->getEnderecoVirtual()."\",true,false,false);") ;    
+    
+    
     $nmfuncaoVideoRemessa = "Achar.IdRemessa.Contratacao";
     $colecaoMenuAdm[$nmfuncaoVideoRemessa] = array(dominioIcones::$ID_ICONE => dominioIcones::$engrenagem
             , dominioMenu::$LINK => getLinkJanelaAuxiliar(caminho_documentosHTML . "Videos/Buscar.Id.Contratacao-remessaTCE.mp4", true, $nmfuncaoVideoRemessa)) ;
@@ -739,7 +748,6 @@ function getSecao($array){
     		, dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"https://drive.google.com/file/d/14RsY1lx7kaPACTiNWVlVpOJUCYJH9j44/view?usp=drive_link%27\",true,false,false);");
     
     $vodocumento = new voDocumento(array(2026, dominioSetor::$CD_SETOR_GEAC,dominioTpDocumento::$CD_TP_DOC_OUTROS, 1));
-    $dbdoc = new dbDocumento();
     $vodocumento = $dbdoc->consultarPorChaveVO($vodocumento);
     $colecaoMenuAdm['Manual 2 PEINTEGRADO'] = array(dominioIcones::$ID_ICONE => dominioIcones::$check
             , dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"".$vodocumento->getEnderecoVirtual()."\",true,false,false);") ;    

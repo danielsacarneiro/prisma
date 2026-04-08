@@ -587,14 +587,16 @@ function incluirPesquisaSatisfacao($vopesquisa) {
     $dbpesquisa->incluir ( $vopesquisa );
     $retorno = getMsgHTMLSucesso ( "Pesquisa respondida com sucesso!" );
     
-    try {
-        $msgConteudo = "Pesquisa de satisfação realizada para a demanda " . $vopesquisa->vodemanda->toString ();
-        $email = "daniel.ribeiro@sefaz.pe.gov.br";
-        enviarEmail ( "REALIZAÇÃO PESQUISA SATISFAÇÃO", $msgConteudo, true, array (
-                $email
-        ), null, true, true );        
-    } catch ( Exception $ex ) {
-        //$retorno = getMsgHTMLErro($ex->getMessage());
+    if(voMensageria::$ENVIAR_EMAIL_PESQUISA_REALIZADA){
+        try {
+            $msgConteudo = "Pesquisa de satisfação realizada para a demanda " . $vopesquisa->vodemanda->toString ();
+            $email = "daniel.ribeiro@sefaz.pe.gov.br";
+            enviarEmail ( "REALIZAÇÃO PESQUISA SATISFAÇÃO", $msgConteudo, true, array (
+                    $email
+            ), null, true, true );
+        } catch ( Exception $ex ) {
+            //$retorno = getMsgHTMLErro($ex->getMessage());
+        }
     }
 
     return $retorno;

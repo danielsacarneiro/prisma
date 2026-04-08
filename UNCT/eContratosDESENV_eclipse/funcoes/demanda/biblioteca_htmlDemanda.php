@@ -1757,9 +1757,9 @@ function enviarEmailResponsavel($vo, $voDemandaInclusao=null){
  * @param voDemanda $vo
  * @param voContratoInfo $vocontratoinfo
  */
-function enviarEmailConclusaoDemanda($vo, $vocontratoinfo=null){
+function enviarEmailConclusaoDemanda($vo){
     try{
-        $isEnvioEmailValido = in_array($vo->situacao, array_keys(dominioSituacaoDemanda::getColecaoFechada()));
+        $isEnvioEmailValido = $vo->ano >= 2026 && in_array($vo->situacao, array_keys(dominioSituacaoDemanda::getColecaoFechada()));
         if($isEnvioEmailValido){
             $msgAux = voMensageriaRegistro::getMensagemConclusaoDemanda($vo);
         }else{
