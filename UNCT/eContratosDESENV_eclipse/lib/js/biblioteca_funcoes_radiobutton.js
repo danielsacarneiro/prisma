@@ -11,8 +11,12 @@
 // Utilizado em telas de consulta.
 function isRadioButtonConsultaSelecionado(pNmRadioButton, pSemMensagem) {
 	var i = 0;
-
-	var radioButton = eval(pNmRadioButton);
+	var radioButton = null;
+	try{
+		radioButton = eval(pNmRadioButton);
+	}catch(ex){
+		radioButton = document.getElementsByName(pNmRadioButton);	
+	}
 	
 	if (radioButton == null) {
 		if (!pSemMensagem) {

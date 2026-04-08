@@ -13,6 +13,10 @@ include_once (caminho_funcoes . "usuario_info/dominioFilaUsuarioDistribuicao.php
 class voUsuarioInfo extends vousuario{	
 	 
 	static $ID_USUARIOINFO_SESSAO = "ID_USUARIOINFO_SESSAO";
+	static $ID_REQ_EMAIL_VALIDADO = "ID_REQ_EMAIL_VALIDADO";
+	
+	static $CD_FUNCAO_REMOCAO_EMAIL = "CD_FUNCAO_REMOCAO_EMAIL";
+	static $CD_FUNCAO_PESQUISA_SATISFACAO = "CD_FUNCAO_PESQUISA_SATISFACAO";
 	static $nmAtrCdSetorVinculo = "user_setorvinculo";
 	static $nmAtrSetor = "user_setor";
 	static $nmAtrInCaracteristicas = "user_in_caracteristicas";	

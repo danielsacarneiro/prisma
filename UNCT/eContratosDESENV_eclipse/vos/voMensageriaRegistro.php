@@ -128,9 +128,10 @@ class voMensageriaRegistro extends voentidade {
 		return $retorno;
 	}
 	
-	static function getMensagemAtenciosamente($voentidade=null, $msgOrientacao = null, $cdSetor=null){
-		if(!isAtributoValido($cdSetor)){
-			$cdSetor = dominioSetor::$DS_SETOR_GEAC;
+	static function getMensagemAtenciosamente($voentidade=null, $msgOrientacao = null, $cdSetor=null, $comPesquisaSatisfacao = false){
+		if(isAtributoValido($cdSetor)){
+		    $cdSetor = dominioSetor::getDescricao($cdSetor);			
+			$cdSetor = "<br>SEFAZ-$cdSetor";
 		}
 		if($voentidade != null){
 			$retorno .= "<br>Mais informações podem ser obtidas no link a seguir: " . getLinkTextoVO("Clique.Aqui", $voentidade);
@@ -138,11 +139,27 @@ class voMensageriaRegistro extends voentidade {
 		
 		if(isAtributoValido($msgOrientacao)){
 			$retorno .= "<br>$msgOrientacao";
+		}				
+		
+		if($comPesquisaSatisfacao){
+		    $link = constantes::getEnderecoServidorFuncoes() . voUsuarioInfo::getNmTabela()
+		    ."/pesquisaSatisfacao.php";
+		    $link = getLinkTexto(
+		            "CLICANDO AQUI!",
+		            $link,
+		            "",
+		            false,
+		            true,
+		            );	
+		    
+		    $retorno .= "<br><br>** Responda também nossa pesquisa de satisfação $link.";
 		}
-				
-		$retorno .= "<br><br>Atenciosamente, <br>SEFAZ-$cdSetor";
 		
 		$retorno .= "<br><br>**ATENÇÃO: estas informações são confidenciais. Acaso tenha recebido esta mensagem por engano, favor informar.";
+		
+		$retorno .= "<br><br>Atenciosamente,$cdSetor";	
+		
+		
 		return $retorno;
 	}
 		
@@ -313,10 +330,10 @@ class voMensageriaRegistro extends voentidade {
 		<br><br>Na ausência de manifestação, este e-mail será reenviado a cada <b>$numFrequencia dia(s)</b>.";
 		
 
-		$msgOrient = "<br>Se os responsáveis pelo termo possuirem 'conta' na rede SEFAZ e desejarem informar diretamente ao sistema, basta realizar os passos a seguir:";
+		/*$msgOrient = "<br>Se os responsáveis pelo termo possuirem 'conta' na rede SEFAZ e desejarem informar diretamente ao sistema, basta realizar os passos a seguir:";
 		$msgOrient .= "<br>  1. Ao clicar no link acima, selecione o botão '".constantes::$NM_BOTAO_MANUTENCAO."'. Caso não o encontre, responda este email solicitando acesso.";
 		$msgOrient .= "<br>  2. Ao ser direcionado à tela de manutenção do registro, clique em 'Alterar'.";
-		$msgOrient .= "<br>  3. Altere as informações pertinentes, confirmando ao final.";		
+		$msgOrient .= "<br>  3. Altere as informações pertinentes, confirmando ao final.";*/
 				
 		$retorno .= static::getMensagemAtenciosamente($vomensageria, $msgOrient);		 
 				
@@ -377,6 +394,42 @@ class voMensageriaRegistro extends voentidade {
 		
 		$msgAux = "<br>".enviarEmail(constantes::$nomeSistema . "-AVISO DE $dsTipoResponsabilidade de demanda.", $msgConteudo, true, array($vousuinfo->email), null, true, true);
 		return $msgAux;		
+	}
+	
+	/**
+	 * 
+	 * @param voDemanda $vo
+	 * @return string
+	 */
+	static function getMensagemConclusaoDemanda($vo){	    
+	    $arrayemail = getEmailGestaoContratoArray($vo->getContrato());
+	    if(isColecaoVazia($arrayemail)){
+	        throw new excecaoAtributoObrigatorio("Não há email da gestão do contrato para envio.", null, $vo);
+	    }
+	    	    
+	    $vodemandatemp = clone $vo;
+	    $vodemandatemp->limparMsgComplementarRetornoTela();
+	    
+	    $msgConteudoGeral = "<br>Prezado,<br><br>Informamos a conclusão da demanda ". $vodemandatemp->getMensagemRetornoTelaSucesso() . ".";	    
+	    $msgConteudoGeral .= "<br>" . getLinkTextoVO("Link.opcional", $vodemandatemp);	    	    
+	    
+	    //ATENCAO!! ver possibilidad de fazer laço para enviar emails separados para os gestores e fiscais
+	    //ja que o link da pesquisa serah personalizado	 
+	  
+	    //INICIALMENTE VAI APENAS PARA A GESTAO!
+	    $arrayemail = array("carlos.pereira@sefaz.pe.gov.br", "jorge.cysneiros@sefaz.pe.gov.br");
+	    $arrayemail[] = "daniel.ribeiro@sefaz.pe.gov.br";
+	    $msgAux = getMsgHTMLSucesso("<br>PESQUISA DE SATISFAÇÃO enviada à gestão contratual: ");
+	    foreach ($arrayemail as $email){
+	        $linkpesquisa = getLinkPesquisaSatisfacao($vodemandatemp, $email, "CLICANDO.AQUI");
+	        $msgConteudo = "";
+	        $msgConteudo .= $msgConteudoGeral;
+	        $msgConteudo .= "<br><br>Aproveitamos a oportunidade para sugerir o preenchimento da pesquisa de satisfação $linkpesquisa. ";
+	        
+	        $msgAux .= getMsgHTMLSucesso(enviarEmail("AVISO DE CONCLUSÃO de demanda.", $msgConteudo, true, array($email), null, true, true));
+	    }
+	    
+	    return $msgAux;
 	}
 	
 	static function getTextoPadraoEmailDespachoDemanda($vodemandatram, $assunto){

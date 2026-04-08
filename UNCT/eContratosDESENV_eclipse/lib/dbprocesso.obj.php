@@ -841,6 +841,9 @@ class dbprocesso {
 
 		$atributosInsert = getColecaoEntreSeparador ( $atributosInsert, ", " );
 
+        //throw new excecaoAlteracaoEspecificaInvalida($atributosInsert);
+
+
 		// echo "<br>$atributosInsert";
 
 		$query = " INSERT INTO " . $voEntidade->getNmTabela () . " \n";

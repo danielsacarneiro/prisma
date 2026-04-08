@@ -1243,7 +1243,9 @@ function getCorpoEmailAssinaturaSEI($pArrayCamposSubstituicao){
 			$retorno .= getTextoHTMLNegrito($msgAcessoAlternativo);
 		}
 		
-		$retorno .= "<br><br>Atenciosamente,";
+		//$retorno .= "<br><br>Atenciosamente,";		
+		//$retorno .= "<br><br>" . voMensageriaRegistro::getMensagemAtenciosamente(null, null, null, isUsuarioAdmin());
+		$retorno .= "<br><br>" . voMensageriaRegistro::getMensagemAtenciosamente();
 
 	return $retorno;
 }
@@ -1748,6 +1750,31 @@ function enviarEmailResponsavel($vo, $voDemandaInclusao=null){
 		//$msgComple = $vo->getMsgComplementarRetornoTela();
 		$vo->setMsgComplementarRetornoTela("$msgAux", false);
 	}	
+}
+
+/**
+ * envia email de conclusao de demanda e pesquisa de satisfacao
+ * @param voDemanda $vo
+ * @param voContratoInfo $vocontratoinfo
+ */
+function enviarEmailConclusaoDemanda($vo, $vocontratoinfo=null){
+    try{
+        $isEnvioEmailValido = in_array($vo->situacao, array_keys(dominioSituacaoDemanda::getColecaoFechada()));
+        if($isEnvioEmailValido){
+            $msgAux = voMensageriaRegistro::getMensagemConclusaoDemanda($vo);
+        }else{
+            $msgAux = "Sem envio de pesquisa de satisfação.";
+        }
+        
+    }catch(Exception $ex){
+        $msgAux .= "<br>".$ex->getMessage();
+        $msgAux = "<br><br>ERRO COMPLEMENTAR (informe ao ".voMensageria::$EXCELENTISSIMO_SR_DOUTOR ."): $msgAux";
+    }
+    
+    if(isAtributoValido($msgAux)){
+        //$msgComple = $vo->getMsgComplementarRetornoTela();
+        $vo->setMsgComplementarRetornoTela("$msgAux", false);
+    }
 }
 
 function getLinhaHTMLDemandaGestaoMetas($colecao, $descricaoOpcional=null){

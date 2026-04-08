@@ -1468,9 +1468,8 @@ class dbDemanda extends dbprocesso {
 	        $array = $voContrato->getValoresAtributosObrigatorios ( $vocontratoInfo, $vodemanda );
 	        // var_dump($array);
 	        //static::validarDadosEntidadeArray ( $array );
-	        
 	        //aqui valida retornando o link para a entidade!
-	        $voContrato->validarDadosEntidadeInstancia($array);
+	        $voContrato->validarDadosEntidadeInstancia($array);	        
 	        
 	        validarEmpenhosContrato ( $voContrato );
 	        // throw new excecaoAlteracaoEspecificaInvalida("CAAAAAAAAAAAALMA");
@@ -2205,10 +2204,10 @@ class dbDemanda extends dbprocesso {
 			}else{
 			    throw new excecaoGenerica ("Publicação não permitida. Valide a solicitação com a gestão!");
 			}
-		} else if ($isSituacaoNovaFechada) {
+		} else if ($isSituacaoNovaFechada) {		    
 			// echooAdmin("entrou2");
 			// se a situacao ja foi fechada um dia, quer dizer que ela é antiga e nao precisa passar pela nova validacao, sob pena de inviabilizar as alteracoes
-			if (! $naoValidarFechamento) {
+			if (! $naoValidarFechamento) {			    
 				// echooAdmin("entrou3");
 				// $this->isExclusaoPermitida ( $vo, "fechamento" );
 				$isDemandaATA = $vo->tipo == dominioTipoDemanda::$CD_TIPO_DEMANDA_ARP;
@@ -2327,7 +2326,8 @@ class dbDemanda extends dbprocesso {
 					//limpa a msg da demandatram clonada para nao repetir mensagens ao acrescentar no $vo abaixo
 					$vodemandavalidacao->limparMsgComplementarRetornoTela();
 					//varDumpAdmin($registroContratoMater);
-					static::validarDadosContrato ( $vocontratoDemanda, $vocontratoInfo, $vodemandavalidacao, $voContratoMater); 
+										
+					static::validarDadosContrato ( $vocontratoDemanda, $vocontratoInfo, $vodemandavalidacao, $voContratoMater);					
 					$vo->acrescentarMsgComplementarDeUmVO($vodemandavalidacao); 
 					static::validarDadosContratada ( $vo, $vocontratoDemanda );
 										
@@ -2422,7 +2422,7 @@ class dbDemanda extends dbprocesso {
 				    }
 				}				
 			}
-			
+						
 			//valida se o SEI deve permanecer aberto na GEAC ou encerrado
 			validaFechamentoDemandaSEI($vo, $this, $vodemandatram);			
 							
@@ -2560,6 +2560,9 @@ class dbDemanda extends dbprocesso {
 				
 				enviarEmailResponsavel ( $vo );
 				enviarEmailRevisor ( $vo );
+				if(isUsuarioAdmin()){
+				    enviarEmailConclusaoDemanda($vo);
+				}				
 				
 				// End transaction
 				if ($comControleTransacao) {

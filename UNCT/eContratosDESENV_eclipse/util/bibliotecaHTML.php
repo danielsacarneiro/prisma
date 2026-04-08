@@ -1620,7 +1620,7 @@ function getXGridConsulta($nmRadio, $isCheckBox, $comParenteses = null) {
 
 	return $retorno;
 }
-function getRadioButton($idRadio, $nmRadio, $chave, $checked, $complementoHTML) {
+function getRadioButton($idRadio, $nmRadio, $chave, $checked, $complementoHTML=null) {
 	if(is_bool($checked)){	
 		$checked = getBooleanoComoStringHTMLChecked($checked);
 	}
@@ -1818,6 +1818,7 @@ function getInputTextGenerico($parray) {
     $size=$parray[4];
     $maxlength=$parray[5];
     $complementoHTML=$parray[6];
+    $textoPadraoInternoSeVazio=$parray[7];
 	
 	if ($size == null) {
 		if($value != null){
@@ -1844,7 +1845,11 @@ function getInputTextGenerico($parray) {
 		$complementoHTML .= " required ";
 	}
 	
-	$retorno .= "<INPUT type='text' id='" . $idText . "' name='" . $nmText . "' value='" . $value . "' class='$class' size='$size' $maxlength $complementoHTML>";
+	if(isAtributoValido($textoPadraoInternoSeVazio)){
+	    $placeholder = " placeholder='$textoPadraoInternoSeVazio' ";
+	}
+	
+	$retorno .= "<INPUT type='text' id='" . $idText . "' name='" . $nmText . "' value='" . $value . "' class='$class' size='$size' $maxlength $placeholder $complementoHTML>";
 
 	return $retorno;
 }
@@ -1977,6 +1982,10 @@ function tratarExcecaoHTML($ex, $vo = null, $paginaErro="../mensagemErro.php", $
 		putObjetoSessao ( $vo->getNmTabela (), $vo );
 		// a debaixo eh para a tela de msg de erro
 		putObjetoSessao ( constantes::$ID_REQ_SESSAO_VO, $vo );
+	}
+	
+	if(isAtributoValido($paramComplem) && !existeStr1NaStr2PHP("&", $paramComplem)){
+	    $paramComplem = "&$paramComplem";
 	}
 	
 	if ($ex != null) {
@@ -2989,7 +2998,7 @@ function getHTMLTABLE($arrayBidimensionalLinhaXCelula, $cellpadding=0, $valign="
         $nowrap = "nowrap";
     }
 	$html = 
-	"<TABLE cellpadding=$cellpadding cellspacing=$cellpadding>";
+	"<TABLE cellpadding=$cellpadding cellspacing=$cellpadding align=$halign>";
 	
 	foreach ($arrayBidimensionalLinhaXCelula as $linha){
 		$html .= "\n<TR>";

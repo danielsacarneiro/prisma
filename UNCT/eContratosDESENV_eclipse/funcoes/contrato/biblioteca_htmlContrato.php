@@ -3731,6 +3731,50 @@ function validarEventoContratoEscopo($vocontratoevento, $vocontratoinfo, $inCara
 	}	
 }
 
+/**
+ * 
+ * @param vocontrato $vocontrato
+ * @param voDemanda $voDemanda
+ * @return array
+ */
+function validarCaracteristicasDemandaContrato($vocontrato, $voDemanda){
+    $isMater = isMaterContrato($vocontrato);
+    $vocontratoevento = new voContratoEvento();
+    $vocontratoevento->vocontrato = clone $vocontrato;
+    $colecaoContratoEv = getColecaoContratoEvento($vocontratoevento, true);
+    if(!isColecaoVazia($colecaoContratoEv)){
+        //var_dump($colecaoContratoEv);
+        //$qtdEventos = sizeof($colecaoContratoEv);
+        $qtdEventos = getNumQtdContratoEventosPorTipoEvento($colecaoContratoEv);
+        $qtdtipoContratoMod = dominioTipoDemandaContrato::getNumChavesColecaoNoArrayOuStrSeparador(
+                array_keys(dominioTipoDemandaContrato::getColecaoDemandaContratoExecucaoObrigatorioSemProrrog()), $voDemanda->tpDemandaContrato, true);
+        if($isMater){
+            //issto porque nao ha tipo demanda contrato MATER (deveria ter) haahahah
+            $qtdtipoContratoMod++;
+        }
+        //$vocontratoDemanda = new vocontrato();
+        if($qtdtipoContratoMod != $qtdEventos){
+            $msg = "Necessário regularizar o presente termo na função '".voContratoEvento::getTituloJSP()
+            ."', ou as características da própria demanda. <br>Há diferença na quantidade de registro(s): Demanda: $qtdtipoContratoMod | Eventos: $qtdEventos .";
+            $msg .= "<br>Verifique, inclusive, se os eventos foram corretamente indicados na demanda, no termo e em eventos.";
+            
+            $dsTpDemandaContrato = $voDemanda->tpDemandaContrato;
+            $dsTpDemandaContrato = dominioTipoDemandaContrato::getDescricaoColecaoChave($dsTpDemandaContrato, false, dominioTipoDemandaContrato::getColecaoAntiga());
+            
+            //var_dump($dsTpDemandaContrato);
+            $msg .= "<br>'$dsTpDemandaContrato'";
+            $msg .= "|" . $vocontrato->getCodigoContratoFormatado(true);
+            throw new excecaoGenerica($msg, 0, null, $vocontratoevento);
+        }
+        //como eh ordenado em descrescente, pega o primeiro
+        $registro = $colecaoContratoEv[0];
+    }
+    
+    //throw new excecaoGenerica("CAAAAAAALMA testando chamada a funcao!!" . toString($registro));
+    
+    return $registro;        
+}
+
 function validaDemandaContratoEvento($vocontrato, $voDemanda, $isFechamentoDemanda=false){
 	//$vocontrato = new vocontrato;
 	//$voDemanda = new voDemanda();
@@ -3764,6 +3808,10 @@ function validaDemandaContratoEvento($vocontrato, $voDemanda, $isFechamentoDeman
 		
 	$isValidarItensContrato = !$isExcecaoContratoValidacao && ($isdemandacomevento || validarItensContrato($vocontrato, null, true, $isFechamentoDemanda));
 	
+	//trouxe a validacao para fora do if para testar
+	$registro = validarCaracteristicasDemandaContrato($vocontrato, $voDemanda);
+	$temRegistroValidado = $registro != null;
+	
 	if($isValidarItensContrato){
 		if($isTpDemandaEXCLUSIVAMENTEContratoOutros){
 			//SE EH pra validar contrato, a demanda NAO pode ser somente outros
@@ -3771,9 +3819,11 @@ function validaDemandaContratoEvento($vocontrato, $voDemanda, $isFechamentoDeman
 		}else{			
 			$isApostilamento = $vocontrato->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO;
 			
+			if($temRegistroValidado){			
+			/*
 			$vocontratoevento = new voContratoEvento();
 			$vocontratoevento->vocontrato = clone $vocontrato;
-			$colecaoContratoEv = getColecaoContratoEvento($vocontratoevento, true);
+			 $colecaoContratoEv = getColecaoContratoEvento($vocontratoevento, true);
 			if(!isColecaoVazia($colecaoContratoEv)){
 				//var_dump($colecaoContratoEv);
 				//$qtdEventos = sizeof($colecaoContratoEv);
@@ -3801,7 +3851,8 @@ function validaDemandaContratoEvento($vocontrato, $voDemanda, $isFechamentoDeman
 				
 				//varDumpAdmin($colecaoContratoEv);
 				//como eh ordenado em descrescente, pega o primeiro
-				$registro = $colecaoContratoEv[0];
+				$registro = $colecaoContratoEv[0];*/				
+				
 				$vocontratoevTemp = voContratoEvento::getVODeRegistroBanco($registro);
 				if($isFechamentoDemanda){
 					voContratoEvento::validarDadosEntidadeVO($vocontratoevTemp);
@@ -7124,6 +7175,12 @@ function getHTMLInfoHiddenItemContrato($voAtual, $voitemAtualizado, $voitemMATER
 	return $dadosSimulacao;
 }
 
+/**
+ * consulta de emails da gestao contratual
+ * @param vocontrato $vocontrato
+ * @param array $registroemails
+ * @return string[]
+ */
 function getEmailGestaoContratoArray($vocontrato, $registroemails=null){
 	if($registroemails == null){
 		$filtro = new filtroConsultarContratoConsolidacao(false);
@@ -7135,14 +7192,16 @@ function getEmailGestaoContratoArray($vocontrato, $registroemails=null){
 		}
 		$registroemails = $colecao[0];
 	}	
+			
+	//varDumpAdmin($registroemails);	
 	
-	$emailFiscal = $registroemails[filtroManterMensageria::$NmColEmailFiscal];
-	$emailGestor = $registroemails[vopessoa::$nmAtrEmail];
+	$emailFiscal = $registroemails[filtroConsultarContratoConsolidacao::$NmColEmailFiscal];
+	$emailGestor = $registroemails[filtroConsultarContratoConsolidacao::$NmColEmailGestor];
 	$emailGestorAlternativo = $registroemails[voContratoInfo::$nmAtrEmailsAlternativosGestao];
 	//para o caso de ser mais de um email cadastrado
 	//$arrayEmailGestor = explode(";", $emailGestor);
 	$arrayEmailGestor = getEmailArrayFormatado($emailGestor);
-	if(isAtributoValido($emailFiscal)){
+	if(false && isAtributoValido($emailFiscal)){
 		$arrayEmailFiscal = getEmailArrayFormatado($emailFiscal);
 		$arrayEmailGestor = array_merge($arrayEmailGestor, $arrayEmailFiscal);
 	}
@@ -7164,7 +7223,6 @@ function getEmailGestaoContratoArray($vocontrato, $registroemails=null){
 			throw new excecaoGenerica($msg);
 		}		
 	}
-	$arrayEmailGestor = array(email_sefaz::$REMETENTE_CHEFE_UNCT);
 	
 	return $arrayEmailGestor;	
 }
@@ -7947,6 +8005,7 @@ function getComponenteCamposSisteasExternos($vo, $isDetalhamento=false, $require
         );
         
     }else{
+        //varDumpAdmin("aqui " . $vo->anoContratoEfisco);
         if($isDetalhamento){
             $campoefisco .= getInputText(voContratoInfo::$nmAtrCdContratoEfisco, voContratoInfo::$nmAtrCdContratoEfisco, $vo->getCodigoContratoEfisco(), $classreadonly, 30);
             $campoPEI .= getInputText(voContratoInfo::$nmAtrContratoPEIntegrado, voContratoInfo::$nmAtrContratoPEIntegrado, $vo->contratoPEIntegrado, $classreadonly, 30);
@@ -7989,6 +8048,7 @@ function getComponenteCamposSisteasExternos($vo, $isDetalhamento=false, $require
         );
     }
     
+    //varDumpAdmin($vo->getCodigoContratoEfisco(true));
     return getHTMLTABLE($arrayBidimensionalLinhaXCelula).$msgAlternaticaProfisco;    
 }
 
@@ -8240,7 +8300,11 @@ function isIncluirSistemaExterno($votermo){
         existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraValorContrato()), $inCaracteristicas)
         || existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraVigencia(false, false)),$inCaracteristicas)
         )
-    );    
+    );
+    
+    /*$msg = $inCaracteristicas;
+    $msg .= "<br> alteravig " . existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraVigencia(false, false)),$inCaracteristicas);    
+    throw new excecaoGenerica($msg);*/
     
     $iscadastrarlicon = ! $isAdesaoSAD &&  $isEspecieCadastrarLicon && $votermo->anoContrato >= 2013;// && !$isDispensaValorCadastroRemessaTCE;
     return $iscadastrarlicon;

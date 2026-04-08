@@ -262,6 +262,20 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 		return $filtro;
 	}
 	function getFiltroConsultaSQL($comAtributoOrdenacao = null) {
+	    //repassa os dados do contrato se vierem no vocontrato
+	    $vocontrato = $this->vocontrato;
+	    if($vocontrato != null){
+	        if(!isAtributoValido($this->anoContrato)){
+	            $this->anoContrato = $vocontrato->anoContrato;
+	        }
+	        if(!isAtributoValido($this->cdContrato)){
+	            $this->cdContrato = $vocontrato->cdContrato;
+	        }	        
+	        if(!isAtributoValido($this->tipoContrato)){
+	            $this->tipoContrato = $vocontrato->tipo;
+	        }	        
+	    }
+	    
 		$filtro = "";
 		$conector = "";
 		$isHistorico = $this->isHistorico;

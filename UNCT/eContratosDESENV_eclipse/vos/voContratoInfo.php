@@ -872,6 +872,7 @@ Class voContratoInfo extends voentidade{
 				}				
 			}
 		}
+		
 		return $contratoefisco;
 	}
 	

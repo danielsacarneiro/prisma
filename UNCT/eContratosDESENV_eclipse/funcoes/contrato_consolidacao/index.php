@@ -23,7 +23,6 @@ if(!isAtributoValido($cdAtribOrdn)){
     $filtro->cdAtrOrdenacao = $nmatribAssinaturaAtual;
 }
 
-
 //$filtro->voPrincipal = $vo;
 $nmMetodoExportarPlanilha = "consultarTelaConsultaConsolidacao";
 $arrayObjetosExportarPlanilha = array($vo, $nmMetodoExportarPlanilha);
@@ -704,8 +703,8 @@ inserirInputsFormConsultar($numTotalRegistros);
                 <?php 
                 $vocontratoinfo = new voContratoInfo();
                 $vocontratoinfo->contratoPEIntegrado = $filtro->vocontratoinfo->contratoPEIntegrado;
-                /*getInputText(voContratoInfo::$nmAtrCdContratoEfisco, voContratoInfo::$nmAtrCdContratoEfisco, $filtro->contratoEfisco, 
-                        constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 17, null, " onkeyup='formatarCampoContratoEfisco(this, event);'");*/
+                $vocontratoinfo->setCodigoContratoEfiscoValido($filtro->contratoEfisco, false);
+                
                 echo getComponenteCamposSisteasExternos($vocontratoinfo, false, "");
 		        ?>		        
                 </TD>	            

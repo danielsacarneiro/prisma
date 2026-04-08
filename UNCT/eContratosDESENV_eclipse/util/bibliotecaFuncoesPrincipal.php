@@ -2273,4 +2273,11 @@ function isPaginaVO($vo){
     return existeStr1NaStr2($string, $_SERVER['PHP_SELF']);
 }
 
+function encriptarString($string){
+    return base64_encode($string);    
+}
+
+function decriptarString($string){
+    return base64_decode($string);
+}
 

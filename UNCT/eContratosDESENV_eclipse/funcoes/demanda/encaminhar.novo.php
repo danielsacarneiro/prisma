@@ -559,7 +559,7 @@ async function isFormularioValido() {
 
 		var nmCampoIdDocumentos = "<?=$nmCampoInDocumentos?>";
 		var isDocsCkSelecionado = isCheckBoxSelecionado(nmCampoIdDocumentos, true);
-		if(!isDocsCkSelecionado && isUsuLogadoGEAC){
+		if(!isTermoAssinado && !isDocsCkSelecionado && isUsuLogadoGEAC){
 			exibirMensagem("Campo informação de 'Documentos' obrigatório!");
 			//focarLabel('label_doc_ck');
 			focarLabel("<?=dominio::getIdLabelCheck($nmCampoInDocumentos)?>");

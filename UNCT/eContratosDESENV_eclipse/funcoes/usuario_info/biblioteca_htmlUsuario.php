@@ -556,6 +556,48 @@ function isVOUsuarioInfoValido($vo){
 	return $retorno;	
 }
 
+/**
+ * 
+ * @param vodemanda $vodemanda
+ * @param string $email
+ * @param string $textoLinkOpcional
+ * @return string
+ */
+function getLinkPesquisaSatisfacao($vodemanda, $email, $textoLinkOpcional = "CLIQUE.AQUI") {
+    $linkpesquisa = constantes::getEnderecoServidorFuncoes () . voUsuarioInfo::getNmTabela () . "/pesquisaSatisfacao.php";
+    $requisicaoComplementar = "?" . constantes::$ID_REQ_CD_FUNCAO . "=" . voUsuarioInfo::$CD_FUNCAO_PESQUISA_SATISFACAO;
+    $requisicaoComplementar .= "&" . voUsuarioInfo::$nmAtrEmail . "=" . encriptarString ( $email );
+    // o email segue validado considerando se tratar do email gestor/fiscal do sistema
+    $requisicaoComplementar .= "&" . voUsuarioInfo::$ID_REQ_EMAIL_VALIDADO . "=S";
+    $requisicaoComplementar .= "&" . voDemanda::getNmTabela() . "=" . encriptarString($vodemanda->toString(true));
 
+    $linkpesquisa .= $requisicaoComplementar;
+
+    $linkpesquisa = getLinkTexto ( $textoLinkOpcional, $linkpesquisa, "", false, true );
+
+    return $linkpesquisa;
+}
+
+/**
+ * 
+ * @param voPesquisaUsuario $vopesquisa
+ */
+function incluirPesquisaSatisfacao($vopesquisa) {
+    $dbpesquisa = new dbPesquisaUsuario ();
+    $dbpesquisa->incluir ( $vopesquisa );
+    $retorno = getMsgHTMLSucesso ( "Pesquisa respondida com sucesso!" );
+    
+    try {
+        $msgConteudo = "Pesquisa de satisfação realizada para a demanda " . $vopesquisa->vodemanda->toString ();
+        $email = "daniel.ribeiro@sefaz.pe.gov.br";
+        enviarEmail ( "REALIZAÇÃO PESQUISA SATISFAÇÃO", $msgConteudo, true, array (
+                $email
+        ), null, true, true );        
+    } catch ( Exception $ex ) {
+        //$retorno = getMsgHTMLErro($ex->getMessage());
+    }
+
+    return $retorno;
+}
 
 ?>

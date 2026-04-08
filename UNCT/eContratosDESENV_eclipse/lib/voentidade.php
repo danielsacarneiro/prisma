@@ -178,6 +178,9 @@ class voentidade extends multiplosConstrutores {
 		$retorno = "";
 		$conector = ",";
 		if ($temUsuarioInc) {
+		    /*if(!isAtributoValido($this->cdUsuarioInclusao)){
+		        throw new excecaoAtributoObrigatorio("Cd.Usuário Inclusão obrigatório para registro na base de dados.");
+		    }*/
 			$retorno .= $conector . $this->cdUsuarioInclusao;
 			$conector = ",";
 			
@@ -186,6 +189,10 @@ class voentidade extends multiplosConstrutores {
 		
 		//a principio, o sistema entende que a inclusao tambem equivale a uma ultima alteracao
 		if ($temUsuarioAlt) {
+		    /*if(!isAtributoValido($this->cdUsuarioUltAlteracao)){
+		        throw new excecaoAtributoObrigatorio("Cd.Usuário Alteração obrigatório para registro na base de dados.");
+		    }*/
+		    
 			$retorno .= $conector . $this->cdUsuarioUltAlteracao;
 			//ECHO "TEM USU ALTERACAO";
 			// $conector = ",";

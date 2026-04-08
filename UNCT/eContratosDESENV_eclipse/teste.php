@@ -51,6 +51,13 @@ try{
 	
 	//imprimeColecao($reteorno);
 	
+	$vocontrato = new vocontrato();
+	$vocontrato->anoContrato = 2022;
+	$vocontrato->cdContrato = 34;
+	$vocontrato->tipo = 'C';
+	
+	varDumpAdmin(getEmailGestaoContratoArray($vocontrato));
+	
 	?>
 
 <HTML>
@@ -169,6 +176,8 @@ function getDiasBissextoAMAisIntervaloDatas(){
             			 <DIV id="div_conteudodados" class="conteudodados">
 							<TABLE id="table_conteudodados" class="conteudodados" cellpadding="0" cellspacing="0">
 	            <?php	
+	            
+	            echo getLinkPesquisaJS(caminho_funcoesHTML . voUsuarioInfo::getNmTabela()."/pesquisaSatisfacao.php", null, "lupa.png", true, true);
 	            $count = 0;
 	            echo getMensagemPorPrazoSemAtividade($count, null, dominioSetor::$CD_SETOR_GEAC)[0];
 	            echo getMensagemPorPrazoSemAtividade($count, null, dominioSetor::$CD_SETOR_GEAC, true)[0];

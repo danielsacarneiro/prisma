@@ -470,7 +470,9 @@ include_once ("voProcLicitatorio.php");
     	    if(!$temliconvalido){
     	        $retorno["Id.Remessa.TCE"] = $this->idRemessaTCE;
     	    }    	    
-    	}   	
+    	}  
+    	
+    	//throw new excecaoGenerica(toString($retorno));
     	
     	//isso pq os dados da lei ja estao no contratoinfo para o termo mater
     	if(!$isTermoAutonomo){

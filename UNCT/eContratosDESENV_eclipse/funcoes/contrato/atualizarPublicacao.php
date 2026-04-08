@@ -141,7 +141,7 @@ function confirmar() {
 	
 }
 </SCRIPT>
-<?=setTituloPagina(vocontrato::getTituloJSP())?>
+<?=setTituloPagina($titulo)?>
 </HEAD>
 <BODY CLASS="paginadados">	
 	<FORM name="frm_principal" method="post" enctype="multipart/form-data" action="<?=getFuncaoFormSubmit("confirmarImportacaoPublicacao.php")?>" onSubmit="return confirmar();">
