@@ -3543,9 +3543,17 @@ function informarApostilamentoDemandaValido($vocontrato, $voAIncluirMsgComplemen
 		}	
 }
 
-function isApostilamentoDemandaValido($vocontratoTemp, $levantaExcecao=true){
+/**
+ * 
+ * @param vocontrato $vocontratoTemp
+ * @param boolean $levantaExcecao
+ * @return boolean
+ */
+function isApostilamentoDemandaValido($vocontratoTemp, $levantaExcecao=true){        
 	$isApostilamento = $vocontratoTemp->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO;
-	if(isAtributoValido($vocontratoTemp) && $isApostilamento && !isUsuarioChefia()){
+	//antes permitia o fechamento sem validacao pela chefia
+	//if(isAtributoValido($vocontratoTemp) && $isApostilamento && !isUsuarioChefia()){
+	if(isAtributoValido($vocontratoTemp) && $isApostilamento){
 		$vocontrato = clone $vocontratoTemp;
 		try {
 			if (!isContratoValido ($vocontrato, false)) {
@@ -3557,12 +3565,12 @@ function isApostilamentoDemandaValido($vocontratoTemp, $levantaExcecao=true){
 				}
 			}
 			
+			$inCaracteristicasTermo = $vocontrato->inCaracteristicas;
+			
 			$naovalidaapost = validaApostilamentoEmpenhoSemVigencia($vocontratoTemp, false);
 			
 			if(!$naovalidaapost){
-				if (isContratoValido ( $vocontrato, false )) {
-					//$vocontrato = new vocontrato();
-					$inCaracteristicasTermo = $vocontrato->inCaracteristicas;
+				if (isContratoValido ( $vocontrato, false )) {					
 					//varDumpAdmin($vocontrato);
 					$naovalidadata = isAtributoValido($inCaracteristicasTermo) && existeItemNoArrayOuString(dominioTipoDemandaContrato::$CD_NAO_VALIDA_DATA, $inCaracteristicasTermo);
 					$dtAssinatura = $vocontrato->dtAssinatura;
@@ -3607,7 +3615,7 @@ function isApostilamentoDemandaValido($vocontratoTemp, $levantaExcecao=true){
 					}
 					
 				}else{
-					throw new excecaoGenerica("Operação inválida para o contrato em questão.");
+					throw new excecaoGenerica("Operação inválida para o contrato em questão. Informe as características do termo.");
 				}
 			}
 		} catch ( Exception $ex ) {

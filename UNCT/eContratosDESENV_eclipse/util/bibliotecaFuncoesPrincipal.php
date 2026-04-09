@@ -2281,3 +2281,11 @@ function decriptarString($string){
     return base64_decode($string);
 }
 
+function getCdHash($string){
+    if(isAtributoValido($string)){
+        $retorno = trim($string);
+        $retorno = hash('sha256', $string);        
+    }
+    return $retorno;
+}
+

@@ -718,7 +718,9 @@ class voDemanda extends voentidade {
 		            $retorno .= "|$tipoDemandaContrato";
 		        }
 		    }else{
-		        $retorno .= "|$dsTipo";
+		        if(isAtributoValido($dsTipo)){
+		            $retorno .= "|$dsTipo";
+		        }
 		    }
 		}
 		

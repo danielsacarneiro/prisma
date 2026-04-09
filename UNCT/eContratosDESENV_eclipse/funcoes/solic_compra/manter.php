@@ -85,7 +85,7 @@ function isFormularioValido() {
 			var campoUG = getElementByIdValido("<?=voSolicCompra::$nmAtrUG?>");	
 			var ug = campoUG.value;
 			//alert(ugCodigo +"!=" + ug);
-			if(ugCodigo != ug){
+			if(isAtributoValido(codigo) && ugCodigo != ug){
 				exibirMensagem("Para o tipo '<?=dominioTipoSolicCompra::$DS_TIPO_AQUISICAO?>', a UG selecionada '"+ug+"' deve estar de acordo com o código informado '"+codigo+"'.");
 				return false;
 			}

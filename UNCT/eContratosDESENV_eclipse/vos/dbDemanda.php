@@ -2,6 +2,8 @@
 include_once (caminho_lib . "dbprocesso.obj.php");
 include_once (caminho_funcoes . "registro_livro/biblioteca_htmlRegistro.php");
 include_once ("vocontrato.php");
+include_once ("voMensageria.php");
+
 class dbDemanda extends dbprocesso {
 	static $FLAG_PRINTAR_SQL = false;
 	static $FATOR_CORRECAO_ASSESSOR = "1.4";

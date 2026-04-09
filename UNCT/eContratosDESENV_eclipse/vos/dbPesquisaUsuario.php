@@ -15,7 +15,7 @@ class dbPesquisaUsuario extends dbprocesso {
 		return $this->consultarPorChaveMontandoQuery ( $vo, $arrayColunasRetornadas, $queryFrom, $isHistorico );
 	}
 				
-	function consultarTelaConsulta($filtro, $ignorar1=null, $ignorar2=null) {	
+	function consultarTelaConsulta($filtro, $ignorar1=null, $ignorar2=null) {
 		//static::$FLAG_PRINTAR_SQL = true;
 		$vo = new voPesquisaUsuario();
 		$isHistorico = $filtro->isHistorico ();
@@ -27,7 +27,8 @@ class dbPesquisaUsuario extends dbprocesso {
 		)
 		;
 		
-		return parent::consultarMontandoQueryUsuarioFiltro ( new vousuario(), $nmTabelaACompararCdUsuario, $arrayColunasRetornadas, $queryJoin, $filtro, false );	
+		//return parent::consultarMontandoQueryUsuarioFiltro ( new vousuario(), $nmTabelaACompararCdUsuario, $arrayColunasRetornadas, $queryJoin, $filtro, false );
+		return parent::consultarMontandoQueryTelaConsulta ( new voPesquisaUsuario(), $filtro, $arrayColunasRetornadas, $queryFrom );
 	}	
 	
 	/**
@@ -66,6 +67,7 @@ class dbPesquisaUsuario extends dbprocesso {
 		}
 		$retorno .= $this->getVarComoNumero ($sq) . ",";*/
 		
+		$retorno .= $this->getVarComoString($vo->cdHash) . ",";
 		$retorno .= $this->getVarComoNumero ($vo->vodemanda->ano) . ",";
 		$retorno .= $this->getVarComoNumero ($vo->vodemanda->cd) . ",";
 		

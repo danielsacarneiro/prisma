@@ -73,6 +73,12 @@ include_once (caminho_funcoes."contrato/dominioEspeciesContrato.php");
         return parent::consultarMontandoQueryTelaConsulta ( $vo, $filtro, $arrayColunasRetornadas, $queryJoin );        
     } 
     
+    /**
+     * 
+     * @param voSolicCompra $vo
+     * @param boolean $levantaExcecao
+     * @return boolean
+     */
     function validaGenerico($vo, $levantaExcecao=true) {
     	//$vo = new voSolicCompra();
     	$tipo = $vo->tipo;
@@ -86,13 +92,14 @@ include_once (caminho_funcoes."contrato/dominioEspeciesContrato.php");
     	
     	$cdPEIntegrado = $vo->cdPEIntegrado;
     	$cdAquisicao = $vo->cdAquisicaoEfisco;
-    	if($isAquisicao && !isAtributoValido($cdPEIntegrado) && !isAtributoValido($cdAquisicao)){
+    	
+    	/*if($isAquisicao && !isAtributoValido($cdPEIntegrado) && !isAtributoValido($cdAquisicao)){
     		if($levantaExcecao){
     			throw new excecaoAtributoObrigatorio("Indique pelo menos o código PEIntegrado ou EFISCO.");
     		}else{
     			return false;
     		}
-    	}
+    	}*/
 
     	$numAlgarismos = 2;
     	if(isAtributoValido($cdPEIntegrado)){

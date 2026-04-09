@@ -1,5 +1,5 @@
 <?php
-include_once (caminho_lib . "voentidade.php");
+include_once(caminho_lib . "voentidade.php");
 include_once(caminho_funcoes."alertas/alertas.php");
 include_once(caminho_funcoes."alertas/Biblioteca_alertas.php");
 include_once(caminho_funcoes."mensageria/dominioTipoMensageria.php");
@@ -221,11 +221,11 @@ class voMensageria extends voentidade {
 	}
 	
 	static function getNumDiasAlertaGestorContratosAVencer(){
-		return voMensageria::$NUM_DIAS_CONTRATOS_A_VENCER_IMPRORROGAVEIS;
+		return static::$NUM_DIAS_CONTRATOS_A_VENCER_IMPRORROGAVEIS;
 	}
 	
 	static function getMsgHTMLVariosContratosMATER(){
-		return getTextoHTMLDestacado("ATENÇÃO: " . voMensageria::$MSG_SEI_VARIOS_CONTRATOS, "red", false, "yellow");
+		return getTextoHTMLDestacado("ATENÇÃO: " . static::$MSG_SEI_VARIOS_CONTRATOS, "red", false, "yellow");
 	}
 	
 	static function getMsgTramitacaoIdUserRobo(){

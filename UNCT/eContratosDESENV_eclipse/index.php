@@ -146,6 +146,7 @@ try{
                     
                     voUsuarioInfo::getNomeClasse()=> static::$DS_USUARIOS ,
                     voFilaDistribuicao::getNomeClasse()=> "Fila",
+                    voPesquisaUsuario::getNomeClasse()=> "Pesq.Satisfação",
                     voContratoEmpenho::getNomeClasse()=> "Empenhos",
                     voDemandaTramitacao::getNomeClasse()=> "Tramitações",
                     voMensageriaRegistro::getNomeClasse()=> "Msg.Registros",
@@ -716,10 +717,12 @@ function getSecao($array){
 
     $colecaoMenuAdm[voFilaDistribuicao::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$caixas);        
     
-    if(isUsuarioExcelentissimo()){
-			$link = "teste.php?";			
-			$link = getLinkJanelaAuxiliar($link, true, "TESTE");			
-			$colecaoMenuAdm["Página TESTE"] = array(dominioIcones::$ID_ICONE => dominioIcones::$administrador, dominioMenu::$LINK => $link) ;			
+    if(isUsuarioExcelentissimo()){			
+			$colecaoMenuAdm[voPesquisaUsuario::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$caixas);
+			
+			$link = "teste.php?";
+			$link = getLinkJanelaAuxiliar($link, true, "TESTE");
+			$colecaoMenuAdm["Página TESTE"] = array(dominioIcones::$ID_ICONE => dominioIcones::$administrador, dominioMenu::$LINK => $link) ;
 	}    
 	    
 	

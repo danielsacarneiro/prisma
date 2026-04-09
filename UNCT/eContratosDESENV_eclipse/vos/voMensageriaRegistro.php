@@ -410,17 +410,17 @@ class voMensageriaRegistro extends voentidade {
 	    $vodemandatemp = clone $vo;
 	    $vodemandatemp->limparMsgComplementarRetornoTela();
 	    
-	    $sei = $vodemandatemp->prt;
+	    /*$sei = $vodemandatemp->prt;
 	    if(isAtributoValido($sei)){
 	        $sei = getSEIExibicaoPadraoEconti($sei, true);
 	        $sei = " SEI $sei";
-	    }
+	    }*/
 	    
 	    $msgConteudoGeral = "<br>Prezado,<br><br>Informamos a conclusão da demanda$sei ". $vodemandatemp->getMensagemRetornoTelaSucesso() . ".";	    
-	    $msgConteudoGeral .= "<br>" . getLinkTextoVO("Link.opcional", $vodemandatemp);	    
+	    $msgConteudoGeral .= "<br>Clique " . getLinkTextoVO("AQUI", $vodemandatemp) . " para acessar os detalhes da demanda.";	    
 
 	    //inclui a gestao
-	    $arrayemail[] = email_sefaz::$REMETENTE_SAFI;
+	    //$arrayemail[] = email_sefaz::$REMETENTE_SAFI;
 	    $arrayemail[] = email_sefaz::$REMETENTE_AUTORIDADE_SULIC;
 	    $arrayemail[] = email_sefaz::$REMETENTE_GERENTE_GEAC;	    
 	    

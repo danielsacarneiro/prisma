@@ -1,15 +1,18 @@
 <?php
 //importa o contratoeventoitem porque a maioria das coisas sao dele
 include_once ("dbPesquisaUsuario.php");
-//include_once (caminho_funcoes ."pesquisa_usu/dominioTipoDemanda.php");
+include_once (caminho_funcoes ."pesquisa_usu/dominioPesquisaSatisfacao.php");
 
 class voPesquisaUsuario extends voentidade {
 
 	static $nmAtrSq = "pesqusu_sq";
 	static $nmAtrComentarios = "pesqusu_obs";
 	static $nmAtrScore = "pesqusu_score";
+	static $nmAtrCdHash = "pesqusu_cdhash";
 	
 	var $sq;
+	var $emailusuTEMP;
+	var $cdHash;
 	var $score;
 	var $comentarios;
 	var $vodemanda;
@@ -69,6 +72,7 @@ class voPesquisaUsuario extends voentidade {
 		$array1 = static::getAtributosChavePrimaria();
 		
 		$array2 = array (
+		        self::$nmAtrCdHash,
 		        voDemanda::$nmAtrAno,
 		        voDemanda::$nmAtrCd,
 		        self::$nmAtrScore,
@@ -81,6 +85,7 @@ class voPesquisaUsuario extends voentidade {
 
 	function getDadosRegistroBanco($registrobanco) {
 		$this->sq = $registrobanco[self::$nmAtrSq];
+		$this->cdHash = $registrobanco[self::$nmAtrCdHash];
 		$this->score = $registrobanco[self::$nmAtrScore];
 		$this->comentarios = $registrobanco[self::$nmAtrComentarios];
 		
@@ -93,9 +98,30 @@ class voPesquisaUsuario extends voentidade {
 		$this->comentarios = @$_POST[self::$nmAtrComentarios];
 		
 		$this->vodemanda->getDadosFormulario();
+				
+		//o email nao eh guardado na base
+		$this->emailusuTEMP = getAtributoHTMLGETouPOST(voUsuarioInfo::$nmAtrEmail);
+		
+		$this->cdHash = $this->getCdHash();
 		
 		//completa com os dados da entidade
 		$this->getDadosFormularioEntidade();
+	}
+	
+	function getCdHash(){
+	    $ano = $this->vodemanda->ano;
+	    $cd = $this->vodemanda->cd;
+	    $email = $this->emailusuTEMP;
+	    	    
+	    if(!isAtributoValido($ano) || !isAtributoValido($cd) || !isAtributoValido($email)){
+	        $string = null;
+	    }else{
+	        $string = "$ano-$cd-$email";
+	        $string = trim($string);
+	        $string = hash('sha256', $string);
+	    }
+	    
+	    return $string;
 	}
 
 	function toString($completo = true) {

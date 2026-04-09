@@ -130,11 +130,12 @@ echo setTituloPagina($titulo);
 												<?php
 												$nmimagem = "pesq.satisfacao/";
 												$extensao = ".png";
-												$arrayLabel[1] = "TRISTE DE VER"; 
+												$arrayLabel = dominioPesquisaSatisfacao::getColecao();
+												/*$arrayLabel[1] = "TRISTE DE VER"; 
 												$arrayLabel[2] = "AFF";
 												$arrayLabel[3] = "PODE MELHORAR";
 												$arrayLabel[4] = "OLHA AÍ";
-												$arrayLabel[5] = "MARAVILHA";												
+												$arrayLabel[5] = "MARAVILHA";*/												
 												
 												for ($i=1;$i<6;$i++){
 												    $linkpesquisa = "#";

@@ -584,13 +584,24 @@ function getLinkPesquisaSatisfacao($vodemanda, $email, $textoLinkOpcional = "CLI
  */
 function incluirPesquisaSatisfacao($vopesquisa) {
     $dbpesquisa = new dbPesquisaUsuario ();
-    $dbpesquisa->incluir ( $vopesquisa );
-    $retorno = getMsgHTMLSucesso ( "Pesquisa respondida com sucesso!" );
+    try {
+        $dbpesquisa->incluir ( $vopesquisa );
+        $retorno = getMsgHTMLSucesso ( "Pesquisa respondida com sucesso!" );
+        $flagsucesso = true;        
+    } catch ( excecaoChaveRegistroDuplicado $ex ) {
+        $retorno = getMsgHTMLErro("Pesquisa já realizada!");    
+    } catch ( Exception $ex ) {
+        $retorno = getMsgHTMLErro($ex->getMessage());
+    }
     
     if(voMensageria::$ENVIAR_EMAIL_PESQUISA_REALIZADA){
         try {
             $msgConteudo = "Pesquisa de satisfação realizada para a demanda " . $vopesquisa->vodemanda->toString ();
             $email = "daniel.ribeiro@sefaz.pe.gov.br";
+            
+            if(!$flagsucesso){
+                $msgConteudo = "Erro ao realizar pesquisa de satisfação para a demanda " . $vopesquisa->vodemanda->toString (). getMsgHTMLErro("<br><br>$retorno");
+            }
             enviarEmail ( "REALIZAÇÃO PESQUISA SATISFAÇÃO", $msgConteudo, true, array (
                     $email
             ), null, true, true );
@@ -598,7 +609,8 @@ function incluirPesquisaSatisfacao($vopesquisa) {
             //$retorno = getMsgHTMLErro($ex->getMessage());
         }
     }
-
+    
+    
     return $retorno;
 }
 
