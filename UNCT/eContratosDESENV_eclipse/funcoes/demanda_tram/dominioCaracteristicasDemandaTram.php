@@ -9,6 +9,7 @@ class dominioCaracteristicasDemandaTram extends dominio{
 	static $CD_INCLUIR_BLOCO = 3;
 	static $CD_ENCAMINHAR_SEI = 4;
 	static $CD_MANTER_SEI_UNIDADE = 5;
+	static $CD_CRIAR_SEI = 6;
 
 	static $DS_ENVIAR_DOC_SEI = "SEI.Demanda";
 	static $DS_ENVIAR_DOC_SEI_REGISTRO = "SEI.Registro";
@@ -16,6 +17,7 @@ class dominioCaracteristicasDemandaTram extends dominio{
 	static $DS_ENCAMINHAR_SEI = "Encaminhar.SEI";
 	static $DS_INCLUIR_BLOCO = "Incluir.Bloco";
 	static $DS_MANTER_SEI_UNIDADE = "Manter.SEI.Unidade";
+	static $DS_CRIAR_SEI = "Criar.SEI";
 	
 	// ...............................................................
 	// Construtor
@@ -27,6 +29,7 @@ class dominioCaracteristicasDemandaTram extends dominio{
 		return array(
 				self::$CD_ENVIAR_DOC_SEI => self::$DS_ENVIAR_DOC_SEI,
 				self::$CD_ENVIAR_DOC_SEI_REGISTRO => self::$DS_ENVIAR_DOC_SEI_REGISTRO,
+		        self::$CD_CRIAR_SEI => self::$DS_CRIAR_SEI,
 		        self::$CD_INCLUIR_BLOCO => self::$DS_INCLUIR_BLOCO,
 		        self::$CD_MANTER_SEI_UNIDADE => self::$DS_MANTER_SEI_UNIDADE,
 		        self::$CD_ENCAMINHAR_SEI => self::$DS_ENCAMINHAR_SEI,		        

@@ -83,6 +83,12 @@ include_once(caminho_lib. "dbprocesso.obj.php");
   			return $log;
   	} 
   	
+  	/**
+  	 * 
+  	 * @param array $registro
+  	 * @param boolean $enviarEmail
+  	 * @return string
+  	 */
   	function enviarEmailGestor($registro, $enviarEmail=true){
   		$vomensageria = new voMensageria();
   		$vomensageria->getDadosBanco($registro);

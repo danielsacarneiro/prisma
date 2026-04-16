@@ -8291,6 +8291,7 @@ function exibirHTMLAjaxJSDivGenerico($chave, $nmfuncaojs="", $nmDiv="div_generic
  * @return boolean
  */
 function isIncluirSistemaExterno($votermo){
+    $ismater = isMaterContrato($votermo);
     $isAdesaoSAD = $votermo->tipo == dominioTipoContrato::$CD_TIPO_ADESAO_SAD;
     $inCaracteristicas = $votermo->inCaracteristicas;
     if(!isAtributoValido($inCaracteristicas)){
@@ -8299,8 +8300,7 @@ function isIncluirSistemaExterno($votermo){
     $isTAC = isTAC($votermo);
     $cdEspecie = $votermo->cdEspecie;
 
-    $isEspecieCadastrarLicon = 
-    $isTAC
+    $isEspecieCadastrarLicon = $ismater|| $isTAC
     || 
     (
       $cdEspecie != dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOQUITACAO

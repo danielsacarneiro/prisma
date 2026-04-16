@@ -33,6 +33,7 @@ class filtroManterMensageria extends filtroManter {
 	var $tipo = "";
 	var $inTemDemandaProrrogacao = "";
 	var $faseDemanda = "";
+	var $tpVigenciaContrato = "";
 	
 	var $obs = "";
 	
@@ -188,13 +189,9 @@ class filtroManterMensageria extends filtroManter {
 		if (getAtributoComoBooleano($this->inVerificarPeriodoVigente)) {
 			//colocar tambem que a mensageria tem que ter data de inclusao MAIOR que a dt assinatura do ultimo termo
 			//sob pena de perder as prorrogs daqueles aditivos que nao alteracao a prorrog anterior (pelo motivo q seja)
-			$nmatributoEfeitosContrato = static::$NM_TAB_CONTRATO_MAX . "." . vocontrato::$nmAtrDtAssinaturaContrato;
 			$nmatributoEfeitosMensageria = "$nmTabela." . voMensageria::$nmAtrDtInicio;
-			$nmatributoInclusaoMensageria = "DATE($nmTabela." . voMensageria::$nmAtrDhInclusao .")";
 			$dataHoje = getDataHoje();
 			$comparacao = " $nmatributoEfeitosMensageria <= " . getVarComoData($dataHoje);			
-			/*$comparacao .=  " \n AND $nmatributoEfeitosContrato IS NOT NULL \n AND ";
-			$comparacao .= " $nmatributoInclusaoMensageria >= $nmatributoEfeitosContrato";*/
 			
 			$filtro = $filtro . $conector . $comparacao;
 			$conector = "\n AND ";
@@ -203,20 +200,33 @@ class filtroManterMensageria extends filtroManter {
 			$conector = "\n AND ";
 		}
 		
-		if ($this->tpVigencia != null && $this->tpVigencia != constantes::$CD_OPCAO_TODOS) {
-			if ($this->tpVigencia == dominioTpVigencia::$CD_OPCAO_VIGENTES) {
-				/*$dataHoje = getDataHoje();
-				$filtro = $filtro . $conector . $nmTabela . "." . voMensageria::$nmAtrDtInicio . " <= " . getVarComoData($dataHoje);
-				$conector = "\n AND ";
-				$atributoComparar = "$nmTabela." . voMensageria::$nmAtrDtFim;
-				$filtro = $filtro . $conector . "($atributoComparar IS NULL OR $atributoComparar >= " . getVarComoData($dataHoje) . ") ";*/
-				
-				$filtro = $filtro . $conector . getSQLDataVigenteSqSimples($nmTabela, voMensageria::$nmAtrDtInicio, voMensageria::$nmAtrDtFim);				
+		if (isAtributoValido($this->tpVigenciaContrato) && $this->tpVigenciaContrato != constantes::$CD_OPCAO_TODOS) {
+		    if ($this->tpVigenciaContrato == dominioTpVigencia::$CD_OPCAO_VIGENTES) {
+			    $filtrovigenciaContrato = getSQLDataVigenteSqSimples(
+			            filtroConsultarContratoConsolidacao::$NmTabContratoConsolidado
+			            ,vocontrato::$nmAtrDtVigenciaInicialContrato
+			            ,filtroConsultarContratoConsolidacao::$NmColDtFimVigencia);			    								
 			}else{
-				$filtro = $filtro . $conector . getSQLDataNaoVigenteSqSimples($nmTabela, voMensageria::$nmAtrDtInicio, voMensageria::$nmAtrDtFim);
-			}			
+			    $filtrovigenciaContrato = getSQLDataNaoVigenteSqSimples(
+			            filtroConsultarContratoConsolidacao::$NmTabContratoConsolidado
+			            , vocontrato::$nmAtrDtVigenciaInicialContrato
+			            , filtroConsultarContratoConsolidacao::$NmColDtFimVigencia);
+			}		
+			
+			$filtro = $filtro . "$conector $filtrovigenciaContrato";
+			
 			$conector = "\n AND ";
+		}  
+		
+		if ($this->tpVigencia != null && $this->tpVigencia != constantes::$CD_OPCAO_TODOS) {
+		    if ($this->tpVigencia == dominioTpVigencia::$CD_OPCAO_VIGENTES) {
+		        $filtro = $filtro . $conector . getSQLDataVigenteSqSimples($nmTabela, voMensageria::$nmAtrDtInicio, voMensageria::$nmAtrDtFim);
+		    }else{
+		        $filtro = $filtro . $conector . getSQLDataNaoVigenteSqSimples($nmTabela, voMensageria::$nmAtrDtInicio, voMensageria::$nmAtrDtFim);
+		    }		    
+		    $conector = "\n AND ";
 		}
+		
 		
 		if (getAtributoComoBooleano($this->inVerificarFrequencia)) {
 			$filtro = $this->getDataComparacaoFrequenciaComDtUltimoEnvio($filtro, $conector);

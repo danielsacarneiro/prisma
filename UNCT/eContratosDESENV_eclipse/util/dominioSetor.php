@@ -33,14 +33,14 @@ class dominioSetor extends dominio {
 
 	static $CD_SETOR_EXTERNO = 99;
 	
-	static $DS_SETOR_SAFI = "SUAD";
-	static $DS_SETOR_SUAD = "SUAD";
+	static $DS_SETOR_SAFI = "GGAD";
+	static $DS_SETOR_SUAD = "GGAD";
 	static $DS_SETOR_UNCT = "GEAC";
 	static $DS_SETOR_GEAC = "GEAC";
-	static $DS_SETOR_UNCP = "UNCP";
+	static $DS_SETOR_UNCP = "GCOMP";
 	static $DS_SETOR_GCOMP = "GCOMP";
 	static $DS_SETOR_ATJA = "GATJ";
-	static $DS_SETOR_DILC = "DILC";
+	static $DS_SETOR_DILC = "SULIC";
 	static $DS_SETOR_PGE = "PGE";
 	static $DS_SETOR_SAD = "SAD";
 	static $DS_SETOR_CPL = "CPL";
@@ -54,7 +54,7 @@ class dominioSetor extends dominio {
 	static $DS_SETOR_UNEO = "UNEO";
 	static $DS_SETOR_DISCON = "DISCON";	
 	static $DS_SETOR_EXTERNO = "Externo";
-	static $DS_SETOR_DILOG = "DILOG";
+	static $DS_SETOR_DILOG = "SULOG";
 	static $DS_SETOR_SCI = "SCI";
 	static $DS_SETOR_SES = "SES";
 	static $DS_SETOR_SCGE = "SCGE";

@@ -35,7 +35,7 @@ if($funcao == voUsuarioInfo::$CD_FUNCAO_PESQUISA_SATISFACAO){
     if(!$temEmailValidado){
         //envia o email de autenticacao
         //$mail = "daniel.ribeiro@sefaz.pe.gov.br";
-        $link = getLinkPesquisaSatisfacao($mail, "CLIQUE.AQUI");
+        $link = getLinkPesquisaSatisfacao(null, $mail, "CLIQUE.AQUI");
                 
         $corpoemail = "<br><br>$link para responder a pesquisa de satisfação!";
         $log = enviarEmail($titulo, $corpoemail, true, array($mail));

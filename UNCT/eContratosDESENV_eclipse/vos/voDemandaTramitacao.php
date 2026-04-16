@@ -212,6 +212,11 @@ include_once("voDemandaContrato.php");
 	}
 	
 	//para o caso da classe herdar de alguem
+	/**
+	 * 
+	 * @param boolean $isConsultarBase
+	 * @return voDemanda
+	 */
 	function getVOPaiChave($isConsultarBase=false){
 		$voDemanda = new voDemanda();
 		$voDemanda->ano = $this->ano;
@@ -244,7 +249,16 @@ include_once("voDemandaContrato.php");
 	 * lembrar sempre que acrescentar um atributo no voDemanda, acrescentar aqui
 	 */
 	function getVOPai($isConsultarBase=false){
-		$voDemanda = $this->getVOPaiChave($isConsultarBase);
+	    $voDemanda = $this->getVOPaiChave($isConsultarBase);
+	    
+	    if(!$isConsultarBase){
+	        //em fase experimental , a funcao abaixo serve para copiar os atributos da tramitacao para o vodemanda
+	        //salvo aqueles que nao devem ser copiados
+	        //isso evita ter que acrescentar sempre novos atributos do vodemanda na linha de codigo a seguir fora do if
+	        //caso do atributo inDocumentos que esta comentado, mas a copia esta sendo realizada
+	        $voDemanda->copiarAtributos($this);
+	    }	     
+		
 		$voDemanda->cdSetor = $this->cdSetor;
 		$voDemanda->cdSetorAtual = $this->cdSetor;
 		$voDemanda->tipo  = $this->tipo;
@@ -259,6 +273,8 @@ include_once("voDemandaContrato.php");
 		$voDemanda->inCaracteristicas  = $this->inCaracteristicas;
 		$voDemanda->inMonitorar  = $this->inMonitorar;
 		
+		//$voDemanda->inDocumentos = $this->inDocumentos;
+		
 		$voDemanda->prt  = $this->prt;
 		$voDemanda->voSolicCompra = $this->voSolicCompra;
 		$voDemanda->voProcLicitatorio  = $this->voProcLicitatorio;
@@ -268,11 +284,9 @@ include_once("voDemandaContrato.php");
 		
 		$voDemanda->colecaoContrato = $this->colecaoContrato;
 		
-		/*$voDemanda->voUsuarioInfo = $this->voUsuarioInfo;		
-		$voDemanda->setUsuarioAlteracaoRegistro($this->voUsuarioInfo->id);*/
 		
 		$voDemanda->setUsuarioInfoAlteracaoRegistro($this->voUsuarioInfo);
-		//$voDemanda->dhUltAlteracao = date('Y-m-d H:i:s');
+	
 	
 		return $voDemanda;
 	}

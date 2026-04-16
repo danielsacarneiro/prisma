@@ -186,6 +186,8 @@ inserirInputsFormConsultar($numTotalRegistros);
                             $codigoDemanda = $voAtual->vodemanda->getLinkPesquisa(array($registrotemp, true, false));
                         }
                         
+                        "PRA LEMBRAR " . varDumpAdmin($registrotemp[filtroManterPesquisaUsuario::$NmColNumTotalAvaliacoes]);
+                        
                 ?>
                 <TR class="dados" <?=getJSLinhaSelecionarRegistro($voAtual)?>>
                     <TD class="tabeladados" width="1%" >

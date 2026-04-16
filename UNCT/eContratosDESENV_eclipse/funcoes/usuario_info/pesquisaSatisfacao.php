@@ -110,12 +110,14 @@ echo setTituloPagina($titulo);
 								    ?>
 								    
 								<TR>
-			            		<TH class="campoformulario" nowrap width=1%>Comentários:</TH>
-			            		<TD class="campoformulario" colspan="3">
+			            		<TH class="campoformularioalinhadocentro" colspan="4"><b>COMENTÁRIOS / SUGESTÕES</b></TH>
+			        			</TR>
+								<TR>
+			            		<TD class="campoformularioalinhadocentro" colspan="4">
 								<textarea rows=5 cols="90" id="<?=voPesquisaUsuario::$nmAtrComentarios?>" name="<?=voPesquisaUsuario::$nmAtrComentarios?>"										 
 										class="camponaoobrigatorio" <?=getMsgPlaceHolder("Nos ajude sugerindo como melhorar nosso atendimento.")?>></textarea>  
 								</TD>
-			        			</TR>
+			        			</TR>			        			
 						        <TR>
 						            <TD class="conteinerbarraacoes" colspan=2>
 						            <TABLE id="table_barraacoes" class="barraacoes" cellpadding="0" cellspacing="0">

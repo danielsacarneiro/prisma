@@ -238,8 +238,8 @@ function getListaFavoritos(){
 	
 	return $html; 
 }
-function setTituloPagina($titulo) {
-	return setTituloPaginaPorNivel ( $titulo, null );
+function setTituloPagina($titulo, $mail=null) {
+    return setTituloPaginaPorNivel ( $titulo, null, null, $mail);
 }
 function setCabecalho($titulo) {
 	return setCabecalhoPorNivel ( $titulo, null );
@@ -261,15 +261,16 @@ function setTituloPaginaVO($voentidade, $tituloopcional=null) {
     return setTituloPaginaPorNivel($tituloopcional, null, $nmimagemlogosuperior);    
 }
 
-function setTituloPaginaPorNivel($titulo, $qtdNiveisAcimaEmSeEncontraPagina, $nmimagemlogosuperior=null) {
+function setTituloPaginaPorNivel($titulo, $qtdNiveisAcimaEmSeEncontraPagina, $nmimagemlogosuperior=null, $mail=null) {
     if(!isAtributoValido($nmimagemlogosuperior)){
         $nmimagemlogosuperior = constantes::$NM_IMAGEM_LOGO_SISTEMA_LARANJA;
     }
-	$pastaCSS = caminho_css;
-	$pastaCSS = subirNivelPasta ( $pastaCSS, $qtdNiveisAcimaEmSeEncontraPagina );
+	$pastaCSS = caminho_css;	
 	
 	$pastaJS = caminho_js;
 	$pastaJS = subirNivelPasta ( $pastaJS, $qtdNiveisAcimaEmSeEncontraPagina );
+	
+	$ehMontagemPorEmail = $mail != null;
 	
 	if ($titulo == null) {
 		$titulo = constantes::$nomeSistema . " :: " . dominioSetor::$DS_SETOR_GEAC;
@@ -279,7 +280,13 @@ function setTituloPaginaPorNivel($titulo, $qtdNiveisAcimaEmSeEncontraPagina, $nm
 	
 	$codificacaoHTML = "\n<meta http-equiv='Content-Type' content='text/html; charset=".constantes::$CD_CODIFICACAO_PADRAO_ECONTI."'>";
 	$html = $codificacaoHTML;
-	$html .= "\n<TITLE>$titulo</TITLE>";
+	$html .= "\n<TITLE>$titulo</TITLE>";	
+	
+	$pastaCSS = subirNivelPasta ( $pastaCSS, $qtdNiveisAcimaEmSeEncontraPagina );
+	if($ehMontagemPorEmail){
+	    $pastaCSS = getURLServidorSistema(). "/lib/css/";
+	}
+	
 	$html .= "\n<LINK href='" . $pastaCSS . "sefaz_pe.css' rel='stylesheet' type='text/css'>\n";
 	$html .= "\n<LINK href='" . $pastaCSS . "econti3_all.css' rel='stylesheet' type='text/css'>\n";
 	$html .= "\n<LINK href='" . $pastaCSS . "econti3_bootstrap.css' rel='stylesheet' type='text/css'>\n";
@@ -2818,6 +2825,11 @@ function redirecionarPagina($pagina, $NAOlevantarexcecao=false, $vo=null){
 	}		
 }
 
+/**
+ * 
+ * @param voentidade $vo
+ * @param string $parametrosAlternativos
+ */
 function redirecionarConfirmarVO($vo, $parametrosAlternativos=null){
     $pegarDadosFormulario = !isAtributoValido($parametrosAlternativos);
 	try{
@@ -2849,6 +2861,7 @@ function redirecionarConfirmarVO($vo, $parametrosAlternativos=null){
 				$parametros .= "&consultar=S";
 			}
 		}	
+				
 		redirecionarPagina("../confirmar.php?class=".$vo->getNmClassProcesso() . $parametros); 
 		//header("Location: ../confirmar.php?class=".$vo->getNmClassProcesso() . $parametros,TRUE,307);
 	}catch(Exception $ex){

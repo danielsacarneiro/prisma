@@ -565,8 +565,11 @@ async function isFormularioValido() {
 			focarLabel("<?=dominio::getIdLabelCheck($nmCampoInDocumentos)?>");
 			return false;
 		}
+		var temDocNESelecionado = isCheckBoxNameIdSelecionado(nmCampoIdDocumentos, "<?=dominioDocumentosDemanda::$CD_EMPENHO?>");
 		var temDocsCkDDOSelecionado = isCheckBoxNameIdSelecionado(nmCampoIdDocumentos, "<?=dominioDocumentosDemanda::$CD_DDO?>");			
-		if(isTpDemandaContrato && isUsuLogadoGEAC && !isTermoAssinado && !temDocsCkDDOSelecionado && !confirm("Indicação da DDO precisa ser informada. Deseja continuar?")){
+		if(isTpDemandaContrato && isUsuLogadoGEAC && !isTermoAssinado && !temDocsCkDDOSelecionado 
+				&& !temDocNESelecionado
+				&& !confirm("Indicação da DDO precisa ser informada. Deseja continuar?")){
 			focarLabel('label_doc_ck');
 			/*var itemDocCk = getCheckBoxNameIdSelecionado(nmCampoIdDocumentos, "<?=dominioDocumentosDemanda::$CD_DDO?>");
 			if(item == null){

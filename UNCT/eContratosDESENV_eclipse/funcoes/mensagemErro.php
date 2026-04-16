@@ -78,6 +78,7 @@ if($cdTela != null && $cdTela == 1){
 ?>
 <!DOCTYPE html>
 <HEAD>
+<SCRIPT language="JavaScript" type="text/javascript" src="../lib/js/biblioteca_funcoes_principal.js"></SCRIPT>
 <?=setTituloPaginaPorNivel(null,1)?>
 
 <SCRIPT language="JavaScript" type="text/javascript">

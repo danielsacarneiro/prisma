@@ -1185,7 +1185,9 @@ class dbcontrato extends dbprocesso {
 			}
 				
 			//POR ENQUANTO SO VALIDA VALOR QD TIVER DATA ASSINATURA
-			$validaValor = $vocontratotemp != null && $isAlteraValorContrato;
+			//nao deve validar o valor com os eventos porque o TQ segundo a GGAD eh dissociado do contrato
+			//em 10/04/2026
+			$validaValor = $vocontratotemp != null && $isAlteraValorContrato && !$isTermoQuitacao;
 			if($validaValor){
 				//$vo = new vocontrato();
 				$vlComparar = $vo->vlMensalSQL;

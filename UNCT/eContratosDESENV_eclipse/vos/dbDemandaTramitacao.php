@@ -506,15 +506,28 @@ class dbDemandaTramitacao extends dbprocesso {
 	
 	// o incluir eh implementado para nao usar da voentidade
 	// por ser mais complexo
+	/**
+	 * 
+	 * @param voDemandaTramitacao $vo
+	 * @see dbprocesso::incluir()
+	 */
 	function incluir($vo) {
 		$this->validarInclusao ( $vo );
 		
 		// Start transaction
 		$this->cDb->retiraAutoCommit ();
-		try {
-			
+		try {			
+		    //varDumpAdmin($vo->getNmClassVO());
+		    
 			$voDemanda = new voDemanda ();
-			$voDemanda = $vo->getVOPai ();
+			if($vo instanceof voDemandaTramitacao){
+			    $voDemanda = $vo->getVOPai ();
+			}else{
+			    throw new excecaoGenerica("erro de atribuicao de " . $vo->getNmClassVO());
+			}
+			
+			//throw new excecaoGenerica("ERRO GERAL");
+			
 			$voDemanda->dbprocesso->cDb = $this->cDb;
 												
 			$voDemanda->dbprocesso->incluir ( $voDemanda );		
@@ -1930,6 +1943,7 @@ class dbDemandaTramitacao extends dbprocesso {
 		$despachoalternativo = $array[1];
 		$reportarerro = getAtributoComoBooleano($array[2]);
 		$cdSetorDEstinoFim = $array[3];
+		//throw new excecaoGenerica(toString($array));
 		
 		$vodemanda = new voDemanda();
 		$vodemanda->getDadosBanco($registro);

@@ -80,6 +80,8 @@ include_once(caminho_lib. "dbprocesso.obj.php");
   		$nmTabelaMsgRegistro = voMensageriaRegistro::getNmTabelaStatic ( false );
   		$nmTabMsgRegistroMAXSq = filtroManterMensageria::$NM_TAB_MSGREGISTRO_MAX_SQ;
   		
+  		$nmTabContratoATUAL = filtroConsultarContratoConsolidacao::$NmTabContratoConsolidado;
+  		
   		$nmTabOrgaoGestor = vogestor::getNmTabela();
   		$consultarOrgaoSuperior = $filtro->inTrazerDadosOrgaoGestorSuperior;
   	
@@ -112,6 +114,8 @@ include_once(caminho_lib. "dbprocesso.obj.php");
   							, getSQLCASEBooleano($sqlDataFimMensageriaVigente, getVarComoString(constantes::$CD_SIM), getVarComoString(constantes::$CD_NAO))
   							, filtroManterMensageria::$NmColInAtivo
   						),
+  		        
+  		        "$nmTabContratoATUAL." . filtroConsultarContratoConsolidacao::$NmColDtFimVigencia
   		);
   		
   		if($consultarOrgaoSuperior){
@@ -172,7 +176,19 @@ include_once(caminho_lib. "dbprocesso.obj.php");
   		$queryJoin .= "\n LEFT JOIN $nmTabelaMsgRegistro";
   		$queryJoin .= "\n ON ";
   		$queryJoin .= $nmTabMsgRegistroMAXSq . "." . voMensageriaRegistro::$nmAtrSq . "=" . $nmTabelaMsgRegistro . "." . voMensageriaRegistro::$nmAtrSq;
-  		$queryJoin .= " AND " . $nmTabela . "." . voMensageria::$nmAtrSq . "=" . $nmTabelaMsgRegistro . "." . voMensageriaRegistro::$nmAtrSqMensageria;  		
+  		$queryJoin .= " AND " . $nmTabela . "." . voMensageria::$nmAtrSq . "=" . $nmTabelaMsgRegistro . "." . voMensageriaRegistro::$nmAtrSqMensageria; 
+  		
+  		$sqlJoinTabelaContratoAtual = dbContratoInfo::getQueryContratoTermoConsolidado(array($filtro));
+  		//echooAdmin($sqlJoinTabelaContratoAtual);
+  		$queryJoin .= " LEFT JOIN ($sqlJoinTabelaContratoAtual) $nmTabContratoATUAL ";
+  		$queryJoin .= "\n ON ";
+  		$queryJoin .= $nmTabelaContratoInfo . "." . voContratoInfo::$nmAtrAnoContrato . "=" . $nmTabContratoATUAL . "." . vocontrato::$nmAtrAnoContrato;
+  		$queryJoin .= "\n AND ";
+  		$queryJoin .= $nmTabelaContratoInfo . "." . voContratoInfo::$nmAtrCdContrato . "=" . $nmTabContratoATUAL . "." . vocontrato::$nmAtrCdContrato;
+  		$queryJoin .= "\n AND ";
+  		$queryJoin .= $nmTabelaContratoInfo . "." . voContratoInfo::$nmAtrTipoContrato . "=" . $nmTabContratoATUAL . "." . vocontrato::$nmAtrTipoContrato;
+  		$queryJoin .= "\n AND ";
+  		$queryJoin .= "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrInDesativado . "='N'";  		
   		
   		$arrayGroupby = array("$nmTabela.".voMensageria::$nmAtrSq, "$nmTabela.".voMensageria::$nmAtrAnoContrato, "$nmTabela.".voMensageria::$nmAtrCdContrato, "$nmTabela.".voMensageria::$nmAtrTipoContrato);
 

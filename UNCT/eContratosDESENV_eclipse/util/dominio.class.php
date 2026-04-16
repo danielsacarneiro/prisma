@@ -463,6 +463,7 @@ class dominio extends multiplosConstrutores {
 		$pLegenda = $pArray[19];
 		$pLegendaAjuda = $pArray[20];
 		$marcarNenhumAoSelecionarTodos = getAtributoComoBooleano($pArray[21]);
+		$pColecaoItemDisabled = $pArray[22];
 		
 		$existeCampoHiddenAlteracaoAComparar = $nmCampoHiddenAlteracaoAComparar != null;
 				
@@ -599,12 +600,12 @@ class dominio extends multiplosConstrutores {
 			//echoo("chave:$chave & selecao: $opcaoSelecionada");
 					
 			$disabled = "";
-			if (method_exists ( static::class, "getColecaoItemHTMLDisabled" )) {
+			if ($pColecaoItemDisabled == null && method_exists ( static::class, "getColecaoItemHTMLDisabled" )) {
 			    $pColecaoItemDisabled = static::getColecaoItemHTMLDisabled();
-			    if(!isColecaoVazia($pColecaoItemDisabled) && in_array($chave, $pColecaoItemDisabled)){
-			        $disabled = " disabled";
-			    }
-			}
+			}			
+			if(!isColecaoVazia($pColecaoItemDisabled) && in_array($chave, $pColecaoItemDisabled)){
+			    $disabled = " disabled";
+			}			
 			
 			if($pColecaoConteudoHTMLPorItem == null){
 			    //tenta achar da propria classe dominio

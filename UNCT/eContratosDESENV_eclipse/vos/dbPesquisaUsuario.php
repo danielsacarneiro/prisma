@@ -23,7 +23,9 @@ class dbPesquisaUsuario extends dbprocesso {
 		$nmTabela = $vo::getNmTabelaStatic ( $isHistorico );		
 						
 		$arrayColunasRetornadas = array (
-		        $nmTabela . ".*",				
+		        $nmTabela . ".*",
+		        //"COUNT('X') OVER(PARTITION BY ctempenho_tipo) AS " . filtroManterContratoEmpenho::$NmColValorTotalTpDoc
+		        "COUNT('X') OVER() AS " . filtroManterPesquisaUsuario::$NmColNumTotalAvaliacoes
 		)
 		;
 		

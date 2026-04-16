@@ -56,7 +56,17 @@ try{
 	$vocontrato->cdContrato = 34;
 	$vocontrato->tipo = 'C';
 	
-	varDumpAdmin(getEmailGestaoContratoArray($vocontrato));
+
+	$filtro = getFiltroMensageriaAEnviarEmail();
+	$filtro->inVerificarFrequencia = null;
+	$filtro->tpVigenciaContrato = dominioTpVigencia::$CD_OPCAO_VIGENTES;
+	
+	$log .= getLogComFlagImpressao("<br>Verificador de Frequência do email: '$filtro->inVerificarFrequencia'.");
+	
+	$dbMensageria = new dbMensageria ();
+	$colecao = $dbMensageria->consultarTelaConsulta ( new voMensageria (), $filtro );
+	imprimeColecao($colecao);
+	
 	
 	?>
 

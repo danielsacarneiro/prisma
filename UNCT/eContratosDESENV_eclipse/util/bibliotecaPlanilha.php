@@ -1187,7 +1187,9 @@ function setConteudoCelulaApostilamentoRobo($planilha, $registro, $numlinha){
 		$arrayerro[] = $registro;
 		$arrayerro[] = "ERRO: $log";
 		$arrayerro[] = true;
-		$arrayerro[] = $cdSetorDestinoEconti;
+		//$arrayerro[] = $cdSetorDestinoEconti;
+		$arrayerro[] = $vodemanda->cdSetorAtual;
+		
 		$dbdemandatram->atualizarDemandaExportacaoRoboApostilamentoArray($arrayerro);
 		
 		$incluiuplanilha = $forcarinclusaoplanilha;

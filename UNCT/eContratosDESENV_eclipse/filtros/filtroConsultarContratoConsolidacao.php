@@ -1119,9 +1119,7 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 			//so permite busca pelo tipo de vigencia se a data de vigencia for nula
 			if (isAtributoValido($this->tpVigencia) && $this->tpVigencia != constantes::$CD_OPCAO_TODOS) {
 				if ($this->tpVigencia == dominioTpVigencia::$CD_OPCAO_VIGENTES) {
-					$filtrovigenciatemp = getSQLDataVigenteSqSimples(static::$NmTabContratoConsolidado, vocontrato::$nmAtrDtVigenciaInicialContrato, static::$NmColDtFimVigencia);					
-					$filtro = $filtro . "$conector $filtrovigenciatemp";
-				
+					$filtrovigenciatemp = getSQLDataVigenteSqSimples(static::$NmTabContratoConsolidado, vocontrato::$nmAtrDtVigenciaInicialContrato, static::$NmColDtFimVigencia);				
 				} else if ($this->tpVigencia == dominioTpVigencia::$CD_OPCAO_NAO_VIGENTES) {
 					$filtrovigenciatemp = getSQLDataNaoVigenteSqSimples(static::$NmTabContratoConsolidado, vocontrato::$nmAtrDtVigenciaInicialContrato, static::$NmColDtFimVigencia);					
 				} 

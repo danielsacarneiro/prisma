@@ -87,7 +87,9 @@ function getModeloPublicacaoPreenchido($registrobanco, $isARP=false, $usarValorA
 		$isReajuste = isAtributoValido($carac) && existePeloMenosUmItemNoArrayOuString(array_keys(dominioTipoDemandaContrato::getColecaoAlteraVLUnitario()), $carac);
 		$isEncerramento = in_array($termo->cdEspecie, dominioEspeciesContrato::getColecaoTermosEncerramento());
 		$isAumentaValor = isAtributoValido($carac) && existePeloMenosUmItemNoArrayOuString(array_keys(dominioTipoDemandaContrato::getColecaoAumentoDespesa()), $carac);
-		$isSemImpactoFinanceiro = isAtributoValido($caracInfo) && existeItemNoArrayOuString(dominioCaracteristicasContratoInfo::$CD_CONTRATO_SEM_IMPACTO_FIN, $caracInfo);
+
+		$isRERRA = $termo->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_RERRATIFICACAO;
+		$isSemImpactoFinanceiro = $isRERRA || (isAtributoValido($caracInfo) && existeItemNoArrayOuString(dominioCaracteristicasContratoInfo::$CD_CONTRATO_SEM_IMPACTO_FIN, $caracInfo));
 		
 		$objeto = $termo->objeto;
 		$resumirobjeto = $isprorrog || $isAcrescimo || $isSupressao || $isReajuste || $isEncerramento;

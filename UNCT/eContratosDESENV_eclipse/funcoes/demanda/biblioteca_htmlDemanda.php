@@ -3165,4 +3165,14 @@ function getUnidadeSEIDestinoDemanda($voDemandaTramitacao){
     
     return $unidadedestino;
 }
+
+/**
+ * 
+ * @param vocontrato $vocontrato
+ */
+function validarEnvioSistemasExternosPreliminar($votermo){
+    if(!isIncluirSistemaExterno($votermo)){
+        throw new excecaoGenerica("Termo não deve ser enviado ao sistema externo selecionado!", 0, null, $votermo);
+    } 
+}
 ?>

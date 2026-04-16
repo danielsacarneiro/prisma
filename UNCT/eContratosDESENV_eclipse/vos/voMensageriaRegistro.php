@@ -252,6 +252,12 @@ class voMensageriaRegistro extends voentidade {
 		return $retorno;
 	}
 
+	/**
+	 * funcao usada apenas para exigir Ci de prorrogacao na funcao consolidacao
+	 * nao sendo usada para geracao de emails de alerta
+	 * @param array $registro
+	 * @return string
+	 */
 	static function getMensagemSeiProrrogacao($registro){
 		$codigoContrato = getCodigoContratoMensageria($registro);
 		
@@ -421,8 +427,10 @@ class voMensageriaRegistro extends voentidade {
 
 	    //inclui a gestao
 	    //$arrayemail[] = email_sefaz::$REMETENTE_SAFI;
-	    $arrayemail[] = email_sefaz::$REMETENTE_AUTORIDADE_SULIC;
-	    $arrayemail[] = email_sefaz::$REMETENTE_GERENTE_GEAC;	    
+	    $arrayemail[] = email_sefaz::$REMETENTE_DILC;
+	    $arrayemail[] = email_sefaz::$REMETENTE_GERENTE_GEAC;
+	    
+	    $strDestinatarios = getArrayComoStringCampoSeparador($arrayemail);
 	    
 	    $msgAux = getMsgHTMLSucesso("<br>PESQUISA DE SATISFAÇÃO enviada à gestão contratual: ");
 	    foreach ($arrayemail as $email){
@@ -431,7 +439,17 @@ class voMensageriaRegistro extends voentidade {
 	        $msgConteudo .= $msgConteudoGeral;
 	        $msgConteudo .= "<br><br>Aproveitamos a oportunidade para sugerir o preenchimento da pesquisa de satisfação $linkpesquisa. ";
 	        
-	        $msgAux .= getMsgHTMLSucesso(enviarEmail("AVISO DE CONCLUSÃO de demanda.", $msgConteudo, true, array($email), null, true, true));
+	        if($email == email_sefaz::$REMETENTE_GERENTE_GEAC){
+	            $msgConteudo .= "<br><br>Total ".sizeof($arrayemail)." emails da lista: $strDestinatarios ";
+	        }
+	        
+	        try{
+	            $msgAux .= getMsgHTMLSucesso(enviarEmail("AVISO DE CONCLUSÃO de demanda.", $msgConteudo, true, array($email), null, true, true));
+	        }catch (Exception $ex){
+	            $msgConteudo = getMsgHTMLErro("Erro no envio de email de conclusão de demanda: " . $ex->getMessage());
+	            enviarEmail("ERRO ao AVISO DE CONCLUSÃO de demanda.", $msgConteudo, true, array(email_sefaz::$REMETENTE_GERENTE_GEAC), null, false, true);
+	            $msgAux .= getMsgHTMLErro($ex->getMessage());
+	        }	        
 	    }
 	    
 	    return $msgAux;

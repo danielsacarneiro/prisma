@@ -569,7 +569,9 @@ function getLinkPesquisaSatisfacao($vodemanda, $email, $textoLinkOpcional = "CLI
     $requisicaoComplementar .= "&" . voUsuarioInfo::$nmAtrEmail . "=" . encriptarString ( $email );
     // o email segue validado considerando se tratar do email gestor/fiscal do sistema
     $requisicaoComplementar .= "&" . voUsuarioInfo::$ID_REQ_EMAIL_VALIDADO . "=S";
-    $requisicaoComplementar .= "&" . voDemanda::getNmTabela() . "=" . encriptarString($vodemanda->toString(true));
+    if($vodemanda != null){
+        $requisicaoComplementar .= "&" . voDemanda::getNmTabela() . "=" . encriptarString($vodemanda->toString(true));
+    }
 
     $linkpesquisa .= $requisicaoComplementar;
 

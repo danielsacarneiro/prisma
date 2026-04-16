@@ -2289,3 +2289,8 @@ function getCdHash($string){
     return $retorno;
 }
 
+function getURLServidorSistema(){
+    return constantes::getURLServidor();
+}
+
+

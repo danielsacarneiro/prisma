@@ -342,8 +342,17 @@ function getEnderecoImagens($enderecoWebServidor = false){
 	if($enderecoWebServidor){
 		$nmServidor = constantes::$NM_SERVIDOR;
 		$retorno = "http://$nmServidor/wordpress/UNCT/eContratosDESENV_eclipse/imagens/";
-	}
+	}	
 	return $retorno;
+}
+
+function getEnderecoCSS($enderecoWebServidor = false){
+    $retorno = "C:/xampp/htdocs/wordpress/UNCT/eContratosDESENV_eclipse/imagens/";
+    if($enderecoWebServidor){
+        $nmServidor = constantes::$NM_SERVIDOR;
+        $retorno = "http://$nmServidor/wordpress/UNCT/eContratosDESENV_eclipse/imagens/";
+    }
+    return $retorno;
 }
 
 function getPadraoHTMLMensagem($corpoMensagem, &$mail, $incluirConfigInclude=true){
@@ -361,22 +370,22 @@ function getPadraoHTMLMensagem($corpoMensagem, &$mail, $incluirConfigInclude=tru
 	//inicio();
 	$titulo = "EMAIL INFORMATIVO - " . constantes::$NM_SERVIDOR;
 	$cabecalho = setCabecalhoEmail($titulo, $mail);
+ 
 	$html =
 	"<!DOCTYPE html>
 	<HTML>
 	<HEAD>
-	". 
-	getStyleEmail()
+	"
+	//. getStyleEmail()
 	.
 	"			
 	<SCRIPT language='JavaScript' type='text/javascript' src='<?=caminho_js?>tooltip.js'></SCRIPT>\n
 	<SCRIPT language='JavaScript' type='text/javascript' src='<?=caminho_js?>biblioteca_funcoes_principal.js'></SCRIPT>\n
 	<SCRIPT language='JavaScript' type='text/javascript' src='<?=caminho_js?>biblioteca_funcoes_radiobutton.js'></SCRIPT>\n
-	</HEAD>"
-	. setTituloPagina($titulo) 
-	//.
-	.
-	"<BODY CLASS='paginadados'>
+    " 
+    . setTituloPagina($titulo, $mail)
+	.	
+	"</HEAD><BODY CLASS='paginadados'>
 		<FORM name='frm_principal' method='post' action='index.php?consultar=S'>
 			<INPUT type='hidden' id='id_contexto_sessao' name='id_contexto_sessao' value=''>
 			<INPUT type='hidden' id='evento' name='evento' value=''>
@@ -1331,6 +1340,10 @@ function getFiltroMensageriaAEnviarEmail($verificarFrequencia=true){
 	$filtro->inVerificarPeriodoVigente = constantes::$CD_SIM;
 	//pega somente os alertas para os contratos que serao prorrogados
 	$filtro->inSeraProrrogado = constantes::$CD_SIM;
+	
+	//alteracao recente 13.04.2026
+	//incluindo o filtro para verificar os alertas apenas dos contratos vigentes
+	$filtro->tpVigenciaContrato = dominioTpVigencia::$CD_OPCAO_VIGENTES;
 
 	if($verificarFrequencia){
 		$filtro->inVerificarFrequencia = voMensageria::$IN_VERIFICAR_FREQUENCIA;
