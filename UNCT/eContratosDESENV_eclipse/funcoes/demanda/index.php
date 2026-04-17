@@ -841,11 +841,15 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	            		38
 	            );	             
 	            echo "| Prorrog.: " . $comboProrrogacaoContrato->getHtmlComboArray($arrayTemp);	            
-	            echo "| NLC (14.133/21)? :" . $comboSimNao->getHtmlCombo(
+	            /*echo "| NLC (14.133/21)? :" . $comboSimNao->getHtmlCombo(
 	            		filtroConsultarContratoConsolidacao::$ID_REQ_InNLC,
 	            		filtroConsultarContratoConsolidacao::$ID_REQ_InNLC,
 	            		$filtro->inNLC, true, "camponaoobrigatorio", false,
-	            		"");
+	            		"");*/
+	            
+	            echo "| Regramento: " . (new select(dominioLeiRegramentoPL::getColecao()))->getHtmlCombo(voContratoInfo::$nmAtrCdRegramentoPL,voContratoInfo::$nmAtrCdRegramentoPL
+	            		        , $filtro->cdRegramentoPL, true, "camponaoobrigatorio", false);
+	            		
 	            
 	            		$nmCampoPendenciasHTML = voContratoInfo::$nmAtrInPendencias . "[]";
 	            		$pArrayPendencias = array(

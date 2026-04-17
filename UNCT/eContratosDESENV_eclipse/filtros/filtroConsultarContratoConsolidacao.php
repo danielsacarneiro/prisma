@@ -970,6 +970,11 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 		        $filtro = $filtro . $conector . voContratoInfo::$nmAtrContratoPEIntegrado . "=" . getVarComoString($contratoPEI);
 		    }
 		    
+		    $plPNCP = $vocontratoinfo->plContratacaoPNCP;
+		    if (isAtributoValido($plPNCP)) {
+		        $filtro = $filtro . $conector . voContratoInfo::$nmAtrPlContratacaoPNCP . " LIKE '%" . $plPNCP . "%'";
+		    }
+		    
 		    $cdRegramento = $vocontratoinfo->cdRegramentoPL;
 		    if (isAtributoValido($cdRegramento)) {
 		        $filtro = $filtro . $conector . voContratoInfo::$nmAtrCdRegramentoPL . "=" . getVarComoString($cdRegramento);

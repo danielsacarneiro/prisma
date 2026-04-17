@@ -29,6 +29,8 @@ $filtro->cdEspecie = $vocontrato->cdEspecie;
 $filtro->sqEspecie = $vocontrato->sqEspecie;
 $filtro->inDesativado = "N";
 
+validarEnvioSistemasExternosPreliminar($vocontrato);
+
     $colecao = $db->consultarDadosContratoSistemasExternos(array($filtro));
     
     if(isColecaoVazia($colecao)){

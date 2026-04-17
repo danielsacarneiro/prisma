@@ -783,9 +783,11 @@ class dbcontrato extends dbprocesso {
 				"$nmTabelaContratoInfo." . voContratoInfo::$nmAtrInEscopo,
 				"$nmTabelaContratoInfo." . voContratoInfo::$nmAtrInPrazoProrrogacao,
 		        "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrInCaracteristicas,
+		        "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrCdRegramentoPL,
 				"$nmTabelaContratoLicon." . voContratoLicon::$nmAtrAnoDemanda, //usado para saber se ha contrato_licon relacionado
 				"$nmTabelaContratoLicon." . voContratoLicon::$nmAtrCdDemanda,
 				"$nmTabelaContratoLicon." . voContratoLicon::$nmAtrSituacao,
+
 				getSQLCOALESCE($arrayAtributosContratada, vocontrato::$nmAtrContratadaContrato),
 		);
 		

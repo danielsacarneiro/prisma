@@ -1422,6 +1422,68 @@ class voentidade extends multiplosConstrutores {
 	        $retorno = removerUltimaString($conector, $retorno);
 	    }
 	    return $retorno;
-	}	
+	}
+	
+	/**
+	 * 
+	 * @param voentidade $voentidade
+	 * @return voentidade
+	 */
+	/*function copiarAtributos($voEntidadePaiNova): voentidade {
+	    $pai = clone $voEntidadePaiNova;
+	    $reflect = new ReflectionClass($this);
+	    $properties = $reflect->getProperties();
+	    
+	    foreach ($properties as $property) {
+	        $property->setAccessible(true);
+	        // Só copia se a propriedade existir na classe pai
+	        if (property_exists($pai, $property->getName())) {
+	            $value = $property->getValue($this);
+	            $property->setValue($pai, $value);
+	        }
+	    }
+	    
+	    return $pai;
+	}*/
+	
+	/**
+	 * 
+	 * @param voentidade $objetoFilho
+	 */
+	public function copiarAtributos($objetoFilho) {
+        // Usamos ReflectionClass do Pai para saber exatamente o que ele possui
+        $reflectionPai = new ReflectionClass ( $this );
+        $reflectionFilha = new ReflectionObject ( $objetoFilho );
+
+        foreach ( $reflectionPai->getProperties () as $propPai ) {
+            // 1. Filtra para pegar apenas não estáticas
+            if (! $propPai->isStatic ()) {
+                $nomeProp = $propPai->getName ();                                
+
+                $arrayAtribsNaoCopiados[] = "dbprocesso";
+                $arrayAtribsNaoCopiados[] = "varAtributos";
+                $arrayAtribsNaoCopiados[] = "varAtributosARemover";
+                $arrayAtribsNaoCopiados[] = "varAtributosDBDefault";
+                $arrayAtribsNaoCopiados[] = "temTabHistorico";
+                $permitecopia = !in_array($nomeProp, $arrayAtribsNaoCopiados);
+                                
+                if ($permitecopia && $reflectionFilha->hasProperty ( $nomeProp )) {
+                    $propFilha = $reflectionFilha->getProperty ( $nomeProp );
+
+                    $propFilha->setAccessible ( true );
+                    $valor = $propFilha->getValue ( $objetoFilho );
+
+                    // 2. Restrição: Só copia se o valor tiver sido definido (não for null)
+                    if ($valor !== null) {
+                        $propPai->setAccessible ( true );
+                        $propPai->setValue ( $this, $valor );
+                        
+                        //varDumpAdmin("copiando $nomeProp com o valor " . toString($valor));
+                    }
+                }
+            }
+        }
+    }
+	
 }
 ?>

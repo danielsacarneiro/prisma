@@ -186,7 +186,7 @@ include_once ("voProcLicitatorio.php");
 		var $dtPublicacao;
         var $dtProposta;
         var $dataPublicacao; 
-		var $empenho ;			
+		var $empenho ;
 		var $tpAutorizacao ;
 		var $cdAutorizacao ;
 		var $licom ;

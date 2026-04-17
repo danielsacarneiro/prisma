@@ -430,7 +430,7 @@ class voMensageriaRegistro extends voentidade {
 	    $arrayemail[] = email_sefaz::$REMETENTE_DILC;
 	    $arrayemail[] = email_sefaz::$REMETENTE_GERENTE_GEAC;
 	    
-	    $strDestinatarios = getArrayComoStringCampoSeparador($arrayemail);
+	    $strDestinatarios = getArrayComoStringCampoSeparador($arrayemail, "<br>");
 	    
 	    $msgAux = getMsgHTMLSucesso("<br>PESQUISA DE SATISFAÇÃO enviada à gestão contratual: ");
 	    foreach ($arrayemail as $email){
@@ -440,7 +440,7 @@ class voMensageriaRegistro extends voentidade {
 	        $msgConteudo .= "<br><br>Aproveitamos a oportunidade para sugerir o preenchimento da pesquisa de satisfação $linkpesquisa. ";
 	        
 	        if($email == email_sefaz::$REMETENTE_GERENTE_GEAC){
-	            $msgConteudo .= "<br><br>Total ".sizeof($arrayemail)." emails da lista: $strDestinatarios ";
+	            $msgConteudo .= "<br><br>Total ".sizeof($arrayemail)." emails da lista:<br>$strDestinatarios ";
 	        }
 	        
 	        try{

@@ -261,12 +261,18 @@ function isValorCoberturaNEValido(pDtInicial, pVlMensal, pVlEmpenho, comMSG=true
 	return [retorno, vlcobertura, numMesesAconsiderar];	
 }
 
+function isTermoComEmpenho(pNmCampoVlEmpenho){
+	var campoVlEmpenho = getElementByIdValido(pNmCampoVlEmpenho);
+	var temEmpenho = campoVlEmpenho != null && parseInt(campoVlEmpenho.value) > 0;
+	return temEmpenho;
+}
+
 function isCoberturaNEContratualValida(pNmCampoVlEmpenho, pNmCampoVlMensal, pNmCampoDtInicio, pSemMsg = false){
 	var retorno = true;
 	var campoVlEmpenho = getElementByIdValido(pNmCampoVlEmpenho);
 	var campoVlMensal = getElementByIdValido(pNmCampoVlMensal);
 	var campoDtInicio = getElementByIdValido(pNmCampoDtInicio);
-	var temEmpenho = campoVlEmpenho != null && parseInt(campoVlEmpenho.value) > 0;
+	var temEmpenho = isTermoComEmpenho(pNmCampoVlEmpenho);
 
 	var data = null;
 	var numMesesAconsiderar = null;
@@ -418,19 +424,33 @@ async function isFormularioValido() {
 		var campoInEscopo = getElementByIdValido("<?=voContratoInfo::$nmAtrInEscopo?>");
 		var isEscopo = campoInEscopo != null && campoInEscopo.value == "S";
 		var isNLC = campoRegramentoPL != null && campoRegramentoPL.value == <?=dominioLeiRegramentoPL::$CD_LEI_14133?>;
-		if(isValidarApostProrrog && isNLC && isProrrog && isTA && isEscopo){
-			var msgtemp = "A autoridade competente autorizou o uso do 'Aditivo' no lugar do 'Apostilamento' permitido para prorrogação na NLLC 14.133?";
-			var resultconfirm = await meuConfirmPersonalizado(msgtemp);
-			if(!resultconfirm){
-				return false;
-			}			
-		}	
 
-		var isDemandaReajuste = false;
+		var nmCampoEmpenho = '<?=vocontrato::$nmAtrNumEmpenhoContrato?>';
+		var isEmpenhoValido = isContratoEmpenhoValido(nmCampoEmpenho);
+		var isSemImpactoFinanceiro = !isEmpenhoValido;
+		var isDemandaAumentoDespesa = isDemandaReajuste = false;
 		try{
 			isDemandaReajuste = isTpdDemandaContratoReajuste();
+			isDemandaAumentoDespesa = isTpdDemandaContratoAumentoDespesa();
 		}catch(ex){
 			;
+		}
+
+		//if(isValidarApostProrrog && isNLC && isProrrog && isTA && isEscopo){
+		if(isValidarApostProrrog && isNLC && isProrrog && isEscopo){ 
+			if(!isApostilamentoSelecionado){
+    			var msgtemp = "A autoridade competente autorizou o uso do 'Aditivo' no lugar do 'Apostilamento' permitido para prorrogação na NLLC 14.133?";
+    			var resultconfirm = await meuConfirmPersonalizado(msgtemp);
+    			if(!resultconfirm){
+    				return false;
+    			}			
+			}else if(isSituacaoEmAssinaturaSAFI && isSemImpactoFinanceiro){
+    			var msgtemp = "Confirma assinatura do '<?=dominioSetor::$DS_SETOR_SUAD?>' no lugar do '<?=dominioSetor::$DS_SETOR_DILC?>' considerando não haver impacto financeiro?";
+    			var resultconfirm = await meuConfirmPersonalizado(msgtemp);
+    			if(!resultconfirm){
+    				return false;
+    			}			
+			}			
 		}
 		
 		if(isMater && !isDemandaReajuste){
@@ -683,11 +703,9 @@ async function isFormularioValido() {
 		if(!formataCampoEnvioEmailAuxiliar(msgDespachoAProcurar, pNmCampoTextoDespacho, pNmCampoInEnvioEmailAux, pNmCampoCdPessoaDestino)){
 			return false;
 		}
-		
-		var nmCampoEmpenho = '<?=vocontrato::$nmAtrNumEmpenhoContrato?>';
-		var isEmpenhoValido = isContratoEmpenhoValido(nmCampoEmpenho);
-		if(isMater && isSituacaoEmAssinatura && !isEmpenhoValido){
-			exibirMensagem("Contrato MATER exige empenho prévio. Cadastre-o no sistema ou informe à gestão.");
+				
+		if((isMater || isDemandaAumentoDespesa) && isSituacaoEmAssinatura && !isEmpenhoValido){
+			exibirMensagem("Termo exige empenho prévio. Cadastre-o no sistema ou informe à gestão.");
 			return false;
 		}
 			
@@ -976,6 +994,13 @@ function isTpDemandaContratoPorChave(tpdemandacontrato){
 	//alert(arrayCheckSelecionado);		
 	var retorno = campo != null && campo.value.indexOf(tpdemandacontrato) != -1;
 	return retorno;
+}
+
+function isTpdDemandaContratoAumentoDespesa(){
+	var nmCampoCheckTpDemandaContrato = '<?=$nmCampoTpDemandaContrato?>';
+	var arrayCheckSelecionado = retornarValoresCheckBoxesSelecionadosComoArray(nmCampoCheckTpDemandaContrato);		
+	var tpAumentoDespesa = '<?=dominioTipoDemandaContrato::$CD_TIPO_ACRESCIMO?>';
+	return arrayCheckSelecionado.indexOf(tpAumentoDespesa) != -1;
 }
 
 function isTpdDemandaContratoReajuste(){

@@ -287,11 +287,11 @@ inserirInputsFormConsultar($numTotalRegistros);
 				<?php 
 				echo " |Regramento: " . (new select(dominioLeiRegramentoPL::getColecao()))->getHtmlCombo(voContratoInfo::$nmAtrCdRegramentoPL,voContratoInfo::$nmAtrCdRegramentoPL
 				        , $filtro->vocontratoinfo->cdRegramentoPL, true, "camponaoobrigatorio", false);				
-	            echo " |NLC? :" . $comboSimNao->getHtmlCombo(
+	            /*echo " |NLC? :" . $comboSimNao->getHtmlCombo(
 	            			filtroConsultarContratoConsolidacao::$ID_REQ_InNLC,
 	            			filtroConsultarContratoConsolidacao::$ID_REQ_InNLC,
 				            		$filtro->inNLC, true, "camponaoobrigatorio", false,
-				            	"");
+				            	"");*/
 				?>				
 				</TD>
                <TH class="campoformulario" nowrap width="1%">Valor.Global:</TH>
@@ -703,6 +703,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                 <?php 
                 $vocontratoinfo = new voContratoInfo();
                 $vocontratoinfo->contratoPEIntegrado = $filtro->vocontratoinfo->contratoPEIntegrado;
+                $vocontratoinfo->plContratacaoPNCP = $filtro->vocontratoinfo->plContratacaoPNCP;
                 $vocontratoinfo->setCodigoContratoEfiscoValido($filtro->contratoEfisco, false);
                 
                 echo getComponenteCamposSisteasExternos($vocontratoinfo, false, "");

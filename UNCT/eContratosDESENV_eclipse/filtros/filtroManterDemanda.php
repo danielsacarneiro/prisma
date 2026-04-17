@@ -146,7 +146,7 @@ class filtroManterDemanda extends filtroManter{
 	
 	var $tpSolicCompra = "";
 	
-	var $inNLC;
+	var $cdRegramentoPL ;
 	
 	// ...............................................................
 	// construtor
@@ -287,7 +287,7 @@ class filtroManterDemanda extends filtroManter{
 		$this->tpSolicCompra = @$_POST[voSolicCompra::$nmAtrTipo];
 		$this->inFiltroPlanilhaRoboApostilamento = @$_POST[static::$ID_REQ_InFiltroExportarPlanilhaRoboApost];
 		
-		$this->inNLC = @$_POST [filtroManterContratoInfo::$ID_REQ_InNLC];
+		$this->cdRegramentoPL = @$_POST [voContratoInfo::$nmAtrCdRegramentoPL];
 		
 		//echo "aqui";
 	}
@@ -1296,20 +1296,9 @@ class filtroManterDemanda extends filtroManter{
 		            $conector  = "\n AND ";
 		}
 		
-		$inNLC = $this->inNLC;
-		if (isAtributoValido($inNLC)) {
-			//ECHO "PEGOU";
-			$inNLCBoolean = getAtributoComoBooleano($inNLC);
-			$colecaoNLC = dominioProrrogacaoContrato::getColecaoNovaLeiLicitacoes();
-			$operador = "";
-			if(!$inNLCBoolean){
-				$operador = " NOT";
-			}
-			$comparar = "$operador IN (" . getSQLStringFormatadaColecaoIN($colecaoNLC) . ")";
-			$filtro = $filtro . $conector . $nmTabelaContratoInfo . "." . voContratoInfo::$nmAtrInPrazoProrrogacao . $comparar;
-		
-			//ECHO $filtro;
-			$conector  = "\n AND ";
+		$cdRegramento = $this->cdRegramentoPL;
+		if (isAtributoValido($cdRegramento)) {
+		    $filtro = $filtro . $conector . voContratoInfo::$nmAtrCdRegramentoPL . "=" . getVarComoString($cdRegramento);
 		}
 		
 		if($this->inContratoComDtPropostaVencida != null){

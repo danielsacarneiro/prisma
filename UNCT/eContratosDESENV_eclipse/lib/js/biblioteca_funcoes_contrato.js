@@ -1367,9 +1367,10 @@ function getValorContratoEventoItemAcrescimoSimulacao(pArray, pCampoChamada, pCo
 
 function isContratoEmpenhoValido(pNmCampo){
 	var campo = getElementByIdValido(pNmCampo);
-	var vlSemEmpenho = -1;	
-	//alert("teste" + campo.value);	
-	var retorno = campo != null && isAtributoValido(campo.value) && campo.value != vlSemEmpenho;	
+	var vlSemEmpenho = "-1,00";	
+	//alert("teste " + parseInt(campo.value) == -1);	
+	var retorno = campo != null && isAtributoValido(campo.value) && campo.value != vlSemEmpenho;
+	//alert(" is empenho valido " + Number(campo.value));	
 	return retorno;
 }
 

@@ -5,9 +5,7 @@ class acessoSistemasExternos {
     static $NmParametroCdOrgaoPL = "NmParametroCdOrgaoPL";
     static $NmParametroUsarCdOrgaoPL = "NmParametroUsarCdOrgaoPL";
     
-    static $ID_SISTEMA = 2276;
-    static $ID_SISTEMA_PROFISCO = 2569;
-    static $FLAG_PRINT_LOG = false;
+    static $FLAG_PRINT_LOG = true;
     
     //static $CD_BLOCO_ASSINATURA_APOST = 1164280;
     static $FLAG_EXECUTAR = true;
@@ -91,23 +89,7 @@ class acessoSistemasExternos {
         
         return $retorno;
     }
-        
-    static function getTokenAcesso() {
-        $url = acessoPNCP::getServidorAPI(array(true));
-        $retorno = enviarRequisicaoComToken(acessoPNCP::getArrayUserESenha(), "access_token", $url, true, true);
-        
-        //varDumpAdmin("RETORNO SOLIC.TOKEN $retorno");
-        $token = getStringAposConector($retorno, "Bearer ", 1);
-        $token = getStringAposConector($token, "expires", 0);
-        $token = trim($token);
-        
-        return $token;
-    }    
-    
-    static function getArrayUserESenha(){
-        return array("login"=> static::$LOGIN, "senha"=> static::$SENHA, "metodo"=> static::$CD_METODO_POST);
-    }
-    
+                
     /**
      * @deprecated
      * @param string $fonte
@@ -117,6 +99,30 @@ class acessoSistemasExternos {
         $array = static::getColecaoCNPJPorTipoContrato();
         $retorno = $array[$fonte];        
         return  $retorno;
+    }
+    
+    static function getFontePorContrato($vocontrato){
+        $tpcontrato = $vocontrato->tipo;
+        if(!isTAC($vocontrato)){
+            $fonte = dominioTipoFonteRecurso::getTpFontePorTpContrato($tpcontrato);
+        }else{
+            $arrayret = existeEmpenhosContrato($vocontrato);
+            $temEmpenho = $arrayret[0];
+            $colecaoEmpenho = $arrayret[1];
+            //aqui dependerá de achar o empenho pra saber a fonte
+            if(!$temEmpenho){
+                throw new excecaoAtributoObrigatorio("Indique a fonte do recurso(empenho)!");
+            }
+            
+            foreach ($colecaoEmpenho as $registrobanco){
+                $vocontratoempenho = new voContratoEmpenho();
+                $vocontratoempenho->getDadosBanco($registrobanco);
+                break;
+            }
+            $cdug = $vocontratoempenho->cdUG;
+            $fonte = dominioTipoFonteRecurso::getTpFontePorUG($cdug);
+        }        
+        return $fonte;
     }
     
     static function getCNPJPorContrato($vocontrato){
@@ -149,7 +155,7 @@ class acessoSistemasExternos {
     private static function getColecaoDadosAcessoCNPJ() {
         //array = id_usu , login , senha
         return array (
-                static::$CNPJ_SEFAZ_PROFISCO => array(STATIC::$ID_SISTEMA_PROFISCO, STATIC::$LOGIN_PROFISCO, STATIC::$SENHA_PROFISCO),
+                static::$CNPJ_SEFAZ_PROFISCO => array(acessoPNCP::$ID_SISTEMA_PROFISCO, STATIC::$LOGIN_PROFISCO, STATIC::$SENHA_PROFISCO),
                 static::$CNPJ_SEFAZ_TESOURO => array(STATIC::$ID_SISTEMA, STATIC::$LOGIN, STATIC::$SENHA),
         );
     }
@@ -169,40 +175,7 @@ class acessoSistemasExternos {
                 constantes::$CD_OPCAO_NENHUM => static::$CNPJ_SEFAZ_TESOURO,                 
         );
     }
-        
-    static function getServidorAPI($arrayparam, $url=null){
-        $islogin = $arrayparam[0];
-        $cnpj = $arrayparam[1];
-        //$cnpj = acessoPNCP::$CNPJ_SEFAZ_TESOURO;
-        
-        //static $BASE_URL_TREINA = "https://treina.pncp.gov.br/api/pncp";
-        $baseurl = acessoPNCP::$BASE_URL_TREINA;
-        $isPRODUCAO = !dominioTabelas::$IS_SERVIDOR_PNCP_TREIN;
-        if($isPRODUCAO){
-            $baseurl = acessoPNCP::$BASE_URL_PRODUCAO;
-        }
-        $SERVER = $baseurl . acessoPNCP::$CAMINHO_URL_API;
-        
-        if($islogin){
-            $url = "/v1/usuarios/login";
-        }else if(!isAtributoValido($url)){
-            //vai pra contratos
-            $url = "/v1/orgaos/$cnpj/contratos";
-            throw new excecaoGenerica("ERRO MONITORADO - ver a possibilidadea de remover essa linha!");
-        }
-        
-        $url = $SERVER . $url;
-        
-        if($isPRODUCAO){
-            if(!dominioTabelas::$IS_VALIDACAO_CERTIFICADO_PNCP_ATIVO){
-                throw new excecaoGenerica("ATIVE O CONTROLE DE CERTIFICADO PARA PODER LOGAR EM PRODUCAO!");
-            }
-            //$url = "https://treina.pncp.gov.br/v1/orgaos/$cnpj/contratos";
-        }
-        //varDumpAdmin($url);
-        return $url;
-    }
-    
+            
     static function normalizaDadosAlternativos($vocontratoinfo, $arrayDadosAlternativosTeste){
         //$vocontratoinfo = new voContratoInfo();
         if($arrayDadosAlternativosTeste != null){
@@ -360,4 +333,5 @@ class acessoSistemasExternos {
         
         return $retorno;
     }
+       
 }

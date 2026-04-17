@@ -414,6 +414,11 @@ function getDadosPublicacaoContratoArray($array) {
 		$registrobanco = $colecao[0];
 		//varDumpAdmin($registrobanco);
 		$vocontratotemp = vocontrato::getVODeRegistroBanco($registrobanco);
+		$vocontratoinfo = new voContratoInfo();
+		$vocontratoinfo->getDadosBanco($registrobanco);
+		if($vocontratoinfo->cdRegramentoPL != dominioLeiRegramentoPL::$CD_LEI_8666){
+		    throw new excecaoGenerica("Apenas contratos da Lei 8666/93 seguirão para publicação no DOE.", 0, null, $vocontratoinfo);
+		}
 		
 		//$vocontratotemp = new vocontrato();
 		if(!$isValidacaoDemanda && isAtributoValido($vocontratotemp->dtPublicacao)){
@@ -505,7 +510,7 @@ function getDadosPublicacaoContratoArray($array) {
 	}catch (Exception $ex){
 		//informa a existencia de publicacao anterior e deixa pro usuario pensar o que fazer.		
 		$publicacao = trataExcecaoPublicacao($ex
-				, "<br>".getTextoHTMLDestacado($ex->getMsgEconti()) //. "." . getTextoHTMLDestacado("HÁ DADOS NÃO PREENCHIDOS DO $id.")
+				, "<br>".getTextoHTMLDestacado($ex->getMsgEconti(true)) //. "." . getTextoHTMLDestacado("HÁ DADOS NÃO PREENCHIDOS DO $id.")
 				, $levantaExcecao);		
 		
 	}		
@@ -527,7 +532,14 @@ function isRegistroSistemasExternosValido($vocontratotemp){
 	return $retorno;	
 }
 
-function trataExcecaoPublicacao($ex, $msg, $levantaExcecao=false){
+/**
+ * 
+ * @param excecaoGenerica $ex
+ * @param string $msg
+ * @param boolean $levantaExcecao
+ * @return string|void
+ */
+function trataExcecaoPublicacao($ex, $msg, $levantaExcecao=false){ 
 	if(!$levantaExcecao){
 		return $msg;
 	}else{

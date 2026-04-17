@@ -45,8 +45,8 @@ class dominioSetor extends dominio {
 	static $DS_SETOR_SAD = "SAD";
 	static $DS_SETOR_CPL = "CPL";
 	static $DS_SETOR_UNSG = "UNSG";
-	static $DS_SETOR_DIFIN = "DIFIN";
-	static $DS_SETOR_DIENG = "DIENG";
+	static $DS_SETOR_DIFIN = "GOF";
+	static $DS_SETOR_DIENG = "SIENG";
 	static $DS_SETOR_SEFAZ = "SEFAZ";
 	static $DS_SETOR_GEBES = "GEBES";
 	static $DS_SETOR_GOV = "GOV";
@@ -59,9 +59,9 @@ class dominioSetor extends dominio {
 	static $DS_SETOR_SES = "SES";
 	static $DS_SETOR_SCGE = "SCGE";
 	static $DS_SETOR_FORNECEDOR = "Contratado";
-	static $DS_SETOR_SCI_STI = "STI";
-	static $DS_SETOR_SCI_SGF = "SGF";	
-	static $DS_SETOR_SCI_SGP = "SGP";
+	static $DS_SETOR_SCI_STI = "GGTI";
+	static $DS_SETOR_SCI_SGF = "GGEF";	
+	static $DS_SETOR_SCI_SGP = "GGGP";
 	static $DS_SETOR_SCI_SJF = "SJF";
 	
 	// ...............................................................
@@ -75,7 +75,9 @@ class dominioSetor extends dominio {
 		$array2 = array (
 				self::$CD_SETOR_SEFAZ => self::$DS_SETOR_SEFAZ,
 		);
-		$array1 = putElementoArray2NoArray1ComChaves ( $array1, $array2);		
+		$array1 = putElementoArray2NoArray1ComChaves ( $array1, $array2);	
+		
+		asort($array1);
 		
 		return $array1;
 	}
@@ -105,6 +107,7 @@ class dominioSetor extends dominio {
 				self::$CD_SETOR_FORNECEDOR => self::$DS_SETOR_FORNECEDOR,
 				//self::$CD_SETOR_GEBES => self::$DS_SETOR_GEBES,
 		);
+		asort($retorno);
 		
 		return $retorno;
 	}

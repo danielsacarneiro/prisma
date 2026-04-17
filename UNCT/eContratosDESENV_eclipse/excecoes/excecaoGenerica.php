@@ -37,6 +37,7 @@ class excecaoGenerica extends Exception
 	var $mensagemSozinha = "";
 	var $msgAdicional;
 	var $semAcumularLog;
+	var $voentidade;
 	
     // Redefine a exceção de forma que a mensagem não seja opcional
     /**
@@ -57,6 +58,7 @@ class excecaoGenerica extends Exception
     	$message .= $msgExcecaoAnterior;
     	$this->mensagemSozinha = $message;
     	
+    	$this->voentidade = $voentidade;
     	if($voentidade != null){
     	    $link_entidade = $voentidade->getTituloJSPComLinkPesquisa($exibirMsgRetornoVOEntidadeDetalhes);
     	    $message .= " |$link_entidade|";
@@ -75,8 +77,12 @@ class excecaoGenerica extends Exception
         return  __CLASS__ . ": [{$this->code}]: {$this->message}\n";
     }
     
-    public function getMsgEconti() {
-    	return $this->mensagemSozinha;
+    public function getMsgEconti($comDadosEntidade=false) {
+        if($comDadosEntidade && $this->voentidade != null){
+            $msg = $this->voentidade->getValorChaveHTML2(".", true) . $this->voentidade->getLinkPesquisa();
+            $msg = " $msg";
+        }
+        return $this->mensagemSozinha . $msg;
     }
     
     function getMensagemTruncadaTelaConfirmar($str){

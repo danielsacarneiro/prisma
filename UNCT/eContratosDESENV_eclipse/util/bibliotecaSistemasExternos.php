@@ -297,7 +297,7 @@ function getLogRequisicao($arraylog){
 }
 
     /**
- * funcao oficial para enviar requisicao pncp
+ * funcao oficial para enviar requisicao
  * @return string
  */
 function envioRequisicaoSistemasExternos($arrayparam, $levantarExcecao=true){
@@ -315,9 +315,9 @@ function envioRequisicaoSistemasExternos($arrayparam, $levantarExcecao=true){
      
     /*$token = $array[0];    
     $arrayjson = $array[1];*/
-    $retorno = enviarRequisicaoComToken($arrayjson, $token, $url);   
+    $retorno = enviarRequisicaoComToken($arrayjson, $token, $url); 
     
-    $arraylog = tratarExcecaoPNCP($retorno, $funcao, $levantarExcecao); 
+    $arraylog = tratarExcecaoSistemasExternos($retorno, $funcao, $levantarExcecao); 
     $booleano = $arraylog[0];
     $arraydados = $arraylog[1];
     $log = $arraydados[0];   
@@ -378,7 +378,7 @@ function getStringAposConector($palavra, $conector, $indiceRetorno){
  * @param boolean $forcaoconexao
  * @return string|boolean
  */
-function enviarRequisicaoComToken($arrayjson, $token, $url, $trazerComoString=true, $forcaoconexao=false) {
+function enviarRequisicaoComToken($arrayjson, $token, $url, $trazerComoString=true, $forcaoconexao=false, $IS_VALIDACAO_CERTIFICADO_PNCP_ATIVO=false) {
     $METODO_JSON = $arrayjson["metodo"];
     
     //esta no manual TCE
@@ -474,8 +474,8 @@ function enviarRequisicaoComToken($arrayjson, $token, $url, $trazerComoString=tr
 		
 		curl_setopt($ch, CURLOPT_HEADER, true);
 		curl_setopt($ch, CURLOPT_HTTPHEADER, $arrayHEADER);		
-	
-		if(!dominioTabelas::$IS_VALIDACAO_CERTIFICADO_PNCP_ATIVO){
+		 
+		if(!$IS_VALIDACAO_CERTIFICADO_PNCP_ATIVO){ 
 			//DESABILITAR CERTIFICADO
 			curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
 			curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
@@ -510,13 +510,6 @@ function enviarRequisicaoComToken($arrayjson, $token, $url, $trazerComoString=tr
 		// Retorna a resposta
 		//varDumpAdmin($response);
 		return $response;
-	
-		// Exemplo de uso
-		/*$cnpj = "10000000000003";
-		 $anoCompra = "2021";
-		 $token = "seu_token_aqui"; // Substitua pelo seu Bearer Token
-		 $resposta = enviarRequisicaoComToken($cnpj, anoCompra, $token);
-		 echo $resposta;*/
 	}
 
 /*function iniciar(){
@@ -697,17 +690,6 @@ function getArrayRetornoHTTPResponse($parsedResponse){
 }
 
 /**
- * usar tratarExcecaoSistemasExternos
- * @deprecated
- * @param string $responsePNCP
- * @param string $funcao
- * @param boolean $levantarExcecao
- * @return array(boolean,
- */
-function tratarExcecaoPNCP($responsePNCP, $funcao, $levantarExcecao=true){
-    return tratarExcecaoSistemasExternos($responsePNCP, $funcao, $levantarExcecao);
-}
-/**
  * 
  * @param string $responsePNCP
  * @param boolean $levantarExcecao
@@ -718,7 +700,7 @@ function tratarExcecaoSistemasExternos($responsePNCP, $funcao, $levantarExcecao=
     $conector="";
     $executouSucesso = false;
     $array = array();
-    
+   
     // Processa o response
     if($responsePNCP !== false){
         $parsedData = parseHttpResponse($responsePNCP);
@@ -819,7 +801,7 @@ function tratarExcecaoSistemasExternos($responsePNCP, $funcao, $levantarExcecao=
     }else{
         $link = getLinkServidorPorFuncao($funcao);
         //varDumpAdmin($responsePNCP);
-        $log = $mensagem = "Servidor Sistermas Externos indisponível.";
+        $log = $mensagem = "Servidor Sistemas Externos sem resposta.";
         $erroresposta = "Verifique com a equipe de redes se o link '$link' do servidor está sem bloqueio.";
         $status = excecaoErroPublicacaoSistemasExternos::$CD_STATUS_SEM_RESPOSTA;
     }
@@ -1073,4 +1055,98 @@ function consultarDadosContratoTCE($vocontratoMATER=null, $idremessa=null, $toke
     $array = consultarContratoTCE(array($token, $registro));
     
     return getDadosRequisicao($array);
+}
+
+
+/**
+ * @return string
+ */
+function getRequisicaoTCE($payload, $url, $token=null) {
+    // --- INICIALIZAÇÃO E CONFIGURAÇÃO DO cURL ---
+    $ch = curl_init();
+    
+    // Define a URL do endpoint de token
+    curl_setopt($ch, CURLOPT_URL, $url);
+    
+    // Define o método da requisição como POST
+    curl_setopt($ch, CURLOPT_POST, true);
+    
+    // Define os dados do payload a serem enviados no corpo da requisição.
+    // http_build_query() formata o array como string URL-encoded (param=valor&param2=valor2)
+    curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($payload));
+    
+    // Define que a resposta da requisição deve ser retornada como uma string
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    
+    // Define os cabeçalhos da requisição
+    $arrayHeader = array(
+            'Content-Type: application/x-www-form-urlencoded', // O tipo de conteúdo esperado para form data
+            // 'Accept: application/json', // Opcional: Indica que você prefere JSON na resposta
+    );
+    
+    $isobtertoken = !isAtributoValido($token);
+    if(!$isobtertoken){
+        $arrayHeader[] = 'Authorization: Bearer ' . $token; // Adicionar o Bearer Token;
+    }
+    
+    curl_setopt($ch, CURLOPT_HTTPHEADER, $arrayHeader);
+    
+    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
+    
+    // Opcional: Para depuração, mostra o que o cURL está enviando
+    // curl_setopt($ch, CURLINFO_HEADER_OUT, true);
+    
+    // Opcional: Ignorar a verificação de certificado SSL para ambientes de desenvolvimento/teste (NÃO RECOMENDADO EM PRODUÇÃO)
+    // curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+    // curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+    
+    
+    // --- EXECUÇÃO DA REQUISIÇÃO ---
+    $response = curl_exec($ch);
+    
+    // --- TRATAMENTO DE ERROS E RESPOSTA ---
+    if (curl_errno($ch)) {
+        // Se houver um erro no cURL
+        $error_msg = curl_error($ch);
+        printLog("Erro cURL: " . $error_msg . "\n", acessoRemessaTCE::$FLAG_PRINT_LOG);
+        // Pode ser útil também pegar informações da requisição para depuração
+        // $info = curl_getinfo($ch);
+        // print_r($info);
+    } else {
+        // Se a requisição foi bem-sucedida, decodifica a resposta JSON
+        $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        printLog("Código HTTP da resposta: " . $http_code . "\n", acessoRemessaTCE::$FLAG_PRINT_LOG);
+        
+        $token_data = json_decode($response, true);
+        
+        if ($http_code === 200 && $token_data && isset($token_data['access_token'])) {
+            $msg = "Token de Acesso obtido com sucesso!\n";
+            $msg .= "Access Token: " . $token_data['access_token'] . "\n";
+            $msg .= "Expires In: " . $token_data['expires_in'] . " segundos\n";
+            if (isset($token_data['refresh_token'])) {
+                $msg .= "Refresh Token: " . $token_data['refresh_token'] . "\n";
+            }
+            // Você pode armazenar este token e usá-lo em requisições subsequentes
+            $token = $token_data['access_token'];
+            
+        } else {
+            $msg = "Falha ao obter o Token de Acesso.\n";
+            $msg .= "Resposta completa da API:\n";
+        }
+        printLog($msg, acessoRemessaTCE::$FLAG_PRINT_LOG);
+    }
+    
+    // --- FECHAMENTO DA SESSÃO cURL ---
+    curl_close($ch);
+    
+    /*$token = getStringAposConector($response, "Bearer ", 1);
+     $token = getStringAposConector($token, "expires", 0);
+     $token = trim($token);*/
+    
+    $retorno = $response;
+    if($isobtertoken){
+        $retorno = $token;
+    }
+    return $retorno;
 }

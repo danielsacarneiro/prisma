@@ -2562,9 +2562,9 @@ class dbDemanda extends dbprocesso {
 				
 				enviarEmailResponsavel ( $vo );
 				enviarEmailRevisor ( $vo );
-				if(isUsuarioAdmin()){
-				    enviarEmailConclusaoDemanda($vo);
-				}				
+				//if(isUsuarioAdmin()){
+				enviarEmailConclusaoDemanda($vo);
+				//}				
 				
 				// End transaction
 				if ($comControleTransacao) {
@@ -3567,7 +3567,7 @@ class dbDemanda extends dbprocesso {
 	    
 	    //varDumpAdmin($registro);
 	    
-	    $token = acessoPNCP::getTokenAcesso();
+	    $token = acessoPNCP::getTokenAcesso($registro);
 	    
 	    //$arrayDadosAlternativosTeste = array('10572014000133', 2024, 2, 8, "RATIFICANDO TERMO 2");	    
 	    
