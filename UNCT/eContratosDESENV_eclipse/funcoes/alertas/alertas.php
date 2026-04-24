@@ -482,12 +482,12 @@ function getMensagemContratosProrrogAVencer(&$count = 0) {
 		$colecao = $dbprocesso->consultarTelaConsultaConsolidacao ( $filtro );
 		
 		$funcaoformataSEI = "formatarSEI";
-		$funcaoformataSEI = "formatarSEICorTextoBranco";		
 		
 		$array =array(
 				constantes::$CD_COLUNA_CHAVE => 'SEI',
 				constantes::$CD_COLUNA_TP_VALIDACAO => $funcaoformataSEI,
 				constantes::$CD_COLUNA_VALOR => filtroConsultarContratoConsolidacao::$NmColSEIDemandaProrrog,
+		        constantes::$CD_COLUNA_HTML_TD => "nowrap",
 		);
 
 		$colunasAAcrescentar = incluirColunaColecaoArray($colunasAAcrescentar, $array);		

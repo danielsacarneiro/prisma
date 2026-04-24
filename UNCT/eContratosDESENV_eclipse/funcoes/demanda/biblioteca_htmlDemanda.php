@@ -1755,13 +1755,14 @@ function enviarEmailResponsavel($vo, $voDemandaInclusao=null){
 /**
  * envia email de conclusao de demanda e pesquisa de satisfacao
  * @param voDemanda $vo
- * @param voContratoInfo $vocontratoinfo
+ * @param vocontrato $vocontratoatualizado
  */
-function enviarEmailConclusaoDemanda($vo){
-    try{
-        $isEnvioEmailValido = $vo->ano >= 2026 && in_array($vo->situacao, array_keys(dominioSituacaoDemanda::getColecaoFechada()));
+function enviarEmailConclusaoDemanda($vo, $vocontratoatualizado){
+    try{        
+        $isDemandaEnvioEmailConclusao = isDemandaQueGeraTermoFormalizado($vo, $vocontratoatualizado);            
+        $isEnvioEmailValido = $isDemandaEnvioEmailConclusao && $vo->ano >= 2026 && in_array($vo->situacao, array_keys(dominioSituacaoDemanda::getColecaoFechada()));
         if($isEnvioEmailValido){
-            $msgAux = voMensageriaRegistro::getMensagemConclusaoDemanda($vo);
+            $msgAux = voMensageriaRegistro::enviarMensagemConclusaoDemanda($vo);
         }else{
             $msgAux = "Sem envio de pesquisa de satisfação.";
         }
@@ -3175,4 +3176,29 @@ function validarEnvioSistemasExternosPreliminar($votermo){
         throw new excecaoGenerica("Termo não deve ser enviado ao sistema externo selecionado!", 0, null, $votermo);
     } 
 }
+
+/**
+ * 
+ * @param voDemanda $vo
+ * @param vocontrato $vocontratoDemanda
+ */
+function isDemandaQueGeraTermoFormalizado($vo, $vocontratoDemanda, $levantarExcecao = true){
+    $tpDemanda = $vo->tipo;
+    $isDemandaTipoContrato = $tpDemanda == dominioTipoDemanda::$CD_TIPO_DEMANDA_CONTRATO;
+            
+    if($isDemandaTipoContrato && ($vocontratoDemanda == null || !isAtributoValido($vocontratoDemanda->dtAssinatura)) && $levantarExcecao){
+        throw new excecaoAtributoObrigatorio("Para análise completa, o contrato da demanda e sua assinatura devem ser informados.", null, $vo);
+    }
+    $isEspecieContratoMater =  isMaterContrato($vocontratoDemanda);
+    $isContratoAssinado = isAtributoValido ( $vocontratoDemanda->dtAssinatura );
+    $isDemandaContratoAlteracaoVLUnitario = $isDemandaTipoContrato
+    && dominioTipoDemandaContrato::existePeloMenosUmaChaveColecaoNoArrayOuStrSeparador ( array_keys ( dominioTipoDemandaContrato::getColecaoAlteraVLUnitario () ), $vo->tpDemandaContrato );
+    
+    //se for apenas demanda de analise, que nao chegou a gerar termo, mas houve analise, sendo portanto computada como demanda fechada 
+    $isDemandaApenasAnaliseAlteracaoVlUnitario = $isEspecieContratoMater && $isDemandaContratoAlteracaoVLUnitario;
+    
+    $retorno = $isContratoAssinado && !$isDemandaApenasAnaliseAlteracaoVlUnitario;
+    return $retorno ;    
+}
+
 ?>

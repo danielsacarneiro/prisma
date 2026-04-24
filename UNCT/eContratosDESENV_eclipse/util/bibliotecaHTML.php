@@ -2832,7 +2832,11 @@ function redirecionarPagina($pagina, $NAOlevantarexcecao=false, $vo=null){
  */
 function redirecionarConfirmarVO($vo, $parametrosAlternativos=null){
     $pegarDadosFormulario = !isAtributoValido($parametrosAlternativos);
+        
 	try{
+        //valida o tamanho do POST
+	    validarTamanhoFormPost();	    
+	    
 	    if($pegarDadosFormulario){
 		  $vo->getDadosFormulario();
 		  $funcaoPost = @$_POST["funcao"];
@@ -2860,8 +2864,8 @@ function redirecionarConfirmarVO($vo, $parametrosAlternativos=null){
 				//consultar vai igual a S porque pra excluir, eh preciso consultar antes
 				$parametros .= "&consultar=S";
 			}
-		}	
-				
+		}
+					
 		redirecionarPagina("../confirmar.php?class=".$vo->getNmClassProcesso() . $parametros); 
 		//header("Location: ../confirmar.php?class=".$vo->getNmClassProcesso() . $parametros,TRUE,307);
 	}catch(Exception $ex){
@@ -3587,4 +3591,45 @@ function getHTMLCampoLabel($id, $label){
 
 function getCampoHTMLLabel($id, $label){
     return "<label id='$id'>$label</label>";
+}
+
+function validarTamanhoFormPost() {
+    // 1. Verifica se é uma requisição POST
+    if ($_SERVER['REQUEST_METHOD'] == 'POST' &&
+    empty($_POST) &&
+    $_SERVER['CONTENT_LENGTH'] > 0) {
+        
+        // 2. Compara o tamanho da requisição com o post_max_size do php.ini
+        $postMax = ini_get('post_max_size');
+        
+        // Converte o valor do php.ini (ex: 8M) para bytes
+        $limit = parseSize($postMax);
+        
+        if ($_SERVER['CONTENT_LENGTH'] > $limit) {
+            throw new excecaoGenerica(
+                    "O tamanho do formulário excede o limite de {$postMax} definido pelo sistema."
+            );
+            //"O tamanho do POST excede o limite de {$postMax} definido pelo sistemano php.ini."
+        }
+    }
+    
+    // 3. Verificação específica para upload de arquivos (upload_max_filesize)
+    if (isset($_FILES)) {
+        foreach ($_FILES as $file) {
+            if ($file['error'] === UPLOAD_ERR_INI_SIZE) {
+                throw new excecaoGenerica("Um arquivo enviado excede o limite definido pelo sistema.");
+            }
+            //throw new excecaoGenerica("Um arquivo enviado excede o limite definido($upload_max_filesize) pelo sistema.");
+        }
+    }
+}
+
+// Função auxiliar para converter "8M", "1G" para bytes
+function parseSize($size) {
+    $unit = preg_replace('/[^bkmgtpezy]/i', '', $size);
+    $size = preg_replace('/[^0-9\.]/', '', $size);
+    if ($unit) {
+        return round($size * pow(1024, stripos('bkmgtpezy', $unit[0])));
+    }
+    return round($size);
 }

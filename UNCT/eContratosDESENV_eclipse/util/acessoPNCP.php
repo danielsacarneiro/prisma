@@ -1,10 +1,9 @@
 <?php
 include_once (caminho_util . "bibliotecaSistemasExternos.php");
 include_once (caminho_util . "acessoSistemasExternos.php");
+include_once (caminho_util . "stdClassAcessoSistemasExternos.php");
 
 class acessoPNCP extends acessoSistemasExternos{
-    static $ID_SISTEMA = 2276;
-    static $ID_SISTEMA_PROFISCO = 2569;
     static $FLAG_PRINT_LOG = false;
     static $IS_VALIDACAO_CERTIFICADO_PNCP_ATIVO = true;
     static $IS_SERVIDOR_PNCP_TREIN = false;
@@ -28,54 +27,46 @@ class acessoPNCP extends acessoSistemasExternos{
         return static::getColecaoDadosLogin()[$fonte];
     }
     
+    /**
+     * 
+     * @return array(stdClassAcessoSistemasExternos)
+     */
     static function getColecaoDadosLogin(){
         if(static::isServidorProducao()){
-            $array[dominioTipoFonteRecurso::$CD_TESOURO] = array("login"=> "10f1e0af-5d14-48c2-8ea0-e67c653a25e5", "senha" => "ORoCosv6ndXAKOX0");
-            $array[dominioTipoFonteRecurso::$CD_PROFISCO] = array("login"=> "3e5294de-8883-4cfb-a2d0-e038d7a28ff1", "senha" => "CT4pT5PJc8CCwd6Q");
+            $stdAcesso = new stdClassAcessoSistemasExternos(null);
+            $stdAcesso->cdFonte=dominioTipoFonteRecurso::$CD_TESOURO;
+            $stdAcesso->login="10f1e0af-5d14-48c2-8ea0-e67c653a25e5";
+            $stdAcesso->senha = "ORoCosv6ndXAKOX0";            
+            $stdAcesso->idSistemaExterno = 371;
+            $array[dominioTipoFonteRecurso::$CD_TESOURO] = $stdAcesso;
+            
+            $stdAcesso = new stdClassAcessoSistemasExternos(null);
+            $stdAcesso->login="3e5294de-8883-4cfb-a2d0-e038d7a28ff1";
+            $stdAcesso->senha = "CT4pT5PJc8CCwd6Q";
+            $stdAcesso->cdFonte=dominioTipoFonteRecurso::$CD_PROFISCO;
+            $stdAcesso->idSistemaExterno = 370;
+            $array[dominioTipoFonteRecurso::$CD_PROFISCO] = $stdAcesso;
         }else{
-            $array[dominioTipoFonteRecurso::$CD_PROFISCO] = array("login"=> "83430885-46b1-443b-8fba-76284d7d5034", "senha" => "EoDrURtgRHKEEf8A");
+            $stdAcesso = new stdClassAcessoSistemasExternos(null);
+            $stdAcesso->login="83430885-46b1-443b-8fba-76284d7d5034";
+            $stdAcesso->senha = "EoDrURtgRHKEEf8A";
+            $stdAcesso->cdFonte=dominioTipoFonteRecurso::$CD_PROFISCO;
+            $stdAcesso->idSistemaExterno = 2569;
+            $array[dominioTipoFonteRecurso::$CD_PROFISCO] = $stdAcesso; 
+            
+            //so testou com profisco
+            //$retorno[dominioTipoFonteRecurso::$CD_TESOURO] = 2276;
         }
         return $array;
     }
     
-    static function getColecaoIdSistema(){
-        if(static::isServidorProducao()){
-            $retorno[dominioTipoFonteRecurso::$CD_TESOURO] = 371;
-            /*****************************************************
-             id: 371
-             login: 10f1e0af-5d14-48c2-8ea0-e67c653a25e5
-             nome: SECRATARIA DA FAZENDA DO ESTADO DE PERNAMBUCO
-             CPF/CNPJ: 10572014000133
-             email: daniel.ribeiro@sefaz.pe.gov.br
-             senha: ORoCosv6ndXAKOX0
-             *****************************************************/
-            
-            $retorno[dominioTipoFonteRecurso::$CD_PROFISCO] = 370;
-            /**
-             id: 370
-             login: 3e5294de-8883-4cfb-a2d0-e038d7a28ff1
-             nome: SECRETARIA DA FAZENDA (PROJETO DE APOIO A M. E A T. DA GESTAO FISCAL- PROFISCO)
-             CPF/CNPJ: 10572014001024
-             email: daniel.ribeiro@sefaz.pe.gov.br
-             senha: CT4pT5PJc8CCwd6Q
-             */
-        }else{
-            /**
-             id: 2569
-             login: 83430885-46b1-443b-8fba-76284d7d5034
-             nome: SECRETARIA DA FAZENDA (PROJETO DE APOIO A M. E A T. DA GESTAO FISCAL- PROFISCO)
-             CPF/CNPJ: 10572014001024
-             email: daniel.ribeiro@sefaz.pe.gov.br
-             senha: EoDrURtgRHKEEf8A
-             */
-            $retorno[dominioTipoFonteRecurso::$CD_PROFISCO] = static::$ID_SISTEMA_PROFISCO;
-        }
-        
-        return $retorno;
-    }
-    
-    static function getIdSistema($cdfonte){
-        $array = static::getColecaoIdSistema();
+    /**
+     * 
+     * @param string $cdfonte
+     * @return stdClassAcessoSistemasExternos
+     */
+    static function getStdClassAcesso($cdfonte){
+        $array = static::getColecaoDadosLogin();
         return $array[$cdfonte];
     }
     /**
@@ -98,6 +89,55 @@ class acessoPNCP extends acessoSistemasExternos{
         );
     }
     
+    static function getTokenPNCP($usuario, $senha) {
+        $url = "https://pncp.gov.br/api/pncp/v1/usuarios/login";
+        
+        // O PNCP espera as credenciais em formato JSON
+        $payload = json_encode([
+                'login' => $usuario,
+                'senha' => $senha
+        ]);
+        
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, $url);
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        
+        // IMPORTANTE: Habilita a captura dos cabeçalhos de resposta
+        curl_setopt($ch, CURLOPT_HEADER, true);
+        
+        curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+                'Content-Type: application/json',
+                'accept: */*'
+        ));
+        
+        // Equivalente ao -k (ignora SSL)
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
+        
+        $response = curl_exec($ch);
+        $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $header_size = curl_getinfo($ch, CURLINFO_HEADER_SIZE);
+        
+        // Separa apenas o cabeçalho da resposta
+        $headers = substr($response, 0, $header_size);
+        curl_close($ch);
+        
+        if ($http_code === 200 || $http_code === 201) {
+            // Busca a linha "Authorization: Bearer ..." dentro do cabeçalho
+            if (preg_match('/Authorization:\s*Bearer\s+(.*)\b/i', $headers, $matches)) {
+                $token = trim($matches[1]);
+                printLog("Token PNCP obtido com sucesso!\n", acessoRemessaTCE::$FLAG_PRINT_LOG);
+                return $token;
+            }
+        }
+        
+        printLog("Falha ao obter token PNCP. Código HTTP: $http_code\n", acessoRemessaTCE::$FLAG_PRINT_LOG);
+        return null;
+    }
+    
+    
     static function getTokenAcesso($registrobanco=null) {
         if($registrobanco == null){
             throw new excecaoAtributoObrigatorio("O registro a publicar é obrigatório para indicar publicação PNCP.");
@@ -111,38 +151,33 @@ class acessoPNCP extends acessoSistemasExternos{
         $cnpj = parent::getCNPJPorContrato($vocontrato);
         $fonte = parent::getFontePorContrato($vocontrato);
         
-        // --- INFORMAÇÕES DE AUTENTICAÇÃO (SUBSTITUA PELOS VALORES REAIS) ---
-        $token_url = 'https://portal.tce.pe.gov.br/auth/realms/sistemas/protocol/openid-connect/token';
-        $client_id       = 'licon';
-        $client_secret   = '95f411e1-0793-4ad5-981f-1381d73eb480';
-        $username        = $cnpj; // Substitua pelo CNPJ da Unidade Jurisdicionada
-        $password        = acessoRemessaTCE::$SENHA; // Substitua pela Chave definida no RemessaTCEPE
+        $stClassAcesso = static::getStdClassAcesso($fonte);
+        // --- INFORMAÇÕES DE AUTENTICAÇÃO (SUBSTITUA PELOS VALORES REAIS) --- 
+        $client_id       = $stClassAcesso->idSistemaExterno;
+        $password = $client_secret   = $stClassAcesso->senha;
+        $username        = $stClassAcesso->login;
         
         // --- DADOS DO PAYLOAD PARA A REQUISIÇÃO POST ---
+        //EXEMPLO PEGO DO MANUAL PNCP
+        /*{
+            "nome": "Fulano de Tal",
+            "email": "fulano@example.com",
+            "senha": "&1NaoCompartilho1Senha&",
+            "entesAutorizados": ["10000000000003", "10000000000005"]
+        }*/    
         $payload = [
-        'grant_type'    => 'password',
-        'client_id'     => $client_id,
-        'client_secret' => $client_secret,
-        'username'      => $username,
-        'password'      => $password,
+                'nome'    => 'eConti',
+                'email'     => static::$EMAIL,
+                'senha' => $password,
+                'username'      => $username,
+                'entesAutorizados'      => array(static::$CNPJ_SEFAZ_PROFISCO, static::$CNPJ_SEFAZ_TESOURO),
         ];
         
-        return getRequisicaoTCE($payload, $token_url);         
         
-        
-        /*$IS_VALIDACAO_CERTIFICADO_PNCP_ATIVO = true;
-        $url = acessoPNCP::getServidorAPI(array(true));
-        $retorno = enviarRequisicaoComToken(acessoPNCP::getArrayUserESenha($fonte), "access_token", $url, true, true, $IS_VALIDACAO_CERTIFICADO_PNCP_ATIVO);
-        
-        //varDumpAdmin("RETORNO SOLIC.TOKEN $retorno");
-        $token = getStringAposConector($retorno, "Bearer ", 1);
-        $token = getStringAposConector($token, "expires", 0);
-        $token = trim($token);
-        
-        varDumpAdmin("chamou o token '$token'");
-        
-        
-        return $token;*/
+        $token_url = static::getServidorAPI(array(true, $cnpj));
+        $token = static::getTokenPNCP($username, $password);        
+        //$retorno = getRequisicaoTCE($payload, $token_url);       
+        return $token;
     }
     
     static function getArrayUserESenha($fonte){
@@ -165,6 +200,7 @@ class acessoPNCP extends acessoSistemasExternos{
     static function getServidorAPI($arrayparam, $url=null){
         $islogin = $arrayparam[0];
         $cnpj = $arrayparam[1];
+        //$idSistema = $arrayparam[2];
         //$cnpj = acessoPNCP::$CNPJ_SEFAZ_TESOURO;
         
         //static $BASE_URL_TREINA = "https://treina.pncp.gov.br/api/pncp";
@@ -175,7 +211,7 @@ class acessoPNCP extends acessoSistemasExternos{
         }
         $SERVER = $baseurl . acessoPNCP::$CAMINHO_URL_API;
         
-        if($islogin){
+        if($islogin){ 
             $url = "/v1/usuarios/login";
         }else if(!isAtributoValido($url)){
             //vai pra contratos
@@ -226,6 +262,9 @@ class acessoPNCP extends acessoSistemasExternos{
         
         $vocontratoinfo = new voContratoInfo();
         $vocontratoinfo->getDadosBanco($registro);
+        
+        $voARP = new voARP();
+        $voARP->getDadosBanco($registro);
         
         acessoPNCP::normalizaDadosAlternativos($vocontratoinfo, $arrayDadosAlternativosTeste);
         
@@ -285,7 +324,20 @@ class acessoPNCP extends acessoSistemasExternos{
              "dataVigenciaFim": "2021-07-24" NAO OBRIGATORIO
              )*/
             
-        }else{
+        }else{            
+            $isARP = isContratoARP($vocontratoinfo);
+            $inCaracteristicasARP = $voARP->inCaracteristicas;
+            /*throw new excecaoGenerica("CAAAAAAAALMA - confirme primeiro se as info de ARP estao corretas.
+                    <br>Flag é contrato de ARP '$isARP' "
+                    . "<br>InCaracteristicas ARP '$inCaracteristicasARP'");*/
+            
+            if($isARP){
+                //sequencial da ATA no PNCP
+                $retorno["sequencialAta"]= 'X';
+                              
+                $isNaoParticipante = existeItemNoArrayOuString(dominioCaracteristicasARP::$CD_UG_PARTICIPANTE_NAO, $inCaracteristicasARP);
+                $retorno["frutoAdesao"]= $isNaoParticipante;
+            }
             $retorno["objetoContrato"]= $objeto;
             $retorno["numeroContratoEmpenho"]= getCodigoContratoPNCP($vocontrato);
         }

@@ -3747,6 +3747,8 @@ function validarEventoContratoEscopo($vocontratoevento, $vocontratoinfo, $inCara
  */
 function validarCaracteristicasDemandaContrato($vocontrato, $voDemanda){
     $isMater = isMaterContrato($vocontrato);
+    $isAlteracaoVlUnitario = existePeloMenosUmItemNoArrayOuString(array_keys(dominioTipoDemandaContrato::getColecaoAlteraVLUnitario()), $voDemanda->tpDemandaContrato);
+    //throw new excecaoGenerica("is alteracao '$isAlteracaoVlUnitario'" . " tpdemanda " . $voDemanda->tpDemandaContrato);
     $vocontratoevento = new voContratoEvento();
     $vocontratoevento->vocontrato = clone $vocontrato;
     $colecaoContratoEv = getColecaoContratoEvento($vocontratoevento, true);
@@ -3756,7 +3758,8 @@ function validarCaracteristicasDemandaContrato($vocontrato, $voDemanda){
         $qtdEventos = getNumQtdContratoEventosPorTipoEvento($colecaoContratoEv);
         $qtdtipoContratoMod = dominioTipoDemandaContrato::getNumChavesColecaoNoArrayOuStrSeparador(
                 array_keys(dominioTipoDemandaContrato::getColecaoDemandaContratoExecucaoObrigatorioSemProrrog()), $voDemanda->tpDemandaContrato, true);
-        if($isMater){
+        if($isMater && !$isAlteracaoVlUnitario){
+            //MARRETA
             //issto porque nao ha tipo demanda contrato MATER (deveria ter) haahahah
             $qtdtipoContratoMod++;
         }
@@ -3827,40 +3830,7 @@ function validaDemandaContratoEvento($vocontrato, $voDemanda, $isFechamentoDeman
 		}else{			
 			$isApostilamento = $vocontrato->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO;
 			
-			if($temRegistroValidado){			
-			/*
-			$vocontratoevento = new voContratoEvento();
-			$vocontratoevento->vocontrato = clone $vocontrato;
-			 $colecaoContratoEv = getColecaoContratoEvento($vocontratoevento, true);
-			if(!isColecaoVazia($colecaoContratoEv)){
-				//var_dump($colecaoContratoEv);
-				//$qtdEventos = sizeof($colecaoContratoEv);
-				$qtdEventos = getNumQtdContratoEventosPorTipoEvento($colecaoContratoEv);
-				$qtdtipoContratoMod = dominioTipoDemandaContrato::getNumChavesColecaoNoArrayOuStrSeparador(
-						array_keys(dominioTipoDemandaContrato::getColecaoDemandaContratoExecucaoObrigatorioSemProrrog()), $voDemanda->tpDemandaContrato, true);
-				if($isMater){
-					//issto porque nao ha tipo demanda contrato MATER (deveria ter) haahahah
-					$qtdtipoContratoMod++;
-				}
-				//$vocontratoDemanda = new vocontrato();
-				if($qtdtipoContratoMod != $qtdEventos){
-					$msg = "Necessário regularizar o presente termo na função '".voContratoEvento::getTituloJSP()
-					."', ou as características da própria demanda. <br>Há diferença na quantidade de registro(s): Demanda: $qtdtipoContratoMod | Eventos: $qtdEventos .";
-					$msg .= "<br>Verifique, inclusive, se os eventos foram corretamente indicados na demanda, no termo e em eventos.";
-					
-					$dsTpDemandaContrato = $voDemanda->tpDemandaContrato;
-					$dsTpDemandaContrato = dominioTipoDemandaContrato::getDescricaoColecaoChave($dsTpDemandaContrato, false, dominioTipoDemandaContrato::getColecaoAntiga());
-						
-					//var_dump($dsTpDemandaContrato);
-					$msg .= "<br>'$dsTpDemandaContrato'";
-					$msg .= "|" . $vocontrato->getCodigoContratoFormatado(true);
-					throw new excecaoGenerica($msg);
-				}
-				
-				//varDumpAdmin($colecaoContratoEv);
-				//como eh ordenado em descrescente, pega o primeiro
-				$registro = $colecaoContratoEv[0];*/				
-				
+			if($temRegistroValidado){				
 				$vocontratoevTemp = voContratoEvento::getVODeRegistroBanco($registro);
 				if($isFechamentoDemanda){
 					voContratoEvento::validarDadosEntidadeVO($vocontratoevTemp);

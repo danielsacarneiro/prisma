@@ -520,13 +520,12 @@ class dbDemandaTramitacao extends dbprocesso {
 		    //varDumpAdmin($vo->getNmClassVO());
 		    
 			$voDemanda = new voDemanda ();
+			//mapeamento para o caso de mal funcionamento $vo deve ser instancia de tramitacao
 			if($vo instanceof voDemandaTramitacao){
 			    $voDemanda = $vo->getVOPai ();
 			}else{
 			    throw new excecaoGenerica("erro de atribuicao de " . $vo->getNmClassVO());
-			}
-			
-			//throw new excecaoGenerica("ERRO GERAL");
+			}		
 			
 			$voDemanda->dbprocesso->cDb = $this->cDb;
 												
@@ -1436,7 +1435,7 @@ class dbDemandaTramitacao extends dbprocesso {
 		if(voDemanda::$IN_HABILITAR_UPLOAD_SEI){
 			//$vo = new voDemandaTramitacao();
 			$incarac = $vo->inCaracteristicas;
-			$isUploadSEI = existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasDemandaTram::getColecao()), $incarac);
+			$isUploadSEI = existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasDemandaTram::getColecaoUpLoadSEI()), $incarac);
 			if($isUploadSEI){	
 
 				$vodoc = $this->voDocUploadSEI;				
@@ -1532,7 +1531,7 @@ class dbDemandaTramitacao extends dbprocesso {
 					}    					
 				}else{
 					$msg = "Erro no upload automático ao SEI.";
-					throw new excecaoGenerica("Documento inválido.<br>ORIENTAÇÃO:$msg");
+					throw new excecaoGenerica("Documento inválido:<br>$msg");
 				}
 			}	
 		}

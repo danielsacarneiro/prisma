@@ -16,6 +16,7 @@ Class dominioProrrogacaoContrato extends dominio{
 	static $CD_NOVA_LEI_LICITACOES_SERV_CONTINUOS_ART107 = 11;
 	static $CD_NOVA_LEI_LICITACOES_ESCOPO_ART111 = 12;
 	static $CD_BID = 13;
+	static $CD_NOVA_LEINLC_PRAZO_INDETERMINADO = 14;
 	
 	static $CD_NAO_SEAPLICA = 99;
 	
@@ -34,7 +35,8 @@ Class dominioProrrogacaoContrato extends dominio{
 	static $DS_NOVA_LEI_LICITACOES_SERV_CONTINUOS_ART107 = "NLLC (art. 107)-Serv.Contínuos(10anos)";
 	static $DS_IMPRORROGAVEL = "Lei.8666/93(Não.Prorrog.)";
 	static $DS_IMPRORROGAVEL_NLC = "NLLC(Não.Prorrog.)";
-	static $DS_NOVA_LEI_LICITACOES_ESCOPO_ART111 = "NLLC (art. 111)-Escopo";	
+	static $DS_NOVA_LEI_LICITACOES_ESCOPO_ART111 = "NLLC (art. 111)-Escopo";
+	static $DS_NOVA_LEINLC_PRAZO_INDETERMINADO = "NLLC (art. 109)-Prazo indeterminado/Monopólio";
 	
 	// ...............................................................
 	// Construtor
@@ -54,7 +56,8 @@ Class dominioProrrogacaoContrato extends dominio{
 				self::$CD_NOVA_LEI_LICITACOES_SERV_CONTINUOS => self::$DS_NOVA_LEI_LICITACOES_SERV_CONTINUOS,
 				self::$CD_NOVA_LEI_LICITACOES_SERV_CONTINUOS_ART107 => self::$DS_NOVA_LEI_LICITACOES_SERV_CONTINUOS_ART107,
 				self::$CD_NOVA_LEI_LICITACOES_ESCOPO_ART111 => self::$DS_NOVA_LEI_LICITACOES_ESCOPO_ART111,
-				self::$CD_IMPRORROGAVEL_NLC => self::$DS_IMPRORROGAVEL_NLC,
+		        self::$CD_NOVA_LEINLC_PRAZO_INDETERMINADO => self::$DS_NOVA_LEINLC_PRAZO_INDETERMINADO,
+		        self::$CD_IMPRORROGAVEL_NLC => self::$DS_IMPRORROGAVEL_NLC,
 		        self::$CD_BID => dominioLeiRegramentoPL::$DS_LEI_BID_BIRD,
 				//self::$CD_NAO_SEAPLICA  => self::$DS_NAO_SEAPLICA,
 		);
@@ -125,7 +128,8 @@ Class dominioProrrogacaoContrato extends dominio{
 				self::$CD_NOVA_LEI_LICITACOES,
 				self::$CD_NOVA_LEI_LICITACOES_SERV_CONTINUOS,
 				self::$CD_NOVA_LEI_LICITACOES_SERV_CONTINUOS_ART107,
-				self::$CD_NOVA_LEI_LICITACOES_ESCOPO_ART111,
+		        self::$CD_NOVA_LEINLC_PRAZO_INDETERMINADO,
+		        self::$CD_NOVA_LEI_LICITACOES_ESCOPO_ART111,
 		);
 		
 		if($comOpcaoImprorrog){

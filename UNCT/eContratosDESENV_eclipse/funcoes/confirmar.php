@@ -33,6 +33,7 @@ try{
     setCabecalhoPorNivel($titulo,1);
     
     $funcao = @$_POST["funcao"];
+    
     $forcarBotaoFechar = getAtributoHTMLGETouPOST("forcarFechar");
     
     if(!isAtributoValido($funcao)){

@@ -974,10 +974,10 @@ function iniciar(){
             <TD class="campoformulario" colspan=3>
             <?php 
             $nmAtrib = vocontrato::$nmAtrDtGarantiaInicial;
-            echo getInputTextData($nmAtrib, $nmAtrib, $voContrato->dtGarantiaInicialSQL);
+            echo getInputTextData($nmAtrib, $nmAtrib, getData($voContrato->dtGarantiaInicialSQL));
             $nmAtrib = vocontrato::$nmAtrDtGarantiaFinal;
-            echo " a " . getInputTextData($nmAtrib, $nmAtrib, $voContrato->dtGarantiaFinalSQL);            
-            $numDiasGarantia = getQtdDiasEntreDatas($voContrato->dtExecucaoInicialSQL, $voContrato->dtExecucaoFinalSQL, false);
+            echo " a " . getInputTextData($nmAtrib, $nmAtrib, getData($voContrato->dtGarantiaFinalSQL));            
+            $numDiasGarantia = getQtdDiasEntreDatas($voContrato->dtGarantiaInicialSQL, $voContrato->dtGarantiaFinalSQL, false);
             ?>		
             	<INPUT type="text" 
             	       id="<?=vocontrato::$ID_REQ_NumDiasGarantia?>" 

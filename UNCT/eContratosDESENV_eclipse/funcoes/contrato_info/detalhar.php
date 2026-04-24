@@ -183,7 +183,7 @@ function iniciar(){
 	            	. dominioSimNao::getHtmlDetalhamentoRadio(voContratoInfo::$nmAtrInTemGarantia, voContratoInfo::$nmAtrInTemGarantia, $vo->inTemGarantia);
 	            
 	            	$inPendencias = $vo->inPendencias;
-	            	varDumpAdmin($inPendencias);
+	            	//varDumpAdmin($inPendencias);
 	            	$temPendencias = isAtributoValido($inPendencias);
 	            	$dsPendencias = "Pendências";
 	            	if($temPendencias){

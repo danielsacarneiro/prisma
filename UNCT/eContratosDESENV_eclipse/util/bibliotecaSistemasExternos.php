@@ -174,6 +174,17 @@ function consultarContratoTCE($array, $levantarExcecao=true){
     return $retornoPL;
 }
 
+function consultarProcessoContratacaoGeral($cdFuncaoSistema, $array, $levantarExcecao=true){
+    if(constantes::$CD_FUNCAO_PUBLICAR_TCE == $cdFuncaoSistema){
+        $array = consultarProcessoContratacaoTCE($array, $levantarExcecao);
+    }elseif (constantes::$CD_FUNCAO_PUBLICAR_PNCP == $cdFuncaoSistema){
+        $array = consultarProcessoContratacaoPNCP($array, $levantarExcecao);
+    }else{
+        throw new excecaoGenerica("Sistema Externo não identificado para publicação.");
+    }
+    return $array;
+}
+
 function consultarProcessoContratacaoTCE($array, $levantarExcecao=true){
     /**
      ${BASE_URL}/api/webservice/processo-licitatorios?id=123&unidadeJurisdicionada=999004 ou

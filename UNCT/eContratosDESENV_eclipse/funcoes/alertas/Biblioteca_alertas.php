@@ -70,8 +70,6 @@ function getCorpoMensagemDemandaContratoArray($pArray) {
 	$isAlertaPrioritario = $pArray[5];
 	$isMudarCorPorSituacaoDemanda = $pArray[6];
 	
-	//$colunas = incluirColunaColecao($colunas, 'SEI', voDemanda::$nmAtrProtocolo);
-	
 	$funcaoformataSEI = "formatarSEI";
 	if($isAlertaPrioritario){
 		//$funcaoformataSEI = "formatarSEICorTextoBranco";
@@ -81,6 +79,7 @@ function getCorpoMensagemDemandaContratoArray($pArray) {
 			constantes::$CD_COLUNA_CHAVE => 'SEI',
 			constantes::$CD_COLUNA_TP_VALIDACAO => $funcaoformataSEI, 
 			constantes::$CD_COLUNA_VALOR => voDemanda::$nmAtrProtocolo,
+	        constantes::$CD_COLUNA_HTML_TD => "nowrap",
 			//constantes::$CD_COLUNA_VALOR => filtroConsultarContratoConsolidacao::$NmColSEIDemTramitacao,
 	);
 
@@ -205,6 +204,8 @@ function getCorpoMensagemPorColecaoArray($pArray) {
 
 				foreach ($colunasAExibir as $coluna){
 					$coluna_valor = $registro[$coluna[constantes::$CD_COLUNA_VALOR]];
+					
+					$coluna_html_td = $coluna[constantes::$CD_COLUNA_HTML_TD];					
 					$colunaTipoDado = $coluna[constantes::$CD_COLUNA_TP_DADO];
 					
 					if(constantes::$CD_TP_DADO_DATA == $colunaTipoDado){
@@ -291,8 +292,12 @@ function getCorpoMensagemPorColecaoArray($pArray) {
 							}
 						}
 						$coluna_valor = $contrato;
-					}						
-					$mensagem .= "<TD class='$classColuna'>". $coluna_valor ."</TD>\n";
+					}		
+					
+					if(isAtributoValido($coluna_html_td)){
+					    $coluna_html_td = " $coluna_html_td ";
+					}
+					$mensagem .= "<TD class='$classColuna'$coluna_html_td>". $coluna_valor ."</TD>\n";
 				}				
 
 				$mensagem .= "</TR>\n";

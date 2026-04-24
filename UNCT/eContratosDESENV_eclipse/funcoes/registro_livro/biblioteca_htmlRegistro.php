@@ -416,9 +416,9 @@ function getDadosPublicacaoContratoArray($array) {
 		$vocontratotemp = vocontrato::getVODeRegistroBanco($registrobanco);
 		$vocontratoinfo = new voContratoInfo();
 		$vocontratoinfo->getDadosBanco($registrobanco);
-		if($vocontratoinfo->cdRegramentoPL != dominioLeiRegramentoPL::$CD_LEI_8666){
+		/*if($vocontratoinfo->cdRegramentoPL != dominioLeiRegramentoPL::$CD_LEI_8666){
 		    throw new excecaoGenerica("Apenas contratos da Lei 8666/93 seguirão para publicação no DOE.", 0, null, $vocontratoinfo);
-		}
+		}*/
 		
 		//$vocontratotemp = new vocontrato();
 		if(!$isValidacaoDemanda && isAtributoValido($vocontratotemp->dtPublicacao)){

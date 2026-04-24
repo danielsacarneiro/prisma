@@ -530,6 +530,7 @@ class dbcontrato extends dbprocesso {
 		    "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrInCaracteristicas,
 			"$nmTabelaContratoInfo." . voContratoInfo::$nmAtrInVariosItens,
 			"$nmTabelaContratoInfo." . voContratoInfo::$nmAtrProcLicitatorio,
+		    "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrInPrazoProrrogacao,
 			"$nmTabelaContratoMater." . vocontrato::$nmAtrDtVigenciaInicialContrato . " AS " . vocontrato::$NmColDtInicioVigenciaMater,
 		    "$nmTabelaContratoMater." . vocontrato::$nmAtrIdRemessaTCE . " AS " . filtroManterContrato::$NmColIdRemessaTCEMater,
 			getSQLCOALESCE($arrayCoalesceResponsavel, vocontrato::$nmAtrGestorPessoaContrato),
@@ -1048,9 +1049,11 @@ class dbcontrato extends dbprocesso {
 		    }
 		}	
 		
+		//$vocontratoinfotemp = new voContratoInfo();
 		$tratarComoApost = $isApost && !$isApostComoTA;
+		$isPrazoVigenciaIndeterminado = $vocontratoinfotemp->inPrazoProrrogacao == dominioProrrogacaoContrato::$CD_NOVA_LEINLC_PRAZO_INDETERMINADO;
 		if($isContratoAssinado){
-		    if(!isAtributoValido($dtiniciovigencia) || !isAtributoValido($dtfimvigencia)){
+		    if(!isAtributoValido($dtiniciovigencia) || (!$isPrazoVigenciaIndeterminado && !isAtributoValido($dtfimvigencia))){
 		        throw new excecaoAtributoObrigatorio("Período de vigência obrigatório!");
 		    }
 		    
@@ -1304,6 +1307,20 @@ class dbcontrato extends dbprocesso {
 			//$vo = new vocontrato();
 			$vo->setMsgComplementarRetornoTela($msg, false);
 			
+		}
+		
+		$dtFimExecucao = getData($vo->dtExecucaoFinalSQL); 
+		if(isAtributoValido($dtFimExecucao) && isAtributoValido($dtfimvigencia)){
+		    if(compararDatas($dtFimExecucao, $dtfimvigencia) == -1){
+		        throw new excecaoAtributoInvalido("Data de fim de execução '$dtFimExecucao' não pode ser maior que a data de fim de vigência '$dtfimvigencia'!");		        
+		    }
+		}
+		
+		$dtFimGarantia = getData($vo->dtGarantiaFinalSQL);
+		if(isAtributoValido($dtFimGarantia) && isAtributoValido($dtfimvigencia)){
+		    if(compararDatas($dtFimExecucao, $dtfimvigencia) != 0){
+		        throw new excecaoAtributoInvalido("Data de fim de garantia '$dtFimGarantia' deve ser igual ao fim de vigência '$dtfimvigencia'!");
+		    }
 		}
 		
 		//$vo = new vocontrato();				

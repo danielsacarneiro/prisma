@@ -15,12 +15,7 @@ class acessoSistemasExternos {
     static $CNPJ_SAD = "10572022000180";
     
     static $CD_UNIDADE_DILC = "2202";
-    
-    static $LOGIN = "c100a62f-bde6-49e5-ba67-6a3bbf99f8c6";
-    static $LOGIN_PROFISCO = "83430885-46b1-443b-8fba-76284d7d5034";
-    static $SENHA = "owS1CEKhv8uSSY8o";
-    static $SENHA_PROFISCO = "EoDrURtgRHKEEf8A";
-    
+        
     static $NOME = "SECRETARIA DA FAZENDA DO ESTADO DE PERNAMBUCO";
     static $EMAIL = "daniel.ribeiro@sefaz.pe.gov.br";
     
@@ -50,7 +45,21 @@ class acessoSistemasExternos {
     static $CD_METODO_PUT = 2;
     static $CD_METODO_DELETE = 3;
     static $CD_METODO_GET = 4;
+    
+    static function getDsSistemaExterno($cdFuncaoSistema){
+        return "Sistema Externo '$cdFuncaoSistema'";
+    }
         
+    static function getTokenAcessoGeral($cdFuncaoSistema, $registro){
+        if(constantes::$CD_FUNCAO_PUBLICAR_TCE == $cdFuncaoSistema){
+            $token = acessoRemessaTCE::getTokenAcesso($registro);
+        }elseif (constantes::$CD_FUNCAO_PUBLICAR_PNCP == $cdFuncaoSistema){
+            $token = acessoPNCP::getTokenAcesso($registro);
+        }else{
+            throw new excecaoGenerica("Sistema Externo não identificado para publicação.");
+        }        
+        return $token;
+    }
     /**
      *
      * @param string $cdendpoint

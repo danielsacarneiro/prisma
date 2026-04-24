@@ -685,7 +685,7 @@ function iniciar(){
 	            	$cdPessoaGestor = voContratoInfo::$nmAtrCdPessoaGestor;
 	            	$cdPessoaFiscal = voContratoInfo::$nmAtrCdPessoaFiscal;
 	            	$mailgestor = $colecao[filtroManterContratoInfo::$NmColEmailGestor];
-	            	if(!isOrgaoEmailIgual($mailgestor, "sefaz")){
+	            	if(isAtributoValido($mailgestor) && !isOrgaoEmailIgual($mailgestor, "sefaz")){
 	            	    $valueindicadorInter = "S";
 	            	}
 	            	echo getInputHidden($idCampoIndicacaoInterveniencia, $idCampoIndicacaoInterveniencia, $valueindicadorInter);

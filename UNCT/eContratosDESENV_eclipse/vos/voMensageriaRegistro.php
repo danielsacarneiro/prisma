@@ -407,7 +407,7 @@ class voMensageriaRegistro extends voentidade {
 	 * @param voDemanda $vo
 	 * @return string
 	 */
-	static function getMensagemConclusaoDemanda($vo){	    
+	static function enviarMensagemConclusaoDemanda($vo){	    
 	    $arrayemail = getEmailGestaoContratoArray($vo->getContrato());
 	    if(isColecaoVazia($arrayemail)){
 	        throw new excecaoAtributoObrigatorio("Não há email da gestão do contrato para envio.", null, $vo);
@@ -422,7 +422,7 @@ class voMensageriaRegistro extends voentidade {
 	        $sei = " SEI $sei";
 	    }*/
 	    
-	    $msgConteudoGeral = "<br>Prezado,<br><br>Informamos a conclusão da demanda$sei ". $vodemandatemp->getMensagemRetornoTelaSucesso() . ".";	    
+	    $msgConteudoGeral = "<br>Prezado,<br><br>Informamos a conclusão da ". $vodemandatemp->getMensagemRetornoTelaSucesso() . ".";	    
 	    $msgConteudoGeral .= "<br>Clique " . getLinkTextoVO("AQUI", $vodemandatemp) . " para acessar os detalhes da demanda.";	    
 
 	    //inclui a gestao

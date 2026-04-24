@@ -106,6 +106,10 @@ include_once(caminho_lib. "dbprocesso.obj.php");
   		//para o caso de ser mais de um email cadastrado
   		//$arrayEmailGestor = explode(";", $emailGestor);
   		$arrayEmailGestor = getEmailArrayFormatado($emailGestor);
+  		if($arrayEmailGestor == null){
+  		    $arrayEmailGestor = array();
+  		}
+  		
   		if(isAtributoValido($emailFiscal)){
   			$arrayEmailFiscal = getEmailArrayFormatado($emailFiscal);
   			$arrayEmailGestor = array_merge($arrayEmailGestor, $arrayEmailFiscal);

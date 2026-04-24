@@ -1186,6 +1186,16 @@ include_once ("voProcLicitatorio.php");
 	        $conector = $conectorTemp;
 	    }
 	    
+	    if(isAtributoValido($this->dtExecucaoInicialSQL)){
+	        $retorno .= $conector . "Exec.Inicio:" . getData($this->dtExecucaoInicialSQL);
+	        $conector = $conectorTemp;
+	    }
+	    
+	    if(isAtributoValido($this->dtExecucaoFinalSQL)){
+	        $retorno .= $conector . "Exec.Fim:" . getData($this->dtExecucaoFinalSQL);
+	        $conector = $conectorTemp;
+	    }
+	    
 	    if($comValor && isAtributoValido($this->vlGlobalSQL)){
 	        $retorno .= $conector . "Vl.Global: " . getMoeda($this->vlGlobalSQL);
 	        $conector = $conectorTemp;
