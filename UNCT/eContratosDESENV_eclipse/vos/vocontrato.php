@@ -142,6 +142,7 @@ include_once ("voProcLicitatorio.php");
         static $nmAtrNumPrazo = "ct_numprazo";
         
         static $nmAtrIdRemessaTCE = "ct_idremessatce";
+        static $nmAtrIdPNCP = "ct_idPNCP";
         static $nmAtrFundamentacaoLegal = "ct_fundamentacaolegal";        
 		
 		var $sq;
@@ -458,18 +459,8 @@ include_once ("voProcLicitatorio.php");
     	
     	//a validacao do remessa se dá com o fechamento da demanda
     	//para verificar se o id eh obrigatorio ou nao
-    	if(isIncluirSistemaExterno($this)){
-    	    $colecao = consultarDadosContratoEcontiTCE($this);
-    	    $temlicon = !isColecaoVazia($colecao);
-    	    if($temlicon){
-    	        $vocontratolicon = new voContratoLicon();
-    	        $vocontratolicon->getDadosBanco($colecao[0]);
-    	        $situacao = $vocontratolicon->situacao;
-    	        $temliconvalido = in_array($situacao, array_keys(dominioSituacaoContratoLicon::getColecaoIncluidoSucesso()));
-    	    }
-    	    if(!$temliconvalido){
-    	        $retorno["Id.Remessa.TCE"] = $this->idRemessaTCE;
-    	    }    	    
+    	if(!isInclusaoSistemasExternosValida($this)){
+    	   $retorno["Id.Remessa.TCE"] = $this->idRemessaTCE;
     	}  
     	
     	//throw new excecaoGenerica(toString($retorno));
@@ -500,11 +491,14 @@ include_once ("voProcLicitatorio.php");
     	//conforme boletim PGE TAC nao publicamos
     	//Considerando que o boletim PGE 10/2022 sumariza o TAC e nada menciona a respeito da obrigatoriedade da publicação, manteremos sem publicacao
     	//apostilamento nao publica, eh mera declaracao 
-    	$isPublicaTermo = !$isApost && in_array($this->cdEspecie, dominioEspeciesContrato::getColecaoTermosPublicacao($caracteristicasTermo)) && $this->tipo != dominioTipoContrato::$CD_TIPO_TAC;    	   	
+    	$isPublicaTermo = !$isApost && in_array($this->cdEspecie, dominioEspeciesContrato::getColecaoTermosPublicacao($caracteristicasTermo)) 
+    	&& $this->tipo != dominioTipoContrato::$CD_TIPO_TAC;    	   	
+    	
+    	$isNaoValidaDocsTram = existeItemNoArrayOuString(dominioCaracteristicasDemandaTram::$CD_NAO_VALIDA_DOCS, $vodemanda->inCaracteristicas);
     	
     	if($isSUiGeneres){
     		$this->acrescentarMsgComplementarRetornoTela("Contrato '".dominioCaracteristicasContratoInfo::$DS_CONTRATO_SUIGENERIS."' não valida Dt.Publicação.");
-    	}else if($isPublicaTermo){
+    	}else if($isPublicaTermo && !$isNaoValidaDocsTram){
     		$retorno["Dt.Publicacao"] = $this->dtPublicacao;
     	}    	 
     	
@@ -1209,6 +1203,14 @@ include_once ("voProcLicitatorio.php");
 	    return  $retorno;
 	}
 	
+	function getCodigoTermoPadrao($removerBarraArquivo=false){
+	   $retorno = $this->getCodigoContratoFormatado(true,true, false, false);
+	   if($removerBarraArquivo){
+	       $retorno = str_replace("/", "-", $retorno);
+	       $retorno = str_replace("\\", "-", $retorno);
+	   }
+	   return $retorno;
+	}
 	/**
 	 * exibicao padrao HTML do codigo contrato
 	 * @return string

@@ -1330,6 +1330,24 @@ class dbprocesso {
 		// return getDecimalSQL ( $param );
 		return $this->getValorAtributo ( $param, "getDecimalSQL" );
 	}
+	
+	function getVarComoDataHoraMinuto($dataBrasileira) {
+	    $retorno = $this->getDataHoraSQL($dataBrasileira);
+	    return "'$retorno'";	    
+	}
+	function getDataHoraSQL($dataBrasileira) {
+	    if (empty($dataBrasileira)) {
+	        return null;
+	    }	    
+	    // Cria o objeto DateTime especificando o formato de entrada exato
+	    $dataHora = DateTime::createFromFormat('d/m/Y H:i', $dataBrasileira);	    
+	    // Se a string for inválida, retorna falso
+	    if (!$dataHora) {
+	        throw new excecaoAtributoInvalido("Formato data hora inválido '$dataBrasileira' ");
+	    }
+	    // Retorna no formato padrão do MySQL (adicionando os segundos como 00)
+	    return $dataHora->format('Y-m-d H:i:00');
+	}
 
 	/**
 	 *
@@ -1494,6 +1512,12 @@ class dbprocesso {
 		return $retorno;
 	}
 
+	/**
+	 * 
+	 * @param string $param
+	 * @deprecated usar converterExcelParaDecimal
+	 * @return string|number
+	 */
 	function getDecimalLinhaImportacaoExcel($param) {
 		$retorno = "null";
 		$valor = str_replace ( ".", "", "$param" );

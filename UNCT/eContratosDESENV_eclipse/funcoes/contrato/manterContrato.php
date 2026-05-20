@@ -32,7 +32,7 @@ if($isInclusao){
     $classChaves = "camporeadonly";
     $readonlyChaves = "readonly";
 	
-	$voContrato->getVOExplodeChave($chave);
+	$voContrato->getVOExplodeChave();
 	$isHistorico = ($voContrato->sqHist != null && $voContrato->sqHist != "");
 	
 	$dbprocesso = new dbcontrato();				
@@ -497,11 +497,14 @@ function getChaveVOContrato(){
 }
 
 function setDtVigenciaAssinaturaApost(){
+	var nmCampoCaracteristicas = "<?=$nmCampoCarac?>";
+	var isprorrogacao = isItemCheckBoxSelecionado(nmCampoCaracteristicas, "<?=dominioTipoDemandaContrato::$CD_TIPO_PRORROGACAO?>");
+
 	var campoEspecie = getElementByIdValido("<?=vocontrato::$nmAtrCdEspecieContrato?>");
 	var campoDtAssinatura = getElementByIdValido("<?=vocontrato::$nmAtrDtAssinaturaContrato?>");
 	var campoDtIniVigencia = getElementByIdValido("<?=vocontrato::$nmAtrDtVigenciaInicialContrato?>");
 	var isapost = campoEspecie.value == "<?=dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO?>";
-	if(isapost && campoDtAssinatura.value != null){
+	if(isapost && campoDtAssinatura.value != null && !isprorrogacao){
 		exibirMensagem("Alterando Data Vigência Inicial!");
 		campoDtIniVigencia.value = campoDtAssinatura.value;
 		getDiferencaDiasVigencia();
@@ -1078,7 +1081,11 @@ function iniciar(){
 	            <TH class="campoformulario" width="1%" nowrap>Sistemas.Externos:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            <?php
-	            echo getComponenteCamposSisteasExternos($voContrato, false, "", true);
+	            $textoajuda = getTextoFundamentacaoLegalMater($voContratoInfo, $voContrato);
+	            if(isAtributoValido($textoajuda)){
+	                $textoajuda = "<b>Verifique as sugestões para fundamentação legal a seguir para termo MATER</b>:<br>$textoajuda";
+	            }
+	            echo getComponenteCamposSisteasExternos($voContrato, false, "", true) . $textoajuda;
 				?>
 	            </TD>
         </TR>			

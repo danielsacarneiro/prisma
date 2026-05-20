@@ -224,14 +224,14 @@ async function publicar(funcao){
 	} */
 
 	var isProfisco = "<?=dominioTipoContrato::$CD_TIPO_PROFISCO?>" == getTpContratoChave(chave);
-	if(isProfisco){
+	/*if(isProfisco){
 		if(isPNCP){
 			resultconfirm = await meuConfirmPersonalizado("Para contratos PROFISCO, apenas PL´s na modalidade 'PREGÃO' são registrados no PEINTEGRADO, e, portanto, no PNCP. Deseja continuar?");
 			if(!resultconfirm){
 				return false;	 
 			}				
 		}
-	}
+	}*/
 
 	resultconfirm = await meuConfirmPersonalizado("A confirmação efetivará a publicação do termo no portal '"+funcao+"'. Deseja continuar?");
 	if(!resultconfirm){
@@ -771,7 +771,8 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	            	//getCampoDadosProcLicitatorioComCPL($filtro->voproclic);
 	            	$arrayPL[] = $filtro->voproclic;
 	            	$arrayPL[3] = true;
-	            	$arrayPL[6] = $arrayPL[7] = true;	            	
+	            	$arrayPL[6] = $arrayPL[7] = true;
+	            	$arrayPL[8] = $filtro->inExcetoModalidadePL;
 	            	getCampoDadosProcLicitatorioArray($arrayPL);	            		            	
 	            ?>
 	            </TD>	            

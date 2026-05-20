@@ -197,6 +197,17 @@ function isDataSQLValida($dataSQL, $levantaexcecao = false, $temaspas=false, $is
 	return $retorno;
 }
 
+function getDataHoraBrasil($dataMysql) {
+    // Verifica se a data não está vazia
+    if (empty($dataMysql)) {
+        return 'N/A';
+    }    
+    // Cria um objeto DateTime com a data do banco
+    $dataHora = new DateTime($dataMysql);    
+    // Formata para o padrão brasileiro (dia/mês/ano hora:minuto)
+    return $dataHora->format('d/m/Y H:i');
+}
+
 function getDataHoraParam($dataSQL, $temHora, $levantaexcecao = true) {
 	$retorno = null;
 	if ($dataSQL != null){
@@ -630,14 +641,15 @@ function compararDatas($datainihtml, $datafimhtml){
 	$data1 = DateTime::createFromFormat ('d/m/Y', $datainihtml);
 	$data2 = DateTime::createFromFormat ('d/m/Y', $datafimhtml);
 	
+	$periodo = "'$datainihtml' a '$datafimhtml'";
 	/** Testa se sao validas */
 	if (!($data1 instanceof DateTime)) {
-		throw new excecaoAtributoInvalido("Data1 de entrada invalida![$data1]");
+		throw new excecaoAtributoInvalido("Parâmetro Data1 invalido! Convertido '$data1' do período $periodo ");
 	}
 	
 	//echooAdmin(" $datainihtml ");
 	if (!($data2 instanceof DateTime)) {
-		throw new excecaoAtributoInvalido("$datafimhtml $datainihtml Data2 invalida![$data2]");
+		throw new excecaoAtributoInvalido("Parâmetro Data2 invalido! Convertido '$data2' do período $periodo ");
 	}
 	
 	$retorno = 0;	
@@ -816,54 +828,6 @@ function converterDatasExtensoParaPadrao(string $texto): array
     
     return $datasEncontradas;
 }
-/*function converterDatasExtensoParaPadrao(string $texto): array
-{
-    $datasEncontradas = [];
-    
-    // Expressão regular para encontrar o padrão "DIA de MES de ANO"
-    // - \b: Limite de palavra para garantir que não pegue partes de outras palavras
-    // - (\d{1,2}): Captura o dia (1 ou 2 dígitos)
-    // - de: A palavra "de"
-    // - ([a-zA-ZçÇãÃáÁéÉíÍóÓúÚ]{3,}): Captura o mês (3 ou mais letras, incluindo acentos)
-    // - de: A palavra "de"
-    // - (\d{4}): Captura o ano (exatamente 4 dígitos)
-    // - i: Torna a busca case-insensitive (não diferencia maiúsculas de minúsculas)
-    $padrao = '/\b(\d{1,2})\s+de\s+([a-zA-ZçÇãÃáÁéÉíÍóÓúÚ]{3,})\s+de\s+(\d{4})\b/i';
-    
-    // Encontra todas as ocorrências que correspondem ao padrão
-    preg_match_all($padrao, $texto, $matches, PREG_SET_ORDER);
-    
-    foreach ($matches as $match) {
-        $diaOriginal   = $match[1]; // Ex: "31"
-        $mesExtenso    = $match[2]; // Ex: "maio"
-        $anoOriginal   = $match[3]; // Ex: "2025"
-        $dataCompletaExtenso = $match[0]; // Ex: "31 de maio de 2025"
-        
-        // Converte o nome do mês para número
-        $mesNumero = mesExtensoParaNumero($mesExtenso);
-        
-        if ($mesNumero !== null) {
-            // Tenta criar um objeto DateTime para validar a data
-            // Usamos sprintf para garantir o formato DD-MM-AAAA
-            $dataString = sprintf('%02d-%02d-%04d', $diaOriginal, (int)$mesNumero, $anoOriginal);
-            
-            try {
-                $objetoData = DateTime::createFromFormat('d-m-Y', $dataString);
-                
-                // Verifica se a data é válida e se os componentes correspondem
-                // (ex: previne "31 de fevereiro de 2024")
-                if ($objetoData && $objetoData->format('d') == $diaOriginal && $objetoData->format('m') == $mesNumero && $objetoData->format('Y') == $anoOriginal) {
-                    $datasEncontradas[] = $objetoData->format('d/m/Y');
-                }
-            } catch (Exception $e) {
-                // Ignora datas que não puderam ser convertidas ou são inválidas
-                // Você pode adicionar um log aqui se quiser registrar essas falhas
-            }
-        }
-    }
-    
-    return $datasEncontradas;
-}*/
 
 /**
  * Converte uma string de data 'dd/mm/aaaa' para o formato 'aaaamm'.
@@ -920,4 +884,42 @@ echo "$texto4\n";
 echo "Datas encontradas (Texto 4):\n";
 print_r($datas4);
 echo "\n---\n\n";*/
+
+function somarOuSubtrairMesesHTML(string $data, int $meses, $operacao="+"): string {
+    $date = DateTime::createFromFormat('d/m/Y', $data);
+    $diaOriginal = (int)$date->format('d');
+    
+    // Adiciona os meses
+    $date->modify($operacao . "$meses months");
+    
+    // Verifica se o dia mudou (ex: de 31 para 03 devido ao mês ser mais curto)
+    if ((int)$date->format('d') !== $diaOriginal) {
+        // Define para o último dia do mês anterior ao "transbordado"
+        $date->modify('last day of previous month');
+    }
+    
+    return $date->format('d/m/Y');
+}
+
+/**
+ * Converte uma string de data/hora para o formato ISO 8601 (PNCP).
+ *
+ * @param string $dataHora Ex: '2026-04-28 12:39:19'
+ * @return string|false Retorna '2026-04-28T12:39:19' ou false em caso de erro
+ */
+function formatarDataHoraPNCP($dataHora) {
+    // Cria o objeto a partir do formato original
+    $dataObj = DateTime::createFromFormat('Y-m-d H:i:s', $dataHora);
+    
+    if ($dataObj === false) {
+        //tenta criar sem as horas
+        $dataObj = DateTime::createFromFormat('Y-m-d', $dataHora);
+    }
+    
+    if ($dataObj === false) {        
+        return false; // Retorna false se o formato de entrada for inválido
+    }    
+    // Retorna no formato com o 'T' separando a data da hora
+    return $dataObj->format('Y-m-d\TH:i:s');
+}
 

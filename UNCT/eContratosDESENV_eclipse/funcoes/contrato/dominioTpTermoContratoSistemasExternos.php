@@ -31,6 +31,7 @@ Class dominioTpTermoContratoSistemasExternos extends dominio{
 	    return array(
 	            dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_ORDEM_PARALISACAO,
 	            dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOADITIVO,
+	            dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_RERRATIFICACAO,
 	    );
 	}	
 	
@@ -38,14 +39,6 @@ Class dominioTpTermoContratoSistemasExternos extends dominio{
 	    return dominioEspeciesContrato::getColecaoTermosEncerramento();
 	}
 
-	/**
-	 * usar o getTipoTermo
-	 * @deprecated
-	 * @return string[]
-	 */	
-	static function getTipoTermoPNCP($vocontrato){
-	    return static::getTipoTermo($vocontrato);
-	}
 	static function getTipoTermo($vocontrato){
 	    //$vocontrato = new vocontrato();
 	    $cdespecie = $vocontrato->cdEspecie;

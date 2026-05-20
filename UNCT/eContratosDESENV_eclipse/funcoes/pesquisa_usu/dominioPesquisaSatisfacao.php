@@ -6,7 +6,7 @@ include_once(caminho_util."dominio.class.php");
       static $DS_PESSIMO = "TRISTE DE VER";
       static $DS_RUIM = "AFF";
       static $DS_OK = "PODE MELHORAR";
-      static $DS_BOM = "OLHA AÍ";
+      static $DS_BOM = "MASSA, VISSE";
       static $DS_OTIMO = "MARAVILHA";
   
 // ...............................................................

@@ -52,12 +52,16 @@ class dbContratoEventoItem extends dbprocesso {
 		$nmTabela = $vo->getNmTabelaEntidade ($isHistorico);
 		$nmTabelaContratoEvento = voContratoEvento::getNmTabelaStatic ( false );
 		$nmTabelaContrato = vocontrato::getNmTabelaStatic ( false );
+		$nmTabelaContratoInfo = voContratoInfo::getNmTabelaStatic ( false );
 		
 		$arrayColunasRetornadasComum = array (
 				"$nmTabela.*",
 				"$nmTabelaContratoEvento." . voContratoEvento::$nmAtrDhUltAlteracao . " AS " . filtroManterContratoEventoItem::$nmColDhUltAlteracaoContratoEvento ,
 				"$nmTabelaContratoEvento." . voContratoEvento::$nmAtrInCaracteristicas . " AS " . filtroManterContratoEventoItem::$nmColInCaracteristicasEvento ,
 				"$nmTabelaContrato." . vocontrato::$nmAtrInCaracteristicas,
+		        
+		        "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrInEscopo,
+		        "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrIndiceReajuste,
 		);
 		
 		$nmTabContratoEventoAtual = filtroManterContratoEventoItem::$nmTabContratoEventoAtual;
@@ -108,6 +112,13 @@ class dbContratoEventoItem extends dbprocesso {
 		$queryFrom .= " AND " . $nmTabelaContrato . "." . vocontrato::$nmAtrCdEspecieContrato . "=" . $nmTabela . "." . vocontrato::$nmAtrCdEspecieContrato;
 		$queryFrom .= " AND " . $nmTabelaContrato . "." . vocontrato::$nmAtrSqEspecieContrato . "=" . $nmTabela . "." . vocontrato::$nmAtrSqEspecieContrato;
 		$queryFrom .= " AND $nmTabelaContrato." . vocontrato::$nmAtrInDesativado . "='N'";
+		 
+		$queryFrom .= "\n LEFT JOIN $nmTabelaContratoInfo ";
+		$queryFrom .= "\n ON ";
+		$queryFrom .= $nmTabelaContratoInfo . "." . vocontrato::$nmAtrAnoContrato . "=" . $nmTabela . "." . vocontrato::$nmAtrAnoContrato;
+		$queryFrom .= " AND " . $nmTabelaContratoInfo . "." . vocontrato::$nmAtrCdContrato . "=" . $nmTabela . "." . vocontrato::$nmAtrCdContrato;
+		$queryFrom .= " AND " . $nmTabelaContratoInfo . "." . vocontrato::$nmAtrTipoContrato . "=" . $nmTabela . "." . vocontrato::$nmAtrTipoContrato;
+		$queryFrom .= " AND $nmTabelaContratoInfo." . voContratoInfo::$nmAtrInDesativado . "='N'";		
 		
 		if($isConsultaContratoAtual){
 			$nmTabContratoEventoItem = voContratoEventoItem::getNmTabela();
@@ -847,10 +858,10 @@ class dbContratoEventoItem extends dbprocesso {
 		$retorno = new voContratoEventoItem();
 		$retorno->sqLote = removerNaoNumericos($sqLote);
 		$retorno->cdItem = removerNaoNumericos($cdefisco);
-		$retorno->qtd = $this->getDecimalLinhaImportacaoExcel ($qtd);
-		$retorno->vlUnitario = $this->getDecimalLinhaImportacaoExcel ($vlUnitario);
-		$retorno->fator = $this->getDecimalLinhaImportacaoExcel ($fator);
-		$retorno->vlItem = $this->getDecimalLinhaImportacaoExcel ($vlItem);
+		$retorno->qtd = converterExcelParaDecimal($qtd);
+		$retorno->vlUnitario = converterExcelParaDecimal ($vlUnitario);
+		$retorno->fator = converterExcelParaDecimal($fator);
+		$retorno->vlItem = converterExcelParaDecimal($vlItem);
 		
 		$retorno->cdUsuarioUltAlteracao = $cdusuimportacao;
 		

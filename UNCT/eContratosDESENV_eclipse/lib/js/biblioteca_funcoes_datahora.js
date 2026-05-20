@@ -2087,4 +2087,56 @@ function formataCampoPeriodoDatasPorPrazo(pCampoChamada, pNmCampoDtInicio, pNmCa
 		}
 		//exibirMensagem("Alterando vigência: necessário confirmar se o novo período informado está correto!");	
 	}
+}// 1. Função que aplica a máscara dinamicamente enquanto o usuário digita
+function mascaraDataHora(input) {
+    let v = input.value;
+
+    // Remove tudo o que não for dígito
+    v = v.replace(/\D/g, "");
+
+    // Aplica a máscara passo a passo dependendo do tamanho do texto
+    if (v.length > 2) v = v.substring(0, 2) + "/" + v.substring(2);
+    if (v.length > 5) v = v.substring(0, 5) + "/" + v.substring(5);
+    if (v.length > 10) v = v.substring(0, 10) + " " + v.substring(10);
+    if (v.length > 13) v = v.substring(0, 13) + ":" + v.substring(13);
+
+    // Limita o tamanho máximo para DD/MM/AAAA HH:MM (16 caracteres)
+    input.value = v.substring(0, 16);
 }
+
+// 2. Função lógica de validação real da data e hora
+function validarDataHoraBR(valor) {
+    const regex = /^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2})$/;
+    const match = valor.match(regex);
+    if (!match) return false;
+
+    const dia = parseInt(match[1], 10);
+    const mes = parseInt(match[2], 10) - 1; 
+    const ano = parseInt(match[3], 10);
+    const hora = parseInt(match[4], 10);
+    const minuto = parseInt(match[5], 10);
+
+    const dataObjeto = new Date(ano, mes, dia, hora, minuto);
+
+    return (
+        dataObjeto.getFullYear() === ano &&
+        dataObjeto.getMonth() === mes &&
+        dataObjeto.getDate() === dia &&
+        dataObjeto.getHours() === hora &&
+        dataObjeto.getMinutes() === minuto
+    );
+}
+
+// 3. Função que avisa o usuário se o valor final está correto ou não
+function verificarCampo(input) {
+    // Se o campo estiver vazio, não mostra erro
+    if (input.value === "") {        
+        return;
+    }
+    // Valida o texto final digitado
+    if (!validarDataHoraBR(input.value)) {
+        exibirMensagem("Formato data hora inválido!");
+        input.focus();
+    } 
+}
+

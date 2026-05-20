@@ -168,6 +168,11 @@ include_once (caminho_funcoes."pa/dominioSituacaoPA.php");
         return parent::consultarMontandoQueryTelaConsulta ( $vo, $filtro, $arrayColunasRetornadas, $queryJoin );        
     }
     
+    /**
+     * 
+     * @param voProcLicitatorio $vo
+     * @return string
+     */
     function getSQLValuesInsert($vo){
     	if($vo->cd == null){
     		$vo->cd = $this->getProximoSequencialChaveComposta (voProcLicitatorio::$nmAtrCd, $vo );
@@ -184,7 +189,12 @@ include_once (caminho_funcoes."pa/dominioSituacaoPA.php");
 		$retorno.= $this-> getVarComoString($vo->tipo). ",";
 		$retorno.= $this-> getVarComoNumero($vo->cdPregoeiro). ",";
 
+		$retorno.= $this-> getVarComoNumero($vo->idFundamentoLegal). ",";
+		$retorno.= $this-> getVarComoNumero($vo->idModalidadePNCP). ",";
+		$retorno.= $this-> getVarComoNumero($vo->idCriterioJulgamentoPNCP). ",";
+		
 		$retorno.= $this-> getVarComoData($vo->dtAbertura). ",";
+		$retorno.= $this-> getVarComoData($vo->dhEncerramento). ",";
 		$retorno.= $this-> getVarComoData($vo->dtPublicacao). ",";
 		$retorno.= $this-> getVarComoString($vo->objeto). ",";
 		$retorno.= $this-> getVarComoString($vo->obs). ",";
@@ -200,7 +210,12 @@ include_once (caminho_funcoes."pa/dominioSituacaoPA.php");
 	
 		return $retorno;
 	}	
-        
+       
+	/**
+	 * 
+	 * @param voProcLicitatorio $vo
+	 * @return string
+	 */
     function getSQLValuesUpdate($vo){        
         $retorno = "";
         $sqlConector = "";
@@ -230,10 +245,20 @@ include_once (caminho_funcoes."pa/dominioSituacaoPA.php");
         	$sqlConector = ",";
         }
                 
-        if($vo->dtAbertura != null){
-        	$retorno.= $sqlConector . voProcLicitatorio::$nmAtrDtAbertura . " = " . $this->getVarComoData($vo->dtAbertura);
-        	$sqlConector = ",";
-        }
+        $retorno.= $sqlConector . voProcLicitatorio::$nmAtrIdFundamentoLegal . " = " . $this->getVarComoNumero($vo->idFundamentoLegal);
+        $sqlConector = ",";
+        
+        $retorno.= $sqlConector . voProcLicitatorio::$nmAtrIdModalidadePNCP . " = " . $this->getVarComoNumero($vo->idModalidadePNCP);
+        $sqlConector = ",";
+        
+        $retorno.= $sqlConector . voProcLicitatorio::$nmAtrIdCriterioJulgamentoPNCP . " = " . $this->getVarComoNumero($vo->idCriterioJulgamentoPNCP);
+        $sqlConector = ",";
+        
+        $retorno.= $sqlConector . voProcLicitatorio::$nmAtrDtAbertura . " = " . $this->getVarComoData($vo->dtAbertura);
+        $sqlConector = ",";
+        
+        $retorno.= $sqlConector . voProcLicitatorio::$nmAtrDhEncerramento . " = " . $this->getVarComoDataHoraMinuto($vo->dhEncerramento);
+        $sqlConector = ",";
         
         if($vo->dtPublicacao != null){
         	$retorno.= $sqlConector . voProcLicitatorio::$nmAtrDtPublicacao . " = " . $this->getVarComoData($vo->dtPublicacao);

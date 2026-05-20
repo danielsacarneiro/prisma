@@ -161,6 +161,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                 <TR>
                   <TH class="headertabeladados" width="1%">&nbsp;&nbsp;X</TH>
                     <TH class="headertabeladados" width="1%">Sq</TH>
+                    <TH class="headertabeladados" width="1%">Score</TH>
                     <TH class="headertabeladados" >Hash</TH>
                     <TH class="headertabeladados" nowrap>Cd/Ano.Demanda</TH>
                     <TH class="headertabeladados" nowrap>Data</TH>
@@ -170,7 +171,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                         $tamanho = sizeof($colecao);
                 else 
                         $tamanho = 0;
-                $colspan=4;
+                $colspan=5;
                 if($isHistorico){
                 	$colspan++;
                 }
@@ -194,6 +195,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                     <?=getHTMLRadioButtonConsulta("rdb_consulta", "rdb_consulta", $voAtual);?>					
                     </TD>
                     <TD class="tabeladados" width="1%" nowrap><?php echo complementarZerosAEsquerda($voAtual->sq);?></TD>
+                    <TD class="tabeladados"><?=dominioPesquisaSatisfacao::getDescricao($voAtual->score)?></TD>
                     <TD class="tabeladados"><?php echo $voAtual->cdHash;?></TD>
                     <TD class="tabeladados"><?=$codigoDemanda;?></TD>
                     <TD class="tabeladados" nowrap><?php echo getDataHora($voAtual->dhInclusao);?></TD>

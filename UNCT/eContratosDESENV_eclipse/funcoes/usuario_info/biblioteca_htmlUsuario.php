@@ -283,7 +283,7 @@ function getComponenteHTMLUsuarioPorSetor($array, $cdSetor){
     
     $idCampoUsuDesativado = getIdComponenteHTMLPorChave($idIDUsu, voUsuarioInfo::$nmAtrInDesativado);
     
-    if(sizeof($colecao) <= 10){
+    if(sizeof($colecao) <= 12){
         $select = new select(array());
         $select->getRecordSetComoColecaoSelect(voUsuarioInfo::$nmAtrID, voUsuarioInfo::$nmAtrName, $colecao);
         //como vira um select, alguns campos do array precisam mudar

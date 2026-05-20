@@ -3,6 +3,7 @@ include_once (caminho_lib . "voentidade.php");
 include_once ("dbContratoLicon.php");
 include_once (caminho_funcoes . "contrato_licon/dominioSituacaoContratoLicon.php");
 include_once (caminho_funcoes . "contrato_licon/dominioSistemasExternos.php");
+include_once (caminho_funcoes . "contrato_licon/dominioCaracteristicasSistemasExternos.php");
 
 class voContratoLicon extends voentidade {
 	
@@ -19,11 +20,13 @@ class voContratoLicon extends voentidade {
 	static $nmAtrCdSistema = "ctl_cdsistema";
 	static $nmAtrSituacao = "ctl_situacao";
 	static $nmAtrObs = "ctl_obs";	
+	static $nmAtrInCaracteristicas = "ctl_in_caracteristicas";
 			
 	var $vodemandacontrato;
 	var $situacao;
 	var $cdSistema;
-	var $obs;
+	var $inCaracteristicas;
+	var $obs;	
 	var $dbprocesso = "";
 	
 	// ...............................................................
@@ -78,7 +81,8 @@ class voContratoLicon extends voentidade {
 		$array1 = static::getAtributosChavePrimaria();		
 		$array2 = array (
 				self::$nmAtrSituacao,
-				self::$nmAtrObs,
+		        self::$nmAtrInCaracteristicas,
+		        self::$nmAtrObs,
 		);		
 		$retorno = array_merge($array1, $array2);		
 		
@@ -100,6 +104,9 @@ class voContratoLicon extends voentidade {
 		
 		$this->cdSistema = $registrobanco[self::$nmAtrCdSistema];		
 		$this->situacao = $registrobanco[self::$nmAtrSituacao];
+		
+		$this->inCaracteristicas = $registrobanco[self::$nmAtrInCaracteristicas];
+		
 		$this->obs = $registrobanco[self::$nmAtrObs];
 	}
 	function getDadosFormulario() {
@@ -113,6 +120,7 @@ class voContratoLicon extends voentidade {
 		
 		$this->cdSistema = @$_POST [self::$nmAtrCdSistema];
 		$this->situacao = @$_POST [self::$nmAtrSituacao];
+		$this->inCaracteristicas = static::getAtributoFormCaracteristicasString(self::$nmAtrInCaracteristicas);
 		$this->obs = @$_POST[self::$nmAtrObs];
 		
 		//completa com os dados da entidade

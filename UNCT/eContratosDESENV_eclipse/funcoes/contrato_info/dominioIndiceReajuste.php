@@ -22,6 +22,19 @@ class dominioIndiceReajuste extends dominio {
 		);
 
 		return $retorno;
+	}
+	
+	private static function getColecaoCodigoBCBApi() {
+	    $retorno = array (
+	            static::$CD_INPC => 188,
+	            static::$CD_IPCA=> 433,
+	    );
+	    
+	    return $retorno;
+	}
+	
+	static function getCodigoBCBApi($cd) {
+	    return static::getColecaoCodigoBCBApi()[$cd];
 	}	
 
 }

@@ -15,6 +15,10 @@ try{
 	include_once(caminho_util. "dominioTabelas.php");
 	include_once(caminho_vos. "stdClassArray.php");
 	
+	if(!isUsuarioAdmin()){
+	    echoo(getMsgHTMLErro("USUARIO NAO EH ADMIN"));
+	}
+	
 	//$objWS = getObjetoComunicacaoSEI();
 	
 
@@ -51,21 +55,51 @@ try{
 	
 	//imprimeColecao($reteorno);
 	
+	/*$vodoc = new voDocumento();
 	$vocontrato = new vocontrato();
-	$vocontrato->anoContrato = 2022;
-	$vocontrato->cdContrato = 34;
-	$vocontrato->tipo = 'C';
+	$vocontratoinfo = new voContratoInfo();
+	$vocontrato->anoContrato = 2026;
+	$vocontrato->cdContrato = 7;
+	$vocontrato->tipo = 'T';
+	$vocontrato->cdEspecie = 'CM';
+	$vocontrato->sqEspecie = 1;
+	$registrobanco = consultarDadosContratoSistemasExternos($vocontrato);
+			
+	$vocontratoinfo->getDadosBanco($registrobanco);
+	$vocontrato->getDadosBanco($registrobanco);	
+		
+	// ==========================================
+	// EXEMPLO DE USO PRÁTICO
+	// ==========================================	 
+	//$array = gerarPdfDeUrl(getLinkContratoPNCPVO($vocontratoinfo), $caminhoDestino);
+	//varDumpAdmin($array[0]);
 	
+	
+	/*$cnpj = acessoPNCP::getCNPJPorContrato($vocontrato);	
+	$token = acessoPNCP::getTokenAcesso($registrobanco);
+	$retorno = acessoSistemasExternos::inserirDocumentoInstrumentoJuridicoGeral(constantes::$CD_FUNCAO_PUBLICAR_PNCP, array($token, $cnpj, $registrobanco));*/	 
+	
+	$vocontrato = new voContratoInfo();	
+	
+	//exemplo para incluir contratacao
+	$vocontrato->anoContrato = 2026;
+	$vocontrato->cdContrato = 8;
+	$vocontrato->tipo = "P";
+	
+	
+	$retorno = incluirContratacaoPNCP($vocontrato);
+	//$retorno = consultarAmparosLegais();	
+	
+	/*$stdClassConformidade = new stdClassConformidadeIJ_Modalidade_Amparolegal(null);
+	$stdClassConformidade->amparoLegalId = 3; 
+	$stdClassConformidade->tipoInstrumentoConvocatorioId = 2;
+	$stdClassConformidade->modalidadeId = 1;
+	$retorno = consultarConformidadeIJModalidadeAmparoLegal($stdClassConformidade);	
+	varDumpAdmin($retorno[0]);*/
+	varDumpAdmin($retorno);
 
-	$filtro = getFiltroMensageriaAEnviarEmail();
-	$filtro->inVerificarFrequencia = null;
-	$filtro->tpVigenciaContrato = dominioTpVigencia::$CD_OPCAO_VIGENTES;
-	
-	$log .= getLogComFlagImpressao("<br>Verificador de Frequência do email: '$filtro->inVerificarFrequencia'.");
-	
-	$dbMensageria = new dbMensageria ();
-	$colecao = $dbMensageria->consultarTelaConsulta ( new voMensageria (), $filtro );
-	imprimeColecao($colecao);
+	//$token = acessoSistemasExternos::getTokenAcessoGeral(constantes::$CD_FUNCAO_PUBLICAR_PNCP, $registro);
+	//$array = consultarContratoGeral(constantes::$CD_FUNCAO_PUBLICAR_PNCP, array($token, $registro));
 	
 	
 	?>
@@ -185,75 +219,6 @@ function getDiasBissextoAMAisIntervaloDatas(){
             			<TD class="conteinerconteudodados">
             			 <DIV id="div_conteudodados" class="conteudodados">
 							<TABLE id="table_conteudodados" class="conteudodados" cellpadding="0" cellspacing="0">
-	            <?php	
-	            
-	            echo getLinkPesquisaJS(caminho_funcoesHTML . voUsuarioInfo::getNmTabela()."/pesquisaSatisfacao.php", null, "lupa.png", true, true);
-	            $count = 0;
-	            echo getMensagemPorPrazoSemAtividade($count, null, dominioSetor::$CD_SETOR_GEAC)[0];
-	            echo getMensagemPorPrazoSemAtividade($count, null, dominioSetor::$CD_SETOR_GEAC, true)[0];
-	            
-	            echo getHTMLTextoSpanCaixa("FiltroApost");
-	            
-	            echo getInputText("asd", "asd", "daniel", null, 20, null, "onBlur=copiarTextoParaAreaTransferencia('asdasassdsasddsa','teste');");
-	            $conteudo = getInputText("teste", "teste", "daniel");
-	            //echo getInputHidden("teste", "teste", "daniel");
-	            $array = array('qq', $conteudo, null, true);
-	            /*$nmDiv = $pArray[0];
-	            $conteudoDiv = $pArray[1];
-	            $titulo = $pArray[2];
-	            $visivel = $pArray[3];
-	            $class = $pArray[4];
-	            $corTexto = $pArray[5];
-	            $semTagDIVFinal = $pArray[6];*/
-	             
-	            echo getDivHtmlExpansivelArray($array);
-	            
-	            //getInputHidden($idText, $nmText, $value=null, $complementoHTML = null) {
-	            
-	            $vocontratoconsulta = new vocontrato();
-	            $vocontratoconsulta->anoContrato = $filtro->anoContrato;
-	            $vocontratoconsulta->cdContrato = $filtro->cdContrato;
-	            $vocontratoconsulta->tipo = $filtro->tipoContrato;
-	            	            	           	             
-	            $arrayComplementoHTML = array (
-	            		" ",
-	            		" ",
-	            		" ",
-	            		" multiple ",
-	            		" ",
-	            );
-	            
-	            $pNmCampoCdContrato = vocontrato::$nmAtrCdContrato;
-	            $pNmCampoAnoContrato = vocontrato::$nmAtrAnoContrato;
-	            $pNmCampoTipoContrato = vocontrato::$nmAtrTipoContrato;
-	            
-	            $arrayNmCamposFormularioContrato[0] = $pNmCampoCdContrato;
-	            $arrayNmCamposFormularioContrato[1] = $pNmCampoAnoContrato;
-	            $arrayNmCamposFormularioContrato[2] = $pNmCampoTipoContrato;
-	            
-	            $pArray = array($vocontratoconsulta,
-	            		constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO,
-	            		NULL,
-	            		NULL,
-	            		false,
-	            		FALSE,
-	            		FALSE,
-	            		FALSE,
-	            		$arrayComplementoHTML,
-	            		$arrayNmCamposFormularioContrato,	            		
-	            		true
-	            );
-	             
-	            getContratoHTMLArray($pArray);	            	 
-	            
-	            $idCdORgaoInterveniente = voContratoInfo::$nmAtrCdOrgaoInterveniente;	            
-	            $arrayParamOrgao[] = $idCdORgaoInterveniente;
-	            $arrayParamOrgao[] = $idCdORgaoInterveniente;
-	            $arrayParamOrgao[] = $filtro->cdOrgaoInterveniente;
-	            $arrayParamOrgao[5] = true;
-	            echo " Interveniente: ".getComponenteHTMLOrgao($arrayParamOrgao) . "&nbsp";	            
-	            ?>
-
                     				                				
             				</TABLE>
             				<?=$tam?>

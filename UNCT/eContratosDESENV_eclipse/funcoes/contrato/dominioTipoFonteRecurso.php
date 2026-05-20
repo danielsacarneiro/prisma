@@ -27,7 +27,7 @@ Class dominioTipoFonteRecurso extends dominio{
 	}	
 	
 	static function getColecaoTpContratoTesouro(){
-	    return array(dominioTipoContrato::$CD_TIPO_SEFAZ, dominioTipoContrato::$CD_TIPO_SUAD, dominioTipoContrato::$CD_TIPO_CONTRATO);	    
+	    return array(dominioTipoContrato::$CD_TIPO_SEFAZ, dominioTipoContrato::$CD_TIPO_SUAD, dominioTipoContrato::$CD_TIPO_CONTRATO, dominioTipoContrato::$CD_TIPO_ADESAO_SAD);	    
 	}
 	
 	static function getColecaoTpContratoSemFonte(){
@@ -121,6 +121,5 @@ Class dominioTipoFonteRecurso extends dominio{
 	            static::$CD_PROFISCO => getCorClassDestaqueBordaRedonda("_azul0a4b75"),
 	    );
 	}
-	
 }
 ?>

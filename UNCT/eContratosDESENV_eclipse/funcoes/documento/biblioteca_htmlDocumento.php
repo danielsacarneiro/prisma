@@ -418,4 +418,72 @@ function exibirLinksDocumentoTela($votermo){
 	}
 }
 
+function getNmArquivoTeste($extensao="pdf"){
+    $nmarquivoOrigem = "teste.$extensao";
+    return $nmarquivoOrigem;
+}
+
+function getPastaGeracaoArquivoPublicacaoPNCP(){
+    $caminhoOrigem = "C:/xampp/htdocs/wordpress/UNCT/eContratosDESENV_eclipse/Documentos/Publicação/";
+    return $caminhoOrigem;
+}
+
+function getCaminhoCompletoGeracaoArquivoPublicacaoPNCP($caminhoOrigem=null, $nmArquivo=null){
+    if(!isAtributoValido($nmArquivo)){
+        $nmArquivo = getNmArquivoTeste();
+    }
+    if(!isAtributoValido($caminhoOrigem)){
+        $caminhoOrigem = getPastaGeracaoArquivoPublicacaoPNCP();
+    }
+    
+    $retorno = $caminhoOrigem . "PNCP/" . $nmArquivo;    
+    return $retorno;
+}
+
+/**
+ * 
+ * @param voDocumento $vodoc
+ * @return voDocumento
+ */
+function criaVODocumentoArquivoFisicoPNCP($vodoc, $vocontrato){
+    $nmarquivoOrigem = getNmArquivoTeste();
+    $caminhoOrigem = getPastaGeracaoArquivoPublicacaoPNCP();
+    $caminhoOrigemLocal = getCaminhoCompletoGeracaoArquivoPublicacaoPNCP($caminhoOrigem,$nmarquivoOrigem);
+    $ano = $vodoc->ano;
+    $caminhoDestinoLocal = $caminhoOrigem . "Publicação $ano/"; 
+    return criaVODocumentoArquivoFisico($vodoc, $vocontrato, $caminhoOrigemLocal, $caminhoDestinoLocal);    
+}
+/**
+ * 
+ * @param voDocumento $vodoc
+ * @param vocontrato $vocontrato
+ * @return voDocumento
+ */
+function criaVODocumentoArquivoFisico($vodoc, $vocontrato,$caminhoOrigemLocal, $caminhoDestinoLocal){
+    $nmarquivoDestino = "PNCP_".$vocontrato->getCodigoTermoPadrao(true). "." . getExtensaoArquivo($caminhoOrigemLocal);
+    $caminhoDestinoLocal .= $nmarquivoDestino;
+    // Cenário A: Instanciando a partir do seu arquivo local do XAMPP
+    $arquivoLocal = ObjetoArquivo::criarDeCaminhoLocal ( $caminhoOrigemLocal );
+    if ($arquivoLocal) {
+        if(file_exists($caminhoDestinoLocal)){
+            throw new excecaoGenerica("Arquivo '$nmarquivoDestino' já existente.");
+        }
+        $log .= "<br>Processando arquivo local: " . $arquivoLocal->getNome ();
+        // Define onde quer salvar a cópia dentro do servidor
+        $destinoFinal = $caminhoDestinoLocal;
+        if ($arquivoLocal->salvarEm ( $destinoFinal )) {
+            $sucesso = true;
+            $log .= "<br>Sucesso: O arquivo local foi copiado para o servidor em: " . $destinoFinal;
+        } else {
+            $log .= "<br>Erro ao copiar o arquivo local.";
+        }
+    }    
+    $vodoc->link = $nmarquivoDestino;
+    $dbdoc = new dbDocumento();
+    $vodoc = $dbdoc->incluir($vodoc);
+    varDumpAdmin($log . "<br>" . $vodoc->getMensagemComplementarTelaSucesso());
+    
+    return array($vodoc, $sucesso, $log);
+}
+
 ?>

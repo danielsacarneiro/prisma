@@ -105,13 +105,17 @@ try{
     
     $msg = "OPERACÃO$nmFuncaoDesc REALIZADA COM SUCESSO";
     
+    $isVoEntidadeRetorno = $vo instanceof voentidade;
     if(!$isExclusaoVarios){
-	    if(isAtributoValido($vo->getMensagemRetornoTelaSucesso())){	    	
-	    	$msgComplementar = $vo->getMensagemRetornoTelaSucesso();
-	    	$msg .= "<br>" . $msgComplementar; 
-	    }	    
-	    
-	    putObjetoSessao($vo->getNmTabela(), $vo);
+        if($isVoEntidadeRetorno){
+            if(isAtributoValido($vo->getMensagemRetornoTelaSucesso())){
+                $msgComplementar = $vo->getMensagemRetornoTelaSucesso();
+                $msg .= "<br>" . $msgComplementar;
+            }            
+            putObjetoSessao($vo->getNmTabela(), $vo);
+        }else{
+            $msg .= "<br>Não há mensagem de retorno da operação.";
+        }           
     }
     
 }catch(Exception $e) {
@@ -120,7 +124,7 @@ try{
     $classMensagem = "campomensagemvermelho";
     $msg = "OPERACÃO$nmFuncaoDesc FALHOU.<br>$msgErro";
     
-    if($vo != null && $vo->getMensagemRetornoTelaSucesso() != ""){
+    if($vo != null && $isVoEntidadeRetorno && $vo->getMensagemRetornoTelaSucesso() != ""){
     	$msgComplementar = $vo->getMensagemRetornoTelaSucesso();
     	$msg .= "<br>" . $msgComplementar;
     }    

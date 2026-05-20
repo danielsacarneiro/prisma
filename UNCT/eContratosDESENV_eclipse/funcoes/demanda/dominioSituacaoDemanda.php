@@ -105,6 +105,10 @@ Class dominioSituacaoDemanda extends dominio{
 		);
 	}
 	
+	static function isSituacaoDemandaConcluida($situacao){
+	    return existePeloMenosUmItemNoArrayOuString($situacao, array_keys(static::getColecaoEncerrada()));
+	}
+	
 	static function getColecaoEncerrada(){		
 		$colecao = static::getColecaoFechada();
 		$colecao[self::$CD_SITUACAO_DEMANDA_ARQUIVADA] = self::$DS_SITUACAO_DEMANDA_ARQUIVADA;

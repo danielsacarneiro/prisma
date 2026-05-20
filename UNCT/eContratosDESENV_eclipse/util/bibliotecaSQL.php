@@ -709,7 +709,7 @@ function getVarComoString($param, $aspasSimples=true) {
 			if(is_string($valor)){
 				$retorno = "'" . trim ( $valor ) . "'";
 			}else{
-				varDumpAdmin("VERIFICAR ERRO MONITORADO");
+				varDumpAdmin("VERIFICAR ERRO MONITORADO-Verifique se o parametro se trata de um Array.");
 				varDumpAdmin($valor);
 			}
 		}

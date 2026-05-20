@@ -163,7 +163,7 @@ include_once 'normativos.php';
     
     //os dados do usuario batch estao no banco wordpress
     static $CD_USUARIO_BATCH = 26;
-    static $NM_USUARIO_BATCH = "USU.BATCH";
+    static $NM_USUARIO_BATCH = "USU.AUT";
     static $NM_USUARIO_ROBO = "USU.ROBÔ";
     
     static $VL_GLOBAL_ENVIO_PGE = 2000000;
@@ -241,8 +241,8 @@ include_once 'normativos.php';
         return $URL_API_INDICE_IBGE;
     }
     
-    static function getURLIndiceReajusteBCB($data_inicio_bcb, $data_fim_bcb){
-        $url = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados?formato=json&dataInicial={$data_inicio_bcb}&dataFinal={$data_fim_bcb}";        
+    static function getURLIndiceReajusteBCB($data_inicio_bcb, $data_fim_bcb, $indice=433){
+        $url = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.$indice/dados?formato=json&dataInicial={$data_inicio_bcb}&dataFinal={$data_fim_bcb}";        
         return $url;
     }    
     

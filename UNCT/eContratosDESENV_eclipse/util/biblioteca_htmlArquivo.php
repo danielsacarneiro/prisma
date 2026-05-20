@@ -383,30 +383,137 @@ class Upload {
 					throw new excecaoFalhaUpload("Arquivo existente na pasta destino: '$nmArquivoCompletoFinal'.");
 				}
 				
-				//a pasta original do arquivo upload eh 'C:\xampp\tmp'
-				//echoo($pastaDestino);
-				//throw new excecaoSistemaEmManutencao();
-				
-				$retorno = move_uploaded_file ( $nomeTemporario, $nmArquivoCompletoFinal);
-				//$retorno = true;
-				//chmod ($nmArquivoCompletoFinal, 0750);
-				//chgrp($nmArquivoCompletoFinal, "SFSEDE\G_S013_030");
-				//chown($nmArquivoCompletoFinal, getLoginUsuarioLogado());
-				
-				/*$arquivo->nome = $nmArquivoCompletoFinal;
-				$arquivo->tipo = $tipo;
-				$arquivo->tamanho = number_format ( $arquivo ["size"] / 1024, 2 ) . "KB";*/
+				// Mude para uma lógica que aceita ambos (Upload Real ou Arquivo Simulado):
+				if (is_uploaded_file($nomeTemporario)) {
+				    $retorno = move_uploaded_file ( $nomeTemporario, $nmArquivoCompletoFinal);
+				} else {
+				    throw new excecaoGenerica("CAAAAAAALMA DOC");
+				    // Se for o seu arquivo simulado local, copia normalmente
+				    $retorno = copy ( $nomeTemporario, $nmArquivoCompletoFinal);
+				}				
 				
 			}catch(Exception $excecaoGeral){
 				throw new excecaoFalhaUpload("Erro ao mover arquivo para a pasta definitiva|" . $excecaoGeral->getMessage());
 			}
 		}else{
-			throw new excecaoFalhaUpload("Upload inválido|" . $excecaoGeral->getMessage());
+			throw new excecaoFalhaUpload("Upload arquivo inválido.");
 		}
 		return $retorno;
 	}	
 	
 }
+
+/**
+ * criado pra simular envio de arquivo por formulario ou copia de arquivo local
+ * @author daniel.ribeiro
+ *
+ */
+class ObjetoArquivo {
+    private array $dados;
+    private bool $ehUploadReal;
+    
+    /**
+     * Construtor privado para forçar o uso dos métodos estáticos de criação.
+     */
+    private function __construct(array $dados, bool $ehUploadReal) {
+        $this->dados = $dados;
+        $this->ehUploadReal = $ehUploadReal;
+    }
+    
+    /**
+     * Cria o objeto a partir de um caminho local existente no servidor (Ex: XAMPP).
+     */
+    public static function criarDeCaminhoLocal(string $caminhoCompleto): ?self {
+        if (!file_exists($caminhoCompleto)) {
+            return null; // Arquivo não encontrado
+        }
+        
+        $dados = [
+                'name'     => basename($caminhoCompleto),
+                'type'     => mime_content_type($caminhoCompleto),
+                'tmp_name' => $caminhoCompleto,
+                'error'    => UPLOAD_ERR_OK,
+                'size'     => filesize($caminhoCompleto)
+        ];
+        
+        return new self($dados, false);
+    }
+    
+    /**
+     * Cria o objeto a partir do $_FILES de um formulário HTML.
+     */
+    public static function criarDeFormulario(string $idArquivo): ?self {
+        if (!isset($_FILES[$idArquivo]) || $_FILES[$idArquivo]['error'] !== UPLOAD_ERR_OK) {
+            return null; // Upload falhou ou não existe
+        }
+        
+        return new self($_FILES[$idArquivo], true);
+    }
+    
+    // Métodos Getters para expor as propriedades do arquivo
+    public function getNome(): string { return $this->dados['name']; }
+    public function getTipo(): string { return $this->dados['type']; }
+    public function getCaminhoAtual(): string { return $this->dados['tmp_name']; }
+    public function getTamanho(): int { return $this->dados['size']; }
+    
+    /**
+     * Copia ou move o arquivo para o destino final no servidor de forma transparente.
+     *
+     * @param string $caminhoDestino Caminho completo final (ex: /var/www/uploads/doc.pdf)
+     * @return bool Sucesso ou falha na operação
+     */
+    public function salvarEm(string $caminhoDestino): bool {
+        // Garante que a pasta de destino exista
+        $diretorio = dirname($caminhoDestino);
+        if (!is_dir($diretorio)) {
+            mkdir($diretorio, 0755, true);
+        }
+        
+        // Se veio do formulário, usa a função de upload obrigatória do PHP
+        if ($this->ehUploadReal) {
+            return move_uploaded_file($this->getCaminhoAtual(), $caminhoDestino);
+        }
+        
+        // Se veio de um caminho local (ex: PNCP/teste.pdf), faz a cópia comum
+        return copy($this->getCaminhoAtual(), $caminhoDestino);
+    }
+}
+
+// ==========================================
+// EXEMPLOS DE USO PRÁTICO
+// ==========================================
+
+// Cenário A: Instanciando a partir do seu arquivo local do XAMPP
+/*$caminhoOrigemLocal = "C:/xampp/htdocs/wordpress/UNCT/eContratosDESENV_eclipse/Documentos/Publicação/PNCP/teste.pdf";
+$arquivoLocal = ObjetoArquivo::criarDeCaminhoLocal($caminhoOrigemLocal);
+
+if ($arquivoLocal) {
+    echo "Processando arquivo local: " . $arquivoLocal->getNome() . "<br>";
+    
+    // Define onde quer salvar a cópia dentro do servidor
+    $destinoFinal = __DIR__ . "/uploads/copia_teste.pdf";
+    
+    if ($arquivoLocal->salvarEm($destinoFinal)) {
+        echo "Sucesso: O arquivo local foi copiado para o servidor em: " . $destinoFinal;
+    } else {
+        echo "Erro ao copiar o arquivo local.";
+    }
+}
+
+echo "<hr>";
+
+// Cenário B: Instanciando a partir de um Formulário Web (Se existisse o $_FILES['input_pdf'])
+$arquivoForm = ObjetoArquivo::criarDeFormulario('input_pdf');
+
+if ($arquivoForm) {
+    echo "Processando upload de formulário: " . $arquivoForm->getNome() . "<br>";
+    
+    $destinoFinalForm = __DIR__ . "/uploads/" . $arquivoForm->getNome();
+    if ($arquivoForm->salvarEm($destinoFinalForm)) {
+        echo "Sucesso: O upload do formulário foi movido com segurança!";
+    }
+}*/
+
 
 function removeArquivo($enderecoArquivo) {	
 	//var_dump($arquivo);
@@ -1093,4 +1200,130 @@ function salvarPDFdeURL(string $url, string $caminhoPastaLocal, string $nomeArqu
     // Se tudo ocorreu bem, retorna verdadeiro
     return true;
 }
+
+function getCaminhoFisicoArquivo($caminhoAbsoluto, $nomeArquivo){
+    return rtrim($caminhoAbsoluto, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $nomeArquivo;    
+}
+
+/**
+ * Cria um arquivo com nome e conteúdo especificados.
+ *
+ * @param string $nomeArquivo O caminho/nome do arquivo (ex: 'pasta/arquivo.txt')
+ * @param string $conteudo O conteúdo a ser gravado no arquivo
+ * @return bool Retorna true se sucesso, false caso contrário
+ */
+function criarArquivo($caminhoAbsoluto, $nomeArquivo, $conteudo) {
+    $retorno = false;
+    // 1. Garante que o caminho não tenha barra sobrando no final e adiciona o nome do arquivo
+    $caminhoFinal = getCaminhoFisicoArquivo($caminhoAbsoluto, $nomeArquivo);
+    
+    // 2. Cria o diretório se não existir (recursivo)
+    if (!is_dir($caminhoAbsoluto)) {
+        if (!mkdir($caminhoAbsoluto, 0777, true)) {
+            $log .= "Erro: Falha ao criar diretório físico: $caminhoAbsoluto";
+            $retorno= false;
+        }
+    }
+    
+    // 3. Tenta gravar o arquivo
+    if (file_put_contents($caminhoFinal, $conteudo) !== false) {
+        $log .= "Sucesso: Arquivo criado com êxito!<br>";
+        $log .= "Caminho Físico: <strong>" . realpath($caminhoFinal) . "</strong>";
+        $retorno = true;
+    }
+    
+    $log .= "Erro: Sem permissão de escrita no caminho: $caminhoFinal";
+    return array($retorno,$log);
+}
+/**
+ * Deleta um arquivo se ele existir no diretório.
+ *
+ * @param string $nomeArquivo O caminho/nome do arquivo a ser removido
+ * @return bool Retorna true se deletado, false se não existir ou falhar
+ */
+function deletarArquivo($nomeArquivo) {
+    // Verifica se o arquivo existe e se é um arquivo válido
+    if (file_exists($nomeArquivo) && is_file($nomeArquivo)) {
+        return unlink($nomeArquivo);
+    }
+    return false;
+}
+
+function getChavePDFShift(){
+    return "sk_a73f5ce68cf8f634a2ea55f7ed51e19bbf26e2d9";
+}
+/**
+ * Converte uma URL HTML em um arquivo PDF usando a API PDFShift.
+ *
+ * @param string $urlAlvo A URL da página web que será convertida.
+ * @param string $caminhoDestino O caminho local onde o arquivo .pdf será salvo.
+ * @return array 
+ */
+function gerarPdfDeUrl(string $urlAlvo, string $caminhoDestino): array {
+    // Insira sua chave sk_ aqui dentro das aspas
+    $apiKey = getChavePDFShift();
+    
+    // ENDPOINT CORRETO (V3): Não altere esta URL
+    $apiUrl = 'https://api.pdfshift.io/v3/convert/pdf';
+    
+    $dadosConfig = [
+            'source' => $urlAlvo,
+            'format' => 'A4',
+            'margin' => '10mm',
+            'sandbox' => false // Mude para true se quiser apenas testar sem gastar créditos
+    ];
+    
+    $ch = curl_init($apiUrl);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($dadosConfig));
+    
+    // Ignora erros de SSL comuns em localhost (XAMPP/Wamp)
+    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+    
+    // Envia os cabeçalhos exatamente como a API v3 exige
+    curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            'Content-Type: application/json',
+            'X-API-Key: ' . $apiKey
+    ]);
+    
+    $resposta = curl_exec($ch);
+    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $curlErrorMsg = curl_error($ch);
+    curl_close($ch);
+    
+    $retorno = false;
+    // Código 200 significa sucesso absoluto
+    if ($httpCode === 200 && !empty($resposta)) {
+        $retorno = file_put_contents($caminhoDestino, $resposta) !== false;
+    }else{
+        // Painel de diagnóstico caso dê erro
+        if ($httpCode === 0) {
+            $log .= "Erro de conexão local (cURL): " . htmlspecialchars($curlErrorMsg);
+        } else {
+            $log .= "Erro retornado pelo PDFShift (Código HTTP $httpCode): <br>";
+            $log .= "<pre>" . htmlspecialchars($resposta) . "</pre>";
+        }
+    }
+    
+    if($retorno === false){
+        $log .= "<h3>Falha na ESCRITA do PDF</h3>";
+    }
+            
+    return array($retorno, $log);
+}
+
+// ==========================================
+// EXEMPLO DE USO PRÁTICO
+// ==========================================
+/*$urlParaConverter = 'https://example.com';
+$arquivoGerado = __DIR__ . '/documento_final.pdf';
+
+if (gerarPdfDeUrl($urlParaConverter, $arquivoGerado)) {
+    echo "Sucesso! O arquivo foi salvo em: " . $arquivoGerado;
+} else {
+    echo "Erro ao gerar o PDF. Verifique sua chave de API ou a URL enviada.";
+}*/
+
 

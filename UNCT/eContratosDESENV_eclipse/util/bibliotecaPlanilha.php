@@ -430,10 +430,12 @@ function exportarDadosContratoSCI() {
 	return $html;
 }
 
-function getPastaExportacao($completo=true, $isapostilamento=false){
+function getPastaExportacao($completo=true, $isapostilamento=false, $isEnvioJSON=false){
 	$local = "lai";
 	if($isapostilamento){
 		$local = "apost";
+	}elseif($isEnvioJSON){
+	    $local = "PNCP";
 	}
 	$pastafinal = "//Exportacao//$local";
 	$retorno = caminho_documentos . $pastafinal;
@@ -1528,4 +1530,46 @@ function manterDadosContratoPEIntegrado() {
             $dbprocesso->finalizar ();
         }
         echo "FIM... <br><br>";
+    }
+    
+    /**
+     * Converte valores de planilha para decimal MySQL.
+     * Se $casasDecimais for null, preserva a precisão original da string.
+     */
+    function converterExcelParaDecimal($valor, $casasDecimais = null) {
+        if (empty($valor)) return "0.00";
+        
+        // 1. Limpeza inicial: mantém apenas dígitos, vírgula e ponto
+        $limpo = preg_replace('/[^\d,.]/', '', $valor);
+        
+        // 2. Identifica a posição dos separadores
+        $posPonto = strrpos($limpo, '.');
+        $posVirgula = strrpos($limpo, ',');
+        
+        // 3. Normalização para o formato decimal (ponto como separador)
+        if ($posVirgula !== false) {
+            if ($posPonto === false || $posVirgula > $posPonto) {
+                // Formato Brasileiro (1.250,55)
+                $limpo = str_replace('.', '', $limpo);
+                $limpo = str_replace(',', '.', $limpo);
+            } else {
+                // Formato Americano (1,250.55)
+                $limpo = str_replace(',', '', $limpo);
+            }
+        }
+        
+        // Agora $limpo é algo como "1250.55" ou "1250"
+        
+        // 4. Lógica para casas decimais
+        if ($casasDecimais === null) {
+            // Se não passou o parâmetro, descobrimos quantas casas o número original tem
+            $partes = explode('.', $limpo);
+            $casasEncontradas = isset($partes[1]) ? strlen($partes[1]) : 0;
+            
+            // Retorna formatado com a precisão original (mínimo de 2 casas é comum para bancos)
+            return number_format((float)$limpo, $casasEncontradas, '.', '');
+        }
+        
+        // Se o parâmetro foi passado, força a quantidade desejada
+        return number_format((float)$limpo, $casasDecimais, '.', '');
     }

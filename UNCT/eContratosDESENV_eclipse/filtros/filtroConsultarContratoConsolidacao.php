@@ -151,6 +151,7 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 	var $inTrazerDadosContratoSubstituto = "";
 	var $cdSetorOrgaoDemandantePL = "";
 	var $inExcetoSetorOrgaoDemandantePL = "";
+	var $inExcetoModalidadePL = "";
 	
 	var $cdOrgaoInterveniente = "";
 	var $anoMapaContratosLicon = "";
@@ -216,8 +217,10 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 		$this->contratoEfisco = @$_POST[voContratoInfo::$nmAtrCdContratoEfisco];
 		
 		$idSetorOrgao = voContratoInfo::$nmAtrCdPLOrgaoSetor;
+		$cdModalidadePL = voProcLicitatorio::$nmAtrCdModalidade;
 		$this->cdSetorOrgaoDemandantePL = @$_POST[$idSetorOrgao];
 		$this->inExcetoSetorOrgaoDemandantePL = @$_POST[select::getIDCheckExceto($idSetorOrgao)];
+		$this->inExcetoModalidadePL = @$_POST[select::getIDCheckExceto($cdModalidadePL)];
 		
 		$this->cdOrgaoInterveniente = @$_POST[voContratoInfo::$nmAtrCdOrgaoInterveniente];
 		
@@ -317,7 +320,13 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 		}
 		
 		if (isAtributoValido($this->voproclic->cdModalidade)) {
-			$filtro = $filtro . $conector . $nmTabelaContratoInfo . "." . voProcLicitatorio::$nmAtrCdModalidade . " = " . getVarComoString($this->voproclic->cdModalidade);
+		    $checkExceto = isAtributoValido($this->inExcetoModalidadePL);		    
+		    $valor = $this->voproclic->cdModalidade;
+		    $operacao = " = ";
+		    if($checkExceto){
+		        $operacao = " <> ";
+		    }		    
+		    $filtro = $filtro . $conector . $nmTabelaContratoInfo . "." . voProcLicitatorio::$nmAtrCdModalidade . $operacao . getVarComoString($valor);
 			$conector = "\n AND ";
 		}
 		
@@ -975,9 +984,19 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 		        $filtro = $filtro . $conector . voContratoInfo::$nmAtrPlContratacaoPNCP . " LIKE '%" . $plPNCP . "%'";
 		    }
 		    
+		    $ctPNCP = $vocontratoinfo->contratoPNCP;
+		    if (isAtributoValido($ctPNCP)) {
+		        //varDumpAdmin($ctPNCP);
+		        if($ctPNCP != constantes::$CD_OPCAO_NENHUM){
+		            $filtro = $filtro . $conector . voContratoInfo::$nmAtrContratoPNCP . " LIKE '%" . $ctPNCP . "%'";
+		        }else{		            
+		            $filtro = $filtro . $conector . voContratoInfo::$nmAtrContratoPNCP . " IS NULL ";
+		        }		           
+		    }
+		    
 		    $cdRegramento = $vocontratoinfo->cdRegramentoPL;
 		    if (isAtributoValido($cdRegramento)) {
-		        $filtro = $filtro . $conector . voContratoInfo::$nmAtrCdRegramentoPL . "=" . getVarComoString($cdRegramento);
+		        $filtro = $filtro . $conector . voContratoInfo::$nmAtrCdRegramentoPL . "=" . getVarComoString($cdRegramento);		        
 		    }
 		}
 		
@@ -2073,7 +2092,7 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 	    $temSelecaoPLPNCP = isAtributoValido($cdSelecaoPNCP);
 	    if($temSelecaoPLPNCP){
 	        $arraytempPNCP[constantes::$CD_SIM] = " $nmaatributoPNCP IS NOT NULL AND $nmaatributoPNCP <> " . getVarComoString(constantes::$CD_OPCAO_NENHUM);
-	        $arraytempPNCP[constantes::$CD_NAO] = " $nmaatributoPNCP IS NULL OR  $nmaatributoPNCP = " . getVarComoString(constantes::$CD_OPCAO_NENHUM);
+	        $arraytempPNCP[constantes::$CD_NAO] = " ($nmaatributoPNCP IS NULL OR  $nmaatributoPNCP = " . getVarComoString(constantes::$CD_OPCAO_NENHUM) . ")";
 	        $arrayCondicaoAdicional = array($codigoconsulta => $arraytempPNCP);
 	    }
 	    $retorno = array_merge($retorno, $arrayCondicaoAdicional);

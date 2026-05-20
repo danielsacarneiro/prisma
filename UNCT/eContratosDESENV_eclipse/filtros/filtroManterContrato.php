@@ -141,6 +141,8 @@ class filtroManterContrato extends filtroManter {
 	//usado para guardar o filtro a ser utilizado quando precisar buscar pelo maior sq
 	var $filtroInternoMaiorSq;
 	
+	var $tpDocDemanda;
+	
 	// ...............................................................
 	// construtor
 		

@@ -163,15 +163,23 @@ function confirmar() {
 				</TD>				
 	        </TR>
 			<TR>
-	            <TH class="campoformulario" nowrap>Data Abertura:</TH>
+	            <TH class="campoformulario" nowrap>Data Proposta:</TH>
 	            <TD class="campoformulario" colspan="3">
-	            	<INPUT type="text" 
+	            	Abertura: <INPUT type="text" 
 	            	       id="<?=voProcLicitatorio::$nmAtrDtAbertura?>" 
 	            	       name="<?=voProcLicitatorio::$nmAtrDtAbertura?>" 
-	            			value="<?php echo(getData($vo->dtAbertura));?>" 
-	            			class="camporeadonly" 
+	            			value="<?php echo(getData($vo->dtAbertura));?>"
+	            			class="camporeadonly"  
 	            			size="10" 
 	            			maxlength="10" readonly>
+	            			
+	            	|Encerramento: <INPUT type="text" 
+	            	       id="<?=voProcLicitatorio::$nmAtrDhEncerramento?>" 
+	            	       name="<?=voProcLicitatorio::$nmAtrDhEncerramento?>" 
+	            			value="<?php echo(getDataHoraBrasil($vo->dhEncerramento));?>"
+           					class="camporeadonly" 
+	            			size="16" 
+	            			maxlength="16" readonly>
 				</TD>
         	</TR>
 			<TR>

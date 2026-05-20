@@ -20,33 +20,13 @@ require_once (caminho_vos . "stdClassContratoProgramaIntegridade.php");
 function isContratoARP($vocontratoInfo, $comARPValida=true, $levantarExcecao=true){
     return isContratoARPArray(array($vocontratoInfo, $comARPValida), $levantarExcecao);
 }
-function isContratoARPArray($pArray, $levantarExcecao=true){
-    $vocontratoInfo = $pArray[0];
-    $comARPValida= getAtributoComoBooleano($pArray[1], true);
-    $permiteARPPeriodoVigenciaNulo = getAtributoComoBooleano($pArray[2], true);
-    
-	if(!isContratoValido($vocontratoInfo)){
-	    if($levantarExcecao){
-		  throw new excecaoAtributoObrigatorio("Contrato não pode ser nulo para validação de ARP.");
-	    }
-	}
-	
-	$voarp = $vocontratoInfo->voarp;	
-	//$vocontratoInfo = new voContratoInfo();
-	$cdorgaogestor = $voarp->cdOrgaoGestor;
-	if(!isAtributoValido($cdorgaogestor)){
-	    if($levantarExcecao){
-	        throw new excecaoAtributoObrigatorio("Informação da ARP é obrigatória para o termo em questão.");
-	    }		
-	}
-	
-	$retorno = $cdorgaogestor != constantes::$CD_OPCAO_NENHUM_INTEIRO;
-	
-	if($comARPValida){
-	    $retorno = $retorno && isARPValida($voarp, true, $permiteARPPeriodoVigenciaNulo);
-	}
-	
-	return $retorno;
+
+/**
+ * 
+ * @param vocontrato $vo
+ */
+function isTermoRerra($vo){
+    return $vo->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_RERRATIFICACAO;
 }
 
 /**
@@ -346,8 +326,8 @@ function getContratoDetalhamentoParam($arrayParametro) {
     				echo " | $linkRemessaTCE";
 				}
 				
-				if(isUsuarioAdmin()){
-				    $linkPNCP = getLinkTexto("PNCP", getLinkContratoPNCP('10572014000133', 2024, 14), null, false, true);
+				if(isAtributoValido($voContratoInfoPK->anoContratoPNCP)){				    
+				    $linkPNCP = getLinkTexto("PNCP", getLinkContratoPNCPVO($voContratoInfoPK), null, false, true);
     				echo " | $linkPNCP";
 				}						
 				
@@ -542,9 +522,9 @@ function getInfoContratoEnvioSADPGEDemanda($arrayparam){
 	$isProfisco = $voContrato->tipo == dominioTipoContrato::$CD_TIPO_PROFISCO;
 	//$isContratoCessao = $voContrato->tipo == dominioTipoContrato::$CD_TIPO_CESSAO_USO;
 	//$voContratoInfoPK = new voContratoInfo();
-	if($voContratoInfoPK != null){
-		//$voContratoInfoPK = new voContratoInfo();		
-		$isAdesaoARP = isContratoAdesaoARP($voContratoInfoPK, false);		
+	if($voContratoInfoPK != null){		
+		//$isAdesaoARP = isContratoAdesaoARP($voContratoInfoPK, false);
+	    $isAdesaoARP = isContratoARPArray(array($voContratoInfoPK), false);	     
 		//varDumpAdmin($voContratoInfoPK);
 		if($isAdesaoARP){
 			//echoo("FUNCIONA");
@@ -1383,6 +1363,50 @@ function consultarContratosPAAP($voPAAP) {
 }
 
 /**
+ * 
+ * @param vocontrato$vocontrato
+ * @return array
+ */
+function consultarDadosContratoSistemasExternos($vocontrato, $levantarExcecao=true) {
+    return consultarDadosSistemasExternos($vocontrato, null, $levantarExcecao);
+}
+function consultarDadosSistemasExternos($vocontrato, $tpDocDemandaContrato=null, $levantarExcecao=true) {
+    $filtro = new filtroManterContrato(false);
+    
+    if(!isContratoValido($vocontrato)){
+        throw new excecaoAtributoInvalido("Demanda sem contrato deve ser cadastrada manualmente nos Sistemas Externos.");
+    }
+    
+    if(!isAtributoValido($tpDocDemandaContrato)){
+        $tpDocDemandaContrato = dominioTpDocumento::$CD_TP_DOC_CONTRATO;;
+    }
+    
+    $filtro->tpDocDemanda = $tpDocDemandaContrato;
+    $filtro->anoContrato = $vocontrato->anoContrato;
+    $filtro->cdContrato = $vocontrato->cdContrato;
+    $filtro->tipo = $vocontrato->tipo;
+    $filtro->cdEspecie = $vocontrato->cdEspecie;
+    $filtro->sqEspecie = $vocontrato->sqEspecie;
+    $filtro->inDesativado = "N";   
+    
+    $db = new dbcontrato();
+    $colecao = $db->consultarDadosContratoSistemasExternos(array($filtro));
+    
+    if($levantarExcecao){
+        if(isColecaoVazia($colecao)){
+            throw new excecaoConsultaVazia("Consulta envio Sistema Externo vazia!");
+        }else if(sizeof($colecao)>1){
+            //varDumpAdmin($colecao);
+            throw  new excecaoMaisDeUmRegistroRetornado("Operação não permitida: mais de um contrato encontrado para ao Sistema Externo!");
+        }
+    }
+    
+    $colecao = $colecao[0];
+    
+    return $colecao;
+}
+
+/**
  * verifica se ha outras demandas para o mesmo contrato que podem ser feitas juntas
  * @param string $vocontratoparam
  * @throws excecaoGenerica
@@ -1927,9 +1951,55 @@ function getContratoConsolidacao($vocontrato, $pArray=null){
  */
 function getContratoVigentePorData($vocontrato, $pDataHTML = null, $isTpVigenciaMAxSq=false, $inTrazerVigenciaFutura = false, $isLevantarExcecao=true){
     $pArray = array($vocontrato, $pDataHTML, $isTpVigenciaMAxSq, $inTrazerVigenciaFutura);
-	$retorno = getContratoVigentePorArray($pArray, $isLevantarExcecao);
+    $retorno = getContratoVigentePorArray($pArray, $isLevantarExcecao);	
 	//varDumpAdmin($retorno);
 	return $retorno;
+}
+
+/**
+ * considera a busca por um contrato vigente ainda que se trate de um RERRa de um MATER
+ * cujo um dos efeitos é alterar a vigencia do proprio MATER o que provocaria retorno nulo se a busca fosse feita de forma convencional
+ * @param vocontrato $vocontrato
+ * @param string $pDataHTML
+ * @param boolean $isTpVigenciaMAxSq
+ * @param boolean $inTrazerVigenciaFutura
+ * @param boolean $isLevantarExcecao
+ * @return array
+ */
+function getContratoTermoAnterior($vocontrato, $isTpVigenciaMAxSq=false, $inTrazerVigenciaFutura = false, $pDataHTMLOpcional = null, $isLevantarExcecao=true){
+    if(!isAtributoValido($pDataHTMLOpcional)){
+        $pDataHTMLOpcional = somarOuSubtrairDias($vocontrato->dtVigenciaInicial, 1, "-", false);
+    } 
+    
+    $pArray = array($vocontrato, $pDataHTMLOpcional, $isTpVigenciaMAxSq, $inTrazerVigenciaFutura);
+    try {        
+        $retorno = getContratoVigentePorArray($pArray, $isLevantarExcecao);        
+    } catch (excecaoChaveRegistroInexistente $e) {
+        $isRerra = isTermoRerra($vocontrato);
+        if($isRerra){
+            $pArray[1] = $vocontrato->dtAssinatura;
+            $retorno = getContratoVigentePorArray($pArray, $isLevantarExcecao);            
+        }else{
+            throw new excecaoGenerica("ERRO MONITORADO. Informe ao gestor do sistema a respeito da consulta por termo vigente considerando RERRA.", 0, null, $vocontrato);
+        }
+    }
+
+    /*
+    if($isRerra){
+        $retorno = getUltimoContratoVigenteValido($vocontrato, $pDataHTML, $isLevantarExcecao);
+        if(!isColecaoVazia($retorno)){
+            $registro = $retorno[0];
+            $votermo = new vocontrato();
+            $votermo->getDadosBanco($registro);
+            if(!isMaterContrato($votermo)){
+                throw new excecaoGenerica("ERRO MONITORADO. Informe ao gestor do sistema a respeito da consulta por termo vigente considerando RERRA.", 0, null, $votermo);
+            }
+        }        
+    }else{        
+        $retorno = getContratoVigentePorArray($pArray, $isLevantarExcecao);        
+    }   */ 
+    //varDumpAdmin($retorno);
+    return $retorno;
 }
 
 function getUltimoContratoVigenteValido($vocontrato, $pDtVigencia=null, $levantarExcecao=true){ 
@@ -2142,16 +2212,11 @@ function getContratoVigentePorArray($pArray, $isLevantarExcecao = true){
 	//echooAdmin("TESTE");
 	$recordset = $db->consultarTelaConsulta($arrayParamConsulta);
 	
-	//throw new excecaoChaveRegistroInexistente("CALMA!");
-	
 	if(isColecaoVazia($recordset)){
 		if($isLevantarExcecao){
-			$trace = getTrace();
-			throw new excecaoChaveRegistroInexistente($msgnadata . "BiblioHtmlContrato. getContratoVigentePorArray|" . $vocontrato->getCodigoContratoFormatado(true) . "<br>$trace");
+			throw new excecaoChaveRegistroInexistente($msgnadata . "<br><br>BiblioHtmlContrato FUNCAO(getContratoVigentePorArray)", null, $vocontrato, true);
 		}
-	}
-	
-	if(isAtributoValido($recordset) && count($recordset) > 1){
+	}elseif(count($recordset) > 1){
 		if($isLevantarExcecao)
 			throw new excecaoMaisDeUmRegistroRetornado();
 	}
@@ -4365,56 +4430,7 @@ function getContratoEventoTermoAnterior($vocontratoevento, $levantarExcecao = tr
     return $colecao;
 }
 
-/*function getContratoEventoTermoAnterior($vocontratoevento, $levantarExcecao = true, $usarDataAtual=false, $pegarDataHojeSeDtReferenciaNula = false){
-    //para resolver o problema eh pegar todos os eventos com data de assinatura menor ou igual ao evento parametro
-    //ordenando por sq e data assinatura
-	$tpEvento = $vocontratoevento->tp;
-	$vocontrato = $vocontratoevento->vocontrato;
-	if(!isContratoValido($vocontrato)){
-		return "";
-	}
-	$db = new dbContratoEventoItem();
-	//$db = new dbContratoEvento();
-	$filtro = new filtroManterContratoEventoItem(false);
-	$vocontratoeventotemp = clone $vocontratoevento;
-	$vocontratoeventotemp->vocontrato = clone $vocontratoevento->vocontrato;
-	//$vocontratoeventotemp = new voContratoEvento();
 
-	$ismater = isEspecieContrato($vocontrato, dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER);
-	if($usarDataAtual){
-		//echo "aqui1";
-		$dtReferencia = getDataHoje();
-	}else{
-		//echo "aqui2";
-		$dtReferencia = getData($vocontratoeventotemp->dtReferencia);
-		if(!isAtributoValido($dtReferencia)){
-			if($pegarDataHojeSeDtReferenciaNula){
-				$dtReferencia = getDataHoje();
-			}else if(!$ismater && $levantarExcecao){
-				throw new excecaoAtributoObrigatorio("Indique a data de efeitos para consultar TERMO anterior.");
-			}
-		}
-	}
-	//echo $dtReferencia;
-	$filtro->dtReferenciaParaTermoAnterior = $dtReferencia;
-
-	$vocontratoeventotemp->vocontrato->cdEspecie = null;
-	$vocontratoeventotemp->vocontrato->sqEspecie = null;
-	$vocontratoeventotemp->sq = null;
-	$vocontratoeventotemp->tp = null;
-	$vocontratoeventotemp->dtReferencia = null;
-
-	$filtro->voContratoEvento = $vocontratoeventotemp;
-
-	$nmAtributoSqEvento = voContratoEvento::getNmTabela() . "." . voContratoEvento::$nmAtrSq;
-	$nmAtributoData = voContratoEvento::getNmTabela() . "." . voContratoEvento::$nmAtrDtReferencia;
-	//$nmAtributoData = vocontrato::getNmTabela() . "." . vocontrato::$nmAtrDtAssinaturaContrato;
-
-	$filtro->cdAtrOrdenacao = "$nmAtributoData DESC, $nmAtributoSqEvento DESC";
-	$colecao = $db->consultarTelaConsultaFiltro($filtro);
-
-	return $colecao;
-}*/
 /**
  * retorna em formato de array os percentuais por item
  * PASSOU A USAR VALOR PQ O QUANTITATIVO NEM SEMPRE EH EXATO
@@ -5048,15 +5064,27 @@ function getColecaoItensContratoDeUmaString($vocontratoevento, $chavesItensImpor
  * @return string[]
  */
 function getArrayColecaoContratoExecucaoItens($vocontratoMATER, $comValoresUnitariosAtualizados=false, $trazerSomenteAssinados=true, $arrayOpcional=null){
+    $vocontratoMater = clone $vocontratoMATER;
+    $vocontratoInfo = voContratoInfo::getVOContratoInfoDeUmVoContrato($vocontratoMater);
+    
+    //echooAdmin("IMPRIMINDO CONSULTA PARA MONITORAR");
+    $colecaoItensAtual = getContratoInfoItensAtual($vocontratoInfo, $trazerSomenteAssinados, true);
+    if(!isColecaoVazia($colecaoItensAtual)){
+        $registro0 = $colecaoItensAtual[0];
+        $vocontratoInfo = new voContratoInfo();
+        $vocontratoInfo->getDadosBanco($registro0);
+        $indicereajuste = $vocontratoInfo->indiceReajuste;
+    }
+    
     if($arrayOpcional != null){
         $vlPercReajusteInformado=$arrayOpcional[0];
         $dtPeriodo1=$arrayOpcional[1];
         $dtPeriodo2=$arrayOpcional[2];
         $isPeriodoValido = isAtributoValido($dtPeriodo1) && isAtributoValido($dtPeriodo2);
-        if($isPeriodoValido){            
+        if($isPeriodoValido){
             $periodo_inicio = converterDataFormato($dtPeriodo1, "m/Y");
-            $periodo_fim = converterDataFormato($dtPeriodo2, "m/Y");
-            $vlPercReajustePeriodo = obterIpcaBCB($periodo_inicio, $periodo_fim);
+            $periodo_fim = converterDataFormato($dtPeriodo2, "m/Y"); 
+            $vlPercReajustePeriodo = obterIndiceBCB($periodo_inicio, $periodo_fim, $indicereajuste);
         }
         
         $vlPercReajusteAplicado = $vlPercReajusteInformado;
@@ -5067,10 +5095,6 @@ function getArrayColecaoContratoExecucaoItens($vocontratoMATER, $comValoresUnita
     
     $temIndiceOpcionalReajuste = isAtributoValido($vlPercReajusteAplicado);
      
-	$vocontratoMater = clone $vocontratoMATER;
-	$vocontratoInfo = voContratoInfo::getVOContratoInfoDeUmVoContrato($vocontratoMater);
-	//echooAdmin("IMPRIMINDO CONSULTA PARA MONITORAR");
-	$colecaoItensAtual = getContratoInfoItensAtual($vocontratoInfo, $trazerSomenteAssinados, true);	
 	$colecaoItensAtual = getColecaoVOEntidadeDeUMAColecaoRegistro($colecaoItensAtual, new voContratoEventoItem(), 
 			voContratoEventoItem::getColecaoNomeAtributosChaveItemIsolado());
 	//var_dump($colecaoItensAtual);
@@ -5135,8 +5159,9 @@ function getArrayColecaoContratoExecucaoItens($vocontratoMATER, $comValoresUnita
 		}
 	}
 	
+	$textoIndiceSimulacao .= getTxObservacaoIndiceReajuste($indicereajuste, $periodo_inicio, $periodo_fim, $vlPercReajusteInformado);
 	//varDumpAdmin($colecaoREGISTROItensMater);
-	return array($colecaoREGISTROItensMater, $colecaoItensAtual,$vlEventoMaterAtualizado, array($vlPercReajusteAplicado, getTxObservacaoIndiceReajuste($periodo_inicio, $periodo_fim, $vlPercReajusteInformado)));
+	return array($colecaoREGISTROItensMater, $colecaoItensAtual,$vlEventoMaterAtualizado, array($vlPercReajusteAplicado, $textoIndiceSimulacao));
 }
 
 function getPercentualAcrescimoLegal($vocontratoinfo){
@@ -6788,19 +6813,35 @@ function isCaracteristicaContrato($vocontrato, $caracteristica){
 	return $retorno;
 }
 
-function isContratoAdesaoARP($voContratoInfoPK, $levantarExcecao=true){
-	//$voContratoInfoPK = new voContratoInfo();
-	if($voContratoInfoPK == null){
-		throw new excecaoAtributoInvalido("Contrato info nao pode ser nulo.");
-	}
-	
-	$atrib = $voContratoInfoPK->voarp->cdOrgaoGestor;
-	$cdARP = $voContratoInfoPK->voarp->cd;
-	if(isAtributoValido($atrib) && $levantarExcecao){
-		throw new excecaoAtributoInvalido("Indicação de ARP do Contrato info nao pode ser nula.");
-	}
-	
-	return  isAtributoValido($cdARP) && isAtributoValido($atrib) && $atrib != constantes::$CD_OPCAO_NENHUM_INTEIRO;
+function isContratoARPArray($pArray, $levantarExcecao=true){
+    $vocontratoInfo = $pArray[0];
+    $comARPValida= getAtributoComoBooleano($pArray[1], true);
+    $permiteARPPeriodoVigenciaNulo = getAtributoComoBooleano($pArray[2], true);
+    
+    if(!isContratoValido($vocontratoInfo)){
+        if($levantarExcecao){
+            throw new excecaoAtributoObrigatorio("Contrato não pode ser nulo para validação de ARP.");
+        }
+    }
+    
+    $voarp = $vocontratoInfo->voarp;
+    //$voarp = new voARP();
+    //$vocontratoInfo = new voContratoInfo();
+    $cdorgaogestor = $voarp->cdOrgaoGestor;
+    $cdarp = $voarp->cd;
+    $anoarp = $voarp->ano;
+    if(!isAtributoValido($cdorgaogestor) && !isAtributoValido($cdarp) && !isAtributoValido($anoarp)){
+        if($levantarExcecao){
+            throw new excecaoAtributoObrigatorio("Informação da ARP é obrigatória para o termo em questão.");
+        }
+    }    
+    $retorno = $cdorgaogestor != constantes::$CD_OPCAO_NENHUM_INTEIRO;
+    
+    if($comARPValida){
+        $retorno = $retorno && isARPValida($voarp, true, $permiteARPPeriodoVigenciaNulo);
+    }
+    
+    return $retorno;
 }
 
 /**
@@ -7237,32 +7278,22 @@ function getDadosContratoCalculoReajuste(){
 	return $colecao;
 }
 
-function getPeriodoCalculoIndiceReajuste($dtBasehtml, $dtSolicitacao, $dtInicioVigenciaTermo){
-	//varDumpAdmin("$dtBasehtml, $dtSolicitacao, $dtInicioVigenciaTermo");
-	$anoSolic = getAnoData($dtSolicitacao);
-	$anoInicioVigencia = getAnoData($dtInicioVigenciaTermo);
+function getPeriodoCalculoIndiceReajuste($dtBasehtml){
+	//$anoInicioVigencia = getAnoData($dtInicioVigenciaTermo);	
+	$anoInicioVigencia = getAnoData($dtBasehtml);	
 	$mesBase = getMesData($dtBasehtml);
 	
 	//ano do inicio do calculo do reajuste sera sempre o ano anterior do ano da dt de solicitacao, SALVO SE O MES BASE FOR JANEIRO
-	$anoinicio = $anoSolic-1;
-	$anofim = $anoSolic;
+	//$anoinicio = $anoSolic-1;
+	//$anofim = $anoSolic;
+	$anoinicio = $anoInicioVigencia-1;	
+	$anofim = $anoInicioVigencia;
 	
 	if($mesBase == 1){
 		$anoinicio = $anofim;
 	}
-	
-/*	if($anoSolic == $anoInicioVigencia){
-		//$anofim = $anoinicio = $anoInicioVigencia;
-		$anofim = $anoInicioVigencia;
-		//se for janeiro, o ano fim eh igual ao ano inicio
-		if($mesBase != 1){
-			$anofim++;
-		}
-	}*/
-	
-	$dtinicio = getDataAnoDiferente($dtBasehtml, $anoinicio, true);
-	//varDumpAdmin($dtinicio);
-	//$dtfim = getDataAnoDiferente($dtBasehtml, $anoSolic, true);
+		
+	$dtinicio = getDataAnoDiferente($dtBasehtml, $anoinicio, true);		
 	//retrocede 1 mes
 	$mesfim = $mesBase-1;
 	$anoDataBase = $anofim;
@@ -7278,7 +7309,7 @@ function getPeriodoCalculoIndiceReajuste($dtBasehtml, $dtSolicitacao, $dtInicioV
 	$dtfim = getDataAnoDiferente($dtfim, $anofim, true);
 
 	$retorno = "$dtinicio a $dtfim";
-	return array($retorno, $anoDataBase);
+	return array($retorno, $anoDataBase, "01/$dtinicio", "01/$dtfim");
 }
 
 function getObsPeriodoReajusteContrato($array){
@@ -7290,79 +7321,50 @@ function getObsPeriodoReajusteContrato($array){
 	//$votermovigente = new vocontrato();
 	$dtInicioPedidoReajusteTAVigente = $votermovigente->dtVigenciaInicialSQL; 
 	$dtInicioPedidoReajusteTAVigenteHTML = getData($dtInicioPedidoReajusteTAVigente);
+
 	$dtFimPedidoReajusteTAVigenteHTML = getData($votermovigente->dtVigenciaFinalSQL);
 	$dtLimiteTAAnteriorHTML = somarOuSubtrairDias($dtInicioPedidoReajusteTAVigenteHTML, 1, "-", false);		
 	
 	/*if(isAtributoValido($dtSolicitacao)){
-		$anoSolic = getAnoData($dtSolicitacao);
-		$arraytemp = getPeriodoCalculoIndiceReajuste($dtBaseReajustehtml, $dtSolicitacao, $dtInicioPedidoReajusteTAVigenteHTML);
-		$periodo = $arraytemp[0];		
-		$anoDataBaseReajuste = $arraytemp[1];
-		
-		//echo " $dtBaseReajustehtml, $anoDataBaseReajuste ";
-		$dtBaseAnoReajuste = getDataAnoDiferente($dtBaseReajustehtml, $anoDataBaseReajuste);
-		
-		//$isPrazoReajusteCompleto = isDataFimMaiorDataInicio($dtBaseAnoReajuste, $dtSolicitacao, true);
-		//echo $dtBaseAnoReajuste;
-		$isPrazoReajusteCompleto = isDataFimMaiorDataInicio($dtBaseAnoReajuste, getDataHoje(), true);
-		$isPedidoTempestivo = isDataFimMaiorDataInicio($dtSolicitacao,$dtFimPedidoReajusteTAVigenteHTML, true);
-		
-		$dtBaseReajustehtmlNegrito = getTextoHTMLNegrito($dtBaseAnoReajuste);
-		$dtLimiteTAAnteriorHTMLNegrito = getTextoHTMLNegrito($dtLimiteTAAnteriorHTML);
-		
-		$anoSolicAnterior = $anoSolic -1;
-		$anoSolicFuturo = $anoSolic + 1;
-		
-		$anoSolicNegrito = getTextoHTMLNegrito($anoSolic);
-		$anoSolicAnteriorNegrito = getTextoHTMLNegrito($anoSolicAnterior);
-		$anoSolicFuturoNegrito = getTextoHTMLNegrito($anoSolicFuturo);
-		
-		//$votermovigente = new vocontrato();
-					;					
-		$dstermovigente = getTextoHTMLNegrito("termo abaixo indicado");		
-		if(!$isPedidoTempestivo){
-			$msg = "Pedido intempestivo, considerando a vigência do $dstermovigente.";
-			return $msg;				
-		}
-		
-		if(!$isPrazoReajusteCompleto){			
-			$prazorestante = getQtdDiasEntreDatas(getDataHoje(), $dtBaseAnoReajuste);
-			$prazorestante = getTextoHTMLNegrito($prazorestante);
-			$prazorestante = " (restam $prazorestante dias)";
-			$msg = "Decurso do prazo para reajuste '$anoSolicNegrito'-" . ($anoSolic + 1) . "' ainda não consumado$prazorestante: a solicitação é anterior à consumação da anualidade da data base '$dtBaseReajustehtmlNegrito' 
-					para o $dstermovigente.";
-			
-			$isPreclusao = isDataFimMaiorDataInicio($dtLimiteTAAnteriorHTML, $dtSolicitacao);
-			if($isPreclusao){
-				$msg .= "<br>Se o pedido se refere a '$anoSolicAnteriorNegrito', há preclusão do direito por ter sido efetuado após '$dtLimiteTAAnteriorHTMLNegrito', data limite em relação ao termo anterior.";
-			}
-			return $msg;
-		}
-		
-		//$votermovigente = new vocontrato();
-		$periodo = getTextoHTMLNegrito($periodo);		
-		
-		$texto = "Considerando a data base de '$dtBaseReajustehtmlNegrito'
-			, e que a solicitação ao reajuste ocorreu na vigência do $dstermovigente, o período de cálculo do índice será: $periodo , concedido a partir de '$dtBaseReajustehtmlNegrito'.";		
-	}*/
-	
-	if(isAtributoValido($dtSolicitacao)){
-		 $anoSolic = getAnoData($dtSolicitacao);	
+		$anoSolic = getAnoData($dtSolicitacao);	
 		$texto = isPedidoReajusteTempestivoAno($votermovigente, $dtSolicitacao, $dtBaseReajuste, $anoSolic-1)[1];
 		$texto .= "<br><br>".isPedidoReajusteTempestivoAno($votermovigente, $dtSolicitacao, $dtBaseReajuste, $anoSolic)[1];
 		$texto .= "<br><br>".isPedidoReajusteTempestivoAno($votermovigente, $dtSolicitacao, $dtBaseReajuste, $anoSolic+1)[1];
-	}
+	}*/	 
+
+	if(isAtributoValido($dtInicioPedidoReajusteTAVigenteHTML)){
+	    $anoSolic = getAnoData($dtInicioPedidoReajusteTAVigenteHTML);
+	    //$votermovigente = new vocontrato(); 
+	    $existeTermoVigentenaDataInicial = !isDataFimMaiorDataInicio($votermovigente->dtVigenciaFinal, $dtBaseReajuste);
+	    if($existeTermoVigentenaDataInicial){
+	        $texto .= isPedidoReajusteTempestivoAno($votermovigente, $dtSolicitacao, $dtBaseReajuste, $anoSolic-1)[1];
+	        $conector = "<br><br>";
+	    }else{
+	        $anoSolic--;
+	    }
+	    
+	    $texto .= $conector.isPedidoReajusteTempestivoAno($votermovigente, $dtSolicitacao, $dtBaseReajuste, $anoSolic)[1];
+	    $texto .= "<br><br>".isPedidoReajusteTempestivoAno($votermovigente, $dtSolicitacao, $dtBaseReajuste, $anoSolic+1)[1];
+	}	
 	
 	return $texto;
 }
 
+/**
+ * 
+ * @param vocontrato $votermovigente
+ * @param string $dtSolicitacao
+ * @param string $dtBaseReajuste
+ * @param string $ano
+ * @return boolean[]|string[]
+ */
 function isPedidoReajusteTempestivoAno($votermovigente, $dtSolicitacao, $dtBaseReajuste, $ano){	
 	if($votermovigente != null && isAtributoValido($dtSolicitacao) && isAtributoValido($ano)){
 		$dtBaseReajustehtml = getData($dtBaseReajuste);
 		$anoSolic = getAnoData($dtSolicitacao);
 		$anoSolicNegrito = getTextoHTMLNegrito($anoSolic);
 		
-		//pega a data base para o ano em questao
+		//pega a data base para o ano em questao		
 		$dtBaseAnoReajuste = getDataAnoDiferente($dtBaseReajustehtml, $ano);
 		
 		$vocontratoaconsultar = clone $votermovigente;
@@ -7378,7 +7380,9 @@ function isPedidoReajusteTempestivoAno($votermovigente, $dtSolicitacao, $dtBaseR
 			$registrovigente = $recordset[0];
 			$votermovigente = vocontrato::getVODeRegistroBanco($registrovigente);
 			//$votermovigente = new vocontrato();
-			$dstermovigente = $votermovigente->getMensagemRetornoTelaSucesso();
+			$periodoTermoVigente = $votermovigente->dtVigenciaInicial . " a " . $votermovigente->dtVigenciaFinal;
+			$periodoTermoVigente = " ($periodoTermoVigente)";
+			$dstermovigente = $votermovigente->getMensagemRetornoTelaSucesso() . $periodoTermoVigente;
 			$dtInicioPedidoReajusteTAVigente = $votermovigente->dtVigenciaInicialSQL;
 			$dtFimPedidoReajusteTAVigenteHTML = getData($votermovigente->dtVigenciaFinalSQL);
 		}		
@@ -7386,67 +7390,82 @@ function isPedidoReajusteTempestivoAno($votermovigente, $dtSolicitacao, $dtBaseR
 		
 		$dtInicioPedidoReajusteTAVigenteHTML = getData($dtInicioPedidoReajusteTAVigente);
 		$dtLimiteTAAnteriorHTML = somarOuSubtrairDias($dtInicioPedidoReajusteTAVigenteHTML, 1, "-", false);
+		
+		//$arraytemp = getPeriodoCalculoIndiceReajuste($dtBaseAnoReajuste, $dtSolicitacao, $dtInicioPedidoReajusteTAVigenteHTML);
+		$arraytemp = getPeriodoCalculoIndiceReajuste($dtBaseAnoReajuste);
 				
-		//varDumpAdmin("$dtBaseReajustehtml, $dtSolicitacao, $dtInicioPedidoReajusteTAVigenteHTML");
-		$arraytemp = getPeriodoCalculoIndiceReajuste($dtBaseReajustehtml, $dtSolicitacao, $dtInicioPedidoReajusteTAVigenteHTML); 
 		$periodo = $arraytemp[0];
 		$anoDataBaseReajuste = $arraytemp[1];				
 		
-		$isPedidoTempestivo = isDataFimMaiorDataInicio($dtSolicitacao,$dtFimPedidoReajusteTAVigenteHTML, true);
-				
+		$isPedidoTempestivoPRORROG = isDataFimMaiorDataInicio($dtSolicitacao,$dtFimPedidoReajusteTAVigenteHTML, true);
+		//de acordo com a nova lei, o contratado tem mais 12 meses a partir do direito adquirido para postular o reajuste
+		//CONFIRMAR!!!
+		$isPedidoTempestivoMais12Meses = isDataFimMaiorDataInicio($dtSolicitacao,somarOuSubtrairMesesHTML($dtFimPedidoReajusteTAVigenteHTML, 12), true);				
 		$isPrazoReajusteCompleto = isDataFimMaiorDataInicio($dtBaseAnoReajuste, getDataHoje(), true);
 		
 	}else{
 		throw new excecaoGenerica("Para determinar tempestividade do pedido de reajuste, informe os campos necessários.");
-	}	
-	
-	$dstermovigente = getTextoHTMLNegrito($dstermovigente);
-	$msg = "Para o decurso ". ($ano-1) . "-" . getTextoHTMLNegrito($ano) . ", tendo como termo vigente $dstermovigente na data BASE ". getTextoHTMLNegrito($dtBaseAnoReajuste) .":";
-	$conector = "<br>";
-	
-	$permitecalculoreajuste = $isPrazoReajusteCompleto && $isPedidoTempestivo;  
-	if(!$isPedidoTempestivo){
-		$msgtemp = "=> Pedido feito após a data limite: há preclusão do direito, considerando que o termo vigente indicado tem como data final ". getTextoHTMLNegrito($dtFimPedidoReajusteTAVigenteHTML) .".";
-		$msgtemp = getTextoHTMLDestacado($msgtemp , constantes::$CD_OPCAO_SEM_COR, false, "yellow");
-		$msg .= $conector . $msgtemp ;		
-		$conector = "<br>";
 	}
 	
-	if(!$isPrazoReajusteCompleto){
-		$dttemp = getDataAnoDiferente($dtBaseReajustehtml, $ano);
-		$msgtemp = "=> o prazo para reajuste se consuma apenas em $dttemp.";
-		$msgtemp = getTextoHTMLDestacado($msgtemp , constantes::$CD_OPCAO_SEM_COR, false, "yellow");		
-		$msg .= $conector . $msgtemp;		
+	if(isAtributoValidoNenhum($dstermovigente)){
+	    $dstermovigente = getTextoHTMLNegrito($dstermovigente);
+	    $msg = "Para o decurso ". ($ano-1) . "-" . getTextoHTMLNegrito($ano) 
+	           . ", tendo como termo vigente $dstermovigente na data BASE "
+			        . getTextoHTMLNegrito($dtBaseAnoReajuste) .":";
+	    $conector = "<br>";
+	    
+	    //a lei exige em regra 12 meses da data base
+	    //varDumpAdmin("$dtBaseReajustehtml, $dtFimPedidoReajusteTAVigenteHTML");
+	    $isPassado12Meses = getQtdMesesEntreDatas($dtBaseReajustehtml, $dtFimPedidoReajusteTAVigenteHTML) >= 12;	    
+	    $isPedidoTempestivo = $isPassado12Meses && ($isPedidoTempestivoPRORROG || $isPedidoTempestivoMais12Meses);
+	    $permitecalculoreajuste = $isPrazoReajusteCompleto && $isPedidoTempestivo;
+	    
+	    if($isPedidoTempestivo){
+	        if($permitecalculoreajuste){
+	            $periodo = getTextoHTMLNegrito($periodo);
+	            $msgtemp = "=> o período de cálculo do índice será: de $periodo , concedido a partir da data base acima indicada.";
+	            $msgtemp = getTextoHTMLDestacado($msgtemp , "blue");
+	            $msg .= $conector . $msgtemp;
+	            
+	            $dt1 = $arraytemp[2];
+	            $dt2 = $arraytemp[3];
+	            try {	                
+	                $arrayTemp = getArrayColecaoContratoExecucaoItens($votermovigente, true, true, array(null,$dt1,$dt2));
+	                $arrayReajusteDetalhes = $arrayTemp[3];
+	                $vlPercentualReajuste = $arrayReajusteDetalhes[0];
+	                $textoReajusteOpcional = $arrayReajusteDetalhes[1];
+	                $temIndiceReajusteSimulacao = isAtributoValido($vlPercentualReajuste);
+	                if($temIndiceReajusteSimulacao){
+	                    $msg .= $conector . getMsgHTMLErro("ÍNDICE OBTIDO EM SIMULAÇÃO:") . getMsgHTMLSucesso("$textoReajusteOpcional ");
+	                }	                
+	            } catch (Exception $e) {
+	                $msg .= $conector . getMsgHTMLErro($e->getMessage());
+	            }
+	            	            
+	            $conector = "<br>";
+	        }else{
+	            $msg .= $conector . "Reajuste não permitido.";
+	            $conector = "<br>";
+	        }
+	        
+	        if(!$isPedidoTempestivoPRORROG){
+	            $msgtemp = "=> ATENÇÃO ao verificar a preclusão do direito nas cláusulas contratuais, posto o encerramento em '$dtFimPedidoReajusteTAVigenteHTML' do termo vinculado ao período informado.";
+	            $msgtemp = getTextoHTMLDestacado($msgtemp , constantes::$CD_OPCAO_SEM_COR, false, "yellow");
+	            $msg .= $conector . $msgtemp ;
+	            $conector = "<br>";
+	        }	        
+	    }elseif(!$isPrazoReajusteCompleto){
+	        $dttemp = getDataAnoDiferente($dtBaseReajustehtml, $ano);
+	        $msgtemp = "=> o prazo para reajuste se consuma apenas em $dttemp.";
+	        $msgtemp = getTextoHTMLDestacado($msgtemp , constantes::$CD_OPCAO_SEM_COR, false, "yellow");
+	        $msg .= $conector . $msgtemp;
+	    }else{
+	        $msg .= $conector . "Pedido intempestivo.";
+	        $conector = "<br>";
+	    }
+	}else{
+	    $msg = "Para o decurso ". ($ano-1) . "-" . getTextoHTMLNegrito($ano) . ", NÃO há termo vigente na data BASE ". getTextoHTMLNegrito($dtBaseAnoReajuste);
 	}
-	
-	if($permitecalculoreajuste){
-		$periodo = getTextoHTMLNegrito($periodo);		
-		$msgtemp = "=> o período de cálculo do índice será: de $periodo , concedido a partir da data base acima indicada.";
-		$msgtemp = getTextoHTMLDestacado($msgtemp , "blue");
-		$msg .= $conector . $msgtemp;
-		$conector = "<br>";
-	}
-	
-	
-	/*if($isPreclusao){
-		$msg .= $conector . "=> há preclusão do direito, considerando que o termo vigente indicado tem como data final ". getTextoHTMLNegrito($dtFimPedidoReajusteTAVigenteHTML) .".";
-		$conector = "<br>";		
-	}*/
-	
-	
-	/*if(!$isPrazoReajusteCompleto){
-		$prazorestante = getQtdDiasEntreDatas(getDataHoje(), $dtBaseAnoReajuste);
-		$prazorestante = getTextoHTMLNegrito($prazorestante);
-		$prazorestante = " (restam $prazorestante dias)";
-		$msg = "Decurso do prazo para reajuste '$anoSolicNegrito' ainda não consumado$prazorestante: a solicitação é anterior à consumação da anualidade da data base '$dtBaseReajustehtmlNegrito'
-		para o $dstermovigente.";
-			
-		$isPreclusao = isDataFimMaiorDataInicio($dtLimiteTAAnteriorHTML, $dtSolicitacao);
-		
-		if($isPreclusao){
-			$msg .= "<br>Se o pedido se refere a '$anoSolicAnteriorNegrito', há preclusão do direito por ter sido efetuado após '$dtLimiteTAAnteriorHTMLNegrito', data limite em relação ao termo anterior.";
-		}
-	}*/
 		 
 	return array($permitecalculoreajuste, $msg);	
 }
@@ -7965,6 +7984,7 @@ function getComponenteCamposSisteasExternos($vo, $isDetalhamento=false, $require
     
     $isVOContratoInfo = $vo instanceof voContratoInfo;    
     if(!$isVOContratoInfo){
+        //na tela manter contrato
         if($isDetalhamento){
             $campoFundamentacaoLegal .= getTextoHTMLNegrito($vo->fundamentacaoLegal);
             $campoContratoRemessaTCE .= getInputText(vocontrato::$nmAtrIdRemessaTCE, vocontrato::$nmAtrIdRemessaTCE, $vo->idRemessaTCE, $classreadonly);
@@ -7987,43 +8007,56 @@ function getComponenteCamposSisteasExternos($vo, $isDetalhamento=false, $require
         if($isDetalhamento){
             $campoefisco .= getInputText(voContratoInfo::$nmAtrCdContratoEfisco, voContratoInfo::$nmAtrCdContratoEfisco, $vo->getCodigoContratoEfisco(), $classreadonly, 30);
             $campoPEI .= getInputText(voContratoInfo::$nmAtrContratoPEIntegrado, voContratoInfo::$nmAtrContratoPEIntegrado, $vo->contratoPEIntegrado, $classreadonly, 30);
-            $campoContratoPNCP .= getInputText(voContratoInfo::$nmAtrContratoPNCP, voContratoInfo::$nmAtrContratoPNCP, $vo->contratoPNCP, $classreadonly, 30);
-            
             $campoContratoRemessaTCE .= getInputText(vocontrato::$nmAtrIdRemessaTCE, vocontrato::$nmAtrIdRemessaTCE, $vo->idRemessaTCE, $classreadonly, 30);
+            
+            //$campoContratoPNCP .= getInputText(voContratoInfo::$nmAtrContratoPNCP, voContratoInfo::$nmAtrContratoPNCP, $vo->contratoPNCP, $classreadonly, 30);
+            
+            $arrayCampoPNCP = array(voContratoInfo::$nmAtrContratoPNCP,voContratoInfo::$nmAtrContratoPNCP
+                    , $vo->contratoPNCP, $classreadonly, 30, 30, true, $isDetalhamento);
+            $campoContratoPNCP = getInputTextArray($arrayCampoPNCP);
+            
         }else{
             $campoefisco .= getInputText(voContratoInfo::$nmAtrCdContratoEfisco, voContratoInfo::$nmAtrCdContratoEfisco, $vo->getCodigoContratoEfisco(true), constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 30, null, " onkeyup='formatarCampoContratoEfisco(this, event);' $required ");
             $campoPEI .= getInputText(voContratoInfo::$nmAtrContratoPEIntegrado, voContratoInfo::$nmAtrContratoPEIntegrado, $vo->contratoPEIntegrado, constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 30, null, " $required ");
-            $campoContratoPNCP .= getInputText(voContratoInfo::$nmAtrContratoPNCP, voContratoInfo::$nmAtrContratoPNCP, $vo->contratoPNCP, constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 30, 30, " $required ");
+            //$campoContratoPNCP .= getInputText(voContratoInfo::$nmAtrContratoPNCP, voContratoInfo::$nmAtrContratoPNCP, $vo->contratoPNCP, constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 30, 30, " $required ");
             
+            $arrayCampoPNCP = array(voContratoInfo::$nmAtrContratoPNCP,voContratoInfo::$nmAtrContratoPNCP
+            , $vo->contratoPNCP, constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 30, 30, true, $isDetalhamento, " $required ");
+            $campoContratoPNCP = getInputTextArray($arrayCampoPNCP);            
             $campoContratoRemessaTCE .= getInputText(vocontrato::$nmAtrIdRemessaTCE, vocontrato::$nmAtrIdRemessaTCE, $vo->idRemessaTCE, constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 30, 30, " $required ");
         }
         
         $arrayBidimensionalLinhaXCelula[] = array(
-                "&nbsp;<b>TCE</b>.Id.Contratação:",
+                "&nbsp;<b>Efisco</b>.Contrato('principal'):",
+                getTextoHTMLTagMouseOver("", "Informação encontrada, geralmente, na nota de empenho. " . voContratoInfo::$MSG_FORMATO_CONTRATOEFISCO. ")"). $campoefisco,
+        );
+
+        $arrayBidimensionalLinhaXCelula[] = array(
+                "&nbsp;".getHTMLTextoSpan("PEIntegrado.Contrato").":",
+                getTextoHTMLTagMouseOver("", "Número do contrato cadastrado no PEIntegrado"). $campoPEI,
+        );
+
+        $arrayBidimensionalLinhaXCelula[] = array(
+                "&nbsp;".getHTMLTextoSpan("TCE.Id.Contratação").":",
                 getTextoHTMLTagMouseOver("", "Id. do Processo da contratação gerado pelo Remessa TCE, APENAS QUANDO NECESSÁRIO - ex.formato: 60067607") . $campoPLRemessaTCECd,
         );
         $arrayBidimensionalLinhaXCelula[] = array(
-            "&nbsp;<b>PNCP</b>.Contratação(PL):",
+                "&nbsp;" . getHTMLTextoSpan("PNCP"),
+                "",
+        );
+        $arrayBidimensionalLinhaXCelula[] = array(
+            "&nbsp;Contratação(PL):",
             getTextoHTMLTagMouseOver("", "Processo da contratação gerado pelo PNCP - ex.formato: 10572014001024-1-000001/2025") . $campoPLPNCP,
         );
         $arrayBidimensionalLinhaXCelula[] = array(
-            "&nbsp;<b>PNCP</b>.Contrato:",
+            "&nbsp;Contrato:",
             getTextoHTMLTagMouseOver("", "Contrato gerado pelo PNCP - ex.formato: 10572014001024-2-000001/2025").$campoContratoPNCP,
         );
-        $arrayBidimensionalLinhaXCelula[] = array(
-            "&nbsp;<b>Efisco</b>.Contrato('principal'):",
-            getTextoHTMLTagMouseOver("", "Informação encontrada, geralmente, na nota de empenho. " . voContratoInfo::$MSG_FORMATO_CONTRATOEFISCO. ")"). $campoefisco,
-        );
         
-        $msgAlternaticaProfisco = "*Ao cadastrar o contrato no PEIntegrado, atentar para o fato de que apenas a modalidade PREGÃO tem o PL processado no sistema.";
+        $msgAlternaticaProfisco = " *Ao cadastrar o contrato no PEIntegrado, atentar para o fato de que apenas a modalidade PREGÃO tem o PL processado no sistema.";
         if($vo->tipo != dominioTipoContrato::$CD_TIPO_PROFISCO){
             $msgAlternaticaProfisco = "";
         }
-        
-        $arrayBidimensionalLinhaXCelula[] = array(
-            "&nbsp;<b>PEIntegrado</b>.Contrato:",
-            getTextoHTMLTagMouseOver("", "Número do contrato cadastrado no PEIntegrado"). $campoPEI,
-        );
     }
     
     //varDumpAdmin($vo->getCodigoContratoEfisco(true));
@@ -8290,25 +8323,6 @@ function isIncluirSistemaExterno($votermo){
 
 function isQtdMesesTermoValido($qtMeses){
     return isAtributoValido($qtMeses) && intval($qtMeses) != 0;
-}
-
-/**
- * antigo licon
- * @param vocontrato $votermo
- * @return boolean
- */
-function consultarDadosContratoEcontiTCE($votermo){
-    $filtro = new filtroManterContratoLicon(false);
-    $filtro->anoContrato = $votermo->anoContrato;
-    $filtro->cdContrato = $votermo->cdContrato;
-    $filtro->tipoContrato = $votermo->tipo;
-    $filtro->cdEspecieContrato = $votermo->cdEspecie;
-    $filtro->sqEspecieContrato = $votermo->sqEspecie;
-    $filtro->cdAtrOrdenacao = voContratoLicon::$nmAtrDhUltAlteracao;
-    
-    $dbcontratolicon = new dbContratoLicon();
-    $colecao = $dbcontratolicon->consultarTelaConsulta(new voContratoLicon(), $filtro);
-    return $colecao;
 }
 
 /**
@@ -8665,6 +8679,64 @@ function getHashDadosValorProgramaIntegridade(){
     $array[1] = 2026;
     $array[2] = $vl_7;
     $retorno[] = new stdClassContratoProgramaIntegridade($array);
+    
+    return $retorno;
+}
+
+/**
+ * antigo licon
+ * @param vocontrato $votermo
+ * @return boolean
+ */
+function consultarDadosContratoEcontiTCE($votermo){
+    $filtro = new filtroManterContratoLicon(false);
+    $filtro->anoContrato = $votermo->anoContrato;
+    $filtro->cdContrato = $votermo->cdContrato;
+    $filtro->tipoContrato = $votermo->tipo;
+    $filtro->cdEspecieContrato = $votermo->cdEspecie;
+    $filtro->sqEspecieContrato = $votermo->sqEspecie;
+    $filtro->cdAtrOrdenacao = voContratoLicon::$nmAtrDhUltAlteracao;
+    
+    $dbcontratolicon = new dbContratoLicon();
+    $colecao = $dbcontratolicon->consultarTelaConsulta(new voContratoLicon(), $filtro);
+    return $colecao;
+}
+
+function isInclusaoSistemasExternosValida($vocontrato){
+    if(isIncluirSistemaExterno($vocontrato)){
+        $colecao = consultarDadosContratoEcontiTCE($vocontrato);
+        $temlicon = !isColecaoVazia($colecao);
+        if($temlicon){
+            $vocontratolicon = new voContratoLicon();
+            $vocontratolicon->getDadosBanco($colecao[0]);
+            $situacao = $vocontratolicon->situacao;
+            $temliconvalido = in_array($situacao, array_keys(dominioSituacaoContratoLicon::getColecaoIncluidoSucesso()));
+        }        
+        if(!$temliconvalido){
+            return false;
+        }
+    }
+    return true;
+}
+
+/**
+ * @param voContratoInfo $vocontratoinfo 
+ * @param vocontrato $vocontrato
+ */
+function getTextoFundamentacaoLegalMater($vocontratoinfo,$vocontrato){
+    /*varDumpAdmin($vocontratoinfo);
+    varDumpAdmin($vocontrato);*/
+    $retorno =  $vocontrato->fundamentacaoLegal;
+    
+    if(!isAtributoValido($retorno)){
+        $colecao = dominioLeiRegramentoPL::getColecaoFundamentacaoLegal($vocontrato);
+        if(!isColecaoVazia($colecao)){
+            foreach ($colecao as $chave => $descricao){
+                $retorno .= "Para a " . getMsgHTMLSucesso(dominioLeiRegramentoPL::getDescricao($chave)) . " pode ser usado ". getMsgHTMLSucesso($descricao) ."<br>";
+            }
+        }
+        
+    }
     
     return $retorno;
 }

@@ -294,16 +294,19 @@ function confirmar() {
                             $vlmateratualComAcrescimosQualitativos += $vlItemAtualizado;
                             $vlcontratoAcres += $vlItemAtualizado;
                         }
-                       /*varDumpAdmin("<BR>".$voAtual->toString());
-                        varDumpAdmin("DIFERENCA " . $vldiferencaatual);
-                        varDumpAdmin($percAcres . "%");*/
                         
                         $nmclassvlanterior = "tabeladadosalinhadodireita";
                         if(compararFloats($vlItem, $vlitemAnterior) != 0){
                         	$nmclassvlanterior = "tabeladadosdestacadovermelho";
                         }
                         
-                        //varDumpAdmin("$vlItem ,$vlitemAnterior , $vlitemmateratual");
+                        $isAumentoDespesa = existeItemNoArrayOuString($voAtual->vocontratoevento->tp, array_keys(dominioTipoContratoEvento::getColecaoAumentoDespesa()));
+                        $nmclassPercAterior = "tabeladadosalinhadodireita";
+                        $msgIncoerencia = "";
+                        if(compararFloats($perc, 0)==-1 && $isAumentoDespesa){
+                            $nmclassPercAterior = "tabeladadosdestacadoamarelo";
+                            $msgIncoerencia = getTextoHTMLMouseOverTag("", "Verifique o valor indicado posto não condizer com o tipo do evento.");
+                        }
                        ?>        
 		<TR class="dados">	
                     <TD class="tabeladados" nowrap><?php echo complementarZerosAEsquerda($voAtual->sqLote);?></TD>
@@ -314,7 +317,7 @@ function confirmar() {
 					<TD class="tabeladadosalinhadodireita" nowrap><?=getMoeda($voAtual->fator);?></TD>
                     <TD class="tabeladadosalinhadodireita" nowrap><?=getMoeda($vlItem);?></TD>
                     <TD class="<?=$nmclassvlanterior?>" nowrap><?=getMoeda($vlitemAnterior);?></TD>
-                    <TD class="tabeladadosalinhadodireita" nowrap><?=getMoeda($perc);?>%</TD>
+                    <TD class="<?=$nmclassPercAterior?>" nowrap><?=getMoeda($perc) . $msgIncoerencia;?>%</TD>
                     <TD class="tabeladadosalinhadodireita" nowrap><?=getMoeda($percAcres);?>%</TD>
                     <TD class="tabeladadosalinhadodireita" nowrap><?=getMoeda($percSupres);?>%</TD>
                     <?=$strInfoAtual?>

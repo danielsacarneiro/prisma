@@ -248,6 +248,7 @@ class dbcontrato extends dbprocesso {
 	    $nmTabelaPessoa = vopessoa::getNmTabelaStatic ( false );
 	    $nmTabelaOrgaoGestor = vogestor::getNmTabelaStatic ( false );
 	    $nmTabARP = voARP::getNmTabela();
+	    $nmTabPL = voProcLicitatorio::getNmTabela();
 	    
 	    $nmTabelaPessoaGestor = filtroManterContrato::$NM_TAB_PESSOA_GESTOR;
 	    $nmTabelaPessoaFiscal = filtroManterContrato::$NM_TAB_PESSOA_FISCAL;
@@ -265,13 +266,20 @@ class dbcontrato extends dbprocesso {
 	            $nmTabela . ".*",
 	            $nmTabelaPessoa . "." . vopessoa::$nmAtrDoc,
 	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrInEscopo,
+	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrInPendencias,
 	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrCdClassificacao,
 	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrCdClasseObjeto,
 	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrCdPlContratacaoRemessaTCE,
+	            
 	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrAnoPlContratacaoPNCP,
 	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrCdPlContratacaoPNCP,
 	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrPlContratacaoPNCP,
+	            
+	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrContratoPNCP,
 	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrCdContratoPNCP,
+	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrAnoContratoPNCP,
+	            
+	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrContratoPEIntegrado,
 	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrProcLicitatorio,
 	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrInCaracteristicas,
 	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrCdPLOrgaoSetor,
@@ -281,8 +289,8 @@ class dbcontrato extends dbprocesso {
 	            "$nmTabelaContratoInfo.".voARP::$nmAtrAno,
 	            "$nmTabelaContratoInfo.".voARP::$nmAtrCdOrgaoGestor,	                        
 	            
-	            getSQLCOALESCE(array("$nmTabelaContratoInfo.".voProcLicitatorio::$nmAtrCdModalidade, vocontrato::$nmAtrCdModalidadeProcessoLicContrato), voProcLicitatorio::$nmAtrCdModalidade),
 	            getSQLCOALESCE($arrayCoalesce, vocontrato::$nmAtrProcessoLicContrato),
+	            
 	            getSQLCOALESCE($arrayCoalesceNmContratada, vopessoa::$nmAtrNome),
 	            getSQLCASEIsNULL("$nmTabelaContratoInfo.".voContratoInfo::$nmAtrCdContrato
 	                    , getVarComoString(constantes::$CD_NAO)
@@ -297,8 +305,19 @@ class dbcontrato extends dbprocesso {
 	            
 	            "$nmTabelaOrgaoGestor." . vogestor::$nmAtrCd,
 	            vogestor::$nmAtrNumDoc,
-	    );	   	    
-
+	    );	   	
+	    
+	    $arrayCoalesce = array("$nmTabPL.".voProcLicitatorio::$nmAtrCdModalidade
+	            ,"$nmTabelaContratoInfo.".voProcLicitatorio::$nmAtrCdModalidade
+	            , vocontrato::$nmAtrCdModalidadeProcessoLicContrato);	    
+	    //DADOS PL MODALIDADE        
+	    $arrayColunasRetornadas[] = getSQLCOALESCE($arrayCoalesce, voProcLicitatorio::$nmAtrCdModalidade);
+	    $arrayColunasRetornadas[] = voProcLicitatorio::$nmAtrIdFundamentoLegal;
+	    $arrayColunasRetornadas[] = voProcLicitatorio::$nmAtrIdModalidadePNCP;
+	    $arrayColunasRetornadas[] = voProcLicitatorio::$nmAtrIdCriterioJulgamentoPNCP;
+	    $arrayColunasRetornadas[] = voProcLicitatorio::$nmAtrDtAbertura;
+	    $arrayColunasRetornadas[] = voProcLicitatorio::$nmAtrDhEncerramento;
+	    
         $arrayColunasRetornadas[] = "$nmTabelaContratoInfo." . voARP::$nmAtrCdOrgaoGestor;
         $arrayColunasRetornadas[] = "$nmTabelaContratoInfo." . voProcLicitatorio::$nmAtrCd;
         $arrayColunasRetornadas[] = "$nmTabelaContratoInfo." . voProcLicitatorio::$nmAtrAno;
@@ -308,6 +327,7 @@ class dbcontrato extends dbprocesso {
         
         $arrayColunasRetornadas[] = "$nmTabDemandaContratoATUAL.".voDemandaTramDoc::$nmAtrAnoDemanda;
         $arrayColunasRetornadas[] = "$nmTabDemandaContratoATUAL.". voDemandaTramDoc::$nmAtrCdDemanda;                
+        $arrayColunasRetornadas[] = voDemanda::$nmAtrInCaracteristicas;
         
         $nmtabeladoctram = voDemandaTramDoc::getNmTabela();
         $nmtabeladoc = voDocumento::getNmTabela();
@@ -329,8 +349,15 @@ class dbcontrato extends dbprocesso {
 	    $queryJoin .= $nmTabelaContratoInfo . "." . vocontrato::$nmAtrAnoContrato . "=" . $nmTabela . "." . vocontrato::$nmAtrAnoContrato;
 	    $queryJoin .= " AND " . $nmTabelaContratoInfo . "." . vocontrato::$nmAtrCdContrato. "=" . $nmTabela . "." . vocontrato::$nmAtrCdContrato;
 	    $queryJoin .= " AND " . $nmTabelaContratoInfo . "." . vocontrato::$nmAtrTipoContrato . "=" . $nmTabela . "." . vocontrato::$nmAtrTipoContrato;
-	    $queryJoin .= " AND $nmTabelaContratoInfo." . vocontrato::$nmAtrInDesativado . "='N'";
+	    $queryJoin .= " AND $nmTabelaContratoInfo." . vocontrato::$nmAtrInDesativado . "='N'";	   	    
 	    	    
+	    $queryJoin .= "\n LEFT JOIN " . $nmTabPL;
+	    $queryJoin .= "\n ON ";
+	    $queryJoin .= "$nmTabelaContratoInfo." . voProcLicitatorio::$nmAtrAno . "=$nmTabPL." . voProcLicitatorio::$nmAtrAno;
+	    $queryJoin .= " AND " . "$nmTabelaContratoInfo." . voProcLicitatorio::$nmAtrCd . "=$nmTabPL." . voProcLicitatorio::$nmAtrCd;
+	    $queryJoin .= " AND " . "$nmTabelaContratoInfo." . voProcLicitatorio::$nmAtrCdCPL . "=$nmTabPL." . voProcLicitatorio::$nmAtrCdCPL;
+	    $queryJoin .= " AND $nmTabPL." . voProcLicitatorio::$nmAtrInDesativado . "='N'";
+	    
 	    $queryJoin .= "\n LEFT JOIN " . $nmTabARP;
 	    $queryJoin .= "\n ON ";
 	    $queryJoin .= "$nmTabelaContratoInfo." . voARP::$nmAtrAno . "=$nmTabARP." . voARP::$nmAtrAno;
@@ -363,12 +390,11 @@ class dbcontrato extends dbprocesso {
 	    $queryExistsDocTRam .= " WHERE $nmtabeladoctram." . voDemandaTramDoc::$nmAtrAnoDemanda . "=$nmtabelatramitacao." . voDemandaTramitacao::$nmAtrAno;
 	    $queryExistsDocTRam .= " AND $nmtabeladoctram." . voDemandaTramDoc::$nmAtrCdDemanda . "=$nmtabelatramitacao." . voDemandaTramitacao::$nmAtrCd;	    
 	    $queryExistsDocTRam .= " AND $nmtabeladoctram." . voDemandaTramDoc::$nmAtrSqDemandaTram . "=$nmtabelatramitacao." . voDemandaTramitacao::$nmAtrSq;
-	    $queryExistsDocTRam .= " AND " . voDemandaTramDoc::$nmAtrTpDoc . "=" . getVarComoString(dominioTpDocumento::$CD_TP_DOC_CONTRATO);
+	    $queryExistsDocTRam .= " AND " . voDemandaTramDoc::$nmAtrTpDoc . "=" . getVarComoString($filtro->tpDocDemanda);
 	    
 	    $filtroDemandaTramComplementar = " EXISTS ($queryExistsDocTRam)"; 
 	    $queryJoin .= dbContratoInfo::getJoinTabelaContratoJoinDemandaSEI($nmTabDemandaContratoATUAL, true, false
-	       	            , array(false, $filtroDemandaTramComplementar)
-	       	            );
+	       	            , array(false, $filtroDemandaTramComplementar, true));
 	    
 	    $queryJoin .= "\n ON ";
 	    $queryJoin .= $nmTabDemandaContratoATUAL . "." . voDemandaContrato::$nmAtrAnoContrato . "=$nmTabela." . vocontrato::$nmAtrAnoContrato;
@@ -388,7 +414,7 @@ class dbcontrato extends dbprocesso {
 	    $queryJoin .= "\n AND $nmTabDemandaContratoATUAL." . voDemandaContrato::$nmAtrCdDemanda . "=$nmtabeladoctram." . voDemandaTramDoc::$nmAtrCdDemanda;
 	    //ULTIMA ALTERACAO PRA IMPEDIR O DISTINCT
 	    $queryJoin .= "\n AND $nmTabDemandaContratoATUAL." . "$nmAtributoMaxSqTramitacao=$nmtabeladoctram." . voDemandaTramDoc::$nmAtrSqDemandaTram;
-	    $queryJoin .= "\n AND " . voDemandaTramDoc::$nmAtrTpDoc ."=". getVarComoString(dominioTpDocumento::$CD_TP_DOC_CONTRATO);
+	    $queryJoin .= "\n AND " . voDemandaTramDoc::$nmAtrTpDoc ."=". getVarComoString($filtro->tpDocDemanda);
 	    
 	    $queryJoin .= "\n LEFT JOIN $nmtabeladoc ";
 	    $queryJoin .= "\n ON ";
@@ -531,6 +557,7 @@ class dbcontrato extends dbprocesso {
 			"$nmTabelaContratoInfo." . voContratoInfo::$nmAtrInVariosItens,
 			"$nmTabelaContratoInfo." . voContratoInfo::$nmAtrProcLicitatorio,
 		    "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrInPrazoProrrogacao,
+		    "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrCdRegramentoPL,
 			"$nmTabelaContratoMater." . vocontrato::$nmAtrDtVigenciaInicialContrato . " AS " . vocontrato::$NmColDtInicioVigenciaMater,
 		    "$nmTabelaContratoMater." . vocontrato::$nmAtrIdRemessaTCE . " AS " . filtroManterContrato::$NmColIdRemessaTCEMater,
 			getSQLCOALESCE($arrayCoalesceResponsavel, vocontrato::$nmAtrGestorPessoaContrato),
@@ -962,7 +989,7 @@ class dbcontrato extends dbprocesso {
 		
 		$isConvalidacao = existeItemNoArrayOuString(dominioTipoDemandaContrato::$CD_TIPO_CONVALIDADO, $caracteristicas);
 		$isMater = $vo->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER;
-		$isRerra = $vo->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_RERRATIFICACAO;
+		$isRerra = isTermoRerra($vo);
 		$isApost = $vo->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO;
 		$isApostComoTA = $isApost && $isProrrog; 
 		$isTermoQuitacao = $vo->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOQUITACAO;
@@ -1308,18 +1335,18 @@ class dbcontrato extends dbprocesso {
 			$vo->setMsgComplementarRetornoTela($msg, false);
 			
 		}
-		
-		$dtFimExecucao = getData($vo->dtExecucaoFinalSQL); 
+			
+		$dtFimExecucao = $vo->dtExecucaoFinalSQL;
 		if(isAtributoValido($dtFimExecucao) && isAtributoValido($dtfimvigencia)){
 		    if(compararDatas($dtFimExecucao, $dtfimvigencia) == -1){
 		        throw new excecaoAtributoInvalido("Data de fim de execução '$dtFimExecucao' não pode ser maior que a data de fim de vigência '$dtfimvigencia'!");		        
 		    }
 		}
-		
-		$dtFimGarantia = getData($vo->dtGarantiaFinalSQL);
+				
+		$dtFimGarantia = $vo->dtGarantiaFinalSQL;		
 		if(isAtributoValido($dtFimGarantia) && isAtributoValido($dtfimvigencia)){
-		    if(compararDatas($dtFimExecucao, $dtfimvigencia) != 0){
-		        throw new excecaoAtributoInvalido("Data de fim de garantia '$dtFimGarantia' deve ser igual ao fim de vigência '$dtfimvigencia'!");
+		    if(compararDatas($dtFimGarantia, $dtfimvigencia) == 1){
+		        throw new excecaoAtributoInvalido("Data de fim de garantia '$dtFimGarantia' não pode ser menor que a data de fim de vigência '$dtfimvigencia'!");
 		    }
 		}
 		
@@ -1412,10 +1439,11 @@ class dbcontrato extends dbprocesso {
 	 
 	 function alterar($vo) {	 	
 	 	$this->cDb->retiraAutoCommit ();
-	 	try {
+	 	try {	 	    
 	 		$vo = $this->setDadosNormalizados($vo);
+	 			 		
 	 		$this->validarGenerico($vo, true);
-	 		
+
 	 		try{
 	 			//self::verificarTravaMAXSequencial($vo);
 	 			parent::alterarComTransacao($vo, false );
@@ -1612,13 +1640,15 @@ class dbcontrato extends dbprocesso {
 		
 			$retorno .= $sqlConector . vocontrato::$nmAtrDtVigenciaFinalContrato . " = " . $this->getVarComoData ( $voContrato->dtVigenciaFinal );
 			$sqlConector = ",";
-
+			
 			$retorno .= $sqlConector . vocontrato::$nmAtrDtExecucaoInicialContrato . " = " . $this->getVarComoData($voContrato->dtExecucaoInicialSQL );
 			$sqlConector = ",";
 			
 			$retorno .= $sqlConector . vocontrato::$nmAtrDtExecucaoFinalContrato . " = " . $this->getVarComoData($voContrato->dtExecucaoFinalSQL );
 			$sqlConector = ",";
 				
+			//throw new excecaoGenerica($voContrato->dtGarantiaInicialSQL . " " . $voContrato->dtGarantiaFinalSQL);
+			
 			$retorno .= $sqlConector . vocontrato::$nmAtrDtGarantiaInicial . " = " . $this->getVarComoData($voContrato->dtGarantiaInicialSQL);
 			$sqlConector = ",";
 			
@@ -2038,6 +2068,7 @@ class dbcontrato extends dbprocesso {
 	 * como ex o PL, quando eh traduzido em cd e ano e mod
 	 * @throws excecaoFimImportacaoContrato
 	 * @throws excecaoGenerica
+	 * @param vocontrato $vo
 	 * @return vocontrato
 	 */
 	function setDadosNormalizados($vo) {
@@ -2067,6 +2098,8 @@ class dbcontrato extends dbprocesso {
 	 	$retorno->linkDoc = getDocLinkMascaraImportacao ( $retorno->linkDoc );
 	 	$retorno->linkMinutaDoc = getDocLinkMascaraImportacao ( $retorno->linkMinutaDoc );	 	 
 	 	//getEnderecoArquivoAInserirBase($retorno);
+	 	
+	 	//throw new excecaoGenerica($vo->dtGarantiaInicialSQL . " " .$vo->dtGarantiaFinalSQL );
 				
 	 	return $retorno;	
 	}

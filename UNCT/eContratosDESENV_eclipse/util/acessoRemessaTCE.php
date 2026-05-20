@@ -4,7 +4,7 @@ include_once (caminho_util . "acessoSistemasExternos.php");
 
 class acessoRemessaTCE extends acessoSistemasExternos{
     static $CD_UJ_TESOURO = 999218;
-    //static $CD_UJ_PROFISCO = 999307;
+    static $CD_UJ_PROFISCO_INATIVA = 999307;
     static $CD_UJ_PROFISCO = 999375;    
     static $CD_UJ_SAD = 999212;
     static $NmmParametroCdUJ_TCE = "CodigoTCE_UJ";
@@ -57,22 +57,20 @@ class acessoRemessaTCE extends acessoSistemasExternos{
                 static::$CD_ENDPOINT_INCLUIR_DOC_TERMO => array("/webservice/documentos-contratos", static::$CD_METODO_POST),
                 static::$CD_ENDPOINT_CONSULTAR_CONTRATO => array("/webservice/contratos", static::$CD_METODO_GET),
                 static::$CD_ENDPOINT_ALTERAR_ESTAGIO => array("/webservice/contratos/alterar-estagio", static::$CD_METODO_PUT),
-                static::$CD_ENDPOINT_LISTAR_PL => array("/webservice/processo-licitatorios/listar", static::$CD_METODO_GET),
+                static::$CD_ENDPOINT_LISTAR_PL => array("/webservice/processo-licitatorios/listar", static::$CD_METODO_GET), 
+                static::$CD_ENDPOINT_CONSULTAR_RESULTADO_CONTRATACAO => array("/webservice/resultados", static::$CD_METODO_GET),
         );
     }
     
-    static function getCdUJPorCNPJ($cnpj, $vocontratoinfo = null) {        
-        /*if($vocontratoinfo != null){
-            $ismater = isMaterContrato($vocontratoinfo);
-            if($ismater){
-                //so consulta pelo PL quando for MATER
-                $procLicExtenso = $vocontratoinfo->procLicitatorio;
-            }
-        } */       
+    static function getCdUJPorCNPJ($cnpj, $isInativa=false) {        
         if($cnpj == parent::$CNPJ_SAD){
             return acessoRemessaTCE::$CD_UJ_SAD;
         }else if($cnpj == parent::$CNPJ_SEFAZ_PROFISCO){
-            return acessoRemessaTCE::$CD_UJ_PROFISCO;
+            if($isInativa){
+                return acessoRemessaTCE::$CD_UJ_PROFISCO_INATIVA;
+            }else{
+                return acessoRemessaTCE::$CD_UJ_PROFISCO;
+            }            
         }else if($cnpj == parent::$CNPJ_SEFAZ_TESOURO){
             return acessoRemessaTCE::$CD_UJ_TESOURO;            
         }
@@ -203,8 +201,6 @@ ${BASE_URL}/api/webservice/processo-licitatorios/incluir-contratos?numeroModalid
                
         $vocontratoinfo = new voContratoInfo();
         $vocontratoinfo->getDadosBanco($registro);        
-        //$cdUJ = static::getCdUJPorCNPJ($cnpj, $vocontratoinfo);                
-        //$retorno[acessoRemessaTCE::$NmmParametroCdUJ_TCE] = $retorno["codigoUj"] = $cdUJ;
         
         $cdUJ = acessoRemessaTCE::$CD_UJ_SAD;   
         $pl = $vocontratoinfo->procLicitatorio;
@@ -269,7 +265,7 @@ ${BASE_URL}/api/webservice/processo-licitatorios/incluir-contratos?numeroModalid
         return $retorno;
     }
     
-    static function montarArrayJsonPL($registro, $cnpj, $cdendpoint, $cdUJConsultaAlternativa =null, $arrayDadosAlternativosTeste = null){
+    static function montarArrayJsonPL($registro, $cnpj, $cdendpoint, $cdUJConsultaAlternativa =null, $arrayDadosAlternativosTeste = null, $idPLOpcional = null, $isUGInativa = false){
         if(!isAtributoValido($cdendpoint)){
             throw new excecaoAtributoObrigatorio("Indicação do EndPoint obrigatória!");
         }
@@ -280,7 +276,7 @@ ${BASE_URL}/api/webservice/processo-licitatorios/incluir-contratos?numeroModalid
         $vocontratoinfo = new voContratoInfo();
         $vocontratoinfo->getDadosBanco($registro);
         
-        $cdUJ = static::getCdUJPorCNPJ($cnpj, $vocontratoinfo); 
+        $cdUJ = static::getCdUJPorCNPJ($cnpj, $isUGInativa); 
         $retorno[acessoRemessaTCE::$NmmParametroCdUJ_TCE] = $retorno["codigoUj"] = $cdUJ;
         
         $retorno["unidadeJurisdicionada"]= $cdUJ;        
@@ -311,7 +307,17 @@ ${BASE_URL}/api/webservice/processo-licitatorios/incluir-contratos?numeroModalid
         if(!isAtributoValido($cdUJConsultaAlternativa)){
             $cdUJConsultaAlternativa = $cdUJ;
         }
-        $url .= "?numero=$numero&ano=$ano&unidadeJurisdicionada=$cdUJConsultaAlternativa";
+        
+        $link = "?numero=$numero&ano=$ano";
+        if(isAtributoValido($idPLOpcional)){
+            $link = "?id=$idPLOpcional";
+            //identificar o motivo do codigo abaixo
+            //parece ser o caso de usar o endpoint LISTAR
+            $link .= "&processoLicitatorioId=$idPLOpcional";
+        }
+        $link .= "&unidadeJurisdicionada=$cdUJConsultaAlternativa";
+        //$numero = "0027";
+        $url .= $link;
         $retorno["url"]= $url;
         
         return $retorno;
@@ -446,29 +452,7 @@ ${BASE_URL}/api/webservice/processo-licitatorios/incluir-contratos?numeroModalid
             }            
             $retorno["numero"]= $numeroTermo;
         }
-        
-        /*
-          "processoLicitatorioId": 25,
-  "unidadeJurisdicionada": "999004",
-  "unidadeOrcamentaria": null,
-  "tipoContratoId": 1,
-  "numero": "1",
-  "ano": 2024,
-  "naturezaId": 7,
-  "classificacaoId": 3,
-  "dataAssinatura": "2024-05-02",
-  "dataInicioVigencia": "2024-05-02",
-  "dataFimVigencia": "2025-05-02",
-  "prazoIndeterminado": false,
-  "fiscaisContratos": ["00000000272"],
-  "urlTransparencia": "https://sistemas.tce.pe.gov.br/remessa/ij/contrato/1/2024/",
-  "valorGlobal": 10000.0000,
-  "valorRepassado": null,
-  "receita": false,
-  "oss": false,
-  "objetoContrato": "objeto",
-         */
-        
+                
         $contratacaoPLPNCP = $vocontratoinfo->plContratacaoPNCP;
         $arraydados = getArrayDadosPorNumeroPNCP($contratacaoPLPNCP, false);
         $cnpjcompra = $arraydados[0];
@@ -480,7 +464,10 @@ ${BASE_URL}/api/webservice/processo-licitatorios/incluir-contratos?numeroModalid
             $cnpjcompra = $arrayDadosAlternativosTeste[0];
         }
         
-        $retorno["processoLicitatorioId"]= $registro["id"];
+        $idPL = $registro["id"];
+        if(isAtributoValidoNenhum($idPL)){
+            $retorno["processoLicitatorioId"]= $idPL;
+        }        
         $tpcontrato = dominioRemessaTCETpContrato::getTpInstrumentoJuridico($vocontrato, $voARP);
         /*if($temATA){
             throw new excecaoGenerica("Ausente indicação de contrato de ARP Participante ou por adesão");
@@ -673,7 +660,11 @@ ${BASE_URL}/api/webservice/processo-licitatorios/incluir-contratos?numeroModalid
      * @param boolean $levantarExcecao
      * @return string
      */
-    static function inserirDocumentoInstrumentoJuridico($token, $cnpj, $vocontrato, $vodoc, $descricaoarquivo=null, $levantarExcecao=true){        
+    static function inserirDocumentoInstrumentoJuridico($token, $cnpj, $registro, $descricaoarquivo=null, $levantarExcecao=true){        
+        $vocontrato=new vocontrato();
+        $vocontrato->getDadosBanco($registro);
+        $vodoc=new voDocumento();
+        $vodoc->getDadosBanco($registro);        
         /*
          Inserir Documento no Instrumento Jurídico
          Endpoint
@@ -748,22 +739,21 @@ ${BASE_URL}/api/webservice/processo-licitatorios/incluir-contratos?numeroModalid
         
         return $retorno;
     }
+        
+    static function consultarContrato($array, $levantarExcecao=true){
+        /**
+         ${BASE_URL}/api/webservice/processo-licitatorios?id=123&unidadeJurisdicionada=999004 ou
+         ${BASE_URL}/api/webservice/processo-licitatorios?numero=001&ano=2024&unidadeJurisdicionada=999004 ou
+         ${BASE_URL}/api/webservice/processo-licitatorios?numeroModalidade=001&anoModalidade=2024&modalidadeId=6&unidadeJurisdicionada=999004
+         */
+        $token = getTokenSistemasExternos($array);
+        $registro = getRegistroSistemasExternos($array);
+        $cnpj = getCNPJSistemasExternos($array);
+        
+        $arrayjson = acessoRemessaTCE::montarArrayJsonConsultaContrato($registro, $cnpj, acessoRemessaTCE::$CD_ENDPOINT_CONSULTAR_CONTRATO);
+        $retornoPL = envioRequisicaoSistemasExternos(array($token, $cnpj, $arrayjson, constantes::$CD_FUNCAO_PUBLICAR_TCE), $levantarExcecao);
+        
+        return $retornoPL;
+    }
     
-    /** 
-     * @param vocontrato $vocontrato
-     * @return string
-     */
-    static function getNumeroTermo($vocontrato){
-        if(!isAtributoValido($vocontrato->cdEspecie)){
-            throw new excecaoAtributoInvalido("Campo Cd.Especie contrato nao pode ser nulo!");
-        }
-        if(!isAtributoValido($vocontrato->sqEspecie)){
-            throw new excecaoAtributoInvalido("Campo Sq.Especie contrato nao pode ser nulo!");
-        }
-        if(!isAtributoValido($vocontrato->dtAssinatura)){
-            throw new excecaoAtributoInvalido("Campo Dt.Assinatura contrato nao pode ser nulo!");
-        }
-        $retorno = $vocontrato->cdEspecie . '.' . complementarZerosAEsquerda($vocontrato->sqEspecie) . "/" . getAnoData($vocontrato->dtAssinatura);
-        return $retorno;
-    }    
 }

@@ -57,7 +57,9 @@ $cdEspecieSelecionada = getAtributoFormularioHTML(vocontrato::$nmAtrCdEspecieCon
 
 $idCampoDT = filtroManterContrato::$nmAtrDtVigencia;
 $dtReajuste = getAtributoFormularioHTML($idCampoDT);
-
+$isConsultaPorDataVigencia = isAtributoValido($dtReajuste);
+$erroDtBaseReajuste = ! isAtributoValido ( $dtBaseReajuste );    
+    
 $pAtributos = array($voContrato, $isHistorico, $cdEspecieSelecionada, $dtReajuste);
 $colecaoMov = $dbprocesso->consultarContratoMovimentacoesArray($pAtributos);
 //varDumpAdmin($colecaoMov);
@@ -71,26 +73,40 @@ if (!isColecaoVazia($colecaoMov)){
 
 //verifica calculo reajuste
 $votermovigenteReajuste = new vocontrato();
-$isConsultaPorDataVigencia = isAtributoValido($dtReajuste);
-if($isConsultaPorDataVigencia){
-				
-		$array = array($vocontratoMater, $dtReajuste, true, false, false, false, false, true, true, false, true);
-		$registrovigente = getContratoVigentePorArray($array)[0];
-		$votermovigenteReajuste = vocontrato::getVODeRegistroBanco($registrovigente);		
-		
-		$dtBase = $dtBaseReajuste;
-	
-	$texto = getObsPeriodoReajusteContrato(array($votermovigenteReajuste, $dtReajuste, $dtBase));
-	//$texto = getTextoHTMLDestacado($texto, constantes::$CD_OPCAO_SEM_COR, false, "yellow");	
-	$texto = "<br>$texto";
-	
-	//$votermovigenteReajuste = new vocontrato();
-	//se tem termo vigente
-	if($votermovigenteReajuste != null){
-		$colecaoMov = array($registrovigente);
-		$tamanho = 1;
-	}
-}
+
+if ($isConsultaPorDataVigencia && !$erroDtBaseReajuste) {
+        $array = array (
+                $vocontratoMater,
+                $dtReajuste,
+                true,
+                false,
+                false,
+                false,
+                false,
+                true,
+                true,
+                false,
+                true
+        );
+        $registrovigente = getContratoVigentePorArray ( $array ) [0];
+        $votermovigenteReajuste = vocontrato::getVODeRegistroBanco ( $registrovigente );
+        $dtBase = $dtBaseReajuste;
+        $texto = getObsPeriodoReajusteContrato ( array (
+                $votermovigenteReajuste,
+                $dtReajuste,
+                $dtBase
+        ) );
+        // $texto = getTextoHTMLDestacado($texto, constantes::$CD_OPCAO_SEM_COR, false, "yellow");
+        $texto = "<br>$texto";
+        // $votermovigenteReajuste = new vocontrato();
+        // se tem termo vigente
+        if ($votermovigenteReajuste != null) {
+            $colecaoMov = array (
+                    $registrovigente
+            );
+            $tamanho = 1;
+        }
+    }
 
 $chaveContrato = $voContrato->getValorChaveHTML(); // "hist*" + document.frm_principal.rdb_consulta.value + "CM*1";
 
@@ -179,9 +195,13 @@ function cancela() {
             	<?php
             	$comboEspecie = new select(dominioEspeciesContrato::getColecao());
             	echo $comboEspecie->getHtmlCombo(vocontrato::$nmAtrCdEspecieContrato,vocontrato::$nmAtrCdEspecieContrato, $cdEspecieSelecionada, true, "camponaoobrigatorio", false, " onChange='form.submit();'");
-            	            	
-            	echo " | Data.Solic.Reajuste: " . getInputTextData($idCampoDT, $idCampoDT, $dtReajuste, null, " onChange='form.submit();'");
-            	echo getBorracha(array($idCampoDT), "document.frm_principal.submit();"); 
+            	     
+            	if(!$erroDtBaseReajuste){
+            	    echo " | Data.Solic.Reajuste: " . getInputTextData($idCampoDT, $idCampoDT, $dtReajuste, null, " onChange='form.submit();'");
+            	    echo getBorracha(array($idCampoDT), "document.frm_principal.submit();");            	    
+            	}else{
+            	    echo getMsgHTMLErro("Para simulação de reajuste, indique a data base em " . voContratoInfo::getTituloJSP());
+            	}
             	echo " $texto";
             	?>
 			</TD>
@@ -362,6 +382,7 @@ function cancela() {
 </HTML>
 <?php 
 }catch(Exception $ex){
-	tratarExcecaoHTML($ex, $vo);
+    throw $ex;
+	//tratarExcecaoHTML($ex, $voContratoInfo);
 }
 ?>

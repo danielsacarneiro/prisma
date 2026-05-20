@@ -70,6 +70,11 @@ $nmCampoCaracteristicasHtml = $idCampoCarac ."[]";
 
 // Verifica se o formulario esta valido para alteracao, exclusao ou detalhamento
 function isFormularioValido() {
+	var campoorgao = getElementByIdValido("<?=voProcLicitatorio::$nmAtrCdOrgaoResponsavel?>");
+	if(campoorgao == null || !isAtributoValido(campoorgao.value)){
+		exibirMensagem("Informe o orgão gestor!");
+		return false;
+	}
 	/*if (!validarPublicacao())
 		return false;*/		
 	return true;
@@ -159,6 +164,7 @@ function setCdPregoeiro(){
 	        <?php
 	        $selectExercicio = new selectExercicio();	        
 	        if(!$isInclusao){
+	            $comboSituacao = new select(dominioSituacaoPL::getColecao());
 	        ?>	        	        
 			<TR>
 		         <TH class="campoformulario" nowrap width="1%">P.L.:</TH>
@@ -170,9 +176,6 @@ function setCdPregoeiro(){
 					 <INPUT type="hidden" id="<?=voProcLicitatorio::$nmAtrCd?>" name="<?=voProcLicitatorio::$nmAtrCd?>" value="<?=$vo->cd?>">					 
 				</TD>
 	        </TR>
-			<?php			
-			$comboSituacao = new select(dominioSituacaoPL::getColecao());
-	        ?>
 			<TR>
 	            <TH class="campoformulario" width="1%" nowrap>Situação:</TH>
 	            <TD class="campoformulario" colspan=3><?php echo $comboSituacao->getHtmlCombo(voProcLicitatorio::$nmAtrSituacao,voProcLicitatorio::$nmAtrSituacao, $vo->situacao, true, "campoobrigatorio", false, " required ");?></TD>
@@ -237,9 +240,9 @@ function setCdPregoeiro(){
 				</TD>
 	        </TR>
 			<TR>
-	            <TH class="campoformulario" nowrap>Data Abertura:</TH>
+	            <TH class="campoformulario" nowrap>Data Proposta:</TH>
 	            <TD class="campoformulario" colspan="3">
-	            	<INPUT type="text" 
+	            	Abertura: <INPUT type="text" 
 	            	       id="<?=voProcLicitatorio::$nmAtrDtAbertura?>" 
 	            	       name="<?=voProcLicitatorio::$nmAtrDtAbertura?>" 
 	            			value="<?php echo(getData($vo->dtAbertura));?>"
@@ -247,6 +250,16 @@ function setCdPregoeiro(){
 	            			class="camponaoobrigatorio" 
 	            			size="10" 
 	            			maxlength="10" required>
+	            			
+	            	|Encerramento: <INPUT type="text" 
+	            	       id="<?=voProcLicitatorio::$nmAtrDhEncerramento?>" 
+	            	       name="<?=voProcLicitatorio::$nmAtrDhEncerramento?>" 
+	            			value="<?php echo(getDataHoraBrasil($vo->dhEncerramento));?>"
+	            			oninput="mascaraDataHora(this)" 
+           					onblur="verificarCampo(this)"	            			 
+	            			class="camponaoobrigatorio" 
+	            			size="16" 
+	            			maxlength="16" required>
 				</TD>
         	</TR>
 			<TR>
@@ -262,15 +275,29 @@ function setCdPregoeiro(){
 	            			maxlength="10" required>
 				</TD>
         	</TR>
+        	<?php
+	        $strComboHTMLFundamentoLegal = getComponenteAmparoLegal($vo);
+	        $strComboHTMLModalidade = getComponenteModalidade($vo);
+	        $strComboHTMLJulgamento = getComponenteDominioPNCP($vo, voProcLicitatorio::$nmAtrIdCriterioJulgamentoPNCP); 
+	        ?>        	
 			<TR>
 	            <TH class="campoformulario" nowrap>Objeto:</TH>
-	            <TD class="campoformulario" colspan="3"><textarea rows="5" cols="80" id="<?=voProcLicitatorio::$nmAtrObjeto?>" name="<?=voProcLicitatorio::$nmAtrObjeto?>" class="camponaoobrigatorio" required><?php echo($vo->objeto);?></textarea>
+	            <TD class="campoformulario" width=1%><textarea rows="5" cols="80" id="<?=voProcLicitatorio::$nmAtrObjeto?>" name="<?=voProcLicitatorio::$nmAtrObjeto?>" class="camponaoobrigatorio" required><?php echo($vo->objeto);?></textarea>
+				</TD>
+				<TH class="campoformulario" nowrap>PNCP:</TH>
+	            <TD class="campoformulario" >
+	            <?php
+	            echo " |Amparo Legal: " . $strComboHTMLFundamentoLegal;
+	            echo "<br> |Modalidade: " . $strComboHTMLModalidade;
+	            echo "<br> |Crit.Julgamento: " . $strComboHTMLJulgamento;
+	            ?>
 				</TD>
 	        </TR>
 			<TR>
 	            <TH class="campoformulario" nowrap>Valor.Total:</TH>
 	            <TD class="campoformulario" colspan="3"><INPUT type="text" id="<?=voProcLicitatorio::$nmAtrValor?>" name="<?=voProcLicitatorio::$nmAtrValor?>"  value="<?php echo(getMoeda($vo->valor));?>"
-	            onkeyup="formatarCampoMoedaComSeparadorMilhar(this, 2, event);" class="camponaoobrigatorioalinhadodireita" size="15" required></TD>
+	            onkeyup="formatarCampoMoedaComSeparadorMilhar(this, 2, event);" class="camponaoobrigatorioalinhadodireita" size="15" required>
+	            </TD>
 	        </TR>						        
 			<TR>
 	            <TH class="campoformulario" nowrap>Observação:</TH>
@@ -279,8 +306,10 @@ function setCdPregoeiro(){
 	            	colecaoIDCamposRequired = [
 	            		//"<?=voProcLicitatorio::$nmAtrTipo?>",
 	            		"<?=voProcLicitatorio::$nmAtrDtAbertura?>",
+	            		"<?=voProcLicitatorio::$nmAtrDhEncerramento?>",
 	            		//"<?=voProcLicitatorio::$nmAtrValor?>",
 	            		"<?=voProcLicitatorio::$nmAtrDtPublicacao?>",	            		
+	            		"<?=voProcLicitatorio::$nmAtrIdFundamentoLegal?>",
 	            		"<?=voSolicCompra::$nmAtrAno?>",
 	            		"<?=voSolicCompra::$nmAtrCd?>",
 	            		];

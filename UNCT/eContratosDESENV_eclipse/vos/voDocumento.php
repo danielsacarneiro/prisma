@@ -443,12 +443,10 @@ class voDocumento extends voentidade {
 		return $nmarquivo;		
 	}
 	
-	function uploadArquivo($levantaExcecaoArquivoNaoSelecionado=false, $forcarUpload=false){	
-	    
+	function uploadArquivo($levantaExcecaoArquivoNaoSelecionado=false, $forcarUpload=false){	    
 		$isDocLinkSEI = $this->isDocSEI();		
 		if(!$isDocLinkSEI || $forcarUpload){
-		    //throw new excecaoAlteracaoEspecificaInvalida("CAAALMA");
-		    
+		    //throw new excecaoAlteracaoEspecificaInvalida("CAAALMA");		    
 			$nmArquivo = $this->link;
 			$nmPastaFinal = $this->getEnderecoTpDocumentoMigracao(false);
 			$idArquivo = voDocumento::$ID_REQ_FILE_UPLOAD;

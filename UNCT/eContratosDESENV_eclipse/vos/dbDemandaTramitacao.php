@@ -6,6 +6,11 @@ class dbDemandaTramitacao extends dbprocesso {
 	
 	private $voDocUploadSEI = null;
 	private $voDocUploadSEIExpresso = null;
+		
+	function limparVODocUploadSEI(){
+	    $this->voDocUploadSEI = null;
+	    $this->voDocUploadSEIExpresso = null;
+	}
 	
 	function setVODocUpLoadSEIManual($vodoc){
 	    $this->voDocUploadSEI = $vodoc;
@@ -1265,7 +1270,6 @@ class dbDemandaTramitacao extends dbprocesso {
 		}
 		
 		//faz o envio ao SEI
-		//$retorno = $this->enviarDocSEI($objWS, $voPrincipal, $nmarquivo, $SEI, $numDocSEI,$enderecofile, $serieDocSEI, $numDocumento,$concluirSEIAOFinal, $criarSEISeNaoExistir);
 		$arrayEnvioSEI = array($objWS, $voPrincipal, $nmarquivo, $SEI, $numDocSEI,$enderecofile, $serieDocSEI, $numDocumento,$concluirSEIAOFinal, $criarSEISeNaoExistir);
 		$SEIRelacionado = voDemandaTramitacao::formataPRTParaApenasNumero($SEIRelacionado);
 		//ATENCAO: API DO SEI DÁ ERRO QD SE PASSA UM SEI PARA RELACIONAR
@@ -1300,7 +1304,7 @@ class dbDemandaTramitacao extends dbprocesso {
 	/**
 	 * envia qualquer doc para o SEI
 	 * @param string $objWS
-	 * @param string $vo
+	 * @param voentidade $vo
 	 * @param string $nmarquivo
 	 * @param string $SEI
 	 * @param string $numDocSEI
@@ -1603,8 +1607,8 @@ class dbDemandaTramitacao extends dbprocesso {
 						$voDemandaPaiAlterar->voDoc = clone $vodoctemp;
 					}
 					$voDemandaPaiAlterar->dbprocesso->cDb = $this->cDb;
-					$log = "ID conexao " . $this->cDb->getIdConexao() . "<br>";
-					$vo->acrescentarMsgComplementarRetornoTela($log);
+					//$log = "ID conexao " . $this->cDb->getIdConexao() . "<br>";
+					//$vo->acrescentarMsgComplementarRetornoTela($log);
 					
 					$voDemandaPaiAlterar->limparMsgComplementarRetornoTela();					
 					$isAlteracaoEspecificaVOPAI = !isColecaoVazia($arrayNomesAtributosVOPAIAAlterar);
@@ -2151,37 +2155,45 @@ class dbDemandaTramitacao extends dbprocesso {
 	}
 	/**
 	 * cria e inclui documento automatico na tramitacao
-	 * @param string $vodemtram
+	 * @param voDemandaTramitacao $vodemtram
+	 * @param boolean $isIncluirNovaTramitacao 
+	 * @return voDemandaTramitacao 
 	 */
 	function incluirDocumentoTramDespacho(&$vodemtramparam, $isIncluirNovaTramitacao=true){
-		//$vodemtramparam = new voDemandaTramitacao();		
-		//$vodoc = new voDocumento();		
-		$incluirDocAut = temDocAutomaticoDemanda($vodemtramparam);		
-		if($incluirDocAut){
-			$vodoc = $this->incluiERetornaDocumentoAutomatico($vodemtramparam);			
-			
-			$despachotext = voDemandaTramDoc::$TX_DESPACHO_DEMANDA_INCLUSAOAUT_DOC;
-			if($vodoc != null){
-				if($isIncluirNovaTramitacao){
-					//se incluiu o doc, CRIA A NOVA DEMANDA
-					$retorno = clone $vodemtramparam;
-					//pra garantir que seja uma nova demanda
-					$retorno->sq = null;				
-					//para reconhecer como uma nova tramitacao			
-					$retorno->voDoc = $vodoc;					
-					$retorno->textoTram = $despachotext;
-					//$vodemtramparam->acrescentarMsgComplementarRetornoTela("Nova tramitação: $despachotext");
-				}else{
-					$retorno = $vodemtramparam;
-				}
-				
-				$this->voDocUploadSEIExpresso = $retorno->voDoc = $vodoc;
-				$retorno->acrescentarMsgComplementarRetornoTela($despachotext);				
+	    $incluirDocAut = temDocAutomaticoDemanda($vodemtramparam);
+	    if($incluirDocAut){
+	        $vodoc = $this->incluiERetornaDocumentoAutomatico($vodemtramparam);
+	        $retorno = $this->incluirDocumentoTramitacao($vodemtramparam, $vodoc, $isIncluirNovaTramitacao);
+	    }	    
+	    return $retorno;
+	}
+	
+	/**
+	 * 
+	 * @param voDemandaTramitacao $vodemtramparam
+	 * @param voDocumento $vodoc
+	 * @param boolean $isIncluirNovaTramitacao
+	 * @return voDemandaTramitacao
+	 */
+	function incluirDocumentoTramitacao(&$vodemtramparam, $vodoc, $isIncluirNovaTramitacao=true){			
+		if($vodoc != null){
+		    $despachotext = voDemandaTramDoc::$TX_DESPACHO_DEMANDA_INCLUSAOAUT_DOC;
+			if($isIncluirNovaTramitacao){
+				//se incluiu o doc, CRIA A NOVA DEMANDA
+				$retorno = clone $vodemtramparam;
+				//pra garantir que seja uma nova demanda
+				$retorno->sq = null;				
+				//para reconhecer como uma nova tramitacao			
+				$retorno->voDoc = $vodoc;					
+				$retorno->textoTram = $despachotext;
+				//$vodemtramparam->acrescentarMsgComplementarRetornoTela("Nova tramitação: $despachotext");
+			}else{
+				$retorno = $vodemtramparam;
 			}
-		}
-		
-		//echooAdmin("ENTROU NO AUTO PELO MENOS");
-		
+			
+			$this->voDocUploadSEIExpresso = $retorno->voDoc = $vodoc;
+			$retorno->acrescentarMsgComplementarRetornoTela($despachotext);				
+		}		
 		return $retorno;
 	}
 	

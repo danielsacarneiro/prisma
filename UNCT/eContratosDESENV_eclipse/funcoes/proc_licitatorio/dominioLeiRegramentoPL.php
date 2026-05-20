@@ -34,7 +34,7 @@ Class dominioLeiRegramentoPL extends dominio{
     static $DS_LEI_14133 = "Lei.14133/21-NLLC";
     static $DS_LEI_PREGAO = "Lei.10520/02-Pregão";
     static $DS_LEI_COVID = "Lei.13979/20-Covid";
-    static $DS_LEI_BID_BIRD = "BID/BIRD";    
+    static $DS_LEI_BID_BIRD = "Regra.BID/BIRD";    
     
     // ...............................................................
     // Construtor
@@ -71,4 +71,35 @@ Class dominioLeiRegramentoPL extends dominio{
         }
         return $retorno;
     }
+    
+    /**
+     * 
+     * @param vocontrato $vocontrato
+     * @return string[]
+     */
+    static function getColecaoFundamentacaoLegal($vocontrato){
+        $isMater = isMaterContrato($vocontrato);
+        if($isMater){
+            $retorno = array(
+                    self::$CD_LEI_14133 => "Art. 92, " . self::$DS_LEI_14133,
+            );            
+        }else{
+            $retorno = array(
+                    self::$CD_LEI_14133 => "Art. 124, " . self::$DS_LEI_14133,
+            );
+        }
+        $retorno[self::$CD_LEI_BID_BIRD] = "Art. 1º, §3º, " . self::$DS_LEI_14133;
+        return $retorno;
+    }
+    
+    /**
+     * 
+     * @param voContratoInfo $vocontratoinfo
+     * @return string[]
+     */
+    static function getFundamentacaoLegal($vocontratoinfo){
+        $array = static::getColecaoFundamentacaoLegal($vocontratoinfo);
+        return $array[$vocontratoinfo->cdRegramentoPL];
+    }
+    
 }

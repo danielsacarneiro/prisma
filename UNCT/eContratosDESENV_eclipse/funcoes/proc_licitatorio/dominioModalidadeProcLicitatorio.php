@@ -45,6 +45,7 @@ class dominioModalidadeProcLicitatorio extends dominio {
      (id=108) BID - Seleção Baseada na Qualidade (SBQ)
      (id=109) BID - Seleção Baseada na Qualidade e Custo (SBQC)
      (id=110) BID - Seleção Baseada no Menor Custo (SBMC)
+     
      (id=111) BIRD - Licitação Pública Internacional (ICB)
      (id=112) BIRD - Licitação Pública Nacional (NCB)
      (id=113) BIRD - Licitação Internacional Limitada (LIL)
@@ -58,7 +59,7 @@ class dominioModalidadeProcLicitatorio extends dominio {
      (id=121) BIRD - Seleção Pelo Menor Custo (SMC)
      (id=122) BIRD - Acordos-Macro
      (id=123) BIRD - Execução direta*/
-			
+    			
 	static $CD_MODALIDADE_PREGAO_ELETRONICO = "PE"; // tce 6
 	static $CD_MODALIDADE_PREGAO_PRESENCIAL = "PP"; // tce 7
 	static $CD_MODALIDADE_CONCORRENCIA_ELETRONICA = "CE"; // tce 4
@@ -93,7 +94,7 @@ class dominioModalidadeProcLicitatorio extends dominio {
 	static $CD_MODALIDADE_SB_QUALIDADE = "SBQ"; // tce 108
 	static $CD_MODALIDADE_SBOF = "SBOF"; // tce 107
 	static $CD_MODALIDADE_SQC = "SQC"; // tce 106
-	static $CD_MODALIDADE_CI = "CI"; // tce 115
+	static $CD_MODALIDADE_CI = "CI"; // tce 104
 	static $CD_MODALIDADE_SD = "SD";
 		
 	static $DS_MODALIDADE_SBOF = "Seleção.B.Orçamento Fixo";
@@ -115,21 +116,21 @@ class dominioModalidadeProcLicitatorio extends dominio {
 	function __construct() {
 		$this->colecao = self::getColecao();
 	}
-	static function getColecaoPROFISCO() {
-		$retorno = array (
-				self::$CD_MODALIDADE_CONSULTOR_INDIV => SELF::$DS_PROFISCO . "-" . self::$CD_MODALIDADE_CONSULTOR_INDIV,
-				self::$CD_MODALIDADE_LPI => SELF::$DS_PROFISCO . "-" . self::$CD_MODALIDADE_LPI,
-				self::$CD_MODALIDADE_LPN => SELF::$DS_PROFISCO . "-" . self::$CD_MODALIDADE_LPN,
-				self::$CD_MODALIDADE_COMPARACAO_PRECOS => SELF::$DS_PROFISCO . "-" . self::$CD_MODALIDADE_COMPARACAO_PRECOS,
-				self::$CD_MODALIDADE_SB_MENOR_CUSTO => SELF::$DS_PROFISCO . "-" . self::$CD_MODALIDADE_SB_MENOR_CUSTO,				
-				self::$CD_MODALIDADE_SB_QUALIDADE_CUSTO => SELF::$DS_PROFISCO . "-" . self::$CD_MODALIDADE_SB_QUALIDADE_CUSTO,
-				self::$CD_MODALIDADE_SB_QUALIDADE => SELF::$DS_PROFISCO . "-" . self::$CD_MODALIDADE_SB_QUALIDADE,
-				self::$CD_MODALIDADE_SQC => SELF::$DS_PROFISCO . "-" . self::$CD_MODALIDADE_SQC,
-				self::$CD_MODALIDADE_SBOF => SELF::$DS_PROFISCO . "-" . self::$CD_MODALIDADE_SBOF,
-				self::$CD_MODALIDADE_SD => SELF::$DS_PROFISCO . "-" . self::$CD_MODALIDADE_SD,
-		);
 	
-		return $retorno;
+	static function getColecaoPROFISCO() {
+	    $retorno = array (
+	            self::$CD_MODALIDADE_CONSULTOR_INDIV => SELF::$DS_PROFISCO . "-" . self::$CD_MODALIDADE_CONSULTOR_INDIV,
+	            self::$CD_MODALIDADE_LPI => SELF::$DS_PROFISCO . "-" . self::$CD_MODALIDADE_LPI,
+	            self::$CD_MODALIDADE_LPN => SELF::$DS_PROFISCO . "-" . self::$CD_MODALIDADE_LPN,
+	            self::$CD_MODALIDADE_COMPARACAO_PRECOS => SELF::$DS_PROFISCO . "-" . self::$CD_MODALIDADE_COMPARACAO_PRECOS,
+	            self::$CD_MODALIDADE_SB_MENOR_CUSTO => SELF::$DS_PROFISCO . "-" . self::$CD_MODALIDADE_SB_MENOR_CUSTO,
+	            self::$CD_MODALIDADE_SB_QUALIDADE_CUSTO => SELF::$DS_PROFISCO . "-" . self::$CD_MODALIDADE_SB_QUALIDADE_CUSTO,
+	            self::$CD_MODALIDADE_SB_QUALIDADE => SELF::$DS_PROFISCO . "-" . self::$CD_MODALIDADE_SB_QUALIDADE,
+	            self::$CD_MODALIDADE_SQC => SELF::$DS_PROFISCO . "-" . self::$CD_MODALIDADE_SQC,
+	            self::$CD_MODALIDADE_SBOF => SELF::$DS_PROFISCO . "-" . self::$CD_MODALIDADE_SBOF,
+	            self::$CD_MODALIDADE_SD => SELF::$DS_PROFISCO . "-" . self::$CD_MODALIDADE_SD,
+	    );
+	    return $retorno;
 	}
 	
 	static function getColecaoPROFISCOExtenso() {
@@ -237,5 +238,6 @@ class dominioModalidadeProcLicitatorio extends dominio {
     	    ,static::$CD_MODALIDADE_CI =>  115
     	);
 	}
+	
 }
 ?>

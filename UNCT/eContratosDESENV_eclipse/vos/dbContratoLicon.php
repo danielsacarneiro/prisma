@@ -111,6 +111,10 @@ include_once 'voContratoLicon.php';
   		return parent::consultarMontandoQueryTelaConsulta ( $vo, $filtro, $arrayColunasRetornadas, $queryJoin );
   	}
   	   	
+  	/**
+  	 * 
+  	 * @param voContratoLicon $vo
+  	 */
   	function validarInclusao($vo){  
   		//$vo = new voContratoLicon();
   		$vocontrato = $vo->vodemandacontrato->voContrato;
@@ -139,7 +143,9 @@ include_once 'voContratoLicon.php';
   		
   		$colecao = $dbcontrato->consultarFiltroManterContrato($filtrocontrato);
   		$registro = $colecao[0];
-  		$vocontrato = vocontrato::getVODeRegistroBanco($registro);
+  		$vocontrato = new vocontrato();
+  		$vocontrato->getDadosBanco($registro);
+  		
   		$vocontratoinfo = voContratoInfo::getVODeRegistroBanco($registro);
   		//$vocontratoinfo = new voContratoInfo();
   		
@@ -169,17 +175,22 @@ include_once 'voContratoLicon.php';
   		varDumpAdmin(in_array($cddispensa, $arraydispensa));
   		varDumpAdmin($isdispensado);
   		varDumpAdmin($CDSITUACAO);*/  		
-  		
-  		if($isdispensado){
-  		    if($CDSITUACAO != dominioSituacaoContratoLicon::$CD_SITUACAO_DISPENSADO_VALOR){
-  			   throw new excecaoGenerica("Termo está dispensado de cadastro no Remessa TCE (Verificar se a previsão legal está atualizada!).");
+  		$naovalidar = existeItemNoArrayOuString(dominioCaracteristicasSistemasExternos::$CD_NAO_VALIDA_DISPENSA, $vo->inCaracteristicas);
+  		if(!$naovalidar ){
+  		    $temRemessa = isAtributoValido($vocontrato->idRemessaTCE);
+  		    $isSituacaoDispensa = $CDSITUACAO == dominioSituacaoContratoLicon::$CD_SITUACAO_DISPENSADO_VALOR;
+  		    if($temRemessa && $isSituacaoDispensa){
+  		        throw new excecaoGenerica("Para registro da dispensa, remova o id. Remessa TCE do termo.",0,null, $vocontrato);
   		    }
-  		}else if($CDSITUACAO == dominioSituacaoContratoLicon::$CD_SITUACAO_DISPENSADO_VALOR){
-  		    throw new excecaoGenerica("Termo não fundamentado como dispensa de licitação, sendo, portanto, obrigatório o cadastro no Remessa TCE.");
-  		}
-  		
-  		//throw new excecaoGenerica("CAAAAAAAAAAAAALMA. " . in_array($cddispensa, $arraydispensa));
-  		
+ 
+  		    if($isdispensado){
+  		        if($CDSITUACAO != dominioSituacaoContratoLicon::$CD_SITUACAO_DISPENSADO_VALOR){
+  		            throw new excecaoGenerica("Termo está dispensado de cadastro no Remessa TCE (Verificar se a previsão legal está atualizada!).");
+  		        }
+  		    }else if($isSituacaoDispensa){
+  		        throw new excecaoGenerica("Termo não fundamentado como dispensa de licitação, sendo, portanto, obrigatório o cadastro no Remessa TCE.");
+  		    }  		    
+  		}  		
   	}
   	 
   	 function incluir($vo){
@@ -188,25 +199,41 @@ include_once 'voContratoLicon.php';
   		return parent::incluir($vo);
   	}
   	 
+  	/**
+  	 * 
+  	 * @param voContratoLicon $vo
+  	 * @see dbprocesso::alterar()
+  	 */
   	function alterar($vo){
   		$this->validarInclusao($vo);
   			
   		return parent::alterar($vo);
   	}
   	 
+  	/**
+  	 * 
+  	 * @param voContratoLicon $vo
+  	 * @return string
+  	 */
   	function getSQLValuesInsert($vo){
 		$retorno = "";
 		$retorno.= $vo->vodemandacontrato->dbprocesso->getSQLValuesInsert($vo->vodemandacontrato, false) . ",";
 		
 		$retorno.= $this-> getVarComoString($vo->cdSistema). ",";
 		$retorno.= $this-> getVarComoNumero($vo->situacao). ",";
+		$retorno.= $this-> getVarComoString($vo->inCaracteristicas). ",";
         $retorno.= $this-> getVarComoString($vo->obs);
         
         $retorno.= $vo->getSQLValuesInsertEntidade();
 		        
 		return $retorno;                
     }
-        
+    
+    /**
+     *
+     * @param voContratoLicon $vo
+     * @return string
+     */
     function getSQLValuesUpdate($vo){        
         $retorno = "";
         $sqlConector = "";
@@ -214,12 +241,14 @@ include_once 'voContratoLicon.php';
         if($vo->situacao != null){
             $retorno.= $sqlConector . voContratoLicon::$nmAtrSituacao . " = " . $this->getVarComoNumero($vo->situacao);
             $sqlConector = ",";
-        }
-                
-        if($vo->obs != null){
-        	$retorno.= $sqlConector . voContratoLicon::$nmAtrObs . " = " . $this->getVarComoString($vo->obs);
-        	$sqlConector = ",";
-        }
+        }                
+        
+        $retorno.= $sqlConector . voContratoLicon::$nmAtrObs . " = " . $this->getVarComoString($vo->obs);
+        $sqlConector = ",";        
+        
+        $retorno.= $sqlConector . voContratoLicon::$nmAtrInCaracteristicas . " = " . $this->getVarComoString($vo->inCaracteristicas);
+        $sqlConector = ",";
+        
         
         $retorno = $retorno . $sqlConector . $vo->getSQLValuesUpdate();
 		        

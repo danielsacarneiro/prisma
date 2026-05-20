@@ -297,6 +297,11 @@ class documentoPessoa
 			return false;
 		}
 	}
+	
+	static function isDocumentoValido($num){
+	    $documento = new documentoPessoa($num);
+	    return $documento->valida();
+	}	
  
 	/**
 	 * Formata CPF ou CNPJ

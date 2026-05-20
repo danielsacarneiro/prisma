@@ -13,10 +13,21 @@ function getDemandaDetalhamentoComLupa($voDemanda, $temLupaDet, $exibeTipoDemand
 	if($colspan==null){
 		$colspan=3;
 	}
+	$colspanDemanda = " colspan = $colspan";
+	
+	$incaracDemanda = $voDemanda->inCaracteristicas;
+	if(isAtributoValido($incaracDemanda)){
+	    $colspanDemanda = "";
+	    $htmlCarac = "<TH class='campoformulario' nowrap width='1%'>Carac.:</TH>"
+	                . "<TD class='campoformulario' colspan=2>"
+	                . dominioCaracteristicasDemanda::getHtmlChecksBoxDetalhamento("", $incaracDemanda, null, 1, false, "")
+	                . "</TD>"
+	                        ;
+	 }	    
 	?>
 	<TR>
 	<TH class="campoformulario" nowrap width="1%">Demanda:</TH>
-	<TD class="campoformulario" colspan=<?=$colspan?>>
+	<TD class="campoformulario" nowrap <?=$colspanDemanda?>>
 	<?php	
 	echo getDetalhamentoHTMLCodigoAno($voDemanda->ano, $voDemanda->cd);
 	if ($voDemanda != null && $temLupaDet) {
@@ -25,8 +36,7 @@ function getDemandaDetalhamentoComLupa($voDemanda, $temLupaDet, $exibeTipoDemand
 	}	
 	if($exibeTipoDemanda){	
 		if($voDemanda->tipo != null){
-			$comboTipo = new select(dominioTipoDemanda::getColecao());
-			echo "Tipo: " . getInputText("", "", dominioTipoDemanda::getDescricaoStaticTeste($voDemanda->tipo),constantes::$CD_CLASS_CAMPO_READONLY);
+			echo "Tipo: " . getInputText("", "", dominioTipoDemanda::getDescricaoStaticTeste($voDemanda->tipo),constantes::$CD_CLASS_CAMPO_READONLY);			
 			//$voDemanda = new voDemanda();
 			if($voDemanda->texto != null){
 				echo "<br>Título: " . getInputText("", "", getVarComoStringHTML($voDemanda->texto), constantes::$CD_CLASS_CAMPO_READONLY, 70);				
@@ -40,12 +50,18 @@ function getDemandaDetalhamentoComLupa($voDemanda, $temLupaDet, $exibeTipoDemand
 			}			
 			echo "<INPUT type='hidden' id='" . voDemanda::$nmAtrTipo . "' name='" . voDemanda::$nmAtrTipo . "' value='$voDemanda->tipo'>";
 		}
-	}		
-	?>		            
+	}
+	?>
 		<INPUT type="hidden" id="<?=voDemanda::$nmAtrAno?>" name="<?=voDemanda::$nmAtrAno?>" value="<?=$voDemanda->ano?>">
 		<INPUT type="hidden" id="<?=voDemanda::$nmAtrCd?>" name="<?=voDemanda::$nmAtrCd?>" value="<?=$voDemanda->cd?>">		
 		<INPUT type="hidden" id="<?=voDemanda::$nmAtrCdSetor?>" name="<?=voDemanda::$nmAtrCdSetor?>" value="<?=$voDemanda->cdSetor?>">
-		<INPUT type="hidden" id="<?=voDemanda::$nmAtrSituacao?>" name="<?=voDemanda::$nmAtrSituacao?>" value="<?=$voDemanda->situacao?>">
+		<INPUT type="hidden" id="<?=voDemanda::$nmAtrSituacao?>" name="<?=voDemanda::$nmAtrSituacao?>" value="<?=$voDemanda->situacao?>">	
+	</TD>		
+	<?php
+	if(isAtributoValido($htmlCarac)){
+	    echo $htmlCarac;
+	}
+	?>
 	</TR>
 	<?php	
 	$dbprocesso = $voDemanda->dbprocesso;
@@ -539,10 +555,12 @@ function getHtmlDocumentoArray($pArray) {
 	if($exibirDocComoLink == null){
 		$exibirDocComoLink = false;
 	}
-	
+		
 	if($voAtual instanceof voDemandaTramitacao){
+	    $vocontrato = $voAtual->getContrato();
 		$voDoc = $voAtual->voDoc;
 	}else if($voAtual instanceof vocontrato){
+	    $vocontrato = clone $voAtual;
 		$voDoc = getDocumentoContrato($voAtual);
 	}else if($voAtual instanceof voDocumento){		
 		$voDoc = clone $voAtual;
@@ -551,8 +569,19 @@ function getHtmlDocumentoArray($pArray) {
 	}
 	
 	if (isAtributoValido($voDoc->sq)) {
-		//varDumpAdmin($voDoc);		
-		$endereco = $voDoc->getEnderecoTpDocumento ();		
+		//varDumpAdmin($voDoc);	
+		try {
+		    $endereco = $voDoc->getEnderecoTpDocumento ();
+		} catch (Exception $e) {
+		    //aqui so levanta a excecao quando o contrato for valido,
+		    //porque o metodo de buscar endereco fisico presume que exista um contrato para achar o endereco fisico do doc
+		    //se n tiver contrato, nao vai achar o endereco fisico, e de fato nao havera documento fisico, dia n precisa levar o erro
+		    if(isContratoValido($vocontrato)){
+		        throw $e;
+		    }else{
+		        $html .= getTextoHTMLTagMouseOver("", "Não existe contrato para buscar endereço físico do documento.");
+		    }
+		}				
 		$chave = $voDoc->getValorChavePrimaria ();
 		
 		$cdFormatDOC = $voDoc->formatarCodigo ($comDescricaoPorExtenso); 
@@ -1757,21 +1786,23 @@ function enviarEmailResponsavel($vo, $voDemandaInclusao=null){
  * @param voDemanda $vo
  * @param vocontrato $vocontratoatualizado
  */
-function enviarEmailConclusaoDemanda($vo, $vocontratoatualizado){
-    try{        
-        $isDemandaEnvioEmailConclusao = isDemandaQueGeraTermoFormalizado($vo, $vocontratoatualizado);            
-        $isEnvioEmailValido = $isDemandaEnvioEmailConclusao && $vo->ano >= 2026 && in_array($vo->situacao, array_keys(dominioSituacaoDemanda::getColecaoFechada()));
-        if($isEnvioEmailValido){
-            $msgAux = voMensageriaRegistro::enviarMensagemConclusaoDemanda($vo);
-        }else{
-            $msgAux = "Sem envio de pesquisa de satisfação.";
+function enviarEmailConclusaoDemanda($vo, $vocontratoatualizado){        
+        $isDemandaConcluida = in_array($vo->situacao, array_keys(dominioSituacaoDemanda::getColecaoFechada()));
+        if($isDemandaConcluida){
+            try{
+                $isDemandaEnvioEmailConclusao = isDemandaQueGeraTermoFormalizado($vo, $vocontratoatualizado);
+                $isEnvioEmailValido = $isDemandaEnvioEmailConclusao && $vo->ano >= 2026;
+                if($isEnvioEmailValido){
+                    $msgAux = voMensageriaRegistro::enviarMensagemConclusaoDemanda($vo);
+                }else{
+                    $msgAux = "Sem envio de email de conclusão e pesquisa de satisfação.";
+                }
+            }catch(Exception $ex){
+                $msgAux .= "<br>".$ex->getMessage();
+                $msgAux = "<br><br>Não houve envio de email de conclusão de demanda (informe ao ".voMensageria::$EXCELENTISSIMO_SR_DOUTOR ."): $msgAux";
+            }
         }
-        
-    }catch(Exception $ex){
-        $msgAux .= "<br>".$ex->getMessage();
-        $msgAux = "<br><br>ERRO COMPLEMENTAR (informe ao ".voMensageria::$EXCELENTISSIMO_SR_DOUTOR ."): $msgAux";
-    }
-    
+            
     if(isAtributoValido($msgAux)){
         //$msgComple = $vo->getMsgComplementarRetornoTela();
         $vo->setMsgComplementarRetornoTela("$msgAux", false);
@@ -2739,13 +2770,14 @@ function validaFechamentoDemandaSEI($voDemanda, $dbconexaoDemandaOpcional = null
     
     $cdTipoDemanda = $voDemanda->tipo;
     $isDocObrigatorio = dominioTipoDemanda::isContratoObrigatorio($cdTipoDemanda);
+    //$isDemandaJaEncerrada = dominioSituacaoDemanda::isSituacaoDemandaConcluida($voDemanda->situacao);
     
     $consulta = $dbDocumento->consultarDocumentoDemanda($filtro);
     $existedemanda = !isColecaoVazia($consulta);
     
     $colecaoDemanda = array();    
     if(!$existedemanda){
-        if($isDocObrigatorio){
+        if($isDocObrigatorio && !$isDemandaJaEncerrada){
             throw new excecaoGenerica ( "Não há demanda com documentos para validar fechamento. Verifique utilizar uma situação distinta, repetindo, na sequência, a operação desejada.", 0, null, $voDemanda);
         }
     }else{
@@ -2765,27 +2797,30 @@ function validaFechamentoDemandaSEI($voDemanda, $dbconexaoDemandaOpcional = null
     $objWS = getObjetoComunicacaoSEI();
     
     $vocontratoDemanda = $voDemanda->getContrato();
+    $naoValidaDocs = existeItemNoArrayOuString(dominioCaracteristicasDemanda::$CD_NAO_VALIDA_DOCS, $voDemanda->inCaracteristicas);
     if(isContratoValido($vocontratoDemanda)){
-        $isTipoExcecaoRegistro = $vocontratoDemanda->tipo == dominioTipoContrato::$CD_TIPO_ADESAO_SAD;
-        
-        $seiregistro = $vocontratoDemanda->getSEIRegistro();
-        if(!isAtributoValido($seiregistro)){
-            throw new excecaoAtributoInvalido("Erro ao determinar SEI de registro!", null, $vocontratoDemanda);
-        }
-
-        $retRegistro = getDadosConsultarSEI($seiregistro, $objWS);
-        $temSEIDeRegistro = $retRegistro !== false;
-        
-        $isContratoRegistradoSEI = (isAtributoValido ( $voDemanda->fase ) && existeItemNoArrayOuString ( dominioFaseDemanda::$CD_REGISTRADO, $voDemanda->fase ));
-        $isContratoRegistradoSEI = $isContratoRegistradoSEI && $temSEIDeRegistro;
-        $isContratoRegistradoSEI = $isTipoExcecaoRegistro || $isContratoRegistradoSEI;
-        
-        if (! $isContratoRegistradoSEI) {
-            if($temSEIDeRegistro){
-                $msgtemp = "existente";
+        //$isTipoExcecaoRegistro = $vocontratoDemanda->tipo == dominioTipoContrato::$CD_TIPO_ADESAO_SAD;
+        $isTipoExcecaoRegistro = isTAC($vocontratoDemanda) || $naoValidaDocs;
+        if(!$isTipoExcecaoRegistro){
+            $seiregistro = $vocontratoDemanda->getSEIRegistro();
+            if(!isAtributoValido($seiregistro)){
+                throw new excecaoAtributoInvalido("Erro ao determinar SEI de registro!", null, $vocontratoDemanda);
             }
-            throw new excecaoGenerica ( "Fechamento não permitido: inclua os documentos no SEI de registro $msgtemp '$seiregistro', conforme item 'Como REGISTRAR um termo' no manual ECONTI.
+            
+            $retRegistro = getDadosConsultarSEI($seiregistro, $objWS);
+            $temSEIDeRegistro = $retRegistro !== false;
+            
+            $isContratoRegistradoSEI = (isAtributoValido ( $voDemanda->fase ) && existeItemNoArrayOuString ( dominioFaseDemanda::$CD_REGISTRADO, $voDemanda->fase ));
+            $isContratoRegistradoSEI = $isContratoRegistradoSEI && $temSEIDeRegistro;
+            $isContratoRegistradoSEI = $isTipoExcecaoRegistro || $isContratoRegistradoSEI;
+            
+            if (! $isContratoRegistradoSEI) {
+                if($temSEIDeRegistro){
+                    $msgtemp = "existente";
+                }
+                throw new excecaoGenerica ( "Fechamento não permitido: inclua os documentos no SEI de registro $msgtemp '$seiregistro', conforme item 'Como REGISTRAR um termo' no manual ECONTI.
 									<br>Após, indique na demanda que o termo foi '" . dominioFaseDemanda::$DS_REGISTRADO . "', fechando-a em seguida | Fase demanda: '".$voDemanda->fase."' .", null, null, $voDemanda);
+            }            
         }        
     }    
           
@@ -2893,6 +2928,11 @@ function getTextoTramitacaoAutomatica($str, $textoexistente=null){
 	return $retorno;
 }
 
+function incluirTramitacaoRegistroDemanda($registroDemanda, $despacho, $dbconexao, $comControleTransacao=true){
+    $cdSetorOrigem = $registroDemanda[voDemandaTramitacao::$nmAtrCdSetorDestino];
+    $cdSetorDestino = $cdSetorOrigem;    
+    return incluirTramitacaoDemanda($cdSetorOrigem, $cdSetorDestino, $registroDemanda, $despacho, $dbconexao, $comControleTransacao);
+}
 function incluirTramitacaoDemanda($cdSetorOrigem, $cdSetorDestino, $registroDemanda, $despacho, $dbconexao, $comControleTransacao=true){
     $vodemanda = new voDemanda();
     $vodemanda->getDadosBanco($registroDemanda);
@@ -2924,8 +2964,7 @@ function incluirTramitacaoDemanda($cdSetorOrigem, $cdSetorDestino, $registroDema
         
     $inEnvioSEIRegistroDoc = getAtributoHTMLGETouPOST(voDemandaTramitacao::$nmAtrInCaracteristicas);
     if(getAtributoComoBooleano($inEnvioSEIRegistroDoc)){
-        //throw new excecaoGenerica("Erro monitorado: atencao ao envio do termo ao SEI de registro!");
-        
+        //throw new excecaoGenerica("Erro monitorado: atencao ao envio do termo ao SEI de registro!");        
         $vodoc = new voDocumento();
         $vodoc->getDadosBanco($registroDemanda);
         
@@ -2952,6 +2991,68 @@ function incluirTramitacaoDemanda($cdSetorOrigem, $cdSetorDestino, $registroDema
     return $despacho;
     
     //encaminharDemanda(&$vo, $comControleTransacao=true, $vocontratoatualizado=null, $isTramitacaoPrincipal=true, $forcarNAOalterarVOPAI=false) {
+}
+
+/**
+ * 
+ * @param voDemandaTramitacao $vodemandaaux
+ * @param array $pArray
+ * @return string
+ */
+function incluirTramitacaoDemandaArray($vodemandaaux, $pArray){    
+    $registroDemanda=$pArray[0];
+    $dbconexao=$pArray[1];
+    $comControleTransacao=getAtributoComoBooleano($pArray[2],true);
+        
+    $cdSetorOrigem=$vodemandaaux->cdSetorOrigem;
+    $cdSetorDestino=$vodemandaaux->cdSetorDestino;
+    
+    $despacho=$vodemandaaux->textoTram;
+    $inCaracteristicasTramitacao=$vodemandaaux->inCaracteristicas;
+        
+    $vodemanda = new voDemanda();
+    $vodemanda->getDadosBanco($registroDemanda);
+    $seiprincipal = $vodemanda->prt;
+    
+    $vocontrato = $vodemanda->getContrato();
+    if(!isContratoValido($vocontrato)){
+        throw new excecaoGenerica("Verifique o contrato da demanda para para determinar SEI de registro.");
+    }
+    
+    if(!isAtributoValido($cdSetorOrigem)){
+        throw new excecaoAtributoObrigatorio("Setor origem é obrigatório.");
+    }
+    
+    if(!isAtributoValido($cdSetorDestino)){
+        throw new excecaoAtributoObrigatorio("Setor destino é obrigatório.");
+    }
+        
+    $dbtram = new dbDemandaTramitacao();
+    $dbtram->copiarConexao($dbconexao);
+    $vodemandaaux->dbprocesso = $dbtram;
+    $vodemandaaux->dtReferencia = getDataHoje();
+    $vodemandaaux->setContrato($vocontrato);
+    $vodemandaaux->prt = $seiprincipal;
+    
+    $vodoc = $vodemandaaux->voDoc;
+    $temEnvioDoc = $vodoc != null 
+    && existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasDemandaTram::getColecaoEnvioArquivoSEI()), $inCaracteristicasTramitacao);
+    
+    if($temEnvioDoc){
+        if(!$vodoc->isDocValido()){
+            throw new excecaoAtributoInvalido("Documento inválido para envio ao SEI!");
+        }
+        $log = "Selecionado envio do arquivo ao SEI!";
+    }else{
+        $log = "NÃO selecionado envio do arquivo ao SEI!";
+    }
+    
+    $despacho = $despacho . "<br>$log";
+    $vodemandaaux->textoTram = $despacho;
+    //NAO ALTERA O VO PAI
+    $dbtram->encaminharDemanda($vodemandaaux, $comControleTransacao, null, true, true);
+    
+    return $despacho;
 }
 
 /**
@@ -3171,8 +3272,12 @@ function getUnidadeSEIDestinoDemanda($voDemandaTramitacao){
  * 
  * @param vocontrato $vocontrato
  */
-function validarEnvioSistemasExternosPreliminar($votermo){
-    if(!isIncluirSistemaExterno($votermo)){
+function validarEnvioSistemasExternosPreliminar($votermo, $funcao){
+    if(!isAtributoValido($funcao)){
+        throw new excecaoGenerica("Indique o sistema externo para publicação!", 0, null, $votermo);
+    }
+    
+    if(!isFuncaoPublicacaoPNCP($funcao) && !isIncluirSistemaExterno($votermo)){
         throw new excecaoGenerica("Termo não deve ser enviado ao sistema externo selecionado!", 0, null, $votermo);
     } 
 }

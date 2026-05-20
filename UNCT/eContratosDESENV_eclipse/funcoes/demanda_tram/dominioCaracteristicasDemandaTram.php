@@ -29,29 +29,21 @@ class dominioCaracteristicasDemandaTram extends dominio{
 
 	static function getColecao(){
 	    $retorno = static::getColecaoUpLoadSEI();
-	    /*$array2 = array (
-	            constantes::$CD_OPCAO_NENHUM => constantes::$DS_OPCAO_NENHUM,
-	    );	    
-	    $retorno = putElementoArray2NoArray1ComChaves ( $array1, $array2);*/
-	    
 	    $retorno[self::$CD_NAO_VALIDA_DOCS] = self::$DS_NAO_VALIDA_DOCS;
 	    
 	    return $retorno;
-	    
-		/*return array(
-				self::$CD_ENVIAR_DOC_SEI => self::$DS_ENVIAR_DOC_SEI,
-				self::$CD_ENVIAR_DOC_SEI_REGISTRO => self::$DS_ENVIAR_DOC_SEI_REGISTRO,
-		        self::$CD_CRIAR_SEI => self::$DS_CRIAR_SEI,
-		        self::$CD_INCLUIR_BLOCO => self::$DS_INCLUIR_BLOCO,
-		        self::$CD_MANTER_SEI_UNIDADE => self::$DS_MANTER_SEI_UNIDADE,
-		        self::$CD_ENCAMINHAR_SEI => self::$DS_ENCAMINHAR_SEI,		        
-		        self::$CD_NAO_VALIDA_DOCS => self::$DS_NAO_VALIDA_DOCS,
-		        //self::$CD_SALVAR_DESPACHO_SEI => self::$DS_SALVAR_DESPACHO_SEI,
-		);*/
+	}
+	
+	static function getColecaoEnvioArquivoSEI(){
+	    return array(
+	            self::$CD_ENVIAR_DOC_SEI => self::$DS_ENVIAR_DOC_SEI,
+	            self::$CD_ENVIAR_DOC_SEI_REGISTRO => self::$DS_ENVIAR_DOC_SEI_REGISTRO,
+	    );
 	}
 	
 	static function getColecaoUpLoadSEI(){
-	    return array(
+	    $array1 = static::getColecaoEnvioArquivoSEI();
+	    $retorno = array(
 	            self::$CD_ENVIAR_DOC_SEI => self::$DS_ENVIAR_DOC_SEI,
 	            self::$CD_ENVIAR_DOC_SEI_REGISTRO => self::$DS_ENVIAR_DOC_SEI_REGISTRO,
 	            self::$CD_CRIAR_SEI => self::$DS_CRIAR_SEI,
@@ -59,7 +51,9 @@ class dominioCaracteristicasDemandaTram extends dominio{
 	            self::$CD_MANTER_SEI_UNIDADE => self::$DS_MANTER_SEI_UNIDADE,
 	            self::$CD_ENCAMINHAR_SEI => self::$DS_ENCAMINHAR_SEI,
 	            //self::$CD_SALVAR_DESPACHO_SEI => self::$DS_SALVAR_DESPACHO_SEI,
-	    );
+	    );	    
+	    $retorno = putElementoArray2NoArray1ComChaves($array1, $retorno);
+	    return $retorno;
 	}
 	
 	/**

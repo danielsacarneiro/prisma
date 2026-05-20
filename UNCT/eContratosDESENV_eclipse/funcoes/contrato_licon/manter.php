@@ -45,7 +45,9 @@ try{
 		$nmFuncao = "ALTERAR ";
 	}
 
-
+	$idCampoCarac =  voContratoLicon::$nmAtrInCaracteristicas;
+	$nmCampoCaracteristicasHtml = $idCampoCarac ."[]";
+	
 	$titulo = voContratoLicon::getTituloJSP();
 	$titulo = $nmFuncao . $titulo;
 	setCabecalho($titulo);
@@ -61,6 +63,7 @@ try{
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_ajax.js"></SCRIPT>
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_pessoa.js"></SCRIPT>
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_contrato.js"></SCRIPT>
+<SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_checkbox.js"></SCRIPT>
 
 <SCRIPT language="JavaScript" type="text/javascript">
 // Verifica se o formulario esta valido para alteracao, exclusao ou detalhamento
@@ -68,6 +71,13 @@ function isFormularioValido() {
 	var campoSituacao = document.frm_principal.<?=voContratoLicon::$nmAtrSituacao?>;
 	var campoObs = document.frm_principal.<?=voContratoLicon::$nmAtrObs?>;
 	var situacao = campoSituacao.value;
+
+	var nmCampoCaracteristicas = "<?=$nmCampoCaracteristicasHtml?>";
+	if(!isCheckBoxSelecionado(nmCampoCaracteristicas, true)){
+		exibirMensagem("Selecione pelo menos um item 'Características'.");		
+		return false;		
+	}
+	
 	if(situacao == <?=dominioSituacaoContratoLicon::$CD_SITUACAO_INCLUIDO?>){		
 		var obs = campoObs.value.toUpperCase();
 		if(obs.indexOf("DIGO") == -1 && obs.indexOf("RECEBIMENTO") == -1 ){
@@ -242,6 +252,26 @@ function carregaDadosContrato(){
 	        <?php 
 	       }	       
 	       ?>
+       		<TR>	
+    			<TH class="campoformulario" nowrap>Características:&nbsp;&nbsp;</TH>
+                <TD class="campoformulario" colspan="3">            
+                <?php
+                $varCamposPermiteAlteracao = "varJSCamposCaracteristicasPermitidos";
+                $varHTMLJSNaoValida = getColecaoComoVariavelJS(dominioCaracteristicasSistemasExternos::getColecaoPermissaoCaracteristicasUsuario(),
+                		$varCamposPermiteAlteracao, true);
+                echo getTagHtmlJavaScript($varHTMLJSNaoValida);
+    	             
+    	        $pPropriedadeValorCondicao = getVarComoString(getCaracteristicasUsuarioLogado());
+    	        $jsOnClickNaoValidaData = "isCheckBoxPermiteAlteracao(this, $pPropriedadeValorCondicao, $varCamposPermiteAlteracao);";
+    	            
+    	        $arrayParamCarac = array($nmCampoCaracteristicasHtml, $vo->inCaracteristicas, dominioCaracteristicasSistemasExternos::getColecao(), 1, false, $jsOnClickNaoValidaData, false, " ");
+    	        $legenda[dominioCaracteristicasSistemasExternos::$CD_NAO_VALIDA_DISPENSA] = "Utilizado quando há mudança de entendimento quanto à dispensa de registro!";
+    	        $arrayParamCarac[12] = true;
+    	        $arrayParamCarac[20] = $legenda;
+    	        echo dominioAutorizacao::getHtmlChecksBoxArray($arrayParamCarac);
+    	            ?>
+                </TD>
+            </TR>	       
 			<TR>
 	            <TH class="campoformulario" nowrap width="1%">Situação:</TH>
 	            <TD class="campoformulario" colspan="3">

@@ -10,40 +10,23 @@ $chave = @$_GET ["chave"];
 $vo->getVOExplodeChave();
 
 $dbprocesso = new dbDemanda();
-$vo = $dbprocesso->consultarPorChaveTelaColecaoContrato($vo);
+$array = $dbprocesso->consultarPorChaveTelaColecaoContratoRegistro($vo, false);
+//$vo = $dbprocesso->consultarPorChaveTelaColecaoContrato($vo);
+$vo = $array[0];
+$registroDemanda = $array[1];
 
 //varDumpAdmin($vo);
 
 $vocontrato = $vo->getContrato();
-$db = new dbcontrato();
-$filtro = new filtroManterContrato(false);
-
 if(!isContratoValido($vocontrato)){
     throw new excecaoAtributoInvalido("Demanda sem contrato deve ser cadastrada manualmente nos Sistemas Externos.");
 }
 
-$filtro->anoContrato = $vocontrato->anoContrato;
-$filtro->cdContrato = $vocontrato->cdContrato;
-$filtro->tipo = $vocontrato->tipo;
-$filtro->cdEspecie = $vocontrato->cdEspecie;
-$filtro->sqEspecie = $vocontrato->sqEspecie;
-$filtro->inDesativado = "N";
+$funcao = getAtributoHTMLGETouPOST("funcao");
+$metodoChamado = "publicar" . $funcao;
+validarEnvioSistemasExternosPreliminar($vocontrato, $funcao);
 
-validarEnvioSistemasExternosPreliminar($vocontrato);
-
-    $colecao = $db->consultarDadosContratoSistemasExternos(array($filtro));
-    
-    if(isColecaoVazia($colecao)){
-        throw new excecaoConsultaVazia("Consulta envio TCE vazia!");
-    }else if(sizeof($colecao)>1){
-        //varDumpAdmin($colecao);
-        throw  new excecaoMaisDeUmRegistroRetornado("Operação não permitida: mais de um contrato encontrado para envio ao TCE!"); 
-    }
-    
-    $registro = $colecao[0];
-    $funcao = getAtributoHTMLGETouPOST("funcao");
-    
-    $metodoChamado = "publicar" . $funcao;
+$registro = consultarDadosContratoSistemasExternos($vocontrato);
         
     $vodoc = new voDocumento();
     $vodoc->getDadosBanco($registro);
@@ -57,7 +40,7 @@ validarEnvioSistemasExternosPreliminar($vocontrato);
     
     if($temarquivoselecionado){        
         //outros parametros do metodo publicarPNCP e mdbdemanda
-        $arrayParamComplementar = array($registro);
+        $arrayParamComplementar = array($registro, $registroDemanda);
         putObjetoSessao($vo::$ID_ARRAY_PARAMETROS_COMPLEMENTARES, $arrayParamComplementar);
         
         $isupload = dominioSimNao::getString($uploadselecionado);

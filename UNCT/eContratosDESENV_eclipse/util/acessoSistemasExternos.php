@@ -1,11 +1,12 @@
 <?php
 include_once (caminho_util . "bibliotecaSistemasExternos.php");
 
-class acessoSistemasExternos {
+abstract class acessoSistemasExternos {
+    static $MSG_ENDPOINT_OBRIGATORIO = "Indicação do EndPoint obrigatória!";
     static $NmParametroCdOrgaoPL = "NmParametroCdOrgaoPL";
     static $NmParametroUsarCdOrgaoPL = "NmParametroUsarCdOrgaoPL";
     
-    static $FLAG_PRINT_LOG = true;
+    static $FLAG_PRINT_LOG = false;
     
     //static $CD_BLOCO_ASSINATURA_APOST = 1164280;
     static $FLAG_EXECUTAR = true;
@@ -13,16 +14,9 @@ class acessoSistemasExternos {
     static $CNPJ_SEFAZ_PROFISCO = "10572014001024";
     //static $CNPJ_SEFAZ_PROFISCO = "10572014001105";
     static $CNPJ_SAD = "10572022000180";
-    
-    static $CD_UNIDADE_DILC = "2202";
         
     static $NOME = "SECRETARIA DA FAZENDA DO ESTADO DE PERNAMBUCO";
-    static $EMAIL = "daniel.ribeiro@sefaz.pe.gov.br";
-    
-    static $BASE_URL_TREINA = "https://treina.pncp.gov.br";
-    
-    static $BASE_URL_PRODUCAO = "https://pncp.gov.br";
-    static $CAMINHO_URL_API = "/api/pncp";
+    static $EMAIL = "daniel.ribeiro@sefaz.pe.gov.br";        
     
     //ENDPOINTS DE ACESSO URL
     static $CD_ENDPOINT_INCLUIR_CONTRATO = 1;
@@ -35,16 +29,83 @@ class acessoSistemasExternos {
     static $CD_ENDPOINT_INCLUIR_CONTRATADO = 6;    
     static $CD_ENDPOINT_INCLUIR_DOC_TERMO = 7;    
     static $CD_ENDPOINT_CONSULTAR_CONTRATO = 8;
-    static $CD_ENDPOINT_ALTERAR_ESTAGIO = 9;
-    
+    static $CD_ENDPOINT_ALTERAR_ESTAGIO = 9;    
     //PARA O REMESSA TCE, LISTA PROCESSOS DE CONTRATACAO DE OUTRAS UJ´S
     static $CD_ENDPOINT_LISTAR_PL = 10;
+    static $CD_ENDPOINT_CONSULTAR_RESULTADO_CONTRATACAO = 11;
+    static $CD_ENDPOINT_INCLUIR_CONTRATACAO = 12;
+    static $CD_ENDPOINT_CONSULTAR_AMPARO_LEGAL = 13;
+    static $CD_ENDPOINT_CONSULTAR_REGRA_IJ_MODALIDADE_AMPAROLEGAL = 14;
+    static $CD_ENDPOINT_CONSULTAR_REGRA_MODALIDADE_JULGAMENTO = 15;
+    static $CD_ENDPOINT_CONSULTAR_REGRA_IC_MODODISPUTA = 16;
+    static $CD_ENDPOINT_CONSULTAR_ARP_PORCOMPRA = 17;
+    static $CD_ENDPOINT_CONSULTAR_ARP_PARTES_ENVOLVIDAS = 18;
+    
+    static $CD_ENDPOINT_CONSULTAR_MODALIDADE = 18;
+    static $CD_ENDPOINT_CONSULTAR_CRITERIOJULG = 19;
     
     //METODOS DE ACESSO
-    static $CD_METODO_POST = 1;
-    static $CD_METODO_PUT = 2;
-    static $CD_METODO_DELETE = 3;
-    static $CD_METODO_GET = 4;
+    static $CD_METODO_POST = "POST";
+    static $CD_METODO_PUT = "PUT";
+    static $CD_METODO_DELETE = "DELETE";
+    static $CD_METODO_GET = "GET";
+    
+    /**     
+     * @param stdClassPublicacaoContratacaoPNCP $stdconsultaPNCP
+     * @return boolean
+     */    
+    static function isConsultaARP($stdconsultaPNCP){
+        return static::$CD_ENDPOINT_CONSULTAR_ARP_PORCOMPRA == $stdconsultaPNCP->cdEndPoint;
+    }
+    static function getColecaoEndPointTabelaDominio(){
+        return array(
+                static::$CD_ENDPOINT_CONSULTAR_AMPARO_LEGAL,
+                static::$CD_ENDPOINT_CONSULTAR_MODALIDADE,
+                static::$CD_ENDPOINT_CONSULTAR_CRITERIOJULG,                
+                static::$CD_ENDPOINT_CONSULTAR_REGRA_IJ_MODALIDADE_AMPAROLEGAL,
+                static::$CD_ENDPOINT_CONSULTAR_REGRA_MODALIDADE_JULGAMENTO,
+                static::$CD_ENDPOINT_CONSULTAR_REGRA_IC_MODODISPUTA,
+        );
+    }
+    
+    static function getColecaoEndPointConsulta(){
+        $array1 = array(
+                static::$CD_ENDPOINT_CONSULTAR_PL,
+                static::$CD_ENDPOINT_LISTAR_PL,
+                static::$CD_ENDPOINT_CONSULTAR_RESULTADO_CONTRATACAO,
+                static::$CD_ENDPOINT_CONSULTAR_CONTRATO,
+                static::$CD_ENDPOINT_CONSULTAR_ARP_PORCOMPRA,
+                static::$CD_ENDPOINT_CONSULTAR_ARP_PARTES_ENVOLVIDAS,
+        );
+        
+        $array2 = array_merge($array1, static::getColecaoEndPointTabelaDominio());
+        
+        return $array2;
+    }
+    
+    static function getColecaoEndPointProcessoContratacao(){
+        return array(
+                static::$CD_ENDPOINT_CONSULTAR_PL,
+                static::$CD_ENDPOINT_CONSULTAR_ARP_PORCOMPRA,
+                static::$CD_ENDPOINT_LISTAR_PL,
+                static::$CD_ENDPOINT_CONSULTAR_RESULTADO_CONTRATACAO,
+                static::$CD_ENDPOINT_INCLUIR_CONTRATACAO,
+                static::$CD_ENDPOINT_CONSULTAR_ARP_PARTES_ENVOLVIDAS,
+        );
+    }
+    
+    static function getColecaoEndPointContrato(){
+        return array(
+                static::$CD_ENDPOINT_INCLUIR_CONTRATO,
+                static::$CD_ENDPOINT_INCLUIR_TERMO,
+                static::$CD_ENDPOINT_RETIFICAR_CONTRATO,
+                static::$CD_ENDPOINT_RETIFICAR_TERMO,
+                static::$CD_ENDPOINT_INCLUIR_CONTRATADO,
+                static::$CD_ENDPOINT_INCLUIR_DOC_TERMO,
+                static::$CD_ENDPOINT_CONSULTAR_CONTRATO,
+                static::$CD_ENDPOINT_ALTERAR_ESTAGIO,
+        );
+    }
     
     static function getDsSistemaExterno($cdFuncaoSistema){
         return "Sistema Externo '$cdFuncaoSistema'";
@@ -65,6 +126,8 @@ class acessoSistemasExternos {
      * @param string $cdendpoint
      * @param array $parray parametros alternativos QUANDO NECESSARIOS PARA FORMAR A URL DO ENDPOINT
      * @return string[]
+     * @deprecated
+     * usar o getArrayUrlEndPointStd
      */
     static function getArrayUrlEndPoint($cnpj, $parray, $colecaoEndPoint=null){
         $cdendpoint = $parray[0];
@@ -87,17 +150,41 @@ class acessoSistemasExternos {
         if(!isAtributoValido($retorno)){
             throw new excecaoErroPublicacaoSistemasExternos("End point '$cdendpoint' nao encontrado!");
         }
-        
-        if(self::$FLAG_PRINT_LOG){
-            $print = $retorno;
-            if(is_array($print)){
-                $print = getColecaoComoStringFormatada($print);
-            }
-            varDumpAdmin("ENDPOINT: " . $print);
-        }
-        
+                
         return $retorno;
     }
+    
+    /**
+     * 
+     * @param stdClassManterSistemasExternos $stdClassSistemasExternos
+     * @param array $colecaoEndPoint
+     * @return string
+     */
+    static function getArrayUrlEndPointStd($stdClassSistemasExternos, $colecaoEndPoint=null){
+        $cdendpoint = $stdClassSistemasExternos->cdEndPoint;
+        
+        //A VALIDACAO EXISTE AQUI PORQUE SE NAO VALIDAR VAI RETORNAR O ENDPOINT DE INCLUIR TERMO...ERRADO PORTANTO
+        //isto porque eles tem radical iguais
+        if($cdendpoint == static::$CD_ENDPOINT_RETIFICAR_TERMO){
+            $sqtermo = $stdClassSistemasExternos->sqTermo;
+            if(!isAtributoValido($sqtermo)){
+                throw new excecaoAtributoObrigatorio("Sequencial do termo é obrigatório!");
+            }
+        }
+        
+        //NAO PRECISA VALIDAR AQUI! a validacao dos dados informados ocorre em metodo especifico
+        if($colecaoEndPoint == null){
+            $colecaoEndPoint = static::getColecaoEndPoint($stdClassSistemasExternos);
+        }
+        
+        $retorno= $colecaoEndPoint[$cdendpoint];
+        if(!isAtributoValido($retorno)){
+            throw new excecaoErroPublicacaoSistemasExternos("End point '$cdendpoint' nao encontrado!");
+        }
+                
+        return $retorno;
+    }
+    
                 
     /**
      * @deprecated
@@ -160,21 +247,27 @@ class acessoSistemasExternos {
             
         return $cnpj;        
     }
+        
+    abstract public static function isServidorProducao();
     
-    private static function getColecaoDadosAcessoCNPJ() {
-        //array = id_usu , login , senha
-        return array (
-                static::$CNPJ_SEFAZ_PROFISCO => array(acessoPNCP::$ID_SISTEMA_PROFISCO, STATIC::$LOGIN_PROFISCO, STATIC::$SENHA_PROFISCO),
-                static::$CNPJ_SEFAZ_TESOURO => array(STATIC::$ID_SISTEMA, STATIC::$LOGIN, STATIC::$SENHA),
-        );
+    public static function isServidorProducaoFuncao($funcao){
+        if($funcao == constantes::$CD_FUNCAO_PUBLICAR_PNCP){
+            return acessoPNCP::isServidorProducao();
+        }elseif($funcao == constantes::$CD_FUNCAO_PUBLICAR_TCE){
+            return acessoRemessaTCE::isServidorProducao();
+        }        
+        throw new excecaoAtributoInvalido("Sistema Externo não reconhecido para determinar SERVIDOR.");
     }
     
-    static function isCNPJ_PNCPValido($cnpj) {
+    static function isCNPJValido($cnpj) {
         return in_array($cnpj, static::getColecaoCNPJAutorizado());
     }
     
-    static function getColecaoCNPJAutorizado() {
-        return array_keys(static::getColecaoDadosAcessoCNPJ());
+    private static function getColecaoCNPJAutorizado() {
+        return array (
+                static::$CNPJ_SEFAZ_PROFISCO,
+                static::$CNPJ_SEFAZ_TESOURO,
+        );        
     }
     
     private static function getColecaoCNPJPorTipoContrato() {
@@ -184,6 +277,10 @@ class acessoSistemasExternos {
                 constantes::$CD_OPCAO_NENHUM => static::$CNPJ_SEFAZ_TESOURO,                 
         );
     }
+    
+    static function getFontePorCNPJ($cnpj){
+        return array_search($cnpj, static::getColecaoCNPJPorTipoContrato());
+    }    
             
     static function normalizaDadosAlternativos($vocontratoinfo, $arrayDadosAlternativosTeste){
         //$vocontratoinfo = new voContratoInfo();
@@ -198,149 +295,61 @@ class acessoSistemasExternos {
             }
         }
     }
-    
-    /**
-     * manual PNCP 6.6.1. Inserir Termo de Contrato
-     * @param array $registro
-     * @param string $cnpj
-     * @param array $arrayDadosAlternativosTeste
-     * @return array
-     */
-    static function montarArrayJsonContrato($registro, $cnpj, $cdendpoint, $arrayDadosAlternativosTeste = null){
-        if(!isAtributoValido($cdendpoint)){
-            throw new excecaoAtributoObrigatorio("Indicação do EndPoint obrigatória!");
-        }
-        
-        $vocontrato = new vocontrato();
+            
+    static function inserirDocumentoInstrumentoJuridicoGeral($cdFuncaoSistema, $array){
+        $token=$array[0];
+        $cnpj=$array[1];
+        $registro=$array[2];
+                 
+        $vocontrato=new vocontrato();
         $vocontrato->getDadosBanco($registro);
-        
-        $vocontratoinfo = new voContratoInfo();
-        $vocontratoinfo->getDadosBanco($registro);
-        
-        acessoPNCP::normalizaDadosAlternativos($vocontratoinfo, $arrayDadosAlternativosTeste);
-        
-        $retorno["cnpj"]= $cnpj;
-        
-        //PNCP considera aditivo : ADITIVO, TERMO DE RESCISAO OU APOSTILAMENTO
-        $isAditivoPNCP = isAditivoPNCP($vocontrato);
-        $inCaracteristicas = $vocontrato->inCaracteristicas;
-        $isacrecimoOUsupress = existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraQuantidade()), $inCaracteristicas);
-        $isModVigencia = existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraVigencia()), $inCaracteristicas);
-        $isAlteraVlUnitario = existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraVLUnitario()), $inCaracteristicas);
-        
-        $objeto = $vocontrato->objeto;
-        $anoContrato = intval($vocontrato->anoContrato);
-        $sequencialContrato = intval($vocontratoinfo->cdContratoPNCP);
-        
-        //indica o endpoint que deve ser chamado
-        $arrayendpoint = array($cdendpoint);
-        //$url = "/v1/orgaos/$cnpj/contratos";
-        if($isAditivoPNCP){
-            $dtconsultatermoanterior = somarOuSubtrairDias($vocontrato->dtVigenciaInicial, 1, "-");
-            $colecao = getContratoVigentePorData($vocontrato, $dtconsultatermoanterior);
-            $vocontratotermoanterior = new vocontrato();
-            $vocontratotermoanterior->getDadosBanco($colecao[0]);
-            $qualificacaoFornecedor = intval($vocontratotermoanterior->cdPessoaContratada) != intval($vocontrato->cdPessoaContratada);
-            
-            $arrayendpoint = array($cdendpoint);
-            //$url = static::getUrlEndPoint($cnpj, acessoPNCP::$CD_ENDPOINT_INCLUIR_TERMO, array($anoContrato, $sequencialContrato));
-            //$url = "/v1/orgaos/$cnpj/contratos/$anoContrato/$sequencialContrato/termos";
-            
-            $retorno["tipoTermoContratoId"]= dominioTpTermoContratoSistemasExternos::getTipoTermo($vocontrato); //Código da tabela de domínio Tipo de termo de contrato
-            $retorno["numeroTermoContrato"]= complementarZerosAEsquerda($vocontrato->sqEspecie);
-            $retorno["objetoTermoContrato"]= $objeto;
-            $retorno["qualificacaoAcrescimoSupressao"]= $isacrecimoOUsupress;
-            $retorno["qualificacaoVigencia"]= $isModVigencia;
-            $retorno["qualificacaoFornecedor"]= $qualificacaoFornecedor; //Identifica se o termo aditivo terá alteração do fornecedor
-            $retorno["qualificacaoReajuste"]= $isAlteraVlUnitario;
-            $retorno["qualificacaoInformativo"]= true; //Identifica se o termo aditivo tem alguma observação ???? QUALQUER TERMOADITIVO TEM OBS ORA!!
-            
-            /*$array = (
-             "tipoTermoContratoId":  Código da tabela de domínio Tipo de termo de contrato
-             "numeroTermoContrato": "1" sqespecie
-             "objetoTermoContrato": "Termo de contrato para exemplificar uso da API.",
-             "qualificacaoAcrescimoSupressao": false, Identifica se o termo aditivo terá acréscimo ou supressão.
-             "qualificacaoVigencia": false, Identifica se o termo aditivo terá alteração na vigência e número de parcelas
-             "qualificacaoFornecedor": false, Identifica se o termo aditivo terá alteração do fornecedor
-             "qualificacaoReajuste": false, Identifica se o termo aditivo altera valor unitário do item do contrato.
-             "qualificacaoInformativo": true, Identifica se o termo aditivo tem alguma observação.
-             "informativoObservacao": NAO OBRIGATORIO "Registro exemplificativo.",
-             "fundamentoLegal": NAO OBRIGATORIO ,
-             "valorAcrescido": 0, NAO OBRIGATORIO
-             "numeroParcelas": 0, NAO OBRIGATORIO
-             "valorParcela": 0, NAO OBRIGATORIO
-             "valorGlobal": 0, NAO OBRIGATORIO
-             "prazoAditadoDias": 0, NAO OBRIGATORIO
-             "dataVigenciaInicio": "2021-07-23", NAO OBRIGATORIO
-             "dataVigenciaFim": "2021-07-24" NAO OBRIGATORIO
-             )*/
-            
+                
+        $dsArquivo = static::getNumeroTermo($vocontrato);        
+        if(isFuncaoPublicarTCE($cdFuncaoSistema)){
+            $retorno = acessoRemessaTCE::inserirDocumentoInstrumentoJuridico($token, $cnpj, $registro, $dsArquivo); 
+        }elseif(isFuncaoPublicarPNCP($cdFuncaoSistema)){
+            $retorno = acessoPNCP::inserirDocumentoInstrumentoJuridico($token, $cnpj, $registro, $dsArquivo);
         }else{
-            $retorno["objetoContrato"]= $objeto;
-            $retorno["numeroContratoEmpenho"]= getCodigoContratoPNCP($vocontrato);
+            throw new excecaoGenerica("Sistema não reconhecido.");
         }
-        
-        $contratacaoPLPNCP = $vocontratoinfo->plContratacaoPNCP;
-        $arraydados = getArrayDadosPorNumeroPNCP($contratacaoPLPNCP, false);
-        $cnpjcompra = $arraydados[0];
-        $anocompra = intval($vocontratoinfo->anoPlContratacaoPNCP);
-        $sqcompra = intval($vocontratoinfo->cdPlContratacaoPNCP);
-        
-        //para o caso de haver cnpj alternativo informado
-        if($arrayDadosAlternativosTeste != null){
-            $cnpjcompra = $arrayDadosAlternativosTeste[0];
-        }
-        
-        $retorno["cnpjCompra"]= $cnpjcompra;
-        $retorno["anoCompra"]= $anocompra;
-        $retorno["sequencialCompra"]= $sqcompra;
-        
-        $retorno["tipoContratoId"]= intval(dominioPNCPTpContrato::$CD_CONTRATO);
-        $retorno["anoContrato"]= $anoContrato;
-        $retorno["processo"]= $vocontratoinfo->procLicitatorio;
-        $retorno["categoriaProcessoId"]= intval($vocontratoinfo->cdClassificacao);
-        $retorno["receita"]= false;
-        $retorno["codigoUnidade"]= acessoPNCP::$CD_UNIDADE_DILC;
-        
-        $doc = $registro[vopessoa::$nmAtrDoc];
-        $nomepessoa = $registro[vopessoa::$nmAtrNome];
-        $tpdoc = documentoPessoa::getTpDocSemMascara($doc);
-        $tppessoa = dominioTpDOCPessoa::getTpPessoa($tpdoc);
-        
-        $retorno["niFornecedor"]= $doc;
-        $retorno["tipoPessoaFornecedor"]= $tppessoa;//"PJ";
-        $retorno["nomeRazaoSocialFornecedor"]= $nomepessoa;
-        /*$retorno["niFornecedorSubContratado"]= "";
-         $retorno["tipoPessoaFornecedorSubContratado"]= "";
-         $retorno["nomeRazaoSocialFornecedorSubContratado"]= "";*/
-        
-        $msgcomplem = "Upload realizado pelo Econti: " . str_replace("/", "-", getDataHoraAtual());
-        $msgcomplem = str_replace("\\", "-", $msgcomplem);
-        
-        $retorno["informacaoComplementar"]= $msgcomplem;
-        $retorno["valorInicial"]= $vocontrato->vlGlobalSQL;
-        $retorno["numeroParcelas"]= getNumParcelasContrato($vocontrato);//2;
-        $retorno["valorParcela"]= $vocontrato->vlMensalSQL;//5000.0000;
-        $retorno["valorGlobal"]= $vocontrato->vlGlobalSQL;//10000.0000;
-        $retorno["dataAssinatura"]= $vocontrato->dtAssinaturaSQL;//"2024-07-28";
-        $retorno["dataVigenciaInicio"]= $vocontrato->dtVigenciaInicialSQL;//"2024-07-28";
-        $retorno["datavigenciaFim"]= $vocontrato->dtVigenciaFinalSQL;//"2024-07-29";
-        $retorno["dataVigenciaFim"]= $retorno["datavigenciaFim"];
-        //getStringComoDataDMYParaYMD($vocontrato->dtVigenciaFinal);//"2024-07-29";
-        //$retorno["identificadorCipi"]= "";
-        //$retorno["urlCipi"]= "";
-        //$retorno["urlCipi"]= "";
-        
-        //indica o endpoint a utilizar
-        $url = $array = static::getArrayUrlEndPoint($cnpj, $arrayendpoint);
-        if(is_array($url)){
-            $url = $array[0];
-            $metodo = $array[1];
-            $retorno["metodo"]= $metodo;
-        }
-        $retorno["url"]= $url;
         
         return $retorno;
+    }
+    
+    /**
+     * @param vocontrato $vocontrato
+     * @return string
+     */
+    static function getNumeroTermo($vocontrato){
+        if(!isAtributoValido($vocontrato->cdEspecie)){
+            throw new excecaoAtributoInvalido("Campo Cd.Especie contrato nao pode ser nulo!");
+        }
+        if(!isAtributoValido($vocontrato->sqEspecie)){
+            throw new excecaoAtributoInvalido("Campo Sq.Especie contrato nao pode ser nulo!");
+        }
+        if(!isAtributoValido($vocontrato->dtAssinatura)){
+            throw new excecaoAtributoInvalido("Campo Dt.Assinatura contrato nao pode ser nulo!");
+        }
+        
+        $retorno = dominioEspeciesContrato::getDescricao($vocontrato->cdEspecie);
+        if(isAditivoSistemasExternos($vocontrato)){
+            $retorno = $vocontrato->cdEspecie . '.' . complementarZerosAEsquerda($vocontrato->sqEspecie) . "/" . getAnoData($vocontrato->dtAssinatura);
+        }
+        
+        return $retorno;
+    }
+    
+    static function getMSGInformacoesComplementares($textoid=null){
+        if(isAtributoValido($textoid)){
+            $textoid = " $textoid";
+        }
+        $msgcomplem = "Upload" .$textoid. " realizado pelo Econti: " . str_replace("/", "-", getDataHoraAtual());
+        $msgcomplem = str_replace("\\", "-", $msgcomplem);        
+        return $msgcomplem ;
+    }
+    
+    static function getHeaderToken($token){
+        return 'Authorization: Bearer ' . $token; // Adicionar o Bearer Token;
     }
        
 }

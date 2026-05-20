@@ -521,6 +521,7 @@ inserirInputsFormConsultar($numTotalRegistros);
 	            $arrayPL[] = $filtro->voproclic;
 	            $arrayPL[3] = true;
 	            $arrayPL[5] = true;	            
+	            $arrayPL[8] = $filtro->inExcetoModalidadePL;
 	             
 	            getCampoDadosProcLicitatorioArray($arrayPL);
 	           
@@ -704,6 +705,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                 $vocontratoinfo = new voContratoInfo();
                 $vocontratoinfo->contratoPEIntegrado = $filtro->vocontratoinfo->contratoPEIntegrado;
                 $vocontratoinfo->plContratacaoPNCP = $filtro->vocontratoinfo->plContratacaoPNCP;
+                $vocontratoinfo->contratoPNCP = $filtro->vocontratoinfo->contratoPNCP;
                 $vocontratoinfo->setCodigoContratoEfiscoValido($filtro->contratoEfisco, false);
                 
                 echo getComponenteCamposSisteasExternos($vocontratoinfo, false, "");

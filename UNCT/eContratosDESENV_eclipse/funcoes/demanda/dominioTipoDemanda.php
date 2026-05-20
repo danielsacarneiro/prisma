@@ -203,7 +203,7 @@ Class dominioTipoDemanda extends dominio{
 	static function getColecaoTipoDemandaComRegistrosContratuais(){
 	    $retorno = array(
 	            self::$CD_TIPO_DEMANDA_CONTRATO,
-	            //self::$CD_TIPO_DEMANDA_TAC,
+	            self::$CD_TIPO_DEMANDA_A_CLASSIFICAR,
 	    );
 	    return $retorno;
 	}

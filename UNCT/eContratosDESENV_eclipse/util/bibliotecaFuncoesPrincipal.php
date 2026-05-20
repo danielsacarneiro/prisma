@@ -1109,6 +1109,9 @@ function isAtributoValidoNumerico($atrib, $permiteZero=false){
     return  isAtributoValido($atrib, false, false) && intval($atrib) != 0;
 }
 
+function isAtributoValidoNenhum($atrib, $isboolean=false, $permiteZero=false){
+    return isAtributoValido($atrib, $isboolean=false, $permiteZero=false) && $atrib != constantes::$CD_OPCAO_NENHUM && $atrib != constantes::$CD_OPCAO_NENHUM_INTEIRO;    
+}
 function isAtributoValido($atrib, $isboolean=false, $permiteZero=false){
 	$retorno = false;
 	if(is_array($atrib)){
@@ -1877,6 +1880,14 @@ function getLoginDeEmail($email){
     return $array[0];
 }
 
+function removerCaracteresEspeciaisMais($string, $removerpulolinhahtml=true) {
+    if($removerpulolinhahtml){
+        $string = str_replace("<br>", "", $string);
+    }    
+    // Mantém letras (qualquer idioma, incluindo acentuadas), números e espaços
+    return preg_replace('/[^\p{L}\p{N}\s]/u', '', $string);
+}
+
 function removerCaracteresEspeciais(string $texto): string {
     // A expressão regular substitui qualquer caractere que não seja
     // letra, número, ponto ou traço por uma string vazia.
@@ -2075,7 +2086,12 @@ function obterIpcaPorPeriodo(string $periodoInicio, string $periodoFim): ?string
  * @param string $periodoFim O mês/ano final (ex: '03/2025').
  * @return string|null A variação percentual acumulada formatada (ex: '5,477190%'), ou null em caso de erro.
  */
-function obterIpcaBCB(string $periodoInicio, string $periodoFim): ?string {
+function obterIndiceBCB(string $periodoInicio, string $periodoFim, $indice=null): ?string {
+    if(isAtributoValido($indice)){
+        $indicecalc = dominioIndiceReajuste::getCodigoBCBApi($indice);
+    }else{
+        throw new excecaoAtributoObrigatorio("Informe o índice a ser calculado pelo BCB.");
+    }
     
     // 1. Cria a data inicial exigida pelo BCB (01/mm/aaaa)
     $data_inicio_bcb = "01/{$periodoInicio}";
@@ -2095,7 +2111,7 @@ function obterIpcaBCB(string $periodoInicio, string $periodoFim): ?string {
     
     // A série 433 é a Variação Mensal do IPCA.
     //$url = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados?formato=json&dataInicial={$data_inicio_bcb}&dataFinal={$data_fim_bcb}";
-    $url = constantes::getURLIndiceReajusteBCB($data_inicio_bcb, $data_fim_bcb);
+    $url = constantes::getURLIndiceReajusteBCB($data_inicio_bcb, $data_fim_bcb, $indicecalc);
     
     $response = @file_get_contents($url);
     
@@ -2124,24 +2140,27 @@ function obterIpcaBCB(string $periodoInicio, string $periodoFim): ?string {
 }
 
 
-function getTxObservacaoIndiceReajuste($periodo_inicio, $periodo_fim, $vlIncluirObs=null){
+function getTxObservacaoIndiceReajuste($indicereajuste, $periodo_inicio, $periodo_fim, $vlIncluirObs=null){
     /*$periodo_inicio = '202403'; // Abril de 2024
     $periodo_fim = '202503';   // Março de 2025*/
     if(isAtributoValido($periodo_inicio) && isAtributoValido($periodo_fim)){
-        $valor_porcentagem = obterIpcaBCB($periodo_inicio, $periodo_fim);
-        
-        if ($valor_porcentagem !== null) {
-            $retorno = "<br>## Resultado do IPCA Acumulado 📈\n";
-            $retorno .= "Período: $periodo_inicio a  $periodo_fim \n";
-            $retorno .=  "<br>Variação Acumulada: **{$valor_porcentagem}**\n";            
-            $retorno .=  "<br>Consulta realizada em: ". constantes::getURLIndiceReajusteBCB($periodo_inicio, $periodo_fim);
-            
-            if(isAtributoValido($vlIncluirObs)){
-                $retorno .= "<BR><BR>Pode diferir do valor informado $vlIncluirObs %";
-            }
-            
-        } else {
-            $retorno .= "Não foi possível calcular a variação do IPCA para o período solicitado.\n";
+        try {
+            $valor_porcentagem = obterIndiceBCB($periodo_inicio, $periodo_fim, $indicereajuste);
+            if ($valor_porcentagem !== null) {
+                $retorno = "<br>## Resultado do IPCA Acumulado 📈\n";
+                $retorno .= "Período: $periodo_inicio a  $periodo_fim \n";
+                $retorno .=  "<br>Variação Acumulada: **{$valor_porcentagem}**\n";
+                $retorno .=  "<br>Consulta realizada em: ". constantes::getURLIndiceReajusteBCB($periodo_inicio, $periodo_fim);
+                
+                if(isAtributoValido($vlIncluirObs)){
+                    $retorno .= "<BR><BR>Pode diferir do valor informado $vlIncluirObs %";
+                }
+                
+            } else {
+                $retorno .= "Não foi possível calcular a variação do IPCA para o período solicitado.\n";
+            }            
+        } catch (Exception $e) {
+            $retorno .= "Erro ao simular reajuste:" . $e->getMessage();
         }        
     }    
     return $retorno;

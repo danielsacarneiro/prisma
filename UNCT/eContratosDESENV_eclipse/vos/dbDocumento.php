@@ -218,11 +218,7 @@ include_once 'voDocumento.php';
   		/*$this->cDb->retiraAutoCommit ();
   		try {*/
   		$vo->uploadArquivo();
-  		
-  		/*if(isUsuarioAdmin()){
-  		 	return $vo;
-  		}*/
-  		
+  		  		
   		if($vo->sq == null || $vo->sq == ""){
   			$vo->sq = $this->getProximoSequencialChaveComposta(voDocumento::$nmAtrSq, $vo);
   		}
@@ -239,12 +235,6 @@ include_once 'voDocumento.php';
   		$query = $this->incluirQueryVO($vo);
   		//echo $query;
   		$retorno = $this->cDb->atualizar($query);
-  			// End transaction
-  		/*	$this->cDb->commit ();
-  		} catch ( Exception $e ) {
-  			$this->cDb->rollback ();
-  			throw new Exception ( $e->getMessage () );
-  		}*/
   		  		
   		return $vo;
   	}

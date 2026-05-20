@@ -16,7 +16,9 @@ class stdClassArray extends stdClass{
      */
     function __construct($valores=null)
     {
-        $nomes = voentidade::getAtributosNaoEstaticos($this);
+        $this->preencher($valores);
+        
+        /*$nomes = voentidade::getAtributosNaoEstaticos($this);
         $iscolecaovazia = isColecaoVazia($valores);
         
         // 1. Validar se os arrays podem ser combinados
@@ -33,8 +35,26 @@ class stdClassArray extends stdClass{
                 $valor = $valores[$indice];
             }            
             $this->$nomeAtributo = $valor;
-        }        
+        } */       
     }
+    
+    /**
+     * Preenche os atributos da classe a partir de um JSON ou Array
+     * @param array|object $dados
+     */
+    public function preencher($dados) {
+        // Converte para array se for um objeto stdClass
+        if($dados != null){
+            $dadosArray = (array) $dados;
+            
+            foreach ($dadosArray as $chave => $valor) {
+                // Verifica se o atributo existe na classe antes de atribuir
+                //if (property_exists($this, $chave)) {
+                    $this->$chave = $valor;
+                //}
+            }            
+        }
+    }    
     
 }
 ?>

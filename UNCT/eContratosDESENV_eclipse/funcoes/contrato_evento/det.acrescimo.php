@@ -88,7 +88,7 @@ $existeExecucaoAcomparar = false;
 	}
 		
 	$chaveContratoReajuste = $vocontratotemp->getValorChaveHTML(); // "hist*" + document.frm_principal.rdb_consulta.value + "CM*1";
-	$linkForm = "det.acrescimo.php?lupa=S&chave=$chave&chaveReajuste=$chaveContratoReajuste&funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&".voContratoEvento::$CD_FUNCAO_SITUACAO_CONTRATO."=S";	
+	$linkForm = "det.acrescimo.php?chave=$chave&chaveReajuste=$chaveContratoReajuste&funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&".voContratoEvento::$CD_FUNCAO_SITUACAO_CONTRATO."=S";	
 	
 	//var_dump($vo);
 	$voconsulta = clone $vo;
@@ -185,9 +185,9 @@ function confirmar() {
 
 </HEAD>
 <BODY class="paginadados" onload="">
-<FORM name="frm_principal" method="post" action="<?=getFuncaoFormSubmit($linkForm)?>>" onSubmit="return confirmar(event);">
-
-<INPUT type="hidden" id="funcao" name="funcao" value="<?=$funcao?>"> 
+<FORM name="frm_principal" method="post" action="<?=getFuncaoFormSubmit($linkForm)?>" onSubmit="return confirmar(event);">
+ 
+<?=inserirInputsFormConsultar(0);?>
 <TABLE id="table_conteiner" class="conteiner" cellpadding="0" cellspacing="0">
     <TBODY>
 		<TR>

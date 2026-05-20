@@ -865,5 +865,26 @@ class voDemanda extends voentidade {
 	    return $hashAtributos;
 	}
 	
+	/**
+	 * 
+	 * @return voDemandaTramitacao
+	 */
+	function getNovaTramitacao($copiarDados=false){
+	    $vodemandatram = new voDemandaTramitacao();
+	    $vodemandatram->copiarChavePrimaria($this);	    
+	    if($copiarDados){
+	        $vodemandatram->copiarAtributos($this);
+	        $vodemandatram->cdSetorOrigem = $vodemandatram->cdSetorAtual;
+	        $vodemandatram->cdSetorDestino = $vodemandatram->cdSetorAtual;
+	        $vodemandatram->dtReferencia = null;
+	        $vodemandatram->inCaracteristicas = null;	        
+	    }
+	    return $vodemandatram;
+	}
+	
+	function isDemandaValida(){
+	    return isAtributoValido($this->ano) && isAtributoValido($this->cd);
+	}
+	
 }
 ?>

@@ -8,15 +8,20 @@ class excecaoErroPublicacaoSistemasExternos extends excecaoGenerica
     static $CD_STATUS_SEM_RESPOSTA = -1;
     static $CD_STATUS_SUCESSO = 200;
     static $CD_STATUS_SUCESSO_CRIACAO = 201;
+    static $CD_STATUS_CONSULTA_VAZIA = 204;
     static $CD_STATUS_UNAUTHORIZED = 401;
     static $CD_STATUS_ACESSO_NEGADO = 403;
     static $CD_STATUS_ERRO_NAO_PROCESSADO = 422;
     static $CD_STATUS_ERRO_REGISTRO_EXISTENTE = 500;
     
+    static $CD_ERRO_ATRIBUTO_INVALIDO = 1;
+    static $CD_ERRO_CONFORMIDADE_ITEM = 2;
+    
     var $messagePNCP;
     var $retornoBooleanPNCP;
     var $statusPCNP;
     var $erroPNCP;
+    var $erroTratado;
     
 	// Redefine a exceção de forma que a mensagem não seja opcional
     public function __construct(String $funcao, $message = null, Exception $previous = null, $voentidade=null) {		
@@ -40,6 +45,39 @@ class excecaoErroPublicacaoSistemasExternos extends excecaoGenerica
 	
 	static function isErro($status){
 	    return !in_array($status, static::getColecaoStatusSucesso());
+	}
+	
+	function temErroTratado(){
+	    //Não há conformidade entre a modalidade da contratação e o critério de julgamento do item nº 1	    
+	    $msg = $this->erroTratado;
+	    $array = explode(" ", $msg);
+	    $str1 = trim($array[0]);	    
+	    $array = explode("{", $array[2]);
+	    $str2 = $array[0];
+	    $str2 = removerCaracteresEspeciaisMais($str2);	    
+	    $retorno = $str1 == "Atributo" && $str2 == "inválido";
+	    if($retorno){
+	        return static::$CD_ERRO_ATRIBUTO_INVALIDO;
+	    }else{
+	        $retorno = existeStr1NaStr2PHP("Não há conformidade entre a modalidade da contratação e o critério de julgamento do item", $msg);
+	        return static::$CD_ERRO_CONFORMIDADE_ITEM;
+	    }
+	    
+	    return false;
+	}
+	
+	function getNuItemErroConformidade(){
+	    $msg = $this->erroTratado;
+	    $array = explode(" ", $msg);
+	    $atributo = removerCaracteresEspeciaisMais($array[sizeof($array)-1]);
+	    return $atributo;
+	}
+	
+	function getNmAtributoInvalido(){
+	    $msg = $this->erroTratado;
+	    $array = explode(" ", $msg);
+	    $atributo = removerCaracteresEspeciaisMais($array[1]);
+	    return $atributo;
 	}
 	
 	function isTermoInexistente(){

@@ -116,6 +116,9 @@ function getCampoDadosProcLicitatorioArray($array) {
 	$comCampoDispensaArtigo = getAtributoComoBooleano($array[5]);
 	$comCampoOrgaoLicitante = getAtributoComoBooleano($array[6]);
 	$naoExibirEmLinha = getAtributoComoBooleano($array[7]);
+	
+	$cdOpcaoSelecionadoCheckExceto=$array[8];
+	
 	if($naoExibirEmLinha){
 	    $conectorhtml = "<br>";
 	}
@@ -134,12 +137,23 @@ function getCampoDadosProcLicitatorioArray($array) {
 			"cdModalidade" => voProcLicitatorio::$nmAtrCdModalidade
 	);
 	
-	getCampoDadosVOAnoCd($voProcLicitatorio, $arrayParametroXNmAtributo, $nmClass, $arraycomplementoHTML);
-	
+	getCampoDadosVOAnoCd($voProcLicitatorio, $arrayParametroXNmAtributo, $nmClass, $arraycomplementoHTML);	
+		    
 	$comboModalidade = new select(dominioModalidadeProcLicitatorio::getColecao());
 	$pIDCampoCdModalidade = $pNmCampoCdModalidade = voProcLicitatorio::$nmAtrCdModalidade;
 	$htmlCdModalidade = $arraycomplementoHTML [2];
-	echo " Mod.: " . $comboModalidade->getHtmlCombo ( $pIDCampoCdModalidade , $pNmCampoCdModalidade , $voProcLicitatorio->cdModalidade , true, $nmClass , false, $htmlCdModalidade) . $conectorhtml;
+	
+	
+	$arraymod = array( $pIDCampoCdModalidade , $pNmCampoCdModalidade , $voProcLicitatorio->cdModalidade , true, false, $nmClass , false, $htmlCdModalidade);
+	$temCheckExceto=true;
+	$arraymod[11] = $temCheckExceto;
+	$arraymod[12] = $cdOpcaoSelecionadoCheckExceto;
+	
+	//$strComboModalidade = $comboModalidade->getHtmlCombo ( $pIDCampoCdModalidade , $pNmCampoCdModalidade , $voProcLicitatorio->cdModalidade , true, $nmClass , false, $htmlCdModalidade) . $conectorhtml;
+	$strComboModalidade = $comboModalidade->getHtmlComboArray ($arraymod) . $conectorhtml;
+
+	echo " Mod.: " . $strComboModalidade;
+	
 	
 	$arrayNmCampos = array(voProcLicitatorio::$nmAtrAno, voProcLicitatorio::$nmAtrCd, voProcLicitatorio::$nmAtrCdModalidade);
 	if($comCampoCPL){
@@ -283,3 +297,74 @@ function getDadosCampoPL($chave) {
 
 	return $retorno;
 }
+
+function getComponenteAmparoLegal(voProcLicitatorio $voproc){
+    $array = consultarAmparosLegais();
+    //varDumpAdmin($array);
+    foreach ($array as $std){
+        $idamparo = complementarZerosAEsquerda($std->id);
+        $nomeamparo = $std->nome;
+        $colecaoFundamentoLegal[$idamparo] = $nomeamparo;
+        
+        $descricaoamparo = $std->descricao;
+        $colecaoDSAmparo[$idamparo] = $descricaoamparo;
+    }
+    asort($colecaoFundamentoLegal);
+    
+    //varDumpAdmin($colecaoFundamentoLegal);
+    $comboFundamentoLegal = new select($colecaoFundamentoLegal);
+    $arrayAmparo[] = $voproc::$nmAtrIdFundamentoLegal;
+    $arrayAmparo[] = $voproc::$nmAtrIdFundamentoLegal;
+    $arrayAmparo[] = $voproc->idFundamentoLegal;
+    $arrayAmparo[] = true;
+    $arrayAmparo[5] = "campoobrigatorio";
+    $arrayAmparo[6] = true;
+    $arrayAmparo[15] = $colecaoDSAmparo;
+    
+    return $comboFundamentoLegal->getHtmlComboArray($arrayAmparo);    
+}
+function getComponenteModalidade(voProcLicitatorio $voproc){
+    return getComponenteDominioPNCP($voproc, voProcLicitatorio::$nmAtrIdModalidadePNCP);    
+}
+
+function getComponenteDominioPNCP(voProcLicitatorio $voproc, $idDominio){
+    if($voproc::$nmAtrIdFundamentoLegal == $idDominio){
+        $valorselecionado =  $voproc->idFundamentoLegal;
+        $array = consultarAmparosLegais();
+        $ordemAlfabetica = true;
+    }elseif($voproc::$nmAtrIdModalidadePNCP == $idDominio){
+        $valorselecionado =  $voproc->idModalidadePNCP;
+        $array = consultarModalidadePNCP();
+    }elseif($voproc::$nmAtrIdCriterioJulgamentoPNCP == $idDominio){
+        $valorselecionado =  $voproc->idCriterioJulgamentoPNCP;
+        $array = consultarDominioPNCP(voProcLicitatorio::$nmAtrIdCriterioJulgamentoPNCP);
+    }else{
+        throw new excecaoAtributoInvalido("Componente de domínio PNCP inválido.");
+    }
+    
+    //varDumpAdmin($array);
+    foreach ($array as $std){
+        $idamparo = complementarZerosAEsquerda($std->id);
+        $nomeamparo = $std->nome;
+        $colecaoFundamentoLegal[$idamparo] = $nomeamparo;
+        
+        $descricaoamparo = $std->descricao;
+        $colecaoDSAmparo[$idamparo] = $descricaoamparo;
+    }
+    if($ordemAlfabetica){
+        asort($colecaoFundamentoLegal);
+    }    
+    
+    //varDumpAdmin($colecaoFundamentoLegal);
+    $comboFundamentoLegal = new select($colecaoFundamentoLegal);
+    $arrayAmparo[] = $idDominio;
+    $arrayAmparo[] = $idDominio;
+    $arrayAmparo[] = $valorselecionado;
+    $arrayAmparo[] = true;
+    $arrayAmparo[5] = "campoobrigatorio";
+    $arrayAmparo[6] = true;
+    $arrayAmparo[15] = $colecaoDSAmparo;
+    
+    return $comboFundamentoLegal->getHtmlComboArray($arrayAmparo);
+}
+

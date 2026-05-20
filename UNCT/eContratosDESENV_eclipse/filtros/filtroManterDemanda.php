@@ -138,6 +138,8 @@ class filtroManterDemanda extends filtroManter{
 	var $situacaoExceto;
 	var $cdSetorAtualComboExceto;
 	var $cdDocComboExceto;
+	var $inExcetoModalidadePL;
+	
 	var $qtDiasLimiteAssinaturaPrazoProposta;
 	
 	var $qtdDiasParaVencimento = "";
@@ -174,6 +176,9 @@ class filtroManterDemanda extends filtroManter{
 		$vocontrato = new vocontrato();
 		$this->voproclic = new voProcLicitatorio();
 		$this->voproclic->getDadosFormulario();
+		
+		$cdModalidadePL = voProcLicitatorio::$nmAtrCdModalidade;
+		$this->inExcetoModalidadePL = @$_POST[select::getIDCheckExceto($cdModalidadePL)];		
 		
 		$this->voPA = new voPA();
 		$this->voPA->getDadosFormulario();
@@ -494,9 +499,11 @@ class filtroManterDemanda extends filtroManter{
 			array(
 					constantes::$CD_NAO =>  "($strsubstituicao <> " . constantes::$CD_OPCAO_NENHUM_INTEIRO . " OR $strsubstituicao IS NULL)"
 					, constantes::$CD_SIM =>  "$strsubstituicao = " . constantes::$CD_OPCAO_NENHUM_INTEIRO
-			);			
-				
-			//varDumpAdmin($fasePlanilha); 
+			);
+			
+			$sqlCondicaoValor = filtroConsultarContratoConsolidacao::getSQLFiltroConsultaCheckSimNaoComOpcaoNenhum(dominioFaseDemanda::$CD_PNCP, voContratoInfo::$nmAtrPlContratacaoPNCP, $fasePlanilha, $sqlCondicaoValor);
+			$sqlCondicaoValor = filtroConsultarContratoConsolidacao::getSQLFiltroConsultaCheckSimNaoComOpcaoNenhum(dominioFaseDemanda::$CD_PNCP_Contrato, voContratoInfo::$nmAtrContratoPNCP, $fasePlanilha, $sqlCondicaoValor);
+			
 			$strFiltroFase = getSQLBuscarAtributoSimOuNaoOuSeNulo (
 					$fasePlanilha,
 					static::getDadosContratoColecaoCheckBox($this->isHistorico()),
@@ -510,6 +517,7 @@ class filtroManterDemanda extends filtroManter{
 				$strFiltroFase = "($strFiltroFase $fasePlanilhaAlternativo)";				
 			}
 			
+			//varDumpAdmin($strFiltroFase);
 			$filtro = $filtro . $conector . $strFiltroFase;
 			$conector = "\n AND ";
 		}
@@ -576,6 +584,7 @@ class filtroManterDemanda extends filtroManter{
 						//varDumpAdmin($strFiltroFase);
 					}
 					//echo $strFiltroTpDemanda;
+															
 					$filtro = $filtro . $conector . $strFiltroFase;
 					
 					//varDumpAdmin($strFiltroFase);
@@ -1433,7 +1442,6 @@ class filtroManterDemanda extends filtroManter{
 		}
 		
 		if($this->voproclic->cdModalidade != null){
-		    //$coalesceatrib = getSQLCOALESCE(array("$nmTabelaDemandaPL." . voDemandaPL::$nmAtrCdModalidadeProcLic , "$nmTabelaDadosDemandaContrato.".vocontrato::$nmAtrCdModalidadeProcessoLicContrato));
 		    $coalesceatrib = getSQLCOALESCE(
 		            array(
 		                    "$nmTabelaContratoInfo.".voProcLicitatorio::$nmAtrCdModalidade
@@ -1442,13 +1450,15 @@ class filtroManterDemanda extends filtroManter{
 		            )
 		            );
 		    
-			$filtro = $filtro . $conector
-			. $coalesceatrib
-			. " = "
-					. getVarComoString($this->voproclic->cdModalidade)
-					;
-		
-					$conector  = "\n AND ";
+		    $checkExceto = isAtributoValido($this->inExcetoModalidadePL);
+		    $valor = $this->voproclic->cdModalidade;
+		    $operacao = " = ";
+		    if($checkExceto){
+		        $operacao = " <> ";
+		    }
+	    
+		    $filtro = $filtro . $conector . $coalesceatrib . $operacao . getVarComoString($valor);		
+		    $conector  = "\n AND ";
 		}
 		
 		if($this->voproclic->cdCPL != null){
@@ -1763,6 +1773,7 @@ class filtroManterDemanda extends filtroManter{
 				voDemanda::$nmAtrDtReferencia => "Data.Abertura",				
 				voDemanda::$nmAtrPrioridade => "Prioridade",
 				voDemanda::$nmAtrTipo => "Tp.Demanda",
+		        voDemanda::$nmAtrTpDemandaContrato => "Tp.Termo",
 				filtroManterDemanda::$NM_COL_NOME_RESP_UNCT => "Responsável",
 		        voDemanda::$nmAtrCdPessoaRespApoio => "Apoio",
 				filtroConsultarDemandaGestao::$NmColNuTempoUltimaTram => "Prazo Atual",

@@ -206,8 +206,8 @@ function isARPValidaArray($voARP, $permiteInCaracteristicasVazio=true, $permiteP
     if(!isAtributoValido($voARP->cdOrgaoGestor)){
         $arrayErro[] = "Órgão Gestor";
     }
-        
-    $retorno = $voARP != null && isAtributoValido($voARP->cdOrgaoGestor) && isAtributoValido($voARP->cd);
+   
+    $retorno = $voARP != null && isAtributoValidoNenhum($voARP->cdOrgaoGestor) && isAtributoValidoNenhum($voARP->cd);
     if(!$permiteInCaracteristicasVazio){
         $valid_carc = isAtributoValido($voARP->inCaracteristicas);
         $retorno = $retorno && $valid_carc;

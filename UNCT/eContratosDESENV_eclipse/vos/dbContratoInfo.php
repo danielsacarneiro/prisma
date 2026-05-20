@@ -758,6 +758,25 @@ class dbContratoInfo extends dbprocesso {
 	 * @param voContratoInfo $vo
 	 * @param boolean $isPLObrigatorio
 	 */
+	static function validarDadosPNCP($vo) {
+	    $contratopncp = $vo->contratoPNCP;
+	    $isPNCPValido = isCodigoContratoPNCPValido($vo);
+	    if(!$isPNCPValido){
+	        throw new excecaoGenerica("Código contrato PNCP '$contratopncp' inválido.");	      
+	    }
+	    
+	    $plcontratopncp = $vo->cdPlContratacaoPNCP;
+	    $isPNCPContratacaoValido = isCodigoProcessoContratacaoPNCPValido($vo);
+	    if(!$isPNCPContratacaoValido){
+	        throw new excecaoGenerica("Código contratação PNCP '$plcontratopncp' inválido.");
+	    }	    
+	}
+	
+	/**
+	 *
+	 * @param voContratoInfo $vo
+	 * @param boolean $isPLObrigatorio
+	 */
 	static function validarModalidadePL($vo) {
 	    $cdmodalidade = $vo->vopl->cdModalidade;
 	    $cdRegramento = $vo->cdRegramentoPL;
@@ -794,6 +813,7 @@ class dbContratoInfo extends dbprocesso {
 		//$vo = new voContratoInfo();
 		setProcLiciContratoINFOFormatado($vo, true, $isPLObrigatorio);
 		
+		static::validarDadosPNCP($vo);
 		static::validarModalidadePL($vo);
 		//varDumpAdmin($vo->vopl);
 		static::validarAutorizacaoBIDProfisco($vo);
@@ -840,8 +860,10 @@ class dbContratoInfo extends dbprocesso {
 				throw new excecaoGenerica ( "O gestor selecionado não possui vínculo de servidor. Atualize o cadastro em '".vopessoa::getTituloJSP()."'." );
 			}
 		}
-			
-		if(isAtributoValido($vo->ugContratoEfisco)){
+				
+		$ugEfisco = $vo->ugContratoEfisco;
+		if(isAtributoValido($ugEfisco)){
+		    $temUGEfisco = true;
 			$cdUG = $vo->ugContratoEfisco;
 			$tipoContrato = $vo->tipo;
 			$colecaoUG = dominioTipoContrato::getColecaoUGContratoEfisco();
@@ -850,6 +872,22 @@ class dbContratoInfo extends dbprocesso {
 				throw new excecaoAtributoInvalido("UG do contrato efisco inválida! Esperado: " . getArrayComoStringCampoSeparador($colecaoUGPorTipo) . "| Informado: '$cdUG' .");
 			}
 		}
+		
+		$contratoPEI = $vo->contratoPEIntegrado;
+		if(isAtributoValido($contratoPEI)){
+		    if(!$temUGEfisco){
+		        throw new excecaoAtributoInvalido("Informe o contrato Efisco principal.");
+		    }		    
+		    $array = explode("-", $contratoPEI);
+		    $ugPEI = $array[2];
+		    if(!is_numeric($ugPEI)){
+		        $ugPEI = $array[3];
+		    }
+		    $ugPEI = trim($ugPEI);
+		    if($ugPEI != $ugEfisco){
+		        throw new excecaoAtributoInvalido("A UG '$ugPEI' do contrato PEI não condiz cmo a UG Efisco '$ugEfisco'.");
+		    }
+		}		
 
 		//$vo = new voContratoInfo();
 		$inPendenciasstr = $inPendencias = $vo->inPendencias;
@@ -1174,6 +1212,7 @@ class dbContratoInfo extends dbprocesso {
 		
 		$retorno .= $sqlConector . voContratoInfo::$nmAtrCdPlContratacaoRemessaTCE . " = " . $this->getVarComoString($vo->cdPlContratacaoRemessaTCE);
 		$retorno .= $sqlConector . voContratoInfo::$nmAtrPlContratacaoPNCP . " = " . $this->getVarComoString($vo->plContratacaoPNCP);
+		
 		$retorno .= $sqlConector . voContratoInfo::$nmAtrContratoPNCP . " = " . $this->getVarComoString($vo->contratoPNCP);
 		$retorno .= $sqlConector . voContratoInfo::$nmAtrCdPlContratacaoPNCP . " = " . $this->getVarComoNumero($vo->cdPlContratacaoPNCP);
 		$retorno .= $sqlConector . voContratoInfo::$nmAtrAnoPlContratacaoPNCP . " = " . $this->getVarComoNumero($vo->anoPlContratacaoPNCP);
@@ -1369,6 +1408,7 @@ class dbContratoInfo extends dbprocesso {
 	    if($arraycomplementar != null){
 	        $comSEIExistenteMAXTram=getAtributoComoBooleano($arraycomplementar[0], true);
 	        $filtroComplementar=$arraycomplementar[1];
+	        $isExcecaoClassificacaoDemandaAClassificar = getAtributoComoBooleano($arraycomplementar[2]);
 	    }
 		$nmTabelaDemandaTramTemp="TAB_TESTE";
 		$nmTabelaDemandaSEI = voDemanda::getNmTabela();
@@ -1412,7 +1452,12 @@ class dbContratoInfo extends dbprocesso {
 		$nmatributoespecie = voDemandaContrato::$nmAtrCdEspecieContrato;
 		$cdespecieMater = getVarComoString(dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER);
 		$atribTpDemandaContrato = voDemanda::$nmAtrTpDemandaContrato;
-		$isdemandamater = getSQLBuscarStringCampoSeparador(dominioTipoDemandaContrato::$CD_TIPO_MATER, $atribTpDemandaContrato);
+		$isdemandamater = getSQLBuscarStringCampoSeparador(dominioTipoDemandaContrato::$CD_TIPO_MATER, $atribTpDemandaContrato);		
+		//EXCECAO PARA AS DEMANDAS A CLASSIFICAR QUE TENHAM CONTRATO
+		if(isAtributoValido($isExcecaoClassificacaoDemandaAClassificar)){
+		    $isdemandamater = "($nmTabelaDemandaSEI." . vodemanda::$nmAtrTipo . " = " .dominioTipoDemanda::$CD_TIPO_DEMANDA_A_CLASSIFICAR. " OR $isdemandamater)";
+		}
+		
 		//$isdemandamater = "($atribTpDemandaContrato IS NULL OR $isdemandamater)";		
 		$selectDemandaMAX .= " AND ($nmatributoespecie <> $cdespecieMater OR ($nmatributoespecie=$cdespecieMater AND $isdemandamater))";
 		$selectDemandaMAX .= $filtroJoinDemanda;

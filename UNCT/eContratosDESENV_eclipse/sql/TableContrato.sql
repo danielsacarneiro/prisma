@@ -526,6 +526,7 @@ CREATE TABLE contrato_licon (
     
     ctl_cdsistema char(1) NOT NULL,
     ctl_situacao CHAR(1) DEFAULT 1 NOT NULL,
+    ctl_in_caracteristicas VARCHAR(150),
 
     ctl_obs MEDIUMTEXT NULL,
             
@@ -542,6 +543,8 @@ CREATE TABLE contrato_licon (
 ALTER TABLE contrato_licon DROP PRIMARY KEY;
 ALTER TABLE contrato_licon ADD PRIMARY KEY pk (dem_ex, dem_cd, ct_exercicio, ct_numero, ct_tipo, ct_cd_especie, ct_sq_especie, ctl_cdsistema);
 
+ALTER TABLE contrato_licon ADD COLUMN ctl_in_caracteristicas VARCHAR(150) AFTER ctl_obs; 
+ALTER TABLE contrato_licon_hist ADD COLUMN ctl_in_caracteristicas VARCHAR(150) AFTER ctl_obs; 
 
 ALTER TABLE contrato_licon DROP COLUMN dh_ultima_alt;
 ALTER TABLE contrato_licon DROP COLUMN cd_usuario_ultalt;
@@ -576,6 +579,7 @@ CREATE TABLE contrato_licon_hist (
     
     ctl_cdsistema char(1) NOT NULL,
     ctl_situacao CHAR(1) DEFAULT 1 NOT NULL,
+    ctl_in_caracteristicas VARCHAR(150),
 
     ctl_obs MEDIUMTEXT NULL,
         

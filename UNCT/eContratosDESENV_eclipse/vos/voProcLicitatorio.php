@@ -10,6 +10,9 @@ include_once (caminho_funcoes . "proc_licitatorio/dominioComissaoProcLicitatorio
 include_once (caminho_funcoes . "proc_licitatorio/dominioCaracteristicasPL.php");
 include_once (caminho_funcoes . "proc_licitatorio/dominioLeiRegramentoPL.php");
 include_once (caminho_funcoes . "proc_licitatorio/dominioDispensaLicitacao.php");
+include_once (caminho_funcoes . "proc_licitatorio/dominioInstrumentoConvocatorioPNCP.php");
+include_once (caminho_funcoes . "proc_licitatorio/dominioModoDisputaPNCP.php");
+
 include_once (caminho_funcoes . "proc_licitatorio/biblioteca_htmlProcLicitatorio.php");
 
 class voProcLicitatorio extends voentidade {
@@ -31,6 +34,7 @@ class voProcLicitatorio extends voentidade {
 	static $nmAtrCdCPL = "pl_cd_cpl";	
 	
 	static $nmAtrDtAbertura = "pl_dt_abertura";
+	static $nmAtrDhEncerramento = "pl_dh_encerramento";
 	static $nmAtrDtPublicacao = "pl_dt_publicacao";
 	static $nmAtrObjeto = "pl_objeto";
 	static $nmAtrObservacao = "pl_observacao";
@@ -38,6 +42,11 @@ class voProcLicitatorio extends voentidade {
 	static $nmAtrInCaracteristicas = "pl_in_caracteristicas";
 	static $nmAtrDocsLicitantes = "pl_docs_licitantes";
 	static $nmAtrValor = "pl_valor";
+	
+	static $nmAtrIdFundamentoLegal = "pl_idfundamentolegalPNCP";
+	static $nmAtrIdModalidadePNCP = "pl_idmodalidadePNCP";
+	static $nmAtrIdCriterioJulgamentoPNCP = "pl_idcriteriojulgamentoPNCP";
+	
 	
 	var $cd = "";
 	var $ano = "";
@@ -52,7 +61,12 @@ class voProcLicitatorio extends voentidade {
 	var $cdPregoeiro = "";
 	var $cdCPL = "";
 	
+	var $idFundamentoLegal= ""; 
+	var $idModalidadePNCP = "";
+	var $idCriterioJulgamentoPNCP= "";
+	
 	var $dtAbertura = "";
+	var $dhEncerramento = "";
 	var $dtPublicacao = "";
 	var $objeto = "";
 	var $obs = "";
@@ -113,7 +127,13 @@ class voProcLicitatorio extends voentidade {
 				self::$nmAtrNumModalidade,
 				self::$nmAtrTipo,
 				self::$nmAtrCdPregoeiro,
-				self::$nmAtrDtAbertura,
+		        
+		        self::$nmAtrIdFundamentoLegal,
+		        self::$nmAtrIdModalidadePNCP ,
+		        self::$nmAtrIdCriterioJulgamentoPNCP,
+		        
+		        self::$nmAtrDtAbertura,
+		        self::$nmAtrDhEncerramento,
 				self::$nmAtrDtPublicacao,
 				self::$nmAtrObjeto,
 				self::$nmAtrObservacao,
@@ -154,9 +174,14 @@ class voProcLicitatorio extends voentidade {
 		$this->tipo = $registrobanco [self::$nmAtrTipo];
 		$this->cdPregoeiro = $registrobanco [self::$nmAtrCdPregoeiro];
 		$this->cdCPL = $registrobanco [self::$nmAtrCdCPL];
+		$this->idFundamentoLegal = $registrobanco [self::$nmAtrIdFundamentoLegal];
+		$this->idModalidadePNCP  = $registrobanco [self::$nmAtrIdModalidadePNCP ];
+		$this->idCriterioJulgamentoPNCP = $registrobanco [self::$nmAtrIdCriterioJulgamentoPNCP];
+		
 		//FALTA INCLUIR NO BANCO DO PL
 		$this->cdDispensaArtigo = $registrobanco [self::$nmAtrCdDispensaArtigo];
 		$this->dtAbertura = $registrobanco [self::$nmAtrDtAbertura];
+		$this->dhEncerramento = $registrobanco [self::$nmAtrDhEncerramento];
 		$this->dtPublicacao = $registrobanco [self::$nmAtrDtPublicacao];
 		$this->objeto = $registrobanco [self::$nmAtrObjeto];
 		$this->obs = $registrobanco [self::$nmAtrObservacao];
@@ -181,8 +206,13 @@ class voProcLicitatorio extends voentidade {
 		$this->tipo = @$_POST [self::$nmAtrTipo];
 		$this->cdPregoeiro = @$_POST [self::$nmAtrCdPregoeiro];
 		$this->cdCPL = @$_POST [self::$nmAtrCdCPL];
+		$this->idFundamentoLegal = @$_POST [self::$nmAtrIdFundamentoLegal];
+		$this->idModalidadePNCP  = @$_POST [self::$nmAtrIdModalidadePNCP ];
+		$this->idCriterioJulgamentoPNCP = @$_POST [self::$nmAtrIdCriterioJulgamentoPNCP];
+		
 		$this->cdDispensaArtigo =  @$_POST [self::$nmAtrCdDispensaArtigo];
 		$this->dtAbertura = @$_POST [self::$nmAtrDtAbertura];
+		$this->dhEncerramento = @$_POST [self::$nmAtrDhEncerramento];
 		$this->dtPublicacao = @$_POST [self::$nmAtrDtPublicacao];
 		$this->objeto = @$_POST [self::$nmAtrObjeto];
 		$this->obs = @$_POST [self::$nmAtrObservacao];

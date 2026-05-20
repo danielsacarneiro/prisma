@@ -7,7 +7,9 @@ include_once ("vogestor.php");
 
 Class voContratoInfo extends voentidade{
 	
-	static $NM_PLANILHA_ALTERACAO_GESTORFISCAL = "alterar_gestorfiscal";
+    static $NmAtrSequencialAtaPNCP = "NmAtrSequencialAtaPNCP";
+    
+    static $NM_PLANILHA_ALTERACAO_GESTORFISCAL = "alterar_gestorfiscal";
 		
 	static $MSG_FORMATO_CONTRATOEFISCO = "Utilize o formato informado no empenho ou CCCCC/AAAA/UGUGUG.";
 	static $NM_TABELA_RERRA = "NM_TABELA_RERRA";
@@ -339,7 +341,7 @@ Class voContratoInfo extends voentidade{
 			//$vodemanda = new voDemandaTramitacao();
 			$isprioridadebaixa = $vodemanda->prioridade == dominioPrioridadeDemanda::$CD_PRIORI_BAIXA;
 			$isDemandaFechadaObs = $vodemanda->situacao == dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_FECHADA_PENDENTE;
-			$isDemandaDespachoValidoFechadaObs = existeStr1NaStr2Mais("peintegrado*pe-integrado*PNCP", $vodemanda->textoTram, false, false, "*");
+			$isDemandaDespachoValidoFechadaObs = existeStr1NaStr2Mais("PEI*peintegrado*pe-integrado*PNCP", $vodemanda->textoTram, false, false, "*");
 			
 			//varDumpAdmin($vodemanda);
 			
@@ -360,8 +362,8 @@ Class voContratoInfo extends voentidade{
 		
 		$isPEINAOInformado = !existeItemNoArrayOuString(dominioAutorizacao::$CD_PENDENCIA_PEINTEGRADO, $this->inPendencias) 
 		  && !isAtributoValido($this->contratoPEIntegrado);
-		$isPNCPNAOInformado = !existeItemNoArrayOuString(dominioAutorizacao::$CD_PENDENCIA_PNCP, $this->inPendencias)
-		  && (!isAtributoValido($this->contratoPNCP) || !isAtributoValido($this->plContratacaoPNCP));
+		$isPNCPObrigatorio = !existeItemNoArrayOuString(dominioAutorizacao::$CD_PENDENCIA_PNCP, $this->inPendencias)
+		  && !$this->cdRegramentoPL == dominioLeiRegramentoPL::$CD_LEI_8666;
 		
 		//$isConvenio = $this->tipo == dominioTipoContrato::$CD_TIPO_CONVENIO;
 		$isConvenio = dominioTipoContrato::isConvenioEAfins($this->tipo);
@@ -402,7 +404,7 @@ Class voContratoInfo extends voentidade{
 				        $retorno["Contrato.PEIntegrado"] = $this->contratoPEIntegrado;
 				    }
 				    
-				    if($isPNCPNAOInformado){
+				    if($isPNCPObrigatorio){
 				        $contratoPNCP = $this->contratoPNCP;
 				        $retorno["Contrato.PNCP"] = $contratoPNCP;
 				        $this->validaCNPJ();

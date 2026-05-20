@@ -3,9 +3,15 @@ include_once (caminho_util . "dominio.class.php");
 include_once (caminho_util . "constantes.class.php");
 
 class dominioCaracteristicasDemanda extends dominio {
-	static $CD_NAO_VALIDA_DOCS = "01";
+	static $CD_NAO_VALIDA_DOCS = "NV";
 	static $DS_NAO_VALIDA_DOCS = "Não.valida.docs.";
 
+	static $CD_INTEGRACAO_ISOLADA_PNCP = "IP";
+	static $DS_INTEGRACAO_ISOLADA_PNCP = "PNCP.isolado";
+	
+	static $CD_INTEGRACAO_INCOMPLETA_PNCP = "II";
+	static $DS_INTEGRACAO_INCOMPLETA_PNCP = "Integração.Incompleta.PNCP";
+	
 	static function getColecaoConsulta() {
 		$array1 = static::getColecao();
 		$array2 = array (
@@ -20,6 +26,8 @@ class dominioCaracteristicasDemanda extends dominio {
 	static function getColecao() {
 		$retorno = array (
 				static::$CD_NAO_VALIDA_DOCS=> self::$DS_NAO_VALIDA_DOCS,
+		        static::$CD_INTEGRACAO_ISOLADA_PNCP=> self::$DS_INTEGRACAO_ISOLADA_PNCP,
+		        static::$CD_INTEGRACAO_INCOMPLETA_PNCP => self::$DS_INTEGRACAO_INCOMPLETA_PNCP,
 		);
 
 		return $retorno;

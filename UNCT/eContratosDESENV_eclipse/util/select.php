@@ -91,7 +91,8 @@ class select extends multiplosConstrutores {
 		$temCheckExceto = $array[11];		
 		$cdOpcaoSelecionadCheckExceto = $array[12];
 		$comOpcaoTem = getAtributoComoBooleano($array[13]);
-		$colecaoOpcoesDesabilitadas = $array[14];
+		$colecaoOpcoesDesabilitadas = $array[14];		
+		$colecaoOpcoesLegendas = $array[15];		
 		
 		$comCampoHiddenACompararBanco = $comCampoHiddenACompararBanco == null?false:$comCampoHiddenACompararBanco;
 		
@@ -151,7 +152,11 @@ class select extends multiplosConstrutores {
 			    $js = "disabled";
 			}
 			
-			$html .= $this->getOpcaoValue ( $cd, $ds, $opcaoSelecionada, $isTrazerValuenoOption, $js );
+			if($colecaoOpcoesLegendas != null){
+			    $legenda = $colecaoOpcoesLegendas[$cd];
+			}
+			
+			$html .= $this->getOpcaoValue ( $cd, $ds, $opcaoSelecionada, $isTrazerValuenoOption, $js, $legenda);
 		}
 		
 		$html .= "</select>";
@@ -175,7 +180,7 @@ class select extends multiplosConstrutores {
 	function getOpcao($cd, $ds, $opcaoSelecionada) {
 		return $this->getOpcaoValue ( $cd, $ds, $opcaoSelecionada, false );
 	}
-	function getOpcaoValue($cd, $ds, $opcaoSelecionada, $isTrazerValuenoOption, $jsopcional=null) {
+	function getOpcaoValue($cd, $ds, $opcaoSelecionada, $isTrazerValuenoOption, $jsopcional=null, $legenda=null) {
 		$selected = "";
 		if ($cd!="" && $this->selected ( $cd, $opcaoSelecionada)){
 			$selected = "selected";			
@@ -186,7 +191,11 @@ class select extends multiplosConstrutores {
 			$descricao = $this->getDescricaoComValueNoOption($cd, $ds);
 			//$descricao = $cd . " - " . $ds;
 		}		
-		return "<option value='" . $cd . "' " . $selected . " $jsopcional>" . $descricao . "</option>\n";
+		
+		if(isAtributoValido($legenda)){
+		    $legenda = "title='$legenda' ";
+		}
+		return "<option ". $legenda . "value='" . $cd . "' " . $selected . " $jsopcional>" . $descricao . "</option>\n";
 	}
 	function selected($cd, $opcaoSelecionada) {
 		if (! is_array ( $opcaoSelecionada )) {

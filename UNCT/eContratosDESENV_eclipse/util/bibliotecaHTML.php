@@ -659,15 +659,10 @@ function getBotao($idBotao, $descricao, $classe, $isSubmit, $complementoHTML) {
 }
 function getCdLupa() {
 	// vem do linkPesquisa ou do campo formulario
-	$lupa = @$_GET [constantes::$ID_REQ_CD_LUPA];
-	if ($lupa == null || $lupa == "") {
-		$lupa = @$_POST [constantes::$ID_REQ_CD_LUPA];
-	}
-
-	if ($lupa == null){
+	$lupa = getAtributoHTMLGETouPOST(constantes::$ID_REQ_CD_LUPA);
+	if (!isAtributoValidoNenhum($lupa)){
 		$lupa = "N";
 	}
-	
 	//echoo("eh lupa?" . $lupa);
 
 	return $lupa;
@@ -750,9 +745,8 @@ function getBotaoGeralArray($array) {
 	$retorno .= getBotao ( $idBotao, $descricao, $classe, $isSubmit, $complementoHTML );
 	
 	$isLupa = isLupa ();
-	
-	if ($isLupa) {
-		//echo "EH LUPA";
+		
+	if ($isLupa) {		
 		if (! $imprimirNaLupa){
 			$retorno = "";
 			//echo "NAO IMPRIME CANCELAR";
@@ -1015,7 +1009,6 @@ function getBotoesRodapeComRestricao($arrayBotoesARemover, $restringeBotaoSemVal
 			. "</TD>\n";	
 	}
 		
-	//if (getBotaoCancelar ($isBotaoPermitidoLupa) != "" && !isLupa()  && ($isDetalhamento || $isManutencao))
 	if (getBotaoCancelar ($isBotaoPermitidoLupa) != "" && ($isDetalhamento || $isManutencao))
 		$html .= "<TD class='botaofuncao'>" . getBotaoCancelar ($isBotaoPermitidoLupa) . "</TD>\n";
 	
@@ -3482,7 +3475,7 @@ function getCorClassDestaqueBordaRedonda($cor=null){
     return dominioTipoDemandaContrato::$class_destaque_borda_redonda . $cor;
 }
 
-function getHTMLTextoSpan($texto, $cor){
+function getHTMLTextoSpan($texto, $cor=null){
     $class = dominioTipoDemandaContrato::$class_destaque_borda_redonda . $cor;
     $retorno = "<span class='$class'>$texto</span>";
     return $retorno;

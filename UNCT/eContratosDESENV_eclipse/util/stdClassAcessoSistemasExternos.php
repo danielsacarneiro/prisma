@@ -8,6 +8,6 @@ class stdClassAcessoSistemasExternos extends stdClassSEI{
     public $senha;
     public $idSistemaExterno;
     public $cdFonte;
-    
+    public $idUnidadeCompradora;    
 }
 ?>
