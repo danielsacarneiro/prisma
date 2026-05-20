@@ -27,8 +27,13 @@ CREATE TABLE proc_licitatorio (
     pl_tp char(2) NOT NULL, -- menor preço...
 	pl_cd_pregoeiro INT NULL,
     pl_cd_cpl INT NOT NULL,
+    
+    pl_idfundamentolegalPNCP INT,
+    pl_idmodalidadePNCP INT,
+    pl_idcriteriojulgamentoPNCP INT,
 	
     pl_dt_abertura DATE NULL,
+    pl_dh_encerramento TIMESTAMP NULL,
     pl_dt_publicacao DATE NULL,
     pl_objeto TEXT,
     pl_observacao TEXT,
@@ -58,12 +63,28 @@ CREATE TABLE proc_licitatorio (
 		ON DELETE RESTRICT
 		ON UPDATE RESTRICT*/
 );
+ALTER TABLE proc_licitatorio ADD COLUMN pl_idmodalidadePNCP INT NULL AFTER pl_idfundamentolegalPNCP;
+ALTER TABLE proc_licitatorio ADD COLUMN pl_idcriteriojulgamentoPNCP INT NULL AFTER pl_idmodalidadePNCP;
+ALTER TABLE proc_licitatorio_hist ADD COLUMN pl_idmodalidadePNCP INT NULL AFTER pl_idfundamentolegalPNCP;
+ALTER TABLE proc_licitatorio_hist ADD COLUMN pl_idcriteriojulgamentoPNCP INT NULL AFTER pl_idmodalidadePNCP;
+
+
+ALTER TABLE proc_licitatorio CHANGE pl_dt_encerramento pl_dh_encerramento TIMESTAMP;
+ALTER TABLE proc_licitatorio_hist CHANGE pl_dt_encerramento pl_dh_encerramento TIMESTAMP;
+
+ALTER TABLE proc_licitatorio ADD COLUMN pl_dt_encerramento DATE NULL AFTER pl_dt_abertura;
+ALTER TABLE proc_licitatorio_hist ADD COLUMN pl_dt_encerramento DATE NULL AFTER pl_dt_abertura;
+
+ALTER TABLE proc_licitatorio ADD COLUMN pl_idfundamentolegalPNCP INT NULL AFTER pl_cd_cpl;
+ALTER TABLE proc_licitatorio_hist ADD COLUMN pl_idfundamentolegalPNCP INT NULL AFTER pl_cd_cpl;
+
 ALTER TABLE proc_licitatorio DROP PRIMARY KEY;
 ALTER TABLE proc_licitatorio ADD CONSTRAINT pk PRIMARY KEY (pl_ex, pl_cd, pl_mod_cd, pl_cd_cpl);
 ALTER TABLE proc_licitatorio DROP FOREIGN KEY fk_soliccompra;
 ALTER TABLE proc_licitatorio ADD COLUMN pl_in_caracteristicas VARCHAR(80) NULL AFTER pl_si;
 ALTER TABLE proc_licitatorio ADD COLUMN pl_docs_licitantes VARCHAR(100) NULL AFTER pl_in_caracteristicas;
 ALTER TABLE proc_licitatorio ADD COLUMN pl_cd_cpl INT NULL AFTER pl_cd_pregoeiro;
+
 ALTER TABLE proc_licitatorio DROP pl_comissao_cd;
 ALTER TABLE proc_licitatorio MODIFY pl_cd_cpl INT NOT NULL;
 ALTER TABLE proc_licitatorio MODIFY pl_mod_cd varchar(4) NOT NULL;
@@ -91,8 +112,13 @@ CREATE TABLE proc_licitatorio_hist (
     pl_tp char(2) NOT NULL, -- menor preço...
 	pl_cd_pregoeiro INT NULL, 
 	pl_cd_cpl INT NULL,    
+    
+	pl_idfundamentolegalPNCP INT,
+    pl_idmodalidadePNCP INT,
+    pl_idcriteriojulgamentoPNCP INT,
 	
     pl_dt_abertura DATE NULL,
+    pl_dh_encerramento TIMESTAMP NULL,
     pl_dt_publicacao DATE NULL,
     pl_objeto TEXT,
     pl_observacao TEXT,
