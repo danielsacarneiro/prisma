@@ -2770,6 +2770,7 @@ function validaFechamentoDemandaSEI($voDemanda, $dbconexaoDemandaOpcional = null
     
     $cdTipoDemanda = $voDemanda->tipo;
     $isDocObrigatorio = dominioTipoDemanda::isContratoObrigatorio($cdTipoDemanda);
+    //PROBLEMA AQUI EH QUE PRA SABER QUE A DEMANDA FOI ENCERRADA, TEM QUE CONSULTAR NA BASE DE NOVO    
     //$isDemandaJaEncerrada = dominioSituacaoDemanda::isSituacaoDemandaConcluida($voDemanda->situacao);
     
     $consulta = $dbDocumento->consultarDocumentoDemanda($filtro);
@@ -3061,7 +3062,10 @@ function incluirTramitacaoDemandaArray($vodemandaaux, $pArray){
  * @param voContratoInfo $vocontratoinfo
  * @return string
  */
-function exibirHTMLConsultaUnidadesSEI($paramajax=null, $nmfuncaoJSAjax="getDadosUnidadesSEIAjax", $nmDiv="div_generico", $idTextInputDados="idInputDados"){
+function exibirHTMLConsultaUnidadesSEI($paramajax=null, $nmfuncaoJSAjax="getDadosUnidadesSEIAjax", $nmDiv="div_generico", $idTextInputDados=null){
+    if(!isAtributoValido($idTextInputDados)){
+        $idTextInputDados = voDemandaTramitacao::$ID_INPUT_DADOS;
+    }
     $nmFuncaoAtualizarJS = "atualizarUnidadesSEI";
     $arraytext = array($idTextInputDados, $idTextInputDados, $value);
     $arraytext[4] = 8;

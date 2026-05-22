@@ -16,7 +16,9 @@ include_once (caminho_funcoes . "proc_licitatorio/dominioModoDisputaPNCP.php");
 include_once (caminho_funcoes . "proc_licitatorio/biblioteca_htmlProcLicitatorio.php");
 
 class voProcLicitatorio extends voentidade {
+	static $ID_REQ_DADOS_DOCUMENTO = "ID_REQ_DADOS_DOCUMENTO";
 	static $CD_ORGAO_LICITANTE_SEFAZ = 79;
+	
 	static $ID_REQ_PROXIMO_SQ_PL = "ID_REQ_PROXIMO_SQ_PL";
 	static $ID_REQ_DIV_NORMALIZAR_PL= "ID_REQ_DIV_NORMALIZAR_PL";
 	
@@ -78,6 +80,7 @@ class voProcLicitatorio extends voentidade {
 	var $vosoliccompra = "";
 	
 	var $dsOrgaoResponsavel = "";
+	public ?voDocumento $vodoc = null;
 	
 	// ...............................................................
 	// Funcoes ( Propriedades e mÃ©todos da classe )
@@ -195,6 +198,9 @@ class voProcLicitatorio extends voentidade {
 		$this->vosoliccompra = new voSolicCompra();
 		$this->vosoliccompra->getDadosBanco($registrobanco);
 		
+		$this->vodoc = new voDocumento();
+		$this->vodoc->getDadosRegistroBanco($registrobanco);
+		
 	}
 	function getDadosFormulario() {
 		$this->cd = @$_POST [self::$nmAtrCd];
@@ -226,7 +232,10 @@ class voProcLicitatorio extends voentidade {
 		$this->valor = @$_POST[self::$nmAtrValor];
 		
 		$this->vosoliccompra = new voSolicCompra();
-		$this->vosoliccompra->getDadosFormulario();		
+		$this->vosoliccompra->getDadosFormulario();
+		
+		//verifica se tem documento
+		$this->vodoc = voDemandaTramitacao::getVODocFormulario(static::$ID_REQ_DADOS_DOCUMENTO);
 				
 		// completa com os dados da entidade
 		$this->getDadosFormularioEntidade ();

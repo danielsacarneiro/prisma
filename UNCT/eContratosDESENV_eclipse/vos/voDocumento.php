@@ -499,5 +499,17 @@ class voDocumento extends voentidade {
 		return isAtributoValido($vo->sq);
 	}
 	
+	/**
+	 *
+	 * @param array $registro
+	 */
+	function setDadosVODocRegistroSistemasExternos($registro){
+	    $this->ano = $registro[filtroManterContrato::$NmColAnoDocPL];
+	    $this->cdSetor = $registro[filtroManterContrato::$NmColCdSetorDocPL];
+	    $this->tp = $registro[filtroManterContrato::$NmColTPDocPL];
+	    $this->sq = $registro[filtroManterContrato::$NmColSQDocPL];
+	    $this->link = $registro[filtroManterContrato::$NmColLinkDocPL];
+	}	
+	
 }
 ?>

@@ -119,6 +119,7 @@ function iniciar(){
 	            	$textoPL = $colecao[vocontrato::$nmAtrProcessoLicContrato];
 	            }
 	            echo getInputText($nmTextpl, $nmTextpl,$textoPL , constantes::$CD_CLASS_CAMPO_READONLY);
+	            echo getLinkPesquisaVO($vo->vopl);
 	            
 	            $cdArtDispensa = $vo->vopl->cdDispensaArtigo;
 	            if(isAtributoValido($cdArtDispensa)){

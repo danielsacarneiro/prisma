@@ -67,7 +67,6 @@ function imprimeBotaoDocumento($vodocumento, $descricao, $colspan=1){
 		
 	$html .= $voDoc->formatarCodigo ($comDescricaoPorExtenso) . " \n";
 	$html .= "<input type='hidden' name='" . $chave . "' id='" . $chave . "' value='" . $endereco . "'>" . " \n";
-	// $html .= getBotaoValidacaoAcesso("bttabrir_arq", "Abrir Anexo", "botaofuncaop", false,true,true,true, "onClick=\"javascript:abrirArquivo('".$chave."');\"");
 	$html .= getBotaoAbrirDocumento ( $chave, true);
 	
 	$html .=
@@ -484,6 +483,53 @@ function criaVODocumentoArquivoFisico($vodoc, $vocontrato,$caminhoOrigemLocal, $
     varDumpAdmin($log . "<br>" . $vodoc->getMensagemComplementarTelaSucesso());
     
     return array($vodoc, $sucesso, $log);
+}
+
+/**
+ * cria componente vodoc para ser usado em qq tela
+ * @param voDocumento $vodoc  
+ * @param string $idcampodadoshidden
+ * @param string $idcampoAparencia
+ * @param string $chaveOpcionalListar
+ * @return string
+ */
+function getComponenteHTMLManterVODOC($vodoc, $idcampodadoshidden, $idcampoAparencia, $chaveOpcionalListar=null){
+    $varColecaoGlobalSetor = "_globalColecaoSetor";
+    $imprimeColecaoVar = getColecaoComoVariavelJS(dominioSetor::getColecao(), $varColecaoGlobalSetor);    
+
+    $jsLupa = $imprimeColecaoVar . "\n" . "function transferirDadosDocumento(sq, cdSetor, ano, tpDoc, cdDocSEI){
+	var chave = ano
+	+ CD_CAMPO_SEPARADOR +  cdSetor
+	+ CD_CAMPO_SEPARADOR +  tpDoc
+	+ CD_CAMPO_SEPARADOR +  sq
+	+ CD_CAMPO_SEPARADOR +  cdDocSEI;
+	var colecaoSetor= $varColecaoGlobalSetor;	
+	document.getElementsByName('$idcampodadoshidden').item(0).value = chave;
+	document.getElementsByName('$idcampoAparencia').item(0).value = formatarCodigoDocumento(sq, cdSetor, ano, tpDoc, colecaoSetor);
+    }";
+    
+    //para o caso de ter que preencher o valor
+    if($vodoc!=null && $vodoc->isDocValido()){
+        $sq = complementarZerosAEsquerda($vodoc->sq);
+        $cdSetor = $vodoc->cdSetor;
+        $ano = $vodoc->ano;
+        $tpdoc = $vodoc->tp;
+        $jsLupa .= "\n transferirDadosDocumento('$sq', '$cdSetor', '$ano', '$tpdoc', '');";
+    }
+    
+    $retorno .= getInputHidden($idcampodadoshidden, $idcampodadoshidden);    
+    $strlink = "";
+    if(isAtributoValido($chaveOpcionalListar)){
+        $strlink = "&chave=$chaveOpcionalListar";
+    }
+    
+    $arrBorracha = array($idcampodadoshidden, $idcampoAparencia);    
+    $retorno .= getInputText($idcampoAparencia, $idcampoAparencia, "","camporeadonly",15, null, "readonly")
+    . getLinkPesquisa("../documento/index.php?" . constantes::$ID_REQ_PERMITE_BOTAO_GERAL_LUPA . "=S$strlink")
+    . getBorracha($arrBorracha);
+    
+    $retorno .= getTagHtmlJavaScript($jsLupa);
+    return $retorno;    
 }
 
 ?>

@@ -276,17 +276,18 @@ include_once 'voDocumento.php';
   		return $vo;
   	}*/ 
 
-    function getSQLValuesInsert($voDocumento){
+    function getSQLValuesInsert($voDocumento, $isapenasChave=false){
 		$retorno = "";        
         $retorno.= $this-> getVarComoNumero($voDocumento->sq) . ",";
         $retorno.= $this-> getVarComoNumero($voDocumento->cdSetor) . ",";
         $retorno.= $this-> getVarComoNumero($voDocumento->ano). ",";
         $retorno.= $this-> getVarComoString($voDocumento->tp). ",";
-        $retorno.= $this-> getVarComoString($voDocumento->link). ",";
-        $retorno.= $this-> getVarComoString($voDocumento->linkSEI). ",";
-        $retorno.= $this-> getVarComoString($voDocumento->cdDocSEI);
-        
-        $retorno.= $voDocumento->getSQLValuesInsertEntidade();
+        if(!$isapenasChave){
+            $retorno.= $this-> getVarComoString($voDocumento->link). ",";
+            $retorno.= $this-> getVarComoString($voDocumento->linkSEI). ",";
+            $retorno.= $this-> getVarComoString($voDocumento->cdDocSEI);
+            $retorno.= $voDocumento->getSQLValuesInsertEntidade();
+        }
 		        
 		return $retorno;                
     }

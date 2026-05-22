@@ -23,6 +23,8 @@ if(!isContratoValido($vocontrato)){
 }
 
 $funcao = getAtributoHTMLGETouPOST("funcao");
+$forcarPublicacao = getAtributoHTMLGETouPOST("forcarPublicacao");
+
 $metodoChamado = "publicar" . $funcao;
 validarEnvioSistemasExternosPreliminar($vocontrato, $funcao);
 
@@ -48,7 +50,7 @@ $registro = consultarDadosContratoSistemasExternos($vocontrato);
             throw new excecaoAtributoObrigatorio("Indicador de upload de arquivo não pode ser nulo! Booleano = '$uploadselecionado' ");
         }
         
-        redirecionarConfirmarVO($vo, "funcao=$metodoChamado&forcarFechar=S&isupload=$isupload");        
+        redirecionarConfirmarVO($vo, "funcao=$metodoChamado&forcarPublicacao=$forcarPublicacao&forcarFechar=S&isupload=$isupload");
     }else{
         $url = "uploadArquivoSistemasExternos.php?chave=$chave&".constantes::$ID_REQ_CD_LUPA."=S&funcao=$funcao";
         redirecionarPagina($url);        

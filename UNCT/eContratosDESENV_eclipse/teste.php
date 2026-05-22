@@ -67,7 +67,8 @@ try{
 			
 	$vocontratoinfo->getDadosBanco($registrobanco);
 	$vocontrato->getDadosBanco($registrobanco);	
-		
+	
+	/*
 	// ==========================================
 	// EXEMPLO DE USO PRÁTICO
 	// ==========================================	 
@@ -87,7 +88,7 @@ try{
 	$vocontrato->tipo = "P";
 	
 	
-	$retorno = incluirContratacaoPNCP($vocontrato);
+	//$retorno = incluirContratacaoPNCP($vocontrato);
 	//$retorno = consultarAmparosLegais();	
 	
 	/*$stdClassConformidade = new stdClassConformidadeIJ_Modalidade_Amparolegal(null);
@@ -96,6 +97,11 @@ try{
 	$stdClassConformidade->modalidadeId = 1;
 	$retorno = consultarConformidadeIJModalidadeAmparoLegal($stdClassConformidade);	
 	varDumpAdmin($retorno[0]);*/
+	
+	$location = "https://treina.pncp.gov.br/api/pncp/v1/orgaos/10000000000003/contratos/2021/1";
+	//$location = "https://pncp.gov.br/pncp-api/v1/orgaos/10572014000133/contratos/2026/13/termos/1"; 
+	
+	$retorno = getCodigoRetornoPNCPFormatadoSucesso($location);
 	varDumpAdmin($retorno);
 
 	//$token = acessoSistemasExternos::getTokenAcessoGeral(constantes::$CD_FUNCAO_PUBLICAR_PNCP, $registro);

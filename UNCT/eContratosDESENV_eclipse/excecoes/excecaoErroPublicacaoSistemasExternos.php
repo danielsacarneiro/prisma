@@ -16,6 +16,7 @@ class excecaoErroPublicacaoSistemasExternos extends excecaoGenerica
     
     static $CD_ERRO_ATRIBUTO_INVALIDO = 1;
     static $CD_ERRO_CONFORMIDADE_ITEM = 2;
+    static $CD_ERRO_CONFORMIDADE_GERAL = "A";
     
     var $messagePNCP;
     var $retornoBooleanPNCP;
@@ -56,13 +57,16 @@ class excecaoErroPublicacaoSistemasExternos extends excecaoGenerica
 	    $str2 = $array[0];
 	    $str2 = removerCaracteresEspeciaisMais($str2);	    
 	    $retorno = $str1 == "Atributo" && $str2 == "inválido";
+	    
+	    $isConformidadeItem = existeStr1NaStr2PHP("Não há conformidade entre a modalidade da contratação e o critério de julgamento do item", $msg);
+	    $isConformidadeGeral = existeStr1NaStr2PHP("Não há conformidade", $msg);
 	    if($retorno){
 	        return static::$CD_ERRO_ATRIBUTO_INVALIDO;
-	    }else{
-	        $retorno = existeStr1NaStr2PHP("Não há conformidade entre a modalidade da contratação e o critério de julgamento do item", $msg);
-	        return static::$CD_ERRO_CONFORMIDADE_ITEM;
+	    }elseif($isConformidadeItem){
+	            return static::$CD_ERRO_CONFORMIDADE_ITEM;	        
+	    }elseif($isConformidadeGeral){
+	        return static::$CD_ERRO_CONFORMIDADE_GERAL;
 	    }
-	    
 	    return false;
 	}
 	

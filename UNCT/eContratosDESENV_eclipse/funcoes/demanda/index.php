@@ -189,6 +189,7 @@ async function publicar(funcao){
 	var idCampoRB = "rdb_consulta";
 	var chave = document.frm_principal.rdb_consulta.value;
 
+	var resultconfirm = false;
 	var isadmin = <?=getJSExpressaoBoolean(isUsuarioAdmin())?>;
    	if(!isSituacaoDemandaValida(chave, "Situação da demanda não permite a operação!")){
    		if(isadmin){
@@ -207,38 +208,27 @@ async function publicar(funcao){
 	var isProdTCE = <?=getJSExpressaoBoolean(acessoRemessaTCE::isServidorProducao())?>;
 
 	var alertarTreinamento = (isTCE && !isProdTCE) || (!isTCE && !isProdPNCP);
-	var resultconfirm = false;
+	
 	if(alertarTreinamento){  
     	resultconfirm = await meuConfirmPersonalizado("A publicação está direcionada para o servidor de TREINAMENTO. Deseja continuar?");
     	if(!resultconfirm){
     		return false;	 
     	}
 	}
-	
-	//realizarOperacao em bibli*principal
-	/*var situacao =realizarOperacao(() => getSituacaoDemanda(chave));
-	var isSituacaoValida = situacao == <?=dominioSituacaoDemanda::$CD_SITUACAO_EM_PUBLICACAO?>;
-	if(!isSituacaoValida){
-		exibirMensagem("Operação permitida apenas para situação '<?=dominioSituacaoDemanda::$DS_SITUACAO_EM_PUBLICACAO?>'!");
-		//return false;
-	} */
 
-	var isProfisco = "<?=dominioTipoContrato::$CD_TIPO_PROFISCO?>" == getTpContratoChave(chave);
-	/*if(isProfisco){
-		if(isPNCP){
-			resultconfirm = await meuConfirmPersonalizado("Para contratos PROFISCO, apenas PL´s na modalidade 'PREGÃO' são registrados no PEINTEGRADO, e, portanto, no PNCP. Deseja continuar?");
-			if(!resultconfirm){
-				return false;	 
-			}				
-		}
-	}*/
-
+	resultconfirm = false;
 	resultconfirm = await meuConfirmPersonalizado("A confirmação efetivará a publicação do termo no portal '"+funcao+"'. Deseja continuar?");
 	if(!resultconfirm){
 		return false;	 
 	} 
+
+	var forcarPublicacao = false;
+	if(isadmin && isPNCP){
+		forcarPublicacao = await meuConfirmPersonalizado("Deseja forçar publicação ainda que o termo já tenha sido publicado?");
+	}
+	
 	//return false;
-    var url = "publicarSistemasExternos.php?funcao=" + funcao + "&chave=" + chave + "&lupa=S";	
+    var url = "publicarSistemasExternos.php?forcarPublicacao="+forcarPublicacao+"&funcao=" + funcao + "&chave=" + chave + "&lupa=S";	
     abrirJanelaAuxiliar(url, true, false, false);	 
 }
 

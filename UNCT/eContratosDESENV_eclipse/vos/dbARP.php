@@ -128,9 +128,10 @@ class dbARP extends dbprocesso {
 			$isSAD = isOrgaoSAD($cdOrgao);
 			$array = explode(".", $arp);
 
-			$tamanhoValidoARP = sizeof($array) == 7 || sizeof($array) == 6 || sizeof($array) == 3;
+			$tamanhoValidoARP = sizeof($array) == 7 || sizeof($array) == 6 || sizeof($array) == 3 || sizeof($array) == 4;
 			//exemplos 
 			//ARPC-PE.0405.2023-SAD
+			//ARPC-PE.0723.2024.SAD
 			//ou ARPC.0030.00.2023.GOV.SAD.PE
 			//conforme formatos das ATAS usados pela SAD em https://www.sad.pe.gov.br/compras-e-licitacoes/47-compras-e-licitacoes/22693-atas-de-registro-de-precos-corporativas 
 			//escrito em 31/03/2025

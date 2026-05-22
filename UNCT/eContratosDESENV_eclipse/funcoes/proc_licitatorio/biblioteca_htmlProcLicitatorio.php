@@ -304,9 +304,10 @@ function getComponenteAmparoLegal(voProcLicitatorio $voproc){
     foreach ($array as $std){
         $idamparo = complementarZerosAEsquerda($std->id);
         $nomeamparo = $std->nome;
-        $colecaoFundamentoLegal[$idamparo] = $nomeamparo;
-        
         $descricaoamparo = $std->descricao;
+        
+        $colecaoFundamentoLegal[$idamparo] = $nomeamparo . "|". truncarStringHTML($descricaoamparo, 40, true);
+                
         $colecaoDSAmparo[$idamparo] = $descricaoamparo;
     }
     asort($colecaoFundamentoLegal);
@@ -323,11 +324,13 @@ function getComponenteAmparoLegal(voProcLicitatorio $voproc){
     
     return $comboFundamentoLegal->getHtmlComboArray($arrayAmparo);    
 }
-function getComponenteModalidade(voProcLicitatorio $voproc){
-    return getComponenteDominioPNCP($voproc, voProcLicitatorio::$nmAtrIdModalidadePNCP);    
+function getComponenteModalidade(voProcLicitatorio $voproc, $pArrayComplementar=null){
+    return getComponenteDominioPNCP($voproc, voProcLicitatorio::$nmAtrIdModalidadePNCP, $pArrayComplementar);    
 }
 
-function getComponenteDominioPNCP(voProcLicitatorio $voproc, $idDominio){
+function getComponenteDominioPNCP(voProcLicitatorio $voproc, $idDominio, $pArrayComplementar=null){
+    $TagEJavaScript = $pArrayComplementar[0];
+    
     if($voproc::$nmAtrIdFundamentoLegal == $idDominio){
         $valorselecionado =  $voproc->idFundamentoLegal;
         $array = consultarAmparosLegais();
@@ -363,6 +366,7 @@ function getComponenteDominioPNCP(voProcLicitatorio $voproc, $idDominio){
     $arrayAmparo[] = true;
     $arrayAmparo[5] = "campoobrigatorio";
     $arrayAmparo[6] = true;
+    $arrayAmparo[7] = $TagEJavaScript;
     $arrayAmparo[15] = $colecaoDSAmparo;
     
     return $comboFundamentoLegal->getHtmlComboArray($arrayAmparo);

@@ -55,6 +55,17 @@ function validaInclusaoRegistroPNCP_Econti($registro){
     $voDemanda = new voDemanda();
     $voDemanda->getDadosBanco($registro);
     
+    $vocontrato = new vocontrato();
+    $vocontrato->getDadosBanco($registro);
+    
+    $forcarPublicacao = $registro["forcarPublicacao"];
+    $dtPublicacaoTermo = $vocontrato->dtPublicacao;
+    $temDtPublicacao = isAtributoValido($dtPublicacaoTermo);
+    if(!$forcarPublicacao && $temDtPublicacao){
+        $msg = getMsgHTMLErro("Data '$dtPublicacaoTermo' de publicação do termo já preenchida.");
+        throw new excecaoErroPublicacaoSistemasExternos($funcao,$msg, null, $vocontrato);
+    }
+    
     $isDemandaPNCPAutonomo = isDemandaPNCPAutonomo($voDemanda);
     //so critica quando for pra producao
     if(!$isDemandaPNCPAutonomo && acessoPNCP::isServidorProducao()){
@@ -108,14 +119,7 @@ function validaInclusaoPNCP_Econti($registro){
     $funcao = constantes::$CD_FUNCAO_PUBLICAR_PNCP;
     $isContratoInclusoPEI = isAtributoValido($vocontratoinfo->contratoPEIntegrado);
     $isPendenciaPEI = existeItemNoArrayOuString(dominioAutorizacao::$CD_PENDENCIA_PEINTEGRADO, $inPendenciasContratoInfo);
-    
-    $dtPublicacaoTermo = $vocontrato->dtPublicacao;
-    $temDtPublicacao = isAtributoValido($dtPublicacaoTermo);
-    if($temDtPublicacao){        
-        $msg = getMsgHTMLErro("Data '$dtPublicacaoTermo' de publicação do termo já preenchida.");
-        throw new excecaoErroPublicacaoSistemasExternos($funcao,$msg, null, $vocontrato);
-    }
-    
+        
     //exige-se inclusao no PEI
     if(!($isContratoInclusoPEI || $isPendenciaPEI)){
         $msg = "Para publicação no PNCP, inicialmente insira o contrato no PEI.";
@@ -316,10 +320,12 @@ function consultarContratoGeral($cdFuncaoSistema, $array, $levantarExcecao=true)
  * @param boolean $levantarExcecao
  * @return array
  */
-function incluirContratacaoPNCP($vocontratoinfo, $levantarExcecao=true){
+function incluirContratacaoPNCP($vocontratoinfo, $registro=null, $levantarExcecao=true){
     $vocontrato = $vocontratoinfo->getVOContrato();
     //consulta antes para validacoes           
-    $registro = consultarDadosSistemasExternos($vocontrato, dominioTpDocumento::$CD_TP_DOC_EDITAL);
+    if($registro == null){
+        $registro = consultarDadosSistemasExternos($vocontrato, dominioTpDocumento::$CD_TP_DOC_EDITAL);
+    }
     
     $vocontratoinfo->getDadosBanco($registro);
                 
@@ -540,10 +546,6 @@ function consultarConformidadeIJModalidadeAmparoLegal($stdClassConformidade = nu
     $json = acessoPNCP::getJSON_URL_Metodo($stdSistemasExternos);
     $url = $json["url"];
     $conector = "?";
-    if(isAtributoValido($stdClassConformidade->amparoLegalId)){
-        $url .= $conector . "amparoLegalId=" . $stdClassConformidade->amparoLegalId;
-        $conector = "&";                
-    }
     if(isAtributoValido($stdClassConformidade->modalidadeId)){
         $url .= $conector . "modalidadeId=" . $stdClassConformidade->modalidadeId;
         $conector = "&";
@@ -552,9 +554,12 @@ function consultarConformidadeIJModalidadeAmparoLegal($stdClassConformidade = nu
         $url .= $conector . "tipoInstrumentoConvocatorioId=" . $stdClassConformidade->tipoInstrumentoConvocatorioId;
         $conector = "&";
     }
-    
+    if(isAtributoValido($stdClassConformidade->amparoLegalId)){
+        $url .= $conector . "amparoLegalId=" . $stdClassConformidade->amparoLegalId;
+        $conector = "&";                
+    }    
     //atualiza parametros
-    $json["url"] = $url;    
+    $json["url"] = $url;
     $stdSistemasExternos->json = $json;     
     $array = envioRequisicaoSistemasExternosSTD($stdSistemasExternos, $levantarExcecao);
     $dados = $array[3];
@@ -937,8 +942,7 @@ function enviarRequisicaoSistemasExternosComArquivo(stdClassManterSistemasExtern
     $cdEndPoint = $arrayparam->cdEndPoint;
     $funcao = $arrayparam->funcao;
     
-    $vodoc = new voDocumento();
-    $vodoc->getDadosBanco($registro);
+    $vodoc = new voDocumento();    
     
     $vocontrato = new vocontrato();
     $vocontrato->getDadosBanco($registro);
@@ -953,13 +957,16 @@ function enviarRequisicaoSistemasExternosComArquivo(stdClassManterSistemasExtern
     
     $operarComoArquivo = !in_array($cdEndPoint, acessoSistemasExternos::getColecaoEndPointConsulta());
     if($istermocontrato){
+        $vodoc->getDadosBanco($registro);
         $votermo = $vocontrato;
         //opcao de inclusao de contrato no PNCP nao permite inclusao de contrato e arquivo ao mesmo tempo
         //difere da inclusao de processo de contratacao
         //$operarComoArquivo = false;
     }elseif($istermoPL){
+        $vodoc->setDadosVODocRegistroSistemasExternos($registro);
+                
         $votermo = $vopl;
-        if($operarComoArquivo && acessoPNCP::isServidorProducao() && $vodoc->tp == dominioTpDocumento::$CD_TP_DOC_CONTRATO){
+        if($operarComoArquivo && (!$vodoc->isDocValido() || (acessoPNCP::isServidorProducao() && $vodoc->tp != dominioTpDocumento::$CD_TP_DOC_EDITAL))){
             throw new excecaoAtributoInvalido("Tp. documento não permitido para a publicação em sistemas externos.");
         }        
     }elseif(!$isTabelaDominio){
@@ -1151,7 +1158,42 @@ function enviarRequisicaoSistemasExternosComArquivo(stdClassManterSistemasExtern
     //varDumpAdmin($response);
     return $response;
 }
+  
+/**
+ * 
+ * @param stdClassConformidade $stdClassConformidade
+ * @return string
+ */
+function getLogDadosConformidadeEsperada($stdClassConformidade, $temErroTratado){
+    if($temErroTratado == excecaoErroPublicacaoSistemasExternos::$CD_ERRO_CONFORMIDADE_GERAL){
+        $stdClassConformidade->tipoInstrumentoConvocatorioId = null;
+        $stdClassConformidade->amparoLegalId = null;
+        $arraystdconfo = consultarConformidadeIJModalidadeAmparoLegal($stdClassConformidade);
+    }else{
+        //criterio de jultamento eh so no item
+        $arraystdconfo = consultarConformidadeModalidadeCriterioJulgamento($stdClassConformidade);
+    }     
+    $tpInstrumentoConvoc = $stdClassConformidade->tipoInstrumentoConvocatorioId;
+    $idmod = $stdClassConformidade->modalidadeId;
+    $idjulg = $stdClassConformidade->criterioJulgamentoId;
+    $amparo = $stdClassConformidade->amparoLegalId;
     
+    $log .= "<br>DADOS ENVIADOS: Inst.Convocatório: $tpInstrumentoConvoc | Modalidade: $idmod | Julgamento: $idjulg | Amparo.Legal: $amparo";
+    if($arraystdconfo == null || isColecaoSemQualquerValor($arraystdconfo)){
+        return $log;
+    }
+            
+    $log .= "<br>Conformidade esperada:";
+    foreach ($arraystdconfo as $std){
+         $idmod = $std->modalidade->id;
+         $idjulg = $std->criterioJulgamento->id;
+         $tpInstrumentoConvoc = $std->tipoInstrumentoConvocatorio->id;
+         $amparo = $std->amparoLegal->id;
+        //$dsjulg = dominiojModalidadeProcLicitatorio::getDescricao($idmod);
+        $log .= "<br>Inst.Convocatório: $tpInstrumentoConvoc | Modalidade: $idmod | Julgamento: $idjulg | Amparo.Legal: $amparo";
+    }    
+    return $log;
+}
 /**
  * funcao oficial para enviar requisicao 
  * @return string
@@ -1187,7 +1229,7 @@ function envioRequisicaoSistemasExternosSTD(stdClassManterSistemasExternos $arra
         if($temErroTratado == excecaoErroPublicacaoSistemasExternos::$CD_ERRO_ATRIBUTO_INVALIDO){
             $nmAtribto = $ex->getNmAtributoInvalido();
             $ex->acrescentarMsgExcecao("Valor atributo [ ".toString($arrayparam->$nmAtribto)." ].");            
-        }elseif(false && $temErroTratado == excecaoErroPublicacaoSistemasExternos::$CD_ERRO_CONFORMIDADE_ITEM){
+        }elseif($temErroTratado == excecaoErroPublicacaoSistemasExternos::$CD_ERRO_CONFORMIDADE_ITEM){
             $nuitem = $ex->getNuItemErroConformidade();
             $stdiTem = $arrayparam->getItemPorId($nuitem);
             
@@ -1195,17 +1237,18 @@ function envioRequisicaoSistemasExternosSTD(stdClassManterSistemasExternos $arra
             $dados = removerItemNuloArrayJSON($dados);
             
             $stdClassConformidade = new stdClassConformidade($arrayparam->getArrayJSON());
-            $arraystdconfo = consultarConformidadeModalidadeCriterioJulgamento($stdClassConformidade);
-            echoo("Conformidade esperada:");
-            foreach ($arraystdconfo as $std){
-                $idmod = $std->modalidade->id;
-                $idjulg = $std->criterioJulgamento->id;
-                //$dsjulg = dominiojModalidadeProcLicitatorio::getDescricao($idmod);                
-                echoo("Modalidade: $idmod | Julgamento: $idjulg");                
-            }
-            //varDumpAdmin($stdiTem);
-            //$ex->acrescentarMsgExcecao("Conformidade esperada: ".toString($arraystdconfo) . "<br>Item Erro [ nº $nuitem ]<br>Dados:" . toString($dados));
-            $ex->acrescentarMsgExcecao("Item Erro [ nº $nuitem ]<br>Dados:" . toString($dados));
+            $msgAux = getLogDadosConformidadeEsperada($stdClassConformidade, $temErroTratado);
+
+            $ex->acrescentarMsgExcecao("Item Erro [ nº $nuitem ]<br>$msgAux<br>Dados:" . toString($dados));
+        }elseif($temErroTratado == excecaoErroPublicacaoSistemasExternos::$CD_ERRO_CONFORMIDADE_GERAL){
+            $dados = removerItemNuloArrayJSON($dados);
+            
+            $stdClassConformidade = new stdClassConformidade($arrayparam->getArrayJSON());
+            $msgAux = getLogDadosConformidadeEsperada($stdClassConformidade,$temErroTratado);
+            
+            $ex->acrescentarMsgExcecao($msgAux);
+            
+            //varDumpAdmin($stdClassConformidade);
         }
         
         throw $ex;
@@ -1783,12 +1826,55 @@ function tratarExcecaoSistemasExternos($responseAPI, $funcao, $levantarExcecao=t
         $ex->erroPNCP = $erroresposta;
         $ex->retornoBooleanPNCP = $executouSucesso;
         
-        $array = explode("<br>", $mensagem);
-        $ex->erroTratado = $array[0];
+        $arraytemp = explode("<br>", $mensagem);
+        $ex->erroTratado = $arraytemp[0];
         throw $ex;
     }    
     
     return array($executouSucesso, array($log . $logsucesso, $location), $array, $body);
+}
+
+/**
+ * funcao que formata o codigo recebido das chamadas ao PNCP
+ * @param string $location
+ * @param voContratoInfo $vocontratoinfoaatualizar 
+ * @param string $retorno 
+ */
+function getCodigoRetornoPNCPFormatadoSucesso($location, &$vocontratoinfoaatualizar=null){
+    //location: https://treina.pncp.gov.br/api/pncp/v1/orgaos/10000000000003/contratos/2021/1    
+    //"https://pncp.gov.br/pncp-api/v1/orgaos/10572014000133/contratos/2026/10"    
+    //ADITIVO https://pncp.gov.br/pncp-api/v1/orgaos/10572014000133/contratos/2026/13/termos/1
+    $arrayPNCP = explode("/termos/", $location);
+    if(!isAtributoArrayVazio($arrayPNCP)){
+        $location = $arrayPNCP[0];
+        $numTA = $arrayPNCP[1];
+        $isAditivo = isAtributoValido($numTA) && is_numeric($numTA);
+    }
+ 
+    $arrayPNCP = explode("/", $location);
+    $ultimosQuatro = array_slice($arrayPNCP, -4);
+    $cnpjtemp = $ultimosQuatro[0];
+    $tipo = $ultimosQuatro[1];
+    $ano = $ultimosQuatro[2];
+    $codigo = $ultimosQuatro[3];
+    if($tipo == "contratos"){
+        $tpPNCP = "2";
+        $nmAtributoAtualizar = "contratoPNCP";
+    }elseif($tipo == "compras"){
+        //10572014001024-1-000017/2024
+        $tpPNCP = "1";
+        $nmAtributoAtualizar = "plContratacaoPNCP";
+    }    
+    
+    if(isAtributoValido($tpPNCP)){
+        $retorno = $cnpjtemp . "-".$tpPNCP. "-" . complementarZerosAEsquerda($codigo, 6) . "/" . $ano;        
+        if($vocontratoinfoaatualizar != null){
+            $vocontratoinfoaatualizar->anoContratoPNCP = $ano;
+            $vocontratoinfoaatualizar->cdContratoPNCP = $codigo;  
+            $vocontratoinfoaatualizar->$nmAtributoAtualizar = $retorno;            
+        }
+    }
+    return $retorno;
 }
 
 function getLinkHTTPResponseContratoPNCP($cnpj, $anoContrato, $sqContrato){

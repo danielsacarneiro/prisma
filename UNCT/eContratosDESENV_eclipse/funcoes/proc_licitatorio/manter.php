@@ -60,6 +60,7 @@ $nmCampoCaracteristicasHtml = $idCampoCarac ."[]";
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_checkbox.js"></SCRIPT>
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_moeda.js"></SCRIPT>
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_ajax.js"></script>
+<SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_proclic.js"></script>
 
 <SCRIPT language="JavaScript" type="text/javascript">
 <?php
@@ -78,6 +79,22 @@ function isFormularioValido() {
 	/*if (!validarPublicacao())
 		return false;*/		
 	return true;
+}
+
+function formataCampoAmparoLegal(pIdCampoModalidade, pIdCampoAmparoLegal) {	
+	var campoMod = getElementByIdValido(pIdCampoModalidade);
+	if(campoMod != null && isAtributoValido(campoMod.value)){
+		var campoAmparo = getElementByIdValido(pIdCampoAmparoLegal);
+		if(campoAmparo != null){
+			var sucesso = confirm("Deseja preencher sugestão do campo Amparo Legal?");
+			if(sucesso){
+				if(campoMod.value = "002"){
+					campoAmparo.value = "005";
+					exibirMensagem("Informe o orgão gestor!");						
+				}
+			}		
+		}
+	}
 }
 
 function cancelar() {
@@ -184,7 +201,19 @@ function setCdPregoeiro(){
 			<?php			
 	        }else{
 	            echo getInputHidden(voProcLicitatorio::$nmAtrSituacao, voProcLicitatorio::$nmAtrSituacao, dominioSituacaoPL::$CD_SITUACAO_PL_ABERTO);
+    	        $nmTextpl = voContratoInfo::$nmAtrProcLicitatorio;
+    	        $listaCamposPL = array(voProcLicitatorio::$nmAtrCd,voProcLicitatorio::$nmAtrAno, voProcLicitatorio::$nmAtrCdCPL, voProcLicitatorio::$nmAtrCdModalidade);
+    	        $listaCamposPL[] = voProcLicitatorio::$nmAtrNumModalidade;
+    	        $listaCamposPL = getColecaoComoStringFormatada($listaCamposPL, true);
 	        ?>
+	        <TR>
+	        	<TH class="campoformulario" nowrap><?=getTextoHTMLTagMouseOver("Proc.Licitatorio", voMensageria::$MSG_FORMATACAO_PL)?>:</TH>
+	            <TD class="campoformulario" width="1%" colspan=3>
+	            <INPUT type="text" <?=getMsgPlaceHolder("Se inexistente, digite: " . constantes::$DS_NAOINFORMADO);?> 
+	            id="<?=$nmTextpl?>" name="<?=$nmTextpl?>"  value="<?php echo($textoPL);?>"
+	            onBlur="formatarCamposContratacao(this.value, [<?=$listaCamposPL?>])" 
+	            class="campoobrigatorio" size="50">
+	        </TR>	        
 			<TR>
 		        <TH class="campoformulario" nowrap width="1%">P.L.:</TH>
 		        <TD class="campoformulario" colspan=3>		        
@@ -277,20 +306,24 @@ function setCdPregoeiro(){
         	</TR>
         	<?php
 	        $strComboHTMLFundamentoLegal = getComponenteAmparoLegal($vo);
-	        $strComboHTMLModalidade = getComponenteModalidade($vo);
+	        $jsModalidade = "onChange=\"formataCampoAmparoLegal('".voProcLicitatorio::$nmAtrIdModalidadePNCP."', '".voProcLicitatorio::$nmAtrIdFundamentoLegal."');\"";
+	        $strComboHTMLModalidade = getComponenteModalidade($vo, array($jsModalidade));
 	        $strComboHTMLJulgamento = getComponenteDominioPNCP($vo, voProcLicitatorio::$nmAtrIdCriterioJulgamentoPNCP); 
 	        ?>        	
 			<TR>
-	            <TH class="campoformulario" nowrap>Objeto:</TH>
-	            <TD class="campoformulario" width=1%><textarea rows="5" cols="80" id="<?=voProcLicitatorio::$nmAtrObjeto?>" name="<?=voProcLicitatorio::$nmAtrObjeto?>" class="camponaoobrigatorio" required><?php echo($vo->objeto);?></textarea>
-				</TD>
-				<TH class="campoformulario" nowrap>PNCP:</TH>
-	            <TD class="campoformulario" >
+				<TH class="campoformulario" width=1%>PNCP:</TH>
+	            <TD class="campoformulario" colspan="3">
 	            <?php
-	            echo " |Amparo Legal: " . $strComboHTMLFundamentoLegal;
-	            echo "<br> |Modalidade: " . $strComboHTMLModalidade;
-	            echo "<br> |Crit.Julgamento: " . $strComboHTMLJulgamento;
+	            $linha1 = array(" |Modalidade: ", $strComboHTMLModalidade);
+	            $linha2 = array(" |Crit.Julgamento: ", $strComboHTMLJulgamento);
+	            $linha3 = array(" |Amparo Legal: ", $strComboHTMLFundamentoLegal);
+	            echo getHTMLTABLE(array($linha1, $linha2,$linha3));
 	            ?>
+				</TD>
+	        </TR>
+			<TR>
+	            <TH class="campoformulario" nowrap>Objeto:</TH>
+	            <TD class="campoformulario" colspan="3"><textarea rows="5" cols="80" id="<?=voProcLicitatorio::$nmAtrObjeto?>" name="<?=voProcLicitatorio::$nmAtrObjeto?>" class="camponaoobrigatorio" required><?php echo($vo->objeto);?></textarea>
 				</TD>
 	        </TR>
 			<TR>
@@ -298,6 +331,19 @@ function setCdPregoeiro(){
 	            <TD class="campoformulario" colspan="3"><INPUT type="text" id="<?=voProcLicitatorio::$nmAtrValor?>" name="<?=voProcLicitatorio::$nmAtrValor?>"  value="<?php echo(getMoeda($vo->valor));?>"
 	            onkeyup="formatarCampoMoedaComSeparadorMilhar(this, 2, event);" class="camponaoobrigatorioalinhadodireita" size="15" required>
 	            </TD>
+	        </TR>
+			<TR>
+		        <TH class="campoformulario" width="1%" nowrap>Documento:</TH>
+		        <TD class="campoformulario" nowrap colspan=3>
+		        	<?php
+		        	echo getTextoHTMLTagMouseOver("", "Documento a ser enviado aos sistemas externos.");
+		        	$chavePL = $vo->getValorChaveHTML();
+		        	$idcampo = voProcLicitatorio::$ID_REQ_DADOS_DOCUMENTO; 
+		        	$IDcampoAparencia = voDocumento::$nmAtrSq;
+		        	$strvodoc = getComponenteHTMLManterVODOC($vo->vodoc,$idcampo, $IDcampoAparencia, $chavePL);		        	
+		        	echo $strvodoc;
+		        	?>
+				</TD>
 	        </TR>						        
 			<TR>
 	            <TH class="campoformulario" nowrap>Observação:</TH>

@@ -243,6 +243,8 @@ class dbcontrato extends dbprocesso {
 	    $isHistorico = ("S" == $filtro->cdHistorico);
 	    $nmTabela = $vo->getNmTabelaEntidade($isHistorico);
 	    
+	    $nmTabDocPL = "TAB_FIM_DOCUMENTOPL";
+	    
 	    $nmTabelaContratoMATER = "TAB_CONTRATO_MATER";
 	    $nmTabelaContratoInfo = voContratoInfo::getNmTabelaStatic(false);
 	    $nmTabelaPessoa = vopessoa::getNmTabelaStatic ( false );
@@ -287,7 +289,8 @@ class dbcontrato extends dbprocesso {
 	            "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrCdRegramentoPL,
 	            "$nmTabelaContratoInfo.".voARP::$nmAtrCd,
 	            "$nmTabelaContratoInfo.".voARP::$nmAtrAno,
-	            "$nmTabelaContratoInfo.".voARP::$nmAtrCdOrgaoGestor,	                        
+	            "$nmTabelaContratoInfo.".voARP::$nmAtrCdOrgaoGestor,
+	            "$nmTabelaContratoInfo.".voContratoInfo::$nmAtrDhUltAlteracao . " AS " . voContratoInfo::getNmAtributoSQLDHUltimaAlteracaoEntidade(),
 	            
 	            getSQLCOALESCE($arrayCoalesce, vocontrato::$nmAtrProcessoLicContrato),
 	            
@@ -305,6 +308,13 @@ class dbcontrato extends dbprocesso {
 	            
 	            "$nmTabelaOrgaoGestor." . vogestor::$nmAtrCd,
 	            vogestor::$nmAtrNumDoc,
+	            
+	            "$nmTabDocPL." . voDocumento::$nmAtrAno . " AS " . filtroManterContrato::$NmColAnoDocPL,
+	            "$nmTabDocPL." . voDocumento::$nmAtrCdSetor . " AS " . filtroManterContrato::$NmColCdSetorDocPL,
+	            "$nmTabDocPL." . voDocumento::$nmAtrTp . " AS " . filtroManterContrato::$NmColTPDocPL,
+	            "$nmTabDocPL." . voDocumento::$nmAtrSq . " AS " . filtroManterContrato::$NmColSQDocPL,
+	            "$nmTabDocPL." . voDocumento::$nmAtrLink . " AS " . filtroManterContrato::$NmColLinkDocPL,	            
+	            
 	    );	   	
 	    
 	    $arrayCoalesce = array("$nmTabPL.".voProcLicitatorio::$nmAtrCdModalidade
@@ -332,7 +342,7 @@ class dbcontrato extends dbprocesso {
         $nmtabeladoctram = voDemandaTramDoc::getNmTabela();
         $nmtabeladoc = voDocumento::getNmTabela();
         $arrayColunasDoc = voDocumento::getAtributosChavePrimariaComNomeTabela($nmtabeladoc);
-        $arrayColunasDoc[] = voDocumento::$nmAtrLink;
+        $arrayColunasDoc[] = "$nmtabeladoc.".voDocumento::$nmAtrLink;
         $arrayColunasRetornadas = array_merge($arrayColunasRetornadas, $arrayColunasDoc);
         
         $arrayDadosRetornoContratoMATER[] = vocontrato::$nmAtrIdRemessaTCE;
@@ -422,6 +432,8 @@ class dbcontrato extends dbprocesso {
 	    $queryJoin .= "\n AND $nmtabeladoc." . voDocumento::$nmAtrCdSetor . "=$nmtabeladoctram." . voDemandaTramDoc::$nmAtrCdSetorDoc;
 	    $queryJoin .= "\n AND $nmtabeladoc." . voDocumento::$nmAtrTp . "=$nmtabeladoctram." . voDemandaTramDoc::$nmAtrTpDoc;
 	    $queryJoin .= "\n AND $nmtabeladoc." . voDocumento::$nmAtrSq . "=$nmtabeladoctram." . voDemandaTramDoc::$nmAtrSqDoc;
+	    
+	    $queryJoin .= "\n " . dbDocumentoPL::getSQLJoinTabDocumentoPL($nmTabelaContratoInfo, $nmTabDocPL);
 	    
 	    //trazer os dados QUANDO necessarios do contrato mater
 	    $nmTabelaContrato = vocontrato::getNmTabela();

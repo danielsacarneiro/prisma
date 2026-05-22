@@ -705,8 +705,7 @@ ${BASE_URL}/api/webservice/processo-licitatorios/incluir-contratos?numeroModalid
         return $retorno;
     }
     
-    static function inserirContratadoTermo($token, $cnpj, $contratoId, $numdoc, $levantarExcecao=true){
-        
+    static function inserirContratadoTermo($token, $cnpj, $contratoId, $numdoc, $levantarExcecao=true){        
         /*{
             "contratoId": 456,
             "unidadeJurisdicionada": "999004",
@@ -732,8 +731,8 @@ ${BASE_URL}/api/webservice/processo-licitatorios/incluir-contratos?numeroModalid
         if($tpdoc == dominioTpDOCPessoa::$CD_TPDOC_CPF){
             $cd_doc = "cpf";
         }
-        $retorno[$cd_doc] = $numdoc;
-               
+        
+        $retorno[$cd_doc] = $numdoc;               
         
         $retorno = envioRequisicaoSistemasExternos(array($token, $cnpj, $retorno, static::getFuncao()), $levantarExcecao);
         

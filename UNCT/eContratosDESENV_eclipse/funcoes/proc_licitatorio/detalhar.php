@@ -204,7 +204,20 @@ function confirmar() {
 	            <TH class="campoformulario" nowrap>Valor.Total:</TH>
 	            <TD class="campoformulario" colspan="3"><INPUT type="text" id="<?=voProcLicitatorio::$nmAtrValor?>" name="<?=voProcLicitatorio::$nmAtrValor?>"  value="<?php echo(getMoeda($vo->valor));?>"
 	            class="camporeadonly" size="15" readonly></TD>
-	        </TR>	        
+	        </TR>	
+	        <TR>
+		        <TH class="campoformulario" width="1%" nowrap>Documento:</TH>
+		        <TD class="campoformulario" nowrap colspan=3>
+		        	<?php
+		        	echo getTextoHTMLTagMouseOver("", "Documento a ser enviado aos sistemas externos.");
+		        	//varDumpAdmin($vo->vodoc);
+		        	$pArraydoc = array($vo->vodoc, false);
+		        	$strvodoc = getHtmlDocumentoArray($pArraydoc);
+		        	    
+		        	echo $strvodoc;
+		        	?>
+				</TD>
+	        </TR>	                
 			<TR>
 	            <TH class="campoformulario" nowrap>Observação:</TH>
 	            <TD class="campoformulario" colspan="3">
@@ -261,8 +274,8 @@ function confirmar() {
 </FORM>
 <?php 
 }catch (excecaoGenerica $ex){
+    //throw $ex;
 	tratarExcecaoHTML($ex);
-	//echo $ex->getMessage();
 }?>
 
 </BODY>

@@ -869,14 +869,14 @@ class dbContratoInfo extends dbprocesso {
 			$colecaoUG = dominioTipoContrato::getColecaoUGContratoEfisco();
 			$colecaoUGPorTipo = $colecaoUG[$tipoContrato];
 			if($colecaoUGPorTipo != null && !in_array($cdUG, $colecaoUGPorTipo)){
-				throw new excecaoAtributoInvalido("UG do contrato efisco inválida! Esperado: " . getArrayComoStringCampoSeparador($colecaoUGPorTipo) . "| Informado: '$cdUG' .");
+			    throw new excecaoAtributoInvalido("UG do contrato efisco inválida! Esperado: " . getArrayComoStringCampoSeparador($colecaoUGPorTipo) . "| Informado: '$cdUG' .",null, $vo);
 			}
 		}
 		
 		$contratoPEI = $vo->contratoPEIntegrado;
 		if(isAtributoValido($contratoPEI)){
 		    if(!$temUGEfisco){
-		        throw new excecaoAtributoInvalido("Informe o contrato Efisco principal.");
+		        throw new excecaoAtributoInvalido("Informe o contrato Efisco principal.",null, $vo);
 		    }		    
 		    $array = explode("-", $contratoPEI);
 		    $ugPEI = $array[2];
@@ -885,7 +885,7 @@ class dbContratoInfo extends dbprocesso {
 		    }
 		    $ugPEI = trim($ugPEI);
 		    if($ugPEI != $ugEfisco){
-		        throw new excecaoAtributoInvalido("A UG '$ugPEI' do contrato PEI não condiz cmo a UG Efisco '$ugEfisco'.");
+		        throw new excecaoAtributoInvalido("A UG '$ugPEI' do contrato PEI não condiz cmo a UG Efisco '$ugEfisco'.", null, $vo);
 		    }
 		}		
 

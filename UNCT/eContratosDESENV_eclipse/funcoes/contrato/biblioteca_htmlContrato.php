@@ -1983,22 +1983,7 @@ function getContratoTermoAnterior($vocontrato, $isTpVigenciaMAxSq=false, $inTraz
             throw new excecaoGenerica("ERRO MONITORADO. Informe ao gestor do sistema a respeito da consulta por termo vigente considerando RERRA.", 0, null, $vocontrato);
         }
     }
-
-    /*
-    if($isRerra){
-        $retorno = getUltimoContratoVigenteValido($vocontrato, $pDataHTML, $isLevantarExcecao);
-        if(!isColecaoVazia($retorno)){
-            $registro = $retorno[0];
-            $votermo = new vocontrato();
-            $votermo->getDadosBanco($registro);
-            if(!isMaterContrato($votermo)){
-                throw new excecaoGenerica("ERRO MONITORADO. Informe ao gestor do sistema a respeito da consulta por termo vigente considerando RERRA.", 0, null, $votermo);
-            }
-        }        
-    }else{        
-        $retorno = getContratoVigentePorArray($pArray, $isLevantarExcecao);        
-    }   */ 
-    //varDumpAdmin($retorno);
+    
     return $retorno;
 }
 

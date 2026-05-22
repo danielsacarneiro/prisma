@@ -118,9 +118,9 @@ class stdClassManterContratacaoPNCP extends stdClassPublicacaoContratacaoPNCP{
         }
         
         $this->amparoLegalId = $idfundLegal;
-        //$this->tipoInstrumentoConvocatorioId = 1;
-        $this->tipoInstrumentoConvocatorioId = dominioInstrumentoConvocatorioPNCP::getIdInstrumentoConvocatorioPNCPPorModalidade($cdModalidadePL);
-        
+        //$this->tipoInstrumentoConvocatorioId = dominioInstrumentoConvocatorioPNCP::getIdInstrumentoConvocatorioPNCPPorModalidade($cdModalidadePL);
+        $this->tipoInstrumentoConvocatorioId = dominioInstrumentoConvocatorioPNCP::$CD_EDITAL;
+                
         $this->numeroCompra = $stdTCE->numero;
         $this->anoCompra = $stdTCE->ano;
         //$this->numeroProcesso = $vocontratoinfo->formatarCodigoAnoComplemento($vopl->cd, $vopl->ano, dominioModalidadeProcLicitatorio::getDescricao($vopl->cdModalidade));

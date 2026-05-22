@@ -109,6 +109,7 @@ try{
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_demanda.js"></SCRIPT>
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_checkbox.js"></SCRIPT>
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_moeda.js"></SCRIPT>
+<SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_select.js"></SCRIPT>
 <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>tooltip.js"></SCRIPT>
 
 <SCRIPT language="JavaScript" type="text/javascript">
@@ -1436,14 +1437,21 @@ echo getInputHidden(voDemanda::$ID_REQ_InExibirDemandasAConsolidar, voDemanda::$
 			<TR>
 	            <TH class="campoformulario" nowrap width="1%">Setor Destino:</TH>
 	            <TD class="campoformulario" colspan=3>
-	            <?php echo $comboSetor->getHtmlCombo(voDemandaTramitacao::$nmAtrCdSetorDestino,voDemandaTramitacao::$nmAtrCdSetorDestino, $vo->cdSetorDestino, true, "camponaoobrigatorio", false, $complementoHTMLSetorDestino);?>
+	            <?php 
+	            $idinputUnidades = voDemandaTramitacao::$ID_INPUT_DADOS;
+	            $campojsunidades = "var campotemp = getElementByIdValido('$idinputUnidades');campotemp.value=getDescricaoComboPorValor(this);campotemp.dispatchEvent(new Event('keyup'));";
+	            $complementoHTMLSetorDestino .= "onChange=\"javacript:$campojsunidades\"";	            	            
+	            echo $comboSetor->getHtmlCombo(voDemandaTramitacao::$nmAtrCdSetorDestino,voDemandaTramitacao::$nmAtrCdSetorDestino
+	                    , $vo->cdSetorDestino, true, "camponaoobrigatorio", false, $complementoHTMLSetorDestino);
+	            ?>
 				</TD>
 	        </TR>
 			<TR>
 	            <TH class="campoformulario" nowrap width="1%">Despacho:</TH>
-	            <TD class="campoformulario" colspan="3"><textarea rows="5" cols="80" id="<?=voDemandaTramitacao::$nmAtrTexto?>" name="<?=voDemandaTramitacao::$nmAtrTexto?>" class="camponaoobrigatorio" <?=$complementoHTML?>></textarea>
+	            <TD class="campoformulario" colspan="3">
+	            <textarea rows="5" cols="80" id="<?=voDemandaTramitacao::$nmAtrTexto?>" name="<?=voDemandaTramitacao::$nmAtrTexto?>" class="camponaoobrigatorio" <?=$complementoHTML?>></textarea>
 	             <?php
-	             echo getBorracha(array(voDemandaTramitacao::$nmAtrTexto, $idInfoDocAutomatico));
+	             echo getBorracha(array(voDemandaTramitacao::$nmAtrTexto, $idInfoDocAutomatico));	             
 	             if(!$isInclusao){	             	
 	             	$strlink .= voDocumento::$nmAtrAno . "=" . getAnoHoje();
 	             	//$strlink .= "&" . constantes::$ID_REQ_PERMITE_BOTAO_GERAL_LUPA . "=N";

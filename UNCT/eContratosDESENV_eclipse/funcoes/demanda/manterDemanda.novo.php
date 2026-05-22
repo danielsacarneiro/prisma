@@ -437,6 +437,7 @@ echo getInputHidden(voDemanda::$ID_REQ_InNumeracaoTermo, voDemanda::$ID_REQ_InNu
 								$arrayParamUsuario[8] = $idNomeusuRespApoio;
 								$arrayParamUsuario[9] = "setDadosResponsavelAConsultar('".voDemanda::$nmAtrCdPessoaRespApoio."','$idcampoSeletorResp');";
 								$arrayParamUsuario[11] = dominioUsuarioCaracteristicas::$CD_ADMINISTRATIVO;
+								$arrayParamUsuario[14] = true;
 								$htmlapoio = getComponenteHTMLUsuarioPorSetor($arrayParamUsuario, $arraySetor);								
 				            				            
 										$dsTituloResp = getTextoHTMLTagMouseOver(getTextoHTMLNegrito("Resp.") .":", "Colaborador responsável por acompanhar a demanda.");

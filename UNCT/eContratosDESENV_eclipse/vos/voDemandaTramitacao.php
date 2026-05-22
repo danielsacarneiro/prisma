@@ -6,6 +6,7 @@ include_once("voDemandaContrato.php");
 
   Class voDemandaTramitacao extends voDemanda { 	
   	
+    static $ID_INPUT_DADOS = "idInputDados";
     static $CD_CAMPO_SEPARADOR_UNIDADES_SEI = "|";
   	static $MSG_INFO_DEMANDA_REGISTRADA_AUTO = "Tramitação registrada automaticamente!";
   	static $nmAtrInResponsabilidadePRT = "nmAtrInResponsabilidadePRT";
@@ -168,10 +169,18 @@ include_once("voDemandaContrato.php");
     	 
 	}  
 	
-	static function getVODocFormulario(){
+	/**
+	 * 
+	 * @param string $idcampodados
+	 * @return voDocumento
+	 */
+	static function getVODocFormulario($idcampodados=null){
+	    if(!isAtributoValido($idcampodados)){
+	        $idcampodados = voDocumento::getNmTabela();
+	    }
 		//verifica se tem documento
-		if(@$_POST[voDocumento::getNmTabela()] != null){
-			$chaveDoc = @$_POST[voDocumento::getNmTabela()];
+	    if(@$_POST[$idcampodados] != null){
+	        $chaveDoc = @$_POST[$idcampodados];
 			$vodocumento = new voDocumento();
 			$vodocumento->getChavePrimariaVOExplodeParam($chaveDoc);
 		}
@@ -192,12 +201,6 @@ include_once("voDemandaContrato.php");
 		
 		//verifica se tem documento
 		$this->voDoc = static::getVODocFormulario();
-		/*if(@$_POST[voDocumento::getNmTabela()] != null){
-			$chaveDoc = @$_POST[voDocumento::getNmTabela()];
-			$vodocumento = new voDocumento();
-			$vodocumento->getChavePrimariaVOExplodeParam($chaveDoc);
-			$this->voDoc = $vodocumento;
-		}*/	
 		
 		$this->cdSetorDestino = @$_POST[self::$nmAtrCdSetorDestino];		
 		$this->textoTram  = @$_POST[self::$nmAtrTexto];

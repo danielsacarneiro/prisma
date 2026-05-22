@@ -2242,7 +2242,7 @@ function getAtributoComoBooleano($param, $padraoSeNULL=false) {
 	if(!is_null($param)){
 		if(is_bool($param)){	
 			$retorno = $param;
-		}else if ($param == constantes::$CD_SIM || $param == 1) {
+		}else if ($param == constantes::$CD_SIM || $param == 1 || $param=="true") {
 			$retorno = true;
 		}
 	}else{

@@ -46,6 +46,8 @@ include_once (caminho_funcoes."pa/dominioSituacaoPA.php");
   		$nmTabelaDemanda = voDemanda::getNmTabela();
   		$nmTabelaSolicCompra = voSolicCompra::getNmTabelaStatic(false);
   		$nmTabelaGestor = vogestor::getNmTabelaStatic ( false );
+  		$nmTabelaDocPL = voDocumentoPL::getNmTabelaStatic ( false );
+  		$nmtabDoc = voDocumento::getNmTabela();
   	
   		$arrayColunasRetornadas = array (
   				$nmTabela . ".*",  
@@ -55,19 +57,15 @@ include_once (caminho_funcoes."pa/dominioSituacaoPA.php");
   				$nmTabelaSolicCompra . "." . voSolicCompra::$nmAtrUG,
   				$nmTabelaSolicCompra . "." . voSolicCompra::$nmAtrTipo,
   		        vogestor::$nmAtrSigla,
+  		        
+  		        "$nmtabDoc.".voDocumento::$nmAtrAno,
+  		        "$nmtabDoc.".voDocumento::$nmAtrTp,
+  		        "$nmtabDoc.".voDocumento::$nmAtrCdSetor,
+  		        "$nmtabDoc.".voDocumento::$nmAtrSq,
+  		        "$nmtabDoc.".voDocumento::$nmAtrLink,
+  		        "$nmtabDoc.".voDocumento::$nmAtrLinkSEI,
   		);
   		
-  		//$nmTabelaDemandaEdital = "NM_TAB_DEMANDA_EDITAL";
-  		/*$queryFrom .= "\n LEFT JOIN ". $nmTabelaDemandaPL;
-  		$queryFrom .= "\n ON $nmTabela." . voProcLicitatorio::$nmAtrCd . "=$nmTabelaDemandaPL." . voDemandaPL::$nmAtrCdProcLic;
-  		$queryFrom .= "\n AND $nmTabela." . voProcLicitatorio::$nmAtrAno . "=$nmTabelaDemandaPL." . voDemandaPL::$nmAtrAnoProcLic;
-  		  		
-  		$queryFrom .= "\n LEFT JOIN (";
-  		$queryFrom .= " SELECT * FROM $nmTabelaDemanda WHERE " . voDemanda::$nmAtrTipo . "=" . dominioTipoDemanda::$CD_TIPO_DEMANDA_EDITAL;
-  		$queryFrom .= ") $nmTabelaDemanda";
-  		$queryFrom .= "\n ON $nmTabelaDemanda." . voDemanda::$nmAtrCd . "=$nmTabelaDemandaPL." . voDemandaPL::$nmAtrCdDemanda;
-  		$queryFrom .= "\n AND $nmTabelaDemanda." . voDemanda::$nmAtrAno . "=$nmTabelaDemandaPL." . voDemandaPL::$nmAtrAnoDemanda;*/
-
   		$queryFrom .= "\n LEFT JOIN ". $nmTabelaDemandaPL;
   		$queryFrom .= "\n ON $nmTabela." . voProcLicitatorio::$nmAtrCd . "=$nmTabelaDemandaPL." . voDemandaPL::$nmAtrCdProcLic;
   		$queryFrom .= "\n AND $nmTabela." . voProcLicitatorio::$nmAtrAno . "=$nmTabelaDemandaPL." . voDemandaPL::$nmAtrAnoProcLic;
@@ -85,6 +83,21 @@ include_once (caminho_funcoes."pa/dominioSituacaoPA.php");
   		$queryFrom .= $nmTabela . "." . voSolicCompra::$nmAtrAno . "=" . $nmTabelaSolicCompra . "." . voSolicCompra::$nmAtrAno;
   		$queryFrom .= "\n AND " . $nmTabela . "." . voSolicCompra::$nmAtrCd . "=" . $nmTabelaSolicCompra . "." . voSolicCompra::$nmAtrCd;
   		$queryFrom .= "\n AND $nmTabelaSolicCompra." . voSolicCompra::$nmAtrInDesativado . "='N'";
+  		
+  		$queryFrom .= "\n LEFT JOIN " . $nmTabelaDocPL;
+  		$queryFrom .= "\n ON ";
+  		$queryFrom .= $nmTabela . "." . voProcLicitatorio::$nmAtrAno . "=" . $nmTabelaDocPL . "." . voProcLicitatorio::$nmAtrAno;
+  		$queryFrom .= "\n AND " . $nmTabela . "." . voProcLicitatorio::$nmAtrCd . "=" . $nmTabelaDocPL . "." . voProcLicitatorio::$nmAtrCd;
+  		$queryFrom .= "\n AND " . $nmTabela . "." . voProcLicitatorio::$nmAtrCdModalidade . "=" . $nmTabelaDocPL . "." . voProcLicitatorio::$nmAtrCdModalidade;
+  		$queryFrom .= "\n AND " . $nmTabela . "." . voProcLicitatorio::$nmAtrCdCPL . "=" . $nmTabelaDocPL . "." . voProcLicitatorio::$nmAtrCdCPL;
+  		$queryFrom .= "\n AND $nmTabela." . voSolicCompra::$nmAtrInDesativado . "='N'";
+  		
+  		$queryFrom .= "\n LEFT JOIN " . $nmtabDoc;
+  		$queryFrom .= "\n ON ";
+  		$queryFrom .= $nmtabDoc . "." . voDocumento::$nmAtrAno . "=" . $nmTabelaDocPL . "." . voDocumento::$nmAtrAno;
+  		$queryFrom .= "\n AND " . $nmtabDoc . "." . voDocumento::$nmAtrCdSetor . "=" . $nmTabelaDocPL . "." . voDocumento::$nmAtrCdSetor;
+  		$queryFrom .= "\n AND " . $nmtabDoc . "." . voDocumento::$nmAtrTp . "=" . $nmTabelaDocPL . "." . voDocumento::$nmAtrTp;
+  		$queryFrom .= "\n AND " . $nmtabDoc . "." . voDocumento::$nmAtrSq . "=" . $nmTabelaDocPL . "." . voDocumento::$nmAtrSq;
   		
   		$queryFrom .= "\n left JOIN " . $nmTabelaGestor;
   		$queryFrom .= "\n ON ";
@@ -167,13 +180,111 @@ include_once (caminho_funcoes."pa/dominioSituacaoPA.php");
         
         return parent::consultarMontandoQueryTelaConsulta ( $vo, $filtro, $arrayColunasRetornadas, $queryJoin );        
     }
+
+    /**
+     *
+     * @param voProcLicitatorio $vo
+     * @return string
+     */
+    function manterVODOC($vo) {
+        $vodoc = $vo->vodoc;
+        if ($vodoc->isDocValido ()) {
+            $vodocPL = new voDocumentoPL ();
+            $vodocPL->vodoc = $vodoc;
+            $vodocPL->voPL = $vo;
+
+            $log .= $this->excluirDocPL ( $vodocPL );
+            $log .= "<br>".$this->incluirDocPL ( $vodocPL );
+        }else{
+            $log = "Não há documento para relacionar.";
+        }
+        return $log;
+    }
+    
+    /**
+     *
+     * @param voProcLicitatorio $vo
+     * @see dbprocesso::incluir()
+     */
+    function incluir($vo) {
+        //$this->validar($vopessoa, true);
+        // Start transaction
+        $this->cDb->retiraAutoCommit ();
+        try {
+            $log = $this->manterVODOC($vo);
+            $vo->acrescentarMsgComplementarRetornoTela($log);
+            
+            parent::incluir ($vo);
+            // End transaction
+            $this->cDb->commit ();
+        } catch ( Exception $e ) {
+            $this->cDb->rollback ();
+            throw new Exception ( $e->getMessage () );
+        }
+        return $vo;
+    }
+    
+    /**
+     * 
+     * @param voProcLicitatorio $vo
+     * @see dbprocesso::alterar()
+     */
+    function alterar($vo) {        
+        //$this->validar($vopessoa, true);
+        // Start transaction
+        $this->cDb->retiraAutoCommit ();
+        try {
+            $log = $this->manterVODOC($vo);
+            $vo->acrescentarMsgComplementarRetornoTela($log);            
+            
+            parent::alterar ($vo);            
+            // End transaction
+            $this->cDb->commit ();
+        } catch ( Exception $e ) {
+            $this->cDb->rollback ();
+            throw new Exception ( $e->getMessage () );
+        }        
+        return $vo;
+    }
+    
+    /**
+     * 
+     * @param voDocumentoPL $vodocPL
+     */
+    function incluirDocPL($vodocPL) {
+        $log = "Documento PL incluído com sucesso.";
+        $db = new dbDocumentoPL();
+        $db->copiarConexao($this);
+        $db->incluir($vodocPL);
+        return $log;
+    }
+    function excluirDocPL($vodocPL) {
+        $log = "Documento PL excluído com sucesso.";
+        try {
+            $db = new dbDocumentoPL();
+            $db->copiarConexao($this);
+            $db->excluir($vodocPL);            
+        } catch (Exception $e) {
+            $log = $e->getMessage();            
+        }
+        return $log;
+    }
+    
+    /*function excluirPessoaVinculo($vopessoa) {
+        $vo = new vopessoavinculo ();
+        $nmTabela = $vo->getNmTabelaEntidade ( false );
+        $query = "DELETE FROM " . $nmTabela;
+        $query .= "\n WHERE " . vopessoavinculo::$nmAtrCdPessoa . " = " . $vopessoa->cd;        
+        // echo $query;
+        return $this->atualizarEntidade ( $query );
+    }*/    
     
     /**
      * 
      * @param voProcLicitatorio $vo
      * @return string
      */
-    function getSQLValuesInsert($vo){
+    function getSQLValuesInsert($vo, $isapenasChave=false){
     	if($vo->cd == null){
     		$vo->cd = $this->getProximoSequencialChaveComposta (voProcLicitatorio::$nmAtrCd, $vo );
     	}
@@ -184,29 +295,30 @@ include_once (caminho_funcoes."pa/dominioSituacaoPA.php");
 		$retorno.= $this-> getVarComoString($vo->cdModalidade). ",";
 		$retorno.= $this-> getVarComoNumero($vo->cdCPL). ",";
 		
-		$retorno.= $this-> getVarComoNumero($vo->cdOrgaoResponsavel) . ",";
-		$retorno.= $this-> getVarComoNumero($vo->numModalidade). ",";
-		$retorno.= $this-> getVarComoString($vo->tipo). ",";
-		$retorno.= $this-> getVarComoNumero($vo->cdPregoeiro). ",";
-
-		$retorno.= $this-> getVarComoNumero($vo->idFundamentoLegal). ",";
-		$retorno.= $this-> getVarComoNumero($vo->idModalidadePNCP). ",";
-		$retorno.= $this-> getVarComoNumero($vo->idCriterioJulgamentoPNCP). ",";
-		
-		$retorno.= $this-> getVarComoData($vo->dtAbertura). ",";
-		$retorno.= $this-> getVarComoData($vo->dhEncerramento). ",";
-		$retorno.= $this-> getVarComoData($vo->dtPublicacao). ",";
-		$retorno.= $this-> getVarComoString($vo->objeto). ",";
-		$retorno.= $this-> getVarComoString($vo->obs). ",";
-		$retorno.= $this-> getVarComoNumero($vo->situacao). ",";
-		$retorno.= $this-> getVarComoString($vo->inCaracteristicas). ",";
-		$retorno.= $this-> getVarComoString($vo->docsLicitantes). ",";
-		$retorno.= $this-> getVarComoDecimal($vo->valor) . ",";
-		
-		$retorno.= $this-> getVarComoNumero($vo->vosoliccompra->ano). ",";
-		$retorno.= $this-> getVarComoNumero($vo->vosoliccompra->cd);		
-		
-		$retorno.= $vo->getSQLValuesInsertEntidade();
+		if(!$isapenasChave){
+		    $retorno.= $this-> getVarComoNumero($vo->cdOrgaoResponsavel) . ",";
+		    $retorno.= $this-> getVarComoNumero($vo->numModalidade). ",";
+		    $retorno.= $this-> getVarComoString($vo->tipo). ",";
+		    $retorno.= $this-> getVarComoNumero($vo->cdPregoeiro). ",";
+		    
+		    $retorno.= $this-> getVarComoNumero($vo->idFundamentoLegal). ",";
+		    $retorno.= $this-> getVarComoNumero($vo->idModalidadePNCP). ",";
+		    $retorno.= $this-> getVarComoNumero($vo->idCriterioJulgamentoPNCP). ",";
+		    
+		    $retorno.= $this-> getVarComoData($vo->dtAbertura). ",";
+		    $retorno.= $this-> getVarComoData($vo->dhEncerramento). ",";
+		    $retorno.= $this-> getVarComoData($vo->dtPublicacao). ",";
+		    $retorno.= $this-> getVarComoString($vo->objeto). ",";
+		    $retorno.= $this-> getVarComoString($vo->obs). ",";
+		    $retorno.= $this-> getVarComoNumero($vo->situacao). ",";
+		    $retorno.= $this-> getVarComoString($vo->inCaracteristicas). ",";
+		    $retorno.= $this-> getVarComoString($vo->docsLicitantes). ",";
+		    $retorno.= $this-> getVarComoDecimal($vo->valor) . ",";
+		    
+		    $retorno.= $this-> getVarComoNumero($vo->vosoliccompra->ano). ",";
+		    $retorno.= $this-> getVarComoNumero($vo->vosoliccompra->cd);
+		    $retorno.= $vo->getSQLValuesInsertEntidade();
+		}
 	
 		return $retorno;
 	}	

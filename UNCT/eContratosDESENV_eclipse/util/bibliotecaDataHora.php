@@ -200,7 +200,7 @@ function isDataSQLValida($dataSQL, $levantaexcecao = false, $temaspas=false, $is
 function getDataHoraBrasil($dataMysql) {
     // Verifica se a data não está vazia
     if (empty($dataMysql)) {
-        return 'N/A';
+        return '';
     }    
     // Cria um objeto DateTime com a data do banco
     $dataHora = new DateTime($dataMysql);    

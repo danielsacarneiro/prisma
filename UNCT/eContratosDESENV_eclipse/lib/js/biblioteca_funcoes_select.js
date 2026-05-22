@@ -59,3 +59,15 @@ function marcarTodosDoCombo(pNmCampo, pSelected=true) {
 	var pCampoSelect = getElementByIdValido(pNmCampo);
 	selecionaSelectMultiple(pCampoSelect, null, true, pSelected);	
 }
+
+function getDescricaoComboPorValor(camposelect, valor) {
+	const idSelect = camposelect.id;
+	if(!isAtributoValido(valor)){
+		valor = camposelect.value;
+	}
+  // Cria o seletor dinamicamente baseado no ID e no valor desejado
+  const seletor = `#${idSelect} option[value="${valor}"]`;
+  const option = document.querySelector(seletor);  
+  // Retorna o texto se encontrar o option, ou null se não existir
+  return option ? option.textContent : null;
+}

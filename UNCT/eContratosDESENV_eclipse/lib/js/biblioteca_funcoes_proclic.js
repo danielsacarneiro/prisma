@@ -32,3 +32,16 @@ function carregaCdProximoPL(pNmCampoAno, pNmCampoCdModalidade, pNmCampoCd, pNmCa
 		limpaCampoDiv(pNmCampoDiv);		
 	}
 }
+
+function formatarCamposContratacao(texto, colecaoIDCamposOrdenados){	
+	//4918.2025.AC80.PE.90714.SAD
+	if(isAtributoValido(texto) && colecaoIDCamposOrdenados != null){
+		var array =	texto.split(".");
+		for(var i=0;i<array.length;i++){
+			var campo = getElementByIdValido(colecaoIDCamposOrdenados[i]);
+			if(campo != null){
+				campo.value = array[i];
+			} 			
+		}
+	}	 
+}
