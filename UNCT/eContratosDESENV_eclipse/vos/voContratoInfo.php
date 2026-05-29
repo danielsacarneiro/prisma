@@ -897,6 +897,12 @@ Class voContratoInfo extends voentidade{
 		return isContratoValido($vosessao);
 	}
 	
+	function isContratoValido() {
+	    $voContrato = $this->getVOContrato(null, false);
+	    $retorno = $voContrato != null && $voContrato->isContratoValido();
+	    return $retorno;
+	}	
+	
 	function getDtBaseReajuste(){
 	    $retorno = $this->dtBaseReajuste;
 	    if(!isAtributoValido($retorno)){

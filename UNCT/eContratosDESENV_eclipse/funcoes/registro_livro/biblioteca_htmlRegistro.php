@@ -442,8 +442,7 @@ function getDadosPublicacaoContratoArray($array) {
 			}
 		}
 						
-		$publicacao .= getModeloPublicacaoPreenchido($registrobanco, false, $usarValorAnual);
-		
+		$publicacao .= getModeloPublicacaoPreenchido($registrobanco, false, $usarValorAnual);		
 		if($vocontratoinfo->cdRegramentoPL != dominioLeiRegramentoPL::$CD_LEI_8666){
 		    $publicacao .= "<br>". getTextoHTMLDestaqueAmarelo("Verifique ser possível a publicação no PNCP antes de enviar ao DOE.");
 		}		

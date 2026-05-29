@@ -1798,13 +1798,12 @@ function enviarEmailConclusaoDemanda($vo, $vocontratoatualizado){
                     $msgAux = "Sem envio de email de conclusão e pesquisa de satisfação.";
                 }
             }catch(Exception $ex){
-                $msgAux .= "<br>".$ex->getMessage();
-                $msgAux = "<br><br>Não houve envio de email de conclusão de demanda (informe ao ".voMensageria::$EXCELENTISSIMO_SR_DOUTOR ."): $msgAux";
+                $msgAux = "<br>".$ex->getMessage() . "<br>";
+                $msgAux = getMsgHTMLErro("<br><br>Não houve envio de email de conclusão de demanda (informe ao ".voMensageria::$EXCELENTISSIMO_SR_DOUTOR ."): $msgAux");
             }
         }
             
     if(isAtributoValido($msgAux)){
-        //$msgComple = $vo->getMsgComplementarRetornoTela();
         $vo->setMsgComplementarRetornoTela("$msgAux", false);
     }
 }
@@ -3282,24 +3281,25 @@ function validarEnvioSistemasExternosPreliminar($votermo, $funcao){
     }
     
     if(!isFuncaoPublicacaoPNCP($funcao) && !isIncluirSistemaExterno($votermo)){
-        throw new excecaoGenerica("Termo não deve ser enviado ao sistema externo selecionado!", 0, null, $votermo);
+        throw new excecaoGenerica("Termo não deve ser enviado ao sistema externo selecionado! Verifique se o inclui com as características corretas.", 0, null, $votermo);
     } 
 }
 
 /**
  * 
  * @param voDemanda $vo
- * @param vocontrato $vocontratoDemanda
+ * @param vocontrato $vocontratoDemandaAtualizado
  */
-function isDemandaQueGeraTermoFormalizado($vo, $vocontratoDemanda, $levantarExcecao = true){
+function isDemandaQueGeraTermoFormalizado($vo, $vocontratoDemandaAtualizado, $levantarExcecao = true){
     $tpDemanda = $vo->tipo;
     $isDemandaTipoContrato = $tpDemanda == dominioTipoDemanda::$CD_TIPO_DEMANDA_CONTRATO;
+    $dtassinatura = $vocontratoDemandaAtualizado->dtAssinatura;
+    $isContratoAssinado = isAtributoValido ($dtassinatura);
             
-    if($isDemandaTipoContrato && ($vocontratoDemanda == null || !isAtributoValido($vocontratoDemanda->dtAssinatura)) && $levantarExcecao){
-        throw new excecaoAtributoObrigatorio("Para análise completa, o contrato da demanda e sua assinatura devem ser informados.", null, $vo);
+    if($isDemandaTipoContrato && ($vocontratoDemandaAtualizado == null || !$isContratoAssinado) && $levantarExcecao){
+        throw new excecaoAtributoObrigatorio("Para análise completa de demanda de formalização contratual, o termo da demanda e sua assinatura devem ser informados.", null, $vo);
     }
-    $isEspecieContratoMater =  isMaterContrato($vocontratoDemanda);
-    $isContratoAssinado = isAtributoValido ( $vocontratoDemanda->dtAssinatura );
+    $isEspecieContratoMater =  isMaterContrato($vocontratoDemandaAtualizado);    
     $isDemandaContratoAlteracaoVLUnitario = $isDemandaTipoContrato
     && dominioTipoDemandaContrato::existePeloMenosUmaChaveColecaoNoArrayOuStrSeparador ( array_keys ( dominioTipoDemandaContrato::getColecaoAlteraVLUnitario () ), $vo->tpDemandaContrato );
     

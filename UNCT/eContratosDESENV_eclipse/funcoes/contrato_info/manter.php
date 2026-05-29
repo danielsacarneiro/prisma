@@ -172,13 +172,8 @@ function isFormularioValido() {
 	var isPendenciaPEI = isItemCheckBoxSelecionado("<?=$nmCampoPendenciasHtml?>", "<?=dominioAutorizacao::$CD_PENDENCIA_PEINTEGRADO?>");
 	if(campoContratoPEI != null){
 		var vlcampoContratoPEI = campoContratoPEI.value;
-		if(isAtributoValido(vlcampoContratoPEI) && !isPendenciaPEI){
-			var confirma = confirm("O contratoPEI inserido encontra-se vigente no sistema externo?");
-			if(!confirma){
-				//campoContratoPEI.value = "";
-				exibirMensagem("O campo somente deve ser preenchido em caso de regularidade no sistema externo, salvo existir indicação de pendência!");
-				return false;
-			}
+		if(isAtributoValido(vlcampoContratoPEI) && isPendenciaPEI){
+			exibirMensagem("Verifique se a pendência PEI foi sanada, atualizando as informações!");			
 		}			
 	}
 		
@@ -534,19 +529,8 @@ function iniciar(){
 	            echo " |Regramento: " . (new select(dominioLeiRegramentoPL::getColecao()))->getHtmlCombo(voContratoInfo::$nmAtrCdRegramentoPL,voContratoInfo::$nmAtrCdRegramentoPL, $vo->cdRegramentoPL, true, "camponaoobrigatorio", false, " required ");
 	            
 	            echo " |Estudo Técnico: " . $comboEstudoTecnico->getHtmlCombo(voContratoInfo::$nmAtrInEstudoTecnicoSAD,voContratoInfo::$nmAtrInEstudoTecnicoSAD, $vo->inEstudoTecnicoSAD, true, "camponaoobrigatorio", false, " onChange='' required ");
-	            
-	            echo " |".getTextoHTMLTagMouseOver("Classe.Reajuste", "Informe CCT mesmo que haja previsão de Montante B") . ":";	            
-	            /*echo $comboSimNao->getHtmlCombo(voContratoInfo::$nmAtrInMaoDeObra,voContratoInfo::$nmAtrInMaoDeObra, $vo->inMaoDeObra, true, "camponaoobrigatorio", false,
-	                    " onChange='formataFormClassificacao(this);' required ");*/
-	            $comboTpReajuste = new select(dominioClassificacaoReajuste::getColecao());
-	            //echo $comboTpReajuste->getHtmlCombo(voContratoInfo::$nmAtrInMaoDeObra,voContratoInfo::$nmAtrInMaoDeObra, $vo->inMaoDeObra, true, "camponaoobrigatorio", false," required ");
-	            
-
-	            $arrayClassifiReajuste = array(voContratoInfo::$nmAtrInMaoDeObra, voContratoInfo::$nmAtrInMaoDeObra, $vo->inMaoDeObra, true, true, "campoobrigatorio");
-	            echo $comboTpReajuste->getHtmlComboArray($arrayClassifiReajuste);	 	                
-	            
-	            echo exibirHTMLComboClasseObjetoContrato($vo, $nmfuncaoLoadClasseObjeto, $nmDivClasseObjeto);
-	            	            	            
+	            	            
+	            echo exibirHTMLComboClasseObjetoContrato($vo, $nmfuncaoLoadClasseObjeto, $nmDivClasseObjeto);	            	            	            
 	            ?>				
 				</TD>
 	        </TR>
@@ -649,6 +633,11 @@ function iniciar(){
 	            			maxlength="10"
 	            			>	            	
 	            	<?php 
+	            	echo " |".getTextoHTMLTagMouseOver("Classe.Reajuste", "Informe CCT mesmo que haja previsão de Montante B") . ":";
+	            	$comboTpReajuste = new select(dominioClassificacaoReajuste::getColecao());
+	            	$arrayClassifiReajuste = array(voContratoInfo::$nmAtrInMaoDeObra, voContratoInfo::$nmAtrInMaoDeObra, $vo->inMaoDeObra, true, true, "campoobrigatorio");
+	            	echo $comboTpReajuste->getHtmlComboArray($arrayClassifiReajuste);
+	            	
 	            	$comboIndiceReajuste = new select(dominioIndiceReajuste::getColecao());
 	            	echo "| Índice.Reajuste: " . $comboIndiceReajuste->getHtmlCombo(voContratoInfo::$nmAtrIndiceReajuste,voContratoInfo::$nmAtrIndiceReajuste, $vo->indiceReajuste, true, "camponaoobrigatorio", false, " onChange='' required ");
 	            	?>

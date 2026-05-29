@@ -213,7 +213,7 @@ include_once(caminho_util. "dominio.class.php");
 	
 	static function getColecaoTermosApostilamentos(){
 	    $retorno[] = self::$CD_ESPECIE_CONTRATO_APOSTILAMENTO;
-	    $retorno[] = self::$CD_ESPECIE_CONTRATO_TERMOQUITACAO;	    
+	    //$retorno[] = self::$CD_ESPECIE_CONTRATO_TERMOQUITACAO;	    
 	    return $retorno;
 	}
 	

@@ -216,17 +216,23 @@ async function publicar(funcao){
     	}
 	}
 
+	var forcarPublicacao = false;
+	var incluirContratacao = false;
+	if(isadmin && isPNCP){
+		forcarPublicacao = await meuConfirmPersonalizado("Deseja forçar publicação ainda que o termo já tenha sido publicado?");						
+	}	
+
+	incluirContratacao = await meuConfirmPersonalizado("Confirma inclusão da contratação acaso ela inexista?");
+	if(!incluirContratacao){
+		return false;
+	}
+
 	resultconfirm = false;
 	resultconfirm = await meuConfirmPersonalizado("A confirmação efetivará a publicação do termo no portal '"+funcao+"'. Deseja continuar?");
 	if(!resultconfirm){
 		return false;	 
 	} 
 
-	var forcarPublicacao = false;
-	if(isadmin && isPNCP){
-		forcarPublicacao = await meuConfirmPersonalizado("Deseja forçar publicação ainda que o termo já tenha sido publicado?");
-	}
-	
 	//return false;
     var url = "publicarSistemasExternos.php?forcarPublicacao="+forcarPublicacao+"&funcao=" + funcao + "&chave=" + chave + "&lupa=S";	
     abrirJanelaAuxiliar(url, true, false, false);	 

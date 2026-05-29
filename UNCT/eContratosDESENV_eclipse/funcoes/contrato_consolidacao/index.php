@@ -282,16 +282,14 @@ inserirInputsFormConsultar($numTotalRegistros);
 			</TR>
 			<TR>
 				<TH class="campoformulario" nowrap>Objeto:</TH>
-				<TD class="campoformulario" width="1%">
+				<TD class="campoformulario" width="1%" nowrap>
 				<INPUT type="text" id="<?=vocontrato::$nmAtrObjetoContrato?>" name="<?=vocontrato::$nmAtrObjetoContrato?>"  value="<?php echo($filtro->objeto);?>"  class="camponaoobrigatorio" size="20" >
 				<?php 
 				echo " |Regramento: " . (new select(dominioLeiRegramentoPL::getColecao()))->getHtmlCombo(voContratoInfo::$nmAtrCdRegramentoPL,voContratoInfo::$nmAtrCdRegramentoPL
 				        , $filtro->vocontratoinfo->cdRegramentoPL, true, "camponaoobrigatorio", false);				
-	            /*echo " |NLC? :" . $comboSimNao->getHtmlCombo(
-	            			filtroConsultarContratoConsolidacao::$ID_REQ_InNLC,
-	            			filtroConsultarContratoConsolidacao::$ID_REQ_InNLC,
-				            		$filtro->inNLC, true, "camponaoobrigatorio", false,
-				            	"");*/
+				echo " |Será.Prorrog.?:" . $comboSimNao->getHtmlCombo(voContratoInfo::$nmAtrInSeraProrrogado,
+				        voContratoInfo::$nmAtrInSeraProrrogado,
+				        $filtro->inSeraProrrogado, true, "camponaoobrigatorio", false, " ");
 				?>				
 				</TD>
                <TH class="campoformulario" nowrap width="1%">Valor.Global:</TH>
@@ -454,10 +452,7 @@ inserirInputsFormConsultar($numTotalRegistros);
 				);
 				echo $comboProrrogacaoContrato->getHtmlComboArray($arrayTemp);
 				echo "| Situação: ". $comboFiltroProrrogacaoConsolidacao->getHtmlCombo(filtroConsultarContratoConsolidacao::$nmAtrInProrrogacao,filtroConsultarContratoConsolidacao::$nmAtrInProrrogacao, $filtro->inProrrogacao, true, "camponaoobrigatorio", false,"");
-				echo "| Será prorrogado?:";
-				echo $comboSimNao->getHtmlCombo(voContratoInfo::$nmAtrInSeraProrrogado,
-						voContratoInfo::$nmAtrInSeraProrrogado,
-						$filtro->inSeraProrrogado, true, "camponaoobrigatorio", false, " ");
+				
 				echo "|" .  getTextoHTMLNegrito("Em.andamento?") . ":";
 				echo $comboSimNao->getHtmlCombo(filtroConsultarContratoConsolidacao::$ID_REQ_InTemDemandaProrrogacao,
 						filtroConsultarContratoConsolidacao::$ID_REQ_InTemDemandaProrrogacao,

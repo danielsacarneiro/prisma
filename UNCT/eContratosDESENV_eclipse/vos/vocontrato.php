@@ -1162,8 +1162,31 @@ include_once ("voProcLicitatorio.php");
 			$filtro->sqEspecie = $vocontrato->sqEspecie;
 		}
 		//var_dump($vocontrato);
-		return isContratoValido($vocontrato);
+		return $vocontrato->isContratoValido();
 	}
+	
+	/**
+	 *
+	 * @param vocontrato $voContrato
+	 * @param boolean $permiteInCaracteristicasVazio
+	 * @param boolean $isTermoSqEspecie99Valido
+	 * @return boolean
+	 */
+	function isContratoValido($permiteInCaracteristicasVazio=true, $isTermoSqEspecie99Valido = true) {
+	    $voContrato = $this;
+	    // so exibe contrato se tiver
+	    //$voContrato = new vocontrato();
+	    $istpValido = isAtributoValido($voContrato->tipo) && !is_numeric($voContrato->tipo);
+	    $retorno = $voContrato != null && isAtributoValido($voContrato->cdContrato) &&  $istpValido && isAtributoValido($voContrato->anoContrato);
+	    if(!$permiteInCaracteristicasVazio){
+	        $retorno = $retorno && isAtributoValido($voContrato->inCaracteristicas);
+	    }
+	    
+	    if(!$isTermoSqEspecie99Valido){
+	        $retorno = $retorno && intval($voContrato->sqEspecie) != 99;
+	    }
+	    return $retorno;
+	}	
 	
 	function getIdHiddenContratoChaveHTML($chaveopcional){
 		return $chaveopcional . constantes::$CD_CAMPO_SEPARADOR_CHAVES . $this->getValorChaveHTML();		

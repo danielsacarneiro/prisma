@@ -480,7 +480,7 @@ function criaVODocumentoArquivoFisico($vodoc, $vocontrato,$caminhoOrigemLocal, $
     $vodoc->link = $nmarquivoDestino;
     $dbdoc = new dbDocumento();
     $vodoc = $dbdoc->incluir($vodoc);
-    varDumpAdmin($log . "<br>" . $vodoc->getMensagemComplementarTelaSucesso());
+    //varDumpAdmin($log . "<br>" . $vodoc->getMensagemComplementarTelaSucesso());
     
     return array($vodoc, $sucesso, $log);
 }

@@ -53,28 +53,41 @@ Class colunaPlanilha extends multiplosConstrutores{
 		$this->voATrazerNaBiblioteca = new $voImportar();
 	}*/
 		
+	/**
+	 * 
+	 * @param array $registro
+	 * @param string $nmatributo
+	 */
+	function getValorCampoRegistroPorAtributo($registro, $nmatributo){
+	    if(array_key_exists($nmatributo, $registro)){
+	        $retorno = $registro[$this->nmAtributo];
+	    }	    
+	    return $retorno;
+	}
+	
 	function getValorCampoRegistro($registro){
 		$nmatributo = $this->nmAtributo;
 		$isvariosatributos = is_array($nmatributo);
-		
+				
 		if(!$isvariosatributos){
-			$retorno = $registro[$this->nmAtributo];
+		    $valorRegistroAtributo = $this->getValorCampoRegistroPorAtributo($registro, $this->nmAtributo);
+		    
+		    $retorno = $valorRegistroAtributo;
 			if(isAtributoValido($this->nmClasseDominio)){
 				$dominio = new $this->nmClasseDominio();
-				$retorno = $dominio->getDescricao($registro[$this->nmAtributo]);
+				$retorno = $dominio->getDescricao($valorRegistroAtributo);
 			}else if($this->tpDado == colunaPlanilha::$TP_DADO_MOEDA){
-				$retorno = getMoeda($registro[$this->nmAtributo]);
+			    $retorno = getMoeda($valorRegistroAtributo);
 			
 			}else if($this->tpDado == colunaPlanilha::$TP_DADO_STRING){
-				$retorno = getVarComoString($registro[$this->nmAtributo]);
-				//$retorno = "\"" . $registro[$this->nmAtributo] . "\"";
+			    $retorno = getVarComoString($valorRegistroAtributo);
 						
 			}else if($this->tpDado == colunaPlanilha::$TP_DADO_CONSTANTE){
 					$retorno = $this->nmAtributo;
 					
 			}else if(isAtributoValido($this->funcaoAExecutar)){
 				$funcao = $this->funcaoAExecutar;
-				$retorno = $funcao($registro[$this->nmAtributo]);
+				$retorno = $funcao($valorRegistroAtributo);
 			}
 		}else{
 			$conector = ".";

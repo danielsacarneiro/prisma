@@ -37,17 +37,7 @@ function isTermoRerra($vo){
  * @return boolean
  */
 function isContratoValido($voContrato, $permiteInCaracteristicasVazio=true, $isTermoSqEspecie99Valido = true) {
-	// so exibe contrato se tiver
-	//$voContrato = new vocontrato();
-    $istpValido = isAtributoValido($voContrato->tipo) && !is_numeric($voContrato->tipo);
-    $retorno = $voContrato != null && isAtributoValido($voContrato->cdContrato) &&  $istpValido && isAtributoValido($voContrato->anoContrato);
-	if(!$permiteInCaracteristicasVazio){
-		$retorno = $retorno && isAtributoValido($voContrato->inCaracteristicas); 
-	}
-	
-	if(!$isTermoSqEspecie99Valido){
-	    $retorno = $retorno && intval($voContrato->sqEspecie) != 99;
-	}
+    $retorno = $voContrato != null && $voContrato->isContratoValido($permiteInCaracteristicasVazio, $isTermoSqEspecie99Valido);
 	return $retorno;
 }
 function getContratoDet($voContrato, $detalharContratoInfo = false, $isDetalharChaveCompleta=false, $isSemTagHtml=false) {
@@ -527,31 +517,30 @@ function getInfoContratoEnvioSADPGEDemanda($arrayparam){
 	    $isAdesaoARP = isContratoARPArray(array($voContratoInfoPK), false);	     
 		//varDumpAdmin($voContratoInfoPK);
 		if($isAdesaoARP){
-			//echoo("FUNCIONA");
-			$filtroARP = new filtroManterARP(false);
-			//$voContratoInfoPK = new voContratoInfo();
-			$voarp = $voContratoInfoPK->voarp;
-			 			
+			$voarp = $voContratoInfoPK->voarp;			 			
 			try {
-			    $registroArp = $voarp->dbprocesso->consultarPorChaveTela($voarp, false);
+			    $registroArp = $voarp->dbprocesso->consultarPorChaveTela($voarp, false);	
+			    
+			    //varDumpAdmin($registroArp);
+			    $voarp->getDadosBanco($registroArp);
+			    
+			    $voorgao = new voorgao();
+			    $voorgao->getDadosBanco($registroArp);
+			    $incaractOrgao = $voorgao->inCaracteristicas;
+			    $incaracARP = $voarp->inCaracteristicas;
+			    
+			    $isAdesaoATAOrgaoExterno = existeItemNoArrayOuString(dominioCaracteristicasGestor::$CD_ORGAO_EXTERNO_PE, $incaractOrgao);
+			    
+			    $dtVigenciaInicioARP = $voarp->dtVigenciaInicio;
+			    $dtVigenciaInicioARPhtml = getData($dtVigenciaInicioARP);
+			    $isARPCorporativa = existeItemNoArrayOuString(dominioCaracteristicasARP::$CD_CONTRATO_ARP_CORPORATIVA, $incaracARP);
+			    $isARPVigente2023 = $isARPCorporativa && isAtributoValido($dtVigenciaInicioARP) && isDataFimMaiorDataInicio("01/01/2023", $dtVigenciaInicioARPhtml, true);
+			    
+			} catch (excecaoChaveRegistroInexistente $e) {
+			    echo "<br>Erro exibindo ARP: Verifique se a ARP foi incluída corretamente em " . getLinkPesquisaVO($voContratoInfoPK);
 			} catch (Exception $e) {
 			    echo "<br>Erro exibindo ARP: " . $e->getMessage();
 			}
-			
-			//varDumpAdmin($registroArp);
-			$voarp->getDadosBanco($registroArp);
-			
-			$voorgao = new voorgao();
-			$voorgao->getDadosBanco($registroArp);
-			$incaractOrgao = $voorgao->inCaracteristicas;
-			$incaracARP = $voarp->inCaracteristicas;
-			
-			$isAdesaoATAOrgaoExterno = existeItemNoArrayOuString(dominioCaracteristicasGestor::$CD_ORGAO_EXTERNO_PE, $incaractOrgao);
-			
-			$dtVigenciaInicioARP = $voarp->dtVigenciaInicio;
-			$dtVigenciaInicioARPhtml = getData($dtVigenciaInicioARP);
-			$isARPCorporativa = existeItemNoArrayOuString(dominioCaracteristicasARP::$CD_CONTRATO_ARP_CORPORATIVA, $incaracARP);
-			$isARPVigente2023 = $isARPCorporativa && isAtributoValido($dtVigenciaInicioARP) && isDataFimMaiorDataInicio("01/01/2023", $dtVigenciaInicioARPhtml, true);
 		}
 		
 		$isContratoCredenciamento = $voContratoInfoPK->inCredenciamento == constantes::$CD_SIM;

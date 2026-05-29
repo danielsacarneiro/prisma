@@ -553,12 +553,9 @@ class dbContratoEventoItem extends dbprocesso {
 				$voitem->normalizarValoresHTML();
 				$this->validarInclusao ( $voitem );
 				
-				//$voitem = new voContratoEventoItem();
-				/*if($voitem->cdItem == 5571839){
-				    varDumpAdmin($voitem->toString());  
-				}*/
-				//throw new excecaoGenerica("CONFIRME SE O ITEM É O DESEJADO: " . $voitem->toString());
-				parent::incluir($voitem);				
+				parent::incluir($voitem);
+				//VER SE ESSA ALTERACAO CAUSOU ALGUM IMPACTO
+				//$this->incluirUmItem($voitem, false, false);
 			}
 			
 			//$vocontratoevento = new voContratoEvento();

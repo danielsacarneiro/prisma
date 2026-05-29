@@ -318,7 +318,7 @@ function iniciar(){
 			$nmTextARP = voarp::$nmAtrARP;
 			$textoARP = $vo->arp;
 			?>
-	            <TH class="campoformulario" nowrap><?=getTextoHTMLTagMouseOver("ARP", "Informe o número completo da ATA, conforme determinado no PL")?>:</TH>
+	            <TH class="campoformulario" nowrap><?=getTextoHTMLTagMouseOver("ARP", "Informe a numeração completa da ATA usada no PEI, conforme TERMO DE APROVAÇÃO DE CONSUMO doc.ex. 85599830 ")?>:</TH>
 	            <TD class="campoformulario" width="1%" colspan=3>
 	            <INPUT type="text" id="<?=$nmTextARP?>" name="<?=$nmTextARP?>"  value="<?php echo($textoARP);?>"  
 	            class="campoobrigatorio" size="50" required>	            

@@ -479,42 +479,6 @@ class ObjetoArquivo {
     }
 }
 
-// ==========================================
-// EXEMPLOS DE USO PRÁTICO
-// ==========================================
-
-// Cenário A: Instanciando a partir do seu arquivo local do XAMPP
-/*$caminhoOrigemLocal = "C:/xampp/htdocs/wordpress/UNCT/eContratosDESENV_eclipse/Documentos/Publicação/PNCP/teste.pdf";
-$arquivoLocal = ObjetoArquivo::criarDeCaminhoLocal($caminhoOrigemLocal);
-
-if ($arquivoLocal) {
-    echo "Processando arquivo local: " . $arquivoLocal->getNome() . "<br>";
-    
-    // Define onde quer salvar a cópia dentro do servidor
-    $destinoFinal = __DIR__ . "/uploads/copia_teste.pdf";
-    
-    if ($arquivoLocal->salvarEm($destinoFinal)) {
-        echo "Sucesso: O arquivo local foi copiado para o servidor em: " . $destinoFinal;
-    } else {
-        echo "Erro ao copiar o arquivo local.";
-    }
-}
-
-echo "<hr>";
-
-// Cenário B: Instanciando a partir de um Formulário Web (Se existisse o $_FILES['input_pdf'])
-$arquivoForm = ObjetoArquivo::criarDeFormulario('input_pdf');
-
-if ($arquivoForm) {
-    echo "Processando upload de formulário: " . $arquivoForm->getNome() . "<br>";
-    
-    $destinoFinalForm = __DIR__ . "/uploads/" . $arquivoForm->getNome();
-    if ($arquivoForm->salvarEm($destinoFinalForm)) {
-        echo "Sucesso: O upload do formulário foi movido com segurança!";
-    }
-}*/
-
-
 function removeArquivo($enderecoArquivo) {	
 	//var_dump($arquivo);
 	if (isAtributoValido($enderecoArquivo)) {

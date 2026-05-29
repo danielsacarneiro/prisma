@@ -8,30 +8,6 @@ try{
 
 	$texto = @$_POST[vocontrato::$nmAtrObservacaoContrato];
 	$datahtmlpublicacao = @$_POST[vocontrato::$nmAtrDtPublicacaoContrato];
-	
-	/*$chaveDocLupa = @$_POST[voDocumento::getNmTabela()];
-	$chaveDocLupaMascara = @$_POST[voDocumento::$nmAtrSq];
-	
-	$temDocLupa = isAtributoValido($chaveDocLupa) && isAtributoValido($chaveDocLupaMascara);
-	if($temDocLupa){
-	    $vodoc = new voDocumento();
-	    $vodoc->getVOExplodeChaveParam($chaveDocLupa);
-	    $dbdoc = new dbDocumento();
-	    $vodoc = $dbdoc->consultarPorChaveVO($vodoc);
-	    
-	    $endereco = $vodoc->getEnderecoTpDocumento();
-	    $arquivo = file($endereco);
-	    
-	    varDumpAdmin($endereco);
-	    varDumpAdmin($arquivo);
-	        
-	    
-	    $parser = new Parser();
-	    $pdf    = $parser->parseFile($endereco);	    
-	    $text = $pdf->getText(); // Extrai todo o texto do PDF
-	    varDumpAdmin($text);
-	}	
-	throw new excecaoGenerica("calma");*/
 		
 	$arquivoARRAY = getArquivoUpLoadValidoArray(voDocumento::$ID_REQ_FILE_UPLOAD, false);
 	$arquivo = $arquivoARRAY[1];

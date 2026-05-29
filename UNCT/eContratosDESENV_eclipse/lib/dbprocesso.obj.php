@@ -1915,8 +1915,8 @@ class dbprocesso {
 	
 	/**
 	 * 
-	 * @param STRING $voentidade
-	 * @param STRING $pArrayNmAtributos
+	 * @param voentidade $voentidade
+	 * @param array $pArrayNmAtributos
 	 * @param string $pComControleTransacao
 	 * @throws excecaoGenerica
 	 * @return NULL|STRING
@@ -1940,7 +1940,7 @@ class dbprocesso {
 		}
 		//$voentidade = new voContratoInfo();
 		$voentidade->setAlterarEspecifico(true);
-		$msgComplementar = $voentidade->getMsgComplementarRetornoTela();
+		//$msgComplementar = $voentidade->getMsgComplementarRetornoTela();
 	
 		$dbVO = $voentidade->dbprocesso;
 		$dbVO->cDb = $this->cDb;
@@ -1959,7 +1959,8 @@ class dbprocesso {
 			}
 		}		
 				
-		$msgComplementar .= "<br>" . "Atributo(s) ENTIDADE '". $voentidade->getTituloJSP()."' alterado(s) especificamente:" . $atributos; 
+		//$msgComplementar .= "<br>" . "Atributo(s) ENTIDADE '". $voentidade->getTituloJSP()."' alterado(s) especificamente:" . $atributos; 
+		$msgComplementar .= "<br>ATENCAO!! VER SE FUNCIONOU A MUDANCA DAS MSGS!!<BR>" . "Atributo(s) ENTIDADE '". $voentidade->getTituloJSP()."' alterado(s) especificamente:" . $atributos;
 		$voentidade->acrescentarMsgComplementarRetornoTela($msgComplementar);
 		
 		$votemp = $voentidade;		

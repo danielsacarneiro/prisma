@@ -432,7 +432,7 @@ function enviarEmail($assuntoParam, $mensagemParam, $enviarEmail=true, $listaEma
 	
 	$isIncluirIncludeConfig = !$levantarExcecao;
 	//varDumpAdmin($listaEmail);
-	if(!isAtributoValido($listaEmail) || isColecaoVazia($listaEmail)){		
+	if(!isAtributoValido($listaEmail) || isColecaoSemQualquerValor($listaEmail)){		
 		throw new excecaoGenerica("Destinatário email inválido.");
 		//$listaEmail = email_sefaz::getListaEmailJuridico ();
 	}

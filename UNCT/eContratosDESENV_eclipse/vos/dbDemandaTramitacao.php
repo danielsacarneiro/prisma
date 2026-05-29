@@ -560,7 +560,7 @@ class dbDemandaTramitacao extends dbprocesso {
 			//}
 				
 			// a transacao ja eh controlada acima
-			$this->incluirDemandaTramitacaoSEMControleTransacao ( $vo, null, true ); 
+			$this->incluirDemandaTramitacaoSEMControleTransacao ( $vo, new vocontrato(), true );
 			
 			enviarEmailResponsavel($vo, $voDemanda);
 			
@@ -586,10 +586,10 @@ class dbDemandaTramitacao extends dbprocesso {
 		return $voDemanda;
 	}
 	
-	function validarGenerico($vo){
+	function validarGenerico($vo, $vocontratoInfo = null, &$voContratoDemandaAtualizado = null){
 		$dbdemanda = new dbDemanda();
-		$dbdemanda->cDb = $this->cDb;
-		$dbdemanda->validarGenerico($vo);
+		$dbdemanda->copiarConexao($this);
+		$dbdemanda->validarGenerico($vo, $vocontratoInfo, $voContratoDemandaAtualizado);
 	}
 	
 	function validarTramitacaoSetor($cdSetor) {
@@ -607,7 +607,7 @@ class dbDemandaTramitacao extends dbprocesso {
 		$this->validarGenerico($vo);
 	}
 	
-	function validarEncaminhamento($vo, $vocontratoatualizado = null, $isInclusao=false) {
+	function validarEncaminhamento($vo, &$vocontratoatualizado = null, $isInclusao=false) {
 		$this->validarGenerico($vo, null, $vocontratoatualizado);
 		
 		$dbUsuarioInfo = new dbUsuarioInfo();
@@ -1564,8 +1564,12 @@ class dbDemandaTramitacao extends dbprocesso {
 		//se for FALSE, eh porque ja passou por esse trecho e nao precisa passar de novo		
 
 		//so vai controlar transacao se $isTramitacaoPrincipal == TRUE
-		//por seguranca se $isTramitacaoPrincipal = FALSE, setar o $comControleTransacao para FALSE		
-		//$vo = new voDemandaTramitacao();
+		//por seguranca se $isTramitacaoPrincipal = FALSE, setar o $comControleTransacao para FALSE
+		
+	            if($vocontratoatualizado == null){
+	                $vocontratoatualizado = new vocontrato();
+	            }
+	            
 		$vousuinfo = $vo->voUsuarioInfo;
 		$controlarTRANSACAO = $comControleTransacao && $isTramitacaoPrincipal; 
 		// Start transaction
@@ -1606,9 +1610,7 @@ class dbDemandaTramitacao extends dbprocesso {
 					if($vodoctemp != null){
 						$voDemandaPaiAlterar->voDoc = clone $vodoctemp;
 					}
-					$voDemandaPaiAlterar->dbprocesso->cDb = $this->cDb;
-					//$log = "ID conexao " . $this->cDb->getIdConexao() . "<br>";
-					//$vo->acrescentarMsgComplementarRetornoTela($log);
+					$voDemandaPaiAlterar->dbprocesso->copiarConexao($this);
 					
 					$voDemandaPaiAlterar->limparMsgComplementarRetornoTela();					
 					$isAlteracaoEspecificaVOPAI = !isColecaoVazia($arrayNomesAtributosVOPAIAAlterar);
@@ -1675,7 +1677,7 @@ class dbDemandaTramitacao extends dbprocesso {
 				if(getAtributoComoBooleano($vo->inEnvioEmailApoio)){
 					//$assunto = "Solicitação APOIO/ANALISTA";
 					$assunto = "ATENÇÃO LEITURA OBRIGATÓRIA";
-					$this->enviarEmailPadraoApoio($vo, $assunto);  
+					$this->enviarEmailPadraoApoio($vo, $assunto);					
 				}
 								
 				$this->confirmarEnvioEmailTramitacao($vo);				
@@ -1690,7 +1692,7 @@ class dbDemandaTramitacao extends dbprocesso {
 	
 	/**
 	 * email quando houver despacho direcionado ao apoio
-	 * @param string $vo
+	 * @param voDemandaTramitacao $vo
 	 * @param string $assunto
 	 */
 	function enviarEmailPadraoApoio($vo, $assunto){
@@ -1710,16 +1712,15 @@ class dbDemandaTramitacao extends dbprocesso {
 						}
 					}					
 				}catch(Exception $ex){			
-					$mensagem .= $log = getTextoHTMLDestacado("<br>ATENÇÃO: Email dos responsáveis consultados inválidos|" . $ex->getMessage());
+					$log .= getTextoHTMLDestacado("<br>ATENÇÃO: Email dos responsáveis consultados inválidos|" . $ex->getMessage());
 				}
 			
-		if(isColecaoVazia($listaEmailTemp)){
+		if(isColecaoSemQualquerValor($listaEmailTemp)){
 			$log .= getTextoHTMLDestacado("<br>ATENÇÃO: lista de email vazia.");					
 		}else{
 			//$listaEmailTemp[] = email_sefaz::$REMETENTE_CHEFE_UNCT;
-			//$listaEmailTemp[] = email_sefaz::$REMETENTE_GERENTE_GEAC;
-			
-			$arraytemp = $this->enviarEmailDespacho($assunto, $mensagem, $listaEmailTemp);
+			//$listaEmailTemp[] = email_sefaz::$REMETENTE_GERENTE_GEAC;			
+			$arraytemp = $this->enviarEmailDespacho($assunto, $mensagem, $listaEmailTemp); 
 		 
 			$enviado = $arraytemp[0];			
 			if(!$enviado){
@@ -1727,9 +1728,9 @@ class dbDemandaTramitacao extends dbprocesso {
 			}else{
 				$log .= "<br>".getMsgHTMLSucesso("Email enviado com sucesso aos responsáveis pela demanda.");
 			}
-		}								
-				
-		$vo->setMsgComplementarRetornoTela("<br>$log", false);		
+		}		
+					
+		$vo->acrescentarMsgComplementarRetornoTela("<br>$log");		
 	}
 	
 	/**
@@ -1793,7 +1794,7 @@ class dbDemandaTramitacao extends dbprocesso {
 		return $log;
 	}
 			
-	function incluirDemandaTramitacaoSEMControleTransacao($vo, $vocontratoatualizado = null, $isInclusao=false) {
+	function incluirDemandaTramitacaoSEMControleTransacao($vo, &$vocontratoatualizado = null, $isInclusao=false) {
 		// echo "codigo demandatramitacao: " . $vo->cd;
 		if ($vo->temTramitacaoParaIncluir ()) {
 			

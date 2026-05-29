@@ -280,6 +280,7 @@ CREATE TABLE contrato_info (
     in_desativado CHAR(1) NOT NULL DEFAULT 'N',
     
     CONSTRAINT pk PRIMARY KEY (ct_exercicio, ct_numero, ct_tipo),
+    UNIQUE KEY pk_PEI (ctinf_contratopeintegrado),
     CONSTRAINT fk_interveniente FOREIGN KEY (ctinf_cd_orgao_interveniente) REFERENCES gestor (gt_cd) 
 	ON DELETE RESTRICT
 	ON UPDATE RESTRICT,
@@ -290,6 +291,8 @@ CREATE TABLE contrato_info (
 	ON DELETE RESTRICT
 	ON UPDATE RESTRICT
 );
+
+ALTER TABLE contrato_info ADD CONSTRAINT pk_PEI UNIQUE (ctinf_contratopeintegrado);
 
 ALTER TABLE contrato_info ADD CONSTRAINT fk_interveniente FOREIGN KEY (ctinf_cd_orgao_interveniente) REFERENCES gestor (gt_cd) 
 	ON DELETE RESTRICT

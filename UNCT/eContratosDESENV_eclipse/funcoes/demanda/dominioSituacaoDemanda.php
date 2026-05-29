@@ -166,6 +166,7 @@ Class dominioSituacaoDemanda extends dominio{
 	static function getColecaoPermiteAlteracaoSistemasExternos(){
 	    return array(
 	            self::$CD_SITUACAO_AGUARDANDO_LICON,
+	            self::$CD_SITUACAO_EM_PUBLICACAO,
 	            self::$CD_SITUACAO_DEMANDA_ASSINATURA,
 	    );
 	}

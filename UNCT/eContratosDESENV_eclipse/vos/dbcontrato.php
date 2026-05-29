@@ -338,6 +338,8 @@ class dbcontrato extends dbprocesso {
         $arrayColunasRetornadas[] = "$nmTabDemandaContratoATUAL.".voDemandaTramDoc::$nmAtrAnoDemanda;
         $arrayColunasRetornadas[] = "$nmTabDemandaContratoATUAL.". voDemandaTramDoc::$nmAtrCdDemanda;                
         $arrayColunasRetornadas[] = voDemanda::$nmAtrInCaracteristicas;
+        $arrayColunasRetornadas[] = voDemanda::$nmAtrCdPessoaRespUNCT;
+        $arrayColunasRetornadas[] = voDemanda::$nmAtrCdPessoaRespApoio;
         
         $nmtabeladoctram = voDemandaTramDoc::getNmTabela();
         $nmtabeladoc = voDocumento::getNmTabela();

@@ -425,8 +425,9 @@ class acessoPNCP extends acessoSistemasExternos{
                     <br>Flag é contrato de ARP '$isARP' "
                     . "<br>InCaracteristicas ARP '$inCaracteristicasARP'");*/
             
+            $isPublicacaoIncompletaPNCP = existeItemNoArrayOuString(dominioCaracteristicasDemanda::$CD_INTEGRACAO_INCOMPLETA_PNCP, $vodemanda->inCaracteristicas);
             $frutoAdesao = false;
-            if($isARP){
+            if($isARP && !$isPublicacaoIncompletaPNCP){
                 //sequencial da ATA no PNCP
                 $retorno["sequencialAta"]= $registro[voContratoInfo::$NmAtrSequencialAtaPNCP];                              
                 $isNaoParticipante = existeItemNoArrayOuString(dominioCaracteristicasARP::$CD_UG_PARTICIPANTE_NAO, $inCaracteristicasARP);
