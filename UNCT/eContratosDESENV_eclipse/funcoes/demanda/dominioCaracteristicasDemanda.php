@@ -7,7 +7,7 @@ class dominioCaracteristicasDemanda extends dominio {
 	static $DS_NAO_VALIDA_DOCS = "Não.valida.docs.";
 
 	static $CD_INTEGRACAO_ISOLADA_PNCP = "IP";
-	static $DS_INTEGRACAO_ISOLADA_PNCP = "PNCP.isolado";
+	static $DS_INTEGRACAO_ISOLADA_PNCP = "PNCP.Econti";
 	
 	static $CD_INTEGRACAO_INCOMPLETA_PNCP = "II";
 	static $DS_INTEGRACAO_INCOMPLETA_PNCP = "Integração.Incompleta.PNCP";

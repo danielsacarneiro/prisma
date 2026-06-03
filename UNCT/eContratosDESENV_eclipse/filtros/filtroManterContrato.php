@@ -363,8 +363,12 @@ class filtroManterContrato extends filtroManter {
 			$conector = "\n AND ";
 		}
 		
-		$isTrazerApostSeProrrog = $this->isTrazerApostSeProrrog;		
-		if ($this->cdEspecie != null && !$this->isAtributoArrayVazio($this->cdEspecie)) {
+		$isTrazerApostSeProrrog = $this->isTrazerApostSeProrrog;
+		//permite trazer prorrog de apost apenas se o cdEspecie nao tiver sido setado como um unico termo, quando nesse caso o retorno trarah exatamente a especie solicitada
+		//RASTREAR PQ O VALOR PADRAO EH TRUE para $isTrazerApostSeProrrog, QUANDO DEVERIA SER FALSE
+		$isTrazerApostSeProrrog = $isTrazerApostSeProrrog && (!isAtributoValido($this->cdEspecie) || is_array($this->cdEspecie));		
+		
+		if (isAtributoValido($this->cdEspecie) && !$this->isAtributoArrayVazio($this->cdEspecie)) {
 		    $nmatributoAlter = "$nmTabela." . vocontrato::$nmAtrCdEspecieContrato;
 			$comparar = " = '" . $this->cdEspecie . "'";
 			
@@ -385,6 +389,8 @@ class filtroManterContrato extends filtroManter {
 			    $sqlFiltrotemp = "($sqlFiltrotemp $filtroAlter)";
 			}
 			
+			//throw new excecaoAtributoInvalido($sqlFiltrotemp);
+			
 			$filtro = $filtro . $conector . $sqlFiltrotemp;
 			
 			$conector = "\n AND ";
@@ -400,7 +406,7 @@ class filtroManterContrato extends filtroManter {
 				
 			$conector = "\n AND ";
 		}
-		
+		 
 		if ($this->sqEspecie != null) {
 			$filtro = $filtro . $conector . $nmTabela . "." . vocontrato::$nmAtrSqEspecieContrato . "= " . getVarComoNumero($this->sqEspecie);
 			$conector = "\n AND ";

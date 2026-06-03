@@ -249,7 +249,7 @@ function getContratoDetalhamentoParam($arrayParametro) {
 			$voContratoInfoPK->getDadosBanco($colecao);
 		}catch (excecaoChaveRegistroInexistente $ex){
 				//echooAdmin($ex->getMessage());
-			echo "<br>".getTextoHTMLDestacado("Para exibir informações complementares, realize o cadastro completo das informações GERAIS do contrato");
+		    echo "<br>".getTextoHTMLDestacado("Para exibir informações complementares, realize o cadastro completo das informações GERAIS do contrato")."<br>";
 		}		
 				
 		if ($temLupa) {			
@@ -514,7 +514,8 @@ function getInfoContratoEnvioSADPGEDemanda($arrayparam){
 	//$voContratoInfoPK = new voContratoInfo();
 	if($voContratoInfoPK != null){		
 		//$isAdesaoARP = isContratoAdesaoARP($voContratoInfoPK, false);
-	    $isAdesaoARP = isContratoARPArray(array($voContratoInfoPK), false);	     
+	    $isAdesaoARP = isContratoARPArray(array($voContratoInfoPK), false);
+	    
 		//varDumpAdmin($voContratoInfoPK);
 		if($isAdesaoARP){
 			$voarp = $voContratoInfoPK->voarp;			 			
@@ -1356,10 +1357,19 @@ function consultarContratosPAAP($voPAAP) {
  * @param vocontrato$vocontrato
  * @return array
  */
-function consultarDadosContratoSistemasExternos($vocontrato, $levantarExcecao=true) {
-    return consultarDadosSistemasExternos($vocontrato, null, $levantarExcecao);
+function consultarDadosContratoSistemasExternos($vocontrato, $levantarExcecao=true, $dbconexaoopcional=null) {
+    return consultarDadosSistemasExternos($vocontrato, null, $levantarExcecao, $dbconexaoopcional);
 }
-function consultarDadosSistemasExternos($vocontrato, $tpDocDemandaContrato=null, $levantarExcecao=true) {
+
+/**
+ * 
+ * @param vocontrato $vocontrato
+ * @param string $tpDocDemandaContrato
+ * @param boolean $levantarExcecao
+ * @param dbprocesso $dbconexaoopcional 
+ * @return array
+ */
+function consultarDadosSistemasExternos($vocontrato, $tpDocDemandaContrato=null, $levantarExcecao=true, $dbconexaoopcional=null) {
     $filtro = new filtroManterContrato(false);
     
     if(!isContratoValido($vocontrato)){
@@ -1379,6 +1389,9 @@ function consultarDadosSistemasExternos($vocontrato, $tpDocDemandaContrato=null,
     $filtro->inDesativado = "N";   
     
     $db = new dbcontrato();
+    if($dbconexaoopcional != null){
+        $db->copiarConexao($dbconexaoopcional);
+    }
     $colecao = $db->consultarDadosContratoSistemasExternos(array($filtro));
     
     if($levantarExcecao){
@@ -1386,7 +1399,7 @@ function consultarDadosSistemasExternos($vocontrato, $tpDocDemandaContrato=null,
             throw new excecaoConsultaVazia("Consulta envio Sistema Externo vazia!");
         }else if(sizeof($colecao)>1){
             //varDumpAdmin($colecao);
-            throw  new excecaoMaisDeUmRegistroRetornado("Operação não permitida: mais de um contrato encontrado para ao Sistema Externo!");
+            throw  new excecaoMaisDeUmRegistroRetornado("Operação não permitida: mais de um contrato encontrado para ao Sistema Externo!", 0, null, $vocontrato);
         }
     }
     
@@ -1843,10 +1856,10 @@ function getContratoMaterVO($vocontrato, $levantarexcecao= true, $consultaBase =
 	//echo $vocontrato->toString();
 	try{
 	    if($consultaBase){
-    		$registro = getContratoMater($vocontrato);	
+	        $registro = getRegistroContratoMater($vocontrato);	
     		if($registro != null){
     			$retorno = new vocontrato();
-    			$retorno->getDadosBanco($registro[0]);
+    			$retorno->getDadosBanco($registro);
     			//varDumpAdmin($registro[0]);
 		     }
 	    }else{
@@ -1965,7 +1978,13 @@ function getContratoTermoAnterior($vocontrato, $isTpVigenciaMAxSq=false, $inTraz
         $retorno = getContratoVigentePorArray($pArray, $isLevantarExcecao);        
     } catch (excecaoChaveRegistroInexistente $e) {
         $isRerra = isTermoRerra($vocontrato);
-        if($isRerra){
+        $incaracContrato = $vocontrato->inCaracteristicas;
+        $isnaovalidatamodvigencia = existeItemNoArrayOuString(dominioCaracteristicasContrato::$CD_NAO_VALIDA_DATA, $incaracContrato) 
+        && existeItemNoArrayOuString(dominioCaracteristicasContrato::$CD_TIPO_ALTERACAO_VIGENCIA, $incaracContrato);
+        //Em 03.06.2026 SITUACAO MUITO ESPECIFICA QUE OCORREU COM O SEI 002.2025.SEFAZ.001
+        //quando a SAD autorizou retroagir o contrato pra antes da data de assinatura original
+        $isTermoSADGenerico = $vocontrato->tipo == dominioTipoContrato::$CD_TIPO_ADESAO_SAD && $isnaovalidatamodvigencia;
+        if($isRerra || $isTermoSADGenerico){
             $pArray[1] = $vocontrato->dtAssinatura;
             $retorno = getContratoVigentePorArray($pArray, $isLevantarExcecao);            
         }else{
@@ -3836,7 +3855,11 @@ function validaDemandaContratoEvento($vocontrato, $voDemanda, $isFechamentoDeman
 	$isTpDemandaEXCLUSIVAMENTEContratoOutros = $tpDemandaContratoTemp == dominioTipoDemandaContrato::$CD_TIPO_OUTROS;
 	
 	$dbcontratoinfo = new dbContratoInfo();
-	$vocontratoinfo = $dbcontratoinfo->consultarPorChaveVO($vocontrato->getVOContratoInfo());
+	try {
+	    $vocontratoinfo = $dbcontratoinfo->consultarPorChaveVO($vocontrato->getVOContratoInfo());
+	} catch (Exception $e) {
+	    $vocontratoinfo = new voContratoInfo();
+	}	
 	
 	//$vocontrato = new vocontrato();
 	//$vocontratoinfo = new voContratoInfo();
@@ -3856,7 +3879,7 @@ function validaDemandaContratoEvento($vocontrato, $voDemanda, $isFechamentoDeman
 		$voDemanda->setMsgComplementarRetornoTela("Contrato do tipo '".dominioTipoContrato::getDescricao($vocontrato->tipo)."' não exige validação completa.", false);
 	}
 		
-	$isValidarItensContrato = !$isExcecaoContratoValidacao && ($isdemandacomevento || validarItensContrato($vocontrato, null, true, $isFechamentoDemanda));
+	$isValidarItensContrato = !$isExcecaoContratoValidacao && ($isdemandacomevento || validarItensContrato($vocontrato, $vocontratoinfo, true, $isFechamentoDemanda));
 	
 	//trouxe a validacao para fora do if para testar
 	$registro = validarCaracteristicasDemandaContrato($vocontrato, $voDemanda);
@@ -4674,7 +4697,7 @@ function getPercentuaisExecucaoContratoSimples($vocontratoinfo, $vlMaterAtualiza
             
             $vlItemMATERTemp = $voitemMater->vlItem;            
             $vlItemMATERAtualizado = $voitemMaterAtualizado->vlItem;            
-            //varDumpAdmin(array_diff_key($array1, $arrayEvolucao));
+            //varDumpAdmin($vlItemMATERAtualizado);
             //varDumpAdmin("$qtdEventosPorItemAtual < $qtdEventosPorItemInicial");
             //LOGICA ERRADA: aqui diz que se o qtd de eventos de 1 item for menor que o de outro (qq q seja), sera SUPRESSAO
             //mas esquece de analisar a sequencia, pq mesmo com 1 evento a menos, esse item pode ter sido acrescido de forma qualitativa - ENTAO NAO FUNCIONA
@@ -4819,7 +4842,6 @@ function getPercentuaisExecucaoContratoSimples($vocontratoinfo, $vlMaterAtualiza
             $issomarlote = $chaveitemAtual != $chaveitem;
             if($issomarlote){
                 //PARA CALCULAR O VALOR DO LOTE, por isso nao se usa aqui o qtdreferencial
-                //$arrayLoteMater = acumularSomaPorLote($sqloteItem, $vlItemMATERTemp, $arrayLoteMater);
                 if(!$isAcresciomQLTItem){
                     //se o item foi acrescido qualitativo, nao vai compor o MATER
                     $arrayLoteMater = acumularSomaPorLote($sqloteItemMATER, $vlItemMATERAtualizado, $arrayLoteMater);
@@ -4856,6 +4878,8 @@ function getPercentuaisExecucaoContratoSimples($vocontratoinfo, $vlMaterAtualiza
         
         $retorno[voContratoEventoItem::$nmAtrSqLote]=array($arrayLoteMater, $arrayLoteAtual);        
     } 
+    
+    //varDumpAdmin($retorno);
     return $retorno;
 }
 
@@ -6809,7 +6833,8 @@ function isContratoARPArray($pArray, $levantarExcecao=true){
             throw new excecaoAtributoObrigatorio("Informação da ARP é obrigatória para o termo em questão.");
         }
     }    
-    $retorno = $cdorgaogestor != constantes::$CD_OPCAO_NENHUM_INTEIRO;
+     
+    $retorno = $cdorgaogestor != constantes::$CD_OPCAO_NENHUM_INTEIRO && isAtributoValido($cdarp) && isAtributoValido($anoarp);
     
     if($comARPValida){
         $retorno = $retorno && isARPValida($voarp, true, $permiteARPPeriodoVigenciaNulo);
@@ -8154,8 +8179,6 @@ function isTAC($vocontrato){
     $retorno = $cdespecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOAJUSTE
             || $tipo == dominioTipoContrato::$CD_TIPO_TAC;
     
-           // varDumpAdmin($tipo);
-    
     return $retorno;
 }
 
@@ -8265,14 +8288,64 @@ function exibirHTMLAjaxJSDivGenerico($chave, $nmfuncaojs="", $nmDiv="div_generic
 /**
  * 
  * @param vocontrato $votermo
+ * @return string[]
+ */ 
+function getColecaoSistemaExternosContrato($votermo){
+    $isPEI = isIncluirSistemaExterno($votermo, constantes::$CD_FUNCAO_PUBLICAR_PEI);
+    $isTCe = isIncluirSistemaExterno($votermo, constantes::$CD_FUNCAO_PUBLICAR_TCE);
+    $isPNCP = isIncluirSistemaExterno($votermo, constantes::$CD_FUNCAO_PUBLICAR_PNCP);
+    
+    if($isPEI){
+        $retorno[] = constantes::$CD_FUNCAO_PUBLICAR_PEI;
+    }
+    if($isTCe){
+        $retorno[] = constantes::$CD_FUNCAO_PUBLICAR_TCE;
+    }
+    if($isPNCP){
+        $retorno[] = constantes::$CD_FUNCAO_PUBLICAR_PNCP;
+    }
+    return $retorno;        
+}
+
+/**
+ * funcao que determina para quais sistemas externos o contrato deve ser enviado
+ * @param vocontrato $votermo
+ * @param string $funcao
  * @return boolean
  */
-function isIncluirSistemaExterno($votermo){
+function isIncluirSistemaExterno($votermo, $funcao = null){
+    $isAdesaoSAD = $votermo->tipo == dominioTipoContrato::$CD_TIPO_ADESAO_SAD;
+    if(!isAtributoValido($funcao)){
+        $funcao = constantes::$CD_FUNCAO_PUBLICAR_TCE;
+    }
+    
+    $retorno = !$isAdesaoSAD;
+    if($funcao == constantes::$CD_FUNCAO_PUBLICAR_TCE){
+        $retornoaux = isIncluirRemessaTCE($votermo);
+    }elseif($funcao == constantes::$CD_FUNCAO_PUBLICAR_PEI){
+        return !isConvenioEAFins($votermo);
+    }elseif($funcao == constantes::$CD_FUNCAO_PUBLICAR_PNCP){
+        $retornoaux = true;
+    }else{
+        throw new excecaoAtributoInvalido("Sistema Externo '$funcao' não reconhecido para validação de inclusão.");
+    }
+    
+    $retorno = $retorno && $retornoaux;
+    
+    return $retorno;
+}
+
+/**
+ * 
+ * @param vocontrato $votermo
+ * @return boolean
+ */
+function isIncluirRemessaTCE($votermo){
     $ismater = isMaterContrato($votermo);
     $isAdesaoSAD = $votermo->tipo == dominioTipoContrato::$CD_TIPO_ADESAO_SAD;
     $inCaracteristicas = $votermo->inCaracteristicas;
     if(!isAtributoValido($inCaracteristicas)){
-        throw new excecaoAtributoObrigatorio("As características do termo são de informação obrigatória!");
+        throw new excecaoAtributoObrigatorio("As características do termo são de informação obrigatória!", null, $votermo);
     }    
     $isTAC = isTAC($votermo);
     $cdEspecie = $votermo->cdEspecie;
@@ -8285,13 +8358,11 @@ function isIncluirSistemaExterno($votermo){
         existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraValorContrato()), $inCaracteristicas)
         || existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraVigencia(false, false)),$inCaracteristicas)
         )
-    );
-    
-    /*$msg = $inCaracteristicas;
-    $msg .= "<br> alteravig " . existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraVigencia(false, false)),$inCaracteristicas);    
-    throw new excecaoGenerica($msg);*/
-    
+    );    
+        
     $iscadastrarlicon = ! $isAdesaoSAD &&  $isEspecieCadastrarLicon && $votermo->anoContrato >= 2013;// && !$isDispensaValorCadastroRemessaTCE;
+    //$iscadastrarlicon = $isEspecieCadastrarLicon && $votermo->anoContrato >= 2013;// && !$isDispensaValorCadastroRemessaTCE;
+        
     return $iscadastrarlicon;
 }
 
@@ -8309,6 +8380,7 @@ function isQtdMesesTermoValido($qtMeses){
  */
 function acumularSomaPorLote(string $lote, float $valor, array $somas=null): array
 {
+    //varDumpAdmin("string $lote, float $valor, array " . toString($somas));
     // O array $somas mantém seu valor entre as chamadas da função.
     //static $somas = [];
     
@@ -8340,6 +8412,7 @@ function getHTMLLinhaLoteTelaPercentuais($sqlote, $sqloteAtual, $arrayLoteMater=
             $percentLoteAtual = $arrayLoteAtual[$sqlote][1];            
             $vlLoteMaterStr = getMoeda($vlLoteMater);
             $vlLoteAtualStr = getMoeda($vlLoteAtual);
+            
             $percentLoteAtualStr = getMoeda(100*$percentLoteAtual);
             
             $diferenca = $vlLoteAtual-$vlLoteMater;
@@ -8676,6 +8749,11 @@ function consultarDadosContratoEcontiTCE($votermo){
     return $colecao;
 }
 
+/**
+ * 
+ * @param vocontrato $vocontrato
+ * @return boolean
+ */
 function isInclusaoSistemasExternosValida($vocontrato){
     if(isIncluirSistemaExterno($vocontrato)){
         $colecao = consultarDadosContratoEcontiTCE($vocontrato);
@@ -8714,5 +8792,20 @@ function getTextoFundamentacaoLegalMater($vocontratoinfo,$vocontrato){
     
     return $retorno;
 }
+
+/**
+ *
+ * @param vocontrato $vocontrato
+ */
+function validarEnvioSistemasExternosPreliminar($votermo, $funcao){
+    if(!isAtributoValido($funcao)){
+        throw new excecaoGenerica("Indique o sistema externo para publicação!", 0, null, $votermo);
+    }
+    
+    if(!isFuncaoPublicacaoPNCP($funcao) && !isIncluirSistemaExterno($votermo)){
+        throw new excecaoGenerica("Termo não deve ser enviado ao sistema externo selecionado! Verifique se as características do termo e da demanda estão corretas.", 0, null, $votermo);
+    }
+}
+
 
 ?>

@@ -1111,7 +1111,9 @@ function getLinkPesquisaVO($voEntidade, $nmPagina=null, $imagem = "lupa.png", $e
 	    if($isEntidadeVazia){
 	        $retorno = getLinkPesquisa (getURLConsultaVO($voEntidade, true), $imagem, true, "_blank");
 	    }else{
-	        $retorno = getLinkPesquisa (getURLPesquisaVO($voEntidade,$nmPagina, true), $imagem, true) . $voEntidade->getMensagemDadosChave($exibirMsgRetornoVOEntidadeDetalhes);  
+	        $detalhes = $voEntidade->getMensagemDadosChave($exibirMsgRetornoVOEntidadeDetalhes);
+	        //throw new excecaoAtributoInvalido(toString($voEntidade));
+	        $retorno = getLinkPesquisa (getURLPesquisaVO($voEntidade,$nmPagina, true), $imagem, true) . $detalhes;  
 	    }
 	}
 	
@@ -3261,8 +3263,8 @@ function getBooleanoComoStringHTMLChecked($boo){
  * @param string $array
  */
 function getComponenteHTMLPeriodoDiasMesesAnos($array){
-	$pNmCampoDtInicio = $array[0];
-	$pNmCampoDtFim = $array[1];
+	$pNmCampoDtInicioAux = $array[0];
+	$pNmCampoDtFimAux = $array[1];
 	$pNmCampoRadio = $array[2];
 	$pNmCampoVlPrazo = $array[3];
 	
@@ -3305,21 +3307,21 @@ function getComponenteHTMLPeriodoDiasMesesAnos($array){
 	//$pNmCampoVlPrazo = getIdComponenteHTMLPorChave($pNmCampoDtInicio, "vlprazo",$separador);
 	
 	$nmclass = "camponaoobrigatorio";
-	$jsFormataPeriodoDatasPorPrazo = "formataCampoPeriodoDatasPorPrazo(this, '$pNmCampoDtInicio', '$pNmCampoDtFim', '$pNmCampoVlPrazo', '$pNmCampoRadio' ,$pNmCampoDtInicioVigencia , $pNmCampoDtFimVigencia)";
+	$jsFormataPeriodoDatasPorPrazo = "formataCampoPeriodoDatasPorPrazo(this, '$pNmCampoDtInicioAux', '$pNmCampoDtFimAux', '$pNmCampoVlPrazo', '$pNmCampoRadio' ,$pNmCampoDtInicioVigencia , $pNmCampoDtFimVigencia)";
 	
 	$nmcampoDtInicioContrato = vocontrato::$nmAtrDtVigenciaInicialContrato;
 	$nmcampoDtFimContrato = vocontrato::$nmAtrDtVigenciaFinalContrato;
 	
 	$jsData1 = $jsData2 = "onChange=\"$jsFormataPeriodoDatasPorPrazo ;";
 	$jsData1 .= getJSCopiaDadosCampo1ParaCampo2($nmcampoDtInicioContrato) . ";\"";
-	$jsData2 .= getJSCopiaDadosCampo1ParaCampo2($nmcampoDtFimContrato) . ";\"";	
+	$jsData2 .= getJSCopiaDadosCampo1ParaCampo2($nmcampoDtFimContrato, "this", true, false ) . ";\"";	
 	
-	$htmlData .= getInputTextData($pNmCampoDtInicio, $pNmCampoDtInicio, $pvlCampoDtInicio, $nmclass, $jsData1 . $pJsComplementarData, true);
-	$htmlData .= " a " . getInputTextData($pNmCampoDtFim, $pNmCampoDtFim, $pvlCampoDtFim, $nmclass, $jsData2 . $pJsComplementarData, true);
+	$htmlData .= getInputTextData($pNmCampoDtInicioAux, $pNmCampoDtInicioAux, $pvlCampoDtInicio, $nmclass, $jsData1 . $pJsComplementarData, true);
+	$htmlData .= " a " . getInputTextData($pNmCampoDtFimAux, $pNmCampoDtFimAux, $pvlCampoDtFim, $nmclass, $jsData2 . $pJsComplementarData, true);
 		
 	$jscamponumerico = "onKeyUp=\"validarCampoNumericoPositivoAux(this);\"";
 
-	$jscomplementarVlprazo = getJSCopiaDadosCampo1ParaCampo2($nmcampoDtFimContrato, "getElementByIdValido('$pNmCampoDtFim')");
+	$jscomplementarVlprazo = getJSCopiaDadosCampo1ParaCampo2($nmcampoDtFimContrato, "getElementByIdValido('$pNmCampoDtFimAux')", true, false);
 	
 	$jsonblur = "onBlur=\"if(isAtributoValido(this.value)){this.value=completarNumeroComZerosEsquerda(this.value, 3);}$jsFormataPeriodoDatasPorPrazo;$jscomplementarVlprazo;\"";	
 	$htmlPrazo = getInputText($pNmCampoVlPrazo, $pNmCampoVlPrazo, $pvlCampoPrazo, $nmclass, 3, 3, "$jscamponumerico $jsonblur $jsonChange $pJsComplementarPrazo");
@@ -3340,8 +3342,10 @@ function getComponenteHTMLPeriodoDiasMesesAnos($array){
 	$htmlradio .= getTextoHTMLNegrito(" Prazo $htmlPrazo");
 	$html .= $htmlradio; 
 						
-	$nmCampos = array($pNmCampoDtFim,$pNmCampoVlPrazo,$nmcampoDtFimContrato);
-	$html .= getBorracha($nmCampos);
+	$nmCampos = array($pNmCampoDtFimAux,$pNmCampoVlPrazo);
+	$jsborracha = getJSTagTryCatch("getElementByIdValido('$pNmCampoDtInicioAux').value = converterDataHTMLtoSQL(getElementByIdValido($pNmCampoDtInicioVigencia).value, '-',false);");
+	
+	$html .= getBorrachaArray(array($nmCampos, null, $jsborracha));
 	
 	return $html;
 }
@@ -3361,6 +3365,8 @@ function getComponenteHTMLPeriodoDiasMesesAnosDetalhamento($array){
 		$voContrato = new vocontrato();
 	}
 
+	//varDumpAdmin($voContrato);
+	
 	$pvlCampoRadio = $voContrato->tpContagemPrazo;
 	$pvlCampoPrazo = complementarZerosAEsquerda(intval($voContrato->numPrazo),3);
 
@@ -3377,8 +3383,10 @@ function getComponenteHTMLPeriodoDiasMesesAnosDetalhamento($array){
 	return $html;
 }
 
-function getJSCopiaDadosCampo1ParaCampo2($pNmCampo2, $pCampoJS1="this", $isCopiaInputDatePraText=true){	
-	return "copiaDadosCampo1ParaCampo2('$pNmCampo2', $pCampoJS1)";
+function getJSCopiaDadosCampo1ParaCampo2($pNmCampo2, $pCampoJS1="this", $isCopiaInputDatePraText=true, $copiarSeVazio=true){    
+    $isCopiaInputDatePraTextstr = getAtributoBooleanoComoString($isCopiaInputDatePraText, true);
+    $copiarSeVazioStr = getAtributoBooleanoComoString($copiarSeVazio, true);
+	return "copiaDadosCampo1ParaCampo2('$pNmCampo2', $pCampoJS1, $isCopiaInputDatePraTextstr, $copiarSeVazioStr)";
 }
 
 function getJSTagTryCatch($blocotry, $blococatch=";"){

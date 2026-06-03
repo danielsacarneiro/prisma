@@ -3014,9 +3014,12 @@ function incluirTramitacaoDemandaArray($vodemandaaux, $pArray){
     $vodemanda->getDadosBanco($registroDemanda);
     $seiprincipal = $vodemanda->prt;
     
-    $vocontrato = $vodemanda->getContrato();
-    if(!isContratoValido($vocontrato)){
-        throw new excecaoGenerica("Verifique o contrato da demanda para para determinar SEI de registro.");
+    $vocontrato = $vodemandaaux->getContrato();
+    if(!$vocontrato->isContratoValido()){
+        $vocontrato = $vodemanda->getContrato();
+        if(!isContratoValido($vocontrato)){
+            throw new excecaoGenerica("Verifique o contrato da demanda para para determinar SEI de registro.");
+        }
     }
     
     if(!isAtributoValido($cdSetorOrigem)){
@@ -3035,15 +3038,16 @@ function incluirTramitacaoDemandaArray($vodemandaaux, $pArray){
     $vodemandaaux->prt = $seiprincipal;
     
     $vodoc = $vodemandaaux->voDoc;
-    $temEnvioDoc = $vodoc != null 
-    && existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasDemandaTram::getColecaoEnvioArquivoSEI()), $inCaracteristicasTramitacao);
+    $temDoc = $vodoc != null;    
+    $temEnvioDoc = $temDoc
+        && existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasDemandaTram::getColecaoEnvioArquivoSEI()), $inCaracteristicasTramitacao);    
     
     if($temEnvioDoc){
         if(!$vodoc->isDocValido()){
             throw new excecaoAtributoInvalido("Documento inválido para envio ao SEI!");
         }
         $log = "Selecionado envio do arquivo ao SEI!";
-    }else{
+    }elseif($temDoc && $vodoc->isDocValido()){
         $log = "NÃO selecionado envio do arquivo ao SEI!";
     }
     
@@ -3272,17 +3276,34 @@ function getUnidadeSEIDestinoDemanda($voDemandaTramitacao){
 }
 
 /**
- * 
- * @param vocontrato $vocontrato
+ * @param voDemanda $vodemanda
+ * @param vocontrato $vocontratoatualizado
  */
-function validarEnvioSistemasExternosPreliminar($votermo, $funcao){
-    if(!isAtributoValido($funcao)){
-        throw new excecaoGenerica("Indique o sistema externo para publicação!", 0, null, $votermo);
+function getTextoIndicacaoSistemasExternos($vodemanda, $vocontratoatualizado=null){
+    $votermo = $vocontratoatualizado;
+    if($votermo == null){
+        $votermo = $vodemanda->getContrato();
+    }    
+    try {
+        $array = getColecaoSistemaExternosContrato($votermo);
+    } catch (Exception $e) {
+        $votermo->dbprocesso->copiarConexao($vodemanda->dbprocesso);
+        $votermo = $votermo->dbprocesso->consultarPorChaveVO($votermo);
+        $array = getColecaoSistemaExternosContrato($votermo);
     }
     
-    if(!isFuncaoPublicacaoPNCP($funcao) && !isIncluirSistemaExterno($votermo)){
-        throw new excecaoGenerica("Termo não deve ser enviado ao sistema externo selecionado! Verifique se o inclui com as características corretas.", 0, null, $votermo);
-    } 
+    if(!isColecaoVazia($array)){
+        $listaSistemas = getColecaoComoStringFormatada($array,true);
+    }else{
+        //excecao ou por previsão contratual
+        $listaSistemas = "DOE";
+    }
+    
+    if(isAtributoValido($listaSistemas)){
+        $retorno = "Salvo previsão contratual expressa, o termo deve ser OBRIGATORIAMENTE enviado aos sistemas externos $listaSistemas ";
+    }    
+    
+    return $retorno;
 }
 
 /**

@@ -600,9 +600,39 @@ class dbDemandaTramitacao extends dbprocesso {
 	    }
 	}
 	
+	/**
+	 * @param voDemanda $vo
+	 * @return boolean
+	 */
+	static function validarInclusaoDemanda($vo) {
+	    // $vo = new voDemanda();
+	    $tpDemandaContrato = $vo->tpDemandaContrato;
+	    $termo = $vo->getContrato ();
+	    
+	    $isProrrog = isAtributoValido ( $tpDemandaContrato ) && existeItemNoArrayOuString ( dominioTipoDemandaContrato::$CD_TIPO_PRORROGACAO, $tpDemandaContrato );
+	    
+	    if ($isProrrog) {
+	        $isOP = $termo->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_ORDEM_PARALISACAO;
+	        if($isOP){
+	            //para ordem de paralisacao, permite-se varias demandas de prorrog
+	            return true;
+	        }
+	        
+	        $array = existeDemandaProrrogacaoAFazer ( $termo, false );
+	        $existe = $array [0];
+	        $vodemanda = $array [1];
+	        if ($existe) {
+	            $message = "Já existe demanda de PRORROGAÇÃO não assinada para o mesmo termo: " . $vodemanda->getMensagemComplementarTelaSucesso () . ".";
+	            throw new excecaoGenerica ( $message );
+	        }
+	    }
+	    // varDumpAdmin($vo);
+	}
+	
+	
 	function validarInclusao($vo) {
 	    $this->validarTramitacaoSetor($vo->cdSetor);		
-		dbDemanda::validarInclusao($vo);
+	    static::validarInclusaoDemanda($vo);
 		//para o caso do encaminhar.novo.php
 		$this->validarGenerico($vo);
 	}
@@ -1620,8 +1650,7 @@ class dbDemandaTramitacao extends dbprocesso {
 					}else{
 					    /** ALTERACAO ESPECIFICA DO VOPAI **/					    
 					    //FORMATO $arrayNomesAtributosVOPAIAAlterar[voDemandaTramitacao::$nmAtrInCaracteristicas] = array("inCaracteristicas", dominioTpDadosSQL::$CD_TP_DADO_STRING, $incarac);
-					    $this->alterarVOAtributosEspecificos($voDemandaPaiAlterar, $arrayNomesAtributosVOPAIAAlterar, false);					    
-
+					    $this->alterarVOAtributosEspecificos($voDemandaPaiAlterar, $arrayNomesAtributosVOPAIAAlterar, false);
 					}					
 					$vo->setMsgComplementarRetornoTelaDeUmVO($voDemandaPaiAlterar);
 					$vo->acrescentarMsgComplementarRetornoTela("Alteração da demanda principal realizada.");

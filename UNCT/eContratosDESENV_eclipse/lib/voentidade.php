@@ -1386,14 +1386,30 @@ class voentidade extends multiplosConstrutores {
 	}
 	
 	/**
-	 * inciar a hash de atributos pra cada vo entidade
+	 * recupera a hash de atributos pra cada vo entidade
+	 * @return stdClassAtributoEntidade[]|null
 	 */
-	function getHashAtributosEntidade(){
+	private function getHashAtributosEntidade(){
 	    $nmMetodo = "getHashAtributos";
 	    if (method_exists ( $this, $nmMetodo)) {
 	        return $this->$nmMetodo();
 	    }
 	    return null;
+	}
+	
+	/**
+	 * funcao que retorna um array dos dados do VO como se fosse registro de retorno de consulta
+	 * @return array
+	 */
+	function getRegistroBancodeVOEntidade(){
+	    $colecaoAtrib = $this->getHashAtributosEntidade();
+	    if($colecaoAtrib != null){
+	        foreach ($colecaoAtrib as $stdatrib){
+	            $nmatributo = $stdatrib->nmPropriedade;
+	            $retorno[$stdatrib->nmAtributoEstatico] = $this->$nmatributo;	            
+	        }	        
+	    }
+	    return $retorno;
 	}
 	
 	/**
@@ -1403,7 +1419,7 @@ class voentidade extends multiplosConstrutores {
 	function getMensagemDadosChave($exibirMsgRetornoVOEntidadeDetalhes = false) {
 	    $retorno = $this->getMsgComplementarRetornoTela();
 	    $hashatributos = $this->getHashAtributosEntidade();
-	    if(!$exibirMsgRetornoVOEntidadeDetalhes && isAtributoValido($hashatributos)){
+	    if($exibirMsgRetornoVOEntidadeDetalhes && isAtributoValido($hashatributos)){
 	        $conector = "/";
 	        $retorno = "";
 	        foreach ($hashatributos as $stdClass){
@@ -1420,7 +1436,9 @@ class voentidade extends multiplosConstrutores {
 	        }
 	        
 	        $retorno = removerUltimaString($conector, $retorno);
-	    }
+	    }/*else{
+	        $this->acrescentarMsgComplementarRetornoTela(getMsgHTMLErro("Implemente o método 'HashAtributos' da entidade para exibi-los."));
+	    }*/
 	    return $retorno;
 	}
 	
@@ -1484,6 +1502,5 @@ class voentidade extends multiplosConstrutores {
             }
         }
     }
-	
 }
 ?>

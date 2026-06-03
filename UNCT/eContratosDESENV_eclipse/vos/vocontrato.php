@@ -1276,7 +1276,12 @@ include_once ("voProcLicitatorio.php");
 	 * @return stdClassAtributoEntidade[] Lista de atributos
 	 */
 	static function getHashAtributos(){
-	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrSqContrato, "sq", true, array(dominioTpDadosSQL::$CD_TP_DADO_NUMERO));
+	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrSqContrato, "tipo", true, array(dominioTpDadosSQL::$CD_TP_DADO_STRING));
+	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrCdContrato , "cdContrato", true, array(dominioTpDadosSQL::$CD_TP_DADO_NUMERO));
+	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrSqContrato, "anoContrato", true, array(dominioTpDadosSQL::$CD_TP_DADO_NUMERO));
+	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrSqContrato, "sqEspecie", true, array(dominioTpDadosSQL::$CD_TP_DADO_NUMERO));
+	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrSqContrato, "cdEspecie", true, array(dominioTpDadosSQL::$CD_TP_DADO_STRING));
+	    
 	    return $hashAtributos;
 	}
 	

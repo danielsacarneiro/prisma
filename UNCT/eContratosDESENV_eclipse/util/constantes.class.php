@@ -67,6 +67,7 @@ include_once 'normativos.php';
     static $CD_FUNCAO_DETALHAR = "D";    
     static $CD_FUNCAO_PUBLICAR_PNCP = "PNCP";
     static $CD_FUNCAO_PUBLICAR_TCE = "TCE";
+    static $CD_FUNCAO_PUBLICAR_PEI = "PEI";
     static $CD_FUNCAO_LISTAR= "L";
     static $CD_FUNCAO_SELECIONAR = "S";
     static $CD_FUNCAO_TODAS = "T";

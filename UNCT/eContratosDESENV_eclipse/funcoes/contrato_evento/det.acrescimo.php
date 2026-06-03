@@ -80,9 +80,7 @@ $existeExecucaoAcomparar = false;
 	$vlPercenAcrescimoLegal = getPercentualAcrescimoLegal($vocontratoinfo);
 	
 	try {
-	    //$colecaoPercentuaisPorItem = getArrayPercentuaisExecucaoContrato($vocontratoMATER, $vlMaterAtualizado, $isConsultarContratosAssinados);
 	    $colecaoPercentuaisPorItem = getPercentuaisExecucaoContratoSimples($vocontratoinfo, $vlMaterAtualizado, $isConsultarContratosAssinados);
-	    //echo toString($colecaoPercentuaisPorItem);
 	} catch (mysqli_sql_exception $e) { 
 	    throw new excecaoTooManyConnections("", $e, $vo);
 	}
@@ -300,7 +298,7 @@ function confirmar() {
                 //echo "$tamanho TAMANHO";    
                 
                 $arrayLoteMater = $colecaoPercentuaisPorItem[voContratoEventoItem::$nmAtrSqLote][0];
-                $arrayLoteAtual = $colecaoPercentuaisPorItem[voContratoEventoItem::$nmAtrSqLote][1];
+                $arrayLoteAtual = $colecaoPercentuaisPorItem[voContratoEventoItem::$nmAtrSqLote][1];                
                            
                 $sqloteAtual = $sqlote = 0;
                 $nmClasseDiferente = "tabeladadosdestacado";

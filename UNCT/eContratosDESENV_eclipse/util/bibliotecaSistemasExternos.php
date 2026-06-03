@@ -6,10 +6,14 @@ include_once (caminho_util . "acessoRemessaTCE.php");
 include_once (caminho_util . "stdClassPublicacaoTCE.php");
 include_once (caminho_util . "stdClassPublicacaoPNCP.php");
 
+/**
+ * 
+ * @param vocontrato $vocontrato
+ * @return number
+ */
 function getNumParcelasContrato($vocontrato){
     //$vocontrato = new vocontrato();
-    $retorno = $vocontrato->numPrazo;
-    //varDumpAdmin("numprazo : " . $retorno);
+    $retorno = $vocontrato->numPrazo;    
     if(!isAtributoValido($retorno)){
         /*$pdataini = $pArray[0];
         $pdatafim = $pArray[1];
@@ -18,8 +22,14 @@ function getNumParcelasContrato($vocontrato){
         $casasdecimais= $pArray[4];*/
         
         $retorno = getQtdMesesEntreDatasArray(array($vocontrato->dtVigenciaInicialSQL, $vocontrato->dtVigenciaFinalSQL, false, true, 0));
+    }elseif($vocontrato->tpContagemPrazo == dominioTipoContagemPrazo::$CD_ANO){
+        $retorno = $retorno*12;        
+    }elseif($vocontrato->tpContagemPrazo == dominioTipoContagemPrazo::$CD_DIA){
+        $retorno = 1;
     }
+    
     $retorno = intval($retorno);
+    
     return $retorno;
 }
 
@@ -332,14 +342,29 @@ function incluirContratacaoPNCP($vocontratoinfo, $registro=null, $levantarExceca
     $tpcontrato = $vocontratoinfo->tipo;
     $cdmodalidade = $vocontratoinfo->vopl->cdModalidade;
     $permiteInclusao = $tpcontrato == dominioTipoContrato::$CD_TIPO_PROFISCO;    
-    $permiteInclusao = $permiteInclusao && array_key_exists($vocontratoinfo->vopl->cdModalidade, dominioModalidadeProcLicitatorio::getColecaoPROFISCO());
+    $permiteInclusao = $permiteInclusao && !in_array($vocontratoinfo->vopl->cdModalidade, dominioModalidadeProcLicitatorio::getColecaoNaoPermiteInclusaoContratacaoPROFISCO());
     if(!$permiteInclusao){
         $msg = "Tipo contrato: " . dominioTipoContrato::getDescricao($tpcontrato);
         $msg .= "<br>Modalidade: " . dominioModalidadeProcLicitatorio::getDescricao($cdmodalidade);
         throw new excecaoErroPublicacaoPNCP("Operação não permitida!<br>$msg");
     }    
     
-    $stdContratacaoTCE = consultarProcessoContratacaoRemessaTCE($vocontratoinfo, $registro, $token, $levantarExcecao);    
+    $token = acessoRemessaTCE::getTokenAcesso($registro);
+    
+    try{
+        $stdContratacaoTCE = consultarProcessoContratacaoRemessaTCE($vocontratoinfo, $registro, $token, $levantarExcecao);
+    }catch (excecaoErroPublicacaoSistemasExternos $ex){
+        //consulta TCE nao encontrada 
+        if($ex->temErroTratado() == excecaoErroPublicacaoSistemasExternos::$CD_ERRO_CONTRATACAO_NAOENCONTRADA){
+            //a informacao da UG inativa apenas altera o endpoint para listar o PL (mesmo usado para a SAD)
+            $isUGInativa = true;
+            $stdContratacaoTCE = consultarProcessoContratacaoRemessaTCE($vocontratoinfo, $registro, $token, $levantarExcecao, $isUGInativa);            
+        }else        
+            throw $ex;
+    }catch (Exception $ex){
+        throw new excecaoErroPublicacaoTCE("Erro ao consultar contratação:<br>",$ex, $vocontratoinfo);    
+    }
+    
     //varDumpAdmin($stdContratacaoTCE);
     
     /*$vocontrato = $vocontratoinfo->getVOContrato();
@@ -618,7 +643,7 @@ function consultarConformidadeModalidadeCriterioJulgamento($stdClassConformidade
     return $retorno;
 }
 
-function consultarProcessoContratacaoRemessaTCE($vocontratoinfo, $registro = null, $token = null, $levantarExcecao=true){
+function consultarProcessoContratacaoRemessaTCE($vocontratoinfo, $registro = null, $token = null, $levantarExcecao=true, $isUGInativa=false){
     $vocontrato = $vocontratoinfo->getVOContrato();        
     if($registro == null){
         $registro = consultarDadosContratoSistemasExternos($vocontrato);
@@ -639,8 +664,10 @@ function consultarProcessoContratacaoRemessaTCE($vocontratoinfo, $registro = nul
     $stdProcessoContratacao->cnpj = $cnpj;
     //se o id for nulo, ele consulta pelo ano e numero PL
     $stdProcessoContratacao->id = intval($idPLInfo);
+    $stdProcessoContratacao->isUJInativa = $isUGInativa;
     // consulta o id primeiro para pegar os dados principais da contratacao
     $array = consultarProcessoContratacaoGeral ( constantes::$CD_FUNCAO_PUBLICAR_TCE, $stdProcessoContratacao );
+          
         
     $dados = $array [2];
     $idPL = $dados ["id"];
@@ -648,6 +675,7 @@ function consultarProcessoContratacaoRemessaTCE($vocontratoinfo, $registro = nul
     $stdProcessoContratacao->token = $token;
     $stdProcessoContratacao->cnpj = $cnpj;
     $stdProcessoContratacao->registro = $registro;
+    $stdProcessoContratacao->isUJInativa = $isUGInativa;
     
     //se os dados do PL consultado forem distintos do que consta no sistema, levanta erro
     if(!isAtributoValidoNenhum($idPLInfo) 
@@ -714,40 +742,54 @@ function consultarProcessoContratacaoTCE($arrayOuStd, $levantarExcecao=true){
     $token = getTokenSistemasExternos($arrayOuStd);
     $registro = getRegistroSistemasExternos($arrayOuStd);
     $cnpj = getCNPJSistemasExternos($arrayOuStd);
+    
+    $endpoint = acessoRemessaTCE::$CD_ENDPOINT_CONSULTAR_PL;
     if($arrayOuStd instanceof stdClassConsultaProcessoContratacaoTCE){
         $IdPLOpcional = $arrayOuStd->id;
         $isUGInativa = $arrayOuStd->isUJInativa;
-    }
+        
+        //suspeito que o endpoint LISTAR serve para aqueles PL´s de outra UJ
+        $uj = null; 
+        if($isUGInativa){
+            $endpoint = acessoRemessaTCE::$CD_ENDPOINT_LISTAR_PL;
+            $uj = acessoRemessaTCE::$CD_UJ_PROFISCO_INATIVA;
+        }
+    }    
     
-    $arrayjson = acessoRemessaTCE::montarArrayJsonPL($registro, $cnpj, acessoRemessaTCE::$CD_ENDPOINT_CONSULTAR_PL, null, null , $IdPLOpcional, $isUGInativa);
+    $arrayjson = acessoRemessaTCE::montarArrayJsonPL($registro, $cnpj, $endpoint , $uj, null , $IdPLOpcional, $isUGInativa);
     $arrayparam = array($token, $cnpj, $arrayjson, constantes::$CD_FUNCAO_PUBLICAR_TCE);
     try{
         $retornoPL = envioRequisicaoSistemasExternos($arrayparam, $levantarExcecao); 
         //$retornoPL = envioRequisicaoSistemasExternosSTD($arrayOuStd, $levantarExcecao);
     }catch(Exception $ex){
-        //tenta buscar na SAD
-        try{            
-            $arrayjson = acessoRemessaTCE::montarArrayJsonPL($registro, $cnpj, acessoRemessaTCE::$CD_ENDPOINT_LISTAR_PL, acessoRemessaTCE::$CD_UJ_SAD, null, $IdPLOpcional);            
-            $retornoPL = envioRequisicaoSistemasExternos($arrayparam, $levantarExcecao);
-            //o retorno do novo metodo eh distinto do anterior, dai a necessidade de ajustar o array
-            //varDumpAdmin($retornoPL);           
-            
-            $dados = $retornoPL[2];            
-            $dados = $dados["processoLicitatorios"];
-            $tamanho = sizeof($dados);
-           
-            if(isColecaoVazia($dados)){
-                throw new excecaoErroPublicacaoTCE("Processo de contratatação não encontrado para os dados informados!");
-            }
-            
-            if($tamanho > 1){
-                throw new excecaoErroPublicacaoTCE("Mais de um processo de contratatação encontrado para os dados informados!");
-            }
-            $dados = $dados[0];
-            $retornoPL = array(2 => $dados);
-
-        }catch(excecaoGenerica $ex){
-            $ex->acrescentarMsgExcecao("Erro ao buscar processo de contratação na SAD!");
+        //se a consulta for por uj inativa, nao consulta na SAD
+        if(!$isUGInativa){
+            //tenta buscar na SAD
+            try{
+                $arrayjson = acessoRemessaTCE::montarArrayJsonPL($registro, $cnpj, acessoRemessaTCE::$CD_ENDPOINT_LISTAR_PL, acessoRemessaTCE::$CD_UJ_SAD, null, $IdPLOpcional);
+                $retornoPL = envioRequisicaoSistemasExternos($arrayparam, $levantarExcecao);
+                //o retorno do novo metodo eh distinto do anterior, dai a necessidade de ajustar o array
+                //varDumpAdmin($retornoPL);
+                
+                $dados = $retornoPL[2];
+                $dados = $dados["processoLicitatorios"];
+                $tamanho = sizeof($dados);
+                
+                if(isColecaoVazia($dados)){
+                    throw new excecaoErroPublicacaoTCE("Processo de contratatação não encontrado para os dados informados!");
+                }
+                
+                if($tamanho > 1){
+                    throw new excecaoErroPublicacaoTCE("Mais de um processo de contratatação encontrado para os dados informados!");
+                }
+                $dados = $dados[0];
+                $retornoPL = array(2 => $dados);
+                
+            }catch(excecaoGenerica $ex){
+                $ex->acrescentarMsgExcecao("Erro ao buscar processo de contratação em outras UJ´s relacionadas, inclusive a SAD!");
+                throw $ex;
+            }            
+        }else{
             throw $ex;
         }
         
@@ -1139,7 +1181,10 @@ function enviarRequisicaoSistemasExternosComArquivo(stdClassManterSistemasExtern
         if ($response === false) {
             $error = curl_error($ch);
             $errno = curl_errno($ch);
-            $log .= "<br>Erro cURL: " . $error . " (Código: " . $errno . ")\n";
+            $msgex = "Erro cURL: " . $error . " (Código: " . $errno . ")\n";
+            $log .= "<br>$msgex";
+            
+            throw new excecaoErroPublicacaoSistemasExternos($funcao, "Erro conexão: $msgex");
         }else{
             $log .= "<br>Conexão realizada!\n";
         }
@@ -1221,39 +1266,7 @@ function envioRequisicaoSistemasExternosSTD(stdClassManterSistemasExternos $arra
     //$retorno = envioRequisicaoSistemasExternos($arrayparam);
     $retorno = enviarRequisicaoSistemasExternosComArquivo($arrayparam);
     
-    try{
-        $arraylog = tratarExcecaoSistemasExternos($retorno, $funcao, $levantarExcecao);
-    }catch (excecaoErroPublicacaoSistemasExternos $ex){
-        //Atributo 'dataAberturaProposta' inválido.
-        $temErroTratado = $ex->temErroTratado();
-        if($temErroTratado == excecaoErroPublicacaoSistemasExternos::$CD_ERRO_ATRIBUTO_INVALIDO){
-            $nmAtribto = $ex->getNmAtributoInvalido();
-            $ex->acrescentarMsgExcecao("Valor atributo [ ".toString($arrayparam->$nmAtribto)." ].");            
-        }elseif($temErroTratado == excecaoErroPublicacaoSistemasExternos::$CD_ERRO_CONFORMIDADE_ITEM){
-            $nuitem = $ex->getNuItemErroConformidade();
-            $stdiTem = $arrayparam->getItemPorId($nuitem);
-            
-            $dados = $stdiTem->getArrayJSON();
-            $dados = removerItemNuloArrayJSON($dados);
-            
-            $stdClassConformidade = new stdClassConformidade($arrayparam->getArrayJSON());
-            $msgAux = getLogDadosConformidadeEsperada($stdClassConformidade, $temErroTratado);
-
-            $ex->acrescentarMsgExcecao("Item Erro [ nº $nuitem ]<br>$msgAux<br>Dados:" . toString($dados));
-        }elseif($temErroTratado == excecaoErroPublicacaoSistemasExternos::$CD_ERRO_CONFORMIDADE_GERAL){
-            $dados = removerItemNuloArrayJSON($dados);
-            
-            $stdClassConformidade = new stdClassConformidade($arrayparam->getArrayJSON());
-            $msgAux = getLogDadosConformidadeEsperada($stdClassConformidade,$temErroTratado);
-            
-            $ex->acrescentarMsgExcecao($msgAux);
-            
-            //varDumpAdmin($stdClassConformidade);
-        }
-        
-        throw $ex;
-    }
-    
+    $arraylog = tratarExcecaoSistemasExternos($retorno, $arrayparam, $levantarExcecao);    
     return $arraylog;
 }
 
@@ -1288,7 +1301,7 @@ function envioRequisicaoSistemasExternos($arrayparam, $levantarExcecao=true, $te
     $arrayjson = $array[1];*/
     $retorno = enviarRequisicaoComToken($arrayjson, $token, $url); 
     
-    $arraylog = tratarExcecaoSistemasExternos($retorno, $funcao, $levantarExcecao); 
+    $arraylog = tratarExcecaoSistemasExternos($retorno, $arrayparam, $levantarExcecao); 
     $booleano = $arraylog[0];
     $arraydados = $arraylog[1];
     $log = $arraydados[0];   
@@ -1459,7 +1472,12 @@ function enviarRequisicaoComToken($arrayjson, $token, $url, $trazerComoString=tr
     		if ($response === false) {
     			$error = curl_error($ch);
     			$errno = curl_errno($ch);
-    			$log .= "Erro cURL: " . $error . " (Código: " . $errno . ")\n";
+    			    			
+    			$msgex = "Erro cURL: " . $error . " (Código: " . $errno . ")\n";
+    			$log .= "<br>$msgex";
+    			
+    			throw new excecaoErroPublicacaoSistemasExternos("ato de executar", "Erro conexão: $msgex");
+    			
     		}else{
     		    $log .= "Conexão realizada!\n";
     		}
@@ -1682,10 +1700,17 @@ function getArrayRetornoHTTPResponse($parsedResponse){
 /**
  * 
  * @param string $responseAPI
+ * @param stdClassManterSistemasExternos|array $arrayparam
  * @param boolean $levantarExcecao
  * @return array(boolean, arraydados) => arraydados retorna os dados relevantes para serem tratados com o retorno do request
  */
-function tratarExcecaoSistemasExternos($responseAPI, $funcao, $levantarExcecao=true){
+function tratarExcecaoSistemasExternos($responseAPI, $arrayparam, $levantarExcecao=true){
+    if($arrayparam instanceof stdClassManterSistemasExternos){
+        $funcao= $arrayparam->funcao;
+    }else{
+        $funcao= $arrayparam[3];
+    }
+    
     $log = "";
     $conector="";
     $executouSucesso = false;
@@ -1788,7 +1813,8 @@ function tratarExcecaoSistemasExternos($responseAPI, $funcao, $levantarExcecao=t
                 }
                 
               // Exemplo de como acessar os dados:        
-              $log.= $conector . "<h2>ERRO => dados do Corpo JSON:</h2>";
+              //$log.= $conector . "<h2>ERRO => dados do Corpo JSON:</h2>";
+              $log.= $conector . "ERRO => dados do Corpo JSON:<br>";
               $log .= "Status: $status<br>";
               $log .= "Erro: " . $erro . "<br>";
               $log .= "Mensagem: $msg<br>";
@@ -1827,9 +1853,37 @@ function tratarExcecaoSistemasExternos($responseAPI, $funcao, $levantarExcecao=t
         $ex->retornoBooleanPNCP = $executouSucesso;
         
         $arraytemp = explode("<br>", $mensagem);
-        $ex->erroTratado = $arraytemp[0];
-        throw $ex;
-    }    
+        $ex->erroTratado = $arraytemp[0];        
+        
+        //Atributo 'dataAberturaProposta' inválido.
+        $temErroTratado = $ex->temErroTratado();
+        if($temErroTratado == excecaoErroPublicacaoSistemasExternos::$CD_ERRO_ATRIBUTO_INVALIDO){
+            $nmAtribto = $ex->getNmAtributoInvalido();
+            $ex->acrescentarMsgExcecao("Valor atributo [ ".toString($arrayparam->$nmAtribto)." ].");
+        }elseif($temErroTratado == excecaoErroPublicacaoSistemasExternos::$CD_ERRO_CONFORMIDADE_ITEM){
+            $nuitem = $ex->getNuItemErroConformidade();
+            $stdiTem = $arrayparam->getItemPorId($nuitem);
+            
+            $dados = $stdiTem->getArrayJSON();
+            $dados = removerItemNuloArrayJSON($dados);
+            
+            $stdClassConformidade = new stdClassConformidade($arrayparam->getArrayJSON());
+            $msgAux = getLogDadosConformidadeEsperada($stdClassConformidade, $temErroTratado);
+            
+            $ex->acrescentarMsgExcecao("Item Erro [ nº $nuitem ]<br>$msgAux<br>Dados:" . toString($dados));
+        }elseif($temErroTratado == excecaoErroPublicacaoSistemasExternos::$CD_ERRO_CONFORMIDADE_GERAL){
+            $dados = removerItemNuloArrayJSON($dados);
+            
+            $stdClassConformidade = new stdClassConformidade($arrayparam->getArrayJSON());
+            $msgAux = getLogDadosConformidadeEsperada($stdClassConformidade,$temErroTratado);
+            
+            $ex->acrescentarMsgExcecao($msgAux);
+            
+            //varDumpAdmin($stdClassConformidade);
+        }
+            
+       throw $ex;
+    }     
     
     return array($executouSucesso, array($log . $logsucesso, $location), $array, $body);
 }
@@ -2270,4 +2324,42 @@ function getTipoFormularioEnvioDados($temArquivo=false){
         $retorno = "multipart/form-data";
     }
     return $retorno;
+}
+
+/**
+ * 
+ * @param vocontrato $vocontrato
+ * @param int[]|int $estagio
+ */
+function validaEstagioContratoTCE($vocontrato, $estagio){
+    if(!is_array($estagio)){
+        $estagio = array($estagio);
+    }
+    
+    if(isContratoValido($vocontrato)){
+        try {
+            $array = consultarDadosContratoTCE($vocontrato);
+            $idEstagio = $array["estagioContratoId"];
+            //melhorar o trecho abaixo para identificar corretamente quais situacoes no remessa serao consideradas validas
+            $isestagiovalido = $array != null && in_array($idEstagio, $estagio);
+            if(!$isestagiovalido){
+                throw new excecaoGenerica("ERRO MONITORADO: verifique o estágio '" . dominioEstagioRemessaTCE::getDescricao($idEstagio) . "' do termo na remessa TCE!", 0, null, $vocontrato);
+            }
+        } catch (excecaoErroPublicacaoSistemasExternos $e) {
+            $status = $e->statusPCNP;
+            $isErroTermoNaoExiste = $e->isTermoInexistente();
+            if($status != excecaoErroPublicacaoSistemasExternos::$CD_STATUS_SEM_RESPOSTA){
+                if($isErroTermoNaoExiste){
+                    throw new excecaoErroPublicacaoSistemasExternos(constantes::$CD_FUNCAO_PUBLICAR_TCE
+                            , "Instrumento Jurídico NÃO encontrado. Confirme se a inclusão se deu corretamente!",null, $vocontrato);
+                }else{
+                    throw $e;
+                }
+            }else{
+                throw new excecaoErroPublicacaoSistemasExternos(constantes::$CD_FUNCAO_PUBLICAR_TCE, "Sistema sem resposta. Prudente validar se o instrumento jurídico está EM EXECUÇÃO no TCE.", null, $vocontrato);
+            }
+        }
+    }else{
+        throw new excecaoGenerica("ERRO MONITORADO: contrato MATER obrigatorio para validacao do estagio do termo no Remessa TCE!",0, null, $vocontrato);
+    }    
 }

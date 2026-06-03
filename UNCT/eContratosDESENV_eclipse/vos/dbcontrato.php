@@ -44,7 +44,7 @@ class dbcontrato extends dbprocesso {
 		return $retorno;
 		
 	}
-	
+		
 	function consultarTelaConsulta($arrayParamConsulta, $ignorar1=null, $ignorar2=null){
 		//static::$FLAG_PRINTAR_SQL = true;
 		$comInfoSetorGestao = false;

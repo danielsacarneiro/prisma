@@ -2936,13 +2936,16 @@ function isColecaoVazia(colecao){
 	return colecao == null || colecao.length <= 0;
 }
 
-function copiaDadosCampo1ParaCampo2(pNmCampo2, pCampo1, isCopiaInputDatePraText=true){
+function copiaDadosCampo1ParaCampo2(pNmCampo2, pCampo1, isCopiaInputDatePraText=true, pCopiarSeVazio=true){
 	var campo2=getElementByIdValido(pNmCampo2);
-	if(isCopiaInputDatePraText){
-		var data = getDataHTML(pCampo1.value);
-		campo2.value=data;
-	}else{
-		campo2.value=pCampo1.value;
+	var executar = pCopiarSeVazio || isAtributoValido(pCampo1.value);
+	if(executar){
+		if(isCopiaInputDatePraText){
+			var data = getDataHTML(pCampo1.value);
+			campo2.value=data;
+		}else{
+			campo2.value=pCampo1.value;
+		}
 	}
 	//alert("alterando valor do campo '"+campo2.name+"' para " + campo2.value);
 }

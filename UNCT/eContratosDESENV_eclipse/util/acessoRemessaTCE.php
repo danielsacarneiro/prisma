@@ -97,7 +97,7 @@ class acessoRemessaTCE extends acessoSistemasExternos{
         $vocontrato->getDadosBanco($registrobanco);
         
         $vocontratoinfo = new voContratoInfo();
-        $vocontratoinfo->getDadosBanco($registrobanco);
+        $vocontratoinfo->getDadosBanco($registrobanco);        
         
         $cnpj = parent::getCNPJPorContrato($vocontrato);
         
@@ -318,6 +318,8 @@ ${BASE_URL}/api/webservice/processo-licitatorios/incluir-contratos?numeroModalid
         $link .= "&unidadeJurisdicionada=$cdUJConsultaAlternativa";
         //$numero = "0027";
         $url .= $link;
+        
+        //varDumpAdmin("LINK URL " . $url);
         $retorno["url"]= $url;
         
         return $retorno;
@@ -681,7 +683,7 @@ ${BASE_URL}/api/webservice/processo-licitatorios/incluir-contratos?numeroModalid
          "arquivoContentType": "application/pdf",
          "conteudo": "JVBERi0xLjQKJeLjz9MKNCAwIG9iaiA8PC9MZW..."
          }*/
-                 
+        
         $contratoId = $vocontrato->idRemessaTCE;
         $array = acessoRemessaTCE::getArrayUrlEndPoint($cnpj, array(static::$CD_ENDPOINT_INCLUIR_DOC_TERMO));
                 

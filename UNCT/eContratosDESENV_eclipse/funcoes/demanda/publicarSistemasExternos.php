@@ -15,9 +15,8 @@ $array = $dbprocesso->consultarPorChaveTelaColecaoContratoRegistro($vo, false);
 $vo = $array[0];
 $registroDemanda = $array[1];
 
-//varDumpAdmin($vo);
-
 $vocontrato = $vo->getContrato();
+
 if(!isContratoValido($vocontrato)){
     throw new excecaoAtributoInvalido("Demanda sem contrato deve ser cadastrada manualmente nos Sistemas Externos.");
 }

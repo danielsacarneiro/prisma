@@ -98,10 +98,14 @@ try{
 	$retorno = consultarConformidadeIJModalidadeAmparoLegal($stdClassConformidade);	
 	varDumpAdmin($retorno[0]);*/
 	
-	$location = "https://treina.pncp.gov.br/api/pncp/v1/orgaos/10000000000003/contratos/2021/1";
-	//$location = "https://pncp.gov.br/pncp-api/v1/orgaos/10572014000133/contratos/2026/13/termos/1"; 
 	
-	$retorno = getCodigoRetornoPNCPFormatadoSucesso($location);
+	$vodemanda = new voDemanda();
+	$vodemanda->ano = 2026;
+	$vodemanda->cd = 105;
+	$vodemanda = $vodemanda->dbprocesso->consultarPorChaveVO($vodemanda);
+
+	$retorno = $vodemanda->getRegistroBancodeVOEntidade();
+	
 	varDumpAdmin($retorno);
 
 	//$token = acessoSistemasExternos::getTokenAcessoGeral(constantes::$CD_FUNCAO_PUBLICAR_PNCP, $registro);

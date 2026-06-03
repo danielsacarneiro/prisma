@@ -1998,16 +1998,9 @@ function formataCampoPeriodoDatasPorPrazo(pCampoChamada, pNmCampoDtInicio, pNmCa
 	var campoDataIni = getElementByIdValido(pNmCampoDtInicio);
 	var campoDataFim = getElementByIdValido(pNmCampoDtFim);
 	//var campoRadioPrazo = getElementByIdValido(pNmCampoRadioPrazo);
-	var campoVlPrazo = getElementByIdValido(pNmCampoVlPrazo);
-	
-	//alert(pCampoChamada + " " + pNmCampoDtInicio + " " + pNmCampoDtFim + " " + pNmCampoVlPrazo + " " + pNmCampoRadioPrazo);
+	var campoVlPrazo = getElementByIdValido(pNmCampoVlPrazo);	
 	
 	if(!isAtributoValido(campoDataIni.value) && campoDataVigenciaInicial != null){
-		/*alert(pNmCampoDtInicioVigenciaOpcional);
-		alert(pNmCampoDtFimVigenciaOpcional);
-		
-		alert(campoDataIni.value);
-		alert(campoDataVigenciaInicial.value);*/
 		campoDataIni.value = getDataSQL(campoDataVigenciaInicial.value);
 	}
 
@@ -2035,6 +2028,7 @@ function formataCampoPeriodoDatasPorPrazo(pCampoChamada, pNmCampoDtInicio, pNmCa
 	
 	//var isCalcularData = pCampoChamada.name == pNmCampoVlPrazo || isAtributoValido(pVlPrazo); 
 	var prazoValor = parseFloat(pVlPrazo);
+	
 	var isAlteracaoPrazo = pCampoChamada.id == campoVlPrazo.id;  
 	var isAlteracaoTpPrazo = pCampoChamada.name == pNmCampoRadioPrazo;
 	var isCalcularData = !naoCalcular && isAtributoValido(pVlPrazo) && prazoValor > 0;
@@ -2062,7 +2056,7 @@ function formataCampoPeriodoDatasPorPrazo(pCampoChamada, pNmCampoDtInicio, pNmCa
 			
 			//alert(campoDataFim.value + " " + dtbasetemp);
 		}
-	}else{
+	}else{			
 		//ALTERA O CAMPO PRAZO
 		if(isAtributoValido(pDataFinal)){
 			if(isDia){
@@ -2075,8 +2069,8 @@ function formataCampoPeriodoDatasPorPrazo(pCampoChamada, pNmCampoDtInicio, pNmCa
 			}			
 			campoVlPrazo.value=completarNumeroComZerosEsquerda(campoVlPrazo.value, 3);			
 		}		
-	}
-	
+	}	
+			
 	if(isAtributoValido(pNmCampoDtFimVigenciaOpcional) && periodoAlterado){
 		var pCampoDtFimVigencia  = getElementByIdValido(pNmCampoDtFimVigenciaOpcional);
 		if(pCampoDtFimVigencia != null){
@@ -2087,6 +2081,7 @@ function formataCampoPeriodoDatasPorPrazo(pCampoChamada, pNmCampoDtInicio, pNmCa
 		}
 		//exibirMensagem("Alterando vigência: necessário confirmar se o novo período informado está correto!");	
 	}
+	
 }// 1. Função que aplica a máscara dinamicamente enquanto o usuário digita
 function mascaraDataHora(input) {
     let v = input.value;
@@ -2138,5 +2133,44 @@ function verificarCampo(input) {
         exibirMensagem("Formato data hora inválido!");
         input.focus();
     } 
+}
+
+function converterDataHTMLtoSQL(dataTexto, pSeparador='/', plevantarExcecao=true) {
+	if(!isAtributoValido(dataTexto)){
+		return "";
+	}
+    // 1. Valida o formato inicial por Regex (dd/mm/aaaa)
+    const regexFormato = /^\d{2}\/\d{2}\/\d{4}$/;
+    if (!regexFormato.test(dataTexto)) {
+		if(plevantarExcecao){
+        	throw new Error("Formato inválido. Use o padrão dd/mm/aaaa.");
+		}
+    }
+
+    // 2. Separa e converte os componentes para números
+    const [dia, mes, ano] = dataTexto.split('/').map(Number);
+
+    // 3. Cria um objeto Date para validação lógica
+    // O JavaScript conta os meses de 0 (janeiro) a 11 (dezembro)
+    const dataObjeto = new Date(ano, mes - 1, dia);
+
+    // 4. Verifica se o JavaScript distorceu a data (ex: 31/04 virar 01/05)
+    const dataValida = dataObjeto.getFullYear() === ano &&
+                       (dataObjeto.getMonth() + 1) === mes &&
+                       dataObjeto.getDate() === dia;
+
+    if (!dataValida) {
+		const $msg = "Data '"+dataTexto+"' inválida.";
+		if(plevantarExcecao){
+			throw new Error(msg);	
+		}else{
+			exibirMensagem(msg);
+			return "";
+		}
+    }
+	
+    // 5. Retorna o texto formatado em aaaa/mm/dd se passar nos testes
+	const retorno = dataTexto.split('/').reverse().join(pSeparador); 
+    return retorno;
 }
 

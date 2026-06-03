@@ -931,8 +931,7 @@ function iniciar(){
 	            $array[3] = vocontrato::$nmAtrNumPrazo;
 	            $array[4] = $voContrato;
 	            $array[8] = vocontrato::$nmAtrDtVigenciaInicialContrato;
-	            	            
-	            //"formataCampoPeriodoDatasPorPrazo(this, '$pNmCampoDtInicio', '$pNmCampoDtFim', '$pNmCampoVlPrazo', '$pNmCampoRadio' ,$pNmCampoDtInicioVigencia , $pNmCampoDtFimVigencia)";	           	           	            
+	            	            	           	           	            
 	            echo getTextoHTMLNegrito("Cálculo auxiliar do período do contrato: ") . getComponenteHTMLPeriodoDiasMesesAnos($array);            
             ?>          			
 			</TD>

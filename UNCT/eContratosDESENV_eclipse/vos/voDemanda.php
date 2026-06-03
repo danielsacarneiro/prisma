@@ -196,9 +196,8 @@ class voDemanda extends voentidade {
 		return $query;
 	}
 	function getAtributosFilho() {
-		$retorno = array (
-				self::$nmAtrAno,
-				self::$nmAtrCd,
+	    $array1 = static::getAtributosChavePrimaria();	    
+	    $array2 = array (
 				self::$nmAtrTipo,
 				self::$nmAtrTpDemandaContrato,
 				self::$nmAtrInTpDemandaReajusteComMontanteA,
@@ -220,22 +219,77 @@ class voDemanda extends voentidade {
 				self::$nmAtrProtocolo,
 				self::$nmAtrInLegado
 		);
+	    $retorno = array_merge($array1, $array2);
 		
 		return $retorno;
 	}
 	
 	/**
-	 * usda para chaver os atributos da entidade com os ID´s 
+	 * usada para chavear os atributos da entidade com os ID´s
+	 * @deprecated usar  getHashAtributos
 	 * @return string[]
 	 */
 	static function getAtributosPorID() {
 	    $retorno = array (
 	            self::$nmAtrAno => "ano",
-	            self::$nmAtrCd => "cd"
+	            self::$nmAtrCd => "cd",
+	            self::$nmAtrTipo => "tipo",
+	            self::$nmAtrTpDemandaContrato => "tpDemandaContrato",
+	            self::$nmAtrInTpDemandaReajusteComMontanteA => "inTpDemandaReajusteComMontanteA",
+	            self::$nmAtrCdSetor => "cdSetor",
+	            self::$nmAtrSituacao => "situacao",
+	            self::$nmAtrTexto => "texto",
+	            self::$nmAtrPrioridade => "prioridade",
+	            self::$nmAtrDtReferencia => "dtReferencia",
+	            self::$nmAtrCdPessoaRespATJA => "cdPessoaRespATJA",
+	            self::$nmAtrCdPessoaRespUNCT => "cdPessoaRespUNCT",
+	            self::$nmAtrCdPessoaRespApoio => "cdPessoaRespApoio",
+	            self::$nmAtrCdPessoaRespRevisor => "cdPessoaRespRevisor",
+	            self::$nmAtrCdPessoaRespRevisorATJ => "cdPessoaRespRevisorATJ",
+	            self::$nmAtrFase => "fase",
+	            self::$nmAtrInDocumentos => "inDocumentos",
+	            self::$nmAtrInCaracteristicas => "inCaracteristicas",
+	            self::$nmAtrInMonitorar => "inMonitorar",
+	            self::$nmAtrDtMonitoramento => "dtMonitoramento",
+	            self::$nmAtrProtocolo => "prt",
+	            self::$nmAtrInLegado => "inLegado",
 	    );
 	    
 	    return $retorno;
 	}
+	
+	/**
+	 * FUNCAO QUE DETERMINA A CONFIGURACAO DOS ATRIBUTOS DO VO
+	 * @return stdClassAtributoEntidade[] Lista de atributos
+	 */
+	protected static function getHashAtributos(){
+	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrCd, "cd", true, array(dominioTpDadosSQL::$CD_TP_DADO_NUMERO, constantes::$TAMANHO_CODIGOS));
+	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrAno, "ano", true, array(dominioTpDadosSQL::$CD_TP_DADO_NUMERO));
+	    
+	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrTipo, "tipo", false);
+	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrTpDemandaContrato, "tpDemandaContrato", false);
+	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrInTpDemandaReajusteComMontanteA, "inTpDemandaReajusteComMontanteA", false);
+	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrCdSetor, "cdSetor", false);
+	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrSituacao, "situacao", false);
+	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrTexto, "texto", false);
+	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrPrioridade, "prioridade", false);
+	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrDtReferencia, "dtReferencia", false);
+	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrCdPessoaRespATJA, "cdPessoaRespATJA", false);
+	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrCdPessoaRespUNCT, "cdPessoaRespUNCT", false);
+	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrCdPessoaRespApoio, "cdPessoaRespApoio", false);
+	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrCdPessoaRespRevisor, "cdPessoaRespRevisor", false);
+	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrCdPessoaRespRevisorATJ, "cdPessoaRespRevisorATJ", false);
+	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrFase, "fase", false);
+	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrInDocumentos, "inDocumentos", false);
+	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrInCaracteristicas, "inCaracteristicas", false);
+	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrInMonitorar, "inMonitorar", false);
+	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrDtMonitoramento, "dtMonitoramento", false);
+	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrProtocolo, "prt", false);
+	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrInLegado, "inLegado", false);
+	    
+	    return $hashAtributos;
+	}
+	
 	
 	function getAtributosChavePrimaria() {
 		$retorno = array (
@@ -854,24 +908,16 @@ class voDemanda extends voentidade {
 				static::$nmAtrCd => "cd",
 		);
 	}
-	
-	/** 
-	 * FUNCAO QUE DETERMINAR A CONFIGURACAO DOS ATRIBUTOS DO VO
-	 * @return stdClassAtributoEntidade[] Lista de atributos
-	 */
-	static function getHashAtributos(){
-	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrCd, "cd", true, array(dominioTpDadosSQL::$CD_TP_DADO_NUMERO, constantes::$TAMANHO_CODIGOS));
-	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrAno, "ano", true, array(dominioTpDadosSQL::$CD_TP_DADO_NUMERO));
-	    return $hashAtributos;
-	}
-	
+		
 	/**
 	 * 
 	 * @return voDemandaTramitacao
 	 */
 	function getNovaTramitacao($copiarDados=false){
 	    $vodemandatram = new voDemandaTramitacao();
-	    $vodemandatram->copiarChavePrimaria($this);	    
+	    $vodemandatram->copiarChavePrimaria($this);
+	    $vodemandatram->setContrato($this->getContrato(), false);
+	    $vodemandatram->tpDemandaContrato = $this->tpDemandaContrato;
 	    if($copiarDados){
 	        $vodemandatram->copiarAtributos($this);
 	        $vodemandatram->cdSetorOrigem = $vodemandatram->cdSetorAtual;

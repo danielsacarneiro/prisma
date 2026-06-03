@@ -117,6 +117,14 @@ class dominioModalidadeProcLicitatorio extends dominio {
 		$this->colecao = self::getColecao();
 	}
 	
+	static function getColecaoNaoPermiteInclusaoContratacaoPROFISCO() {
+	    $retorno = array (
+	            self::$CD_MODALIDADE_PREGAO_ELETRONICO,
+	            self::$CD_MODALIDADE_PREGAO_PRESENCIAL,
+	    );
+	    return $retorno;
+	}
+	
 	static function getColecaoPROFISCO() {
 	    $retorno = array (
 	            self::$CD_MODALIDADE_CONSULTOR_INDIV => SELF::$DS_PROFISCO . "-" . self::$CD_MODALIDADE_CONSULTOR_INDIV,

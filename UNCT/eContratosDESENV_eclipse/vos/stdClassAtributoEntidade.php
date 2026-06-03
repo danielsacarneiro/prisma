@@ -18,7 +18,7 @@ class stdClassAtributoEntidade extends stdClass{
     /**
      *
      * @param string $nmAtributoEstatico
-     * @param string $nmPropriedade
+     * @param string $nmPropriedade VARIAVEL QUE CONTEM O VALOR DO ATRIBUTO
      * @param boolean $isChave
      * @param array $array
      */

@@ -389,8 +389,10 @@ class voContratoEventoItem extends voentidade {
 		}
 		if(!isAtributoValido($fator)){
 			$fator = $this->fator;
-		}		
-		return $vlunitario*$qtd*$fator;
+		}
+		
+		$retorno = $vlunitario*$qtd*$fator;
+		return $retorno;
 	}	
 	
 	/**

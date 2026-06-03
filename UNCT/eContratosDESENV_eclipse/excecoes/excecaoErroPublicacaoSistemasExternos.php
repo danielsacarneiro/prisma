@@ -11,12 +11,15 @@ class excecaoErroPublicacaoSistemasExternos extends excecaoGenerica
     static $CD_STATUS_CONSULTA_VAZIA = 204;
     static $CD_STATUS_UNAUTHORIZED = 401;
     static $CD_STATUS_ACESSO_NEGADO = 403;
+    static $CD_STATUS_NOT_FOUND = 404;
     static $CD_STATUS_ERRO_NAO_PROCESSADO = 422;
     static $CD_STATUS_ERRO_REGISTRO_EXISTENTE = 500;
     
     static $CD_ERRO_ATRIBUTO_INVALIDO = 1;
     static $CD_ERRO_CONFORMIDADE_ITEM = 2;
     static $CD_ERRO_CONFORMIDADE_GERAL = "A";
+    static $CD_ERRO_TIMEOUT = "B";
+    static $CD_ERRO_CONTRATACAO_NAOENCONTRADA = "C";
     
     var $messagePNCP;
     var $retornoBooleanPNCP;
@@ -49,8 +52,10 @@ class excecaoErroPublicacaoSistemasExternos extends excecaoGenerica
 	}
 	
 	function temErroTratado(){
-	    //Não há conformidade entre a modalidade da contratação e o critério de julgamento do item nº 1	    
+	    //Não há conformidade entre a modalidade da contratação e o critério de julgamento do item nº 1
+	    $msgaux = $this->messagePNCP;
 	    $msg = $this->erroTratado;
+	    
 	    $array = explode(" ", $msg);
 	    $str1 = trim($array[0]);	    
 	    $array = explode("{", $array[2]);
@@ -66,6 +71,13 @@ class excecaoErroPublicacaoSistemasExternos extends excecaoGenerica
 	            return static::$CD_ERRO_CONFORMIDADE_ITEM;	        
 	    }elseif($isConformidadeGeral){
 	        return static::$CD_ERRO_CONFORMIDADE_GERAL;
+	    }else{
+	        $isTimeOut = existeStr1NaStr2PHP("imeout", $msg);
+	        if($isTimeOut){
+	            return static::$CD_ERRO_TIMEOUT;
+	        }elseif(existeStr1NaStr2PHP("Processo Contratação não pertence a Unidade Jurisdicionada informada", $msgaux)){
+	            return static::$CD_ERRO_CONTRATACAO_NAOENCONTRADA; 
+	        }
 	    }
 	    return false;
 	}
