@@ -34,6 +34,13 @@ class dominioCaracteristicasDemandaTram extends dominio{
 	    return $retorno;
 	}
 	
+	static function getColecaoAlteracaoDocSEI(){
+	    $array1 = static::getColecaoEnvioArquivoSEI();
+	    $array1[self::$CD_INCLUIR_BLOCO] = self::$DS_INCLUIR_BLOCO;
+	    $array1[self::$CD_MANTER_SEI_UNIDADE] = self::$DS_MANTER_SEI_UNIDADE;
+	    return $array1;
+	}
+	
 	static function getColecaoEnvioArquivoSEI(){
 	    return array(
 	            self::$CD_ENVIAR_DOC_SEI => self::$DS_ENVIAR_DOC_SEI,
@@ -44,8 +51,6 @@ class dominioCaracteristicasDemandaTram extends dominio{
 	static function getColecaoUpLoadSEI(){
 	    $array1 = static::getColecaoEnvioArquivoSEI();
 	    $retorno = array(
-	            self::$CD_ENVIAR_DOC_SEI => self::$DS_ENVIAR_DOC_SEI,
-	            self::$CD_ENVIAR_DOC_SEI_REGISTRO => self::$DS_ENVIAR_DOC_SEI_REGISTRO,
 	            self::$CD_CRIAR_SEI => self::$DS_CRIAR_SEI,
 	            self::$CD_INCLUIR_BLOCO => self::$DS_INCLUIR_BLOCO,
 	            self::$CD_MANTER_SEI_UNIDADE => self::$DS_MANTER_SEI_UNIDADE,

@@ -1471,7 +1471,7 @@ class dbDemandaTramitacao extends dbprocesso {
 		if(voDemanda::$IN_HABILITAR_UPLOAD_SEI){
 			//$vo = new voDemandaTramitacao();
 			$incarac = $vo->inCaracteristicas;
-			$isUploadSEI = existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasDemandaTram::getColecaoUpLoadSEI()), $incarac);
+			$isUploadSEI = existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasDemandaTram::getColecaoAlteracaoDocSEI()), $incarac);
 			if($isUploadSEI){	
 
 				$vodoc = $this->voDocUploadSEI;				
