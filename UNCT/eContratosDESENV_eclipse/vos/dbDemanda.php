@@ -2028,7 +2028,7 @@ class dbDemanda extends dbprocesso {
 	
 		//flag ja usada anteriormente, favor revisar quando possivel a necessidade
 		// consulta o contrato nas situacoes abaixo para validacoes
-		$validarTermoDemanda = $isSituacaoEmAssinatura || $isSituacaoEmPublicacao || $isSituacaoArquivar || $isSituacaoARevisar || ($isSituacaoNovaFechada && ! $naoValidarFechamento);
+		$validarTermoDemanda = in_array($vo->situacao, dominioSituacaoDemanda::getColecaoValidarDadosContrato(!$naoValidarFechamento));
 		//if ($isSituacaoEmAssinatura || $isSituacaoEmPublicacao || $isSituacaoArquivar || $isSituacaoARevisar || ($isSituacaoNovaFechada && ! $naoValidarFechamento)) {
 			// echooAdmin("entrou1");
 			// obriga que o contrato esteja incluido para revisao
@@ -2484,9 +2484,8 @@ class dbDemanda extends dbprocesso {
 			    
 			    if ($isSituacaoPublicacaoNova){
 			        if(!isUsuarioAdmin()){
-			            throw new excecaoGenerica("Informe ao sr. supimpa o que pretende fazer!");
-			        }
-			        
+			            //throw new excecaoGenerica("Informe ao sr. supimpa o que pretende fazer!");
+			        }			        
 			        $despacho = getTextoIndicacaoSistemasExternos($vo, $vocontratoatualizado);
 			        /**INCLUI TRAMITACAO INFORMANDO OS SISTEMAS A PUBLICAR**/
 			        $vodemandaaux = $vo->getNovaTramitacao();			        

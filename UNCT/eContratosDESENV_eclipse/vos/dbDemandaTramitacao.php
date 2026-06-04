@@ -771,6 +771,8 @@ class dbDemandaTramitacao extends dbprocesso {
 		$dbdemanda = $voDemanda->dbprocesso;
 		//$dbdemanda->copiarConexao($this);		
 		$voDemanda = $dbdemanda->consultarPorChaveVO($voDemanda, false);
+		//isto porque o setor atual pode ser usado pela demanda em operacoes mais a frente
+		$voDemanda->cdSetorAtual = $vo->cdSetorDestino;
 
 		$this->alteraCampoFaseRegistro($voDemanda, $vo);
     		//validacao anterior a presente alteracao: deixei como esta, alterar no futuro

@@ -239,6 +239,28 @@ Class dominioSituacaoDemanda extends dominio{
 		}
 		
 		return $classColunaSituacao;		
-	}	
+	}
+	
+	/**
+	 * a situacao fechada por padrao nao eh incluida pq depende se vai validar o fechamento em demanda ou nao
+	 * @param boolean $comSituacaoFechada
+	 * @return array
+	 */
+	static function getColecaoValidarDadosContrato($comSituacaoFechada=false){
+	    $array1 = array();
+	    if($comSituacaoFechada){
+	       $array1 = static::getColecaoFechada();
+	    }
+	    $array2 = array(
+	            static::$CD_SITUACAO_DEMANDA_ASSINATURA,
+	            static::$CD_SITUACAO_EM_PUBLICACAO,
+	            static::$CD_SITUACAO_DEMANDA_ARQUIVADA,
+	            static::$CD_SITUACAO_DEMANDA_A_REVISAR,
+	    );
+	    
+	    $retorno = array_merge($array2, $array1);
+	    
+	    return $retorno;	    
+	}
 }
 ?>

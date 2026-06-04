@@ -3293,14 +3293,15 @@ function getTextoIndicacaoSistemasExternos($vodemanda, $vocontratoatualizado=nul
     }
     
     if(!isColecaoVazia($array)){
-        $listaSistemas = getColecaoComoStringFormatada($array,true);
+        $listaSistemas = getColecaoComoStringFormatada($array);
     }else{
         //excecao ou por previsão contratual
         $listaSistemas = "DOE";
     }
     
     if(isAtributoValido($listaSistemas)){
-        $retorno = "Salvo previsão contratual expressa, o termo deve ser OBRIGATORIAMENTE enviado aos sistemas externos $listaSistemas ";
+        $listaSistemas = getMsgHTMLSucesso($listaSistemas);
+        $retorno = "<b>Salvo previsão contratual expressa</b>, o termo deve ser <b>OBRIGATORIAMENTE</b> enviado aos sistemas externos $listaSistemas .";
     }    
     
     return $retorno;

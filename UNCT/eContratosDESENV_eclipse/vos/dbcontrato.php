@@ -1090,6 +1090,15 @@ class dbcontrato extends dbprocesso {
 		    }
 		}	
 		
+		$temPeriodoVigenciaValida = isAtributoValido($vo->dtVigenciaInicial) && isAtributoValido($vo->dtVigenciaFinal);
+		if($isTACOuAfins && !$naovalidadata && $temPeriodoVigenciaValida){
+		    $validaAssinatura = $isContratoAssinado && $dtAssinatura != $vo->dtVigenciaInicial; 
+		    $qtdias = getQtdDiasEntreDatas($vo->dtVigenciaInicial, $vo->dtVigenciaFinal);
+		    if($validaAssinatura || $qtdias > 1){
+		      throw new excecaoAtributoInvalido("A vigência do termo deve ser igual à assinatura '$dtAssinatura'.",null, $vo);   
+		    }		    
+		}
+		
 		//$vocontratoinfotemp = new voContratoInfo();
 		$tratarComoApost = $isApost && !$isApostComoTA;
 		$isPrazoVigenciaIndeterminado = $vocontratoinfotemp->inPrazoProrrogacao == dominioProrrogacaoContrato::$CD_NOVA_LEINLC_PRAZO_INDETERMINADO;

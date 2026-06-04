@@ -8325,7 +8325,7 @@ function isIncluirSistemaExterno($votermo, $funcao = null){
     }elseif($funcao == constantes::$CD_FUNCAO_PUBLICAR_PEI){
         return !isConvenioEAFins($votermo);
     }elseif($funcao == constantes::$CD_FUNCAO_PUBLICAR_PNCP){
-        $retornoaux = true;
+        return true;
     }else{
         throw new excecaoAtributoInvalido("Sistema Externo '$funcao' não reconhecido para validação de inclusão.");
     }
