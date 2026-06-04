@@ -332,10 +332,13 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 		
 		$cddispensaart = $this->voproclic->cdDispensaArtigo;
 		if (isAtributoValido($cddispensaart)) {
-			$filtrostrtemp = $nmTabelaContratoInfo . "." . voProcLicitatorio::$nmAtrCdDispensaArtigo . " = " . $this->voproclic->cdDispensaArtigo;			
+			$filtrostrtemp = $nmTabelaContratoInfo . "." . voProcLicitatorio::$nmAtrCdDispensaArtigo . " = " . $this->voproclic->cdDispensaArtigo;
 			if($cddispensaart == constantes::$CD_OPCAO_TEM){
-				$filtrostrtemp = $nmTabelaContratoInfo . "." . voProcLicitatorio::$nmAtrCdDispensaArtigo . " IS NOT NULL ";
+			    $filtrostrtemp = $nmTabelaContratoInfo . "." . voProcLicitatorio::$nmAtrCdDispensaArtigo . " IS NOT NULL ";
+			}elseif(is_array($cddispensaart)){
+			    $filtrostrtemp = $nmTabelaContratoInfo . "." . voProcLicitatorio::$nmAtrCdDispensaArtigo . " IN " . getColecaoComoStringFormatada($cddispensaart, false, true);
 			}
+			
 			$filtro = $filtro . $conector . $filtrostrtemp;
 			$conector = "\n AND ";
 		}

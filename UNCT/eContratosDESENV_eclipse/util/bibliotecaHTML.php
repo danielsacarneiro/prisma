@@ -1109,7 +1109,7 @@ function getLinkPesquisaVO($voEntidade, $nmPagina=null, $imagem = "lupa.png", $e
 	if($voEntidade != null){
 	    $isEntidadeVazia = $voEntidade->isChaveVazia();
 	    if($isEntidadeVazia){
-	        $retorno = getLinkPesquisa (getURLConsultaVO($voEntidade, true), $imagem, true, "_blank");
+	        $retorno = $voEntidade::getTituloJSP() . getLinkPesquisa (getURLConsultaVO($voEntidade, true), $imagem, true, "_blank");
 	    }else{
 	        $detalhes = $voEntidade->getMensagemDadosChave($exibirMsgRetornoVOEntidadeDetalhes);
 	        //throw new excecaoAtributoInvalido(toString($voEntidade));

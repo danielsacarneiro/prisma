@@ -224,8 +224,12 @@ function isContratoPermiteProrrogacao($voContrato){
 	return array($isContratoPermiteProrrogacao, $isPrazoProrrogacaoServicoContinuo, $isPrazoProrrogacaoServicoInformatica, $isContratoNaoSeraProrrogado);
 }
 
-function isSituacaoDemandaFechada($situacao){
-	return array_key_exists($situacao, dominioSituacaoDemanda::getColecaoFechada());
+function isSituacaoDemandaFechada($situacao, $comarquivada=false){
+    $retorno = array_key_exists($situacao, dominioSituacaoDemanda::getColecaoFechada());
+    if($comarquivada){
+        $retorno = array_key_exists($situacao, dominioSituacaoDemanda::getColecaoEncerrada());
+    }    
+    return $retorno;
 }
 
 function getAlertaOrientacao($msgAlerta, &$countATENCAO, $conectorAlerta = null, $link=null, $cor="red"){		
@@ -696,6 +700,8 @@ function mostrarGridDemanda($colecaoTramitacao, $isDetalhamento) {
 		
 		$dominioSetor = new dominioSetor ();
 		$isusuAdmin = isUsuarioAdmin();
+		$tamanhoMaximo = voDemanda::$NUM_MAXIMO_TRAMITACOES_TELA;
+
 		for($i = 0; $i < $tamanho; $i ++) {			
 			$voAtual = new voDemandaTramitacao ();
 			$voAtual->getDadosBanco ( $colecaoTramitacao [$i] );
@@ -703,12 +709,19 @@ function mostrarGridDemanda($colecaoTramitacao, $isDetalhamento) {
 			$sq = $voAtual->sq;
 			
 			if ($voAtual != null) {
-				$html .= "<TR class='dados'> \n";
+				$htmlLINHADADOS = "<TR class='dados'> \n";				
+				// Se passou de 10, adicionamos a classe CSS "linha-oculta" para esconder via JavaScript/CSS
+				$isIncluirDadosEmDiv = $i > $tamanhoMaximo;
+				if ($isIncluirDadosEmDiv) {
+				    // Usamos style="display: none;" e uma classe comum para identificá-las depois
+				    $htmlLINHADADOS = "<TR class='dadosoculto'> \n";
+				    //echo '<tr class="linha-oculta" style="display: none;">';
+				} 
 				
 				if (! $isDetalhamento) {
-					$html .= "<TD class='tabeladados'> \n";
-					$html .= getHTMLRadioButtonConsulta ( "rdb_tramitacao", "rdb_tramitacao", $i );
-					$html .= "</TD> \n";
+					$htmlLINHADADOS .= "<TD class='tabeladados'> \n";
+					$htmlLINHADADOS .= getHTMLRadioButtonConsulta ( "rdb_tramitacao", "rdb_tramitacao", $i );
+					$htmlLINHADADOS .= "</TD> \n";
 				}				
 				
 				//$textoTram = truncarStringHTML($voAtual->textoTram,300, false);
@@ -736,21 +749,21 @@ function mostrarGridDemanda($colecaoTramitacao, $isDetalhamento) {
 				if($passouPelaEmpresa && $primeiraVez){
 					$primeiraVez = false;
 					$id = voDemandaTramitacao::$ID_REQ_InPassouFornecedor;
-					$html .= getInputHidden($id, $id);
+					$htmlLINHADADOS .= getInputHidden($id, $id);
 				}				
 				
 				if($isusuAdmin){
 					//$link = getLinkPesquisaVO($voAtual);	
 					$link = getImagemLinkLupaMenor($voAtual);
 				}
-				$html .= "<TD class='tabeladados' nowrap>" . complementarCharAEsquerda ( $sq, "0", TAMANHO_CODIGOS ) . "$link</TD> \n";
-				$html .= "<TD class='tabeladados' nowrap>$dsSetorOrigem</TD> \n";
-				$html .= "<TD class='tabeladados' nowrap>$dsSetorDestino</TD> \n";
-				$html .= "<TD class='tabeladados' >" . $textoTram . "</TD> \n";				
-				$html .= "<TD class='tabeladados' >" 
+				$htmlLINHADADOS .= "<TD class='tabeladados' nowrap>" . complementarCharAEsquerda ( $sq, "0", TAMANHO_CODIGOS ) . "$link</TD> \n";
+				$htmlLINHADADOS .= "<TD class='tabeladados' nowrap>$dsSetorOrigem</TD> \n";
+				$htmlLINHADADOS .= "<TD class='tabeladados' nowrap>$dsSetorDestino</TD> \n";
+				$htmlLINHADADOS .= "<TD class='tabeladados' >" . $textoTram . "</TD> \n";				
+				$htmlLINHADADOS .= "<TD class='tabeladados' >" 
 					. dominioCaracteristicasDemandaTram::getDescricaoChaveArrayOuComSeparador($voAtual->inCaracteristicas) 
 				. "</TD> \n";
-				$html .= getHtmlDocumento($voAtual, false, "tabeladadosalinhadocentro", false);	
+				$htmlLINHADADOS .= getHtmlDocumento($voAtual, false, "tabeladadosalinhadocentro", false);	
 				//getHtmlDocumento($voAtualDemandatram, $comDescricaoPorExtenso = false, $nmClassCelula="tabeladadosalinhadodireita", $exibirCodigoDocFormatado=true) {
 				
 				
@@ -758,12 +771,12 @@ function mostrarGridDemanda($colecaoTramitacao, $isDetalhamento) {
 				$seilink = getSEIExibicaoPadraoEconti($seilink);
 				//getLinkSEI($seilink,$seilink);
  
-				$html .= "<TD class='tabeladados' nowrap>$seilink</TD> \n";
-				$html .= "<TD class='tabeladados'>" . $respUNCT . "</TD> \n";
-				$html .= "<TD class='tabeladados' nowrap>" . getData ( $voAtual->dtReferencia ) . "</TD> \n";
-				$html .= "<TD class='tabeladados'>" . getDataHora($voAtual->dhInclusao ) . "</TD> \n";
+				$htmlLINHADADOS .= "<TD class='tabeladados' nowrap>$seilink</TD> \n";
+				$htmlLINHADADOS .= "<TD class='tabeladados'>" . $respUNCT . "</TD> \n";
+				$htmlLINHADADOS .= "<TD class='tabeladados' nowrap>" . getData ( $voAtual->dtReferencia ) . "</TD> \n";
+				$htmlLINHADADOS .= "<TD class='tabeladados'>" . getDataHora($voAtual->dhInclusao ) . "</TD> \n";
 				
-				$html .= "</TR> \n";
+				$htmlLINHADADOS .= "</TR> \n";
 				
 				$sq ++;
 				
@@ -772,17 +785,70 @@ function mostrarGridDemanda($colecaoTramitacao, $isDetalhamento) {
 				//ATENCAo a ordenacao da consulta. O setor atual/origem serah o da ultima tramitacao em caso de ordenacao crescente. Caso contrario, sera o da primeira tramitacao.				
 				if($isSetorAtual){
 					//echo "setor atual é $voAtual->cdSetorDestino";
-					$html .= "<INPUT type='hidden' id='" . voDemandaTramitacao::$nmAtrCdSetorOrigem . "' name='" . voDemandaTramitacao::$nmAtrCdSetorOrigem . "' value='" . $voAtual->cdSetorDestino . "'> \n";
-				}				
+					$htmlLINHADADOS .= "<INPUT type='hidden' id='" . voDemandaTramitacao::$nmAtrCdSetorOrigem . "' name='" . voDemandaTramitacao::$nmAtrCdSetorOrigem . "' value='" . $voAtual->cdSetorDestino . "'> \n";
+				}											
+
+				$htmlLINHADADOSIniciais .= $htmlLINHADADOS;
 			}
 		}
-				
+						
+		$html .= $htmlLINHADADOSIniciais;
+						
+		// Seleciona todas as linhas que possuem a classe "linha-oculta"
+		/*$script = "function mostrarRestante() {		    
+		    var linhasOcultas = document.querySelectorAll('.dadosoculto');
+		    var btnMostrar = document.getElementById('btn-mostrar-mais');		    
+		    // Faz um laço para exibir linha por linha mantendo a estrutura da tabela
+		    linhasOcultas.forEach(function(linha) {
+		        linha.style.display = 'table-row'; // 'table-row' garante que o alinhamento do HTML não quebre
+		    });		        
+		    
+            // Esconde o botão de mostrar mais
+		    btnMostrar.style.display = 'none';
+		}";*/
+
 		$html .= "</TBODY> \n";
 		$html .= "</TABLE> \n";
+		
+		if($isIncluirDadosEmDiv){
+		    $strMostrarMais = 'Mostrar mais (' . ($tamanho - ($tamanhoMaximo+1)) . ' tramitações ocultas)';
+		    $script = "function mostrarRestante() {
+                var linhasOcultas = document.querySelectorAll('.dadosoculto');
+                var btnMostrar = document.getElementById('btn-mostrar-mais');
+            				        
+                // Guarda quantos registros extras existem (extraído do texto atual ou do PHP)
+                // Para simplificar, vamos apenas alternar o texto fixo ou ler o estado
+                if (linhasOcultas.length === 0) return;
+            				        
+                // Verifica o estado da primeira linha para decidir se vai mostrar ou esconder
+                if (linhasOcultas[0].style.display === 'none' || linhasOcultas[0].style.display === '') {
+                    // Mostra todas as linhas
+                    linhasOcultas.forEach(function(linha) {
+                        linha.style.display = 'table-row';
+                    });
+                    // Altera o texto do botão
+                    btnMostrar.innerHTML = 'Mostrar menos';
+                } else {
+                    // Esconde todas as linhas novamente
+                    linhasOcultas.forEach(function(linha) {
+                        linha.style.display = 'none';
+                    });
+                    // Restaura o texto original (pode customizar com o total se preferir)
+                    btnMostrar.innerHTML = '$strMostrarMais';
+                }
+            }";
+		    
+		    $html .= '<div id="btn-mostrar-mais" onclick="mostrarRestante()" style="cursor: pointer; margin-top: 10px; color: blue; text-decoration: underline;">';
+		    $html .= $strMostrarMais;
+		    $html .= '</div>';
+		    //$pArrayDiv = array("dados_expandir", $htmlLINHADADOSDiv, "Restante das tramitações");
+		    //$html .= getDivHtmlExpansivelArray($pArrayDiv);
+		    $html .= getTagHtmlJavaScript($script);
+		}		
+		
 		$html .= "</DIV> \n";
 		$html .= "</TH>\n";
-		$html .= "</TR>\n";
-		
+		$html .= "</TR>\n";		
 	}
 	
 	echo $html;
@@ -3281,16 +3347,18 @@ function getUnidadeSEIDestinoDemanda($voDemandaTramitacao){
  */
 function getTextoIndicacaoSistemasExternos($vodemanda, $vocontratoatualizado=null){
     $votermo = $vocontratoatualizado;
-    if($votermo == null){
+    if($votermo == null || !$votermo->isContratoValido()){
         $votermo = $vodemanda->getContrato();
-    }    
+    }
+    
     try {
         $array = getColecaoSistemaExternosContrato($votermo);
     } catch (Exception $e) {
         $votermo->dbprocesso->copiarConexao($vodemanda->dbprocesso);
         $votermo = $votermo->dbprocesso->consultarPorChaveVO($votermo);
         $array = getColecaoSistemaExternosContrato($votermo);
-    }
+    }    
+    
     
     if(!isColecaoVazia($array)){
         $listaSistemas = getColecaoComoStringFormatada($array);

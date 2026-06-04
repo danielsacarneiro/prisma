@@ -147,10 +147,11 @@ Class dominioSituacaoDemanda extends dominio{
 	 * @return string[]
 	 */
 	static function getColecaoFechada(){
-		return array(
+	    $retorno = array(
 				self::$CD_SITUACAO_DEMANDA_FECHADA => self::$DS_SITUACAO_DEMANDA_FECHADA,
 				self::$CD_SITUACAO_DEMANDA_FECHADA_PENDENTE => self::$DS_SITUACAO_DEMANDA_FECHADA_PENDENTE,			
-		);				
+		);	    
+		return $retorno;
 	}
 	
 	static function getColecaoAssinaturaContratoObrigatoria(){	    
@@ -249,12 +250,11 @@ Class dominioSituacaoDemanda extends dominio{
 	static function getColecaoValidarDadosContrato($comSituacaoFechada=false){
 	    $array1 = array();
 	    if($comSituacaoFechada){
-	       $array1 = static::getColecaoFechada();
+	       $array1 = static::getColecaoEncerrada();
 	    }
 	    $array2 = array(
 	            static::$CD_SITUACAO_DEMANDA_ASSINATURA,
 	            static::$CD_SITUACAO_EM_PUBLICACAO,
-	            static::$CD_SITUACAO_DEMANDA_ARQUIVADA,
 	            static::$CD_SITUACAO_DEMANDA_A_REVISAR,
 	    );
 	    

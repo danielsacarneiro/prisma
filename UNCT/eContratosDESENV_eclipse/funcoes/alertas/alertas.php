@@ -654,7 +654,7 @@ function getMensagemContratosAVencerGestor(&$count = 0){
 	return getArrayRetornoMensagem($msg, $colecao);
 }
 
-function getMensagemContratosAVencerImprorrogaveisGestor(&$count = 0){
+function getMensagemContratosAVencerImprorrogaveisGestor(&$count = 0){ 
 	$assunto = "CONTRATOS A VENCER (". voMensageria::$NUM_DIAS_CONTRATOS_A_VENCER ." dias)"
 			. getTextoHTMLDestacado("IMPRORROGÁVEIS")
 			. " " . getTextoHTMLDestacado(voMensageria::$MSG_SEM_DEMANDA_ECONTI, "black", false, constantes::$CD_TEXTO_MARCADO). ":";
@@ -1212,4 +1212,47 @@ function getMensagemPorPrazoSemAtividadeArray(&$count, $array){
     }
     
     return getArrayRetornoMensagem($msg, $colecao);
+}
+
+function getMensagemContratosEmergenciaisAVencer(&$count = 0){
+    $assunto = "CONTRATOS ".getTextoHTMLDestacado("EMERGENCIAIS")." A VENCER (". voMensageria::$NUM_DIAS_CONTRATOS_A_VENCER_IMPRORROGAVEIS ." dias)" 
+            . " " . getTextoHTMLDestacado(voMensageria::$MSG_SEM_DEMANDA_ECONTI, "black", false, constantes::$CD_TEXTO_MARCADO). ":";
+            $assunto = getSequenciaAssunto($assunto, $count);
+            try {
+                $filtro = getFiltroContratosAVencerImprorrog(constantes::$CD_NAO);
+                //mostra os que vao vencer mesmo que nao serao prorrogados
+                $filtro->inSeraProrrogado = null;
+                $filtro->inProrrogacao = null;
+                //A PEDIDO DA GESTAO
+                $filtro->qtdDiasParaVencimento = voMensageria::$NUM_DIAS_CONTRATOS_A_VENCER_IMPRORROGAVEIS;
+                //$filtro->inTemSEISubstituto = constantes::$CD_NAO;
+                $vopl = new voProcLicitatorio();
+                $vopl->cdDispensaArtigo = array_keys(dominioDispensaLicitacao::getColecaoDispensaEmergencial());
+                $filtro->voproclic = $vopl;
+                
+                $dbprocesso = new dbContratoInfo();
+                $colecao = $dbprocesso->consultarTelaConsultaConsolidacao ($filtro);
+                
+                $colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, constantes::$CD_COLUNA_CONTRATO, null);
+                $colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Início.Vigência', filtroConsultarContratoConsolidacao::$NmColDtInicioVigencia, constantes::$CD_TP_DADO_DATA);
+                $colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Fim.Vigência', filtroConsultarContratoConsolidacao::$NmColDtFimVigencia, constantes::$CD_TP_DADO_DATA);
+                //$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Prazo(dias)', filtroConsultarContratoConsolidacao::$NmColQtdDiasParaVencimento);
+                
+                $array =array(
+                        constantes::$CD_COLUNA_CHAVE => 'Prazo(dias)',
+                        constantes::$CD_COLUNA_VALOR => filtroConsultarContratoConsolidacao::$NmColQtdDiasParaVencimento,
+                        constantes::$CD_COLUNA_TP_DADO =>  constantes::$TAMANHO_CODIGOS_SAFI,
+                        constantes::$CD_COLUNA_VL_REFERENCIA =>  3*(voMensageria::$NUM_DIAS_AVISO_ENCERRAMENTO_CONTRATO_PADRAO),
+                        constantes::$CD_COLUNA_TP_VALIDACAO =>  constantes::$CD_ALERTA_TP_VALIDACAO_MENORQUE,
+                );
+                $colunasAAcrescentar = incluirColunaColecaoArray($colunasAAcrescentar, $array);
+                
+                
+                $msg = getCorpoMensagemPorColecao($assunto, $colecao, $colunasAAcrescentar);
+                
+            } catch ( Exception $ex ) {
+                $msg = $ex->getMessage ();
+            }
+            
+            return getArrayRetornoMensagem($msg, $colecao);
 }

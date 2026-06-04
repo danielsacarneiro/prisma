@@ -18,6 +18,7 @@ include_once ("voUsuarioInfo.php");
 include_once ("voContratoEventoItem.php");
 
 class voDemanda extends voentidade {
+    static $NUM_MAXIMO_TRAMITACOES_TELA = 5;
 	static $IN_HABILITAR_UPLOAD_SEI = true;
 	static $ID_PAGINA_ENCAMINHAR_NOVO = "ID_PAGINA_ENCAMINHAR_NOVO";
 	

@@ -1942,7 +1942,7 @@ class dbDemanda extends dbprocesso {
 		// $voDemandaBase = new voDemanda();
 		$situacaoDemandaBase = $voDemandaBase->situacao;
 		//$naoValidarFechamento = $situacaoDemandaBase == dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_FECHADA;
-		$naoValidarFechamento = isSituacaoDemandaFechada ($situacaoDemandaBase);
+		$naoValidarFechamento = isSituacaoDemandaFechada ($situacaoDemandaBase, true); 
 		
 		$isApenasTriagem = dominioFaseDemanda::existeApenasUMItemArrayOuStrCampoSeparador ( dominioFaseDemanda::$CD_TRIAGEM, $vo->fase, true );
 		$isDemandaBaseNaoRevisada = ! dominioFaseDemanda::existeItemArrayOuStrCampoSeparador ( dominioFaseDemanda::$CD_REVISAO_UNCT, $voDemandaBase->fase, true );
@@ -2483,8 +2483,8 @@ class dbDemanda extends dbprocesso {
 			try {
 			    
 			    if ($isSituacaoPublicacaoNova){
-			        if(!isUsuarioAdmin()){
-			            //throw new excecaoGenerica("Informe ao sr. supimpa o que pretende fazer!");
+			        if(isUsuarioAdmin()){
+			            //throw new excecaoGenerica(toString($vo));
 			        }			        
 			        $despacho = getTextoIndicacaoSistemasExternos($vo, $vocontratoatualizado);
 			        /**INCLUI TRAMITACAO INFORMANDO OS SISTEMAS A PUBLICAR**/
@@ -3582,6 +3582,10 @@ class dbDemanda extends dbprocesso {
 	    $nmAtributoConsultar = "cdPlContratacaoRemessaTCE";
 	    if(!isFuncaoPublicarTCE($cdFuncaoSistema)){
 	        $nmAtributoConsultar = "cdPlContratacaoPNCP";
+	    }
+	    
+	    if(!$isInstrumentoJuridicoAutonomo && $isTCE){
+	        throw new excecaoGenerica("ERRO MONITORADO - PUBLICAÇÃO EM SUSPENSÃO. INFORMAR AO SR. SUPIMPA para enviar os dados usando o log para rastreio!.");
 	    }
 	    
 	    $id = $vocontratoinfo->$nmAtributoConsultar;

@@ -795,22 +795,24 @@ if(!isAtributoValido($id_user)){
 }
 
 //$vousuarioinfo = new voUsuarioInfo();
-if(isAtributoValido($id_user) && $vousuarioinfo->cdSetorVinculo == dominioSetor::$CD_SETOR_GEAC){
+if(isAtributoValido($id_user)){
     $countAlerta = 0;
-    //$id_user = 64;
-    //$array = getMensagemPorPrazoSemAtividade($countAlerta, null, null, false, $id_user);    
-    $array = getMensagemPorPrazoSemAtividadeArray($countAlerta, array(null, array(dominioSetor::$CD_SETOR_DILC,dominioSetor::$CD_SETOR_SUAD), true, $id_user, true));
+    if($id_user ==1
+            || isUsuarioPorCaracteristica(dominioUsuarioCaracteristicas::$CD_AUTORIDADE_ASSINANTE, $vousuarioinfo->inCaracteristicas)
+            || (isUsuarioPorCaracteristica(dominioUsuarioCaracteristicas::$CD_CHEFE, $vousuarioinfo->inCaracteristicas) &&
+                    $vousuarioinfo->cdSetorVinculo == dominioSetor::$CD_SETOR_DILC)){
+                        $array = getMensagemContratosEmergenciaisAVencer($countAlerta);
+                        $msgAlerta = $array[0];
+                        $colecaoAlerta = $array[1];
+    }elseif($vousuarioinfo->cdSetorVinculo == dominioSetor::$CD_SETOR_GEAC){
+        //$id_user = 1;    
+        $array = getMensagemPorPrazoSemAtividadeArray($countAlerta, array(null, array(dominioSetor::$CD_SETOR_DILC,dominioSetor::$CD_SETOR_SUAD), true, $id_user, true));        
+        $msgAlerta = $array[0];
+        $colecaoAlerta = $array[1];
+    }
     
-    $msgAlerta = $array[0];
-    $colecaoAlerta = $array[1];
-    //if($id_user == 1){
     if(!isColecaoVazia($colecaoAlerta)){
         putObjetoSessao(constantes::$ID_REQ_ID_ALERTA_INICIAL, $array);
-        
-        /*$funcao = "async function iniciar(){";
-        $funcao .= "\nvar confirmalerta = await meuConfirmPersonalizado(\"$msgAlerta\", null, null, true);\n";
-        $funcao .= "}\n\n";
-        */        
         $funcao = "abrirJanelaAuxiliar(\"alertainicial.php\",true,false,false, false, false);";
         echoo($funcao, true);
     }

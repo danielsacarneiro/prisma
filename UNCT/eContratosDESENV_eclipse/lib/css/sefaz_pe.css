@@ -1195,9 +1195,12 @@ TR.dadosdestacadomater, SPAN.dadosdestacadomater{
 TR.dadosdestacadoacrescimo, SPAN.dadosdestacadoacrescimo{
     background-color: #92e27a;        
 }
+TR.dadosoculto{
+    display: none;        
+}
 
 TR.dados:hover,TR.dadosdestacado:hover,TR.dadosdestacadoconvertida:hover, TR.dadosdestacadomater:hover,TR.dadosdestacadoreajuste:hover
-,TR.dadosdestacadoacrescimo:hover, TR.dadosdestacadoreajuste_apost:hover{
+,TR.dadosdestacadoacrescimo:hover, TR.dadosdestacadoreajuste_apost:hover, TR.dadosoculto:hover{
     background-color: #cccccc !important;
 }
 

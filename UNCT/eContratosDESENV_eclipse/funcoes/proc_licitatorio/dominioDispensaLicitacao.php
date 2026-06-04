@@ -28,7 +28,7 @@ class dominioDispensaLicitacao extends dominio {
 	static $CD_OUTROS = 99;
 	
 	static $DS_ART24_IV = "Art.24_IV.Lei8666/93";
-	static $DS_ART24_X = "Art.24_X.Lei8666/93";
+	static $DS_ART24_X = "Art.24_X.Lei8666/93-IMOVEL";
 	static $DS_ART24_VIII = "Art.24_VIII.Lei8666/93";
 	static $DS_ART75_VIII_NLC = "Art.75,VIII.Lei14133/21-EMERGENCIAL";
 	static $DS_ART75_IouII_NLC = "Art.75,I*II.Lei14133/21-VALOR";
@@ -66,6 +66,7 @@ class dominioDispensaLicitacao extends dominio {
 	static function getColecaoSemCompeticao() {
 		$retorno = array (
 				static::$CD_ART24_VIII => self::$DS_ART24_VIII,
+		        static::$CD_ART24_X => self::$DS_ART24_X,
 				static::$CD_ART24_XIII => self::$DS_ART24_XIII,
 				static::$CD_ART25_caput => self::$DS_ART25_caput,
 				static::$CD_ART75_III_NLC => self::$DS_ART75_III,
@@ -78,7 +79,6 @@ class dominioDispensaLicitacao extends dominio {
 	static function getColecaoDispensaEmergencial() {
 		$retorno = array (
 				static::$CD_ART24_IV => self::$DS_ART24_IV,
-				static::$CD_ART24_X => self::$DS_ART24_X,
 				static::$CD_ART75_VIII_NLC => self::$DS_ART75_VIII_NLC,
 		);
 	

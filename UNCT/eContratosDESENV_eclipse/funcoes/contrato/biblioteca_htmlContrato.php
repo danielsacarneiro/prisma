@@ -4201,7 +4201,7 @@ function validarItensContrato($vocontratoTemp, $vocontratoinfo=null, $levantaExc
 			
 			if(!$naovalidata){
 				$msgComplementar = " na data '$dtConsultar'";
-				$msgComplementarFim = "Data de referência do evento nula não é permitida.";
+				$msgComplementarFim = "<br>Data de referência do evento nula não é permitida.";
 			}
 			
 			//varDumpAdmin($dtConsultar);			
@@ -4219,7 +4219,8 @@ function validarItensContrato($vocontratoTemp, $vocontratoinfo=null, $levantaExc
 			//varDumpAdmin($vocontratoeventotemp); 
 			if($vocontratoeventotemp == null){
 				throw new excecaoGenerica("Não há '".voContratoEventoItem::getTituloJSP()."' válidos$msgComplementar
-						. Favor regularizar. Sugere-se verificar se todos os campos necessários (como por ex. a Dt.Efeitos/Referência) foram informados.$msgComplementarFim");
+						.<br>Verifique se todos os campos necessários (como por ex. a Dt.Efeitos/Referência) foram informados."
+                        . $msgComplementarFim);
 			}
 			
 			if(!$isTermoAutonomo){			

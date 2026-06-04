@@ -107,6 +107,10 @@ class voentidade extends multiplosConstrutores {
 		 * $this->dbprocesso= new $class();
 		 */
 	}
+	
+	static function getTituloJSP(){
+	   return "";    
+	}
 		
 	function isAlertaComplementarRetornoTelaValido(){
 		return isAtributoValido($this->getAlertaComplementarRetornoTela());		

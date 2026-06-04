@@ -5,7 +5,7 @@ include_once (caminho_funcoes . "demanda_tram/dominioCaracteristicasDemandaTram.
 include_once("voDemandaContrato.php");
 
   Class voDemandaTramitacao extends voDemanda { 	
-  	
+  	    
     static $ID_INPUT_DADOS = "idInputDados";
     static $CD_CAMPO_SEPARADOR_UNIDADES_SEI = "|";
   	static $MSG_INFO_DEMANDA_REGISTRADA_AUTO = "Tramitação registrada automaticamente!";

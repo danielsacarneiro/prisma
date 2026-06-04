@@ -821,7 +821,7 @@ class dbContratoInfo extends dbprocesso {
 		static::validarDadosATA($vo);
 
 		$cdDispensa = $vo->vopl->cdDispensaArtigo;
-		$isEmergencial = isAtributoValido($cdDispensa) && in_array($needle, dominioDispensaLicitacao::getColecaoDispensaEmergencial());
+		$isEmergencial = isAtributoValido($cdDispensa) && array_key_exists($cdDispensa, dominioDispensaLicitacao::getColecaoDispensaEmergencial());
 
 		//$vo = new voContratoInfo();
 		$vocontratomater = clone $vo->getVOContrato();
@@ -838,14 +838,20 @@ class dbContratoInfo extends dbprocesso {
 				throw new excecaoGenerica ( "Para contratos NÃO assinados, sob pena de perda do prazo para contratação, a data limite da contratação deve ser informada." );
 			}
 		}
-
+		
 		if($isEmergencial){
 			//se for emergencial, ele eh substituto de algum contrato anterior
 			$strSubstitutoDE= getContratoSubstituidoString($vo->getVOContrato());
 			$temContratoSubstitutoDE = isAtributoValido($strSubstitutoDE);
 			if(!$temContratoSubstitutoDE){
 				throw new excecaoGenerica ( "Contrato emergencial '".dominioDispensaLicitacao::getDescricao($cdDispensa)."'.
-						Informe na função '".voContratoInfo::getTituloJSP()."', no contrato/registro a ser substituído, a informação do PRESENTE contrato como substituto." );
+						<br>Insira na função '".(new voContratoInfo())->getLinkPesquisa()."', para o contrato 'substituído/vencido/a vencer', a informação do PRESENTE contrato como substituto." );
+			}
+			
+			$isNaoProrrog = in_array($vo->inPrazoProrrogacao, array_keys(dominioProrrogacaoContrato::getColecaoIMProrrogavel()));
+			if(!$isNaoProrrog){
+			    throw new excecaoAtributoInvalido("Indicador Prorrogação '".dominioProrrogacaoContrato::getDescricao($vo->inPrazoProrrogacao)."' inválida!
+                    <br>Contrato emergencial não permite prorrogação." );			    
 			}
 		}
 

@@ -44,8 +44,8 @@ Class dominioProrrogacaoContrato extends dominio{
 	// FunÃ§Ãµes ( Propriedades e mÃ©todos da classe )
 
 	static function getColecao(){
-		return array(				
-				self::$CD_IMPRORROGAVEL => self::$DS_IMPRORROGAVEL,
+	    $array1 = static::getColecaoIMProrrogavel();  
+		$retorno = array(				
 				self::$CD_ART57_I_PPA => self::$DS_ART57_I_PPA,
 				self::$CD_ART57_II => self::$DS_ART57_II,
 				self::$CD_ART57_IV => self::$DS_ART57_IV,
@@ -57,12 +57,21 @@ Class dominioProrrogacaoContrato extends dominio{
 				self::$CD_NOVA_LEI_LICITACOES_SERV_CONTINUOS_ART107 => self::$DS_NOVA_LEI_LICITACOES_SERV_CONTINUOS_ART107,
 				self::$CD_NOVA_LEI_LICITACOES_ESCOPO_ART111 => self::$DS_NOVA_LEI_LICITACOES_ESCOPO_ART111,
 		        self::$CD_NOVA_LEINLC_PRAZO_INDETERMINADO => self::$DS_NOVA_LEINLC_PRAZO_INDETERMINADO,
-		        self::$CD_IMPRORROGAVEL_NLC => self::$DS_IMPRORROGAVEL_NLC,
 		        self::$CD_BID => dominioLeiRegramentoPL::$DS_LEI_BID_BIRD,
 				//self::$CD_NAO_SEAPLICA  => self::$DS_NAO_SEAPLICA,
 		);
+		
+		$retorno = array_merge_keys($retorno, $array1);
+		return $retorno;
 	}
 
+	static function getColecaoIMProrrogavel(){
+	    return array(
+	            self::$CD_IMPRORROGAVEL => self::$DS_IMPRORROGAVEL,
+	            self::$CD_IMPRORROGAVEL_NLC => self::$DS_IMPRORROGAVEL_NLC,
+	    );
+	}
+	
 	static function getColecaoFundamentacaoServicoContinuo(){
 		return array(
 				self::$CD_ART57_II, 
@@ -84,7 +93,7 @@ Class dominioProrrogacaoContrato extends dominio{
 	
 	static function getColecaoExibirAlertaSeProrrog(){
 		//$retorno = array_keys(static::getColecaoFundamentacaoEscopo());
-		$retorno[] = static::$CD_IMPRORROGAVEL;
+		$retorno = array_keys(static::getColecaoIMProrrogavel()); 
 		return $retorno;
 	}
 	
@@ -145,15 +154,7 @@ Class dominioProrrogacaoContrato extends dominio{
 			if(in_array($cd, $array)){
 				$retorno = $ano;
 			}			
-		}
-
-		/*if($cd == static::$CD_ART57_II || $cd == static::$CD_NOVA_LEI_LICITACOES_SERV_CONTINUOS)
-			$retorno = 5;
-		else if($cd == static::$CD_ART57_IV)
-			$retorno = 4;
-		else if($cd == static::$CD_ART57_V || $cd == static::$CD_NOVA_LEI_LICITACOES_SERV_CONTINUOS_ART107)
-				$retorno = 10;*/
-				
+		}				
 		return $retorno;
 	}
 	

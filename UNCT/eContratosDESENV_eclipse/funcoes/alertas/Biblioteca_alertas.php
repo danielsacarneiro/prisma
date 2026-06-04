@@ -1092,6 +1092,10 @@ function setarPrioridadeAlta($colecao, &$log){
 	}	
 }
 
+/**
+ * @param string $inTemDemandaProrrogEmTratamento
+ * @return filtroConsultarContratoConsolidacao
+ */
 function getFiltroContratosAVencerImprorrog($inTemDemandaProrrogEmTratamento = null){
 	$filtro = getFiltroContratosAVencer($inTemDemandaProrrogEmTratamento);
 	
