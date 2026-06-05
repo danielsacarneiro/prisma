@@ -99,18 +99,18 @@ try{
 	varDumpAdmin($retorno[0]);*/
 	
 	
-	$vodemanda = new voDemanda();
-	$vodemanda->ano = 2026;
-	$vodemanda->cd = 105;
-	$vodemanda = $vodemanda->dbprocesso->consultarPorChaveVO($vodemanda);
-
-	$retorno = $vodemanda->getRegistroBancodeVOEntidade();
-	
-	varDumpAdmin($retorno);
-
 	//$token = acessoSistemasExternos::getTokenAcessoGeral(constantes::$CD_FUNCAO_PUBLICAR_PNCP, $registro);
 	//$array = consultarContratoGeral(constantes::$CD_FUNCAO_PUBLICAR_PNCP, array($token, $registro));
 	
+	//1733098
+	//limparBlocoDocumento(1733098);
+	
+	$seiupload = "TAC 005/26";
+	$objWS = getObjetoComunicacaoSEI();
+	
+	$concluirSEIAOFinal = isSEIAbertoGEAC($objWS, $seiupload);	
+	
+	echo toString($concluirSEIAOFinal);
 	
 	?>
 

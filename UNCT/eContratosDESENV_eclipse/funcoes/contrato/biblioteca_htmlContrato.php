@@ -1959,6 +1959,21 @@ function getContratoVigentePorData($vocontrato, $pDataHTML = null, $isTpVigencia
 }
 
 /**
+ * 
+ * @param vocontrato $votermo
+ * @return vocontrato
+ */
+function getVOContratoTermoAnterior($votermo){
+    if($votermo != null){
+        $registrotemp =  getContratoTermoAnterior(clone $votermo, true);
+        $registrocontrato = $registrotemp[0];
+        $vocontratoatual = new vocontrato();
+        $vocontratoatual->getDadosBanco($registrocontrato);
+    }
+    return $vocontratoatual;
+}
+
+/**
  * considera a busca por um contrato vigente ainda que se trate de um RERRa de um MATER
  * cujo um dos efeitos é alterar a vigencia do proprio MATER o que provocaria retorno nulo se a busca fosse feita de forma convencional
  * @param vocontrato $vocontrato

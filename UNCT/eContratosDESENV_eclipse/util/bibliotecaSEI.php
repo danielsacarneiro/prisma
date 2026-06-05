@@ -390,7 +390,7 @@ function consultarProcessoSEI($objWS, $SEI, $idUnd = null){
 /**
  * consulta SEI atraves do numero SEI
  * @param $objWS
- * @return string
+ * @return stdClass
  */
 function consultarProcessoSEIArray($pArray){
     $objWS=$pArray[0];
@@ -440,6 +440,16 @@ function consultarProcessoSEIArray($pArray){
 	return $ret;
 }
 
+/**
+ * 
+ * @param stdClass $objWS
+ * @param string $SEI
+ * @param string $idUnid
+ * @param string $SinRetornarUltimoAndamento
+ * @param string $SinRetornarUnidadesProcedimentoAberto
+ * @param string $SinRetornarAndamentoConclusao
+ * @return stdClass
+ */
 function consultarProcessoSEIUmaUnidade($objWS, $SEI, $idUnid, $SinRetornarUltimoAndamento=null, $SinRetornarUnidadesProcedimentoAberto=null, $SinRetornarAndamentoConclusao=null){
     if(dominioTabelas::isServicoSEIDisponivel()){
         $array = array($objWS, $SEI, $idUnid);
@@ -451,15 +461,41 @@ function consultarProcessoSEIUmaUnidade($objWS, $SEI, $idUnid, $SinRetornarUltim
         throw new excecaoServicoSEIIndisponivel();
     }
     return $ret;
-}/**
- * faz a consulta dos processos SEIs em todas as unidades do usuario registrado no econti
- * @param $objWS
- * @param string $SEI
- * @throws excecaoUnidadeSemAcessoSEI
- * @throws excecaoServicoSEIIndisponivel
- * @return string
+}
+
+function isSEINaoAbertoGEAC($objWS,$seiupload){    
+    $arrayRetornoConsultaSEI = consultarProcessoSEIVariasUnidadesArray(array($objWS, $seiupload));
+    $retornoConsultaSEI = $arrayRetornoConsultaSEI[0];
+    if(isAtributoSEIValido($retornoConsultaSEI)){
+        $stdClassSEI = new stdClassSEIProcesso($retornoConsultaSEI);
+        $colecaoIDUnidades = $stdClassSEI->getColecaoIdUnidadesProcedimentoAberto();
+        $isColecaoIDUnidadeVazia = isColecaoVazia($colecaoIDUnidades);
+        if(!$isColecaoIDUnidadeVazia){
+            foreach ($colecaoIDUnidades as $idunid){
+                $isunidadeGEAC = dominioTabelas::isUnidadeGEAC($idunid);
+                if($isunidadeGEAC){
+                    break;
+                }
+            }
+        }
+        $retorno = $isColecaoIDUnidadeVazia || !$isunidadeGEAC;        
+    }
+    
+    return $retorno;
+}
+
+/**
+ * 
+ * @param array $pArray
+ * @return array[stdClassSEIProcesso]
  */
-function consultarProcessoSEIVariasUnidades($objWS, $SEI, $SinRetornarUltimoAndamento=null, $SinRetornarUnidadesProcedimentoAberto=null, $SinRetornarAndamentoConclusao=null){
+function consultarProcessoSEIVariasUnidadesArray($pArray){
+    $objWS = $pArray[0];
+    $SEI = $pArray[1];
+    $SinRetornarUltimoAndamento = $pArray[2];
+    $SinRetornarUnidadesProcedimentoAberto = $pArray[3];
+    $SinRetornarAndamentoConclusao = $pArray[4];
+    
 	if(dominioTabelas::isServicoSEIDisponivel()){
 			$arrayret =  getIdUnidadeSEIUsuarioArray(false);
 			$arrayidund = $arrayret[0]; 
@@ -482,7 +518,19 @@ function consultarProcessoSEIVariasUnidades($objWS, $SEI, $SinRetornarUltimoAnda
 	}else{
 		throw new excecaoServicoSEIIndisponivel();
 	}
-	return $ret;
+	return array($ret,$idUnid);
+}
+
+/**
+ * faz a consulta dos processos SEIs em todas as unidades do usuario registrado no econti
+ * @param $objWS
+ * @param string $SEI
+ * @throws excecaoUnidadeSemAcessoSEI
+ * @throws excecaoServicoSEIIndisponivel
+ * @return stdClassSEIProcesso
+ */
+function consultarProcessoSEIVariasUnidades($objWS, $SEI, $SinRetornarUltimoAndamento=null, $SinRetornarUnidadesProcedimentoAberto=null, $SinRetornarAndamentoConclusao=null){
+    return consultarProcessoSEIVariasUnidadesArray(array($objWS, $SEI, $SinRetornarUltimoAndamento, $SinRetornarUnidadesProcedimentoAberto, $SinRetornarAndamentoConclusao))[0];
 }
 
 function consultarProcessoSEIMais($objWS, $SEI){

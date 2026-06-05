@@ -903,9 +903,13 @@ class dbContratoInfo extends dbprocesso {
 			}
 
 			$temjustificativa = true;
-			foreach ($inPendencias as $item){
+			foreach ($inPendencias as $item){			    
 			    $descricao = dominioAutorizacao::getDescricaoStatic($item, dominioAutorizacao::getColecaoPendencias());
-				$temjustificativa = existeItemNoArrayOuString($descricao, $vo->obs, FALSE);
+			    $temjustificativa = existeItemNoArrayOuString($descricao, $vo->obs, FALSE);
+			    if($item == dominioAutorizacao::$CD_PENDENCIA_PEINTEGRADO){
+			        $temjustificativa = existePeloMenosUmItemNoArrayOuString(array("PEI", $item), $vo->obs);
+			    }
+			    
 				if(!$temjustificativa){
 					$msg = "Informe no campo 'observações' o motivo da indicação das pendências '$descricao', usando a palavra chave referente a cada setor.";
 					throw new excecaoAtributoObrigatorio($msg);

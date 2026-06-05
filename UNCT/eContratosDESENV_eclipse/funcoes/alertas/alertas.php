@@ -90,13 +90,7 @@ function getMensagemAltaPrioridade(&$count = 0, $cdSetor=null, $comInfoCompletaD
 		// $filtro->voPrincipal = $voDemanda;
 		$filtro->setaFiltroConsultaSemLimiteRegistro ();
 		$filtro->vodemanda->situacao = array_keys(dominioSituacaoDemanda::getColecaoAFazer());
-		/*array (
-				dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_ABERTA,
-				dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_EM_ANDAMENTO
-		);*/
-		//$filtro->inDesativado = constantes::$CD_NAO;
 	
-		//$filtro->vodemanda->tipo = array(dominioTipoDemanda::$CD_TIPO_DEMANDA_EDITAL);
 		$filtro->vodemanda->prioridade = dominioPrioridadeDemanda::$CD_PRIORI_ALTA;
 		$filtro->tipoExcludente = dominioTipoDemanda::$CD_TIPO_DEMANDA_PROCADM;
 		$filtro->vodemanda->cdSetorDestino = $cdSetor;
@@ -111,6 +105,15 @@ function getMensagemAltaPrioridade(&$count = 0, $cdSetor=null, $comInfoCompletaD
 					constantes::$CD_COLUNA_VALOR => filtroManterDemanda::$NM_COL_NOME_RESP_UNCT,
 			);
 			$colunasAAcrescentar = incluirColunaColecaoArray($colunasAAcrescentar, $array);
+			$array =array(
+			        constantes::$CD_COLUNA_CHAVE => 'NO SETOR(dias)',
+			        constantes::$CD_COLUNA_VALOR => filtroConsultarDemandaGestao::$NmColNuTempoUltimaTram,
+			        constantes::$CD_COLUNA_TP_DADO =>  constantes::$TAMANHO_CODIGOS_SAFI,
+			        constantes::$CD_COLUNA_VL_REFERENCIA =>  constantes::$qts_dias_ALERTA_DEMANDA_CONTRATO_AVENCER,
+			        constantes::$CD_COLUNA_TP_VALIDACAO =>  constantes::$CD_ALERTA_TP_VALIDACAO_MAIORQUE,
+			);
+			$colunasAAcrescentar = incluirColunaColecaoArray($colunasAAcrescentar, $array);
+			
 						
 			$pArray = array($assunto, $colecao, $colunasAAcrescentar, false, null, true);
 			$msg = getCorpoMensagemDemandaContratoArray($pArray);
@@ -121,7 +124,7 @@ function getMensagemAltaPrioridade(&$count = 0, $cdSetor=null, $comInfoCompletaD
 			$colunasAAcrescentar = incluirColunaColecao($colunasAAcrescentar, 'Código.PL', voProcLicitatorio::$nmAtrCd, constantes::$TAMANHO_CODIGOS_SAFI);				
  
 			$retorno = getCorpoMensagemDemandaPorColecao($assunto, $filtro, $colunasAAcrescentar, true);
-		}
+		}		
 	
 	} catch ( Exception $ex ) {
 		$msg = $ex->getMessage ();
@@ -1145,7 +1148,7 @@ function getMensagemPorPrazoSemAtividadeArray(&$count, $array){
     if(isAtributoValido($cdSetor)){
         //$dsSetor = dominioSetor::getDescricao($cdSetor);
         $dsSetor = dominioSetor::getDescricaoChaveArrayOuComSeparador($cdSetor);        
-        $dsSetor = "($dsexcepto$dsSetor)";
+        $dsSetor = "($dsexcepto SETOR $dsSetor)";
     }
     
     $dsSituacao = toString(dominioSituacaoDemanda::getDescricao($cdSituacao));

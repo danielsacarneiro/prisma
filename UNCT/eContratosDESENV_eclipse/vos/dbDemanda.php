@@ -3236,7 +3236,10 @@ class dbDemanda extends dbprocesso {
 	            
 	            //pega termo atual
 	            //verificar se a consulta ja eh feita em outro local para evitar dupla consulta
-	            $vocontratoatual = getVOContratoUltimoVigente($vocontrato);
+	            //$vocontratoatual = getVOContratoUltimoVigente($vocontrato);
+	            $vocontratoatual = getVOContratoTermoAnterior($vocontrato);
+	            throw new excecaoGenerica(toString($vocontratoatual));
+	            
 	            $dtFimVigenciaTermoAtualizado = getData($vocontratoatual->dtVigenciaFinalSQL);
 	            $dtFimVigenciaTermo = getData($vocontrato->dtVigenciaFinalSQL);
 	            $dsContratoUltimaProrrog = $vocontratoatual->getCodigoContratoFormatado(true);

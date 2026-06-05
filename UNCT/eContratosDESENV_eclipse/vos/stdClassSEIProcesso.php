@@ -37,6 +37,15 @@ class stdClassSEIProcesso extends stdClassSEI{
         return $retorno;
     }
     
+    function getColecaoIdUnidadesProcedimentoAberto() {
+        $colecao = $this->getUnidadesProcedimentoAberto();
+        //varDumpAdmin($colecao);
+        foreach ($colecao as $unidadeAberto){
+            $unidade = $unidadeAberto->Unidade;
+            $retorno[] = $unidade->IdUnidade;
+        }
+        return $retorno;
+    }    
 }
 
 class stdClassSEIAndamento extends stdClassSEI{

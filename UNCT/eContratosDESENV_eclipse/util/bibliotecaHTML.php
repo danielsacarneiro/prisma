@@ -2692,7 +2692,7 @@ function getDivHtmlExpansivelArray($pArray){
 	//biblioteca_funcoes_principal.js
 	$scriptOnLoad = "esconderDiv(document.getElementById('$nmDiv'), null, true);";
 	$scriptOnClick = setarInFiltroOculto() . ";esconderDiv(document.getElementById('$nmDiv'), null, document.getElementById('$nmDiv').style.display=='');";
-	$pastaimagens = getEnderecoImagens(true);
+	$pastaimagens = getEnderecoImagens(true); 
  
 	$imagem = "<img  title='Entrar' src='" . $pastaimagens . "sinal_mais.gif' width='15' height='15'>";	
 	$link = "<a href=\"javascript:$scriptOnClick\" >$imagem</a>";

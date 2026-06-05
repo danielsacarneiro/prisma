@@ -149,7 +149,7 @@ class db {
 	function levantaExcecao($query, $ex = null, $voentidade = null){	
 		$query = str_replace ( constantes::$CD_NOVA_LINHA, "", $query );
 		
-		$msgError = "<br>----ERROR-----:<br>";
+		$msgError = "<br>----ERROR----:<br>";
 		$msgExcecaoOriginal = $ex->getMessage ();
 		$msg = $msgError . $msgExcecaoOriginal . "<br>";
 		
@@ -163,8 +163,11 @@ class db {
 			$msg = "Entidade '".$voentidade::getTituloJSP(). "':" .$voentidade->toString()."|" . $msg;
 		}
 
-		$msg = truncarStringHTMLComDivExpansivel("testeDIVErro", $msg, strlen($msgError), false, true);
-		//$msg = $msg. ".<br>CODIGO:".$ex->getCode()."<br>";		
+		$arraylog = array("testeDIVErro", $msg, "Expandir", false);
+		$msg = getDivHtmlExpansivelArray($arraylog);
+		
+		//$msg = truncarStringHTMLComDivExpansivel("testeDIVErro", $msg, strlen($msgError), false, true);
+
 		$exRetorno = new excecaoGenerica($msg);
 		
 		if($ex != null){
@@ -172,13 +175,14 @@ class db {
 			if($exCode == excecaoGenerica::$CD_EXCECAO_CHAVE_INEXISTENTE){
 				$exRetorno = new excecaoChaveRegistroInexistente($msg, $ex);				
 			}else if($exCode == excecaoGenerica::$CD_EXCECAO_CHAVE_DUPLICADA){
-				$exRetorno = new excecaoChaveRegistroDuplicado($msg . "<br>Verifique, inclusive, se o registro desejado encontra-se em histórico, removendo-o se necessário.", $ex);
+				$exRetorno = new excecaoChaveRegistroDuplicado($msg 
+				        . "<br><br>Verifique, inclusive, se o registro desejado encontra-se em histórico, removendo-o se necessário.", $ex);
 			}else if($exCode == excecaoGenerica::$CD_EXCECAO_CHAVE_ESTRANGEIRA_INVALIDA){
 					$exRetorno = new excecaoChaveEstrangeiraInvalida($msg, $ex);
 			}else if($exCode == excecaoGenerica::$CD_EXCECAO_ERRO_SINTAXE){
 				$exRetorno = new excecaoErroSintaxe($msg, $ex);			
 			}else if(existeStr1NaStr2PHP("too many connection", $msgExcecaoOriginal)){			    
-			    $msg = "QTD.Conexoes: " . $this->getQTDConexoesAbertas() . "<br>$msg";			    
+			    $msg = "<br><br>QTD.Conexoes: " . $this->getQTDConexoesAbertas() . "<br>$msg";			    
 			    $exRetorno = new excecaoTooManyConnections($msg, $ex);
 			}else{
 				$msg .= "<br>".$ex->getTraceAsString();

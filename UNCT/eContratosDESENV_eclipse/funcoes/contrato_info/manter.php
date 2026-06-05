@@ -591,7 +591,7 @@ function iniciar(){
 	            echo $comboSimNao->getHtmlCombo(voContratoInfo::$nmAtrInTemGarantia,voContratoInfo::$nmAtrInTemGarantia, $vo->inTemGarantia, true, "camponaoobrigatorio", false,
 	            		" onChange=\"". $jsGarantia. "\" required ");?>
 	            </TD>
-	            <TH class="campoformulario" nowrap width="1%">Pendências:</TH>
+	            <TH class="campoformulario" nowrap width="1%"><?=getMsgHTMLErro("Pendências")?>:</TH>
 	            <TD class="campoformulario" colspan=1>
 	            <?php
 	            $arrayParamPendencias = array($nmCampoPendenciasHtml, $vo->inPendencias, dominioAutorizacao::getColecaoPendencias(), 1, false, "", false, " ");

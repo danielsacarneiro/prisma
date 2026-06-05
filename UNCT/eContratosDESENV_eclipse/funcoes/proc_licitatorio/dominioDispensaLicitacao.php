@@ -27,7 +27,7 @@ class dominioDispensaLicitacao extends dominio {
 	
 	static $CD_OUTROS = 99;
 	
-	static $DS_ART24_IV = "Art.24_IV.Lei8666/93";
+	static $DS_ART24_IV = "Art.24_IV.Lei8666/93-EMERGENCIAL";
 	static $DS_ART24_X = "Art.24_X.Lei8666/93-IMOVEL";
 	static $DS_ART24_VIII = "Art.24_VIII.Lei8666/93";
 	static $DS_ART75_VIII_NLC = "Art.75,VIII.Lei14133/21-EMERGENCIAL";

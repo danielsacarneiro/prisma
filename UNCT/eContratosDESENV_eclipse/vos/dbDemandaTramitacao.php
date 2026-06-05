@@ -1382,7 +1382,7 @@ class dbDemandaTramitacao extends dbprocesso {
 			    $retorno = gerarProcessoSEI($objWS, $seiupload, null, null, $SEIRelacionado); 
 				$retorno = uploadDocumentoSEI($objWS, $seiupload, $nmarquivo, $numDocSEI,$enderecofile, $serieDocSEI, $numDocumentoOpcional);
 				$vo->acrescentarMsgComplementarRetornoTela("SEI '$seiupload' criado com sucesso!");
-				
+				$seiCriadoComSucesso = true;				
 			}else{
 				$msg = "Erro ao fazer upload do documento.";
 				$msg .= "<br>".$ex->getMessage();
@@ -1427,6 +1427,8 @@ class dbDemandaTramitacao extends dbprocesso {
 		
 		//permite encerrar o SEI se a demanda econti nao estiver na GEAC
 		$issetorGEAC = $cdSetorAtual == dominioSetor::$CD_SETOR_GEAC;
+		$concluirSEIAOFinal = $concluirSEIAOFinal || $seiCriadoComSucesso;
+		
 		$encerrarSEI = !$issetorGEAC || $concluirSEIAOFinal; 
 		
 		$msgaux = "SEI permite conclusão automática no setor.";
@@ -1437,7 +1439,7 @@ class dbDemandaTramitacao extends dbprocesso {
 		
 		$msgConclusaoSinal = "Sinalizada conclusão automática do SEI '$SEI' ao final da operação.";
 		if(!$concluirSEIAOFinal){
-			$msgConclusaoSinal = "NÂO $msgConclusaoSinal";
+			$msgConclusaoSinal = "NÃO $msgConclusaoSinal";
 		}		
 		$vo->acrescentarMsgComplementarRetornoTela($msgConclusaoSinal);
 		
@@ -1450,20 +1452,18 @@ class dbDemandaTramitacao extends dbprocesso {
 					$encerrarSEI = false;
 					$vo->acrescentarMsgComplementarRetornoTela($ex->getMessage());
 				}
+			}
+			
+			try{
+			    $ret = concluirProcessoSEI($objWS, $SEI);
+			    if($ret){
+			        $vo->acrescentarMsgComplementarRetornoTela("SEI concluído com sucesso na unidade.");
+			    }
+			}catch(Exception $ex){
+			    $vo->acrescentarMsgComplementarRetornoTela("Erro ao concluir processo SEI: " . $ex->getMessage());
 			}			
 		}
-		
-		if($encerrarSEI){
-			try{
-				$ret = concluirProcessoSEI($objWS, $SEI);
-				if($ret){
-					$vo->acrescentarMsgComplementarRetornoTela("SEI concluído com sucesso na unidade.");
-				}
-			}catch(Exception $ex){
-				$vo->acrescentarMsgComplementarRetornoTela("Erro ao concluir processo SEI: " . $ex->getMessage());
-			}
-		}
-		
+				
 		return $retorno;		
 	}
 	
@@ -1507,7 +1507,9 @@ class dbDemandaTramitacao extends dbprocesso {
 					$seiDemanda = $vo->prt;
 					if($isenvioSEIDemanda){
 					    $seiupload = $seiDemanda;
-						$arraytemp = $this->enviarDocSEIVODoc($objWS, $vo, $vodoc, $seiupload);   
+					    $concluirSEIAOFinal = isSEINaoAbertoGEAC($objWS, $seiupload);
+					    
+					    $arraytemp = $this->enviarDocSEIVODoc($objWS, $vo, $vodoc, $seiupload, null, $concluirSEIAOFinal);
 						$numDocSEIDemanda = $numDocSEIUpload = $arraytemp[0]; 
 						$nmarquivoupload = $arraytemp[3];
 						$envioSEIDemandaOK = true;
@@ -1536,8 +1538,7 @@ class dbDemandaTramitacao extends dbprocesso {
 								//$vo = new voDemandaTramitacao();
 								$vo->acrescentarMsgComplementarRetornoTela("Upload de documento via referência ao documento original.");
 							}else{						
-							    $arraytemp = $this->enviarDocSEIVODoc($objWS, $vo, $vodoc, $seiregistro, null,$concluirSEI,$criarSEISENaoExistir, $seiDemanda); 
-								//enviarDocSEIVODoc($objWS, $voPrincipal, $vodoc, $SEI, $serieDocSEI=null,$concluirSEIAOFinal=false, $criarSEISeNaoExistir=false, $SEIRelacionado=null) 
+							    $arraytemp = $this->enviarDocSEIVODoc($objWS, $vo, $vodoc, $seiregistro, null,$concluirSEI,$criarSEISENaoExistir, $seiDemanda);  
 							}
 							$numDocSEIRegistro = $arraytemp[0];
 						}catch(Exception $ex){
