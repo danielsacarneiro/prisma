@@ -208,6 +208,14 @@ Class dominioTipoDemanda extends dominio{
 	    return $retorno;
 	}
 	
+	static function getColecaoValidacaoContrato($comDetalhamentoContrato = true){
+	    $retorno = array(
+	            self::$CD_TIPO_DEMANDA_CONTRATO,
+	            self::$CD_TIPO_DEMANDA_TAC,
+	    );
+	    return $retorno;	    
+	}
+	
 	/*static function getSQLisTipoDemandaContratoReajuste($tipo){
 		$retorno = "FALSE";
 		if($tipo != null && static::$CD_TIPO_DEMANDA_CONTRATO_REAJUSTE)

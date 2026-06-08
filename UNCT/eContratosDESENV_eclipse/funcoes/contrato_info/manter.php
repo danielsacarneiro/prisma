@@ -551,7 +551,7 @@ function iniciar(){
  							<?php	            
 				            $nmCampos = array(voContratoInfo::$nmAtrSEIContratoSubstituto,
 				            );
-				            echo getBorracha($nmCampos, "getContratoSubstituto();");
+				            echo getBorracha($nmCampos, "getContratoSubstitutoLocal();");
 				            ?>
 						<div id="<?=voContratoInfo::$NM_DIV_CONTRATO_SUBS?>">				  
 				        </div>	

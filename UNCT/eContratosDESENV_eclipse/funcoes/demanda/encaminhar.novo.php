@@ -352,8 +352,10 @@ async function isFormularioValido() {
 			return false;		
 
 		var tpDemanda = campoTipoDemanda.value;
+		var isTpDemandaContrato = (<?=getColecaoComoDadoJS(dominioTipoDemanda::getColecaoValidacaoContrato())?>).indexOf(tpDemanda) != -1;		
 		var isTpDemandaEdital = campoTipoDemanda.value == "<?=dominioTipoDemanda::$CD_TIPO_DEMANDA_EDITAL?>";
-		var isTpDemandaContrato = campoTipoDemanda.value == "<?=dominioTipoDemanda::$CD_TIPO_DEMANDA_CONTRATO?>";
+		//var isTpDemandaContrato = campoTipoDemanda.value == "<?=dominioTipoDemanda::$CD_TIPO_DEMANDA_CONTRATO?>";				
+		
 		if(isTpDemandaEdital){
 			if(campoPessoaContrato != null){		
 				exibirMensagem("Tipo da Demanda não permite inclusão de contrato");	
@@ -473,7 +475,8 @@ async function isFormularioValido() {
 		
 		var campoCdPessoaAPOIO = getElementByIdValido('<?=voDemanda::$nmAtrCdPessoaRespApoio?>');
 		var campoCdSetorVinculoUSU = getElementByIdValido('<?=getIdComponenteHTMLPorChave(voDemanda::$nmAtrCdPessoaRespUNCT, voUsuarioInfo::$nmAtrCdSetorVinculo)?>');		
-		var isVinculoRespGEAC = campoCdSetorVinculoUSU!= null && campoCdSetorVinculoUSU.value == <?=dominioSetor::$CD_SETOR_GEAC?>;		
+		var isVinculoRespGEAC = campoCdSetorVinculoUSU!= null && campoCdSetorVinculoUSU.value == <?=dominioSetor::$CD_SETOR_GEAC?>;
+		//alert(campoCdSetorVinculoUSU.value);		
 
 		<?php
 			$nmVarColecaoTpDemandaApoioOpcional = "nmVarColecaoTpDemandaApoioOpcional";
@@ -512,11 +515,16 @@ async function isFormularioValido() {
 			var isUsuInfoUNCTDesativado = campoUsuInfoUNCTDesativado != null && campoUsuInfoUNCTDesativado.value == "S"; 
 			var cdRespUNCT = campoRespUNCT.value;
 			var isUsuRespAnalista = cdRespUNCT != "" && colecaoCaracUsuInfo != null && colecaoCaracUsuInfo[cdRespUNCT].indexOf("<?=dominioUsuarioCaracteristicas::$CD_ASSESSOR_GEAC?>") != -1;			
-			var isUsuRespDesativado = isUsuRespAnalista && colecaoCaracUsuInfo[cdRespUNCT].indexOf("<?=dominioUsuarioCaracteristicas::$CD_DISTRIBUICAO_DEMANDA?>") == -1;
+			var isUsuRespForaDistribuicao = isUsuRespAnalista && colecaoCaracUsuInfo[cdRespUNCT].indexOf("<?=dominioUsuarioCaracteristicas::$CD_DISTRIBUICAO_DEMANDA?>") == -1;
 
-			var isPermiteTrocaResponsavel = isUsuInfoUNCTDesativado || (isTpDemandaContrato && isUsuRespDesativado && !isTermoAssinado && (isMater || isProrrog || isPrioridadeAlta));			
+			var isUsuNaoDeveSerResponsavelDemanda = !isVinculoRespGEAC || isUsuRespForaDistribuicao;
+			var isPermiteTrocaResponsavel = isUsuInfoUNCTDesativado || (isTpDemandaContrato && isUsuNaoDeveSerResponsavelDemanda && !isTermoAssinado && (isMater || isProrrog || isPrioridadeAlta));
+
+			//alert(isUsuInfoUNCTDesativado + "||" + isTpDemandaContrato + "&&" + isUsuNaoDeveSerResponsavelDemanda + "&&" + isTermoAssinado + "&&" + (isMater || isProrrog || isPrioridadeAlta));			
+			//alert(isTpDemandaContrato);
 			//alert(isTermoAssinado);
-			var trocarResp = isVinculoRespGEAC && isPermiteTrocaResponsavel && isUsuLogadoGEAC && !isUsuLogadoIgualRespDemanda;
+			//var trocarResp = isVinculoRespGEAC && isPermiteTrocaResponsavel && isUsuLogadoGEAC && !isUsuLogadoIgualRespDemanda;
+			var trocarResp = isPermiteTrocaResponsavel && isUsuLogadoGEAC && !isUsuLogadoIgualRespDemanda;
 			
 			if(selecionarRespAutom){		
 				//var confirmacao = confirm("Deseja selecionar o responsável automaticamente?");

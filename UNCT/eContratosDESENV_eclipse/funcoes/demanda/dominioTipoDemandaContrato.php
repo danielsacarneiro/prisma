@@ -336,5 +336,4 @@ class dominioTipoDemandaContrato extends dominio {
 		
 		return $retorno;
 	}
-		
 }

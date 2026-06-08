@@ -2097,6 +2097,42 @@ function getColecaoComoVariavelJS($colecao, $nmVariavelJS, $isChaveString=false,
 	return 	$jsvarColecao;
 }
 
+function phpParaJs($colecao, $forcarNumerico = false) {
+    // Flags básicas de segurança
+    $flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+    
+    if ($forcarNumerico) {
+        // Converte strings numéricas (ex: "42") em números reais (ex: 42)
+        $flags |= JSON_NUMERIC_CHECK;
+    }
+    
+    return json_encode($colecao, $flags);
+}
+
+function getColecaoComoDadoJS($colecao, $forcarString =true, $retornarNuloSeListaVazia = false) {
+    $colecaoretorno = array_merge(array(), $colecao);
+    if($forcarString){
+        $colecaoretorno = array_map('strval', $colecaoretorno);        
+    }
+    // Flags básicas de segurança
+    $flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+    
+    if (!$forcarString) {
+        // Converte strings numéricas (ex: "42") em números reais (ex: 42)
+        $flags |= JSON_NUMERIC_CHECK;
+    }
+    
+    $retorno = "new Array()";
+    if($retornarNuloSeListaVazia){
+        $retorno = "null";
+    }    
+    if(!isColecaoSemQualquerValor($colecaoretorno)){
+        // Converte a coleção PHP para JSON com segurança
+        $retorno = json_encode($colecaoretorno, $flags);
+    }
+    return $retorno;
+}
+
 function getHTMLTextoObjetoNaoEncontrato(){
 	return "<INPUT type='text' class='camporeadonly' size=30 readonly value='NÃO ENCONTRADO'>\n";
 }
