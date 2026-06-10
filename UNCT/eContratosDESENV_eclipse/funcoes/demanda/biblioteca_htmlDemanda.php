@@ -1981,7 +1981,7 @@ function getVOUsuarioProxDemanda($vodemanda=null, $inTipoUsuario=null, $cdRespon
  * @param vodemanda $vodemanda
  * @param string $inTipoUsuario
  * @param string $cdResponsavelDemanda
- * @return NULL[]|void[]|string[]|array[voUsuarioInfo, array]
+ * @return NULL[]|void[]|voUsuarioInfo[]|array[voUsuarioInfo, array]
  */
 function getVOUsuarioProxDemandaArray($vodemanda=null, $inTipoUsuario=null, $cdResponsavelDemanda = null){
 	$dbprocesso = new dbFilaDistribuicao();
@@ -2023,7 +2023,7 @@ function getVOUsuarioProxDemandaArray($vodemanda=null, $inTipoUsuario=null, $cdR
 	//$filtro->cdAtrOrdenacao = voFilaDistribuicao::$nmAtrDhUltDistribuicao . " ASC," . voUsuarioInfo::$nmAtrName;
 	$filtro->cdAtrOrdenacao = voFilaDistribuicao::$nmAtrDhUltDistribuicao . " ASC";
 	
-	$filtro->setCdHistorico(constantes::$CD_NAO, $vo);
+	$filtro->setCdHistorico(constantes::$CD_NAO, new voUsuarioInfo());
 	
 	//$colecao = $dbprocesso->consultarTelaConsulta($filtro);
 	$colecao = $dbprocesso->consultarProxUsuFila($filtro);
@@ -2096,7 +2096,7 @@ function incluirDemandaContratoProrrogMonitoramento($vocontrato, $registro=null)
 	$dbdemanda->copiarConexao($vocontrato->dbprocesso);
 	$vodemanda = $dbdemanda->incluir($vodemanda);
 	return $vodemanda;	
-}
+} 
 
 function getRetornoHTMLProximoResponsavelDemanda($chave){
 	//varDumpAdmin($chave);
@@ -2130,7 +2130,7 @@ function getRetornoHTMLProximoResponsavelDemanda($chave){
 		$vo->tpDemandaContrato = $tpDemandaContrato;
 	}
 			
-	try{	 
+	try{
 		$vo->situacao = array(dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_A_FAZER);
 		//$vousu = getVOUsuarioProxDemanda($vo,$tpUsuario, $cdResponsavelDemanda);
 		
@@ -2141,20 +2141,28 @@ function getRetornoHTMLProximoResponsavelDemanda($chave){
 		$idUsuProximo = $vousu->id;		
 		$nmUsuProximo = $vousu->name;
 		$emailUsuProximo = $vousu->email;
-			
-		//TRANSFORMAR NO FUTURO TODOS OS COMPOENTES DE DADOS DO USU EM 1 SO
+		$cdSetorUsuProximo = $vousu->cdSetorVinculo;
+		
+		$idcriteriofila = dominioFilaUsuarioDistribuicao::$ID_REQ_CRITERIO_FILA;
+		
+		//if(isUsuarioAdmin()){
+		    $retorno .= getCamposHTMLDadosAuxiliaresResponsavel($vousu, $tpUsuario, true);
+		/*}else{			
+		//TRANSFORMAR NO FUTURO TODOS OS COMPONENTES DE DADOS DO USU EM 1 SO
 		$idInputChaveDadosUsu = voDemanda::$ID_REQ_ChaveDadosProxUsuarioFila;
 		$idinputCd = voDemanda::$ID_REQ_CdProxUsuarioFila;
 		$idinputNm = voDemanda::$ID_REQ_NmProxUsuarioFila;		
 		$idinputEmail = voDemanda::$ID_REQ_EmailProxUsuarioFila;
 		$idinputtp = voDemanda::$ID_REQ_TpProxUsuarioFila;
-		$idcriteriofila = dominioFilaUsuarioDistribuicao::$ID_REQ_CRITERIO_FILA;
+		$idSetor = voUsuarioInfo::$nmAtrCdSetorVinculo;		
 		
+		//$retorno .= getInputHidden($idSetor, $idSetor, $cdSetorUsuProximo);
 		$retorno .= getInputHidden($idinputCd, $idinputCd, $idUsuProximo);
 		$retorno .= getInputHidden($idinputNm, $idinputNm, $nmUsuProximo);
 		$retorno .= getInputHidden($idinputEmail, $idinputEmail, $emailUsuProximo);
 		$retorno .= getInputHidden($idinputtp, $idinputtp, $tpUsuario);
 		$retorno .= getInputHidden($idInputChaveDadosUsu, $idInputChaveDadosUsu, $vousu->getValorChaveDadosUsuarioDistribuicao());
+		}*/
 				
 		$criterio = dominioFilaUsuarioDistribuicao::getCdFilaDistribuicaoGeral($vo, $idChaveResp);
 		//varDumpAdmin($criterio);

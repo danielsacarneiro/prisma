@@ -256,7 +256,6 @@ function getComponenteHTMLUsuarioPorSetor($array, $cdSetor){
             $arrayCaracteristicasUsu = explode(constantes::$CD_CAMPO_SEPARADOR, $strOuArrayCaracteristicasUsu);
         }
     }
-    //$voDemanda = $array[9];
     
     $filtro = new filtroManterUsuario(false);
     //$filtro->cdSetorVinculo = $cdSetor;
@@ -306,9 +305,6 @@ function getComponenteHTMLUsuarioPorSetor($array, $cdSetor){
             $arrayVOUSU = getColecaoVOEntidadeDeUMAColecaoRegistroArray($arraytemp);
             
             $voususelecionado = $arrayVOUSU[$cdSelecionado];
-            //varDumpAdmin($arrayVOUSU);
-            //$nomeRegistro = $arrayVOUSU[$cdSelecionado];
-            //$voususelecionado = new voUsuarioInfo();
             
             $dadosUsu = $voususelecionado->getValorChaveDadosUsuarioDistribuicao();
             $nomeRegistro = $voususelecionado->name;
@@ -316,19 +312,24 @@ function getComponenteHTMLUsuarioPorSetor($array, $cdSetor){
             $indesativado = $voususelecionado->inDesativado;            
             $cdSetorVinculo = $voususelecionado->cdSetorVinculo ;
         }
-        
+
         $idDados = voDemanda::$ID_REQ_ChaveDadosProxUsuarioFila;
         $idChaveDadosUsu = getIdComponenteHTMLPorChave($idIDUsu, $idDados);
         $idemailchave = voUsuarioInfo::$nmAtrEmail;
         $idemail = getIdComponenteHTMLPorChave($idIDUsu, $idemailchave);
-        $idCdSetorVinculo = getIdComponenteHTMLPorChave($idIDUsu, voUsuarioInfo::$nmAtrCdSetorVinculo);
-        $html .= getInputHidden($idIDUsu, $idIDUsu, $cdSelecionado);
-        $html .= getInputHidden($idemail, $idemail, $emailregistro);
-        $html .= getInputHidden($idCdSetorVinculo, $idCdSetorVinculo, $cdSetorVinculo);
         
-        $html .= getInputHidden($idChaveDadosUsu, $idChaveDadosUsu, $dadosUsu);
-        $html .= getInputText($idName, $idName, $nomeRegistro, constantes::$CD_CLASS_CAMPO_READONLY, 20);
-        
+        //if(isUsuarioAdmin()){
+            $html .= getCamposHTMLDadosAuxiliaresResponsavel($voususelecionado, $idIDUsu, false, $idName);            
+        /*}else{
+            $idCdSetorVinculo = getIdComponenteHTMLPorChave($idIDUsu, voUsuarioInfo::$nmAtrCdSetorVinculo);
+            $html .= getInputHidden($idIDUsu, $idIDUsu, $cdSelecionado);
+            $html .= getInputHidden($idemail, $idemail, $emailregistro);
+            $html .= getInputHidden($idCdSetorVinculo, $idCdSetorVinculo, $cdSetorVinculo);
+            
+            $html .= getInputHidden($idChaveDadosUsu, $idChaveDadosUsu, $dadosUsu);
+            $html .= getInputText($idName, $idName, $nomeRegistro, constantes::$CD_CLASS_CAMPO_READONLY, 20);        
+        }*/
+                
         $arrayLupa = array(
                 new voUsuarioInfo(),
                 "index.php",
@@ -612,6 +613,71 @@ function incluirPesquisaSatisfacao($vopesquisa) {
         }
     }
     
+    
+    return $retorno;
+}
+
+/**
+ * 
+ * @param voUsuarioInfo $vousu
+ * @param string $idIDUsu tipo de usu responsavel
+ */
+function getCamposHTMLDadosAuxiliaresResponsavel($vousu, $idIDUsu, $isDadosProxFila=false, $idCampoNomeExibirUsuResp=null){
+    
+    $idSetor = voUsuarioInfo::$nmAtrCdSetorVinculo;
+    /** VEM DO USUARIO */
+    $idCampoUsuDesativado = getIdComponenteHTMLPorChave($idIDUsu, voUsuarioInfo::$nmAtrInDesativado);
+    $idChaveDadosUsu = getIdComponenteHTMLPorChave($idIDUsu, voDemanda::$ID_REQ_ChaveDadosProxUsuarioFila);
+    $idemail = getIdComponenteHTMLPorChave($idIDUsu, voUsuarioInfo::$nmAtrEmail);
+    $idCdSetorVinculo = getIdComponenteHTMLPorChave($idIDUsu, $idSetor);
+    /** VEM DO USUARIO */
+    
+    if($vousu != null){
+        $dadosUsu = $vousu->getValorChaveDadosUsuarioDistribuicao();        
+        $nomeRegistro = $vousu->name;
+        $emailregistro = $vousu->email;
+        $indesativado = $vousu->inDesativado;
+        $cdSetorVinculo = $vousu->cdSetorVinculo ;
+        $cdSelecionado = $vousu->id;                
+        /** VEM DA DEMANDA */       
+                
+        //exclusivo para manter os dados do prox usuario da fila
+        if($isDadosProxFila){
+            //TRANSFORMAR NO FUTURO TODOS OS COMPOENTES DE DADOS DO USU EM 1 SO
+            $idInputChaveDadosUsu = voDemanda::$ID_REQ_ChaveDadosProxUsuarioFila;
+            $idinputCd = voDemanda::$ID_REQ_CdProxUsuarioFila;
+            $idinputNm = voDemanda::$ID_REQ_NmProxUsuarioFila;
+            $idinputEmail = voDemanda::$ID_REQ_EmailProxUsuarioFila;
+            $idinputtp = voDemanda::$ID_REQ_TpProxUsuarioFila;            
+            
+            $retorno .= getInputHidden($idInputChaveDadosUsu, $idInputChaveDadosUsu, $dadosUsu);
+            $retorno .= getInputHidden($idinputCd, $idinputCd, $cdSelecionado);
+            $retorno .= getInputHidden($idinputNm, $idinputNm, $nomeRegistro);
+            $retorno .= getInputHidden($idinputEmail, $idinputEmail, $emailregistro);
+            $retorno .= getInputHidden($idinputtp, $idinputtp, $idIDUsu);
+            
+            $retorno .= getInputHidden($idSetor, $idSetor, $cdSetorVinculo);
+                                    
+        }
+        /** VEM DA DEMANDA */
+    } 
+    
+    if(!$isDadosProxFila){
+        $retorno .= getInputHidden($idIDUsu, $idIDUsu, $cdSelecionado);
+        $retorno .= getInputHidden($idCdSetorVinculo, $idCdSetorVinculo, $cdSetorVinculo);
+    }
+    //campos que permitem vazio
+    //ver possibilidade de alterar: herdado do metodo anterior
+    $retorno .= getInputHidden($idChaveDadosUsu, $idChaveDadosUsu, $dadosUsu);
+    $retorno .= getInputHidden($idemail, $idemail, $emailregistro);
+
+    if(isAtributoValido($idCampoNomeExibirUsuResp)){
+        $retorno .= getInputText($idCampoNomeExibirUsuResp, $idCampoNomeExibirUsuResp, $nomeRegistro, constantes::$CD_CLASS_CAMPO_READONLY, 20);
+    }
+
+    if(isAtributoValido($indesativado)){
+        $retorno .= getInputHidden($idCampoUsuDesativado, $idCampoUsuDesativado, $indesativado);
+    }
     
     return $retorno;
 }

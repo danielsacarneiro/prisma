@@ -422,7 +422,9 @@ class dbDemanda extends dbprocesso {
 				"$nmTabelaWPUsersUNCT." . vousuario::$nmAtrName . " AS " . filtroManterDemanda::$NM_COL_NOME_RESP_UNCT,
 				"$nmTabelaWPUsersRevisor." . vousuario::$nmAtrName . " AS " . filtroManterDemanda::$NM_COL_NOME_REVISOR,
 				"$nmTabelaWPUsersApoio." . vousuario::$nmAtrName . " AS " . filtroManterDemanda::$NM_COL_NOME_APOIO,
-				"$nmTabelaTramitacao." . voDemandaTramitacao::$nmAtrTexto . " AS " . filtroManterDemanda::$NmColULTIMO_DESPACHO 
+				"$nmTabelaTramitacao." . voDemandaTramitacao::$nmAtrTexto . " AS " . filtroManterDemanda::$NmColULTIMO_DESPACHO,
+		        
+		        voContratoInfo::$nmAtrCdRegramentoPL
 		);
 		
 		$pArrayColunasExtrasNmContratada = array (
@@ -2483,9 +2485,6 @@ class dbDemanda extends dbprocesso {
 			try {
 			    
 			    if ($isSituacaoPublicacaoNova){
-			        if(isUsuarioAdmin()){
-			            //throw new excecaoGenerica(toString($vo));
-			        }			        
 			        $despacho = getTextoIndicacaoSistemasExternos($vo, $vocontratoatualizado);
 			        /**INCLUI TRAMITACAO INFORMANDO OS SISTEMAS A PUBLICAR**/
 			        $vodemandaaux = $vo->getNovaTramitacao();			        
@@ -3181,201 +3180,6 @@ class dbDemanda extends dbprocesso {
 	
 	/**
 	 * 
-	 * No ambiente de testes, para impedir a continuidade levantar excecaoErroPublicacaoTCE
-	 * Para registrar o erro, mas continuar com a execucao levantar qq outra excecao diferente de excecaoErroPublicacaoTCE
-	 * @param string $funcao
-	 * @param voDemanda|voDemandaTramitacao $vo
-	 */
-	static function validarPublicacaoSistemasExternos($funcao, $vo, $registro, $levantarExcecao = true) {
-	    $retorno = true;
-	    $ispublicacaoTCE = isFuncaoPublicacaoTCE($funcao);
-	    $ispublicacaoPNCP = isFuncaoPublicacaoPNCP($funcao);
-	    $dsSistemaExterno = acessoSistemasExternos::getDsSistemaExterno($funcao);
-	    //varDumpAdmin($vo);
-	    try{
-	        $vocontratoinfo = new voContratoInfo();
-	        $vocontratoinfo->getDadosBanco($registro);
-	        
-	        $vocontrato = new vocontrato();
-	        $vocontrato->getDadosBanco($registro);	        
-	        
-	        $voorgao = new vogestor();
-	        $voorgao->getDadosBanco($registro);
-	        
-	        $contratoPNCP = $vocontratoinfo->contratoPNCP;
-	        	        
-	        $vodoc = new voDocumento();
-	        $vodoc->getDadosBanco($registro);
-	        //varDumpAdmin($vodoc);
-	        if(!$vodoc->isDocValido()){
-	            throw new excecaoErroPublicacaoTCE("Documento do termo inválido.");
-	        }	        
-	        if(!$vodoc->isNmArquivoFisicoValido()){
-	            throw new excecaoGenerica("Erro publicação: Nome arquivo pdf inválido! Verifique o endereço e nome do documento relacionado à demanda " . $vodoc->getTituloJSPComLinkPesquisa());
-	        }
-	        
-	        $dbcontrato = new dbcontrato();
-	        $dbcontrato->validarObjeto($vocontrato);
-	        $isModVigencia = isModificacaoVigencia($vocontrato);
-	        $isMater = isMaterContrato($vocontrato);
-	        $isRerra = isTermoRerra($vocontrato);
-	        $isTermoModVigencia = $isModVigencia || $isRerra;
-	        
-	        if(isAditivoSistemasExternos($vocontrato)){
-	            if($ispublicacaoTCE){
-	                $idSistemaExternoMater = $registro[filtroManterContrato::$NmColIdRemessaTCEMater];
-	            }elseif($ispublicacaoPNCP){
-	                $idSistemaExternoMater = $vocontratoinfo->contratoPNCP;
-	            }
-	            
-	            $vocontratoMATER = getContratoMaterVO($vocontrato, true, false);
-	            if(!isAtributoValido($idSistemaExternoMater)){
-	                throw new excecaoErroPublicacaoSistemasExternos($funcao, "Informe o Id. do $dsSistemaExterno do contrato MATER " 
-	                        . $vocontratoMATER->getTituloJSPComLinkPesquisa());
-	            }
-	            
-	            //pega termo atual
-	            //verificar se a consulta ja eh feita em outro local para evitar dupla consulta
-	            //$vocontratoatual = getVOContratoUltimoVigente($vocontrato);
-	            $vocontratoatual = getVOContratoTermoAnterior($vocontrato);
-	            throw new excecaoGenerica(toString($vocontratoatual));
-	            
-	            $dtFimVigenciaTermoAtualizado = getData($vocontratoatual->dtVigenciaFinalSQL);
-	            $dtFimVigenciaTermo = getData($vocontrato->dtVigenciaFinalSQL);
-	            $dsContratoUltimaProrrog = $vocontratoatual->getCodigoContratoFormatado(true);
-	            //para o caso do termo atual estar com data diversa da atual, e prejudicar o cadastro no remessa
-	            $isDtFimVigenciaIgualTermoAtual = compararDatas($dtFimVigenciaTermo, $dtFimVigenciaTermoAtualizado) == 0;
-	            if(!$isTermoModVigencia && !$isDtFimVigenciaIgualTermoAtual){
-	                throw new excecaoErroPublicacaoSistemasExternos($funcao,"Data de FIM de vigência '$dtFimVigenciaTermo' distinta daquela do termo atual '$dtFimVigenciaTermoAtualizado' $dsContratoUltimaProrrog.", null, $vocontrato);
-	            }
-	        }elseif($ispublicacaoPNCP){
-	            if(isAtributoValidoNenhum($contratoPNCP) || isAtributoValido($vocontratoinfo->anoContratoPNCP)){
-	                throw new excecaoGenerica("Publicação PNCP não permitida: termo já publicado '$contratoPNCP' .", 0, null, $vocontratoinfo);
-	            }
-	        }
-	        	        
-	        //if(isContratoARP($vocontratoinfo)){
-	        $arrayARP = array($vocontratoinfo);
-	        $arrayARP[2] = false;
-	        if(isContratoARPArray($arrayARP)){
-	            if(!isAtributoValido($voorgao->cd)){
-	                throw new excecaoAtributoInvalido("Órgão da ARP é obrigatório.", null, $vocontratoinfo);
-	            }
-	            if(!isAtributoValido($voorgao->numdoc)){
-	                throw new excecaoAtributoInvalido("CNPJ do órgão da ARP na função '". $voorgao::getTituloJSP() ."' é obrigatório.", null, $voorgao);
-	            }
-	            if(!isAtributoValido($vocontratoinfo->cdRegramentoPL)){
-	                throw new excecaoAtributoInvalido("Campo na função '".$vocontratoinfo->getTituloJSPComLinkPesquisa()."' da LEI/Regramento que fundamento o contrato é obrigatório.");
-	            }
-	            if(!isAtributoValido($vocontratoinfo->cdModalidadePLTCE)){
-	                throw new excecaoErroPublicacaoSistemasExternos($funcao, "Código modalidade PL é obrigatório.", null, $vocontratoinfo);
-	            }
-	            
-	            if(!isAtributoValido($vocontratoinfo->vopl->ano)){
-	                throw new excecaoAtributoInvalido("Ano do PL na função '".$vocontratoinfo->getTituloJSPComLinkPesquisa()."' é obrigatório.");
-	            }
-	            if(!isAtributoValido($vocontratoinfo->vopl->numModalidade)){
-	                throw new excecaoErroPublicacaoSistemasExternos($funcao, "Numero modalidade PL é obrigatório.", null, $vocontratoinfo);
-	            }
-	            
-	            //validar abaixo
-	            /*"processoLicitatorioExterno":{
-	             "regramentoId": 1,
-	             "modalidadeId": 1,
-	             "numeroProcesso": "001",
-	             "anoProcesso": 2023,
-	             "numeroModalidade": "001",
-	             "anoModalidade": 2023,
-	             "numeroARP": "001",
-	             "anoARP": 2023,
-	             "cnpjOrgao": "00414607000118",
-	             "dataInicioVigenciaARP": "2023-12-02",
-	             "dataFimVigenciaARP": "2024-12-02" }*/
-	        }
-	        	    
-	        $fundamentacao = $vocontrato->fundamentacaoLegal;
-	        $vochecagem = $vocontrato;
-	        if($isMater){
-	            $fundamentacao = $vocontratoinfo->cdRegramentoPL;
-	            $fundamentacao = dominioLeiRegramentoPL::getDescricao($fundamentacao);	            
-	        }
-	        
-	        if(!isAtributoValido($fundamentacao)){
-	            throw new excecaoErroPublicacaoTCE("Informe o regramento/fundamentação Legal do termo.", null, $vochecagem);
-	        }
-	        
-	        if($ispublicacaoTCE){	            
-	            $classificacaoinfo = $vocontratoinfo->cdClassificacao;
-	            if(!isAtributoValido($classificacaoinfo)){
-	                throw new excecaoErroPublicacaoTCE("Informe a classificação do contrato.", null, $vocontratoinfo);
-	            }
-	            
-	            $isClasseObjetoObrigatorio = in_array($classificacaoinfo, array_keys(dominioClassificacaoContratoRemessaTCE::getColecaoClassificacaoObjeto()));
-	            if($isClasseObjetoObrigatorio && !isAtributoValido($vocontratoinfo->cdClasseObjeto)){
-	                throw new excecaoErroPublicacaoTCE("Informe a classe do objeto do contrato.", null, $vocontratoinfo);
-	            }
-	            
-	            $idremessa = $vocontrato->idRemessaTCE;
-	            if(isAtributoValido($idremessa)){
-	                throw new excecaoErroPublicacaoTCE("Termo já incluído com o id. '$idremessa'.", null, $vocontrato);
-	            }
-	            
-	            $isCPFGestorFiscalValido = isAtributoValido($registro[filtroManterContratoInfo::$NmColDocFiscal]);
-	            if(!$isCPFGestorFiscalValido){
-	                throw new excecaoErroPublicacaoTCE("Insira ao menos o CPF do fiscal ou do gestor do contrato.", null, $vocontratoinfo);
-	            }	            
-	        }
-	        
-    	    //$vo = new voDemanda();
-    	    $tpdemandacontrato = $vo->tpDemandaContrato;
-    	    $tipoDemanda = $vo->tipo;
-    	    $isDemandaAClassificar = $tipoDemanda == dominioTipoDemanda::$CD_TIPO_DEMANDA_A_CLASSIFICAR;
-    	    //$vocontrato = $vo->getContrato();    	    
-    	    $situacao = $vo->situacao;
-    	    $cdsituacaopublic = dominioSituacaoDemanda::$CD_SITUACAO_AGUARDANDO_LICON;    	      	    
-    	                
-            //varDumpAdmin("tp demanda " . $tpdemandacontrato);
-            $isTAC = isTAC($vocontrato);
-            if(!$isDemandaAClassificar && !$isTAC && !existePeloMenosUmItemNoArrayOuString(dominioTipoDemandaContrato::getColecaoDemandaContratoInclusaoPNCP(), $tpdemandacontrato)){                
-                $msgtemp = dominioTipoDemandaContrato::getDescricaoColecaoChave(dominioTipoDemandaContrato::getColecaoDemandaContratoInclusaoPNCP());
-                throw new excecaoGenerica("Apenas TAC e tipos de demanda '$msgtemp' são publicadas.",0, null, $vocontrato);
-            }
-            
-            if($ispublicacaoPNCP && !isAtributoValido($vocontratoinfo->contratoPEIntegrado)){
-                throw new excecaoAtributoInvalido("Contrato PEI não informado.", null, $vocontratoinfo);
-            }
-            
-            /*if($situacao != $cdsituacaopublic){
-                throw new excecaoGenerica("Operação permitida apenas para situação '".dominioSituacaoDemanda::getDescricao($cdsituacaopublic)."'.");
-            } */   
-            
-            //so levanta aqui se for do tipo excecaoErroPublicacaoTCE, pra ser informado na tela
-            //as outras podem passar apenas em caso de ambiente de treinamento
-                        
-	   }catch (excecaoErroPublicacaoTCE $ex){
-	        throw $ex;
-	   }catch (Exception $ex){	        
-	        if($ispublicacaoTCE){
-	            $validar = acessoRemessaTCE::isServidorProducao();
-	        }elseif($ispublicacaoPNCP){
-	            $validar = acessoPNCP::isServidorProducao();
-	        }
-	        
-	        if(!$validar){
-	            //para ao menos informar o erro ocorrido
-	            echo getTextoHTMLDestaqueAmarelo("SISTEMA TESTE!<BR>");
-	            echo getTextoHTMLDestaqueAmarelo($ex->getMessage());	            
-	        }else if($levantarExcecao){
-	            throw $ex;
-	        }	        
-	        $retorno = false;
-	    }
-	    return $retorno;
-	    // varDumpAdmin($vo);
-	}	
-	
-	/**
-	 * 
 	 * @param string $idContratoSistemaExterno
 	 * @param array $registro
 	 * @param voDemanda|voDemandaTramitacao $voOrientacao
@@ -3556,7 +3360,7 @@ class dbDemanda extends dbprocesso {
 	    $vodoc = new voDocumento();
 	    $vodoc->getDadosBanco($registro);
 	    
-	    $this->validarPublicacaoSistemasExternos($cdFuncaoSistema, $vo, $registro);
+	    validarPublicacaoSistemasExternos($cdFuncaoSistema, $vo, $registro);
 	    
 	    //se tudo ta validado, poDE fazer o upload do arquivo
 	    //garante o upload antes de enviar remessa
@@ -3587,9 +3391,9 @@ class dbDemanda extends dbprocesso {
 	        $nmAtributoConsultar = "cdPlContratacaoPNCP";
 	    }
 	    
-	    if(!$isInstrumentoJuridicoAutonomo && $isTCE){
+	    /*if(!isUsuarioAdmin() && !$isInstrumentoJuridicoAutonomo && $isTCE){
 	        throw new excecaoGenerica("ERRO MONITORADO - PUBLICAÇÃO EM SUSPENSÃO. INFORMAR AO SR. SUPIMPA para enviar os dados usando o log para rastreio!.");
-	    }
+	    }*/
 	    
 	    $id = $vocontratoinfo->$nmAtributoConsultar;
 	    $temIdContratacaoRegistradaEconti = isAtributoValido($id);

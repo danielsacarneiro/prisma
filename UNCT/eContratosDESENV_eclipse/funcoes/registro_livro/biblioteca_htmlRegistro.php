@@ -386,6 +386,7 @@ function getDadosPublicacaoChaves($chave) {
 function getDadosPublicacaoContrato($chaveContrato, $indice, $levantaExcecao = false, $isValidacaoDemanda=false, $usarValorAnual = false) {
 	return getDadosPublicacaoContratoArray(array($chaveContrato, $indice, $levantaExcecao, $isValidacaoDemanda, $usarValorAnual));
 }
+
 function getDadosPublicacaoContratoArray($array) {
 	$chaveContrato = $array[0]; 
 	$indice = $array[1];
@@ -466,9 +467,8 @@ function getDadosPublicacaoContratoArray($array) {
 			//$vodemanda = new voDemandaTramitacao();
 			$vodocdemanda = $vodemanda->voDoc;
 		}
-		//varDumpAdmin($vodocdemanda);
 		
-		$existePDFContratoNaDemanda = $vodocdemanda != null && $vodocdemanda->isDocValido() && $vodocdemanda->tp == dominioTpDocumento::$CD_TP_DOC_CONTRATO;		
+		$existePDFContratoNaDemanda = $vodocdemanda != null && $vodocdemanda->isDocValido() && $vodocdemanda->tp == dominioTpDocumento::$CD_TP_DOC_CONTRATO;			
 		//se nao tem na demanda tramitada , procura na base  
 		if(!$existePDFContratoNaDemanda){
 			$arrayDocs = getHTMLDocumentosContrato($vocontrato);
@@ -482,6 +482,14 @@ function getDadosPublicacaoContratoArray($array) {
 			$dstpdoc = dominioTpDocumento::$CD_TP_DOC_CONTRATO . "-" . dominioTpDocumento::$DS_TP_DOC_CONTRATO;
 			throw new excecaoGenerica("Para publicação, insira o documento do tipo '$dstpdoc' na função '"
 					.voDocumento::getTituloJSP()."' e relacione-o à demanda.|".$vodemanda->getMensagemRetornoTelaSucesso());
+		}else{
+		    //em 2026
+		    //para envio a publicacao, o arquivo fisico precisa existir no sistema de arquivos
+		    try {
+		        $temarquivofisico = isArquivoUpLoadValidoSistemasExternos($vodocdemanda);
+		    } catch (Exception $e) {
+		        throw new excecaoAtributoObrigatorio("Arquivo físico encontrado. Gere-o (ex.: PDF), associando ao documento relacionado ao termo da demanda.", $e, $vodocdemanda);
+		    }
 		}
 		
 		if(!$isValidacaoDemanda){			

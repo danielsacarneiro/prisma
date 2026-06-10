@@ -139,7 +139,7 @@ function iniciar(){
 			$voContrato = $vo->getVOContrato($colecao);
 			//echo $voContrato->vlMensal . "teste";	          
  	        require_once (caminho_funcoes."contrato/biblioteca_htmlContrato.php");
- 	        $arrayParametroContrato[] = $voContrato;
+ 	        $arrayParametroContrato[] = $colecao;
  	        $arrayParametroContrato[2] = false;
  	        $arrayParametroContrato[3] = false;
  	        //$arrayParametroContrato[4] = true;

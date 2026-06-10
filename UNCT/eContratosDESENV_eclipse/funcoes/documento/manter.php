@@ -465,14 +465,6 @@ inserirInputsFormManter();
                 ?>                
                 </TD>
             </TR>
-            <?php
-            if($isInclusao){
-            ?>
-<TR>
-	<TD halign="left" colspan="4">
-	<DIV class="textoseparadorgrupocampos">&nbsp;Ou</DIV>
-	</TD>
-</TR>        	        		        
 			<TR>
                 <TH class="campoformulario" nowrap width="1%">Arquivo:</TH>
                 <TD class="campoformulario" colspan=3>
@@ -483,9 +475,6 @@ inserirInputsFormManter();
                 ?>                
             	</TD>
             </TR>
-            <?php
-            }
-            ?>            
 <TR>
 	<TD halign="left" colspan="4">
 	<DIV class="textoseparadorgrupocampos">&nbsp;Dados.Documento</DIV>

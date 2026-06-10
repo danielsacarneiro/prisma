@@ -130,20 +130,6 @@ function cancela() {
 	//location.href="index.php";	
 }
 
-/*function detalhar(isExcluir) {
-    if(isExcluir == null || !isExcluir)
-        funcao = "<?=constantes::$CD_FUNCAO_DETALHAR?>";
-    else
-        funcao = "<?=constantes::$CD_FUNCAO_EXCLUIR?>";
-    
-    if (!isRadioButtonConsultaSelecionado("document.frm_principal.rdb_consulta"))
-            return;
-    	
-	chave = document.frm_principal.rdb_consulta.value;
-	lupa = document.frm_principal.lupa.value;
-	location.href="detalharContrato.php?funcao=" + funcao + "&chave=" + chave + "&lupa="+ lupa;	
-}*/
-
 <?=getFuncaoJSDetalhar(null, false, "detalhar", "detalharContrato.php")?>
 
 </SCRIPT>
@@ -170,7 +156,7 @@ function cancela() {
             <TBODY>
         <?php                    
         require_once (caminho_funcoes."contrato/biblioteca_htmlContrato.php");
-        getContratoDet($voContrato);
+        getContratoDet($registromater);
         ?>
 		<TR>
             <TH class="campoformulario" nowrap>Gestor:</TH>

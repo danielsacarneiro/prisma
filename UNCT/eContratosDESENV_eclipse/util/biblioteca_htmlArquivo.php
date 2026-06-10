@@ -337,6 +337,7 @@ class Upload {
 		$tipos = $pArray[1];
 		$pastaDestino = $pArray[2];
 		$idArquivo = $pArray[3];
+		$ignorarSeArquivoExistir = getAtributoComoBooleano($pArray[4], null);
 		//$voDoc = $pArray[4];
 		
 		/*if($pastaDestino == null){
@@ -523,9 +524,8 @@ function isArquivoUpLoadSelecionado($idArquivo){
 function isUpLoadValido($idArquivo=null, $levantaExcecao = true){
     $retorno = false;    
     try{
-        $ref = getArquivoUpLoadValidoArray($idArquivo, $levantaExcecao)[0];
-    }catch (Exception $ex){
-        
+        $ref = getArquivoUpLoadValidoArray($idArquivo, $levantaExcecao)[0];    
+    }catch (Exception $ex){        
         //throw new excecaoGenerica("CAAAAAAALMA '$levantaExcecao'");
         if($levantaExcecao){
             throw $ex;
@@ -543,18 +543,58 @@ function getArquivoUpLoadValidoArray($idArquivo=null, $levantaExcecao = true){
 		if(!isAtributoValido($idArquivo)){
 			$idArquivo = voDocumento::$ID_REQ_FILE_UPLOAD;
 		}
+		
+		// 1. Detecta se o arquivo estourou o limite máximo de POST do servidor (php.ini)
+		if ($_SERVER['REQUEST_METHOD'] === 'POST' && empty($_POST) && empty($_FILES)) {
+		    throw new Exception("O arquivo enviado é muito grande! Ele excede o limite máximo permitido pelo servidor.");
+		}
+		
+		if (!isset($_FILES[$idArquivo])) {
+		    throw new excecaoArquivoInexistente("Nenhum arquivo foi enviado.");
+		}
+		
 		$arquivo = $_FILES[$idArquivo];
 		
-		$tamMaxMB = 10; //em bytes
-		$tamMaxBytes = 10485760; //em bytes
-		$tam = filesize($arquivo[voDocumento::$ID_FILE_UPLOAD_TEMP]);
+		// Cenário A: O arquivo estourou o limite do servidor (php.ini)
+		if ($arquivo['error'] === UPLOAD_ERR_INI_SIZE) {
+		    throw new excecaoArquivoInexistente("Tamanho do arquivo está acima do limite permitido.");
+		}
+		
+		/**
+		 * PARA ALTERAR O TAMANHO MAXIMO, OBSERVAR ESSAS VARIAVES EM PHP.INI
+		 * ; 1. O tamanho máximo permitido para UM único arquivo
+            upload_max_filesize = 12M
+            
+            ; 2. O tamanho máximo permitido para o formulário INTEIRO (deve ser MAIOR ou IGUAL ao de cima)
+            post_max_size = 12M
+            
+            ; 3. O limite de memória que o script pode gastar (deve ser MAIOR ou IGUAL ao post_max_size)
+            memory_limit = 128M
+		 */
+		
+		$tamMaxMB = 12; //em MB
+		$limiteMaximoBytes = $tamMaxMB * 1024 * 1024; 
+		// Cenário B: O arquivo passou do limite que VOCÊ definiu no sistema
+		if ($arquivo['size'] > $limiteMaximoBytes) {
+		    throw new excecaoArquivoInexistente("O arquivo excede o tamanho máximo permitido de $tamMaxMB MB. Comprima-o e tente novamente.");
+		}
+		
+		// Cenário C: O usuário não selecionou nenhum arquivo
+		if ($arquivo['error'] === UPLOAD_ERR_NO_FILE) {
+		    throw new excecaoArquivoInexistente("Por favor, selecione um arquivo antes de enviar.");
+		}
+		
+		
+		/*$tamMaxBytes = 10485760; //em bytes
+		$tam = filesize($arquivo[voDocumento::$ID_FILE_UPLOAD_TEMP]);		
+		
 		if($tam === false || $tam <= 0){
-			throw new excecaoFalhaUpload("Erro na validação do tamanho do arquivo. Contate o suporte.");
+			throw new excecaoFalhaUpload("Erro na validação do tamanho do arquivo. Contate o suporte. TAM: $tam");
 		}
 		
 		if($tam > $tamMaxBytes){	
 			throw new excecaoFalhaUpload("Tamanho MÁXIMO de $tamMaxMB MB excedido. Comprima o arquivo e tente novamente.");
-		}	
+		}*/	
 		
 		$cdErro = $arquivo["error"];
 		if(isAtributoValido($cdErro) && $cdErro != dominioFalhaUpload::$CD_UPLOAD_ERR_OK && $cdErro != dominioFalhaUpload::$CD_UPLOAD_ERR_NO_FILE){

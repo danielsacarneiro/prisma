@@ -47,6 +47,7 @@ class dbFilaDistribuicao extends dbprocesso {
 				"$nmTabelaWPUsers." . vousuario::$nmAtrName,
 				"$nmTabelaWPUsers." . vousuario::$nmAtrEmail,
 		        voUsuarioInfo::$nmAtrIdFilaDistribuicao,
+		        voUsuarioInfo::$nmAtrCdSetorVinculo,
 				"MAX($nmTabelafila." . voFilaDistribuicao::$nmAtrDhUltDistribuicao . ") AS " .voFilaDistribuicao::$nmAtrDhUltDistribuicao,
 		);
 	

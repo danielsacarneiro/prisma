@@ -55,14 +55,14 @@ try{
 	
 	//imprimeColecao($reteorno);
 	
-	/*$vodoc = new voDocumento();
+	$vodoc = new voDocumento();
 	$vocontrato = new vocontrato();
 	$vocontratoinfo = new voContratoInfo();
-	$vocontrato->anoContrato = 2026;
-	$vocontrato->cdContrato = 7;
-	$vocontrato->tipo = 'T';
-	$vocontrato->cdEspecie = 'CM';
-	$vocontrato->sqEspecie = 1;
+	$vocontrato->anoContrato = 2024;
+	$vocontrato->cdContrato = 26;
+	$vocontrato->tipo = 'P';
+	$vocontrato->cdEspecie = 'TA';
+	$vocontrato->sqEspecie = 2;
 	$registrobanco = consultarDadosContratoSistemasExternos($vocontrato);
 			
 	$vocontratoinfo->getDadosBanco($registrobanco);
@@ -79,14 +79,7 @@ try{
 	/*$cnpj = acessoPNCP::getCNPJPorContrato($vocontrato);	
 	$token = acessoPNCP::getTokenAcesso($registrobanco);
 	$retorno = acessoSistemasExternos::inserirDocumentoInstrumentoJuridicoGeral(constantes::$CD_FUNCAO_PUBLICAR_PNCP, array($token, $cnpj, $registrobanco));*/	 
-	
-	$vocontrato = new voContratoInfo();	
-	
-	//exemplo para incluir contratacao
-	$vocontrato->anoContrato = 2026;
-	$vocontrato->cdContrato = 8;
-	$vocontrato->tipo = "P";
-	
+		
 	
 	//$retorno = incluirContratacaoPNCP($vocontrato);
 	//$retorno = consultarAmparosLegais();	
@@ -105,12 +98,25 @@ try{
 	//1733098
 	//limparBlocoDocumento(1733098);
 	
-	$seiupload = "TAC 005/26";
-	$objWS = getObjetoComunicacaoSEI();
 	
-	$concluirSEIAOFinal = isSEIAbertoGEAC($objWS, $seiupload);	
+	$token = acessoRemessaTCE::getTokenAcesso($registrobanco);
+	$cnpj = acessoSistemasExternos::$CNPJ_SEFAZ_PROFISCO;
 	
-	echo toString($concluirSEIAOFinal);
+	$arrayjson = acessoRemessaTCE::montarArrayJsonPL($registrobanco,$cnpj
+	        , acessoRemessaTCE::$CD_ENDPOINT_LISTAR_PL, 999307, null, 60057684);
+	
+	//unset($arrayjson["codigoUj"]);
+	unset($arrayjson[acessoRemessaTCE::$NmmParametroCdUJ_TCE]);
+	unset($arrayjson["unidadeJurisdicionada"]);
+	unset($arrayjson["numero"]);
+	unset($arrayjson["ano"]);
+	
+	
+	//string(194) " URL: https://portal.tce.pe.gov.br/remessatcepe/services/licon/api/webservice/processo-licitatorios/listar?id=60057684&processoLicitatorioId=60057684&unidadeJurisdicionada=999307&codigoUj=999307"
+	
+	$array = envioRequisicaoSistemasExternos(array($token, $cnpj, $arrayjson, constantes::$CD_FUNCAO_PUBLICAR_TCE
+	        ,"https://portal.tce.pe.gov.br/remessatcepe/services/licon/api/webservice/processo-licitatorios/listar?id=60057684&unidadeJurisdicionada=999307&codigoUj=999307" ));
+	varDumpAdmin($array);
 	
 	?>
 

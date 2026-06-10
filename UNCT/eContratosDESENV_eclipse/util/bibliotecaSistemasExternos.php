@@ -338,11 +338,17 @@ function incluirContratacaoPNCP($vocontratoinfo, $registro=null, $levantarExceca
     }
     
     $vocontratoinfo->getDadosBanco($registro);
-                
     $tpcontrato = $vocontratoinfo->tipo;
-    $cdmodalidade = $vocontratoinfo->vopl->cdModalidade;
+    $cdmodalidade = $vocontratoinfo->vopl->cdModalidade;    
+    $isLeiAntiga = $vocontratoinfo->cdRegramentoPL == dominioLeiRegramentoPL::$CD_LEI_8666;
+    
+    if($isLeiAntiga){
+        throw new excecaoErroPublicacaoPNCP("Contrato fundamentado em lei já revogada. Confirme a necessidade da publicação!");
+    }
+        
     $permiteInclusao = $tpcontrato == dominioTipoContrato::$CD_TIPO_PROFISCO;    
-    $permiteInclusao = $permiteInclusao && !in_array($vocontratoinfo->vopl->cdModalidade, dominioModalidadeProcLicitatorio::getColecaoNaoPermiteInclusaoContratacaoPROFISCO());
+    $permiteInclusao = $permiteInclusao && !in_array($vocontratoinfo->vopl->cdModalidade, dominioModalidadeProcLicitatorio::getColecaoNaoPermiteInclusaoContratacaoPROFISCO());        
+    
     if(!$permiteInclusao){
         $msg = "Tipo contrato: " . dominioTipoContrato::getDescricao($tpcontrato);
         $msg .= "<br>Modalidade: " . dominioModalidadeProcLicitatorio::getDescricao($cdmodalidade);
@@ -802,7 +808,10 @@ function consultarProcessoContratacaoTCE($arrayOuStd, $levantarExcecao=true){
  * @param vocontrato $vocontrato
  */
 function isInclusaoTermoComArquivoSimultaneo($vocontrato, $funcao){
-    return isFuncaoPublicarPNCP($funcao) && !isAditivoSistemasExternos($vocontrato);
+    //return isFuncaoPublicarPNCP($funcao) && !isAditivoSistemasExternos($vocontrato);
+    //em 10/06/2026 PNCP nao aceita inclusao de doc simultaneo para aditivos
+    //ainda resta teste para todo caso do TCE
+    return isFuncaoPublicarTCE($funcao) || (isFuncaoPublicarPNCP($funcao) && !isAditivoSistemasExternos($vocontrato));
 }
 /**
  * @param array [token, registro, contrato, funcao, arrayalternativo] $array
@@ -1135,6 +1144,14 @@ function enviarRequisicaoSistemasExternosComArquivo(stdClassManterSistemasExtern
     if(isAtributoValido($token)){
         $headers[] = 'Authorization: Bearer ' . $token; // Adicionar o Bearer Token;
     }    
+    
+    //adiciona mais config 
+    //a de baixo para evitar codigo de retorno intermediario
+    //ex. de retornar codigo 100 intermediario quando deveria esperar ate o final para retornar 200 ou 201
+    //Dai zera o cabeçalho "Expect", desativando o retorno 100 Continue
+    if(!isColecaoVazia($headers)){
+        $headers[] = 'Expect:';
+    }
                         
     // Configura a requisicao
     curl_setopt($ch, CURLOPT_HTTP_VERSION, CURL_HTTP_VERSION_1_1);
@@ -1274,10 +1291,9 @@ function envioRequisicaoSistemasExternosSTD(stdClassManterSistemasExternos $arra
  * funcao oficial para enviar requisicao 
  * @param stdClassManterSistemasExternos|array $arrayparam
  * @param boolean $levantarExcecao
- * @param boolean $temArquivo
  * @return array(boolean,
  */    
-function envioRequisicaoSistemasExternos($arrayparam, $levantarExcecao=true, $temArquivo=false){
+function envioRequisicaoSistemasExternos($arrayparam, $levantarExcecao=true){
     if($arrayparam instanceof stdClassManterSistemasExternos){
         $token = $arrayparam->token;
         $cnpj = $arrayparam->cnpj;
@@ -1288,15 +1304,18 @@ function envioRequisicaoSistemasExternos($arrayparam, $levantarExcecao=true, $te
         $cnpj = $arrayparam[1];
         $arrayjson= $arrayparam[2];
         $funcao= $arrayparam[3];        
+        $urlAlternativa= $arrayparam[4];
     }
     
-    $urljson =  $arrayjson["url"];
-    if(isFuncaoPublicacaoPNCP($funcao)){
-        $url = acessoPNCP::getServidorAPI(array(false, $cnpj), $urljson);
-    }else{
-        $url = acessoRemessaTCE::getServidorAPI(array(false, $cnpj), $urljson);
-    }
-     
+    $url = $urlAlternativa;
+    if(!isAtributoValido($urlAlternativa)){
+        $urljson =  $arrayjson["url"];
+        if(isFuncaoPublicacaoPNCP($funcao)){
+            $url = acessoPNCP::getServidorAPI(array(false, $cnpj), $urljson);
+        }else{
+            $url = acessoRemessaTCE::getServidorAPI(array(false, $cnpj), $urljson);
+        }        
+    }     
     /*$token = $array[0];    
     $arrayjson = $array[1];*/
     $retorno = enviarRequisicaoComToken($arrayjson, $token, $url); 
@@ -1360,10 +1379,13 @@ function getStringAposConector($palavra, $conector, $indiceRetorno){
  */
 function enviarRequisicaoComToken($arrayjson, $token, $url, $trazerComoString=true, $forcaoconexao=false, $IS_VALIDACAO_CERTIFICADO_PNCP_ATIVO=false, $temArquivo=false) {
     $METODO_JSON = $arrayjson["metodo"];    
+    unset($arrayjson["metodo"]);
+    unset($arrayjson["url"]);
     
     //esta no manual TCE
     $nmParametroCdUJ_TCE = acessoRemessaTCE::$NmmParametroCdUJ_TCE;
     $vlParametroCdUJ_TCE = $arrayjson[$nmParametroCdUJ_TCE];
+    
     if(isAtributoValido($vlParametroCdUJ_TCE)){
         $headerComplementar = "$nmParametroCdUJ_TCE: $vlParametroCdUJ_TCE";
         $incluirHeaderUj = true;
@@ -1438,7 +1460,6 @@ function enviarRequisicaoComToken($arrayjson, $token, $url, $trazerComoString=tr
 		    $arrayHEADER = array(
 		            'Accept: application/json', // GET
 		    );
-		    
 		}		
 				
 		if($incluirHeaderUj){
@@ -1447,10 +1468,13 @@ function enviarRequisicaoComToken($arrayjson, $token, $url, $trazerComoString=tr
 		
 		//para o token ficar em ultimo
 		$arrayHEADER[] = acessoSistemasExternos::getHeaderToken($token); // Adicionar o Bearer Token;
-		
-		/*varDumpAdmin("HEADER");
-		varDumpAdmin($arrayHEADER);*/
-		
+		//adiciona mais config
+		//a de baixo para evitar codigo de retorno intermediario
+		//ex. de retornar codigo 100 intermediario quando deveria esperar ate o final para retornar 200 ou 201
+		//Dai zera o cabeçalho "Expect", desativando o retorno 100 Continue
+		//SE INCLUI A LINHA ABAIXO DÁ ERRO NO REMESSA TCE
+		//$arrayHEADER[] = 'Expect:';			
+				
 		curl_setopt($ch, CURLOPT_HEADER, true);
 		curl_setopt($ch, CURLOPT_HTTPHEADER, $arrayHEADER);		
 		 
@@ -1483,7 +1507,7 @@ function enviarRequisicaoComToken($arrayjson, $token, $url, $trazerComoString=tr
     		}
     		
     		$log .= "<BR>DADOS HEADER REQUISICAO: " . curl_getinfo($ch, CURLINFO_HEADER_OUT);
-    		if(acessoPNCP::$FLAG_PRINT_LOG){
+    		if(acessoSistemasExternos::$FLAG_PRINT_LOG){
     		    varDumpAdmin($log);
     		}
     	
@@ -2165,17 +2189,17 @@ function incluirArrayDocumentoSistemasExternos($arrayjson, $vodoc, $isMater=true
 
 function isArquivoUpLoadValidoSistemasExternos($vodoc, $levantarexcecao =  true){
     $retorno = true;
-    //validacao do conteudo do arquivo deve ser ultima, porque a partir daqui vai permitir oupload, que nao pode voltar atras
-    $endereco = $vodoc->getEnderecoFisico();
-    $arraylog = lerConteudoArquivoLocalArray($endereco);
-    $conteudoarquivo = $arraylog[0];
-        
-    if(!$conteudoarquivo){
-        $retorno = false;
+    try {
+        //validacao do conteudo do arquivo deve ser ultima, porque a partir daqui vai permitir oupload, que nao pode voltar atras
+        $endereco = $vodoc->getEnderecoFisico();
+        $arraylog = lerConteudoArquivoLocalArray($endereco);
+        $conteudoarquivo = $arraylog[0];
+        $retorno = $conteudoarquivo !== false;
+    } catch (Exception $e) {
         if($levantarexcecao){
-            throw new excecaoGenerica("Erro publicação: Arquivo pdf vazio.");
-        }    
-    }    
+            throw $e;
+        }        
+    }
     return $retorno;
 }
 
@@ -2362,4 +2386,199 @@ function validaEstagioContratoTCE($vocontrato, $estagio){
     }else{
         throw new excecaoGenerica("ERRO MONITORADO: contrato MATER obrigatorio para validacao do estagio do termo no Remessa TCE!",0, null, $vocontrato);
     }    
+}
+
+/**
+ *
+ * No ambiente de testes, para impedir a continuidade levantar excecaoErroPublicacaoTCE
+ * Para registrar o erro, mas continuar com a execucao levantar qq outra excecao diferente de excecaoErroPublicacaoTCE
+ * @param string $funcao
+ * @param voDemanda|voDemandaTramitacao $vo
+ */
+function validarPublicacaoSistemasExternos($funcao, $vo, $registro, $levantarExcecao = true) {
+    $retorno = true;
+    $ispublicacaoTCE = isFuncaoPublicacaoTCE($funcao);
+    $ispublicacaoPNCP = isFuncaoPublicacaoPNCP($funcao);
+    $dsSistemaExterno = acessoSistemasExternos::getDsSistemaExterno($funcao);
+    //varDumpAdmin($vo);
+    try{
+        $vocontratoinfo = new voContratoInfo();
+        $vocontratoinfo->getDadosBanco($registro);
+        
+        $vocontrato = new vocontrato();
+        $vocontrato->getDadosBanco($registro);
+        
+        $voorgao = new vogestor();
+        $voorgao->getDadosBanco($registro);
+        
+        $contratoPNCP = $vocontratoinfo->contratoPNCP;
+        
+        $vodoc = new voDocumento();
+        $vodoc->getDadosBanco($registro);
+        //varDumpAdmin($vodoc);
+        if(!$vodoc->isDocValido()){
+            throw new excecaoErroPublicacaoTCE("Documento do termo inválido.");
+        }
+        if(!$vodoc->isNmArquivoFisicoValido()){
+            throw new excecaoGenerica("Erro publicação: Nome arquivo pdf inválido! Verifique o endereço e nome do documento relacionado à demanda " . $vodoc->getTituloJSPComLinkPesquisa());
+        }
+                
+        $dbcontrato = new dbcontrato();
+        $dbcontrato->validarObjeto($vocontrato);
+        $isModVigencia = isModificacaoVigencia($vocontrato);
+        $isMater = isMaterContrato($vocontrato);
+        $isRerra = isTermoRerra($vocontrato);
+        $isTermoModVigencia = $isModVigencia || $isRerra;
+        
+        if(isAditivoSistemasExternos($vocontrato)){
+            if($ispublicacaoTCE){
+                $idSistemaExternoMater = $registro[filtroManterContrato::$NmColIdRemessaTCEMater];
+            }elseif($ispublicacaoPNCP){
+                $idSistemaExternoMater = $vocontratoinfo->contratoPNCP;
+            }
+            
+            $vocontratoMATER = getContratoMaterVO($vocontrato, true, false);
+            if(!isAtributoValido($idSistemaExternoMater)){
+                throw new excecaoErroPublicacaoSistemasExternos($funcao, "Informe o Id. do $dsSistemaExterno do contrato MATER "
+                        . $vocontratoMATER->getTituloJSPComLinkPesquisa());
+            }
+            
+            //pega termo atual
+            //verificar se a consulta ja eh feita em outro local para evitar dupla consulta
+            //$vocontratoatual = getVOContratoUltimoVigente($vocontrato);
+            $vocontratoatual = getVOContratoTermoAnterior($vocontrato);
+            //throw new excecaoGenerica("CAAAAAALMA " . $vocontratoatual->toString());
+            
+            $dtFimVigenciaTermoAtualizado = getData($vocontratoatual->dtVigenciaFinalSQL);
+            $dtFimVigenciaTermo = getData($vocontrato->dtVigenciaFinalSQL);
+            $dsContratoUltimaProrrog = $vocontratoatual->getCodigoContratoFormatado(true);
+            //para o caso do termo atual estar com data diversa da atual, e prejudicar o cadastro no remessa
+            $isDtFimVigenciaIgualTermoAtual = compararDatas($dtFimVigenciaTermo, $dtFimVigenciaTermoAtualizado) == 0;
+            if(!$isTermoModVigencia && !$isDtFimVigenciaIgualTermoAtual){
+                throw new excecaoErroPublicacaoSistemasExternos($funcao,"Data de FIM de vigência '$dtFimVigenciaTermo' distinta daquela do termo atual '$dtFimVigenciaTermoAtualizado' $dsContratoUltimaProrrog.", null, $vocontrato);
+            }
+        }elseif($ispublicacaoPNCP){
+            if(isAtributoValidoNenhum($contratoPNCP) || isAtributoValido($vocontratoinfo->anoContratoPNCP)){
+                throw new excecaoGenerica("Publicação PNCP não permitida: termo já publicado '$contratoPNCP' .", 0, null, $vocontratoinfo);
+            }
+        }
+        
+        //if(isContratoARP($vocontratoinfo)){
+        $arrayARP = array($vocontratoinfo);
+        $arrayARP[2] = false;
+        if(isContratoARPArray($arrayARP)){
+            if(!isAtributoValido($voorgao->cd)){
+                throw new excecaoAtributoInvalido("Órgão da ARP é obrigatório.", null, $vocontratoinfo);
+            }
+            if(!isAtributoValido($voorgao->numdoc)){
+                throw new excecaoAtributoInvalido("CNPJ do órgão da ARP na função '". $voorgao::getTituloJSP() ."' é obrigatório.", null, $voorgao);
+            }
+            if(!isAtributoValido($vocontratoinfo->cdRegramentoPL)){
+                throw new excecaoAtributoInvalido("Campo na função '".$vocontratoinfo->getTituloJSPComLinkPesquisa()."' da LEI/Regramento que fundamento o contrato é obrigatório.");
+            }
+            if(!isAtributoValido($vocontratoinfo->cdModalidadePLTCE)){
+                throw new excecaoErroPublicacaoSistemasExternos($funcao, "Código modalidade PL é obrigatório.", null, $vocontratoinfo);
+            }
+            
+            if(!isAtributoValido($vocontratoinfo->vopl->ano)){
+                throw new excecaoAtributoInvalido("Ano do PL na função '".$vocontratoinfo->getTituloJSPComLinkPesquisa()."' é obrigatório.");
+            }
+            if(!isAtributoValido($vocontratoinfo->vopl->numModalidade)){
+                throw new excecaoErroPublicacaoSistemasExternos($funcao, "Numero modalidade PL é obrigatório.", null, $vocontratoinfo);
+            }
+            
+            //validar abaixo
+            /*"processoLicitatorioExterno":{
+             "regramentoId": 1,
+             "modalidadeId": 1,
+             "numeroProcesso": "001",
+             "anoProcesso": 2023,
+             "numeroModalidade": "001",
+             "anoModalidade": 2023,
+             "numeroARP": "001",
+             "anoARP": 2023,
+             "cnpjOrgao": "00414607000118",
+             "dataInicioVigenciaARP": "2023-12-02",
+             "dataFimVigenciaARP": "2024-12-02" }*/
+        }
+        
+        $fundamentacao = $vocontrato->fundamentacaoLegal;
+        $vochecagem = $vocontrato;
+        if($isMater){
+            $fundamentacao = $vocontratoinfo->cdRegramentoPL;
+            $fundamentacao = dominioLeiRegramentoPL::getDescricao($fundamentacao);
+        }
+        
+        if(!isAtributoValido($fundamentacao)){
+            throw new excecaoErroPublicacaoTCE("Informe o regramento/fundamentação Legal do termo.", null, $vochecagem);
+        }
+        
+        if($ispublicacaoTCE){
+            $classificacaoinfo = $vocontratoinfo->cdClassificacao;
+            if(!isAtributoValido($classificacaoinfo)){
+                throw new excecaoErroPublicacaoTCE("Informe a classificação do contrato.", null, $vocontratoinfo);
+            }
+            
+            $isClasseObjetoObrigatorio = in_array($classificacaoinfo, array_keys(dominioClassificacaoContratoRemessaTCE::getColecaoClassificacaoObjeto()));
+            if($isClasseObjetoObrigatorio && !isAtributoValido($vocontratoinfo->cdClasseObjeto)){
+                throw new excecaoErroPublicacaoTCE("Informe a classe do objeto do contrato.", null, $vocontratoinfo);
+            }
+            
+            $idremessa = $vocontrato->idRemessaTCE;
+            if(isAtributoValido($idremessa)){
+                throw new excecaoErroPublicacaoTCE("Termo já incluído com o id. '$idremessa'.", null, $vocontrato);
+            }
+            
+            $isCPFGestorFiscalValido = isAtributoValido($registro[filtroManterContratoInfo::$NmColDocFiscal]);
+            if(!$isCPFGestorFiscalValido){
+                throw new excecaoErroPublicacaoTCE("Insira ao menos o CPF do fiscal ou do gestor do contrato.", null, $vocontratoinfo);
+            }
+        }
+        
+        //$vo = new voDemanda();
+        $tpdemandacontrato = $vo->tpDemandaContrato;
+        $tipoDemanda = $vo->tipo;
+        $isDemandaAClassificar = $tipoDemanda == dominioTipoDemanda::$CD_TIPO_DEMANDA_A_CLASSIFICAR;
+        //$vocontrato = $vo->getContrato();
+        $situacao = $vo->situacao;
+        $cdsituacaopublic = dominioSituacaoDemanda::$CD_SITUACAO_AGUARDANDO_LICON;
+        
+        //varDumpAdmin("tp demanda " . $tpdemandacontrato);
+        $isTAC = isTAC($vocontrato);
+        if(!$isDemandaAClassificar && !$isTAC && !existePeloMenosUmItemNoArrayOuString(dominioTipoDemandaContrato::getColecaoDemandaContratoInclusaoPNCP(), $tpdemandacontrato)){
+            $msgtemp = dominioTipoDemandaContrato::getDescricaoColecaoChave(dominioTipoDemandaContrato::getColecaoDemandaContratoInclusaoPNCP());
+            throw new excecaoGenerica("Apenas TAC e tipos de demanda '$msgtemp' são publicadas.",0, null, $vocontrato);
+        }
+        
+        if($ispublicacaoPNCP && !isAtributoValido($vocontratoinfo->contratoPEIntegrado)){
+            throw new excecaoAtributoInvalido("Contrato PEI não informado.", null, $vocontratoinfo);
+        }
+        
+        /*if($situacao != $cdsituacaopublic){
+         throw new excecaoGenerica("Operação permitida apenas para situação '".dominioSituacaoDemanda::getDescricao($cdsituacaopublic)."'.");
+         } */
+        
+        //so levanta aqui se for do tipo excecaoErroPublicacaoTCE, pra ser informado na tela
+        //as outras podem passar apenas em caso de ambiente de treinamento
+        
+    }catch (excecaoErroPublicacaoTCE $ex){
+        throw $ex;
+    }catch (Exception $ex){
+        if($ispublicacaoTCE){
+            $validar = acessoRemessaTCE::isServidorProducao();
+        }elseif($ispublicacaoPNCP){
+            $validar = acessoPNCP::isServidorProducao();
+        }
+        
+        if(!$validar){
+            //para ao menos informar o erro ocorrido
+            echo getTextoHTMLDestaqueAmarelo("SISTEMA TESTE!<BR>");
+            echo getTextoHTMLDestaqueAmarelo($ex->getMessage());
+        }else if($levantarExcecao){
+            throw $ex;
+        }
+        $retorno = false;
+    }
+    return $retorno;
+    // varDumpAdmin($vo);
 }

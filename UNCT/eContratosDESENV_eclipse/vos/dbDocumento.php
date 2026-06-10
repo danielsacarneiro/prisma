@@ -214,9 +214,6 @@ include_once 'voDocumento.php';
   	 */
   	function incluir($vo, $vocontrato=null) {
   		$this->validar($vo);
-  		//$vo = new voDocumento();  		
-  		/*$this->cDb->retiraAutoCommit ();
-  		try {*/
   		$vo->uploadArquivo();
   		  		
   		if($vo->sq == null || $vo->sq == ""){
@@ -237,6 +234,20 @@ include_once 'voDocumento.php';
   		$retorno = $this->cDb->atualizar($query);
   		  		
   		return $vo;
+  	}
+  	
+  	/**
+  	 * @param voDocumento $vo
+  	 * {@inheritDoc}
+  	 * @see dbprocesso::alterar()
+  	 */
+  	function alterar($vo) {
+  	    $this->validar($vo);
+  	    $vo->uploadArquivo(false, true);
+  	    
+  	    parent::alterar($vo);
+  	    
+  	    return $vo;
   	}
   	
   	function excluir($vo){

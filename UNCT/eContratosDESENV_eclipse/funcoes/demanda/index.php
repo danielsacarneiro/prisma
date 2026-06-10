@@ -1403,8 +1403,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 					<TD class="tabeladadosalinhadodireita" nowrap><?php echo complementarCharAEsquerda($tempoUltTram, "0", 3);?></TD>
 					<TD class="tabeladadosalinhadodireita" nowrap><?php echo complementarCharAEsquerda($tempovida, "0", 3);?></TD>
 					<TD class="tabeladados" nowrap><?php echo $respUNCT?></TD>                    
-                    <TD class="<?=$classColunaSituacao;?>"><?php echo $situacao?></TD>                    
-                    <!--<TD class="tabeladados"><?php echo $situacao?></TD>-->
+                    <TD class="<?=$classColunaSituacao;?>"><?php echo $situacao?></TD>
                 </TR>					
                 <?php
 				}				

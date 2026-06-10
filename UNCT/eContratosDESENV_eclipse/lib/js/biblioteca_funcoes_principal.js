@@ -3402,4 +3402,42 @@ function isNumeroInfinito(param){
 }
 
 
+function limparCamposPorId(pStrName, apagarExato = false) {
+    // 1. Seleciona qualquer campo cujo ID contenha a string informada
+    // O seletor [id*="valor"] busca ocorrências em qualquer parte do ID
+    var camposParciais = document.querySelectorAll('[id*="' + pStrName + '"]');
+    
+    camposParciais.forEach(function(campo) {
+        // Verifica se o campo possui a propriedade 'value' (input, select, textarea)
+        if ('value' in campo) {
+			//alert(campo.id + " valor= " + campo.value);
+            campo.value = '';
+        }
+    });
 
+    // 2. Se o parâmetro booleano for true, apaga também o campo com o ID exato
+    if (apagarExato) {
+        var campoExato = document.getElementById(pStrName);
+        if (campoExato && 'value' in campoExato) {
+            campoExato.value = '';
+        }
+    }
+}
+
+function removerCamposPorId(pStrName, removerExato = false) {
+    // 1. Seleciona qualquer campo cujo ID contenha a string informada
+    var camposParciais = document.querySelectorAll('[id*="' + pStrName + '"]');
+    
+    camposParciais.forEach(function(campo) {
+        // Remove o elemento diretamente do DOM (HTML)
+        campo.remove();
+    });
+
+    // 2. Se o parâmetro booleano for true, remove também o campo com o ID exato
+    if (removerExato) {
+        var campoExato = document.getElementById(pStrName);
+        if (campoExato) {
+            campoExato.remove();
+        }
+    }
+}

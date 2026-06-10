@@ -126,15 +126,15 @@ function atualizaResponsavelProximaDemanda(){
 	var campoTpUsuario = getElementByIdValido("<?=voDemanda::$ID_REQ_TpProxUsuarioFila?>");
 	if(campoTpUsuario != null){
 		var tpUsuario = campoTpUsuario.value;
-		//selecionaResponsavelDistribuicao(tpUsuario,"<?=$idNomeusuResp?>", "<?=dominioFilaUsuarioDistribuicao::$ID_REQ_CRITERIO_FILA?>");
-		/*var pArray = [tpUsuario,"<?=$idNomeusuResp?>", null, "<?=dominioFilaUsuarioDistribuicao::$ID_REQ_CRITERIO_FILA?>"];
-		selecionaResponsavelDistribuicaoArray(pArray);*/
 
+		//limpa os campos auxiliares retornados pelo usuresp ja carregado na tela
+		//realizarOperacao(() => limparCamposPorId(tpUsuario));
+			
 		//os campos especificos para cada dado permanece ate que se utilize o unico campo com todos os dados
 		var idCampoCdUsuRespTela = tpUsuario;
 		var idCampoNomeUsuRespTela = "<?=$idNomeusuResp?>";
 		var idCampoChaveDadosUsu = "<?=$idChaveDadosUsuResp?>";			
-		var pArrayCampos = [idCampoCdUsuRespTela, idCampoNomeUsuRespTela, idCampoChaveDadosUsu];
+		var pArrayCampos = [idCampoCdUsuRespTela, idCampoNomeUsuRespTela, idCampoChaveDadosUsu, "<?=voUsuarioInfo::$nmAtrCdSetorVinculo?>"];
 		realizarOperacao(() => selecionaUsuarioRespDistribuicao(pArrayCampos, "<?=dominioFilaUsuarioDistribuicao::$ID_REQ_CRITERIO_FILA?>"));
 	}else{
 		exibirMensagem("Verifique o tipo de usuário para selecionar.");
@@ -326,6 +326,12 @@ function isCoberturaNEContratualValida(pNmCampoVlEmpenho, pNmCampoVlMensal, pNmC
 async function isFormularioValido() {
 	try{
 		var campoRespUNCT = document.frm_principal.<?=voDemandaTramitacao::$nmAtrCdPessoaRespUNCT?>;
+		// Verifica se ele é uma instância de RadioNodeList
+		if (campoRespUNCT instanceof RadioNodeList) {
+		    exibirMensagem("Erro recuperando id. do usuário responsável!");
+		    return false;
+		}
+
 		var campoRevisor = getElementByIdValido('<?=voDemandaTramitacao::$nmAtrCdPessoaRespRevisor?>');
 		
 		var campoSetorDestino = document.frm_principal.<?=voDemandaTramitacao::$nmAtrCdSetorDestino?>;
@@ -476,8 +482,7 @@ async function isFormularioValido() {
 		var campoCdPessoaAPOIO = getElementByIdValido('<?=voDemanda::$nmAtrCdPessoaRespApoio?>');
 		var campoCdSetorVinculoUSU = getElementByIdValido('<?=getIdComponenteHTMLPorChave(voDemanda::$nmAtrCdPessoaRespUNCT, voUsuarioInfo::$nmAtrCdSetorVinculo)?>');		
 		var isVinculoRespGEAC = campoCdSetorVinculoUSU!= null && campoCdSetorVinculoUSU.value == <?=dominioSetor::$CD_SETOR_GEAC?>;
-		//alert(campoCdSetorVinculoUSU.value);		
-
+		//alert(campoCdSetorVinculoUSU);
 		<?php
 			$nmVarColecaoTpDemandaApoioOpcional = "nmVarColecaoTpDemandaApoioOpcional";
 			echo getColecaoComoVariavelJS(dominioTipoDemanda::getColecaoTipoDemandaApoioOpcional(), $nmVarColecaoTpDemandaApoioOpcional);
@@ -488,6 +493,7 @@ async function isFormularioValido() {
 		var isUsuLogadoIgualRespDemanda = <?=getJSExpressaoBoolean($vo->cdPessoaRespUNCT == $vousuariologado->id)?>;
 		//so deixa tramitar saindo da UNCT se o responsavel UNCT tiver inserido 
 		var selecionarApoioAutom = setorDestino == <?=dominioSetor::$CD_SETOR_GEAC?> && campoCdPessoaAPOIO.value == "" && !isTpDemandaApoioOpcional;
+		
 		var selecionarRespAutomGEAC = setorDestino == <?=dominioSetor::$CD_SETOR_GEAC?> && campoRespUNCT.value == "";		
 		var selecionarRespAutomCPL = isTpDemandaEdital && setorDestino == <?=dominioSetor::$CD_SETOR_CPL?> && campoRespUNCT.value == "";
 		var selecionarRespAutom = selecionarRespAutomGEAC || selecionarRespAutomCPL;
@@ -517,12 +523,11 @@ async function isFormularioValido() {
 			var isUsuRespAnalista = cdRespUNCT != "" && colecaoCaracUsuInfo != null && colecaoCaracUsuInfo[cdRespUNCT].indexOf("<?=dominioUsuarioCaracteristicas::$CD_ASSESSOR_GEAC?>") != -1;			
 			var isUsuRespForaDistribuicao = isUsuRespAnalista && colecaoCaracUsuInfo[cdRespUNCT].indexOf("<?=dominioUsuarioCaracteristicas::$CD_DISTRIBUICAO_DEMANDA?>") == -1;
 
-			var isUsuNaoDeveSerResponsavelDemanda = !isVinculoRespGEAC || isUsuRespForaDistribuicao;
-			var isPermiteTrocaResponsavel = isUsuInfoUNCTDesativado || (isTpDemandaContrato && isUsuNaoDeveSerResponsavelDemanda && !isTermoAssinado && (isMater || isProrrog || isPrioridadeAlta));
+			var isDemandaTpContratoUSUNAOPERMITIDO = (isTpDemandaContrato && !isVinculoRespGEAC);
+			var isUsuNaoDeveSerResponsavelDemanda = isDemandaTpContratoUSUNAOPERMITIDO || isUsuRespForaDistribuicao || isUsuInfoUNCTDesativado;			
+			var isPermiteTrocaResponsavel = isUsuNaoDeveSerResponsavelDemanda || (isDemandaTpContratoUSUNAOPERMITIDO && !isTermoAssinado && (isMater || isProrrog || isPrioridadeAlta));
 
-			//alert(isUsuInfoUNCTDesativado + "||" + isTpDemandaContrato + "&&" + isUsuNaoDeveSerResponsavelDemanda + "&&" + isTermoAssinado + "&&" + (isMater || isProrrog || isPrioridadeAlta));			
-			//alert(isTpDemandaContrato);
-			//alert(isTermoAssinado);
+			//alert((isTpDemandaContrato && !isVinculoRespGEAC) + "||" + isUsuRespForaDistribuicao + "||" + isUsuInfoUNCTDesativado);
 			//var trocarResp = isVinculoRespGEAC && isPermiteTrocaResponsavel && isUsuLogadoGEAC && !isUsuLogadoIgualRespDemanda;
 			var trocarResp = isPermiteTrocaResponsavel && isUsuLogadoGEAC && !isUsuLogadoIgualRespDemanda;
 			
@@ -532,16 +537,12 @@ async function isFormularioValido() {
 				if(confirmacao){				
 					carregaDadosProximoResponsavel("<?=voDemanda::$nmAtrCdPessoaRespUNCT?>");						
 					return false;
-				}/*else if(isUsuLogadoGEAC){
-					exibirMensagem("Selecione o usuário responsável.");
-					campoRespUNCT.focus();
-					return false;
-				}*/
+				}
 			}else if(trocarResp){
 				var campoNmResp = getElementByIdValido("<?=$idNomeusuResp?>");
-				var nmresp = "do responsável da demanda";
+				var nmresp = "do responsável";
 				var msgDesejaAlterarResp = "ALTERÁ-LO";
-				if(campoNmResp != null){
+				if(campoNmResp != null && isAtributoValido(campoNmResp.value)){
 					nmresp = "de " + campoNmResp.value;
 					msgDesejaAlterarResp = "ALTERAR o responsável da demanda";
 				}

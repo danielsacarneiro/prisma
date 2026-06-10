@@ -41,9 +41,14 @@ function isContratoValido($voContrato, $permiteInCaracteristicasVazio=true, $isT
 	return $retorno;
 }
 function getContratoDet($voContrato, $detalharContratoInfo = false, $isDetalharChaveCompleta=false, $isSemTagHtml=false) {
-	$colecao = consultarPessoasContrato ( $voContrato );
+    $registro = $vocontratotemp = $voContrato;
+    if(is_array($voContrato)){
+        $registro = array_merge_keys(array(), $voContrato);
+        $vocontratotemp = vocontrato::getVODeRegistroBanco($registro, false);
+    }
+    $colecao = consultarPessoasContrato ( $vocontratotemp );
 	//var_dump($colecao);
-	return getContratoDetalhamento ( $voContrato, $colecao, $detalharContratoInfo,$isDetalharChaveCompleta, $isSemTagHtml);
+    return getContratoDetalhamento ( $registro, $colecao, $detalharContratoInfo,$isDetalharChaveCompleta, $isSemTagHtml);
 }
 function getColecaoContratoDet($colecao,$isDetalharChaveCompleta=false) {
 	$html = "";
@@ -84,6 +89,11 @@ function getContratoDetalhamento($voContrato, $colecao=null,  $detalharContratoI
 
 function getContratoDetalhamentoParam($arrayParametro) {
 	$voContrato = $arrayParametro[0];
+	$temregistroBanco = is_array($voContrato);
+	if($temregistroBanco){
+	    $registroBanco = array_merge_keys([], $voContrato);
+	    $voContrato = vocontrato::getVODeRegistroBanco($voContrato, false);
+	}
 	$colecao = $arrayParametro[1];
 	$lupaDetalharContratoInfo = $arrayParametro[2];
 	$isDetalharChaveCompleta=$arrayParametro[3];
@@ -260,7 +270,12 @@ function getContratoDetalhamentoParam($arrayParametro) {
 						
 				//neste caso, está no contrato é detalhado
 				echo getLinkPesquisa ( "../contrato/detalharContrato.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&chave=" . $chaveContrato ) . "&nbsp;";
-				echo getLinkMovimentacoesContrato($voContrato, false, true);
+				
+				$vocontratotemp = $voContrato;
+				if($temregistroBanco){
+				    $vocontratotemp = $registroBanco;
+				}				
+				echo getLinkMovimentacoesContrato($vocontratotemp, false, true);
 								
 				$strcombotaoMAnterLupa = constantes::$ID_REQ_PERMITE_BOTAO_GERAL_LUPA . "=S";
 				$strcombotaoMAnterLupa = "&$strcombotaoMAnterLupa";
@@ -1377,7 +1392,7 @@ function consultarDadosSistemasExternos($vocontrato, $tpDocDemandaContrato=null,
     }
     
     if(!isAtributoValido($tpDocDemandaContrato)){
-        $tpDocDemandaContrato = dominioTpDocumento::$CD_TP_DOC_CONTRATO;;
+        $tpDocDemandaContrato = dominioTpDocumento::$CD_TP_DOC_CONTRATO;
     }
     
     $filtro->tpDocDemanda = $tpDocDemandaContrato;
@@ -7859,15 +7874,18 @@ function validaApostilamentoEmpenhoSemVigencia($vocontrato, $levantaexcecao = tr
  */
 function getLinkMovimentacoesContrato($voContratoRegistro, $comcontratada=true,$semdescricao=false, $separador="|", $dimensaoquadrada = 17, $comConsolidacao=true){
     $voContrato = new vocontrato();
+    $voContratoInfo = new voContratoInfo();
     if($voContratoRegistro instanceof vocontrato){
         $voContrato = $voContratoRegistro;
+        $voContratoInfo = $voContrato->getVOContratoInfo();
     }else{        
         //quando for do tipo registro, permite recuperar eventual docSEI relacionado ao contrato
         $cdDocSEI = $voContratoRegistro[voDocumento::$nmAtrCdDocSEI];
         //varDumpAdmin($cdDocSEI);
-        $voContrato->getDadosBanco($voContratoRegistro);
+        $voContrato->getDadosBanco($voContratoRegistro);                
+        $voContratoInfo->getDadosBanco($voContratoRegistro);        
     }    
-    
+        
 	$descricaoIMAGEMMov = "Movimentações";
 	$descricaoIMAGEMConso = "Consolidação";
 	$descricaoIMAGEMGeral = "Geral";
@@ -7879,10 +7897,7 @@ function getLinkMovimentacoesContrato($voContratoRegistro, $comcontratada=true,$
 		$descricaoConso = "Cons.";
 		$descricaoGeral = "Geral";
 	}
-	
-	//$voContrato = new vocontrato();
-	$voContratoInfo = $voContrato->getVOContratoInfo();
-		
+
 	$cdcontratada = $voContrato->cdPessoaContratada;
 	
 	//varDumpAdmin($cdcontratada);
@@ -7958,6 +7973,10 @@ function getLinkMovimentacoesContrato($voContratoRegistro, $comcontratada=true,$
 	    }*/	    
 	    /** TRECHO DOCUMENTO **/
 	    
+	    $isDOE = $voContratoInfo->cdRegramentoPL == dominioLeiRegramentoPL::$CD_LEI_8666;
+	    if($isDOE){
+	        $retorno .= getImagemLink("#", "doe.png", null, "DOE");
+	    }
 		
 	return $retorno;	
 }

@@ -795,14 +795,20 @@ if(!isAtributoValido($id_user)){
 }
 
 //$vousuarioinfo = new voUsuarioInfo();
+$dia10 = getDiaDataHTML(getDataHoje());
+$isDaMultiplo10 = $dia10 % 10 ==0;
+/*$isCookieAlertaDesativado = getAtributoComoBooleano(getCookie(voMensageria::$COOKIE_ALERTA_CONTRATO_EMERGENCIAL));
+$exibirAlertaContratoEmergencial = !$isCookieAlertaDesativado &&*/  
 if(isAtributoValido($id_user)){
     $countAlerta = 0;
-    if($id_user ==1
+    if($isDaMultiplo10 && $id_user ==1
             || isUsuarioPorCaracteristica(dominioUsuarioCaracteristicas::$CD_AUTORIDADE_ASSINANTE, $vousuarioinfo->inCaracteristicas)
             || (isUsuarioPorCaracteristica(dominioUsuarioCaracteristicas::$CD_CHEFE, $vousuarioinfo->inCaracteristicas) &&
-                    $vousuarioinfo->cdSetorVinculo == dominioSetor::$CD_SETOR_DILC)){
+                    $vousuarioinfo->cdSetorVinculo == dominioSetor::$CD_SETOR_DILC)){        
                         $array = getMensagemContratosEmergenciaisAVencer($countAlerta);
                         $msgAlerta = $array[0];
+                        $msgAlerta = getMsgHTMLErro("Esta mensagem se repetirá a cada 10 dias") . "<br><br>$msgAlerta";
+                        $array[0] = $msgAlerta;
                         $colecaoAlerta = $array[1];
     }elseif($vousuarioinfo->cdSetorVinculo == dominioSetor::$CD_SETOR_GEAC){
         //$id_user = 1;    

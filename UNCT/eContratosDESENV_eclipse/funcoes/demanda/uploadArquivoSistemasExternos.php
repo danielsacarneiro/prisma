@@ -9,6 +9,16 @@ try{
 
 	$titulo = "UPLOAD ARQUIVO TERMO-SISTEMAS EXTERNOS";
 	setCabecalho($titulo);	
+	
+	$arraycomplementar = getObjetoSessao(voDemanda::$ID_ARRAY_PARAMETROS_COMPLEMENTARES);
+	if(!isColecaoSemQualquerValor($arraycomplementar)){
+	    $msgcomplementar = $arraycomplementar[0];
+	    if(isAtributoValido($msgcomplementar)){
+	        $msgcomplementar .= "<br>";
+	    }
+	    removeObjetoSessao(voDemanda::$ID_ARRAY_PARAMETROS_COMPLEMENTARES);
+	}
+	
 	?>
 
 <!DOCTYPE html>
@@ -77,6 +87,7 @@ $funcao = getAtributoHTMLGETouPOST("funcao");
 			                	<TR>
                                 	<TD halign="left" colspan="4">
                                 	<DIV class="textoseparadorgrupocampos">
+                                	<?=getMsgHTMLErro($msgcomplementar)?>
                                 	Selecione o arquivo para enviar ao sistema externo!
                                 	<br>*Verifique também se não se trata de dispensa de cadastro no Remessa TCE.
                                 	</DIV>

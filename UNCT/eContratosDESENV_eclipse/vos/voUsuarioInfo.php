@@ -174,6 +174,8 @@ class voUsuarioInfo extends vousuario{
 	    . $this->name
 	    . "*"
 	    . $this->email
+	    . "*"
+	    . $this->cdSetorVinculo	            
 	    ;	                                    
 	    return $chave;
 	}

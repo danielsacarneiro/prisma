@@ -277,7 +277,8 @@ ${BASE_URL}/api/webservice/processo-licitatorios/incluir-contratos?numeroModalid
         $vocontratoinfo->getDadosBanco($registro);
         
         $cdUJ = static::getCdUJPorCNPJ($cnpj, $isUGInativa); 
-        $retorno[acessoRemessaTCE::$NmmParametroCdUJ_TCE] = $retorno["codigoUj"] = $cdUJ;
+        $retorno[acessoRemessaTCE::$NmmParametroCdUJ_TCE] = $cdUJ;
+        $retorno["codigoUj"] = "$cdUJ";
         
         $retorno["unidadeJurisdicionada"]= $cdUJ;        
         $retorno["numero"]= $vocontratoinfo->vopl->cd;
@@ -316,6 +317,7 @@ ${BASE_URL}/api/webservice/processo-licitatorios/incluir-contratos?numeroModalid
             $link .= "&processoLicitatorioId=$idPLOpcional";
         }
         $link .= "&unidadeJurisdicionada=$cdUJConsultaAlternativa";
+        //$link .= "&unidadeJurisdicionada=$cdUJConsultaAlternativa&codigoUj=$cdUJConsultaAlternativa";
         //$numero = "0027";
         $url .= $link;
         

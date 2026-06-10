@@ -7,6 +7,7 @@ include_once(caminho_funcoes."mensageria/dominioCaracteristicasMensageria.php");
 
 class voMensageria extends voentidade {
 	
+    static $COOKIE_ALERTA_CONTRATO_EMERGENCIAL = "COOKIE_ALERTA_CONTRATO_EMERGENCIAL"; 
     static $CD_FUNCAO_DETALHAR_ULTIMA_MENSAGERIA = "FuncaoDetalharUltMensageria";
 	static $IN_EXIBIR_ERROS = true;
 	static $ATIVADO_LETREIRO = false;

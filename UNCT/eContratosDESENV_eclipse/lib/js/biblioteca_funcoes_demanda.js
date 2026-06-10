@@ -318,12 +318,20 @@ function selecionaUsuarioRespDistribuicao(pArrayCampos, pIdCriterioFila){
 	var idCampoCdUsuRespTela = pArrayCampos[0];
 	var idCampoNomeUsuRespTela = pArrayCampos[1];
 	var idCampoChaveDadosProxFila = pArrayCampos[2];
-	
+	var idCampoCdSetorVinculoRespTela = null;
+	var campoCdSetorVinculoUsuRespTela = null;
+	//forma para saber se o pArrayCampos tem item na chave 3
+	if(3 in pArrayCampos){
+		idCampoCdSetorVinculoRespTela = getIdComponenteHTMLPorChave(idCampoCdUsuRespTela, pArrayCampos[3]);
+		campoCdSetorVinculoUsuRespTela = getElementByIdValido(idCampoCdSetorVinculoRespTela);	
+	}	
+			
 	var idChaveDadosUsuTela = getIdComponenteHTMLPorChave(idCampoCdUsuRespTela, idCampoChaveDadosProxFila);  
 	var campoDadosProxFila = getElementByIdValido(idCampoChaveDadosProxFila);
 	var campoDadosUsuTela = getElementByIdValido(idChaveDadosUsuTela);
 	var campoCdUsuRespTela = getElementByIdValido(idCampoCdUsuRespTela);
 	var campoNomeUsuRespTela = getElementByIdValido(idCampoNomeUsuRespTela);
+	
 	var campoCriterioFila = getElementByIdValido(pIdCriterioFila);
 	
 	var chave = campoDadosProxFila.value;
@@ -332,6 +340,7 @@ function selecionaUsuarioRespDistribuicao(pArrayCampos, pIdCriterioFila){
 	var cdUsu = arrayDados[0];	
 	var nomeUsu = arrayDados[1];
 	var emailUsu = arrayDados[2];
+	var cdSetorUsu = arrayDados[3];
 	var msgExibir = "Usuário selecionado: " + nomeUsu;	
 	
 	if(isAtributoValido(cdUsu)){
@@ -344,11 +353,16 @@ function selecionaUsuarioRespDistribuicao(pArrayCampos, pIdCriterioFila){
 		exibirMensagem("Não há usuário para selecionar!");
 	}
 	
+	//atualiza tambem o setorvinculo do usu buscado
+	if(campoCdSetorVinculoUsuRespTela != null){
+		campoCdSetorVinculoUsuRespTela.value = cdSetorUsu;
+	}
+	
 	//campoDadosUsuTela serve para guardar os dados a serem usados do usuario de forma compilada
 	if(campoDadosUsuTela != null){
 		campoDadosUsuTela.value = campoDadosProxFila.value;
 	}
-	
+		
 	if(campoCriterioFila != null){
 		msgExibir += "\nCritério: " + campoCriterioFila.value;		
 	}
