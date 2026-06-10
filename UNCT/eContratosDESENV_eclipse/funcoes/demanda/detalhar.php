@@ -16,7 +16,12 @@ $readonly = "";
 $nmFuncao = "";
 $readonly = "readonly";
 $dbprocesso = $vo->dbprocesso;
-$vo = $dbprocesso->consultarPorChaveTelaColecaoContrato($vo, $isHistorico);
+
+//$vo = $dbprocesso->consultarPorChaveTelaColecaoContrato($vo, $isHistorico);
+$arrayVO = $dbprocesso->consultarPorChaveTelaColecaoContratoRegistro($vo, $isHistorico);
+$vo = $arrayVO[0];
+$registrobanco = $arrayVO[1];
+
 putObjetoSessao($vo->getNmTabela(), $vo);
 
 $nmFuncao = "DETALHAR ";
@@ -150,7 +155,7 @@ function confirmar() {
 	        	        	        
 	        $complementoHTML = "";	
 	        //var_dump($vo);
-	        getDemandaDetalhamentoComLupa($vo, false);
+	        getDemandaDetalhamentoComLupa($arrayVO, false);
 	        ?>
 			<TR>
 	            <TH class="campoformulario" nowrap width="1%">Setor Responsável:</TH>

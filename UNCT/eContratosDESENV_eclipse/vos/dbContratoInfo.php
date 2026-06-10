@@ -1840,30 +1840,7 @@ class dbContratoInfo extends dbprocesso {
 
 		//por fim, inclui o filtro para pegar o sq mais atual ainda que com datas de assinaturas iguais		
 		$sqlSQMAX = filtroConsultarContratoConsolidacao::getSqlFiltroSQMAximoContrato("A", "B", " AND $strFiltroAdicionalAtual");
-		
-		/*$nmTabContratoDoc = $nmTabContratoInterna;
-		$sqlJoinContratoDocumento = dbDocumento::getSQLTabelaDocumentoContrato(null, $nmTabContratoDoc, false);		
-		//pega os maters
-		$queryJoinMATER .= "SELECT $nmTabContratoDoc.*,$strAtributosTermoAtual FROM $sqlJoinContratoDocumento ";
-		$queryJoinMATER .= " LEFT JOIN ($queryJoinMAxDataAssATUAL WHERE $sqlSQMAX) $nmTabContratoMAXSq ";
-		$queryJoinMATER .= " ON $nmTabContratoDoc." . vocontrato::$nmAtrAnoContrato . "=" . $nmTabContratoMAXSq . "." . vocontrato::$nmAtrAnoContrato;
-		$queryJoinMATER .= "\n AND $nmTabContratoDoc." . vocontrato::$nmAtrCdContrato . "=" . $nmTabContratoMAXSq . "." . vocontrato::$nmAtrCdContrato;
-		$queryJoinMATER .= "\n AND $nmTabContratoDoc." .vocontrato::$nmAtrTipoContrato . "=" . $nmTabContratoMAXSq . "." . vocontrato::$nmAtrTipoContrato;
-		
-		$queryJoinMATER .= " LEFT JOIN $nmTabelaContratoInfo ";
-		$queryJoinMATER .= " \nON $nmTabelaContratoInfo.".vocontrato::$nmAtrAnoContrato." = $nmTabContratoDoc." . vocontrato::$nmAtrAnoContrato;
-		$queryJoinMATER .= " \nAND $nmTabelaContratoInfo.".vocontrato::$nmAtrCdContrato ." = $nmTabContratoDoc." . vocontrato::$nmAtrCdContrato;
-		$queryJoinMATER .= " \nAND $nmTabelaContratoInfo.".vocontrato::$nmAtrTipoContrato ." = $nmTabContratoDoc." . vocontrato::$nmAtrTipoContrato;
-		$queryJoinMATER .= " \nAND $nmTabelaContratoInfo.".voContratoInfo::$nmAtrInDesativado ." = 'N'";
-		
-		$queryJoinMATER .= " WHERE $strFiltroAdicionalMATER ";
-		$queryJoinMATER .= "\n ";*/
-
-		/*$arrayAtribMAxSQ[] = "$nmTabContratoMAXSq." . vocontrato::$nmAtrDtVigenciaInicialContrato; 
-		$arrayAtribMAxSQ[] = "$nmTabContratoMAXSq." . vocontrato::$nmAtrDtVigenciaFinalContrato;		
-		$strArrayAtribMAxSQ = getSQLStringFormatadaColecaoIN($arrayAtribMAxSQ);
-		varDumpAdmin($strArrayAtribMAxSQ);*/
-		
+				
 		$queryJoinMATER .= "SELECT $nmTabContratoInterna.*,$strAtributosTermoAtual FROM $nmTabContratoInterna ";
 		$queryJoinMATER .= " LEFT JOIN ($queryJoinMAxDataAssATUAL WHERE $sqlSQMAX) $nmTabContratoMAXSq ";
 		$queryJoinMATER .= " ON $nmTabContratoInterna." . vocontrato::$nmAtrAnoContrato . "=" . $nmTabContratoMAXSq . "." . vocontrato::$nmAtrAnoContrato;

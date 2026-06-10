@@ -1151,7 +1151,7 @@ echo getInputHidden(voDemanda::$ID_REQ_InExibirDemandasAConsolidar, voDemanda::$
 	        	$complementoHTMLSetorDestino .=  $complementoHTML;
 	        	$readonlyChaves = " readonly ";
 	        	
-	        	getDemandaDetalhamento($vo);
+	        	getDemandaDetalhamento($arrayconsulta);
 	        ?>	        	        
 			<TR>
 	            <TH class="campoformulario" nowrap width="1%">Setor Responsável:</TH>

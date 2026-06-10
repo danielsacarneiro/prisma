@@ -6,10 +6,11 @@ include_once (caminho_util . "bibliotecaHTML.php");
 class filtroManterContrato extends filtroManter {
 	public $nmFiltro = "filtroManterContrato";	
 	
+	public static $NmColSQDoc = "NmColSQDoc";
 	public static $NmColAnoDocPL = "NmColAnoDocPL";
 	public static $NmColCdSetorDocPL = "NmColCdSetorDocPL";
 	public static $NmColTPDocPL = "NmColTPDocPL";
-	public static $NmColSQDocPL = "NmColSQDocPL";
+	public static $NmColSQDocPL = "NmColSQDocPL";	
 	public static $NmColLinkDocPL = "NmColLinkDocPL";	
 	
 	public static $NM_TAB_DEMANDA_CONTRATO = "NM_TAB_DEMANDA_CONTRATO";

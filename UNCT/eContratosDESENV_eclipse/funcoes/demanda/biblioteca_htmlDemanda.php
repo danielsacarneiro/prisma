@@ -6,7 +6,12 @@ function getDemandaDetalhamento($voDemanda, $exibeTipoDemanda = true, $colspan=n
 	return getDemandaDetalhamentoComLupa($voDemanda, true, $exibeTipoDemanda, $colspan);
 	
 }
+
 function getDemandaDetalhamentoComLupa($voDemanda, $temLupaDet, $exibeTipoDemanda = true, $colspan=null, $semcomplementos = false){
+    if(is_array($voDemanda)){
+        $registrobanco = $voDemanda[1];
+        $voDemanda = $voDemanda[0];
+    }
 	
 	$comComplementos = !$semcomplementos;
 	
@@ -87,6 +92,11 @@ function getDemandaDetalhamentoComLupa($voDemanda, $temLupaDet, $exibeTipoDemand
 		//getColecaoContratoDet($voDemanda->colecaoContrato, true);
 		//$voDemanda = new voDemanda();
 		$arrayContrato = array($voDemanda->getContrato(), null, false, true);
+		
+		if(isUsuarioAdmin() && is_array($registrobanco)){
+		    $arrayContrato = array($registrobanco, null, false, true);
+		}	
+				
 		$arrayContrato[7] = true;
 		$arrayContrato[9] = $voDemanda;
 		getContratoDetalhamentoParam($arrayContrato); 

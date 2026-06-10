@@ -2279,6 +2279,23 @@ function getColecaoStdClassPorFiltro(array $colecao, array $nomesAtributos, arra
         return array_values($resultado);
 }
 
+/**
+ * @param array $array
+ * @param array|string $item
+ * @return array
+ */
+function removerItemColecao(&$array, $item){
+    if(!isColecaoVazia($array)){
+        unset($array[array_search($item, $array)]);
+    } 
+}
+
+/**
+ * usar removerItemColecao
+ * @param array $array
+ * @param array|string $item
+ * @return array
+ */
 function removerItemArray($array, $item){
     if(!is_array($item)){
         $item = array($item);

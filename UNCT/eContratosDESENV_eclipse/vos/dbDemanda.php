@@ -81,6 +81,7 @@ class dbDemanda extends dbprocesso {
 		        $nmTabelaContrato . "." . vocontrato::$nmAtrIdRemessaTCE,
 				getSQLCOALESCE ( $arrayatribempenhos, $nmColContratoEmpenho ),
 				$nmTabelaContratoInfo . "." . voContratoInfo::$nmAtrInTemGarantia,
+		        $nmTabelaContratoInfo . "." . voContratoInfo::$nmAtrCdRegramentoPL,
 				$nmTabelaPessoa . "." . vopessoa::$nmAtrDoc,
 				
 				$nmTabelaSolicCompra . "." . voSolicCompra::$nmAtrCd,
@@ -459,11 +460,6 @@ class dbDemanda extends dbprocesso {
 		$queryJoin .= "\n ON " . $nmTabela . "." . voDemanda::$nmAtrAno . " = " . $nmTabelaDemandaContrato . "." . voDemandaContrato::$nmAtrAnoDemanda;
 		$queryJoin .= "\n AND " . $nmTabela . "." . voDemanda::$nmAtrCd . " = " . $nmTabelaDemandaContrato . "." . voDemandaContrato::$nmAtrCdDemanda;
 			
-
-		/*if(isUsuarioAdmin()){
-		    $sqlJoinContratoDocumento = dbDocumento::getSQLTabelaDocumentoContrato($nmTabelaDemandaContrato, $nmTabelaDadosContratoDemanda);
-		    $queryJoin .= "\n LEFT JOIN $sqlJoinContratoDocumento ";		    
-		/*}else{*/
 		// o proximo join eh p pegar os dados do contrato relacionado a demanda
 		$queryJoin .= "\n LEFT JOIN $nmTabelaContrato $nmTabelaDadosContratoDemanda ";
 		$queryJoin .= "\n ON ";

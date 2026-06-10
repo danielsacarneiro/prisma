@@ -409,7 +409,8 @@ function getDadosPublicacaoContratoArray($array) {
 	}
 
 	try{
-		$colecao = $dbcontrato->consultarContratoComLicon($vocontrato, false, false);
+		$colecao = $dbcontrato->consultarContratoComLicon($vocontrato, false, false);		
+		
 		$tamanho = sizeof ( $colecao );
 		//echo "tamanho $tamanho!"; 
 		$registrobanco = $colecao[0];
@@ -468,6 +469,11 @@ function getDadosPublicacaoContratoArray($array) {
 			$vodocdemanda = $vodemanda->voDoc;
 		}
 		
+		if($vodocdemanda == null){
+		    $vodocdemanda = new voDocumento();
+		    $vodocdemanda->getDadosBanco($registrobanco);
+		}
+		
 		$existePDFContratoNaDemanda = $vodocdemanda != null && $vodocdemanda->isDocValido() && $vodocdemanda->tp == dominioTpDocumento::$CD_TP_DOC_CONTRATO;			
 		//se nao tem na demanda tramitada , procura na base  
 		if(!$existePDFContratoNaDemanda){
@@ -483,6 +489,9 @@ function getDadosPublicacaoContratoArray($array) {
 			throw new excecaoGenerica("Para publicação, insira o documento do tipo '$dstpdoc' na função '"
 					.voDocumento::getTituloJSP()."' e relacione-o à demanda.|".$vodemanda->getMensagemRetornoTelaSucesso());
 		}else{
+		    if($vodocdemanda == null){
+		        throw new excecaoAtributoObrigatorio("Arquivo do termo não encontrado. Insira-o na demanda.", null, $vodemanda);
+		    }
 		    //em 2026
 		    //para envio a publicacao, o arquivo fisico precisa existir no sistema de arquivos
 		    try {

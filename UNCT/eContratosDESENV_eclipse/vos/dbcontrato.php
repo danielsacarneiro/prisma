@@ -809,14 +809,16 @@ class dbcontrato extends dbprocesso {
 	 * @return string|string
 	 */
 	function consultarContratoComLicon($vo, $isHistorico, $isConsultaPorChave=true) {
+	    //static::$FLAG_PRINTAR_SQL = true;
 		$nmTabela = $vo->getNmTabelaEntidade ( $isHistorico );
 		$nmTabelaContratoInfo = voContratoInfo::getNmTabelaStatic ( false );
 		$nmTabelaContratoLicon = voContratoLicon::getNmTabelaStatic ( false );
-		$nmTabelaPessoa = vopessoa::getNmTabelaStatic ( false );		
+		$nmTabelaPessoa = vopessoa::getNmTabelaStatic ( false );
+		$nmTabContratoDoc ="TAB_CONTRATO_DOC";
 		
 		$arrayAtributosContratada = array(
 				vopessoa::$nmAtrNome,
-				vocontrato::$nmAtrContratadaContrato
+				"$nmTabela.".vocontrato::$nmAtrContratadaContrato
 		);
 	
 		$arrayColunasRetornadas = array (
@@ -831,6 +833,12 @@ class dbcontrato extends dbprocesso {
 				"$nmTabelaContratoLicon." . voContratoLicon::$nmAtrSituacao,
 
 				getSQLCOALESCE($arrayAtributosContratada, vocontrato::$nmAtrContratadaContrato),
+		        
+		        voDocumento::$nmAtrAno,
+		        voDocumento::$nmAtrCdSetor,
+		        voDocumento::$nmAtrTp,
+		        voDocumento::$nmAtrLink,
+		        filtroManterContrato::$NmColSQDoc 
 		);
 		
 		$queryJoin .= "\n left JOIN " . $nmTabelaContratoLicon;
@@ -855,7 +863,11 @@ class dbcontrato extends dbprocesso {
 		$queryJoin .= "\n ON ";
 		$queryJoin .= $nmTabelaPessoa . "." . vopessoa::$nmAtrCd . "=" . $nmTabela . "." . vocontrato::$nmAtrCdPessoaContratada;
 		$queryJoin .= " AND $nmTabelaPessoa." . vopessoa::$nmAtrInDesativado . "='N'";
+				
 		
+		$sqlJoinContratoDocumento = dbDocumento::getSQLTabelaDocumentoContrato($nmTabela, $nmTabContratoDoc);
+		$queryJoin .= "\n LEFT JOIN " . $sqlJoinContratoDocumento;		    
+				
 				
 		return $this->consultarPorChaveMontandoQuery ( $vo, $arrayColunasRetornadas, $queryJoin, $isHistorico , $isConsultaPorChave);
 	}

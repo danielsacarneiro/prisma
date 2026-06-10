@@ -129,10 +129,20 @@ include_once 'voDocumento.php';
   	    $nmAtribSqDocTRAM = voDemandaTramDoc::$nmAtrSqDoc;
   	    
   	    $nmAtribDocSEI = voDocumento::$nmAtrCdDocSEI;
+  	    
   	    $array_groupbycontrato = vocontrato::getAtributosChaveLogica($nmTabelaContrato);
   	    $groupbycontrato = getArrayComoStringCampoSeparador($array_groupbycontrato, ",");
   	    
-  	    $retorno = "SELECT $nmAtribDocSEI, $nmTabelaContrato.* FROM $nmTabelaContrato ";  	    
+  	    $arrayAtribDoc = voDocumento::getAtributosChavePrimariaComNomeTabela($nmTabelaDoc);
+  	    removerItemColecao($arrayAtribDoc, voDocumento::$nmAtrSq);
+  	    $arrayAtribDoc[] = "$nmTabelaDoc.".voDocumento::$nmAtrLink;
+  	    $arrayAtribDoc[] = "$nmTabelaDoc.".voDocumento::$nmAtrCdDocSEI;
+  	    $arrayAtribDoc[] = "$nmTabelaDoc.".voDocumento::$nmAtrSq . " AS " . filtroManterContrato::$NmColSQDoc;
+  	    //unset($arrayAtribDoc[array_search(voDocumento::$nmAtrSq, $arrayAtribDoc)]);
+  	    
+  	    $atribDoc = getSQLStringFormatadaColecaoIN($arrayAtribDoc);
+  	    
+  	    $retorno = "SELECT $atribDoc, $nmTabelaContrato.* FROM $nmTabelaContrato ";  	    
   	    $retorno .= "\n $join ". $nmTabelaDemandaContrato;
   	    $retorno .= "\n ON $nmTabelaContrato.". vocontrato::$nmAtrAnoContrato . "= $nmTabelaDemandaContrato." . voDemandaContrato::$nmAtrAnoContrato;
   	    $retorno .= "\n AND $nmTabelaContrato.". vocontrato::$nmAtrTipoContrato . "= $nmTabelaDemandaContrato." . voDemandaContrato::$nmAtrTipoContrato;
