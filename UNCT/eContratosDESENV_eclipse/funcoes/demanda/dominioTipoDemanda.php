@@ -31,7 +31,7 @@ Class dominioTipoDemanda extends dominio{
 	
 	static $CD_TIPO_DEMANDA_A_CLASSIFICAR = 99;
 	
-	static $DS_TIPO_DEMANDA_CONTRATO = "Contrato/Convênio";
+	static $DS_TIPO_DEMANDA_CONTRATO = "Contrato/TAC/Afins";
 	static $DS_TIPO_DEMANDA_PROCADM = "PAAP";
 	static $DS_TIPO_DEMANDA_EDITAL = "Proc.Licitatório";
 	static $DS_TIPO_DEMANDA_JUDICIAL = "Demanda.PGE";

@@ -9,8 +9,10 @@ function getDemandaDetalhamento($voDemanda, $exibeTipoDemanda = true, $colspan=n
 
 function getDemandaDetalhamentoComLupa($voDemanda, $temLupaDet, $exibeTipoDemanda = true, $colspan=null, $semcomplementos = false){
     if(is_array($voDemanda)){
-        $registrobanco = $voDemanda[1];
-        $voDemanda = $voDemanda[0];
+        $registrobanco = $voDemanda;
+        
+        $voDemanda = new voDemanda();
+        $voDemanda->getDadosBanco($registrobanco);
     }
 	
 	$comComplementos = !$semcomplementos;
@@ -91,9 +93,8 @@ function getDemandaDetalhamentoComLupa($voDemanda, $temLupaDet, $exibeTipoDemand
 		require_once (caminho_funcoes."contrato/biblioteca_htmlContrato.php");
 		//getColecaoContratoDet($voDemanda->colecaoContrato, true);
 		//$voDemanda = new voDemanda();
-		$arrayContrato = array($voDemanda->getContrato(), null, false, true);
-		
-		if(isUsuarioAdmin() && is_array($registrobanco)){
+		$arrayContrato = array($voDemanda->getContrato(), null, false, true);		
+		if(is_array($registrobanco)){
 		    $arrayContrato = array($registrobanco, null, false, true);
 		}	
 				
@@ -3376,7 +3377,6 @@ function getTextoIndicacaoSistemasExternos($vodemanda, $vocontratoatualizado=nul
         $votermo = $votermo->dbprocesso->consultarPorChaveVO($votermo);
         $array = getColecaoSistemaExternosContrato($votermo);
     }    
-    
     
     if(!isColecaoVazia($array)){
         $listaSistemas = getColecaoComoStringFormatada($array);

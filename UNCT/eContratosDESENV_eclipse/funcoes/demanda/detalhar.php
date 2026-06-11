@@ -155,7 +155,7 @@ function confirmar() {
 	        	        	        
 	        $complementoHTML = "";	
 	        //var_dump($vo);
-	        getDemandaDetalhamentoComLupa($arrayVO, false);
+	        getDemandaDetalhamentoComLupa($registrobanco, false);
 	        ?>
 			<TR>
 	            <TH class="campoformulario" nowrap width="1%">Setor Responsável:</TH>

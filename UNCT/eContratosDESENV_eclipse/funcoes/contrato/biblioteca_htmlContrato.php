@@ -8337,7 +8337,7 @@ function getColecaoSistemaExternosContrato($votermo){
         $retorno[] = constantes::$CD_FUNCAO_PUBLICAR_TCE;
     }
     if($isPNCP){
-        $retorno[] = constantes::$CD_FUNCAO_PUBLICAR_PNCP;
+        $retorno[] = constantes::$CD_FUNCAO_PUBLICAR_PNCP . "(Salvo DOE)";
     }
     return $retorno;        
 }

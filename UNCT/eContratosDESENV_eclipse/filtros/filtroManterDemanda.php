@@ -827,11 +827,10 @@ class filtroManterDemanda extends filtroManter{
 		if ($this->tipoExcludente != null && $this->tipoExcludente != "" && !$this->isAtributoArrayVazio($this->tipoExcludente)) {
 			$comparar = " <> '" . $this->tipoExcludente. "'";
 			if(is_array($this->tipoExcludente)){		
-				$comparar = " NOT IN (" . getSQLStringFormatadaColecaoIN($this->tipoExcludente, true) . ")";
+				$comparar = " NOT IN (" . getSQLStringFormatadaColecaoIN($this->tipoExcludente) . ")";
 			}
 		
-			$filtro = $filtro . $conector . $nmTabela . "." . voDemanda::$nmAtrTipo . $comparar;
-		
+			$filtro = $filtro . $conector . $nmTabela . "." . voDemanda::$nmAtrTipo . $comparar;		
 			$conector = "\n AND ";
 		}
 		

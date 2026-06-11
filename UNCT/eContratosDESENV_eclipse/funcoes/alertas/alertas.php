@@ -773,6 +773,8 @@ function getMensagemDemandasPrazoLimitePropostaAVencer(&$count = 0){
 				dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_A_FAZER,
 		);
 		$filtro->vodemanda->tipo = dominioTipoDemanda::$CD_TIPO_DEMANDA_CONTRATO;
+		$filtro->tipoContratoExcludente = dominioTipoContrato::$CD_TIPO_TAC;
+		
 		$filtro->vodemanda->tpDemandaContrato = dominioTipoDemandaContrato::$CD_TIPO_MATER;
 		//$filtro->prioridadeExcludente = dominioPrioridadeDemanda::$CD_PRIORI_BAIXA;
 
@@ -848,15 +850,13 @@ function getMensagemDemandasDeContratosAVencer(&$count = 0){
 		
 		$filtro->vodemanda->tpDemandaContrato = dominioTipoDemandaContrato::getColecaoConsultaContratosAVencer();
 		
-		/*$filtro->vodemanda->tipo = array_keys ( dominioTipoDemanda::getColecaoTipoDemandaSAD () );*/
+		$filtro->tipoContratoExcludente = dominioTipoContrato::$CD_TIPO_TAC;
 		$filtro->tipoExcludente = array(
-				dominioTipoDemanda::$CD_TIPO_DEMANDA_LICON,
+		        dominioTipoDemanda::$CD_TIPO_DEMANDA_TAC,
+		        dominioTipoDemanda::$CD_TIPO_DEMANDA_LICON,
 				dominioTipoDemanda::$CD_TIPO_DEMANDA_PORTALTRANSPARENCIA
 		);
-		
-		//$filtro->vodemanda->cdSetorDestino = array(dominioSetor::$CD_SETOR_DIFIN, dominioSetor::$CD_SETOR_UNCT, dominioSetor::$CD_SETOR_EXTERNO);
-		//$filtro->vodemanda->cdSetorDestino = dominioSetor::getColecaoSetorContratosVencidosOuAVencer(); 
-		
+				
 		//traz as demandas que estao com os contratos vencidos ou prestes a vencer
 		$filtro->inDemandasContratosAVencer = true;		
 		$filtro->prioridadeExcludente = dominioPrioridadeDemanda::$CD_PRIORI_BAIXA;
