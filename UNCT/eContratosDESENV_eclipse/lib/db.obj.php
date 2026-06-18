@@ -156,11 +156,13 @@ class db {
 		$msg = $msg. "Query: $query";
 		
 		if($voentidade != null){
-			$msg = "Entidade '".$voentidade::getTituloJSP(). "':" .$voentidade->toString()."|<br>" 
+			$msg = "Entidade '"
+			        .$voentidade::getTituloJSP()
+			        ."'<br>Dados:" .$voentidade->toString()."<br>" 
 					. $ex->getTraceAsString() . "<br>"
 					. $msg;
 			
-			$msg = "Entidade '".$voentidade::getTituloJSP(). "':" .$voentidade->toString()."|" . $msg;
+			//$msg = "Entidade '".$voentidade::getTituloJSP(). "':" .$voentidade->toString()."|" . $msg;
 		}
 
 		$arraylog = array("testeDIVErro", $msg, "Expandir", false);

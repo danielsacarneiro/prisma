@@ -46,10 +46,11 @@ $registro = consultarDadosContratoSistemasExternos($vocontrato);
             }            
         }
         //outros parametros do metodo publicarPNCP e mdbdemanda
+        $registro["forcarPublicacao"] = $forcarPublicacao;
         $arrayParamComplementar = array($registro, $registroDemanda);
         putObjetoSessao($vo::$ID_ARRAY_PARAMETROS_COMPLEMENTARES, $arrayParamComplementar);
         
-        redirecionarConfirmarVO($vo, "funcao=$metodoChamado&forcarPublicacao=$forcarPublicacao&forcarFechar=S&isupload=$isupload");            
+        redirecionarConfirmarVO($vo, "funcao=$metodoChamado&forcarFechar=S&isupload=$isupload");            
     //}catch (excecaoAtributoObrigatorio|excecaoGenerica $ex){
     }catch (excecaoArquivoInexistente $ex){
         $arrayParamComplementar = array($ex->getMessage());

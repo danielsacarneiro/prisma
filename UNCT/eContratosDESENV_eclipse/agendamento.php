@@ -35,6 +35,8 @@ if(isDiaUtil(getDataHoje())){
 
 	//Mensageria: envio de email aos contratos a vencer cadastrados
 	require_once (caminho_funcoes. "alertas/alerta_email_gestor.php");		
+}else{
+    echo getMsgHTMLErro("<bR>ERRO EXECUCAO DIA NÃO UTIL<BR>");
 }
 ?>
             			</TD>

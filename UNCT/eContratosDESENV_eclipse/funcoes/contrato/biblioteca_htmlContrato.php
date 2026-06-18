@@ -3666,17 +3666,13 @@ function isApostilamentoDemandaValido($vocontratoTemp, $levantaExcecao=true){
 	
 					if(!$naovalidadata){
 						//deve haver contrato vigente para apostilar
-						$registrocontratoTemp = getUltimoContratoVigente(clone $vocontrato, $dtAssinaturaHTML);
-						$existeContratoVigente = !isColecaoVazia($registrocontratoTemp);
-						 
-						/*$vocontratoTempVO = new vocontrato();
-						$vocontratoTempVO->getDadosBanco($registrocontratoTemp[0]);
-						$iscontratoencerrado = isDataRetroativa($vocontratoTempVO->dtVigenciaFinal);*/
-						if(!$existeContratoVigente){
-							throw new excecaoGenerica("Não existe contrato vigente para apostilar na data de assinatura '$dtAssinaturaHTML'. Se deseja continuar, indique '"
-									. dominioTipoDemandaContrato::$DS_NAO_VALIDA_DATA 
-									."' no termo em questão, ou inclua-o como MATER.");
-						}
+						try {
+						    $registrocontratoTemp = getUltimoContratoVigente(clone $vocontrato, $dtAssinaturaHTML);						    						    
+						} catch (excecaoChaveRegistroInexistente $e) {						    
+						  throw new excecaoGenerica("Não existe contrato vigente para apostilar na data de assinatura '$dtAssinaturaHTML'. Se deseja continuar, indique '"
+						                . dominioTipoDemandaContrato::$DS_NAO_VALIDA_DATA
+						                ."' no termo em questão, ou inclua-o como MATER.");
+						}						 
 						
 						//se nao for o primeiro apostilamento, deve validar se o anterior foi assinado, para confirmar a numeracao correta
 						if ($vocontrato->sqEspecie > 1) {
@@ -5932,18 +5928,8 @@ function setProcLiciContratoINFOFormatado(&$vocontratoinfo, $levantarExcecao=tru
 		    $tipoModalidade = $array[3];
 		    $numModalidade = $array[4];
 		    $orgao = $array[5];
-		/*}else{
-		    //formato PL credenciamento  4040.2025.0011.ENCARGOS-SEFAZ
-		    $cdPL = $array[0];
-		    $anoPL = $array[1];
-		    $numModalidade = $array[2];		    
-		    
-		    //$dscpl = $array[2];		    		    
-		    $orgao = "SAD";		    
-		    $tipoModalidade = dominioModalidadeProcLicitatorio::$CD_MODALIDADE_INEXIGIBILIDADE_CREDENCIAMENTO;
-		}*/
 
-		$anoPL = removerNaoNumericos($anoPL);
+		  $anoPL = removerNaoNumericos($anoPL);
 		//faz com que o ano tenha 4 digitos
 		$anoPL = intval($anoPL);
 
@@ -6078,8 +6064,6 @@ function setProcLiciContratoINFOFormatado(&$vocontratoinfo, $levantarExcecao=tru
 	    }	    
 	}
 	
-	//throw new excecaoGenerica("numero '$numModalidade' e modpl " . $vocontratoinfo->vopl->numModalidade);
-	
 	$colecaoModRemessaTCE = dominioModalidadeProcLicitatorio::getColecaoCodigoRemessaTCE();
 	$cdmodPL = $vocontratoinfo->vopl->cdModalidade;
 	if(isAtributoValido($cdmodPL)){
@@ -6090,30 +6074,10 @@ function setProcLiciContratoINFOFormatado(&$vocontratoinfo, $levantarExcecao=tru
 	    }
 	}
 	
-	//$vocontratoinfo = new voContratoInfo();
-	$plPNCP = $vocontratoinfo->plContratacaoPNCP;
-	if(isAtributoPNCPValido($plPNCP)){
-	    /** 0 - cnpj
-	    * 1 - categoria
-	    * 2 - numero
-	    * 3 - ano*/
-	    $array = getArrayDadosPorNumeroPNCP($plPNCP);
-	    $vocontratoinfo->cdPlContratacaoPNCP = $array[2];
-	    $vocontratoinfo->anoPlContratacaoPNCP = $array[3];	    
-	}
-	$contratoPNCP = $vocontratoinfo->contratoPNCP;
-	if(isAtributoPNCPValido($contratoPNCP)){
-	    /** 0 - cnpj
-	     * 1 - categoria
-	     * 2 - numero
-	     * 3 - ano*/
-	    $array = getArrayDadosPorNumeroPNCP($contratoPNCP);
-	    $vocontratoinfo->cdContratoPNCP = $array[2];
-	    $vocontratoinfo->anoContratoPNCP = $array[3];
-	}
-	
-	//throw new excecaoGenerica("cd orgao " . $vocontratoinfo->cdOrgaoPL);	
+	$vocontratoinfo->setDadosContratoPNCPFormatado();
 }
+
+ 
 
 function isAtributoPNCPValido($param){
     return isAtributoValido($param) && $param != constantes::$CD_OPCAO_NENHUM;
@@ -8838,7 +8802,7 @@ function validarEnvioSistemasExternosPreliminar($votermo, $funcao){
     }
     
     if(!isFuncaoPublicacaoPNCP($funcao) && !isIncluirSistemaExterno($votermo)){
-        throw new excecaoGenerica("Termo não deve ser enviado ao sistema externo selecionado! Verifique se as características do termo e da demanda estão corretas.", 0, null, $votermo);
+        throw new excecaoGenerica("Termo não deve ser enviado ao sistema externo selecionado!<br>Verifique se as características do termo e da demanda estão corretas.", 0, null, $votermo);
     }
 }
 

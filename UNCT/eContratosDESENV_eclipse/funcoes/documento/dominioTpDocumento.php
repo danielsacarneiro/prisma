@@ -268,5 +268,13 @@ class dominioTpDocumento extends dominio {
 				
 		return $retorno;
 	}
+	
+	static function getColecaoTpDocGridDemandaExibicaoObrigatoria(){
+	    return array(
+	            static::$CD_TP_DOC_CONTRATO,
+	            static::$CD_TP_DOC_ARP,
+	    );
+	    
+	}
 }
 ?>

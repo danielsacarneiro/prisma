@@ -6,7 +6,7 @@ abstract class acessoSistemasExternos {
     static $NmParametroCdOrgaoPL = "NmParametroCdOrgaoPL";
     static $NmParametroUsarCdOrgaoPL = "NmParametroUsarCdOrgaoPL";
     
-    static $FLAG_PRINT_LOG = true;
+    static $FLAG_PRINT_LOG = false;
     
     //static $CD_BLOCO_ASSINATURA_APOST = 1164280;
     static $FLAG_EXECUTAR = true;

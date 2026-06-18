@@ -2304,7 +2304,8 @@ function removerItemArray($array, $item){
 }
 
 function toString($value){
-    return json_encode($value);
+    //return json_encode($value);
+    return json_encode($value, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 }
 
 function isPaginaNomeContemString($string){

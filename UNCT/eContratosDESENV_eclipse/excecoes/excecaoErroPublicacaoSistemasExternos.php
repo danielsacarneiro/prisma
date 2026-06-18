@@ -20,6 +20,7 @@ class excecaoErroPublicacaoSistemasExternos extends excecaoGenerica
     static $CD_ERRO_CONFORMIDADE_GERAL = "A";
     static $CD_ERRO_TIMEOUT = "B";
     static $CD_ERRO_CONTRATACAO_NAOENCONTRADA = "C";
+    static $CD_ERRO_CONTRATACAO_OUTRA_UJ = "D";
     
     var $messagePNCP;
     var $retornoBooleanPNCP;
@@ -76,7 +77,9 @@ class excecaoErroPublicacaoSistemasExternos extends excecaoGenerica
 	        if($isTimeOut){
 	            return static::$CD_ERRO_TIMEOUT;
 	        }elseif(existeStr1NaStr2PHP("Processo Contratação não pertence a Unidade Jurisdicionada informada", $msgaux)){
-	            return static::$CD_ERRO_CONTRATACAO_NAOENCONTRADA; 
+	            return static::$CD_ERRO_CONTRATACAO_OUTRA_UJ; 
+	        }elseif(existeStr1NaStr2PHP("Processo Contratação não existe", $msgaux)){
+	            return static::$CD_ERRO_CONTRATACAO_NAOENCONTRADA;
 	        }
 	    }
 	    return false;

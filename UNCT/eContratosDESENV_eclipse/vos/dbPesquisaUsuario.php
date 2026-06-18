@@ -35,6 +35,21 @@ class dbPesquisaUsuario extends dbprocesso {
 	
 	/**
 	 * 
+	 * @param voDemanda $vodemanda
+	 * @return void|string|array
+	 */
+	function consultarPesquisaNaoEnviada($vodemanda) {
+	    $filtro = new filtroManterPesquisaUsuario(false);
+	    $vopesquisa = new voPesquisaUsuario();
+	    $vopesquisa->vodemanda = $vodemanda;
+	    $filtro->vopesquisa = $vopesquisa;
+	    $colecao = $this->consultarTelaConsulta($filtro);
+	    
+	    return array(isColecaoVazia($colecao), $colecao);
+	}
+	
+	/**
+	 * 
 	 * @param voPesquisaUsuario $vo
 	 * @return boolean
 	 */

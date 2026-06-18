@@ -358,9 +358,9 @@ async function isFormularioValido() {
 			return false;		
 
 		var tpDemanda = campoTipoDemanda.value;
-		var isTpDemandaContrato = (<?=getColecaoComoDadoJS(dominioTipoDemanda::getColecaoValidacaoContrato())?>).indexOf(tpDemanda) != -1;		
-		var isTpDemandaEdital = campoTipoDemanda.value == "<?=dominioTipoDemanda::$CD_TIPO_DEMANDA_EDITAL?>";
-		//var isTpDemandaContrato = campoTipoDemanda.value == "<?=dominioTipoDemanda::$CD_TIPO_DEMANDA_CONTRATO?>";				
+		var isTpDemandaGEAC = (<?=getColecaoComoDadoJS(dominioTipoDemanda::getColecaoDemandaGEAC())?>).indexOf(tpDemanda) != -1;		
+		var isTpDemandaContrato = campoTipoDemanda.value == "<?=dominioTipoDemanda::$CD_TIPO_DEMANDA_CONTRATO?>";
+		var isTpDemandaEdital = campoTipoDemanda.value == "<?=dominioTipoDemanda::$CD_TIPO_DEMANDA_EDITAL?>";						
 		
 		if(isTpDemandaEdital){
 			if(campoPessoaContrato != null){		
@@ -523,12 +523,10 @@ async function isFormularioValido() {
 			var isUsuRespAnalista = cdRespUNCT != "" && colecaoCaracUsuInfo != null && colecaoCaracUsuInfo[cdRespUNCT].indexOf("<?=dominioUsuarioCaracteristicas::$CD_ASSESSOR_GEAC?>") != -1;			
 			var isUsuRespForaDistribuicao = isUsuRespAnalista && colecaoCaracUsuInfo[cdRespUNCT].indexOf("<?=dominioUsuarioCaracteristicas::$CD_DISTRIBUICAO_DEMANDA?>") == -1;
 
-			var isDemandaTpContratoUSUNAOPERMITIDO = (isTpDemandaContrato && !isVinculoRespGEAC);
+			var isDemandaTpContratoUSUNAOPERMITIDO = (isTpDemandaGEAC && !isVinculoRespGEAC);
 			var isUsuNaoDeveSerResponsavelDemanda = isDemandaTpContratoUSUNAOPERMITIDO || isUsuRespForaDistribuicao || isUsuInfoUNCTDesativado;			
 			var isPermiteTrocaResponsavel = isUsuNaoDeveSerResponsavelDemanda || (isDemandaTpContratoUSUNAOPERMITIDO && !isTermoAssinado && (isMater || isProrrog || isPrioridadeAlta));
 
-			//alert((isTpDemandaContrato && !isVinculoRespGEAC) + "||" + isUsuRespForaDistribuicao + "||" + isUsuInfoUNCTDesativado);
-			//var trocarResp = isVinculoRespGEAC && isPermiteTrocaResponsavel && isUsuLogadoGEAC && !isUsuLogadoIgualRespDemanda;
 			var trocarResp = isPermiteTrocaResponsavel && isUsuLogadoGEAC && !isUsuLogadoIgualRespDemanda;
 			
 			if(selecionarRespAutom){		
@@ -721,8 +719,7 @@ async function isFormularioValido() {
 			
 		var nmCampoVlMensalContrato = '<?=vocontrato::$nmAtrVlMensalContrato?>';
 		var nmCampoDtInicioVigencia = '<?=vocontrato::$nmAtrDtVigenciaInicialContrato?>';
-		 
-		//alert(isTpDemandaContrato + " " + isSituacaoAndamento + " " + !isContratoEmpenhoValido('<?=vocontrato::$nmAtrNumEmpenhoContrato?>'));		
+		 		
 		var sugestaoAltSituacaoEmpenho = isTpDemandaContrato 
 			&& !isConvenio
 			&& !isApostilamentoSelecionado

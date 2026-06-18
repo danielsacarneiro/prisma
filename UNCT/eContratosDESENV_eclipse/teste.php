@@ -58,11 +58,20 @@ try{
 	$vodoc = new voDocumento();
 	$vocontrato = new vocontrato();
 	$vocontratoinfo = new voContratoInfo();
+	//teste consulta PL de UJ desativada metodo $CD_ENDPOINT_LISTAR_PL
 	$vocontrato->anoContrato = 2024;
 	$vocontrato->cdContrato = 26;
 	$vocontrato->tipo = 'P';
 	$vocontrato->cdEspecie = 'TA';
 	$vocontrato->sqEspecie = 2;
+	
+	//teste consulta PL pelo numero metodo $CD_ENDPOINT_CONSULTAR_PL
+	/*$vocontrato->anoContrato = 2026;
+	$vocontrato->cdContrato = 4;
+	$vocontrato->tipo = 'P';
+	$vocontrato->cdEspecie = 'CM';
+	$vocontrato->sqEspecie = 1;*/
+	
 	$registrobanco = consultarDadosContratoSistemasExternos($vocontrato);
 			
 	$vocontratoinfo->getDadosBanco($registrobanco);
@@ -103,19 +112,31 @@ try{
 	$cnpj = acessoSistemasExternos::$CNPJ_SEFAZ_PROFISCO;
 	
 	$arrayjson = acessoRemessaTCE::montarArrayJsonPL($registrobanco,$cnpj
-	        , acessoRemessaTCE::$CD_ENDPOINT_LISTAR_PL, 999307, null, 60057684);
+	        , acessoRemessaTCE::$CD_ENDPOINT_CONSULTAR_PL, 999307, null, 60057684);
+	
+	/*$arrayjson = acessoRemessaTCE::montarArrayJsonPL($registrobanco,$cnpj
+	        , acessoRemessaTCE::$CD_ENDPOINT_CONSULTAR_PL);*/
 	
 	//unset($arrayjson["codigoUj"]);
-	unset($arrayjson[acessoRemessaTCE::$NmmParametroCdUJ_TCE]);
-	unset($arrayjson["unidadeJurisdicionada"]);
-	unset($arrayjson["numero"]);
-	unset($arrayjson["ano"]);
-	
-	
-	//string(194) " URL: https://portal.tce.pe.gov.br/remessatcepe/services/licon/api/webservice/processo-licitatorios/listar?id=60057684&processoLicitatorioId=60057684&unidadeJurisdicionada=999307&codigoUj=999307"
-	
-	$array = envioRequisicaoSistemasExternos(array($token, $cnpj, $arrayjson, constantes::$CD_FUNCAO_PUBLICAR_TCE
-	        ,"https://portal.tce.pe.gov.br/remessatcepe/services/licon/api/webservice/processo-licitatorios/listar?id=60057684&unidadeJurisdicionada=999307&codigoUj=999307" ));
+	//unset($arrayjson[acessoRemessaTCE::$NmmParametroCdUJ_TCE]);
+	//unset($arrayjson["unidadeJurisdicionada"]);
+	//unset($arrayjson["numero"]);
+	//unset($arrayjson["ano"]);	
+	        
+	//teste consulta uj desativada
+    $urlalternativa = "https://portal.tce.pe.gov.br/remessatcepe/services/licon/api/webservice/processo-licitatorios/listar?id=60057684&unidadeJurisdicionada=999307";
+    $urlalternativa = "https://portal.tce.pe.gov.br/remessatcepe/services/licon/api/webservice/processo-licitatorios?id=60057684&unidadeJurisdicionada=999307";
+    $urlalternativa = "https://portal.tce.pe.gov.br/remessatcepe/services/licon/api/webservice/processo-licitatorios?numero=14&ano=2024&unidadeJurisdicionada=999307";
+    
+    //teste consulta numero de pl
+    //$urlalternativa = "https://portal.tce.pe.gov.br/remessatcepe/services/licon/api/webservice/processo-licitatorios?numero=0027&ano=2025&unidadeJurisdicionada=999375";
+    //$array = envioRequisicaoSistemasExternos(array($token, $cnpj, $arrayjson, constantes::$CD_FUNCAO_PUBLICAR_TCE,$urlalternativa));
+    
+    $db = new dbPesquisaUsuario();
+    $vodemanda = new voDemanda();
+    $vodemanda->ano = 2026;
+    $vodemanda->cd = 1;
+    $array = $db->consultarPesquisaNaoEnviada($vodemanda);
 	varDumpAdmin($array);
 	
 	?>

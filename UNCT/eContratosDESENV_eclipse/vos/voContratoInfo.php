@@ -911,6 +911,32 @@ Class voContratoInfo extends voentidade{
 	    return $retorno;
 	}
 	
+	function setDadosContratoPNCPFormatado($plPNCP=null){
+	    //$vocontratoinfo = new voContratoInfo();
+	    if(!isAtributoValido($plPNCP)){
+	        $plPNCP = $this->plContratacaoPNCP;
+	    }
+	    if(isAtributoPNCPValido($plPNCP)){
+	        /** 0 - cnpj
+	         * 1 - categoria
+	         * 2 - numero
+	         * 3 - ano*/
+	        $array = getArrayDadosPorNumeroPNCP($plPNCP);
+	        $this->cdPlContratacaoPNCP = $array[2];
+	        $this->anoPlContratacaoPNCP = $array[3];
+	    }
+	    $contratoPNCP = $this->contratoPNCP;
+	    if(isAtributoPNCPValido($contratoPNCP)){
+	        /** 0 - cnpj
+	         * 1 - categoria
+	         * 2 - numero
+	         * 3 - ano*/
+	        $array = getArrayDadosPorNumeroPNCP($contratoPNCP);
+	        $this->cdContratoPNCP = $array[2];
+	        $this->anoContratoPNCP = $array[3];
+	    }
+	}
+	
 	function validaCNPJ(){
 	    $contratoPNCP = $this->contratoPNCP;
 	    if(isAtributoValido($contratoPNCP)){

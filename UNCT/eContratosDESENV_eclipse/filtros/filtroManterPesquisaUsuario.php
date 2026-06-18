@@ -75,6 +75,25 @@ class filtroManterPesquisaUsuario extends filtroManter{
 		    $conector  = "\n AND ";
 		}
 		
+		$vopesquisa = $this->vopesquisa;
+		if($vopesquisa != null){
+		    $vodemanda = $vopesquisa->vodemanda;
+		    if ($vodemanda != null) {
+		        $anodemanda = $vodemanda->ano;
+		        $cddemanda = $vodemanda->cd;
+		    }		    
+		}
+				
+		if(isAtributoValido($anodemanda)) {
+		    $filtro = $filtro . $conector . "$nmTabela." .voDemanda::$nmAtrAno . "=" . getVarComoNumero($anodemanda);
+		    $conector  = "\n AND ";
+		}
+		
+		if(isAtributoValido($cddemanda)) {
+		    $filtro = $filtro . $conector . "$nmTabela." .voDemanda::$nmAtrCd . "=" . getVarComoNumero($cddemanda);
+		    $conector  = "\n AND ";
+		}		
+		
 		// finaliza o filtro
         $filtro = parent::getFiltroSQL ( $filtro, $comAtributoOrdenacao );
 

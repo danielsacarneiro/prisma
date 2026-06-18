@@ -117,13 +117,11 @@ class voPesquisaUsuario extends voentidade {
 	        $string = null;
 	    }else{
 	        $string = "$ano-$cd-$email";
-	        $string = trim($string);
-	        $string = hash('sha256', $string);
-	    }
-	    
+	        $string = getCdHash($string);
+	    }	    
 	    return $string;
 	}
-
+	
 	function toString($completo = true) {
 	    $retorno .= "Sq.:" . $this->sq . " |Ano.Demanda:" . $this->vodemanda->ano . " |Cd.Demanda:" . $this->vodemanda->cd;
 		return $retorno;

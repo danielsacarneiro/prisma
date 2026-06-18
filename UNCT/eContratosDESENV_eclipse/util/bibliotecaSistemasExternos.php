@@ -71,13 +71,33 @@ function validaInclusaoRegistroPNCP_Econti($registro){
     $forcarPublicacao = $registro["forcarPublicacao"];
     $dtPublicacaoTermo = $vocontrato->dtPublicacao;
     $temDtPublicacao = isAtributoValido($dtPublicacaoTermo);
+    
     if(!$forcarPublicacao && $temDtPublicacao){
         $msg = getMsgHTMLErro("Data '$dtPublicacaoTermo' de publicação do termo já preenchida.");
         throw new excecaoErroPublicacaoSistemasExternos($funcao,$msg, null, $vocontrato);
     }
     
-    $isDemandaPNCPAutonomo = isDemandaPNCPAutonomo($voDemanda);
-    //so critica quando for pra producao
+    $vocontratoinfo = new voContratoInfo();
+    $vocontratoinfo->getDadosBanco ( $registro );
+    $tpcontrato = $vocontratoinfo->tipo;
+    $cdmodalidade = $vocontratoinfo->vopl->cdModalidade;
+    $isLeiAntiga = $vocontratoinfo->cdRegramentoPL == dominioLeiRegramentoPL::$CD_LEI_8666;
+    
+    if ($isLeiAntiga) {
+        throw new excecaoErroPublicacaoPNCP ( "Contrato fundamentado em lei já revogada. Confirme a necessidade da publicação!" );
+    }
+    
+    $permiteInclusao = $tpcontrato == dominioTipoContrato::$CD_TIPO_PROFISCO;
+    $permiteInclusao = $permiteInclusao && ! in_array ( $vocontratoinfo->vopl->cdModalidade, dominioModalidadeProcLicitatorio::getColecaoNaoPermiteInclusaoContratacaoPROFISCO () );
+        
+    if (! $permiteInclusao) {
+        $msg = "Tipo contrato: " . dominioTipoContrato::getDescricao ( $tpcontrato );
+        $msg .= "<br>Modalidade: " . dominioModalidadeProcLicitatorio::getDescricao ( $cdmodalidade );
+        throw new excecaoErroPublicacaoPNCP ( "Operação não permitida!<br>$msg" );
+    }    
+    
+    $isDemandaPNCPAutonomo = $permiteInclusao || isDemandaPNCPAutonomo($voDemanda);
+    //so critica quando for pra producao    
     if(!$isDemandaPNCPAutonomo && acessoPNCP::isServidorProducao()){
         throw new excecaoErroPublicacaoSistemasExternos ( $funcao, "Demanda não permitida para envio NÃO integrado com o PEI.",null, $voDemanda);
     }    
@@ -107,8 +127,8 @@ function validaInclusaoContratacaoPNCP_Econti($registro){
     $anocompra = $vocontratoinfo->vopl->ano;
     $sqcompra = $vocontratoinfo->vopl->cd;
     if (! isAtributoValido ( $anocompra ) || ! isAtributoValido ( $sqcompra )) {
-        throw new excecaoErroPublicacaoSistemasExternos ( $funcao, "Dados contratação PL inválidos! (Ano: '$anocompra' X Sq: '$sqcompra')" );
-    }
+        throw new excecaoErroPublicacaoSistemasExternos ( $funcao, "Dados PL para inclusão da contratação inválidos! (Ano: '$anocompra' X Sq: '$sqcompra')" );
+    }    
 }
     
 /**
@@ -337,30 +357,14 @@ function incluirContratacaoPNCP($vocontratoinfo, $registro=null, $levantarExceca
         $registro = consultarDadosSistemasExternos($vocontrato, dominioTpDocumento::$CD_TP_DOC_EDITAL);
     }
     
-    $vocontratoinfo->getDadosBanco($registro);
-    $tpcontrato = $vocontratoinfo->tipo;
-    $cdmodalidade = $vocontratoinfo->vopl->cdModalidade;    
-    $isLeiAntiga = $vocontratoinfo->cdRegramentoPL == dominioLeiRegramentoPL::$CD_LEI_8666;
-    
-    if($isLeiAntiga){
-        throw new excecaoErroPublicacaoPNCP("Contrato fundamentado em lei já revogada. Confirme a necessidade da publicação!");
-    }
+    validaInclusaoRegistroPNCP_Econti($registro);
         
-    $permiteInclusao = $tpcontrato == dominioTipoContrato::$CD_TIPO_PROFISCO;    
-    $permiteInclusao = $permiteInclusao && !in_array($vocontratoinfo->vopl->cdModalidade, dominioModalidadeProcLicitatorio::getColecaoNaoPermiteInclusaoContratacaoPROFISCO());        
-    
-    if(!$permiteInclusao){
-        $msg = "Tipo contrato: " . dominioTipoContrato::getDescricao($tpcontrato);
-        $msg .= "<br>Modalidade: " . dominioModalidadeProcLicitatorio::getDescricao($cdmodalidade);
-        throw new excecaoErroPublicacaoPNCP("Operação não permitida!<br>$msg");
-    }    
-    
     $token = acessoRemessaTCE::getTokenAcesso($registro);
     
     try{
         $stdContratacaoTCE = consultarProcessoContratacaoRemessaTCE($vocontratoinfo, $registro, $token, $levantarExcecao);
     }catch (excecaoErroPublicacaoSistemasExternos $ex){
-        //consulta TCE nao encontrada 
+        //consulta TCE nao encontrada
         if($ex->temErroTratado() == excecaoErroPublicacaoSistemasExternos::$CD_ERRO_CONTRATACAO_NAOENCONTRADA){
             //a informacao da UG inativa apenas altera o endpoint para listar o PL (mesmo usado para a SAD)
             $isUGInativa = true;
@@ -757,7 +761,8 @@ function consultarProcessoContratacaoTCE($arrayOuStd, $levantarExcecao=true){
         //suspeito que o endpoint LISTAR serve para aqueles PL´s de outra UJ
         $uj = null; 
         if($isUGInativa){
-            $endpoint = acessoRemessaTCE::$CD_ENDPOINT_LISTAR_PL;
+            //$endpoint = acessoRemessaTCE::$CD_ENDPOINT_LISTAR_PL;
+            $endpoint = acessoRemessaTCE::$CD_ENDPOINT_CONSULTAR_PL;
             $uj = acessoRemessaTCE::$CD_UJ_PROFISCO_INATIVA;
         }
     }    
@@ -808,9 +813,11 @@ function consultarProcessoContratacaoTCE($arrayOuStd, $levantarExcecao=true){
  * @param vocontrato $vocontrato
  */
 function isInclusaoTermoComArquivoSimultaneo($vocontrato, $funcao){
-    //return isFuncaoPublicarPNCP($funcao) && !isAditivoSistemasExternos($vocontrato);
-    //em 10/06/2026 PNCP nao aceita inclusao de doc simultaneo para aditivos
-    //ainda resta teste para todo caso do TCE
+    //return isFuncaoPublicarPNCP($funcao) && !isAditivoSistemasExternos($vocontrato);    
+    //11.06.2026
+    // PNCP: POR ENQUANTO APENAS A CONTRATACAO E O CONTRATO permitem incluir o arquivo junto com os dados no PNCP
+    //       para aditivos no PNCP, deve ser enviado o aditivo para depois enviar o arquivo
+    // TCE: o TCE permite o envio do arquivo e dados simultaneos tanto no MATEr quanto em seus aditivos    
     return isFuncaoPublicarTCE($funcao) || (isFuncaoPublicarPNCP($funcao) && !isAditivoSistemasExternos($vocontrato));
 }
 /**
@@ -969,9 +976,11 @@ function getLogRequisicao($arraylog){
 }
 
 function removerItemNuloArrayJSON($dados){
-    $dados = array_filter($dados, function($value) {
-        return !is_null($value);
-    }); 
+    if($dados != null){
+        $dados = array_filter($dados, function($value) {
+            return !is_null($value);
+        });
+    }
     return $dados;
 }
 /**
@@ -1227,6 +1236,11 @@ function enviarRequisicaoSistemasExternosComArquivo(stdClassManterSistemasExtern
  * @return string
  */
 function getLogDadosConformidadeEsperada($stdClassConformidade, $temErroTratado){
+    $tpInstrumentoConvoc = $stdClassConformidade->tipoInstrumentoConvocatorioId;
+    $idmod = $stdClassConformidade->modalidadeId;
+    $idjulg = $stdClassConformidade->criterioJulgamentoId;
+    $amparo = $stdClassConformidade->amparoLegalId;
+    
     if($temErroTratado == excecaoErroPublicacaoSistemasExternos::$CD_ERRO_CONFORMIDADE_GERAL){
         $stdClassConformidade->tipoInstrumentoConvocatorioId = null;
         $stdClassConformidade->amparoLegalId = null;
@@ -1235,11 +1249,7 @@ function getLogDadosConformidadeEsperada($stdClassConformidade, $temErroTratado)
         //criterio de jultamento eh so no item
         $arraystdconfo = consultarConformidadeModalidadeCriterioJulgamento($stdClassConformidade);
     }     
-    $tpInstrumentoConvoc = $stdClassConformidade->tipoInstrumentoConvocatorioId;
-    $idmod = $stdClassConformidade->modalidadeId;
-    $idjulg = $stdClassConformidade->criterioJulgamentoId;
-    $amparo = $stdClassConformidade->amparoLegalId;
-    
+        
     $log .= "<br>DADOS ENVIADOS: Inst.Convocatório: $tpInstrumentoConvoc | Modalidade: $idmod | Julgamento: $idjulg | Amparo.Legal: $amparo";
     if($arraystdconfo == null || isColecaoSemQualquerValor($arraystdconfo)){
         return $log;
@@ -1386,6 +1396,8 @@ function enviarRequisicaoComToken($arrayjson, $token, $url, $trazerComoString=tr
     $nmParametroCdUJ_TCE = acessoRemessaTCE::$NmmParametroCdUJ_TCE;
     $vlParametroCdUJ_TCE = $arrayjson[$nmParametroCdUJ_TCE];
     
+    /*$headerComplementar = "CodigoTCE_UJ: 999375";
+    $incluirHeaderUj = true;*/
     if(isAtributoValido($vlParametroCdUJ_TCE)){
         $headerComplementar = "$nmParametroCdUJ_TCE: $vlParametroCdUJ_TCE";
         $incluirHeaderUj = true;
@@ -1465,6 +1477,8 @@ function enviarRequisicaoComToken($arrayjson, $token, $url, $trazerComoString=tr
 		if($incluirHeaderUj){
 		    $arrayHEADER[] = $headerComplementar;
 		}
+		
+		//$arrayHEADER[] = "codigoUj: 999375";
 		
 		//para o token ficar em ultimo
 		$arrayHEADER[] = acessoSistemasExternos::getHeaderToken($token); // Adicionar o Bearer Token;
@@ -1894,16 +1908,14 @@ function tratarExcecaoSistemasExternos($responseAPI, $arrayparam, $levantarExcec
             $stdClassConformidade = new stdClassConformidade($arrayparam->getArrayJSON());
             $msgAux = getLogDadosConformidadeEsperada($stdClassConformidade, $temErroTratado);
             
-            $ex->acrescentarMsgExcecao("Item Erro [ nº $nuitem ]<br>$msgAux<br>Dados:" . toString($dados));
+            $ex->acrescentarMsgExcecao("Item Erro [ nº $nuitem ]<br>$msgAux<br><br>DADOS:<br>" . toString($dados));
         }elseif($temErroTratado == excecaoErroPublicacaoSistemasExternos::$CD_ERRO_CONFORMIDADE_GERAL){
             $dados = removerItemNuloArrayJSON($dados);
             
             $stdClassConformidade = new stdClassConformidade($arrayparam->getArrayJSON());
             $msgAux = getLogDadosConformidadeEsperada($stdClassConformidade,$temErroTratado);
             
-            $ex->acrescentarMsgExcecao($msgAux);
-            
-            //varDumpAdmin($stdClassConformidade);
+            $ex->acrescentarMsgExcecao($msgAux);            
         }
             
        throw $ex;

@@ -86,12 +86,16 @@ function formataCampoAmparoLegal(pIdCampoModalidade, pIdCampoAmparoLegal) {
 	if(campoMod != null && isAtributoValido(campoMod.value)){
 		var campoAmparo = getElementByIdValido(pIdCampoAmparoLegal);
 		if(campoAmparo != null){
-			var sucesso = confirm("Deseja preencher sugestão do campo Amparo Legal?");
+			var sucesso = confirm("Deseja preencher sugestão do campo Amparo Legal?");			
 			if(sucesso){
-				if(campoMod.value = "002"){
+				var msg = "Amparo legal alterado!";
+				if(campoMod.value == "002"){
 					campoAmparo.value = "005";
-					exibirMensagem("Informe o orgão gestor!");						
+				}else{
+					msg = "Amparo legal não encontrado!";
 				}
+
+				exibirMensagem(msg);
 			}		
 		}
 	}
@@ -115,13 +119,18 @@ function transferirDadosCompra(ano, cd){
 	document.getElementById("<?=voSolicCompra::$nmAtrCd?>").value = cd;
 }
 
+function getCampoPorNome(pName){
+	return document.getElementsByName(pName).item(0);
+}
+
 function transferirDadosOrgaoGestor(cdGestor, dsGestor, inLicitante) {
 	if(inLicitante != "S"){
 		exibirMensagem("Órgão selecionado não é licitante.");
 		return;	
 	}
 
-	document.getElementsByName("<?=voProcLicitatorio::$nmAtrCdOrgaoResponsavel?>").item(0).value = completarNumeroComZerosEsquerda(cdGestor, <?=TAMANHO_CODIGOS?>);
+	var campogestor = getCampoPorNome("<?=voProcLicitatorio::$nmAtrCdOrgaoResponsavel?>");
+	campogestor.value = completarNumeroComZerosEsquerda(cdGestor, <?=TAMANHO_CODIGOS?>);
 	document.getElementsByName("<?=vogestor::$nmAtrDescricao?>").item(0).value = dsGestor;	
 }
 
@@ -135,8 +144,8 @@ function setCdPregoeiro(){
 <?=setTituloPagina($vo->getTituloJSP())?>
 </HEAD>
 <BODY class="paginadados" onload="">
-	  
-<FORM name="frm_principal" method="post" action="confirmar.php" onSubmit="return confirmar();">
+
+<FORM name="frm_principal" method="post" action="<?=getFuncaoFormSubmit()?>" onSubmit="return confirmar();">
 
 <INPUT type="hidden" id="funcao" name="funcao" value="<?=$funcao?>">
  
@@ -301,7 +310,7 @@ function setCdPregoeiro(){
 	            			onkeyup="formatarCampoData(this, event, false);" 
 	            			class="camponaoobrigatorio" 
 	            			size="10" 
-	            			maxlength="10" required>
+	            			maxlength="10" required> * Salvo CP e CD, que não publicam editais!.
 				</TD>
         	</TR>
         	<?php

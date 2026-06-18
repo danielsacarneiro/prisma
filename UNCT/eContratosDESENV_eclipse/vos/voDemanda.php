@@ -18,7 +18,7 @@ include_once ("voUsuarioInfo.php");
 include_once ("voContratoEventoItem.php");
 
 class voDemanda extends voentidade {
-    static $NUM_MAXIMO_TRAMITACOES_TELA = 5;
+    static $NUM_MAXIMO_TRAMITACOES_TELA = 9;
 	static $IN_HABILITAR_UPLOAD_SEI = true;
 	static $ID_PAGINA_ENCAMINHAR_NOVO = "ID_PAGINA_ENCAMINHAR_NOVO";
 	
@@ -264,11 +264,12 @@ class voDemanda extends voentidade {
 	 * @return stdClassAtributoEntidade[] Lista de atributos
 	 */
 	protected static function getHashAtributos(){
-	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrCd, "cd", true, array(dominioTpDadosSQL::$CD_TP_DADO_NUMERO, constantes::$TAMANHO_CODIGOS));
-	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrAno, "ano", true, array(dominioTpDadosSQL::$CD_TP_DADO_NUMERO));
+	    $hashAtributos[static::$nmAtrCd] = new stdClassAtributoEntidade(static::$nmAtrCd, "cd", true, array(dominioTpDadosSQL::$CD_TP_DADO_NUMERO, constantes::$TAMANHO_CODIGOS));
+	    $hashAtributos[static::$nmAtrAno] = new stdClassAtributoEntidade(static::$nmAtrAno, "ano", true, array(dominioTpDadosSQL::$CD_TP_DADO_NUMERO));
 	    
-	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrTipo, "tipo", false);
-	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrTpDemandaContrato, "tpDemandaContrato", false);
+	    $hashAtributos[static::$nmAtrTipo] = new stdClassAtributoEntidade(static::$nmAtrTipo, "tipo", false);
+	    
+	    /*$hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrTpDemandaContrato, "tpDemandaContrato", false);
 	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrInTpDemandaReajusteComMontanteA, "inTpDemandaReajusteComMontanteA", false);
 	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrCdSetor, "cdSetor", false);
 	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrSituacao, "situacao", false);
@@ -286,7 +287,28 @@ class voDemanda extends voentidade {
 	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrInMonitorar, "inMonitorar", false);
 	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrDtMonitoramento, "dtMonitoramento", false);
 	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrProtocolo, "prt", false);
-	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrInLegado, "inLegado", false);
+	    $hashAtributos[] = new stdClassAtributoEntidade(static::$nmAtrInLegado, "inLegado", false);*/
+	    
+	    $hashAtributos[static::$nmAtrTpDemandaContrato] = new stdClassAtributoEntidade(static::$nmAtrTpDemandaContrato, "tpDemandaContrato", false);
+	    $hashAtributos[static::$nmAtrInTpDemandaReajusteComMontanteA] = new stdClassAtributoEntidade(static::$nmAtrInTpDemandaReajusteComMontanteA, "inTpDemandaReajusteComMontanteA", false);
+	    $hashAtributos[static::$nmAtrCdSetor] = new stdClassAtributoEntidade(static::$nmAtrCdSetor, "cdSetor", false);
+	    $hashAtributos[static::$nmAtrSituacao] = new stdClassAtributoEntidade(static::$nmAtrSituacao, "situacao", false);
+	    $hashAtributos[static::$nmAtrTexto] = new stdClassAtributoEntidade(static::$nmAtrTexto, "texto", false);
+	    $hashAtributos[static::$nmAtrPrioridade] = new stdClassAtributoEntidade(static::$nmAtrPrioridade, "prioridade", false);
+	    $hashAtributos[static::$nmAtrDtReferencia] = new stdClassAtributoEntidade(static::$nmAtrDtReferencia, "dtReferencia", false);
+	    $hashAtributos[static::$nmAtrCdPessoaRespATJA] = new stdClassAtributoEntidade(static::$nmAtrCdPessoaRespATJA, "cdPessoaRespATJA", false);
+	    $hashAtributos[static::$nmAtrCdPessoaRespUNCT] = new stdClassAtributoEntidade(static::$nmAtrCdPessoaRespUNCT, "cdPessoaRespUNCT", false);
+	    $hashAtributos[static::$nmAtrCdPessoaRespApoio] = new stdClassAtributoEntidade(static::$nmAtrCdPessoaRespApoio, "cdPessoaRespApoio", false);
+	    $hashAtributos[static::$nmAtrCdPessoaRespRevisor] = new stdClassAtributoEntidade(static::$nmAtrCdPessoaRespRevisor, "cdPessoaRespRevisor", false);
+	    $hashAtributos[static::$nmAtrCdPessoaRespRevisorATJ] = new stdClassAtributoEntidade(static::$nmAtrCdPessoaRespRevisorATJ, "cdPessoaRespRevisorATJ", false);
+	    $hashAtributos[static::$nmAtrFase] = new stdClassAtributoEntidade(static::$nmAtrFase, "fase", false);
+	    $hashAtributos[static::$nmAtrInDocumentos] = new stdClassAtributoEntidade(static::$nmAtrInDocumentos, "inDocumentos", false);
+	    $hashAtributos[static::$nmAtrInCaracteristicas] = new stdClassAtributoEntidade(static::$nmAtrInCaracteristicas, "inCaracteristicas", false);
+	    $hashAtributos[static::$nmAtrInMonitorar] = new stdClassAtributoEntidade(static::$nmAtrInMonitorar, "inMonitorar", false);
+	    $hashAtributos[static::$nmAtrDtMonitoramento] = new stdClassAtributoEntidade(static::$nmAtrDtMonitoramento, "dtMonitoramento", false);
+	    $hashAtributos[static::$nmAtrProtocolo] = new stdClassAtributoEntidade(static::$nmAtrProtocolo, "prt", false);
+	    $hashAtributos[static::$nmAtrInLegado] = new stdClassAtributoEntidade(static::$nmAtrInLegado, "inLegado", false);
+	    
 	    
 	    return $hashAtributos;
 	}
@@ -743,8 +765,10 @@ class voDemanda extends voentidade {
 	    return formatarCodigoAnoComplementoArgs ( $this->cd, $this->ano, TAMANHO_CODIGOS, null );
 	}
 	
-	function getMensagemComplementarTelaSucesso($registroBanco=null, $comSEIHTML=true, $cominforeduzida=false) {
-	    $retorno = "Demanda: " . $this->getIdDemanda();
+	function getMensagemComplementarTelaSucesso($registroBanco=null, $comSEIHTML=true, $cominforeduzida=false, $comChaveDemanda=true) {
+	    if($comChaveDemanda){
+	        $retorno = "Demanda: " . $this->getIdDemanda();
+	    }
 		$vocontrato = $this->getContrato();
 		$tipoDemanda = $this->tipo;
 		$dsTipo = dominioTipoDemanda::getDescricao($tipoDemanda); 
@@ -756,7 +780,7 @@ class voDemanda extends voentidade {
 				
 		//$vocontrato = $this->colecaoContrato[0];
 		//var_dump($vocontrato);
-		if(!$cominforeduzida){
+		if(!$cominforeduzida){		    
 		    if(isContratoValido($vocontrato)){
 		        //$vocontrato = new vocontrato();
 		        $tpDemandaContrato = $this->tpDemandaContrato;

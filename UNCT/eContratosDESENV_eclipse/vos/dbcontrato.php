@@ -732,8 +732,8 @@ class dbcontrato extends dbprocesso {
 		$queryJoin .= "\n AND ";
 		$queryJoin .= $nmTabelaContratoInfo . "." . voContratoInfo::$nmAtrInDesativado . "='N'";
 		
-		$selectJoinDemandaSEI = dbContratoInfo::getJoinTabelaContratoJoinDemandaSEI($nmTabDemandaContratoATUAL, true, false);
-		//varDumpAdmin($selectJoinDemandaSEI);
+		//$selectJoinDemandaSEI = dbContratoInfo::getJoinTabelaContratoJoinDemandaSEI($nmTabDemandaContratoATUAL, true, false);
+		$selectJoinDemandaSEI = dbContratoInfo::getJoinTabelaContratoJoinDemandaSEI($nmTabDemandaContratoATUAL);
 		
 		$queryJoin .= $selectJoinDemandaSEI;
 		$queryJoin .= "\n ON ";
@@ -746,6 +746,8 @@ class dbcontrato extends dbprocesso {
 		$queryJoin .= $nmTabDemandaContratoATUAL . "." . voDemandaContrato::$nmAtrCdEspecieContrato . "=" . $nmTabela . "." . vocontrato::$nmAtrCdEspecieContrato;
 		$queryJoin .= "\n AND ";
 		$queryJoin .= $nmTabDemandaContratoATUAL . "." . voDemandaContrato::$nmAtrSqEspecieContrato . "=" . $nmTabela . "." . vocontrato::$nmAtrSqEspecieContrato;
+		$queryJoin .= "\n AND ";
+		$queryJoin .= $nmTabDemandaContratoATUAL . "." . voDemanda::$nmAtrInDesativado . "='N'";
 		
 		$nmAtributosWhere = array (
 				"$nmTabela.".vocontrato::$nmAtrAnoContrato => $voContrato->anoContrato,
@@ -756,7 +758,6 @@ class dbcontrato extends dbprocesso {
 		
 		if(isAtributoValido($cdEspecie)){
 			$nmAtributosWhere["$nmTabela.".vocontrato::$nmAtrCdEspecieContrato] = "'$cdEspecie'";
-			//$queryWhere .= "\n AND " . vocontrato::$nmAtrCdEspecieContrato . "=" . getVarComoString($cdEspecie);
 		}
 		
 		if (isAtributoValido($dtVigencia)){
@@ -780,12 +781,13 @@ class dbcontrato extends dbprocesso {
 			$sqlFiltroVigenciaPorData = " AND $sqlFiltroVigenciaPorData";
 		}
 		
-		//tem que verificar se a situacao da demanda eh nula praqueles termos sem demanda
-		$filtroDemanda = voDemanda::$nmAtrSituacao. " IS NULL";
-		$filtroDemanda .= " OR " . voDemanda::$nmAtrSituacao. "<>" . dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_ARQUIVADA;
+		//tem que verificar se a situacao da demanda eh nula praqueles termos sem demanda		
+		//em 2026.06.18 retirou o filtro abaixo
+		//$filtroDemanda = voDemanda::$nmAtrSituacao. " IS NULL";
+		//$filtroDemanda .= " OR " . voDemanda::$nmAtrSituacao. "<>" . dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_ARQUIVADA;
 		
 		$queryWhere = "\n WHERE " . voentidade::getValoresWhereSQL ( $voContrato, $nmAtributosWhere );
-		$queryWhere .= " AND ($filtroDemanda)"; 
+		//$queryWhere .= " AND ($filtroDemanda)"; 
 		$queryWhere .= $sqlFiltroVigenciaPorData;
 
 		//garante que nao vai trazer demandas desativadas
@@ -1210,7 +1212,7 @@ class dbcontrato extends dbprocesso {
 					//para o caso do RERRA alterar vigencia do mater, deve alterar no proprio mater tambem
 					if($vocontratotemprerra->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER							
 							&& ($vocontratotemprerra->dtVigenciaFinal != $vo->dtVigenciaFinal || $vocontratotemprerra->dtVigenciaInicial != $vo->dtVigenciaInicial)){
-						throw new excecaoGenerica("Considerando que se trata de RERRA de contrato MATER, o período de vigência de ambos devem ser iguais. Analise a situacao com o " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR);
+						throw new excecaoGenerica("Considerando que se trata de RERRA de contrato MATER, o período de vigência de ambos devem ser iguais, salvo indicação superior.");
 					}
 				}
 				

@@ -342,7 +342,9 @@ include_once("voDemandaContrato.php");
 		$this->sq = $array[2];
 	}
 	
-	function getMensagemComplementarTelaSucesso($registroBanco=null, $comSEIHTML=true, $cominfoDetalhamentoDemandaContrato=true){
+
+	
+    function getMensagemComplementarTelaSucesso($registroBanco=null, $comSEIHTML=true, $cominfoDetalhamentoDemandaContrato=true, $comChaveDemanda=true){
 		$retorno = parent::getMensagemComplementarTelaSucesso($registroBanco, $comSEIHTML);
 		$voDemandaTramitacao = new voDemandaTramitacao();
 		$voDemandaTramitacao->getDadosBanco($registroBanco);

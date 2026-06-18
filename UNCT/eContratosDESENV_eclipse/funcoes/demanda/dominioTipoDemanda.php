@@ -31,7 +31,7 @@ Class dominioTipoDemanda extends dominio{
 	
 	static $CD_TIPO_DEMANDA_A_CLASSIFICAR = 99;
 	
-	static $DS_TIPO_DEMANDA_CONTRATO = "Contrato/TAC/Afins";
+	static $DS_TIPO_DEMANDA_CONTRATO = "Contrato/Conv./TAC";
 	static $DS_TIPO_DEMANDA_PROCADM = "PAAP";
 	static $DS_TIPO_DEMANDA_EDITAL = "Proc.Licitatório";
 	static $DS_TIPO_DEMANDA_JUDICIAL = "Demanda.PGE";
@@ -156,13 +156,37 @@ Class dominioTipoDemanda extends dominio{
 		return $retorno;		
 	}
 	
+	/**
+	 * @deprecated
+	 * @param string $cdTipoDemanda
+	 * @return boolean
+	 */
 	static function isContratoObrigatorio($cdTipoDemanda){
+	    $retorno = false;
+	    
+	    if($cdTipoDemanda != null && in_array($cdTipoDemanda, array_keys(self::getColecaoTipoDemandaContrato()))){
+	        $retorno = true;
+	    }
+	    
+	    return $retorno;
+	}
+	
+	/**
+	 * 
+	 * @param voDemanda $vodemanda
+	 * @return boolean
+	 */
+	static function isDemandaContratoObrigatorio($vodemanda){	    
 		$retorno = false;
-		
-		if($cdTipoDemanda != null && in_array($cdTipoDemanda, array_keys(self::getColecaoTipoDemandaContrato()))){
-			$retorno = true;
-		}
-		
+		if($vodemanda!= null){		    
+		    $cdTipoDemanda = $vodemanda->tipo;
+		    $tpDemandaContrato = $vodemanda->tpDemandaContrato;
+		    $isDemandaContratoGestorFiscal = existeItemNoArrayOuString(dominioCaracteristicasContrato::$CD_TIPO_GESTOR_FISCAL, $tpDemandaContrato);
+		     
+		    if(($cdTipoDemanda != null && in_array($cdTipoDemanda, array_keys(self::getColecaoTipoDemandaContrato()))) && !$isDemandaContratoGestorFiscal){
+		        $retorno = true;
+		    }		    
+		}		
 		return $retorno;
 	}
 	
@@ -208,10 +232,11 @@ Class dominioTipoDemanda extends dominio{
 	    return $retorno;
 	}
 	
-	static function getColecaoValidacaoContrato($comDetalhamentoContrato = true){
+	static function getColecaoDemandaGEAC($comDetalhamentoContrato = true){
 	    $retorno = array(
 	            self::$CD_TIPO_DEMANDA_CONTRATO,
 	            self::$CD_TIPO_DEMANDA_TAC,
+	            self::$CD_TIPO_DEMANDA_MINUTA,
 	    );
 	    return $retorno;	    
 	}

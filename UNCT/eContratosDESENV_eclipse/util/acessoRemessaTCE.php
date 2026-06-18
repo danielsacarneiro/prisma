@@ -265,7 +265,7 @@ ${BASE_URL}/api/webservice/processo-licitatorios/incluir-contratos?numeroModalid
         return $retorno;
     }
     
-    static function montarArrayJsonPL($registro, $cnpj, $cdendpoint, $cdUJConsultaAlternativa =null, $arrayDadosAlternativosTeste = null, $idPLOpcional = null, $isUGInativa = false){
+    static function montarArrayJsonPL($registro, $cnpj, $cdendpoint, $cdUJConsultaAlternativa =null, $arrayDadosAlternativosTeste = null, $idPLOpcional = null){
         if(!isAtributoValido($cdendpoint)){
             throw new excecaoAtributoObrigatorio("Indicação do EndPoint obrigatória!");
         }
@@ -276,11 +276,15 @@ ${BASE_URL}/api/webservice/processo-licitatorios/incluir-contratos?numeroModalid
         $vocontratoinfo = new voContratoInfo();
         $vocontratoinfo->getDadosBanco($registro);
         
-        $cdUJ = static::getCdUJPorCNPJ($cnpj, $isUGInativa); 
-        $retorno[acessoRemessaTCE::$NmmParametroCdUJ_TCE] = $cdUJ;
-        $retorno["codigoUj"] = "$cdUJ";
+        $cdUJ = static::getCdUJPorCNPJ($cnpj);
+        if(!isAtributoValido($cdUJConsultaAlternativa)){
+            $cdUJConsultaAlternativa = $cdUJ;
+        }
         
-        $retorno["unidadeJurisdicionada"]= $cdUJ;        
+        $retorno[acessoRemessaTCE::$NmmParametroCdUJ_TCE] = $cdUJ;
+        //$retorno["codigoUj"] = "$cdUJ";
+        
+        $retorno["unidadeJurisdicionada"]= $cdUJConsultaAlternativa;        
         $retorno["numero"]= $vocontratoinfo->vopl->cd;
         $retorno["ano"]= $vocontratoinfo->vopl->ano;
                 
@@ -305,9 +309,6 @@ ${BASE_URL}/api/webservice/processo-licitatorios/incluir-contratos?numeroModalid
         
         //aparantemente, o numero tem que ser enviado como inteiro na querystring
         $numero = intval($numero);
-        if(!isAtributoValido($cdUJConsultaAlternativa)){
-            $cdUJConsultaAlternativa = $cdUJ;
-        }
         
         $link = "?numero=$numero&ano=$ano";
         if(isAtributoValido($idPLOpcional)){

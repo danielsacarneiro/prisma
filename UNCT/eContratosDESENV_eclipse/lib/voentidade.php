@@ -881,6 +881,7 @@ class voentidade extends multiplosConstrutores {
 	 * serve se $caracteristica for string com campo separador ou array
 	 * @param string $caracteristica
 	 * @param string $campoSeparador
+	 * @return array|string
 	 */
 	STATIC function acrescentaValorAtributoMultiplo($valorOriginal, $valorAAcrescentar, $campoSeparador = CAMPO_SEPARADOR){
 		$valorAAcrescentarArray = $valorAAcrescentarSTR = $valorAAcrescentar; 
@@ -1198,6 +1199,7 @@ class voentidade extends multiplosConstrutores {
 	 */
 	function getLinkPesquisa($parray=null){
 	    $retorno = getLinkPesquisaVO($this);
+	    //varDumpAdmin(toString($retorno));
 	    if($parray != null){
 	        $info = $this->getMensagemRetornoTelaSucesso($parray);
 	    }
@@ -1358,14 +1360,28 @@ class voentidade extends multiplosConstrutores {
 	    return $atributosNaoEstaticos;
 	}
 	
+	/**
+	 * 
+	 * @param array|stdClassAtributoEntidade $arrayitem
+	 * @param array $pArrayNmAtributosEspecificos
+	 * @return string
+	 */
 	static function incluirItemArrayAtributoEspecifico($arrayitem, $pArrayNmAtributosEspecificos=null){
 	    if($pArrayNmAtributosEspecificos == null){
 	        $pArrayNmAtributosEspecificos = array();
 	    }
-	    $idAtributo = $arrayitem[0];
-	    $nmAtributo = $arrayitem[1];
-	    $tpDadoAtributo = $arrayitem[2];
-	    $vlAtributo = $arrayitem[3];
+	    
+	    if($arrayitem instanceof stdClassAtributoEntidade){
+	        $idAtributo = $arrayitem->nmAtributoEstatico;
+	        $nmAtributo = $arrayitem->nmPropriedade;
+	        $tpDadoAtributo = $arrayitem->tpDado;
+	        $vlAtributo = $arrayitem->vlPropriedade;
+	    }else{	    
+    	    $idAtributo = $arrayitem[0];
+    	    $nmAtributo = $arrayitem[1];
+    	    $tpDadoAtributo = $arrayitem[2];
+    	    $vlAtributo = $arrayitem[3];
+	    }
 	    $pArrayNmAtributosEspecificos[$idAtributo] = array($nmAtributo, $tpDadoAtributo, $vlAtributo);
 	    return $pArrayNmAtributosEspecificos;
 	}
@@ -1393,12 +1409,34 @@ class voentidade extends multiplosConstrutores {
 	 * recupera a hash de atributos pra cada vo entidade
 	 * @return stdClassAtributoEntidade[]|null
 	 */
-	private function getHashAtributosEntidade(){
+	/*private function getHashAtributosEntidade(){
 	    $nmMetodo = "getHashAtributos";
 	    if (method_exists ( $this, $nmMetodo)) {
 	        return $this->$nmMetodo();
 	    }
 	    return null;
+	}*/
+	
+	static function getHashAtributosEntidade(){
+	    $nmMetodo = "getHashAtributos";
+	    if (method_exists(static::class, $nmMetodo)){
+	        return static::$nmMetodo();
+	    }
+	    return null;
+	}
+	
+	/**
+	 * 
+	 * @param string $nmAtributoStatic
+	 * @return stdClassAtributoEntidade[]|NULL
+	 */
+	static function getStdClassHashAtributosEntidade($nmAtributoStatic, $vlPropriedadeOpcional=null){
+	    $colecao = static::getHashAtributosEntidade();
+	    if($colecao != null){
+	        $retorno = $colecao[$nmAtributoStatic];
+	        $retorno->vlPropriedade = $vlPropriedadeOpcional;
+	    }
+	    return $retorno;
 	}
 	
 	/**

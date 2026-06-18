@@ -934,7 +934,7 @@ class dbprocesso {
 			$this->cDb->commit ();
 		} catch ( Exception $e ) {
 			$this->cDb->rollback ();
-			throw new Exception ( $e->getMessage () );
+			throw $e;
 		}
 
 		return $retorno;

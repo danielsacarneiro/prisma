@@ -306,7 +306,7 @@ function cancela() {
                         }
                         $textodemanda = "Sem demanda registrada";
                         if(isAtributoValido($voDemanda->cd)){
-                            $textodemanda = $voDemanda->getLinkPesquisa(array(null, true, true));
+                            $textodemanda = $voDemanda->getLinkPesquisa(array(null, true, true, false));
                         }
                         echo $textodemanda;
                         ?>

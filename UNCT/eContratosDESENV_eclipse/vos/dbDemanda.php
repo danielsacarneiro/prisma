@@ -1585,6 +1585,9 @@ class dbDemanda extends dbprocesso {
 		$tipoDemanda = $vo->tipo;
 		$tpDemandaContrato = $vo->tpDemandaContrato;
 		$isDemandaTpContrato = $tipoDemanda == dominioTipoDemanda::$CD_TIPO_DEMANDA_CONTRATO;
+		
+	    $isDemandaContratoObrigatorio = dominioTipoDemanda::isDemandaContratoObrigatorio($vo);
+		
 		$isTipoDemandaMinuta = $tipoDemanda == dominioTipoDemanda::$CD_TIPO_DEMANDA_MINUTA;
 		$isDemandaTACSemContrato = $tipoDemanda == dominioTipoDemanda::$CD_TIPO_DEMANDA_TAC;
 		$temcontrato = isContratoValido ( $vocontrato );
@@ -1607,12 +1610,15 @@ class dbDemanda extends dbprocesso {
 		    // usa a conexao do dbdemanda porque o contrato pode ter sofrido alteracao
 		    // como ocorre quando a funcao dbdemandatramitacao->atualizarDemandaPublicacao eh chamada
 		    try{
-    		    $vocontratopk = $dbcontrato->consultarPorChaveVO(clone $vocontrato);		    		    		    
+		        if($temcontrato){
+		            $vocontratoclone = clone $vocontrato;
+		        }
+		        $vocontratopk = $dbcontrato->consultarPorChaveVO($vocontratoclone);		    		    		    
 		    }catch (Exception){
 		        $vo->acrescentarMsgComplementarRetornoTela("Não esqueça de cadastrar o termo!");
 		    }		    
 		    
-	        if($vocontratoInfo == null || !$vocontratoInfo->isContratoValido()){
+		    if($temcontrato && ($vocontratoInfo == null || !$vocontratoInfo->isContratoValido())){		        
 	            try{
 	               $vocontratoInfo = $dbcontratoinfo->consultarPorChaveVO(clone $vocontrato->getVOContratoInfo());
 	            }catch (Exception){
@@ -1625,7 +1631,9 @@ class dbDemanda extends dbprocesso {
 			$isDemandaReajuste = isAtributoValido ( $tpDemandaContrato ) && existePeloMenosUmItemNoArrayOuString(array_keys(dominioTipoDemandaContrato::getColecaoAlteraVLUnitario()), $tpDemandaContrato);
 			$isDemandaMater = isAtributoValido ( $tpDemandaContrato ) && existePeloMenosUmItemNoArrayOuString(dominioTipoDemandaContrato::$CD_TIPO_MATER, $tpDemandaContrato);
 			$isTermoMater = isMaterContrato($vocontrato);
-			$isReajusteNaoNumerado = isDemandaReajustamentoNaoNumerado($vo);
+			if($temcontrato){
+			    $isReajusteNaoNumerado = isDemandaReajustamentoNaoNumerado($vo);
+			}			
 
 			$isApost = $vocontrato!= null && $vocontrato->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO;
 			$isSituacaoSistemasExternos = $vo->situacao == dominioSituacaoDemanda::$CD_SITUACAO_AGUARDANDO_LICON;
@@ -1636,9 +1644,15 @@ class dbDemanda extends dbprocesso {
 			//reajuste verifica se o termo foi assinado tb
 			$vaiValidarcontrato = $isSituacaoFechada || $isProrrog || $isSituacaoSistemasExternos || $isDemandaReajuste;
 			
-			if (! $temcontrato) {
-				throw new excecaoGenerica ( "Demanda de contrato exige informação do contrato." );
-			}
+			if($temcontrato){
+			    if ($isTipoDemandaMinuta) {
+			        $msg = "Demandas do tipo '" . dominioTipoDemanda::getDescricao($tipoDemanda) . "' devem ser cadastradas quando NÃO houver contrato relacionado.";
+			        throw new excecaoGenerica ( $msg );
+			    }
+			}elseif($isDemandaContratoObrigatorio){
+			    throw new excecaoGenerica ( "Demanda de contrato exige o registro do termo e suas informações." );			    
+			}			
+			
 			if (!isAtributoValido($tpDemandaContrato) || isColecaoVazia ( $tpDemandaContrato )) {
 				throw new excecaoGenerica ( "Os campos informações complementares da demanda/contrato são obrigatórios." );
 			}
@@ -1737,17 +1751,6 @@ class dbDemanda extends dbprocesso {
 				throw new excecaoGenerica ("Demanda desta natureza só é permitida para termos '".dominioEspeciesContrato::getDescricao(dominioEspeciesContrato::$DS_ESPECIE_CONTRATO_MATER)."'.");
 			}			
 		}
-						
-		if($temcontrato){
-			if ($isTipoDemandaMinuta) {
-			    $msg = "Demandas do tipo '" . dominioTipoDemanda::getDescricao($tipoDemanda) . "' devem ser cadastradas quando NÃO houver contrato relacionado.";
-				throw new excecaoGenerica ( $msg );
-			}
-		}elseif(dominioTipoDemanda::isContratoObrigatorio ( $tipoDemanda )){
-			$msg = "Selecione ao menos um contrato.";
-			throw new excecaoGenerica ( $msg );			
-		}
-		// throw new excecaoAlteracaoEspecificaInvalida("CAAAAAAAAAAAALMA");
 	}
 	
 	/**
@@ -1758,7 +1761,6 @@ class dbDemanda extends dbprocesso {
 	 * @see dbprocesso::consultarPorChaveVO()
 	 */
 	function consultarPorChaveVO($vo, $isHistorico = false, $levantarExcecao = true) {
-		$voReetorno = clone $vo;
 		$voReetorno = parent::consultarPorChaveVO ( $vo, $isHistorico );
 		$voReetorno->colecaoContrato = $vo->colecaoContrato;
 		return $voReetorno;
@@ -2167,7 +2169,7 @@ class dbDemanda extends dbprocesso {
 				    $temGarantia = $vocontratoInfo->inTemGarantia == constantes::$CD_SIM;
 				    $garantiaOkSinalizada = isAtributoValido ( $vo->fase ) && existeItemNoArrayOuString ( dominioFaseDemanda::$CD_GARANTIA_PRESTADA, $vo->fase );
 				    $garantiaNAOOkSinalizada = isAtributoValido ( $vo->fase ) && existeItemNoArrayOuString ( dominioFaseDemanda::$CD_GARANTIA_NAO_PRESTADA, $vo->fase );
-				    $garantiaSinalizada = $garantiaOkSinalizada || $garantiaNAOOkSinalizada;
+				    $garantiaSinalizada = $garantiaOkSinalizada || $garantiaNAOOkSinalizada;				     
 				    
 				    $isaumentodespesa = dominioTipoDemandaContrato::getColecaoAumentoDespesa ();
 				    
@@ -3380,6 +3382,10 @@ class dbDemanda extends dbprocesso {
 	    $isTAC = isTAC($vocontrato);
 	    $isInstrumentoJuridicoAutonomo = isTermoAutonomo($vocontrato);
 	    
+	    /*if(!$isInstrumentoJuridicoAutonomo && isFuncaoPublicacaoTCE($isTCE)){
+	        throw new excecaoGenerica("ERRO MONITORADO de envio de termo não autonomo: informar ao sr. supimpa.");
+	    }*/
+	    
 	    $dsSistemaExterno = acessoSistemasExternos::getDsSistemaExterno($cdFuncaoSistema);
 	    
 	    $nmAtributoConsultar = "cdPlContratacaoRemessaTCE";
@@ -3534,9 +3540,10 @@ class dbDemanda extends dbprocesso {
 	            $alterarEstagioTCE = $isconvenio;
 	        }
 	        
-	        //14.05.2026 - POR ENQUANTO APENAS A CONTRATACAO E O CONTRATO permitem incluir o arquivo junto com os dados no PNCP
-	        // para aditivos no PNCP, deve ser enviado o aditivo para depois enviar o arquivo
-	        // para o TCe ainda nao foi implementado o envio simultaneo de dados e arquivo
+	        //11.06.2026 
+	        // PNCP: POR ENQUANTO APENAS A CONTRATACAO E O CONTRATO permitem incluir o arquivo junto com os dados no PNCP
+	        //       para aditivos no PNCP, deve ser enviado o aditivo para depois enviar o arquivo
+	        // TCE: o TCE permite o envio do arquivo e dados simultaneos tanto no MATEr quanto em seus aditivos 
 	        $permiteInclusaoSimultaneaComArquivo = isInclusaoTermoComArquivoSimultaneo($vocontrato, $cdFuncaoSistema);
 	        $enviarArquivoSeparadoDoTermo = !$permiteInclusaoSimultaneaComArquivo && $vodoc->isDocValido();
 	        if($enviarArquivoSeparadoDoTermo){
@@ -3634,7 +3641,11 @@ class dbDemanda extends dbprocesso {
     	        $vodemandaaux->inEnvioEmailApoio = true;
 	        }
 	        
-	        $log .= incluirTramitacaoDemandaArray($vodemandaaux, array($registroDemanda, $this, false));
+	        $arraytram = array($registroDemanda, $this, false);
+	        if($isPNCP){
+	            $arraytram[voDemanda::$nmAtrInCaracteristicas] = dominioCaracteristicasDemanda::$CD_INTEGRACAO_ISOLADA_PNCP;
+	        }
+	        $log .= incluirTramitacaoDemandaArray($vodemandaaux, $arraytram);
 	        $vo->acrescentarMsgComplementarRetornoTela($log . "<BR>");
 	        $vo->acrescentarMsgComplementarDeUmVO($vodemandaaux);	        
 	        
@@ -3683,6 +3694,7 @@ class dbDemanda extends dbprocesso {
 	    $vocontratoinfo = new voContratoInfo();
 	    $vocontratoinfo->getDadosBanco($registroContrato);
 	    $temContratacao = isAtributoValidoNenhum($vocontratoinfo->plContratacaoPNCP);
+	    
 	    if(!$temContratacao){
 	        //aqui entrará a inclusao do processo de contratacao inicialmente apenas no PNCP
 	        //isto porque os dados de inclusao do PNC sao pegos presumindo q ja foram incluidos no remessa TCE	        
@@ -3699,17 +3711,35 @@ class dbDemanda extends dbprocesso {
     	               $dbcontratoinfo = new dbContratoInfo();
     	               $dbcontratoinfo->copiarConexao($this);
     	               
+    	               //formata os dados referentes à contratacao PNCP
+    	               $vocontratoinfo->setDadosContratoPNCPFormatado($codigoPL);
+    	               
     	               $arrayDadosatribespecifico = array(
     	                       voContratoInfo::$nmAtrPlContratacaoPNCP
     	                       , "plContratacaoPNCP"
     	                       , dominioTpDadosSQL::$CD_TP_DADO_STRING
     	                       , $codigoPL);	               
     	               $pArrayNmAtributosEspecificos = voentidade::incluirItemArrayAtributoEspecifico($arrayDadosatribespecifico);
+    	               
+    	               $arrayDadosatribespecifico = array(
+    	                       voContratoInfo::$nmAtrAnoPlContratacaoPNCP
+    	                       , "anoPlContratacaoPNCP"
+    	                       , dominioTpDadosSQL::$CD_TP_DADO_NUMERO
+    	                       , $vocontratoinfo->anoPlContratacaoPNCP);
+    	               $pArrayNmAtributosEspecificos = voentidade::incluirItemArrayAtributoEspecifico($arrayDadosatribespecifico);
+    	               
+    	               $arrayDadosatribespecifico = array(
+    	                       voContratoInfo::$nmAtrCdPlContratacaoPNCP
+    	                       , "cdPlContratacaoPNCP"
+    	                       , dominioTpDadosSQL::$CD_TP_DADO_NUMERO
+    	                       , $vocontratoinfo->cdPlContratacaoPNCP);
+    	               $pArrayNmAtributosEspecificos = voentidade::incluirItemArrayAtributoEspecifico($arrayDadosatribespecifico);
+    	               
     	               $vocontratoinfo = $dbcontratoinfo->alterarVOAtributosEspecificos($vocontratoinfo, $pArrayNmAtributosEspecificos);	               
     	               $codigoPLmsg = "'$codigoPL' ";
     	               
     	               /**INCLUI TRAMITACAO **/
-    	               $msgSE = "Publicação ".$codigoPLmsg."contratação realizada com sucesso.";
+    	               $msgSE = getMsgHTMLSucesso("Publicação ".$codigoPLmsg."contratação realizada com sucesso.");
     	               $vodemandaaux = $vo->getNovaTramitacao();
     	               $vodemandaaux->cdSetorOrigem = $vo->cdSetorAtual;
     	               $vodemandaaux->cdSetorDestino = $vo->cdSetorAtual;
@@ -3723,15 +3753,14 @@ class dbDemanda extends dbprocesso {
 	           }else{
 	               $vo->acrescentarMsgComplementarRetornoTela("Erro ao registrar contratação PNCP em infos gerais.");
 	           }
-	           $vo->acrescentarMsgComplementarRetornoTela("Publicação da contratação realizada com sucesso. Retorno API: '$location' .");
+	           $vo->acrescentarMsgComplementarRetornoTela("Retorno API para a contratação: '$location' .");
+	           $vo->acrescentarMsgComplementarRetornoTela("Realiza novamente a operação para publicar o termo desejado.");
 	        }else{
 	            throw new excecaoErroPublicacaoPNCP("Contratação não permite publicação PNCP automática.");
 	        }	        
 	        
 	        return $vo;
 	    }else{
-	        $forcarPublicacao = getAtributoComoBooleano(getAtributoHTMLGETouPOST("forcarPublicacao"));
-	        $registroContrato["forcarPublicacao"] = $forcarPublicacao;
 	        return $this->publicarSistemasExternos(constantes::$CD_FUNCAO_PUBLICAR_PNCP, $vo, $registroContrato, $registroDemanda, $isRetificacao);
 	    }	    
 	}

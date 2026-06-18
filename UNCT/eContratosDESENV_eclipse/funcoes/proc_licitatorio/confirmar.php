@@ -8,7 +8,6 @@ $vo = new voProcLicitatorio();
 $vo->getDadosFormulario();
 
 
-
 redirecionarConfirmarVO($vo);
 
 

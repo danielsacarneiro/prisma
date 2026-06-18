@@ -22,6 +22,8 @@ $cdHistorico = $filtro->cdHistorico;
 $cdOrdenacao = $filtro->cdOrdenacao;
 $isHistorico = "S" == $cdHistorico; 
 
+$isFuncaoListar = $vo->getArrayAtributosFiltroListarVOEntidade($filtro);
+
 $dbprocesso = $vo->dbprocesso;
 $colecao = $dbprocesso->consultarTelaConsulta($vo, $filtro);
 
@@ -97,16 +99,20 @@ function alterar() {
 	location.href="manter.php?funcao=<?=constantes::$CD_FUNCAO_ALTERAR?>&chave=" + chave;*/
 }
 
+function iniciar(){
+	<?php
+	submitFormFuncaoListarJS($isFuncaoListar);
+	?>
+}
+
 </SCRIPT>
 <?=setTituloPagina($vo->getTituloJSP())?>
 </HEAD>
-<BODY class="paginadados" onload="">
-	  
+<BODY class="paginadados" onload="iniciar()">	  
 <FORM name="frm_principal" method="post" action="index.php?consultar=S">
-
-<INPUT type="hidden" name="utilizarSessao" value="N">
-<INPUT type="hidden" id="numTotalRegistros" value="<?=$numTotalRegistros?>">
-<INPUT type="hidden" name="consultar" id="consultar" value="N">    
+<?php
+inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);    
+?>
 
 <TABLE id="table_conteiner" class="conteiner" cellpadding="0" cellspacing="0">
     <TBODY>

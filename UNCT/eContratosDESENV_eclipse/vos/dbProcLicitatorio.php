@@ -188,13 +188,19 @@ include_once (caminho_funcoes."pa/dominioSituacaoPA.php");
      */
     function manterVODOC($vo) {
         $vodoc = $vo->vodoc;
-        if ($vodoc->isDocValido ()) {
+        if ($vodoc != null && $vodoc->isDocValido ()) {
             $vodocPL = new voDocumentoPL ();
             $vodocPL->vodoc = $vodoc;
             $vodocPL->voPL = $vo;
-
-            $log .= $this->excluirDocPL ( $vodocPL );
-            $log .= "<br>".$this->incluirDocPL ( $vodocPL );
+            
+            $log .= "<br>".$this->excluirDocPL($vodocPL );
+            $log .= "<br>".$this->incluirDocPL($vodocPL );
+            /*try {
+                $log .= "<br>".$this->incluirDocPL ( $vodocPL );
+            } catch (excecaoChaveRegistroDuplicado $e) {
+                $log .= "<br>Documento já existe e permanece inalterado";
+            } */           
+            
         }else{
             $log = "Não há documento para relacionar.";
         }
@@ -219,7 +225,7 @@ include_once (caminho_funcoes."pa/dominioSituacaoPA.php");
             $this->cDb->commit ();
         } catch ( Exception $e ) {
             $this->cDb->rollback ();
-            throw new Exception ( $e->getMessage () );
+            throw $e;
         }
         return $vo;
     }
@@ -237,12 +243,12 @@ include_once (caminho_funcoes."pa/dominioSituacaoPA.php");
             $log = $this->manterVODOC($vo);
             $vo->acrescentarMsgComplementarRetornoTela($log);            
             
-            parent::alterar ($vo);            
+            parent::alterarComTransacao($vo, false);
             // End transaction
             $this->cDb->commit ();
         } catch ( Exception $e ) {
             $this->cDb->rollback ();
-            throw new Exception ( $e->getMessage () );
+            throw $e;
         }        
         return $vo;
     }
@@ -258,7 +264,12 @@ include_once (caminho_funcoes."pa/dominioSituacaoPA.php");
         $db->incluir($vodocPL);
         return $log;
     }
-    function excluirDocPL($vodocPL) {
+    /**
+     * 
+     * @param voDocumentoPL $vodocPL
+     * @return string
+     */
+    /*function excluirDocPL($vodocPL) {
         $log = "Documento PL excluído com sucesso.";
         try {
             $db = new dbDocumentoPL();
@@ -268,16 +279,25 @@ include_once (caminho_funcoes."pa/dominioSituacaoPA.php");
             $log = $e->getMessage();            
         }
         return $log;
-    }
-    
-    /*function excluirPessoaVinculo($vopessoa) {
-        $vo = new vopessoavinculo ();
+    }*/
+
+    /**
+     *
+     * @param voDocumentoPL $vodocPL
+     * @return string
+     */    
+    function excluirDocPL($vodocPL) {
+        $log = "Documento PL excluído com sucesso.";
+        
+        $vo = new voDocumentoPL();
         $nmTabela = $vo->getNmTabelaEntidade ( false );
         $query = "DELETE FROM " . $nmTabela;
-        $query .= "\n WHERE " . vopessoavinculo::$nmAtrCdPessoa . " = " . $vopessoa->cd;        
+        $query .= "\n WHERE " . $vodocPL->getValoresWhereSQLChave(false);        
         // echo $query;
-        return $this->atualizarEntidade ( $query );
-    }*/    
+        //throw new excecaoGenerica($query);
+        $this->atualizarEntidade ( $query );
+        return $log;
+    }    
     
     /**
      * 

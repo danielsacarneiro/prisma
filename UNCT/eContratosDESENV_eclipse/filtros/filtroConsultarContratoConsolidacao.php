@@ -1691,6 +1691,7 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 			$colecaoAtributos[] = new colunaPlanilha("VL.MENSAL", vocontrato::$nmAtrVlMensalContrato, colunaPlanilha::$TP_DADO_MOEDA);
 			//FALTA AJUSTAR
 			$colecaoAtributos[] = new colunaPlanilha("VL.GLOBAL", vocontrato::$nmAtrVlGlobalContrato, colunaPlanilha::$TP_DADO_MOEDA);			
+			$colecaoAtributos[] = new colunaPlanilha("DT.ASSINATURA", vocontrato::$nmAtrDtAssinaturaContrato);
 			$colecaoAtributos[] = new colunaPlanilha("DT.INICIO.VIGENCIA", filtroConsultarContratoConsolidacao::$NmColDtInicioVigencia);
 			$colecaoAtributos[] = new colunaPlanilha("DT.FIM.VIGENCIA", filtroConsultarContratoConsolidacao::$NmColDtFimVigencia);
 			$colecaoAtributos[] = new colunaPlanilha("DT.FINAL.EXECUCAO", vocontrato::$nmAtrDtExecucaoFinalContrato);

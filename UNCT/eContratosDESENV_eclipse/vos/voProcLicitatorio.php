@@ -269,5 +269,28 @@ class voProcLicitatorio extends voentidade {
 		}
 		return $retorno;
 	}
+	
+	function isPLValido() {
+	    $retorno = isAtributoValido($this->cd) && isAtributoValido($this->ano) && isAtributoValido($this->cdOrgaoResponsavel);
+	    return $retorno;
+	}
+	
+	/**
+	 * 
+	 * @param filtroManterProcLicitatorio $filtro
+	 * @return boolean 
+	 */
+	function getArrayAtributosFiltroListar($filtro){
+	    $chave = getAtributoHTMLGETouPOST("chave");
+	    $vo = new voProcLicitatorio();
+	    $vo->getVOExplodeChave();
+	    //varDumpAdmin($vocontrato);
+	    //$filtro = new filtroManterPessoa();
+	    $filtro->cdProc = $vo->cd;
+	    $filtro->anoProc = $vo->ano;
+	    
+	    //var_dump($vocontrato);
+	    return $vo->isPLValido();
+	}
 }
 ?>

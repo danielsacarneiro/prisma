@@ -713,6 +713,23 @@ function mostrarGridDemanda($colecaoTramitacao, $isDetalhamento) {
 		$isusuAdmin = isUsuarioAdmin();
 		$tamanhoMaximo = voDemanda::$NUM_MAXIMO_TRAMITACOES_TELA;
 
+		$achouDocExibicaoObrigatoria = false;
+		$indiceDocObrigatorio = null;
+		for($i = 0; $i < $tamanho; $i ++) {
+		    $voAtual = new voDemandaTramitacao ();
+		    $voAtual->getDadosBanco ( $colecaoTramitacao [$i] );
+
+		    //enqt nao achar o doc exibicao obrigatoria ele nao oculta
+		    $achouDocExibicaoObrigatoria = in_array($voAtual->voDoc->tp, dominioTpDocumento::getColecaoTpDocGridDemandaExibicaoObrigatoria());
+		    if($achouDocExibicaoObrigatoria){
+		        break;
+		    }		    
+		}
+
+		if($achouDocExibicaoObrigatoria){
+		    $indiceDocObrigatorio = $i;
+		}		
+		
 		for($i = 0; $i < $tamanho; $i ++) {			
 			$voAtual = new voDemandaTramitacao ();
 			$voAtual->getDadosBanco ( $colecaoTramitacao [$i] );
@@ -722,11 +739,15 @@ function mostrarGridDemanda($colecaoTramitacao, $isDetalhamento) {
 			if ($voAtual != null) {
 				$htmlLINHADADOS = "<TR class='dados'> \n";				
 				// Se passou de 10, adicionamos a classe CSS "linha-oculta" para esconder via JavaScript/CSS
-				$isIncluirDadosEmDiv = $i > $tamanhoMaximo;
-				if ($isIncluirDadosEmDiv) {
-				    // Usamos style="display: none;" e uma classe comum para identificá-las depois
-				    $htmlLINHADADOS = "<TR class='dadosoculto'> \n";
-				    //echo '<tr class="linha-oculta" style="display: none;">';
+				//Para ocular os dados normalmente PRIMEIRO o indice deve ser maior que o MAX
+				//se TRUE segue:				
+				//SE achou o doc obrigatorio, so oculta se o indice for depois daquele doc obrigatorio
+				//caso contrario, como nao tem doc obrigatorio, pode ocultar normalmente
+				$isIncluirDadosEmDivOculto = $i > $tamanhoMaximo && (!$achouDocExibicaoObrigatoria || $i > $indiceDocObrigatorio);
+				if ($isIncluirDadosEmDivOculto) {
+				        // Usamos style="display: none;" e uma classe comum para identificá-las depois
+				        $htmlLINHADADOS = "<TR class='dadosoculto'> \n";
+				        //echo '<tr class="linha-oculta" style="display: none;">';
 				} 
 				
 				if (! $isDetalhamento) {
@@ -821,8 +842,13 @@ function mostrarGridDemanda($colecaoTramitacao, $isDetalhamento) {
 		$html .= "</TBODY> \n";
 		$html .= "</TABLE> \n";
 		
-		if($isIncluirDadosEmDiv){
-		    $strMostrarMais = 'Mostrar mais (' . ($tamanho - ($tamanhoMaximo+1)) . ' tramitações ocultas)';
+		$numItensRestantes = $tamanho - ($tamanhoMaximo +1);
+		if($achouDocExibicaoObrigatoria){
+		    $numItensRestantes = $tamanho - ($indiceDocObrigatorio+1);
+		}
+		
+		if($isIncluirDadosEmDivOculto && $numItensRestantes > 0){
+		    $strMostrarMais = 'Mostrar mais ('.$numItensRestantes.' tramitações ocultas)';
 		    $script = "function mostrarRestante() {
                 var linhasOcultas = document.querySelectorAll('.dadosoculto');
                 var btnMostrar = document.getElementById('btn-mostrar-mais');
@@ -1868,7 +1894,14 @@ function enviarEmailConclusaoDemanda($vo, $vocontratoatualizado){
         if($isDemandaConcluida){
             try{
                 $isDemandaEnvioEmailConclusao = isDemandaQueGeraTermoFormalizado($vo, $vocontratoatualizado);
-                $isEnvioEmailValido = $isDemandaEnvioEmailConclusao && $vo->ano >= 2026;
+                
+                $dbpesquisa = new dbPesquisaUsuario();                
+                $array = $dbpesquisa->consultarPesquisaNaoEnviada($vo);
+                //ele verifica na base se ja houve pesquisa, caso positivo eh pq houve envio de email anterior
+                //caso negativo, envia email novamente sem problemas
+                $isPesquisaNaoEnviada = $array[0];
+                 
+                $isEnvioEmailValido = $isPesquisaNaoEnviada && $isDemandaEnvioEmailConclusao && $vo->ano >= 2026;
                 if($isEnvioEmailValido){
                     $msgAux = voMensageriaRegistro::enviarMensagemConclusaoDemanda($vo);
                 }else{
@@ -3088,6 +3121,7 @@ function incluirTramitacaoDemandaArray($vodemandaaux, $pArray){
     $registroDemanda=$pArray[0];
     $dbconexao=$pArray[1];
     $comControleTransacao=getAtributoComoBooleano($pArray[2],true);
+    $incaracDemandaAdicionar = $pArray[voDemanda::$nmAtrInCaracteristicas];
         
     $cdSetorOrigem=$vodemandaaux->cdSetorOrigem;
     $cdSetorDestino=$vodemandaaux->cdSetorDestino;
@@ -3138,8 +3172,20 @@ function incluirTramitacaoDemandaArray($vodemandaaux, $pArray){
     
     $despacho = $despacho . "<br>$log";
     $vodemandaaux->textoTram = $despacho;
-    //NAO ALTERA O VO PAI
-    $dbtram->encaminharDemanda($vodemandaaux, $comControleTransacao, null, true, true);
+    
+    //SO ALTERA O VO PAI SE FOR ENVIO PNCP
+    //inclui identificador PNCP no econti pra marcar a demandapra buscas futuras
+    $arrayNomesAtributosVOPAIAAlterar = null;
+    if(isAtributoValido($incaracDemandaAdicionar)){        
+        $incaracDemanda = $vodemanda->inCaracteristicas;
+        $cdisoPNCP = dominioCaracteristicasDemanda::$CD_INTEGRACAO_ISOLADA_PNCP;
+        if(!existeItemNoArrayOuString($cdisoPNCP, $incaracDemanda)){
+            $incaracDemanda = voDemanda::acrescentaValorAtributoMultiplo($incaracDemanda, );
+            $stdhash = voDemanda::getStdClassHashAtributosEntidade(voDemanda::$nmAtrInCaracteristicas, $incaracDemanda);
+            $arrayNomesAtributosVOPAIAAlterar = voentidade::incluirItemArrayAtributoEspecifico($stdhash);
+        }
+    }    
+    $dbtram->encaminharDemanda($vodemandaaux, $comControleTransacao, null, true, true, false, $arrayNomesAtributosVOPAIAAlterar);
     
     return $despacho;
 }
