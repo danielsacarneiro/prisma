@@ -833,8 +833,8 @@ class voDemanda extends voentidade {
 		$retorno = array(
 		);
 	
-		$isReajuste = existeItemNoArrayOuString(dominioTipoDemandaContrato::$CD_TIPO_REAJUSTE, $this->tpDemandaContrato);	
-		/*$validaReajuste = $isReajuste && !isAtributoValido($this->inTpDemandaReajusteComMontanteA);	
+		/*$isReajuste = existeItemNoArrayOuString(dominioTipoDemandaContrato::$CD_TIPO_REAJUSTE, $this->tpDemandaContrato);	
+		$validaReajuste = $isReajuste && !isAtributoValido($this->inTpDemandaReajusteComMontanteA);	
 		if($validaReajuste){
 			$retorno["Tp.Reajuste"] = $this->inTpDemandaReajusteComMontanteA;
 		}*/

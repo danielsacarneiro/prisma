@@ -145,8 +145,6 @@ function getContratoDetalhamentoParam($arrayParametro) {
 				//$complemento = $colecao [vopessoa::$nmAtrObservacao];
 				
 				$voPessoaTemp->getDadosBanco($colecao);
-				//MUDOU AQUI!
-				//$campoContratado = getCampoContratada ( $nmpessoa, $docpessoa, $voContrato->sq,$complemento,$voPessoaTemp);
 				$campoContratado = getCampoContratada ( $nmpessoa, $docpessoa, $chaveContrato,$complemento,$voPessoaTemp);				
 			} else {
 				$campoContratado = "";
@@ -157,8 +155,6 @@ function getContratoDetalhamentoParam($arrayParametro) {
 					//$complemento = $colecao [$i] [vopessoa::$nmAtrObservacao];
 					
 					$voPessoaTemp->getDadosBanco($colecao [$i]);
-					//MUDOU AQUI
-					//$campoContratado .= getCampoContratada ( $nmpessoa, $docpessoa, $voContrato->sq,$complemento, $voPessoaTemp) . "<br>";
 					$campoContratado .= getCampoContratada ( $nmpessoa, $docpessoa, $chaveContrato,$complemento,$voPessoaTemp) . "<br>";
 				}
 			}

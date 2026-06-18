@@ -11,6 +11,7 @@
                     <TH class="headertabeladados" width="1%" nowrap>Contrato</TH>
 					<TH class="headertabeladados" width="1%" nowrap>Carac.</TH>
                     <TH class="headertabeladados" width="10%">Proc.Lic</TH>
+					<TH class="headertabeladados" width="1%">Doc.</TH>
 					<TH class="headertabeladados" width="20%">Contratada</TH>
                     <TH class="headertabeladados" width="70%">Objeto</TH>						
                     <TH class="headertabeladados" width="1%" nowrap>Assinatura</TH>
@@ -21,7 +22,7 @@
                     <TH class="headertabeladados" width="1%" nowrap>Global</TH>
                 </TR>
                 <?php
-                $colspan = 12;
+                $colspan = 13;
                 if (is_array($colecao))
                         $tamanho = sizeof($colecao);
                 else 
@@ -33,11 +34,12 @@
                         
                             
                 for ($i=0;$i<$tamanho;$i++) {
+                    $registro = $colecao[$i];
                         $voAtual = new vocontrato();
-                        $voAtual->getDadosBanco($colecao[$i]);
+                        $voAtual->getDadosBanco($registro);
                         $especie = getDsEspecie($voAtual, false, false, true);                    
                                                 
-                        $sq = $colecao[$i][vocontrato::$nmAtrSqContrato];
+                        $sq = $registro[vocontrato::$nmAtrSqContrato];
                         $msgAlertaSq = "onMouseOver=toolTip('seq:".$sq."') onMouseOut=toolTip()";
                     
                         /*
@@ -87,36 +89,9 @@
                         }                        
                         $tagCelula = "class='$classColuna' " . $mensagemAlerta;
                         
-                        $tipo = dominioTipoContrato::getDescricao($colecao[$i]["ct_tipo"]);
+                        $tipo = dominioTipoContrato::getDescricao($colecao[$i]["ct_tipo"]);                        
                         
-                        /*$contrato = formatarCodigoAnoComplemento($voAtual->cdContrato,
-                        		$voAtual->anoContrato,
-                        		dominioTipoContrato::getDescricao($voAtual->tipo));*/  
-                        
-                        //$contrato = getCdContratoLinkSEIRegistro($voAtual);
-
-                        /*$contratocodigo = $voAtual->getCodigoContratoFormatado(true,true, false, false);
-                        $chavecontrato = $voAtual->getValorChaveHTML();
-                        $arraylinkcontrato = array("../contrato/detalharContrato.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&chave=" . $chavecontrato
-                                , "lupa.png"
-                                , null
-                                , "Detalhar"
-                                , null
-                                , true);
-                        $arraylinkcontrato[8] = array(17,17);
-                        //$linkdetalhar = getLinkPesquisa ( "../contrato/detalharContrato.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&chave=" . $chavecontrato);
-                        $linkdetalhar = getImagemLinkArray ($arraylinkcontrato);                        
-                        
-                        $textoDetalhar = "Detalhes:".$voAtual->getTextoDadosLinkDetalhar(); 
-                        $contrato = 
-                        //. getTextoLink($contratocodigo, "#","onClick=\"copiarFiltroTermo('$chavecontrato');\"", false, false, "linkNormal", "Seta.filtro($textoDetalhar)");
-                        getHTMLSpan($contratocodigo, "onClick=\"copiarFiltroTermo('$chavecontrato');\"", "destaque-borda-arredondada_brancofixo_bold", null,"Clique para filtrar ($textoDetalhar)") .
-                        "<br>"
-                        . getLinkMovimentacoesContrato($voAtual, true, true, "", 15)
-                        .$linkdetalhar;*/
-                        
-                        $contrato = $voAtual->getCodigoTextoHTML();
-                                
+                        $contrato = $voAtual->getCodigoTextoHTML();                                
                         
                         $procLicitatorio = $voAtual->procLic;
                         $objeto = $voAtual->objeto;
@@ -129,6 +104,9 @@
                         $dsCaracteristicas = dominioCaracteristicasContrato::getDescricaoColecaoChave($dsCaracteristicas, false,dominioCaracteristicasContrato::getColecaoConsulta(), false, true);
                         $nmDivCarac = "div_carac_".$chavecontrato;
                         $dsCaracteristicas = truncarStringHTMLComDivExpansivel($nmDivCarac, $dsCaracteristicas, 15);
+                        
+                        $doc = $registro[vopessoa::$nmAtrDoc];
+                        $doc = documentoPessoa::getNumeroDocFormatado($doc, true);
                         
                 ?>
                 <TR class="dados" <?=getJSLinhaSelecionarRegistro($voAtual)?>>
@@ -148,6 +126,7 @@
                     <TD class="tabeladadosalinhadodireita" nowrap><?php echo $contrato;?></TD>                    
                     <TD class="tabeladados" ><?php echo $dsCaracteristicas;?></TD>
                     <TD class="tabeladados"><?php echo $procLicitatorio?></TD>
+					<TD class="tabeladados" nowrap><?php echo $doc?></TD>
                     <TD class="tabeladados"><?php echo $colecao[$i][vopessoa::$nmAtrNome]?></TD>                    
                     <!-- <TD class="tabeladados" nowrap><?php echo documentoPessoa::getNumeroDocFormatado($colecao[$i]["ct_doc_contratada"])?></TD> -->
                     <TD class="tabeladados"><?php echo $objeto?></TD>

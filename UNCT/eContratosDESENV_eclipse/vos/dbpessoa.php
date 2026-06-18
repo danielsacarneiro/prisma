@@ -104,9 +104,12 @@ class dbpessoa extends dbprocesso {
 		$queryFrom .= "\n AND $nmTabelaContratoInfo." . vocontrato::$nmAtrAnoContrato . "=$nmTabelaContrato." . vocontrato::$nmAtrAnoContrato;
 		$queryFrom .= "\n AND $nmTabelaContratoInfo." . vocontrato::$nmAtrTipoContrato . "=$nmTabelaContrato." . vocontrato::$nmAtrTipoContrato;
 		$queryFrom .= "\n AND $nmTabelaContratoInfo." . vocontrato::$nmAtrInDesativado . "='N' ";
+		$queryFrom .= "\n AND $nmTabelaContrato." . vocontrato::$nmAtrInDesativado . "='N' ";
 		
 		$queryFrom .= "\n LEFT JOIN " . $nmTabela;		
 		$queryFrom .= "\n ON " . $nmTabela . "." . vopessoa::$nmAtrCd . "=" . $nmTabelaContrato . "." . vocontrato::$nmAtrCdPessoaContratada;
+		$queryFrom .= "\n AND $nmTabela." . vopessoa::$nmAtrInDesativado . "='N' ";
+		$queryFrom .= "\n AND $nmTabelaContrato." . vocontrato::$nmAtrInDesativado . "='N' ";
 		
 		$queryFrom .= "\n LEFT JOIN " . $nmTabelaPessoaVinculo;
 		$queryFrom .= "\n ON " . $nmTabela . "." . vopessoa::$nmAtrCd . "=" . $nmTabelaPessoaVinculo . "." . vopessoavinculo::$nmAtrCdPessoa;

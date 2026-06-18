@@ -119,6 +119,23 @@ function selecionar() {
 	}
 }
 
+function reativar(){    
+    if (!isRadioButtonConsultaSelecionado("document.frm_principal.rdb_consulta")){
+            return;
+    }  
+
+    var confirmacao = confirm("Deseja realmente reativar o termo selecionado?");
+    if(!confirmacao){
+        return false;
+    }  
+
+  	var nmvo = "<?=get_class($vo)?>";
+	var chave = document.frm_principal.rdb_consulta.value;
+    var url = "../reativacao.php?vo="+nmvo+"&chave=" + chave;
+	
+    abrirJanelaAuxiliar(url, true, false, false);    
+}
+
 function iniciar(){
 	<?php
 	submitFormFuncaoListarJS($isFuncaoListar);
@@ -309,6 +326,14 @@ inserirInputsFormConsultar($numTotalRegistros);
                        <TD>
                         <TABLE class="barraacoesaux" cellpadding="0" cellspacing="0">
 	                   	<TR> 
+	                   		<TD class="botaofuncao">
+	                   	    <?php	                   	    
+	                   	    if($filtro->isHistorico()){
+	                   	    	echo getBotaoValidacaoAcesso("bttReativar", "Reativar", null, false, false, true, false, "onClick='javascript:reativar();' accesskey='r'");
+	                   	    }
+	                   	    ?>
+	                   	    </TD>
+	                   	
 		                   	<?=getBotoesRodape();?>
                          </TR>
                          </TABLE>

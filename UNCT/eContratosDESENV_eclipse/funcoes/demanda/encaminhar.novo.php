@@ -390,6 +390,8 @@ async function isFormularioValido() {
 		
 		var isInclusao = "<?=$isInclusao?>"=="1";
 		var isUsuarioATJA = "<?=$isUsuATJA?>"=="1";
+		//obriga a selecao do tpDemandaContrato
+		var temContratoSelecionado = !isCheckBoxConsultaSelecionado('<?=vodemanda::$ID_REQ_InTemContrato?>', true);
 
 		if(isInclusao){
 			if(!isMater && isUsuarioATJA){
@@ -397,8 +399,6 @@ async function isFormularioValido() {
 				return false;			
 			}
 			
-			//obriga a selecao do tpDemandaContrato
-			var temContratoSelecionado = !isCheckBoxConsultaSelecionado('<?=vodemanda::$ID_REQ_InTemContrato?>', true);
 			if(temContratoSelecionado && campoTipoDemanda.value == "<?=dominioTipoDemanda::$CD_TIPO_DEMANDA_CONTRATO?>"){
 				if(!isCheckBoxConsultaSelecionado('<?=$nmCampoTpDemandaContrato?>', true)){
 					exibirMensagem('Demanda de Contrato exige preenchimento das informações complementares.');
@@ -594,16 +594,22 @@ async function isFormularioValido() {
 			return false;
 		}
 		var temDocNESelecionado = isCheckBoxNameIdSelecionado(nmCampoIdDocumentos, "<?=dominioDocumentosDemanda::$CD_EMPENHO?>");
-		var temDocsCkDDOSelecionado = isCheckBoxNameIdSelecionado(nmCampoIdDocumentos, "<?=dominioDocumentosDemanda::$CD_DDO?>");			
-		if(isTpDemandaContrato && isUsuLogadoGEAC && !isTermoAssinado && !temDocsCkDDOSelecionado 
-				&& !temDocNESelecionado
-				&& !confirm("Indicação da DDO precisa ser informada. Deseja continuar?")){
-			focarLabel('label_doc_ck');
-			/*var itemDocCk = getCheckBoxNameIdSelecionado(nmCampoIdDocumentos, "<?=dominioDocumentosDemanda::$CD_DDO?>");
-			if(item == null){
-				itemDocCk.focus();
-			}*/
-			return false;
+		var temDocsCkDDOSelecionado = isCheckBoxNameIdSelecionado(nmCampoIdDocumentos, "<?=dominioDocumentosDemanda::$CD_DDO?>");
+		var temDocsCkTermoCienciaSelecionado = isCheckBoxNameIdSelecionado(nmCampoIdDocumentos, "<?=dominioDocumentosDemanda::$CD_TERMO_CIENCIA?>");		
+		if(isTpDemandaContrato && isUsuLogadoGEAC){
+    		if(!isTermoAssinado && !temDocsCkDDOSelecionado 
+    				&& !temDocNESelecionado
+    				&& !confirm("Indicação da DDO precisa ser informada. Deseja continuar?")){
+    			focarLabel('label_doc_ck');
+    			return false;
+    		}
+
+    		if(temContratoSelecionado
+    	    		&& !temDocsCkTermoCienciaSelecionado
+    				&& !confirm("Indicação da checagem do Termo de Ciência precisa ser informada. Deseja continuar?")){
+    			focarLabel('label_doc_ck');
+    			return false;
+    		}
 		}
 
 		//para enviar a SAFI, lembrar de manifestacao juridica

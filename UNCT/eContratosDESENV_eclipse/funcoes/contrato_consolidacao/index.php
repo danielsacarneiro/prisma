@@ -903,8 +903,15 @@ inserirInputsFormConsultar($numTotalRegistros);
                         $autorizacaoAtual = $registro[filtroConsultarContratoConsolidacao::$NmColAutorizacao];
                         
                         $dsPessoa = $voPessoa->nome;
+                        $dsPessoa = getTextoHTMLNegrito($dsPessoa);
                         if($dsPessoa == null){
                         	$dsPessoa = "<B>CONTRATO NÃO INCLUÍDO</B>";
+                        }else{
+                            $doc = $registro[vopessoa::$nmAtrDoc];
+                            $doc = documentoPessoa::getNumeroDocFormatado($doc, true);
+                            if(isAtributoValido($doc)){
+                                $dsPessoa = "$doc | $dsPessoa";
+                            }                            
                         }
                         
                         $dataFinalHtml = $datafimSQL = $registro[filtroConsultarContratoConsolidacao::$NmColDtFimVigencia];
