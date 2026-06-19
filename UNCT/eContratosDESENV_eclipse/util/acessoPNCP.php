@@ -377,18 +377,12 @@ class acessoPNCP extends acessoSistemasExternos{
         }
         
         if($isAditivoPNCP){
-            //$dtconsultatermoanterior = somarOuSubtrairDias($vocontrato->dtVigenciaInicial, 1, "-", false);
-            //$colecao = getContratoVigentePorData($vocontrato, $dtconsultatermoanterior, true, false, true);
-            //aqui inclui o caaso do rerra que altera um mater
             $colecao = getContratoTermoAnterior($vocontrato, true);             
 
             $vocontratotermoanterior = new vocontrato();
             $vocontratotermoanterior->getDadosBanco($colecao[0]);
             $qualificacaoFornecedor = intval($vocontratotermoanterior->cdPessoaContratada) != intval($vocontrato->cdPessoaContratada);
-            
-            //$url = static::getUrlEndPoint($cnpj, acessoPNCP::$CD_ENDPOINT_INCLUIR_TERMO, array($anoContrato, $sequencialContrato));
-            //$url = "/v1/orgaos/$cnpj/contratos/$anoContrato/$sequencialContrato/termos";
-            
+                        
             $retorno["tipoTermoContratoId"]= dominioTpTermoContratoSistemasExternos::getTipoTermo($vocontrato); //Código da tabela de domínio Tipo de termo de contrato
             $retorno["numeroTermoContrato"]= complementarZerosAEsquerda($vocontrato->sqEspecie);
             $retorno["objetoTermoContrato"]= $objeto;
@@ -396,34 +390,11 @@ class acessoPNCP extends acessoSistemasExternos{
             $retorno["qualificacaoVigencia"]= $isModVigencia;
             $retorno["qualificacaoFornecedor"]= $qualificacaoFornecedor; //Identifica se o termo aditivo terá alteração do fornecedor
             $retorno["qualificacaoReajuste"]= $isAlteraVlUnitario;
-            $retorno["qualificacaoInformativo"]= true; //Identifica se o termo aditivo tem alguma observação ???? QUALQUER TERMOADITIVO TEM OBS ORA!!
-            
-            /*$array = (
-             "tipoTermoContratoId":  Código da tabela de domínio Tipo de termo de contrato
-             "numeroTermoContrato": "1" sqespecie
-             "objetoTermoContrato": "Termo de contrato para exemplificar uso da API.",
-             "qualificacaoAcrescimoSupressao": false, Identifica se o termo aditivo terá acréscimo ou supressão.
-             "qualificacaoVigencia": false, Identifica se o termo aditivo terá alteração na vigência e número de parcelas
-             "qualificacaoFornecedor": false, Identifica se o termo aditivo terá alteração do fornecedor
-             "qualificacaoReajuste": false, Identifica se o termo aditivo altera valor unitário do item do contrato.
-             "qualificacaoInformativo": true, Identifica se o termo aditivo tem alguma observação.
-             "informativoObservacao": NAO OBRIGATORIO "Registro exemplificativo.",
-             "fundamentoLegal": NAO OBRIGATORIO ,
-             "valorAcrescido": 0, NAO OBRIGATORIO
-             "numeroParcelas": 0, NAO OBRIGATORIO
-             "valorParcela": 0, NAO OBRIGATORIO
-             "valorGlobal": 0, NAO OBRIGATORIO
-             "prazoAditadoDias": 0, NAO OBRIGATORIO
-             "dataVigenciaInicio": "2021-07-23", NAO OBRIGATORIO
-             "dataVigenciaFim": "2021-07-24" NAO OBRIGATORIO
-             )*/
+            $retorno["qualificacaoInformativo"]= true; //Identifica se o termo aditivo tem alguma observação ???? QUALQUER TERMOADITIVO TEM OBS ORA!!            
             
         }else{            
             $isARP = isContratoARP($vocontratoinfo);
             $inCaracteristicasARP = $voARP->inCaracteristicas;
-            /*throw new excecaoGenerica("CAAAAAAAALMA - confirme primeiro se as info de ARP estao corretas.
-                    <br>Flag é contrato de ARP '$isARP' "
-                    . "<br>InCaracteristicas ARP '$inCaracteristicasARP'");*/
             
             $isPublicacaoIncompletaPNCP = existeItemNoArrayOuString(dominioCaracteristicasDemanda::$CD_INTEGRACAO_INCOMPLETA_PNCP, $vodemanda->inCaracteristicas);
             $frutoAdesao = false;
@@ -481,6 +452,7 @@ class acessoPNCP extends acessoSistemasExternos{
         
         $retorno["informacaoComplementar"]= $msgcomplem;
         $retorno["valorInicial"]= $vocontrato->vlGlobalSQL;
+        
         $retorno["numeroParcelas"]= getNumParcelasContrato($vocontrato);//2;
         $retorno["valorParcela"]= $vocontrato->vlMensalSQL;//5000.0000;
         $retorno["valorGlobal"]= $vocontrato->vlGlobalSQL;//10000.0000;

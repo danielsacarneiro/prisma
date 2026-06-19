@@ -5,6 +5,7 @@ include_once (caminho_funcoes . "contrato/biblioteca_htmlContrato.php");
 
 /**
  * quando o contrato tem valor alto, publicamos o valor anual para nao gerar efervescencia
+ * @param vocontrato $termo
  * @return boolean
  */
 function isPublicarValorAnual($termo){	
@@ -12,12 +13,12 @@ function isPublicarValorAnual($termo){
 	$datafim = $termo->dtVigenciaFinal;
 	//$termo = new vocontrato();
 	$valor = $termo->vlGlobalSQL;	
-	//ARP
-	/*$datainicio = getData($termo->dtVigenciaInicio);
-	$datafim = getData($termo->dtVigenciaFim);
-	$valor = getMoeda($termo->valor);*/
 	
-	$qtdMeses = getQtdMesesEntreDatas($datainicio, $datafim);	
+	//$qtdMeses = getQtdMesesEntreDatas($datainicio, $datafim);
+	
+	$arraynumMeses = getNumMesesUltimaProrrogContratoEventoArray($termo, $termo->dtAssinatura, true,false, null, true);
+	$qtdMeses = $arraynumMeses[0];
+	//$votermoultprorrog = $arraynumMeses[1];
 	
 	$isAdesaoSAD = $termo->tipo == dominioTipoContrato::$CD_TIPO_ADESAO_SAD;
 		
@@ -87,9 +88,6 @@ function getModeloPublicacaoPreenchido($registrobanco, $isARP=false, $usarValorA
 		$isReajuste = isAtributoValido($carac) && existePeloMenosUmItemNoArrayOuString(array_keys(dominioTipoDemandaContrato::getColecaoAlteraVLUnitario()), $carac);
 		$isEncerramento = in_array($termo->cdEspecie, dominioEspeciesContrato::getColecaoTermosEncerramento());
 		$isAumentaValor = isAtributoValido($carac) && existePeloMenosUmItemNoArrayOuString(array_keys(dominioTipoDemandaContrato::getColecaoAumentoDespesa()), $carac);
-
-		$isRERRA = $termo->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_RERRATIFICACAO;
-		$isSemImpactoFinanceiro = $isRERRA || (isAtributoValido($caracInfo) && existeItemNoArrayOuString(dominioCaracteristicasContratoInfo::$CD_CONTRATO_SEM_IMPACTO_FIN, $caracInfo));
 		
 		$objeto = $termo->objeto;
 		$resumirobjeto = $isprorrog || $isAcrescimo || $isSupressao || $isReajuste || $isEncerramento;
@@ -164,14 +162,16 @@ function getModeloPublicacaoPreenchido($registrobanco, $isARP=false, $usarValorA
 		$publicacao .= " ";
 	}
 	
-	$qtdMeses = getQtdMesesEntreDatas($datainicio, $datafim);	
-	//echo "$datainicio , $datafim e $qtdMeses";
-	
 	$formatoMoeda="R$";
 	$dsValor = "Valor$dsValorTemp: ".$formatoMoeda."$valor ";
 	$semcusto = constantes::$DS_SEM_CUSTO_PUBLICACAO;
 	$isSemEmpenho = !isTemEmpenhoContrato($termo);
+	
+	$isRERRA = $termo->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_RERRATIFICACAO;
+	$isRerraSemAumentoValor = !$isAumentaValor && $isRERRA;  
+	$isSemImpactoFinanceiro =  $isRerraSemAumentoValor || (isAtributoValido($caracInfo) && existeItemNoArrayOuString(dominioCaracteristicasContratoInfo::$CD_CONTRATO_SEM_IMPACTO_FIN, $caracInfo));	
 			
+	//varDumpAdmin("$isSemImpactoFinanceiro || ($isEscopo && (($isprorrog && !$isAumentaValor) || $isSemEmpenho))");
 	if($isSemImpactoFinanceiro || ($isEscopo && (($isprorrog && !$isAumentaValor) || $isSemEmpenho))){
 		$dsValor = $semcusto;// . getTextoHTMLDestacado("[ATENCAO: CONFIRME SE PRORROG POR ESCOPO ou CONTRATO SEM EMPENHO/CUSTO]");
 	}else if(!isAtributoValido($valor) || $valor=="0,00"){
@@ -182,8 +182,7 @@ function getModeloPublicacaoPreenchido($registrobanco, $isARP=false, $usarValorA
 			throw new excecaoGenerica($message);
 		}
 		
-	}//else if($qtdMeses > 12 && $termo->vlGlobalSQL > vocontrato::$VL_CONTRATO_ESCONDER_PUBLICACAO){
-	else if(!$isARP && isPublicarValorAnual($termo)){		
+	}elseif(!$isARP && isPublicarValorAnual($termo)){		
 		//so ajusta pra o caso dos contratos acima de 1 ano, e que tem valores muito altos
 	    $isAdesaoSAD = $termo->tipo == dominioTipoContrato::$CD_TIPO_ADESAO_SAD;
 	    $valor = $termo->vlGlobalSQL;
@@ -397,7 +396,6 @@ function getDadosPublicacaoContratoArray($array) {
 		$vodemandaoriginal = $array[5]; 
 		$vodemanda = clone $vodemandaoriginal;
 	}	
-	//varDumpAdmin($vodemanda);
 	
 	$vocontrato = new vocontrato();
 	$vocontrato->getChavePrimariaVOExplodeParam($chaveContrato);
@@ -461,7 +459,7 @@ function getDadosPublicacaoContratoArray($array) {
 		}
 		
 		$vocontrato = new vocontrato();
-		$vocontrato->getDadosBanco($colecao[0]);
+		$vocontrato->getDadosBanco($registrobanco);
 		//throw NEW excecaoAlteracaoEspecificaInvalida("$isValidacaoDemanda");		
 		
 		if($vodemanda != null){
@@ -500,6 +498,11 @@ function getDadosPublicacaoContratoArray($array) {
 		        throw new excecaoAtributoObrigatorio("Arquivo físico encontrado. Gere-o (ex.: PDF), associando ao documento relacionado ao termo da demanda.", $e, $vodocdemanda);
 		    }
 		}
+		
+		$numprazo = $vocontrato->numPrazo;
+		if(!isAtributoValido($numprazo) || intval($numprazo) == 0){
+		    throw new excecaoAtributoObrigatorio("Indicação do número de parcelas/prazo do termo obrigatória.", null, $vocontrato);
+		}		    
 		
 		if(!$isValidacaoDemanda){			
 			//var_dump($vocontrato);

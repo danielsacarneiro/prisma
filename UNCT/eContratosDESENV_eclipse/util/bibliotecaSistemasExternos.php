@@ -12,15 +12,8 @@ include_once (caminho_util . "stdClassPublicacaoPNCP.php");
  * @return number
  */
 function getNumParcelasContrato($vocontrato){
-    //$vocontrato = new vocontrato();
     $retorno = $vocontrato->numPrazo;    
-    if(!isAtributoValido($retorno)){
-        /*$pdataini = $pArray[0];
-        $pdatafim = $pArray[1];
-        $isDataHML = getAtributoComoBooleano($pArray[2], true);
-        $levantarExcecao = getAtributoComoBooleano($pArray[3]);
-        $casasdecimais= $pArray[4];*/
-        
+    if(!isAtributoValido($retorno) || intval($retorno) == 0){
         $retorno = getQtdMesesEntreDatasArray(array($vocontrato->dtVigenciaInicialSQL, $vocontrato->dtVigenciaFinalSQL, false, true, 0));
     }elseif($vocontrato->tpContagemPrazo == dominioTipoContagemPrazo::$CD_ANO){
         $retorno = $retorno*12;        
@@ -89,18 +82,18 @@ function validaInclusaoRegistroPNCP_Econti($registro){
     
     $permiteInclusao = $tpcontrato == dominioTipoContrato::$CD_TIPO_PROFISCO;
     $permiteInclusao = $permiteInclusao && ! in_array ( $vocontratoinfo->vopl->cdModalidade, dominioModalidadeProcLicitatorio::getColecaoNaoPermiteInclusaoContratacaoPROFISCO () );
-        
-    if (! $permiteInclusao) {
+    
+    $isDemandaPNCPAutonomo = $permiteInclusao || isDemandaPNCPAutonomo($voDemanda);
+    if (! $isDemandaPNCPAutonomo) {
         $msg = "Tipo contrato: " . dominioTipoContrato::getDescricao ( $tpcontrato );
         $msg .= "<br>Modalidade: " . dominioModalidadeProcLicitatorio::getDescricao ( $cdmodalidade );
         throw new excecaoErroPublicacaoPNCP ( "Operação não permitida!<br>$msg" );
-    }    
-    
-    $isDemandaPNCPAutonomo = $permiteInclusao || isDemandaPNCPAutonomo($voDemanda);
-    //so critica quando for pra producao    
-    if(!$isDemandaPNCPAutonomo && acessoPNCP::isServidorProducao()){
-        throw new excecaoErroPublicacaoSistemasExternos ( $funcao, "Demanda não permitida para envio NÃO integrado com o PEI.",null, $voDemanda);
-    }    
+        
+        //so critica quando for pra producao
+        /*if(acessoPNCP::isServidorProducao()){
+            throw new excecaoErroPublicacaoSistemasExternos ( $funcao, "Demanda não permitida para envio NÃO integrado com o PEI.",null, $voDemanda);
+        }*/
+    }
 }
 /**
  * 
