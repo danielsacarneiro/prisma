@@ -72,7 +72,7 @@ try{
 	$vocontrato->cdEspecie = 'CM';
 	$vocontrato->sqEspecie = 1;*/
 	
-	$registrobanco = consultarDadosContratoSistemasExternos($vocontrato);
+	//$registrobanco = consultarDadosContratoSistemasExternos($vocontrato);
 			
 	$vocontratoinfo->getDadosBanco($registrobanco);
 	$vocontrato->getDadosBanco($registrobanco);	
@@ -108,14 +108,14 @@ try{
 	//limparBlocoDocumento(1733098);
 	
 	
-	$token = acessoRemessaTCE::getTokenAcesso($registrobanco);
+	/*$token = acessoRemessaTCE::getTokenAcesso($registrobanco);
 	$cnpj = acessoSistemasExternos::$CNPJ_SEFAZ_PROFISCO;
 	
 	$arrayjson = acessoRemessaTCE::montarArrayJsonPL($registrobanco,$cnpj
 	        , acessoRemessaTCE::$CD_ENDPOINT_CONSULTAR_PL, 999307, null, 60057684);
 	
-	/*$arrayjson = acessoRemessaTCE::montarArrayJsonPL($registrobanco,$cnpj
-	        , acessoRemessaTCE::$CD_ENDPOINT_CONSULTAR_PL);*/
+	$arrayjson = acessoRemessaTCE::montarArrayJsonPL($registrobanco,$cnpj
+	        , acessoRemessaTCE::$CD_ENDPOINT_CONSULTAR_PL);
 	
 	//unset($arrayjson["codigoUj"]);
 	//unset($arrayjson[acessoRemessaTCE::$NmmParametroCdUJ_TCE]);
@@ -126,18 +126,14 @@ try{
 	//teste consulta uj desativada
     $urlalternativa = "https://portal.tce.pe.gov.br/remessatcepe/services/licon/api/webservice/processo-licitatorios/listar?id=60057684&unidadeJurisdicionada=999307";
     $urlalternativa = "https://portal.tce.pe.gov.br/remessatcepe/services/licon/api/webservice/processo-licitatorios?id=60057684&unidadeJurisdicionada=999307";
-    $urlalternativa = "https://portal.tce.pe.gov.br/remessatcepe/services/licon/api/webservice/processo-licitatorios?numero=14&ano=2024&unidadeJurisdicionada=999307";
+    $urlalternativa = "https://portal.tce.pe.gov.br/remessatcepe/services/licon/api/webservice/processo-licitatorios?numero=14&ano=2024&unidadeJurisdicionada=999307";*/
     
-    //teste consulta numero de pl
-    //$urlalternativa = "https://portal.tce.pe.gov.br/remessatcepe/services/licon/api/webservice/processo-licitatorios?numero=0027&ano=2025&unidadeJurisdicionada=999375";
-    //$array = envioRequisicaoSistemasExternos(array($token, $cnpj, $arrayjson, constantes::$CD_FUNCAO_PUBLICAR_TCE,$urlalternativa));
-    
-    $db = new dbPesquisaUsuario();
-    $vodemanda = new voDemanda();
-    $vodemanda->ano = 2026;
-    $vodemanda->cd = 1;
-    $array = $db->consultarPesquisaNaoEnviada($vodemanda);
-	varDumpAdmin($array);
+	
+	$count = 0;
+	$array = getMensagemPorPrazoSemAtividadeArray($count, array(null, array(dominioSetor::$CD_SETOR_DILC,dominioSetor::$CD_SETOR_SUAD), true, $id_user, true));
+	$msgAlerta = $array[0];
+	$colecaoAlerta = $array[1];
+	
 	
 	?>
 
@@ -255,10 +251,7 @@ function getDiasBissextoAMAisIntervaloDatas(){
         			<TR>
             			<TD class="conteinerconteudodados">
             			 <DIV id="div_conteudodados" class="conteudodados">
-							<TABLE id="table_conteudodados" class="conteudodados" cellpadding="0" cellspacing="0">
-                    				                				
-            				</TABLE>
-            				<?=$tam?>
+            				<?=$msgAlerta?>
             			</TD>
         			</TR>        			
     			</TBODY>

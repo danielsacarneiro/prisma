@@ -1153,9 +1153,10 @@ function getMensagemPorPrazoSemAtividadeArray(&$count, $array){
     
     $dsSituacao = toString(dominioSituacaoDemanda::getDescricao($cdSituacao));
     $dsSituacao = "'$dsSituacao'";
-    $numprazolimite = 5;
+    $numprazolimite = 10;
     
-    $assunto = "DEMANDAS A FAZER com prazo de $numprazolimite dias de atividade ultrapassado $dsSetor:";
+    $dsTpDemanda = getTextoHTMLDestacado("QUE EXIGEM EVENTOS, SALVO REAJUSTES e Afins", "red", false);
+    $assunto = "DEMANDAS A FAZER ($dsTpDemanda) com prazo de $numprazolimite dias de atividade ultrapassado $dsSetor:";
     $assunto = getSequenciaAssunto($assunto, $count);
     
     try {
@@ -1172,6 +1173,7 @@ function getMensagemPorPrazoSemAtividadeArray(&$count, $array){
             //$filtro->fasePlanilha = ;
             $filtro->vodemanda->fase = array(dominioFaseDemanda::$CD_ASSINADO . CAMPO_SEPARADOR . "N");
         }
+        //demandas com eventos, salvo aqueles que alteram valor unitario
         $colecaoTpDemanda = array_keys(dominioTipoDemandaContrato::getColecaoDemandaContratoExecucaoObrigatorio(false, false, false));
         $colecaoTpDemanda = array_values(array_diff($colecaoTpDemanda, array_keys(dominioTipoDemandaContrato::getColecaoAlteraVLUnitario())));
         $filtro->vodemanda->tpDemandaContrato = $colecaoTpDemanda;
