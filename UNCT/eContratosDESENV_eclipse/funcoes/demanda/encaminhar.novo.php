@@ -595,21 +595,25 @@ async function isFormularioValido() {
 		}
 		var temDocNESelecionado = isCheckBoxNameIdSelecionado(nmCampoIdDocumentos, "<?=dominioDocumentosDemanda::$CD_EMPENHO?>");
 		var temDocsCkDDOSelecionado = isCheckBoxNameIdSelecionado(nmCampoIdDocumentos, "<?=dominioDocumentosDemanda::$CD_DDO?>");
-		var temDocsCkTermoCienciaSelecionado = isCheckBoxNameIdSelecionado(nmCampoIdDocumentos, "<?=dominioDocumentosDemanda::$CD_TERMO_CIENCIA?>");		
+		var temDocsCkTermoCienciaSelecionado = isCheckBoxNameIdSelecionado(nmCampoIdDocumentos, "<?=dominioDocumentosDemanda::$CD_TERMO_CIENCIA?>");
+		
 		if(isTpDemandaContrato && isUsuLogadoGEAC){
-    		if(!isTermoAssinado && !temDocsCkDDOSelecionado 
-    				&& !temDocNESelecionado
-    				&& !confirm("Indicação da DDO precisa ser informada. Deseja continuar?")){
-    			focarLabel('label_doc_ck');
-    			return false;
-    		}
-
-    		if(temContratoSelecionado
-    	    		&& !temDocsCkTermoCienciaSelecionado
-    				&& !confirm("Indicação da checagem do Termo de Ciência precisa ser informada. Deseja continuar?")){
-    			focarLabel('label_doc_ck');
-    			return false;
-    		}
+    		if(!isSemImpactoFinanceiro && !isTermoAssinado){
+        		if(!temDocsCkDDOSelecionado 
+        				&& !temDocNESelecionado
+        				&& !confirm("Indicação da DDO precisa ser informada. Deseja continuar?")){
+        			focarLabel('label_doc_ck');
+        			return false;
+        		}
+    		}else{
+        		//so pergunta qd o termo tiver assinado, p diminuir o tempo de exibicao do alerta
+        		if(temContratoSelecionado
+        	    		&& !temDocsCkTermoCienciaSelecionado
+        				&& !confirm("Ausente informação de conferência do Termo de Ciência. Deseja continuar?")){
+        			focarLabel('label_doc_ck');
+        			return false;
+        		}
+        	}
 		}
 
 		//para enviar a SAFI, lembrar de manifestacao juridica
@@ -718,7 +722,7 @@ async function isFormularioValido() {
 			return false;
 		}
 				
-		if((isMater || isDemandaAumentoDespesa) && isSituacaoEmAssinatura && !isEmpenhoValido){
+		if(!isSemImpactoFinanceiro && isSituacaoEmAssinatura && !isEmpenhoValido && (isMater || isDemandaAumentoDespesa)){
 			exibirMensagem("Termo exige empenho prévio. Cadastre-o no sistema ou informe à gestão.");
 			return false;
 		}
@@ -1013,7 +1017,10 @@ function isTpdDemandaContratoAumentoDespesa(){
 	var nmCampoCheckTpDemandaContrato = '<?=$nmCampoTpDemandaContrato?>';
 	var arrayCheckSelecionado = retornarValoresCheckBoxesSelecionadosComoArray(nmCampoCheckTpDemandaContrato);		
 	var tpAumentoDespesa = '<?=dominioTipoDemandaContrato::$CD_TIPO_ACRESCIMO?>';
-	return arrayCheckSelecionado.indexOf(tpAumentoDespesa) != -1;
+	var retorno = arrayCheckSelecionado.indexOf(tpAumentoDespesa) != -1; 
+	//alert(toString(arrayCheckSelecionado) + " " + retorno);
+	//alert(retorno);
+	return retorno;
 }
 
 function isTpdDemandaContratoReajuste(){

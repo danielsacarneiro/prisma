@@ -3441,3 +3441,21 @@ function removerCamposPorId(pStrName, removerExato = false) {
         }
     }
 }
+
+function toString(dado) {
+  // Caso seja um array tradicional (numérico)
+  if (Array.isArray(dado)) {
+    return dado.join(', ');
+  }
+  
+  // Caso seja um objeto ou array chaveado
+  if (typeof dado === 'object' && dado !== null) {
+    return Object.entries(dado)
+      .map(([chave, valor]) => `${chave}: ${valor}`)
+      .join(', ');
+  }
+  
+  // Caso não seja nenhuma das estruturas acima
+  return String(dado);
+}
+
