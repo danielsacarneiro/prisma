@@ -3178,9 +3178,9 @@ function incluirTramitacaoDemandaArray($vodemandaaux, $pArray){
     $arrayNomesAtributosVOPAIAAlterar = null;
     if(isAtributoValido($incaracDemandaAdicionar)){        
         $incaracDemanda = $vodemanda->inCaracteristicas;
-        $cdisoPNCP = dominioCaracteristicasDemanda::$CD_INTEGRACAO_ISOLADA_PNCP;
-        if(!existeItemNoArrayOuString($cdisoPNCP, $incaracDemanda)){
-            $incaracDemanda = voDemanda::acrescentaValorAtributoMultiplo($incaracDemanda, );
+        $codigoPNCP = dominioCaracteristicasDemanda::$CD_INTEGRACAO_ISOLADA_PNCP;
+        if(!existeItemNoArrayOuString($codigoPNCP, $incaracDemanda)){
+            $incaracDemanda = voDemanda::acrescentaValorAtributoMultiplo($incaracDemanda, $codigoPNCP);
             $stdhash = voDemanda::getStdClassHashAtributosEntidade(voDemanda::$nmAtrInCaracteristicas, $incaracDemanda);
             $arrayNomesAtributosVOPAIAAlterar = voentidade::incluirItemArrayAtributoEspecifico($stdhash);
         }

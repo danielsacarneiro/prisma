@@ -1019,9 +1019,16 @@ function enviarRequisicaoSistemasExternosComArquivo(stdClassManterSistemasExtern
         $vodoc->setDadosVODocRegistroSistemasExternos($registro);
                 
         $votermo = $vopl;
-        if($operarComoArquivo && (!$vodoc->isDocValido() || (acessoPNCP::isServidorProducao() && $vodoc->tp != dominioTpDocumento::$CD_TP_DOC_EDITAL))){
-            throw new excecaoAtributoInvalido("Tp. documento não permitido para a publicação em sistemas externos.");
-        }        
+        if($operarComoArquivo){
+            if(!$vodoc->isDocValido()){
+                throw new excecaoAtributoInvalido("Arquivo Inválido para a publicação em sistemas externos.");
+            }
+            
+            if(acessoPNCP::isServidorProducao() && $vodoc->tp != dominioTpDocumento::$CD_TP_DOC_EDITAL){
+                throw new excecaoAtributoInvalido("Tp. documento não permitido para a publicação em sistemas externos.");
+            }            
+        }
+        
     }elseif(!$isTabelaDominio){
         throw new excecaoGenerica("Termo não reconhecido para envio sistemas externos. EndPoint selecionado '$cdEndPoint'.");
     }
@@ -1542,44 +1549,45 @@ function getCodigoContratoPNCP(vocontrato $vocontrato, $separador=".") {
     return $retorno;
 }
 
-function isCodigoContratoPNCPValido(vocontratoinfo $vocontratoinfo, $permitenulo=true) {
+function isCodigoPNCPValido(vocontratoinfo $vocontratoinfo, $permitenulo=true, $isContratacao=false) {
     $retorno = true;
     $isnulovalido = $permitenulo;
+    $codigo = $vocontratoinfo->contratoPNCP;
+    $categoria = 2;
+    if($isContratacao){
+        $categoria = 1;
+        $codigo = $vocontratoinfo->plContratacaoPNCP;
+    }
     try {
-        $array = getArrayDadosPorNumeroPNCP($vocontratoinfo->contratoPNCP);
+        $array = getArrayDadosPorNumeroPNCP($codigo);
         $cnpj = $array[0];
         $categoria = $array[1];
         $numero = $array[2];
         $ano = $array[3];
+        //$ano = intval($ano, 10);
+        $isAnoNumero = is_numeric($ano);
+        $isCdNumero = is_numeric($numero);
+        
+        //varDumpAdmin("$ano &  $numero");
         
         $isdocvalido = documentoPessoa::isDocumentoValido($cnpj);
-        $iscategoriavalida = intval($categoria) == 2;
-        $isnulovalido = $isnulovalido && !isAtributoValidoNenhum($vocontratoinfo->contratoPNCP);
+        $iscategoriavalida = intval($categoria) == $categoria;
+        $isnulovalido = $isnulovalido && !isAtributoValidoNenhum($codigo);
     } catch (Exception $e) {
         $retorno = false;
     }
     
-    return $isnulovalido || ($retorno && $isdocvalido && $iscategoriavalida);
+    $retorno = $isnulovalido || ($retorno && $isdocvalido && $iscategoriavalida && $isAnoNumero && $isCdNumero);
+        
+    return $retorno;
+}
+
+function isCodigoContratoPNCPValido(vocontratoinfo $vocontratoinfo, $permitenulo=true) {    
+    return isCodigoPNCPValido($vocontratoinfo, $permitenulo);
 }
 
 function isCodigoProcessoContratacaoPNCPValido(vocontratoinfo $vocontratoinfo, $permitenulo=true) {
-    $retorno = true;
-    $isnulovalido = $permitenulo;
-    try {
-        $array = getArrayDadosPorNumeroPNCP($vocontratoinfo->plContratacaoPNCP);
-        $cnpj = $array[0];
-        $categoria = $array[1];
-        $numero = $array[2];
-        $ano = $array[3];
-        
-        $isdocvalido = documentoPessoa::isDocumentoValido($cnpj);
-        $iscategoriavalida = intval($categoria) == 1;
-        $isnulovalido = $isnulovalido && !isAtributoValidoNenhum($vocontratoinfo->plContratacaoPNCP);
-    } catch (Exception $e) {
-        $retorno = false;
-    }
-    
-    return $isnulovalido || ($retorno && $isdocvalido && $iscategoriavalida);
+    return isCodigoPNCPValido($vocontratoinfo, $permitenulo, true);
 }
 
 function getCNPJPorNumeroContratoPNCP($contratoPNCP){
@@ -1605,6 +1613,9 @@ function getArrayDadosPorNumeroPNCP($numeroPNCP, $levantarExcecao=true){
     }
     $array = explode("-", $numeroPNCP);
     
+    if(isColecaoVazia($array) || sizeof($array)>3){
+        throw new excecaoAtributoObrigatorio("Formato Numero PNCP '$numeroPNCP' inválido.");
+    }
     //cnpj
     $retorno[] = $array[0];
     //categoria
@@ -1997,13 +2008,45 @@ function getLinkContratoTCEArray($vocontrato, $idRemessaTCEMater){
 /**
  * 
  * @param voContratoInfo $vocontratoinfo
+ */
+function isLinkPNCPValido($vocontratoinfo){
+    $iscontratovalido = isCodigoContratoPNCPValido($vocontratoinfo, false);
+    $iscontratACAOvalido = isCodigoProcessoContratacaoPNCPValido($vocontratoinfo, false);
+    //varDumpAdmin("$iscontratovalido || $iscontratACAOvalido ");
+    $retorno = $iscontratovalido || $iscontratACAOvalido;
+    return $retorno;
+}
+    
+function getLinkContratoPNCPVO($vocontratoinfo){
+    return getLinkContratoPNCPVOArray($vocontratoinfo)[0];
+}
+/**
+ * 
+ * @param voContratoInfo $vocontratoinfo
  * @return string
  */
-function getLinkContratoPNCPVO($vocontratoinfo){
-    $cnpj = getCNPJPorNumeroContratoPNCP($vocontratoinfo->contratoPNCP);
-    $anoContrato = $vocontratoinfo->anoContratoPNCP;
-    $sqContrato = $vocontratoinfo->cdContratoPNCP;    
-    return getLinkContratoPNCP($cnpj, $anoContrato, $sqContrato);
+function getLinkContratoPNCPVOArray($vocontratoinfo){
+    $iscontratovalido = isCodigoContratoPNCPValido($vocontratoinfo, false);
+    $iscontratACAOvalido = isCodigoProcessoContratacaoPNCPValido($vocontratoinfo, false);
+    
+    $contratoPNCP = $vocontratoinfo->contratoPNCP;    
+    $contratacaoPNCP = $vocontratoinfo->plContratacaoPNCP;
+    $temlinkValido = isLinkPNCPValido($vocontratoinfo);
+    if($iscontratovalido){
+        $cnpj = getCNPJPorNumeroContratoPNCP($contratoPNCP);
+        $anoContrato = $vocontratoinfo->anoContratoPNCP;
+        $sqContrato = $vocontratoinfo->cdContratoPNCP;        
+    }elseif($iscontratACAOvalido){        
+        $isContratacao = true;
+        $cnpj = getCNPJPorNumeroContratoPNCP($contratacaoPNCP);        
+        $anoContrato = $vocontratoinfo->anoPlContratacaoPNCP;
+        $sqContrato = $vocontratoinfo->cdPlContratacaoPNCP;        
+    }
+    //$retorno = false;
+    if($temlinkValido){
+        $retorno = getLinkContratoPNCP($cnpj, $anoContrato, $sqContrato, $isContratacao);
+    }
+    return array($retorno, $isContratacao);
 }
 
 /**
@@ -2013,18 +2056,23 @@ function getLinkContratoPNCPVO($vocontratoinfo){
  * @param string $sqContrato
  * @return boolean|string
  */
-function getLinkContratoPNCP($cnpj, $anoContrato, $sqContrato){
+function getLinkContratoPNCP($cnpj, $anoContrato, $sqContrato, $isContratacao=false){
     //EXEMPLO location: https://treina.pncp.gov.br/api/pncp/v1/orgaos/10000000000003/contratos/2021/1
     $urlbase = acessoPNCP::getLinkServidor(true);    
     //https://treina.pncp.gov.br/app/contratos/10572014000133/2024/14    
         
     //$retorno = $urlbase . "/app/contratos/$cnpj/$anoContrato/" . intval($sqContrato);
     
+    $link = "/app/contratos";
+    if($isContratacao){
+        $link = "/app/editais";
+    }
+    
     //https://pncp.gov.br/app/contratos/10572014000133/2026/9
     if(!isAtributoValidoNenhum($cnpj) || !isAtributoValidoNenhum($anoContrato) || !isAtributoValidoNenhum($sqContrato) ){
         $retorno = false;
     }else{
-        $retorno = $urlbase . "/app/contratos/$cnpj/$anoContrato/" . intval($sqContrato);
+        $retorno = $urlbase . $link . "/$cnpj/$anoContrato/" . intval($sqContrato);
     }    
     return $retorno;
 }
@@ -2055,7 +2103,15 @@ function isContratoPNCPFormatoValido($contratoPNCP, $levantarexcecao=true){
     return isContratoPNCPFormatoValidoLog($contratoPNCP, $levantarexcecao)[0];
 }
 
-function isContratoPNCPFormatoValidoLog($contratoPNCP, $levantarexcecao=true){
+function isContratacaoPNCPFormatoValido($contratoPNCP, $levantarexcecao=true){
+    return isContratoPNCPFormatoValidoLog($contratoPNCP, $levantarexcecao, true)[0];
+}
+
+function isContratoPNCPFormatoValidoLog($contratoPNCP, $levantarexcecao=true, $iscontratacao=false){
+    $tipovalidar = 2;
+    if($iscontratacao){
+        $tipovalidar = 1;
+    }
     $array = getArrayContratoPNCP($contratoPNCP);
     $cnpj = $array[0];
     $tipo = $array[1];
@@ -2074,7 +2130,7 @@ function isContratoPNCPFormatoValidoLog($contratoPNCP, $levantarexcecao=true){
         $conector = "<br>";
     }
     
-    if(!isAtributoValido($tipo) || intval($tipo) != 2){
+    if(!isAtributoValido($tipo) || intval($tipo) != $tipovalidar){
         $msgtemp .= $conector . "$mgcomum TIPOCÓDIGO '$tipo' inválido";
         if($levantarexcecao){
             throw new excecaoGenerica($msgtemp);

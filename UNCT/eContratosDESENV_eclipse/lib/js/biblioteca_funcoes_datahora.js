@@ -2130,9 +2130,15 @@ function verificarCampo(input) {
     }
     // Valida o texto final digitado
     if (!validarDataHoraBR(input.value)) {
-        exibirMensagem("Formato data hora inválido!");
-        input.focus();
-    } 
+		//tenta resolver
+        input.value = input.value + " 23:59";
+    }
+	
+	if (!validarDataHoraBR(input.value)) {
+	    exibirMensagem("Formato data hora inválido!");
+	    input.focus();
+	} 
+ 
 }
 
 function converterDataHTMLtoSQL(dataTexto, pSeparador='/', plevantarExcecao=true) {

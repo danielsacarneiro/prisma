@@ -327,8 +327,16 @@ function getContratoDetalhamentoParam($arrayParametro) {
     				echo " | $linkRemessaTCE";
 				}
 				
-				if(isAtributoValido($voContratoInfoPK->anoContratoPNCP)){				    
-				    $linkPNCP = getLinkTexto("PNCP", getLinkContratoPNCPVO($voContratoInfoPK), null, false, true);
+				//varDumpAdmin($voContratoInfoPK);
+				if(isLinkPNCPValido($voContratoInfoPK)){
+				    $arraylinkPNCP = getLinkContratoPNCPVOArray($voContratoInfoPK);
+				    $linkPNCP = $arraylinkPNCP[0];
+				    $isContratacaoPNCP = $arraylinkPNCP[1];
+				    $dslinkpncp = "PNCP";
+				    $linkPNCP = getLinkTexto($dslinkpncp, $linkPNCP, null, false, true);
+				    if($isContratacaoPNCP){
+				        $linkPNCP .= getTextoHTMLTagMouseOver("", "Exibindo apenas a contratação");
+				    }				    
     				echo " | $linkPNCP";
 				}						
 				

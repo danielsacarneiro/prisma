@@ -113,6 +113,7 @@ class dominioTpDocumento extends dominio {
 		$retorno = putElementoArray2NoArray1ComChaves ( $retorno, static::getColecaoATJA(false));
 		$retorno = putElementoArray2NoArray1ComChaves ( $retorno, static::getColecaoUNCT(false));
 		$retorno = putElementoArray2NoArray1ComChaves ( $retorno, static::getColecaoGCOMP(false));
+		$retorno = putElementoArray2NoArray1ComChaves ( $retorno, static::getColecaoCPL(false));
 				
 		ksort ( $retorno );
 		return $retorno;
