@@ -1657,13 +1657,14 @@ class dbDemanda extends dbprocesso {
 				throw new excecaoGenerica ( "Os campos informações complementares da demanda/contrato são obrigatórios." );
 			}
 			
+			$isconvenio = in_array ( $vocontratoInfo->tipo, dominioTipoContrato::getColecaoConvenios () );
 			if($isSituacaoPublicacao){   
 			    $isNLCC = $vocontratoInfo->cdRegramentoPL == dominioLeiRegramentoPL::$CD_LEI_14133;			    
 			    if($isNLCC && !isAtributoValidoNenhum($vocontratoInfo->plContratacaoPNCP)){
 			        //throw new excecaoAtributoObrigatorio("Informe o código da contratação PNCP.", null, $vocontratoInfo);
-			    }			    	        
-			        
-		        if(!isAtributoValidoNenhum($vocontratoInfo->contratoPEIntegrado)){
+			    }			
+
+			    if(!$isconvenio && !isAtributoValidoNenhum($vocontratoInfo->contratoPEIntegrado)){
 		            throw new excecaoAtributoObrigatorio("Informe o código do contrato registrado no PEI.", null, $vocontratoInfo);
 		        }
 		        
@@ -1671,6 +1672,16 @@ class dbDemanda extends dbprocesso {
 		            $msgExcecao = "Considerando o boletim PGE 10/2022 que sumariza o TAC e nada menciona a respeito da obrigatoriedade da publicação, pode seguir para o fechamento da demanda.
 						https://www.pge.pe.gov.br/app_themes/doc_consultiva_boletim_10_2022.pdf";
 		            throw new excecaoGenerica ( $msgExcecao );
+		        }
+		        
+		        $arrayRetornoDoc = getHTMLDocumentosContrato ( $voContratoDemandaAtualizado, true, $vodemandatram );
+		        $vodoctermo = getDocumentoContrato($vocontratoclone, dominioTpDocumento::$CD_TP_DOC_CONTRATO);
+		        //$vodoctermo = new voDocumento();
+		        $temDocPDF = $vodoctermo != null && existeArquivo($vodoctermo->getEnderecoFisico());
+		        //$vodocautdem = $arrayRetorno [4];		        
+		        //$caminhoArquivo = __DIR__ . '/pasta_especifica/arquivo.txt';
+		        if (!$temDocPDF) {
+		            throw new excecaoArquivoInexistente("Gere o documento FÍSICO, relacionando-o ao termo.");
 		        }
 		        
 		        // varDumpAdmin($vocontratoDemanda);
@@ -3558,8 +3569,9 @@ class dbDemanda extends dbprocesso {
 	        
 	        if($alterarEstagioTCE){
 	            try {
-	                acessoRemessaTCE::alterarEstagioInstrumentoJuridico($cdFuncaoSistema, array($token, $cnpj, $vocontrato));
-	            } catch (Exception $e) {
+	                acessoRemessaTCE::alterarEstagioInstrumentoJuridico($token, $cnpj, $vocontrato, dominioEstagioRemessaTCE::$CD_EM_EXECUCAO);	                
+	                //alterarEstagioInstrumentoJuridico($token, $cnpj, $vocontrato, $estagioId, $justificativa, $levantarExcecao=true){	                    
+	             } catch (Exception $e) {
 	                $vo->acrescentarMsgComplementarRetornoTela(getTextoHTMLDestacado("Erro ao alterar estágio do termo: " . $e->getMessage()), "red", false, "yellow");
 	            }
 	        }
@@ -3700,8 +3712,8 @@ class dbDemanda extends dbprocesso {
 	        //isto porque os dados de inclusao do PNC sao pegos presumindo q ja foram incluidos no remessa TCE	        
 	        $isIncluirProcessoContratacaoAutomatico = true; //isDemandaPNCPAutonomo($vo);
 	        if($isIncluirProcessoContratacaoAutomatico){
-	           $vo->acrescentarMsgComplementarRetornoTela("INCLUSÃO AUTOMÁTICA DE CONTRATAÇÃO!");
-	            
+	           $vo->acrescentarMsgComplementarRetornoTela("INCLUSÃO AUTOMÁTICA DE CONTRATAÇÃO!");	           
+	           
 	           $arraySTD = incluirContratacaoPNCP($vocontratoinfo, $registroContrato);
 	           $location = $arraySTD[1][1];
 	           $codigoPL = getCodigoRetornoPNCPFormatadoSucesso($location, $vocontratoinfo);
@@ -3718,25 +3730,28 @@ class dbDemanda extends dbprocesso {
     	                       voContratoInfo::$nmAtrPlContratacaoPNCP
     	                       , "plContratacaoPNCP"
     	                       , dominioTpDadosSQL::$CD_TP_DADO_STRING
-    	                       , $codigoPL);	               
-    	               $pArrayNmAtributosEspecificos = voentidade::incluirItemArrayAtributoEspecifico($arrayDadosatribespecifico);
+    	                       , $codigoPL);	    
+    	               $pArrayNmAtributosEspecificos = array();
+    	               $pArrayNmAtributosEspecificos = voentidade::incluirItemArrayAtributoEspecifico($arrayDadosatribespecifico, $pArrayNmAtributosEspecificos);
     	               
     	               $arrayDadosatribespecifico = array(
     	                       voContratoInfo::$nmAtrAnoPlContratacaoPNCP
     	                       , "anoPlContratacaoPNCP"
     	                       , dominioTpDadosSQL::$CD_TP_DADO_NUMERO
     	                       , $vocontratoinfo->anoPlContratacaoPNCP);
-    	               $pArrayNmAtributosEspecificos = voentidade::incluirItemArrayAtributoEspecifico($arrayDadosatribespecifico);
+    	               $pArrayNmAtributosEspecificos = voentidade::incluirItemArrayAtributoEspecifico($arrayDadosatribespecifico, $pArrayNmAtributosEspecificos);
     	               
     	               $arrayDadosatribespecifico = array(
     	                       voContratoInfo::$nmAtrCdPlContratacaoPNCP
     	                       , "cdPlContratacaoPNCP"
     	                       , dominioTpDadosSQL::$CD_TP_DADO_NUMERO
     	                       , $vocontratoinfo->cdPlContratacaoPNCP);
-    	               $pArrayNmAtributosEspecificos = voentidade::incluirItemArrayAtributoEspecifico($arrayDadosatribespecifico);
+    	               $pArrayNmAtributosEspecificos = voentidade::incluirItemArrayAtributoEspecifico($arrayDadosatribespecifico, $pArrayNmAtributosEspecificos);
+    	               
+    	               //varDumpAdmin("CAAALMA! Confirme se a alteracao especifica vai ocorrer no info.geral: <br> " . toString($pArrayNmAtributosEspecificos));
     	               
     	               $vocontratoinfo = $dbcontratoinfo->alterarVOAtributosEspecificos($vocontratoinfo, $pArrayNmAtributosEspecificos);	               
-    	               $codigoPLmsg = "'$codigoPL' ";
+    	               $codigoPLmsg = "'$codigoPL' ";    	                   	               
     	               
     	               /**INCLUI TRAMITACAO **/
     	               $msgSE = getMsgHTMLSucesso("Publicação ".$codigoPLmsg."contratação realizada com sucesso.");
@@ -3754,7 +3769,7 @@ class dbDemanda extends dbprocesso {
 	               $vo->acrescentarMsgComplementarRetornoTela("Erro ao registrar contratação PNCP em infos gerais.");
 	           }
 	           $vo->acrescentarMsgComplementarRetornoTela("Retorno API para a contratação: '$location' .");
-	           $vo->acrescentarMsgComplementarRetornoTela("Realiza novamente a operação para publicar o termo desejado.");
+	           $vo->acrescentarMsgComplementarRetornoTela("Realize novamente a operação para publicar o termo desejado.");
 	        }else{
 	            throw new excecaoErroPublicacaoPNCP("Contratação não permite publicação PNCP automática.");
 	        }	        
