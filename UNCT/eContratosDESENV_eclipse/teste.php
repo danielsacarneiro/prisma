@@ -104,8 +104,8 @@ try{
 	//$token = acessoSistemasExternos::getTokenAcessoGeral(constantes::$CD_FUNCAO_PUBLICAR_PNCP, $registro);
 	//$array = consultarContratoGeral(constantes::$CD_FUNCAO_PUBLICAR_PNCP, array($token, $registro));
 	
-	//1733098
-	//limparBlocoDocumento(1733098);
+
+	//limparBlocoDocumento(1822024);
 	
 	
 	/*$token = acessoRemessaTCE::getTokenAcesso($registrobanco);
@@ -129,10 +129,20 @@ try{
     $urlalternativa = "https://portal.tce.pe.gov.br/remessatcepe/services/licon/api/webservice/processo-licitatorios?numero=14&ano=2024&unidadeJurisdicionada=999307";*/
     
 	
-	$count = 0;
+	/*$count = 0;
 	$array = getMensagemPorPrazoSemAtividadeArray($count, array(null, array(dominioSetor::$CD_SETOR_DILC,dominioSetor::$CD_SETOR_SUAD), true, $id_user, true));
 	$msgAlerta = $array[0];
-	$colecaoAlerta = $array[1];
+	$colecaoAlerta = $array[1];*/
+	
+	
+	//$iddoc = 89127099;
+	$stdClassSEIConsultaDocumento = new stdClassSEIConsultaDocumento(null);
+	$stdClassSEIConsultaDocumento->ProtocoloDocumento = '89127099';
+	$stdClassSEIConsultaDocumento->SinRetornarBlocos = "S";
+	$str = retirarDocumentoBlocoSTDClass($stdClassSEIConsultaDocumento);
+	varDumpAdmin("retorno $str");
+
+	
 	
 	
 	?>

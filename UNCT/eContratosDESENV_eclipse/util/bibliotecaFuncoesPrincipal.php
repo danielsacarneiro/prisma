@@ -2183,6 +2183,14 @@ function isZero($float1){
     return compararFloats($float1, 0) == 0;    
 }
 
+function isMaiorQueZero($float1, $ouIgual=false){
+    $resul = compararFloats($float1, 0);
+    if($ouIgual){
+        $ouIgual = $resul == 0;
+    }
+    return  $resul == 1 || $ouIgual;
+}
+
 /**
  * Encontra o valor máximo ou mínimo em uma lista de objetos.
  * * @param array $colecao Array de instâncias de stdClass.
@@ -2342,5 +2350,31 @@ function getCdHash($string){
 function getURLServidorSistema(){
     return constantes::getURLServidor();
 }
+
+function imprimirTraceCompleto($executar=true) {
+    if($executar){    
+        // Obtém o histórico de execução ignorando os dados brutos dos argumentos para economizar memória
+        $trace = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS);
+        
+        echo "<br>=== STACK TRACE COMPLETO ===\n";        
+        foreach ($trace as $index => $passo) {
+            // Ignora a própria função de trace para não poluir o resultado
+            if ($index === 0) continue;
+            
+            // Captura a classe e o método (se existirem)
+            $classe = isset($passo['class']) ? $passo['class'] : 'N/A (Função Global ou Arquivo)';
+            $metodo = isset($passo['function']) ? $passo['function'] : 'N/A';
+            
+            // Captura o arquivo e a linha de onde partiu a chamada
+            $arquivo = isset($passo['file']) ? $passo['file'] : 'Direto no motor do PHP';
+            $linha   = isset($passo['line']) ? $passo['line'] : 'N/A';
+            
+            echo "<br>#{$index} Class/Contexto: {$classe} -> Método: {$metodo} | Linha: {$linha} | Arquivo: {$arquivo}";
+        }
+        
+        echo "============================<br>";
+    }
+}
+
 
 

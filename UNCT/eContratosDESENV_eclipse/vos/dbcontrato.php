@@ -1092,8 +1092,12 @@ class dbcontrato extends dbprocesso {
 		        
 		        $registrocontrato = $registrotemp[0];
 		        $vocontratotemp = vocontrato::getVODeRegistroBanco($registrocontrato);
-		        $dsContratoUltimaProrrog = $vocontratotemp->getCodigoContratoFormatado(true);
-		        $vo->acrescentarMsgComplementarRetornoTela("<br>Verifique se o termo anterior considerado está correto: $dsContratoUltimaProrrog");
+		        if(isContratoValido($vocontratotemp, true, false)){
+		            $dsContratoUltimaProrrog = $vocontratotemp->getCodigoContratoFormatado(true);
+		            $vo->acrescentarMsgComplementarRetornoTela("<br>Verifique se o termo anterior considerado está correto: $dsContratoUltimaProrrog");		            
+		        }else{
+		            $vo->acrescentarMsgComplementarRetornoTela(getMsgHTMLErro("<br>Termo anterior não encontrado. Confirme se as informações estão corretas."));
+		        }
 		        
 		        //varDumpAdmin($vocontratotemp);
 		        //$vocontratotemp = new vocontrato();
@@ -1141,7 +1145,7 @@ class dbcontrato extends dbprocesso {
 			if(!$naovalidadata && isAtributoValido($dtiniciovigencia)){				
 				$dtiniciocorreta = getData($vocontratotemp->dtVigenciaFinal);
 				//echooAdmin(" correta eh $dtiniciocorreta| inicio vigencia eh $dtiniciovigencia");
-				if($dtiniciocorreta != somarOuSubtrairDiasNaData($dtiniciovigencia, 1, "-")){
+				if(isAtributoValido($dtiniciocorreta) && $dtiniciocorreta != somarOuSubtrairDiasNaData($dtiniciovigencia, 1, "-")){
 					//$vocontratotemp = new vocontrato();
 					$dsContratoUltimaProrrog = $vocontratotemp->getCodigoContratoFormatado(true);
 					//$msgFuncao = getTextoHTMLDestacado(voContratoModificacao::getTituloJSP(), "black", null, "yellow");

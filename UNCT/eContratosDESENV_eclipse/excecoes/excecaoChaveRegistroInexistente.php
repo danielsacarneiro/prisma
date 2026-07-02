@@ -16,12 +16,15 @@ class excecaoChaveRegistroInexistente extends excecaoGenerica
     	$code = excecaoGenerica::$CD_EXCECAO_CHAVE_INEXISTENTE;    	
     	$str = "<br>Registro consultado inexistente";
     	
-    	$str .= " " . $vo::getTituloJSP() . getLinkPesquisa (getURLConsultaVO($vo, true), "lupa.png", true, "_blank");
+    	if($vo != null){
+    	    $str .= " " . $vo::getTituloJSP() . getLinkPesquisa (getURLConsultaVO($vo, true), "lupa.png", true, "_blank");
+    	}
+    	
     	if($message != null && $message != ""){
     		$str.= $message;
     	}
     	
-    	$str = $this->getFile() . " $str";
+    	//$str = $this->getFile() . " $str";
     
         // garante que tudo está corretamente inicializado
         //se o registro eh inexistente, nao precisa passar o VO

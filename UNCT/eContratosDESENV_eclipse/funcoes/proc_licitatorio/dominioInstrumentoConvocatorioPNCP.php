@@ -36,15 +36,15 @@ class dominioInstrumentoConvocatorioPNCP extends dominio{
     private static function getColecaoChavesModalidadeLicitacao(){
         return array(
                 dominioModalidadeProcLicitatorio::$CD_MODALIDADE_PREGAO_ELETRONICO => static::$CD_EDITAL,
-                dominioModalidadeProcLicitatorio::$CD_MODALIDADE_CONSULTOR_INDIV => static::$CD_CHAMAMENTO_PUBLICO,
+                dominioModalidadeProcLicitatorio::$CD_MODALIDADE_CONSULTOR_INDIV => static::$CD_EDITAL,
                 dominioModalidadeProcLicitatorio::$CD_MODALIDADE_LPI => static::$CD_EDITAL,
                 dominioModalidadeProcLicitatorio::$CD_MODALIDADE_LPN => static::$CD_EDITAL,
-                dominioModalidadeProcLicitatorio::$CD_MODALIDADE_SB_MENOR_CUSTO => static::$CD_CHAMAMENTO_PUBLICO,
-                dominioModalidadeProcLicitatorio::$CD_MODALIDADE_SB_QUALIDADE_CUSTO => static::$CD_CHAMAMENTO_PUBLICO,
-                dominioModalidadeProcLicitatorio::$CD_MODALIDADE_SB_QUALIDADE => static::$CD_CHAMAMENTO_PUBLICO,
-                dominioModalidadeProcLicitatorio::$CD_MODALIDADE_SQC => static::$CD_CHAMAMENTO_PUBLICO,
-                dominioModalidadeProcLicitatorio::$CD_MODALIDADE_SBOF => static::$CD_CHAMAMENTO_PUBLICO,
-                dominioModalidadeProcLicitatorio::$CD_MODALIDADE_SD => static::$CD_CHAMAMENTO_PUBLICO,
+                dominioModalidadeProcLicitatorio::$CD_MODALIDADE_SB_MENOR_CUSTO => static::$CD_EDITAL,
+                dominioModalidadeProcLicitatorio::$CD_MODALIDADE_SB_QUALIDADE_CUSTO => static::$CD_EDITAL,
+                dominioModalidadeProcLicitatorio::$CD_MODALIDADE_SB_QUALIDADE => static::$CD_EDITAL,
+                dominioModalidadeProcLicitatorio::$CD_MODALIDADE_SQC => static::$CD_EDITAL,
+                dominioModalidadeProcLicitatorio::$CD_MODALIDADE_SBOF => static::$CD_EDITAL,
+                dominioModalidadeProcLicitatorio::$CD_MODALIDADE_SD => static::$CD_EDITAL,
                 dominioModalidadeProcLicitatorio::$CD_MODALIDADE_COMPARACAO_PRECOS => static::$CD_EDITAL,
                 dominioModalidadeProcLicitatorio::$CD_MODALIDADE_CONTRATACAO_DIRETA => static::$CD_AUTORIZACAO_CONTRATACAO_DIRETA,
         );

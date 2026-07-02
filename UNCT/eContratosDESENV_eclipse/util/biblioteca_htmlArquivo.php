@@ -550,7 +550,7 @@ function getArquivoUpLoadValidoArray($idArquivo=null, $levantaExcecao = true){
 		}
 		
 		if (!isset($_FILES[$idArquivo])) {
-		    throw new excecaoArquivoInexistente("Nenhum arquivo foi enviado.");
+		    throw new excecaoArquivoInexistente(dominioFalhaUpload::$DS_UPLOAD_ERR_NO_FILE);
 		}
 		
 		$arquivo = $_FILES[$idArquivo];
@@ -1239,6 +1239,22 @@ function criarArquivo($caminhoAbsoluto, $nomeArquivo, $conteudo) {
     $log .= "Erro: Sem permissão de escrita no caminho: $caminhoFinal";
     return array($retorno,$log);
 }
+
+/**
+ * 
+ * @param string $caminhoArquivo
+ */
+function existeArquivo($caminhoArquivo){
+    //$caminhoArquivo = __DIR__ . '/pasta_especifica/arquivo.txt';
+    $retorno = true;
+    $log = "O arquivo existe!";
+    if (!(file_exists($caminhoArquivo) && is_file($caminhoArquivo))) {
+        $retorno = false;
+        $log = "O arquivo não foi encontrado.";
+    }   
+    return $retorno;
+}
+
 /**
  * Deleta um arquivo se ele existir no diretório.
  *

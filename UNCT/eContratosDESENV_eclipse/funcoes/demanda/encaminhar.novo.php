@@ -380,7 +380,10 @@ async function isFormularioValido() {
 		campoAno = document.frm_principal.<?=voDemandaTramitacao::$nmAtrAno?>;
 		var isMater = campoEspecieContrato != null && campoEspecieContrato.value == "<?=dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER?>";
 		var isTA = campoEspecieContrato != null && campoEspecieContrato.value == "<?=dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOADITIVO?>";
-		var isConvenio = campoTpContrato != null && campoTpContrato.value == "<?=dominioTipoContrato::$CD_TIPO_CONVENIO?>";
+		
+		<?=getColecaoComoVariavelJS(dominioTipoContrato::getColecaoConvenios(), "colecaoTpContratoConvenio")?>;
+		var isConvenio = campoTpContrato != null && colecaoTpContratoConvenio.indexOf(campoTpContrato.value)!= -1;
+		
 		var isApostilamentoSelecionado = campoEspecieContrato != null && campoEspecieContrato.value == "<?=dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO?>";
 		var isRERRA = campoEspecieContrato != null && campoEspecieContrato.value == "<?=dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_RERRATIFICACAO?>";
 		var isProrrog = isTpDemandaContratoPorChave('<?=dominioTipoDemandaContrato::$CD_TIPO_PRORROGACAO?>');	
@@ -436,7 +439,7 @@ async function isFormularioValido() {
 
 		var nmCampoEmpenho = '<?=vocontrato::$nmAtrNumEmpenhoContrato?>';
 		var isEmpenhoValido = isContratoEmpenhoValido(nmCampoEmpenho);
-		var isSemImpactoFinanceiro = !isEmpenhoValido;
+		var isSemImpactoFinanceiro = isConvenio || !isEmpenhoValido;
 		var isDemandaAumentoDespesa = isDemandaReajuste = false;
 		try{
 			isDemandaReajuste = isTpdDemandaContratoReajuste();
@@ -627,8 +630,14 @@ async function isFormularioValido() {
 		}
 		
 		var msgSemvistoATJA = "A demanda não possui visto jurídico.";		
-		if(!temVistoATJA && <?=getExpressaoBooleanJS(dominioSetor::$CD_SETOR_ATJA == $vo->cdSetorAtual, false, true)?> && setorDestino == "<?=dominioSetor::$CD_SETOR_SAFI?>"){		
-			exibirMensagem(msgSemvistoATJA + " Para envio à autoridade competente, verifique a necessidade de manifestação da <?=dominioSetor::$DS_SETOR_ATJA?>.");
+		if(!temVistoATJA){		
+			if(<?=getExpressaoBooleanJS(dominioSetor::$CD_SETOR_ATJA == $vo->cdSetorAtual, false, true)?> && setorDestino == "<?=dominioSetor::$CD_SETOR_SAFI?>"){		
+				exibirMensagem(msgSemvistoATJA + " Para envio à autoridade competente, verifique a necessidade de manifestação da <?=dominioSetor::$DS_SETOR_ATJA?>.");
+			}else{
+				if(setorDestino == "<?=dominioSetor::$CD_SETOR_ATJA?>" && isConvenio){		
+					exibirMensagem("Confirme o setor jurídico correto, tratando-se o termo de CONVÊNIO/afins.");
+				}
+			}
 		}
 	
 		var isAlertaATJA = isSituacaoEmAssinaturaSAFI && !temVistoATJA;

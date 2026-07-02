@@ -101,32 +101,17 @@ include_once(caminho_util."dominio.class.php");
 				static::$CD_TIPO_PROFISCO,
 		);
 	}
-	
-	/**
-	 * determina quais tp contratos tem funcionamento distinto com os campos obrigatorios em vocontratoinfo
-	 * @return string[]
-	 * @deprecated
-	 */
-	static function getColecaoAdesaoEConvenios(){
-		return array(
-				static::$CD_TIPO_CONVENIO,
-		    static::$CD_TIPO_CONVENIO_SEFAZ,
-				static::$CD_TIPO_ADESAO_SAD,
-		);
+		
+	static function getColecaoSemRepercussaoFinanceira(){
+	    return array(
+	            static::$CD_TIPO_CONVENIO,
+	            static::$CD_TIPO_CONVENIO_SEFAZ,
+	            static::$CD_TIPO_CESSAO_USO,
+	    );
 	}
 	
-	/*static function getColecaoNaoInclusaoRemessa(){
-	    return array(
-	            static::$CD_TIPO_ADESAO_SAD,
-	    );
-	}*/
-	
 	static function getColecaoConvenios(){
-		return array(
-				static::$CD_TIPO_CONVENIO,
-				static::$CD_TIPO_CONVENIO_SEFAZ,
-				static::$CD_TIPO_CESSAO_USO,
-		);
+	    return static::getColecaoSemRepercussaoFinanceira();
 	}
 	
 	static function isConvenioEAfins($tipoContrato){

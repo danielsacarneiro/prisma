@@ -66,8 +66,7 @@ class excecaoGenerica extends Exception
     	
     	if($exibirtrace && $previous != null){
     	    $message .= "<br>|TRACE: " . organizarLogTrace($previous->getTraceAsString());
-    	}
-    	    
+    	}    	    
         // garante que tudo está corretamente inicializado
         parent::__construct(get_class($this). "->". $message, $code, $previous);
     }

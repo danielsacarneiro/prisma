@@ -65,7 +65,22 @@ if($cdTela != null && $cdTela == 1){
 	        }
 	        
 	        if(isAtributoValido($trace)){
-	            $msgErro .= $conector . "TRACE:" . $trace;
+	            //$msgErro .= $conector . "TRACE:" . $trace;
+	            $pArrayDiv[] = "divTelaErro";
+	            $pArrayDiv[] = $trace;
+	            $pArrayDiv[] = "TRACE";
+	            $strerroTraceDiv = getDivHtmlExpansivelArray($pArrayDiv);
+	            
+	            /*getDivHtmlExpansivelArray($pArray){
+	                $nmDiv = $pArray[0];
+	                $conteudoDiv = $pArray[1];
+	                $titulo = $pArray[2];
+	                $visivel = $pArray[3];
+	                $class = $pArray[4];
+	                $corTexto = $pArray[5];
+	                $semTagDIVFinal = $pArray[6];*/
+	                
+	            $msgErro .= $conector . $strerroTraceDiv;
 	            $conector = "<br>";
 	        }
 	}

@@ -310,7 +310,9 @@ function setCdPregoeiro(){
 	            			onkeyup="formatarCampoData(this, event, false);" 
 	            			class="camponaoobrigatorio" 
 	            			size="10" 
-	            			maxlength="10" required> * Salvo CP e CD, que não publicam editais!.
+	            			maxlength="10" required> 
+	            			* Salvo CP e CD, que não publicam editais!.
+	            			** Aviso de manifestação de interesse também faz as vezes de Edital.
 				</TD>
         	</TR>
         	<?php

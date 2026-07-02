@@ -3604,8 +3604,7 @@ function isPermiteDtFimVigenciaTermoNula($pArray){
 		if($voContratoInfo == null){
 			throw new excecaoAtributoObrigatorio("Cadastre o contrato em ", null, new voContratoInfo());
 		}else if(!isAtributoValido($inPrazoProrrogInfo)){
-			$voContratoInfo = new voContratoInfo();
-			throw new excecaoAtributoObrigatorio("Verifique se o 'inPrazoProrrogInfo' do contrato foi corretamente indicado|" . getTextoHTMLNegrito(voContratoInfo::getTituloJSP()));
+		    throw new excecaoAtributoObrigatorio("Verifique se o 'inPrazoProrrogInfo' do contrato foi corretamente indicado.", null, $voContratoInfo);
 		}				
 	}
 	
@@ -3874,6 +3873,12 @@ function validarCaracteristicasDemandaContrato($vocontrato, $voDemanda){
     return $registro;        
 }
 
+/**
+ * 
+ * @param vocontrato $vocontrato
+ * @param voDemanda $voDemanda
+ * @param boolean $isFechamentoDemanda
+ */
 function validaDemandaContratoEvento($vocontrato, $voDemanda, $isFechamentoDemanda=false){
 	//$vocontrato = new vocontrato;
 	//$voDemanda = new voDemanda();
@@ -3900,7 +3905,9 @@ function validaDemandaContratoEvento($vocontrato, $voDemanda, $isFechamentoDeman
 	$iscontratocomeventodemanda = existePeloMenosUmItemNoArrayOuString($arrayeventoobrigatorio, $vocontrato->inCaracteristicas);		
 	
 	$isProrrog = existeItemNoArrayOuString(dominioCaracteristicasContrato::$CD_TIPO_PRORROGACAO, $vocontrato->inCaracteristicas);
-	$isdemandacomevento = $isFechamentoDemanda
+	$temValorFinanceiro = isMaiorQueZero($vocontrato->vlGlobalSQL);
+	//varDumpAdmin($temValorFinanceiro);
+	$isdemandacomevento = $temValorFinanceiro && $isFechamentoDemanda
 			&& (isAtributoValido($tpDemandaContratoTemp) 
 					&& ($isdemandacomeventodemanda || $iscontratocomeventodemanda));
 				
@@ -8323,12 +8330,13 @@ function isIncluirSistemaExterno($votermo, $funcao = null){
     }
     
     $retorno = !$isAdesaoSAD;
+    $temImpactoFinanceiro = !isConvenioEAFins($votermo);
     if($funcao == constantes::$CD_FUNCAO_PUBLICAR_TCE){
         $retornoaux = isIncluirRemessaTCE($votermo);
     }elseif($funcao == constantes::$CD_FUNCAO_PUBLICAR_PEI){
-        return !isConvenioEAFins($votermo);
+        return $temImpactoFinanceiro;
     }elseif($funcao == constantes::$CD_FUNCAO_PUBLICAR_PNCP){
-        return true;
+        return $temImpactoFinanceiro;
     }else{
         throw new excecaoAtributoInvalido("Sistema Externo '$funcao' não reconhecido para validação de inclusão.");
     }

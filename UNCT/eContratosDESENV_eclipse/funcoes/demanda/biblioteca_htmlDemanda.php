@@ -686,7 +686,7 @@ function mostrarGridDemanda($colecaoTramitacao, $isDetalhamento) {
 		$html .= "<TR>\n";
 		$html .= getInputHidden(voDemanda::$nmAtrCdSetorAtual, voDemanda::$nmAtrCdSetorAtual, $cdSetorAtual);
 		$html .= "<TH class='textoseparadorgrupocampos' halign='left' colspan='4'>\n";
-		$html .= "<DIV class='campoformulario' id='div_tramitacao'>&nbsp;&nbsp;Histórico\n";
+		$html .= "<DIV class='campoformulario' id='div_tramitacao'>&nbsp;&nbsp;Histórico ($tamanho registros)\n";
 		
 		$html .= "<TABLE id='table_tabeladados' class='tabeladados' cellpadding='0' cellspacing='0'> \n";
 		$html .= " <TBODY>  \n";
@@ -2833,29 +2833,32 @@ function getDespachoPadraoDemandaUsuarioAut($texto, $ishtml=true){
  * @param array $colecaoDocs colecao de VODocumento
  * @return string
  */
-function retirarDocDemandaBlocoSEI($colecaoDocs){    
-    $idbloco = dominioTabelas::$CD_BLOCO_SEI_ECONTI;
+function retirarDocDemandaBlocoSEI($colecaoDocs, $objWS=null){
+    $conector = "";
     if(!isColecaoVazia($colecaoDocs)){
         foreach ($colecaoDocs as $vodoc) {
             //$vodoc = new voDocumento();
             $iddoc = $vodoc->cdDocSEI;
             if($vodoc->isDocSEI()){
-                $tembloco = true;
-                $msg .= "<br>Doc. '$iddoc'";
-                /*try {
-                    retirarDocumentoBloco($idbloco, $iddoc);
-                    $msg .= "Doc. '$iddoc' removido com sucesso do bloco '$idbloco'";
-                } catch (Exception $e) {
-                    $msg .= $e->getMessage();
-                }                
-                $msg .= "<br>";*/
+                //$tembloco = true;                
+                $msg .= $conector . retirarDocumentoBlocoSTDClass($iddoc, $objWS);
+                $conector = "<br>";
+                /*$msg .= "<br>Doc. '$iddoc'";
+                
+                try {
+                 retirarDocumentoBloco($idbloco, $iddoc);
+                 $msg .= "Doc. '$iddoc' removido com sucesso do bloco '$idbloco'";
+                 } catch (Exception $e) {
+                 $msg .= $e->getMessage();
+                 }
+                 $msg .= "<br>";*/
             }            
         }        
     }    
     
-    if($tembloco){
+    /*if($tembloco){
         $msg = "Lembre-se de remover do bloco de assinatura no SEI os seguintes doc´s: $msg";
-    }
+    }*/
     return $msg;
 }
 
@@ -2893,26 +2896,24 @@ function validaFechamentoDemandaSEI($voDemanda, $dbconexaoDemandaOpcional = null
     $consulta = $dbDocumento->consultarDocumentoDemanda($filtro);
     $existedemanda = !isColecaoVazia($consulta);
     
+    $objWS = getObjetoComunicacaoSEI();
     $colecaoDemanda = array();    
     if(!$existedemanda){
         if($isDocObrigatorio && !$isDemandaJaEncerrada){
             throw new excecaoGenerica ( "Não há demanda com documentos para validar fechamento. Verifique utilizar uma situação distinta, repetindo, na sequência, a operação desejada.", 0, null, $voDemanda);
         }
     }else{
-        $colecaoDemanda = getColecaoVOEntidadeDeUMAColecaoRegistroArray(array($consulta, new voDemanda()));
-        
+        $colecaoDemanda = getColecaoVOEntidadeDeUMAColecaoRegistroArray(array($consulta, new voDemanda()));        
         //busca agora os docs relacionados a demanda para retirar do bloco de assinatura
         $arrayparam = array($consulta, new voDocumento());
         $arrayparam[6] = array(voDemanda::$nmAtrAno => $voDemanda->ano, voDemanda::$nmAtrCd => $voDemanda->cd);
         $colecaoDocs = getColecaoVOEntidadeDeUMAColecaoRegistroArray($arrayparam);
-        $log = retirarDocDemandaBlocoSEI($colecaoDocs);
+        $log = retirarDocDemandaBlocoSEI($colecaoDocs, $objWS);
         $voDemanda->acrescentarMsgComplementarRetornoTela($log);
     }    
     
     //o SEI poderá permanecer aberto se o tamanho da colecao for > 1, contando, inclusive, a demanda que se deseja fechar
-    $permiteSEIAberto = sizeof($colecaoDemanda)>1;    
-    
-    $objWS = getObjetoComunicacaoSEI();
+    $permiteSEIAberto = sizeof($colecaoDemanda)>1;   
     
     $vocontratoDemanda = $voDemanda->getContrato();
     $naoValidaDocs = existeItemNoArrayOuString(dominioCaracteristicasDemanda::$CD_NAO_VALIDA_DOCS, $voDemanda->inCaracteristicas);

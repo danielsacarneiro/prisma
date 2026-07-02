@@ -13,14 +13,14 @@ $titulo = "CONSULTAR " . voContratoInfo::getTituloJSPConsolidacao();
 setCabecalho($titulo);
 
 $filtro  = new filtroConsultarContratoConsolidacao();
-$cdOrdn = $filtro->cdOrdenacao;
-if(!isAtributoValido($cdOrdn)){
-    $filtro->cdOrdenacao = constantes::$CD_ORDEM_DECRESCENTE;
-}
 $cdAtribOrdn = $filtro->cdAtrOrdenacao;
-if(!isAtributoValido($cdAtribOrdn)){    
-    $nmatribAssinaturaAtual = $filtro->getNmAtributoConsolidado(vocontrato::$nmAtrDtAssinaturaContrato, filtroConsultarContratoConsolidacao::$NmTabContratoATUAL, filtroConsultarContratoConsolidacao::getColecaoNomeAtributosTabelaContratoConsolidada());    
-    $filtro->cdAtrOrdenacao = $nmatribAssinaturaAtual;
+if(!isAtributoValido($cdAtribOrdn)){
+    // $nmatribOrdenacaoPadrao = $filtro->getNmAtributoConsolidado(vocontrato::$nmAtrDtAssinaturaContrato, filtroConsultarContratoConsolidacao::$NmTabContratoATUAL, filtroConsultarContratoConsolidacao::getColecaoNomeAtributosTabelaContratoConsolidada());
+    $nmatribOrdenacaoPadrao = $filtro->getNmAtributoConsolidado ( vocontrato::$nmAtrDtVigenciaFinalContrato
+            , filtroConsultarContratoConsolidacao::$NmTabContratoATUAL
+            , filtroConsultarContratoConsolidacao::getColecaoNomeAtributosTabelaContratoConsolidada () );
+    $filtro->cdAtrOrdenacao = $nmatribOrdenacaoPadrao;
+    $filtro->cdOrdenacao = constantes::$CD_ORDEM_CRESCENTE;
 }
 
 //$filtro->voPrincipal = $vo;

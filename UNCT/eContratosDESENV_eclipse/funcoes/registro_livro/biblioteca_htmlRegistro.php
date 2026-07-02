@@ -433,7 +433,13 @@ function getDadosPublicacaoContratoArray($array) {
 			$vocontratoremessa->getDadosBanco($registrobanco);
 			$isIncluidoSistemaExterno = in_array($vocontratoremessa->situacao, array_keys(dominioSituacaoContratoLicon::getColecaoIncluidoSucesso()));
 			if(!$isIncluidoSistemaExterno){
-				throw new excecaoGenerica("Indique o registro do '$id' em $dsSistemaExterno ou fundamente a dispensa do cadastro.");
+			    $volicon = new voContratoLicon();
+			    if($vocontratoinfo->tipo == dominioTipoContrato::$CD_TIPO_ADESAO_SAD){
+			        $dsAdesao = "<br>Para termos '".dominioTipoContrato::$DS_TIPO_ADESAO_SAD."', incluir registro em " . $volicon->getLinkPesquisa() . " indicando:"
+			                ."<br>Situação '".dominioSituacaoContratoLicon::$Ds_SITUACAO_INCLUIDO_COM_OBS
+			                ."';<br>Observação: 'Termo não incluído por ausência de 'Tipo do Instrumento Jurídico(IJ)' no Remessa TCE.";			                
+			    }
+				throw new excecaoGenerica("Indique o registro do '$id' em $dsSistemaExterno ou fundamente a dispensa do cadastro.$dsAdesao");
 			}
 		}else{
 			if($vodemandaoriginal != null){

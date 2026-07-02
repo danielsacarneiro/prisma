@@ -173,11 +173,10 @@ function getTextoHTMLAjudaLinkDoc($isAlteracaoContrato=false){
  * 
  * @param vocontrato $voContrato vocontrato
  */
-function getHTMLDocumentoContratoPorDemandaDoc($voContrato, $tpDoc, $isVersaoResumida=false, $isAlteracaoContrato=false){
-	
+function getHTMLDocumentoContratoPorDemandaDoc($voContrato, $tpDoc, $isVersaoResumida=false, $isAlteracaoContrato=false){	
 	$vodemandatram = new voDemandaTramitacao();
 	$vodoc = getDocumentoContrato($voContrato, $tpDoc);
-	//var_dump($vodocminuta);
+
 	$temDoc = $vodoc != null;
 	if($temDoc){
 		$vodemandatram->voDoc = $vodoc;
@@ -244,7 +243,7 @@ function getHTMLDocumentoContratoPorDemandaDoc($voContrato, $tpDoc, $isVersaoRes
 		}
 	}
 	
-	return array($retorno, $temDoc);
+	return array($retorno, $temDoc, $vodoc);
 }
 
 /**
@@ -293,11 +292,19 @@ function getHTMLDocumentosContrato($voContrato, $isVersaoResumida=false, $vodema
 		$arrayretorno[2] = $temAmbosDocsAExibir;
 		$arrayretorno[3] = $temDocPDF;
 		$arrayretorno[4] = $vodoctramaut;
+		$arrayretorno[5] = $array[2];
 	
 	return $arrayretorno;
 	
 }
 
+/**
+ * 
+ * @param vocontrato $vocontrato
+ * @param string $tpDoc
+ * @param string $cdSetor
+ * @return voDocumento|void|string|array
+ */
 function getDocumentoContrato($vocontrato, $tpDoc = null, $cdSetor=null){
 	if($tpDoc == null){
 		$tpDoc = dominioTpDocumento::$CD_TP_DOC_CONTRATO;
@@ -325,6 +332,7 @@ function getDocumentoContratoArray($pArray, $retornarApenasUMDocumento=true, $db
 	$filtro->vocontrato = $vocontrato;
 	$filtro->cdSetor = $cdSetor;
 	$filtro->tp = $tpDoc;
+	
 	$filtro->situacaoExceto = dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_ARQUIVADA;
 	$filtro->cdAtrOrdenacao = vodocumento::$nmAtrAno . " DESC, " . voDocumento::$nmAtrSq . " DESC";
 	

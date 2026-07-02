@@ -345,12 +345,8 @@ class dbprocesso {
 		if ($isPorChavePrimaria) {			
 				
 			if ($retorno == "" || $retorno == null){
-				if($vo != null){
-					//$vo = new voentidade();
-					$chave = $vo->getValorChaveLogica();
-					$chave = " (CHAVE: $chave)";
-				}
-				$ex = new excecaoChaveRegistroInexistente ($this->getNomeVOEntidade() . "|DbProcesso. Consulta Chave Primária$chave");
+				$ex = new excecaoChaveRegistroInexistente ("<br>DbProcesso. Consulta Chave Primária", null, $vo);				
+				//__construct($message = "", Exception $previous = null, $vo=null, $exibirtrace = false);
 				if($this->isPrintarSQL()){
 					$ex->msgAdicional = $query;
 				}

@@ -4,6 +4,8 @@ use MongoDB\BSON\ObjectId;
 include_once (caminho_util . "bibliotecaFuncoesPrincipal.php");
 include_once (caminho_util . "dominioTabelas.php");
 include_once (caminho_util . "dominioBlocosSEI.php");
+include_once (caminho_vos. "stdClassSEIRetornoDocumento.php");
+
 
 function getServidorAPISEI(){	
     if(dominioTabelas::$IS_SERVIDOR_SEI_TREIN){
@@ -291,7 +293,6 @@ function imprimelistarUsuarioSEI($pArray=null){
         $loginEconti =$pArray[3];
     }
     
-    //dominioTabelas::$IS_SERVIDOR_SEI_TREIN = true;
     $array = listarUsuarioSEI($objWS, $idusu, $idunidadeSEI);
     foreach ($array as $stClass){
         $idusu = $stClass->IdUsuario;
@@ -570,24 +571,73 @@ function consultarProcessoSEIMais($objWS, $SEI){
 }
 
 function consultarDocumentoSEI($objWS, $numDoc, $idUnidadeUSU=null){
+    if(dominioTabelas::isServicoSEIDisponivel()){
+        
+        if(!isAtributoValido($idUnidadeUSU)){
+            $idUnidadeUSU = getIdUnidadeSEIUsuario();
+        }
+        
+        $ret = $objWS->consultarDocumento(
+                constantes::$ID_SISTEMA_SEI_ECONTI
+                , constantes::$ID_SERVICO_SEI
+                , $idUnidadeUSU
+                ,$numDoc,
+                "N",
+                "S");
+                
+    }else{
+        throw new excecaoServicoSEIIndisponivel();
+    }
+    return $ret;
+}
+
+/**
+ * 
+ * @param stdClassSEIConsultaDocumento $stdClassSEIConsultaDocumento
+ * @return stdClassSEIRetornoDocumento
+ */
+function consultarDocumentoSEIStd($stdClassSEIConsultaDocumento){
 	if(dominioTabelas::isServicoSEIDisponivel()){
-		
+	    
+	    $objWS = $stdClassSEIConsultaDocumento->objWS;
+	    if($objWS == null){
+	        $objWS = getObjetoComunicacaoSEI();
+	        $stdClassSEIConsultaDocumento->objWS = $objWS; 
+	    }
+	    
+	    $idUnidadeUSU = $stdClassSEIConsultaDocumento->IdUnidade;
 		if(!isAtributoValido($idUnidadeUSU)){
 			$idUnidadeUSU = getIdUnidadeSEIUsuario(); 
+			$stdClassSEIConsultaDocumento->IdUnidade = $idUnidadeUSU;
+		}
+		
+		if(!isAtributoSEIValido($stdClassSEIConsultaDocumento->SinRetornarAndamentoGeracao)){
+		    $stdClassSEIConsultaDocumento->SinRetornarAndamentoGeracao = "N";
+		}
+		
+		if(!isAtributoSEIValido($stdClassSEIConsultaDocumento->SinRetornarAssinaturas)){
+		    $stdClassSEIConsultaDocumento->SinRetornarAssinaturas = "S";
+		}
+		
+		if(!isAtributoSEIValido($stdClassSEIConsultaDocumento->SinRetornarBlocos)){
+		    $stdClassSEIConsultaDocumento->SinRetornarBlocos = "N";
 		}
 		
 		$ret = $objWS->consultarDocumento(
 				constantes::$ID_SISTEMA_SEI_ECONTI
 				, constantes::$ID_SERVICO_SEI
 				, $idUnidadeUSU
-				,$numDoc,
-		        "N",
-		        "S");
+		        ,$stdClassSEIConsultaDocumento->ProtocoloDocumento,
+		        $stdClassSEIConsultaDocumento->SinRetornarAndamentoGeracao,
+		        $stdClassSEIConsultaDocumento->SinRetornarAssinaturas,
+		        null,
+		        null,
+		        $stdClassSEIConsultaDocumento->SinRetornarBlocos);
 	 
 	}else{
 		throw new excecaoServicoSEIIndisponivel();
 	}
-	return $ret;
+	return new stdClassSEIRetornoDocumento($ret);
 }
 
 /**
@@ -899,7 +949,7 @@ function getLinkSEIAcessoDiretoDocumento($numDoc, $objWS = null){
 }
 
 /**
- * 
+ * usar consultarDocumentoSEIStd
  * @param string $numDoc
  * @param $objWS
  * @return stdClass
@@ -1914,7 +1964,64 @@ function limparBlocoDocumento($idbloco, $removerApenasComAutoridadeAssinante = t
     
 }
 
+/**
+ * usar retirarDocumentoBlocoAtual
+ * @param string $idbloco
+ * @param string $iddoc
+ * @param boolean $manterBloco
+ * @param array $parray
+ * @return boolean
+ */
 function retirarDocumentoBloco($idbloco, $iddoc, $manterBloco=true, $parray=null){
+    return retirarDocumentoBlocoAtual($iddoc, $idbloco, $manterBloco, $parray);
+}
+
+function retirarDocumentoBlocoSTDClass($iddoc, $objWS=null, $idUnidade=null, $manterBloco=true){
+    $stdClassSEIConsultaDocumento = new stdClassSEIConsultaDocumento(null);
+    $stdClassSEIConsultaDocumento->objWS = $objWS;
+    
+    if(!isAtributoValido($idUnidade)){
+        $idUnidade = getIdUnidadeSEIUsuario();
+    }    
+    
+    $stdClassSEIConsultaDocumento->IdUnidade = $idUnidade;
+    $stdClassSEIConsultaDocumento->ProtocoloDocumento = $iddoc;
+    $stdClassSEIConsultaDocumento->SinRetornarBlocos = "S";
+    
+    try{
+        $std = consultarDocumentoSEIStd($stdClassSEIConsultaDocumento);
+                
+        $dsdoc = $iddoc = $stdClassSEIConsultaDocumento->ProtocoloDocumento; 
+        if(isAtributoSEIValido($std->NomeArvore)){
+            $dsdoc = $iddoc . "-". $std->NomeArvore;
+        }
+        if($std->Blocos == null){
+            $log .= "O doc. '$dsdoc' não possui blocos a remover.";
+            $conector = "<br>";
+        }else{
+            $log .= sizeof($std->Blocos) . " bloco(s) encontrado(s):";
+            $conector = "<br>";
+            $arrayparam = array($stdClassSEIConsultaDocumento->objWS, $stdClassSEIConsultaDocumento->IdUnidade);
+            foreach ($std->Blocos as $stdBloco){
+                $idbloco = $stdBloco->IdBloco;
+                retirarDocumentoBlocoAtual($iddoc, $idbloco, $manterBloco, $arrayparam);
+                $log .= $conector . "Doc. '$dsdoc' removido com sucesso do bloco '$idbloco'.";
+                $conector = "<br>";
+            }            
+        } 
+        
+        $log = getMsgHTMLSucesso($log);
+    }catch(Exception $e){
+        $log .= $conector . getMsgHTMLErro("Erro ao remover doc. '$iddoc'<br>". $e->getMessage());
+    }
+    
+    return $log;
+}
+
+function retirarDocumentoBlocoAtual($iddoc, $idbloco, $manterBloco=true, $parray=null){
+    if($idbloco instanceof stdClassSEIRetornoBloco){
+        $idbloco = $idbloco->IdBloco;
+    }
     if($parray != null){
         $objWS = $parray[0];
         $idUnidade = $parray[1];
@@ -1932,6 +2039,9 @@ function retirarDocumentoBloco($idbloco, $iddoc, $manterBloco=true, $parray=null
     
     $operacao = "retirarDocumentoBloco";
     
+    if(!isAtributoSEIValido($idbloco)){
+        throw new excecaoErroSEI("Indicação do bloco obrigatória para remoção de documento!");
+    }
     //ordem de acordo com o manual SEI
     $array = array($idUnidade);
     $array[] = $idbloco;
@@ -1940,9 +2050,9 @@ function retirarDocumentoBloco($idbloco, $iddoc, $manterBloco=true, $parray=null
         $passo1 = true;
         if($manterBloco){
             $passo1 = cancelarDisponibilizacaoBlocoSEI($idbloco, $parray);
-        } 
+        }
         
-        try{        
+        try{
             $passo2 = executarComandoManual($objWS, $operacao, $array);
         } catch (Exception $erroenvio) {
             if(existeStr1NaStr2PHP("não consta no bloco", $erroenvio->getMessage())){
@@ -1963,7 +2073,6 @@ function retirarDocumentoBloco($idbloco, $iddoc, $manterBloco=true, $parray=null
     $retorno = $passo1 && $passo2 && $passo3;
     return $retorno;
 }
-
 
 function getDespachoSEI($texto, $loginusu){
     return "$texto". "\nProcesso remetido pelo usuário '$loginusu'.";

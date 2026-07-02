@@ -2500,8 +2500,7 @@ function validarPublicacaoSistemasExternos($funcao, $vo, $registro, $levantarExc
             
             $vocontratoMATER = getContratoMaterVO($vocontrato, true, false);
             if(!isAtributoValido($idSistemaExternoMater)){
-                throw new excecaoErroPublicacaoSistemasExternos($funcao, "Informe o Id. do $dsSistemaExterno do contrato MATER "
-                        . $vocontratoMATER->getTituloJSPComLinkPesquisa());
+                throw new excecaoErroPublicacaoSistemasExternos($funcao, "Informe o Id. do $dsSistemaExterno do contrato MATER ", null, $vocontratoMATER);
             }
             
             //pega termo atual
