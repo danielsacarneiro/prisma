@@ -2506,7 +2506,7 @@ function validarPublicacaoSistemasExternos($funcao, $vo, $registro, $levantarExc
             //pega termo atual
             //verificar se a consulta ja eh feita em outro local para evitar dupla consulta
             //$vocontratoatual = getVOContratoUltimoVigente($vocontrato);
-            $vocontratoatual = getVOContratoTermoAnterior($vocontrato);
+            $vocontratoatual = getVOContratoTermoAnterior($vocontrato); 
             //throw new excecaoGenerica("CAAAAAALMA " . $vocontratoatual->toString());
             
             $dtFimVigenciaTermoAtualizado = getData($vocontratoatual->dtVigenciaFinalSQL);
@@ -2515,7 +2515,10 @@ function validarPublicacaoSistemasExternos($funcao, $vo, $registro, $levantarExc
             //para o caso do termo atual estar com data diversa da atual, e prejudicar o cadastro no remessa
             $isDtFimVigenciaIgualTermoAtual = compararDatas($dtFimVigenciaTermo, $dtFimVigenciaTermoAtualizado) == 0;
             if(!$isTermoModVigencia && !$isDtFimVigenciaIgualTermoAtual){
-                throw new excecaoErroPublicacaoSistemasExternos($funcao,"Data de FIM de vigência '$dtFimVigenciaTermo' distinta daquela do termo atual '$dtFimVigenciaTermoAtualizado' $dsContratoUltimaProrrog.", null, $vocontrato);
+                throw new excecaoErroPublicacaoSistemasExternos(
+                        $funcao
+                        ,"Data de FIM de vigência '$dtFimVigenciaTermo' distinta daquela do termo atual '$dtFimVigenciaTermoAtualizado' $dsContratoUltimaProrrog."
+                        , null, $vocontrato);
             }
         }elseif($ispublicacaoPNCP){
             if(isAtributoValidoNenhum($contratoPNCP) || isAtributoValido($vocontratoinfo->anoContratoPNCP)){

@@ -97,9 +97,9 @@ Class dominioRemessaTCETpContrato extends dominio{
     	        if($temvalor){
     	            $retorno = static::$CD_CONVENIO;
     	        }    	        
-    	    }else if(isTAC($vocontrato)){
+    	    }elseif(isTAC($vocontrato)){
     	       $retorno = static::$CD_TERMO_AJUSTE_CONTAS;
-    	    }else if($vocontrato->tipo == dominioTipoContrato::$CD_TIPO_ADESAO_SAD){
+    	    }elseif($vocontrato->tipo == dominioTipoContrato::$CD_TIPO_ADESAO_SAD){
     	        $retorno = static::$CD_OUTROS;
     	    }
 	    }

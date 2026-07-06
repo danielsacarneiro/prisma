@@ -1592,7 +1592,7 @@ class dbDemandaTramitacao extends dbprocesso {
 	        , $isTramitacaoPrincipal=true
 	        , $forcarNAOalterarVOPAI=false
 	        , $levantarExcecaoSeNaoAtribuirSEI=false
-	        , $arrayNomesAtributosVOPAIAAlterar=null) { 
+	        , $arrayNomesAtributosVOPAIAAlterar=null) {
 		//se $isTramitacaoPrincipal == true, eh a primeira vez que entra no metodo e deve verificar se tem doc automatico pra incluir
 		//se for FALSE, eh porque ja passou por esse trecho e nao precisa passar de novo		
 

@@ -81,24 +81,86 @@ function isFormularioValido() {
 	return true;
 }
 
-function formataCampoAmparoLegal(pIdCampoModalidade, pIdCampoAmparoLegal) {	
-	var campoMod = getElementByIdValido(pIdCampoModalidade);
-	if(campoMod != null && isAtributoValido(campoMod.value)){
-		var campoAmparo = getElementByIdValido(pIdCampoAmparoLegal);
+function formataCampoAmparoLegalPNCP(pCdModalidade, pIdCampoAmparoLegal) {	
+	var campoAmparo = getElementByIdValido(pIdCampoAmparoLegal);
+	if(isAtributoValido(pCdModalidade)){		
 		if(campoAmparo != null){
 			var sucesso = confirm("Deseja preencher sugestão do campo Amparo Legal?");			
 			if(sucesso){
 				var msg = "Amparo legal alterado!";
-				if(campoMod.value == "002"){
+				if(pCdModalidade == 2){
 					campoAmparo.value = "005";
+				}else if(pCdModalidade == 4){
+					campoAmparo.value = "116";
 				}else{
 					msg = "Amparo legal não encontrado!";
 				}
-
 				exibirMensagem(msg);
 			}		
 		}
 	}
+}
+function formataCampoCritJulgamentoPNCP(pCdModalidade, pIdCampoCritJulgamento) {	
+	var campo = getElementByIdValido(pIdCampoCritJulgamento);
+	if(isAtributoValido(pCdModalidade)){		
+		if(campo != null){
+			var sucesso = confirm("Deseja preencher sugestão do campo Critério de Julgamento?");			
+			if(sucesso){
+				var msg = "Valor alterado!";
+				if(pCdModalidade == 4){
+					campo.value = "004";
+				}else{
+					msg = "Valor não encontrado!";
+				}
+				exibirMensagem(msg);
+			}		
+		}
+	}
+}
+
+function formataCampoModalidadePNCP(pIdCampoModEconti, pIdCampoModPNCP) {	
+	var campoModEconti = getElementByIdValido(pIdCampoModEconti);
+	var campoMod = getElementByIdValido(pIdCampoModPNCP);
+	if(isAtributoValido(campoModEconti.value)){
+		var cdModEconti = campoModEconti.value;		
+		if(campoMod != null){
+			var sucesso = true;//confirm("Deseja preencher sugestão do campo Amparo Legal?");			
+			if(sucesso){
+				var msg = "Modalidade PNCP alterada!";
+				if(cdModEconti == '<?=dominioModalidadeProcLicitatorio::$CD_MODALIDADE_SQC?>'){
+					campoMod.value = "004";
+				}else{
+					msg = "Modalidade PNCP não encontrada!";
+				}
+				exibirMensagem(msg);
+			}		
+		}
+	}
+}
+
+function formataCamposContratacaoPNCP(pEvent, pIdCampoModEconti, pIdCampoModPNCP, pIdCampoCritJulgamento, pIdCampoAmparoLegal) {
+    let tipoEvento = pEvent.type; // Retornará "change"    
+    // Captura o elemento e o valor
+    let campoChamada = pEvent.target;
+    let isCampoModChamada = campoChamada.id == pIdCampoModPNCP; 
+    let isCampoModEcontiChamada = campoChamada.id == pIdCampoModEconti;
+	
+	var campoModEconti = getElementByIdValido(pIdCampoModEconti);
+	var campoMod = getElementByIdValido(pIdCampoModPNCP);
+	var cdModEconti = null;
+	var cdMod = null;
+	if(campoMod != null && isAtributoValido(campoMod.value)){
+		cdMod = campoMod.value;
+		cdMod = +cdMod;
+	}
+	
+	if(isCampoModEcontiChamada && campoModEconti != null && isAtributoValido(campoModEconti.value)){
+		cdModEconti = campoModEconti.value;
+		//amparolegal
+		formataCampoModalidadePNCP(pIdCampoModEconti, pIdCampoModPNCP);
+	}
+	formataCampoCritJulgamentoPNCP(cdMod, pIdCampoCritJulgamento);
+	formataCampoAmparoLegalPNCP(cdMod, pIdCampoAmparoLegal);
 }
 
 function cancelar() {
@@ -317,7 +379,7 @@ function setCdPregoeiro(){
         	</TR>
         	<?php
 	        $strComboHTMLFundamentoLegal = getComponenteAmparoLegal($vo);
-	        $jsModalidade = "onChange=\"formataCampoAmparoLegal('".voProcLicitatorio::$nmAtrIdModalidadePNCP."', '".voProcLicitatorio::$nmAtrIdFundamentoLegal."');\"";
+	        $jsModalidade = "onChange=\"formataCamposContratacaoPNCP(event, '".voProcLicitatorio::$nmAtrCdModalidade."', '".voProcLicitatorio::$nmAtrIdModalidadePNCP."','".voProcLicitatorio::$nmAtrIdCriterioJulgamentoPNCP."', '".voProcLicitatorio::$nmAtrIdFundamentoLegal."');\"";
 	        $strComboHTMLModalidade = getComponenteModalidade($vo, array($jsModalidade));
 	        $strComboHTMLJulgamento = getComponenteDominioPNCP($vo, voProcLicitatorio::$nmAtrIdCriterioJulgamentoPNCP); 
 	        ?>        	
@@ -366,12 +428,15 @@ function setCdPregoeiro(){
 	            		"<?=voProcLicitatorio::$nmAtrDhEncerramento?>",
 	            		//"<?=voProcLicitatorio::$nmAtrValor?>",
 	            		"<?=voProcLicitatorio::$nmAtrDtPublicacao?>",	            		
+	            		"<?=voProcLicitatorio::$nmAtrCdPregoeiro?>",
 	            		"<?=voProcLicitatorio::$nmAtrIdFundamentoLegal?>",
 	            		"<?=voSolicCompra::$nmAtrAno?>",
 	            		"<?=voSolicCompra::$nmAtrCd?>",
 	            		];
 	            </SCRIPT>
-	            <br><INPUT type="checkbox" id="checkResponsabilidade" name="checkResponsabilidade" value="" onClick="validaFormRequiredCheckBox(this, colecaoIDCamposRequired);"> *Assumo a responsabilidade de não incluir os valores obrigatórios.	            				            
+	            <br>
+	            <INPUT type="checkbox" id="checkResponsabilidade" name="checkResponsabilidade" value="" onClick="validaFormRequiredCheckBox(this, colecaoIDCamposRequired);"> 
+	            *Assumo a responsabilidade de não incluir os valores obrigatórios.	            				            
 				</TD>
 	        </TR>	        
 <TR>

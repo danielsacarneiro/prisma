@@ -15,6 +15,8 @@ $array = $dbprocesso->consultarPorChaveTelaColecaoContratoRegistro($vo, false);
 $vo = $array[0];
 $registroDemanda = $array[1];
 
+$vocontratoinfo = new voContratoInfo();
+$vocontratoinfo->getDadosBanco($registroDemanda);
 $vocontrato = $vo->getContrato();
 
 if(!isContratoValido($vocontrato)){
@@ -25,7 +27,7 @@ $funcao = getAtributoHTMLGETouPOST("funcao");
 $forcarPublicacao = getAtributoHTMLGETouPOST("forcarPublicacao");
 
 $metodoChamado = "publicar" . $funcao;
-validarEnvioSistemasExternosPreliminar($vocontrato, $funcao);
+validarEnvioSistemasExternosPreliminar($vocontrato,$vocontratoinfo, $funcao);
 
 $registro = consultarDadosContratoSistemasExternos($vocontrato);
         

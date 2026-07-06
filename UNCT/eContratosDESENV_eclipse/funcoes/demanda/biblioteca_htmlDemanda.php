@@ -3410,19 +3410,21 @@ function getUnidadeSEIDestinoDemanda($voDemandaTramitacao){
 /**
  * @param voDemanda $vodemanda
  * @param vocontrato $vocontratoatualizado
+ * @param voContratoInfo $voContratoInfo 
+ * 
  */
-function getTextoIndicacaoSistemasExternos($vodemanda, $vocontratoatualizado=null){
-    $votermo = $vocontratoatualizado;
+function getArrayTextoIndicacaoSistemasExternos($vodemanda, $vocontratoatualizado=null, $voContratoInfo=null){
+    $votermo = $vocontratoatualizado;    
     if($votermo == null || !$votermo->isContratoValido()){
         $votermo = $vodemanda->getContrato();
     }
-    
+
     try {
-        $array = getColecaoSistemaExternosContrato($votermo);
+        $array = getColecaoSistemaExternosContrato($votermo, $voContratoInfo);
     } catch (Exception $e) {
         $votermo->dbprocesso->copiarConexao($vodemanda->dbprocesso);
         $votermo = $votermo->dbprocesso->consultarPorChaveVO($votermo);
-        $array = getColecaoSistemaExternosContrato($votermo);
+        $array = getColecaoSistemaExternosContrato($votermo, $voContratoInfo);
     }    
     
     if(!isColecaoVazia($array)){
@@ -3437,7 +3439,7 @@ function getTextoIndicacaoSistemasExternos($vodemanda, $vocontratoatualizado=nul
         $retorno = "<b>Salvo previsão contratual expressa</b>, o termo deve ser <b>OBRIGATORIAMENTE</b> enviado aos sistemas externos $listaSistemas .";
     }    
     
-    return $retorno;
+    return array($retorno,$array);
 }
 
 /**
@@ -3463,6 +3465,18 @@ function isDemandaQueGeraTermoFormalizado($vo, $vocontratoDemandaAtualizado, $le
     
     $retorno = $isContratoAssinado && !$isDemandaApenasAnaliseAlteracaoVlUnitario;
     return $retorno ;    
+}
+
+function isSituacaoDemandaPublicacaoPermitidaArray(vocontrato $vocontrato, array $arraySistemasExternos){
+    $isTCE = in_array(constantes::$CD_FUNCAO_PUBLICAR_TCE, $arraySistemasExternos);
+    $isPNCP = in_array(constantes::$CD_FUNCAO_PUBLICAR_PNCP, $arraySistemasExternos);
+    
+    $temRemessa = isAtributoValido($vocontrato->idRemessaTCE);
+    $isTCEPublicado = $vocontrato != null && $temRemessa;    
+    if(!$temRemessa){
+        $log = "Sem Registro Remessa TCE.";
+    }
+    return array($isPNCP || ($isTCE && !$isTCEPublicado), $log);
 }
 
 ?>

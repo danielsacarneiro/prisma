@@ -1104,14 +1104,14 @@ function getURLPesquisaVO($voEntidade, $nmPagina=null, $caminhoWebCompleto=false
  * @param string $imagem
  * @return string
  */
-function getLinkPesquisaVO($voEntidade, $nmPagina=null, $imagem = "lupa.png", $exibirMsgRetornoVOEntidadeDetalhes=true) {
+function getLinkPesquisaVO($voEntidade, $nmPagina=null, $imagem = "lupa.png", $exibirMsgRetornoDetalhesSucesso = true, $exibirMsgRetornoVOEntidadeDetalhes = false) {
 	$retorno = "";
 	if($voEntidade != null){
 	    $isEntidadeVazia = $voEntidade->isChaveVazia();
 	    if($isEntidadeVazia){
 	        $retorno = $voEntidade::getTituloJSP() . getLinkPesquisa (getURLConsultaVO($voEntidade, true), $imagem, true, "_blank");
 	    }else{
-	        $detalhes = $voEntidade->getMensagemDadosChave($exibirMsgRetornoVOEntidadeDetalhes);
+	        $detalhes = $voEntidade->getMensagemDadosChave($exibirMsgRetornoDetalhesSucesso, $exibirMsgRetornoVOEntidadeDetalhes);
 	        //throw new excecaoAtributoInvalido(toString($voEntidade));
 	        $retorno = getLinkPesquisa (getURLPesquisaVO($voEntidade,$nmPagina, true), $imagem, true) . $detalhes;  
 	    }

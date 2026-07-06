@@ -60,10 +60,14 @@ try{
 	$vocontratoinfo = new voContratoInfo();
 	//teste consulta PL de UJ desativada metodo $CD_ENDPOINT_LISTAR_PL
 	$vocontrato->anoContrato = 2024;
-	$vocontrato->cdContrato = 26;
-	$vocontrato->tipo = 'P';
-	$vocontrato->cdEspecie = 'TA';
-	$vocontrato->sqEspecie = 2;
+	$vocontrato->cdContrato = 9;
+	$vocontrato->tipo = 'U';
+	$vocontrato->cdEspecie = 'AP';
+	$vocontrato->sqEspecie = 8;
+	
+	$vocontrato->dtVigenciaInicial = "03/07/2026";
+	$colecao = getVOContratoTermoAnterior($vocontrato);
+	varDumpAdmin($colecao);
 	
 	//teste consulta PL pelo numero metodo $CD_ENDPOINT_CONSULTAR_PL
 	/*$vocontrato->anoContrato = 2026;
@@ -133,17 +137,7 @@ try{
 	$array = getMensagemPorPrazoSemAtividadeArray($count, array(null, array(dominioSetor::$CD_SETOR_DILC,dominioSetor::$CD_SETOR_SUAD), true, $id_user, true));
 	$msgAlerta = $array[0];
 	$colecaoAlerta = $array[1];*/
-	
-	
-	//$iddoc = 89127099;
-	$stdClassSEIConsultaDocumento = new stdClassSEIConsultaDocumento(null);
-	$stdClassSEIConsultaDocumento->ProtocoloDocumento = '89127099';
-	$stdClassSEIConsultaDocumento->SinRetornarBlocos = "S";
-	$str = retirarDocumentoBlocoSTDClass($stdClassSEIConsultaDocumento);
-	varDumpAdmin("retorno $str");
-
-	
-	
+		
 	
 	?>
 

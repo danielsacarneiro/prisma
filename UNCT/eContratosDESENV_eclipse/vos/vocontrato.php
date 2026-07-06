@@ -459,7 +459,8 @@ include_once ("voProcLicitatorio.php");
     	
     	//a validacao do remessa se dá com o fechamento da demanda
     	//para verificar se o id eh obrigatorio ou nao
-    	if(!isInclusaoSistemasExternosValida($this)){
+    	
+    	if(!isInclusaoSistemasExternosValida($this, $vocontratoinfo)){
     	   $retorno["Id.Remessa.TCE"] = $this->idRemessaTCE;
     	}  
     	

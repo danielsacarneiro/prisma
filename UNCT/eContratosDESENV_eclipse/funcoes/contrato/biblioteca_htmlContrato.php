@@ -1982,9 +1982,10 @@ function getContratoVigentePorData($vocontrato, $pDataHTML = null, $isTpVigencia
  * @param vocontrato $votermo
  * @return vocontrato
  */
-function getVOContratoTermoAnterior($votermo){
+function getVOContratoTermoAnterior($votermo, $inTrazerVigenciaFutura = true){
     if($votermo != null){
-        $registrotemp =  getContratoTermoAnterior(clone $votermo, true);
+        $registrotemp =  getContratoTermoAnterior(clone $votermo, true, $inTrazerVigenciaFutura); 
+        //varDumpAdmin($registrotemp);
         $registrocontrato = $registrotemp[0];
         $vocontratoatual = new vocontrato();
         $vocontratoatual->getDadosBanco($registrocontrato);
@@ -2002,14 +2003,15 @@ function getVOContratoTermoAnterior($votermo){
  * @param boolean $isLevantarExcecao
  * @return array
  */
-function getContratoTermoAnterior($vocontrato, $isTpVigenciaMAxSq=false, $inTrazerVigenciaFutura = false, $pDataHTMLOpcional = null, $isLevantarExcecao=true){
+function getContratoTermoAnterior($vocontrato, $isTpVigenciaMAxSq=false, $inTrazerVigenciaFutura = false, $inTrazerAssinados = true, $pDataHTMLOpcional = null, $isLevantarExcecao=true){
     if(!isAtributoValido($pDataHTMLOpcional)){
         $pDataHTMLOpcional = somarOuSubtrairDias($vocontrato->dtVigenciaInicial, 1, "-", false);
     } 
     
     $pArray = array($vocontrato, $pDataHTMLOpcional, $isTpVigenciaMAxSq, $inTrazerVigenciaFutura);
+    $pArray[7] = $inTrazerAssinados;
     try {        
-        $retorno = getContratoVigentePorArray($pArray, $isLevantarExcecao);        
+        $retorno = getContratoVigentePorArray($pArray, $isLevantarExcecao);
     } catch (excecaoChaveRegistroInexistente $e) {
         $isRerra = isTermoRerra($vocontrato);
         $incaracContrato = $vocontrato->inCaracteristicas;
@@ -5624,7 +5626,15 @@ function getValorReferencialContratoArray($vocontrato, $voContratoInfoPK = null,
 	
 	//$vocontrato = new vocontrato();
 	if($vlGlobal == null || $vlGlobal <= 0){
-		throw new excecaoAtributoObrigatorio("Valor global do contrato inválido: " . $vocontrato->getMensagemRetornoTelaSucesso());
+	    $inCaracInfo = $voContratoInfoPK->inCaracteristicas;
+	    $isSemimpactoFinanceiro = existeItemNoArrayOuString(dominioCaracteristicasContratoInfo::$CD_CONTRATO_SEM_IMPACTO_FIN, $inCaracInfo);
+	    if(!$isSemimpactoFinanceiro){
+	        $msg = "Valor global do contrato inválido.<br>Verifique se tratar de contrato com característica '"					        
+					        . dominioCaracteristicasContratoInfo::$DS_CONTRATO_SEM_IMPACTO_FIN
+					        ."' em " 
+						    . voContratoInfo::getTituloJSP();
+	        throw new excecaoAtributoObrigatorio($msg, null, $vocontrato);
+	    }		
 	}
 	//varDumpAdmin($vocontrato);
 	/*$mensagem = $vocontrato->toString() . " MESES $numMeses e " . $vocontrato->vlGlobalSQL;
@@ -7225,7 +7235,7 @@ function getEmailGestaoContratoArray($vocontrato, $registroemails=null){
 	//para o caso de ser mais de um email cadastrado
 	//$arrayEmailGestor = explode(";", $emailGestor);
 	$arrayEmailGestor = getEmailArrayFormatado($emailGestor);
-	if(false && isAtributoValido($emailFiscal)){
+	if(isAtributoValido($emailFiscal)){
 		$arrayEmailFiscal = getEmailArrayFormatado($emailFiscal);
 		$arrayEmailGestor = array_merge($arrayEmailGestor, $arrayEmailFiscal);
 	}
@@ -7948,7 +7958,7 @@ function getLinkMovimentacoesContrato($voContratoRegistro, $comcontratada=true,$
 	    }*/	    
 	    /** TRECHO DOCUMENTO **/
 	    
-	    $isDOE = $voContratoInfo->cdRegramentoPL == dominioLeiRegramentoPL::$CD_LEI_8666;
+	    $isDOE = $voContratoInfo->isPublicacaoDOE();//cdRegramentoPL == dominioLeiRegramentoPL::$CD_LEI_8666;
 	    if($isDOE){
 	        $retorno .= getImagemLink("#", "doe.png", null, "DOE");
 	    }
@@ -8298,12 +8308,13 @@ function exibirHTMLAjaxJSDivGenerico($chave, $nmfuncaojs="", $nmDiv="div_generic
 /**
  * 
  * @param vocontrato $votermo
+ * @param voContratoInfo $voContratoInfo 
  * @return string[]
  */ 
-function getColecaoSistemaExternosContrato($votermo){
-    $isPEI = isIncluirSistemaExterno($votermo, constantes::$CD_FUNCAO_PUBLICAR_PEI);
-    $isTCe = isIncluirSistemaExterno($votermo, constantes::$CD_FUNCAO_PUBLICAR_TCE);
-    $isPNCP = isIncluirSistemaExterno($votermo, constantes::$CD_FUNCAO_PUBLICAR_PNCP);
+function getColecaoSistemaExternosContrato($votermo, $voContratoInfo=null){    
+    $isPEI = isIncluirSistemaExterno($votermo, $voContratoInfo, constantes::$CD_FUNCAO_PUBLICAR_PEI);
+    $isTCe = isIncluirSistemaExterno($votermo, $voContratoInfo, constantes::$CD_FUNCAO_PUBLICAR_TCE);
+    $isPNCP = isIncluirSistemaExterno($votermo, $voContratoInfo, constantes::$CD_FUNCAO_PUBLICAR_PNCP);
     
     if($isPEI){
         $retorno[] = constantes::$CD_FUNCAO_PUBLICAR_PEI;
@@ -8312,7 +8323,11 @@ function getColecaoSistemaExternosContrato($votermo){
         $retorno[] = constantes::$CD_FUNCAO_PUBLICAR_TCE;
     }
     if($isPNCP){
-        $retorno[] = constantes::$CD_FUNCAO_PUBLICAR_PNCP . "(Salvo DOE)";
+        $retorno[] = constantes::$CD_FUNCAO_PUBLICAR_PNCP;
+    }
+    
+    if($voContratoInfo == null || !$voContratoInfo->isContratoValido() || !isAtributoValido($voContratoInfo->cdRegramentoPL)){
+        $retorno[] = getMsgHTMLErro("|(Sem info.geral)");
     }
     return $retorno;        
 }
@@ -8323,20 +8338,23 @@ function getColecaoSistemaExternosContrato($votermo){
  * @param string $funcao
  * @return boolean
  */
-function isIncluirSistemaExterno($votermo, $funcao = null){
-    $isAdesaoSAD = $votermo->tipo == dominioTipoContrato::$CD_TIPO_ADESAO_SAD;
+function isIncluirSistemaExterno($votermo, $voContratoInfo, $funcao=null){
     if(!isAtributoValido($funcao)){
         $funcao = constantes::$CD_FUNCAO_PUBLICAR_TCE;
     }
+    $isDOE = $voContratoInfo != null && $voContratoInfo->isPublicacaoDOE();
     
-    $retorno = !$isAdesaoSAD;
+    $isAdesaoSAD = $votermo->tipo == dominioTipoContrato::$CD_TIPO_ADESAO_SAD;
+    
+    //$retorno = !$isAdesaoSAD;
+    $retorno = true;
     $temImpactoFinanceiro = !isConvenioEAFins($votermo);
     if($funcao == constantes::$CD_FUNCAO_PUBLICAR_TCE){
         $retornoaux = isIncluirRemessaTCE($votermo);
     }elseif($funcao == constantes::$CD_FUNCAO_PUBLICAR_PEI){
         return $temImpactoFinanceiro;
     }elseif($funcao == constantes::$CD_FUNCAO_PUBLICAR_PNCP){
-        return $temImpactoFinanceiro;
+        return $temImpactoFinanceiro && !$isDOE;
     }else{
         throw new excecaoAtributoInvalido("Sistema Externo '$funcao' não reconhecido para validação de inclusão.");
     }
@@ -8371,8 +8389,8 @@ function isIncluirRemessaTCE($votermo){
         )
     );    
         
-    $iscadastrarlicon = ! $isAdesaoSAD &&  $isEspecieCadastrarLicon && $votermo->anoContrato >= 2013;// && !$isDispensaValorCadastroRemessaTCE;
-    //$iscadastrarlicon = $isEspecieCadastrarLicon && $votermo->anoContrato >= 2013;// && !$isDispensaValorCadastroRemessaTCE;
+    //$iscadastrarlicon = ! $isAdesaoSAD &&  $isEspecieCadastrarLicon && $votermo->anoContrato >= 2013;// && !$isDispensaValorCadastroRemessaTCE;
+    $iscadastrarlicon = $isEspecieCadastrarLicon && $votermo->anoContrato >= 2013;// && !$isDispensaValorCadastroRemessaTCE;
         
     return $iscadastrarlicon;
 }
@@ -8760,13 +8778,19 @@ function consultarDadosContratoEcontiTCE($votermo){
     return $colecao;
 }
 
+function isInclusaoSistemasExternosValida($vocontrato, $voContratoInfo){
+    return isInclusaoSistemasExternosValidaArray($vocontrato, $voContratoInfo)[1];
+}
 /**
  * 
  * @param vocontrato $vocontrato
+ * @param voContratoInfo $voContratoInfo 
  * @return boolean
  */
-function isInclusaoSistemasExternosValida($vocontrato){
-    if(isIncluirSistemaExterno($vocontrato)){
+function isInclusaoSistemasExternosValidaArray($vocontrato, $voContratoInfo){
+    $isvalida = true;
+    $isEspecieCadastrarLicon = isIncluirSistemaExterno($vocontrato, $voContratoInfo);
+    if($isEspecieCadastrarLicon){
         $colecao = consultarDadosContratoEcontiTCE($vocontrato);
         $temlicon = !isColecaoVazia($colecao);
         if($temlicon){
@@ -8776,10 +8800,10 @@ function isInclusaoSistemasExternosValida($vocontrato){
             $temliconvalido = in_array($situacao, array_keys(dominioSituacaoContratoLicon::getColecaoIncluidoSucesso()));
         }        
         if(!$temliconvalido){
-            return false;
+            $isvalida = false;
         }
     }
-    return true;
+    return array($isEspecieCadastrarLicon, $isvalida);
 }
 
 /**
@@ -8797,8 +8821,7 @@ function getTextoFundamentacaoLegalMater($vocontratoinfo,$vocontrato){
             foreach ($colecao as $chave => $descricao){
                 $retorno .= "Para a " . getMsgHTMLSucesso(dominioLeiRegramentoPL::getDescricao($chave)) . " pode ser usado ". getMsgHTMLSucesso($descricao) ."<br>";
             }
-        }
-        
+        }        
     }
     
     return $retorno;
@@ -8808,12 +8831,12 @@ function getTextoFundamentacaoLegalMater($vocontratoinfo,$vocontrato){
  *
  * @param vocontrato $vocontrato
  */
-function validarEnvioSistemasExternosPreliminar($votermo, $funcao){
+function validarEnvioSistemasExternosPreliminar($votermo,$voContratoInfo, $funcao){
     if(!isAtributoValido($funcao)){
         throw new excecaoGenerica("Indique o sistema externo para publicação!", 0, null, $votermo);
     }
     
-    if(!isFuncaoPublicacaoPNCP($funcao) && !isIncluirSistemaExterno($votermo)){
+    if(!isFuncaoPublicacaoPNCP($funcao) && !isIncluirSistemaExterno($votermo, $voContratoInfo, $funcao)){
         throw new excecaoGenerica("Termo não deve ser enviado ao sistema externo selecionado!<br>Verifique se as características do termo e da demanda estão corretas.", 0, null, $votermo);
     }
 }

@@ -1487,14 +1487,10 @@ class dbDemanda extends dbprocesso {
             
             $isTAC = isTAC($voContrato);
             $cdEspecie = $voContrato->cdEspecie;
-            /*$isEspecieCadastrarLicon = $isTAC
-             || ($cdEspecie != dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOQUITACAO
-             && (
-             existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraValorContrato()), $inCaracteristicas)
-             || existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraVigencia(false, false)),$inCaracteristicas)
-             )
-             );*/
-            $isEspecieCadastrarLicon = isIncluirSistemaExterno($voContrato);
+
+            $arrayCadastroLicon = isInclusaoSistemasExternosValidaArray($voContrato, $vocontratoInfo);
+            $isEspecieCadastrarLicon = $arrayCadastroLicon[0];
+            $isCadastroSistemasExternosValido = $arrayCadastroLicon[1];                        
             
             //conforme art 14 RESOLUÇÃO tricunal de contas pe TC Nº 231, DE 27 DE MARÇO DE 2024
             //$vocontratoInfo = new voContratoInfo();
@@ -1503,9 +1499,6 @@ class dbDemanda extends dbprocesso {
             }
             
             $iscadastrarlicon = ! $isAdesaoSAD &&  $isEspecieCadastrarLicon && $voContrato->anoContrato >= 2013;
-            $isCadastroSistemasExternosValido = isInclusaoSistemasExternosValida($voContrato);
-            //throw new excecaoAlteracaoEspecificaInvalida("aaaaarrghg $iscadastrarlicon");
-            // contratos abaixo de 2013 nao cadastramos licon
             
             //$voContrato = new vocontrato();
             if($vodemanda != null){
@@ -1637,12 +1630,12 @@ class dbDemanda extends dbprocesso {
             
             $isApost = $vocontrato!= null && $vocontrato->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO;
             $isSituacaoSistemasExternos = $vo->situacao == dominioSituacaoDemanda::$CD_SITUACAO_AGUARDANDO_LICON;
-            $isSituacaoPublicacao = $vo->situacao == dominioSituacaoDemanda::$CD_SITUACAO_EM_PUBLICACAO;
+            $isSituacaoPublicacao = $vo->situacao == dominioSituacaoDemanda::$CD_SITUACAO_EM_PUBLICACAO; 
             $isSituacaoArquivar = $vo->situacao == dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_ARQUIVADA;
             $isSituacaoFechada = isSituacaoDemandaFechada($vo->situacao);
             
             //reajuste verifica se o termo foi assinado tb
-            $vaiValidarcontrato = $isSituacaoFechada || $isProrrog || $isSituacaoSistemasExternos || $isDemandaReajuste;
+            $vaiValidarcontrato = $isSituacaoPublicacao || $isSituacaoFechada || $isSituacaoSistemasExternos || $isProrrog || $isDemandaReajuste;
             
             if($temcontrato){
                 if ($isTipoDemandaMinuta) {
@@ -1654,7 +1647,7 @@ class dbDemanda extends dbprocesso {
             }
             
             if (!isAtributoValido($tpDemandaContrato) || isColecaoVazia ( $tpDemandaContrato )) {
-                throw new excecaoGenerica ( "Os campos informações complementares da demanda/contrato são obrigatórios." );
+                throw new excecaoGenerica ( "Os campos informações complementares da demanda/contrato são obrigatórios." . toString($tpDemandaContrato));
             }
             
             $isconvenio = in_array ( $vocontratoInfo->tipo, dominioTipoContrato::getColecaoConvenios () );
@@ -2401,6 +2394,7 @@ class dbDemanda extends dbprocesso {
         $retorno [] = true;
         $retorno [] = $exAlteracaoEspecifica;
         $retorno [] = $voDemandaBase;
+        $retorno [] = $vocontratoInfo;        
         
         //throw new excecaoGenerica("CALMA2");
         return $retorno;
@@ -2478,6 +2472,8 @@ class dbDemanda extends dbprocesso {
         
         $arrayValidacao = $this->validarAlteracaoMais ( $vo, $vocontratoatualizado, $vodemandatram ,$isAlteracaoTelaDemanda);
         $voDemandaBase = $arrayValidacao[2];
+        $voContratoInfo = $arrayValidacao[3]; 
+        
         $isSituacaoNovaFechada = $voDemandaBase != null && isSituacaoDemandaFechada ($vo->situacao) && !isSituacaoDemandaFechada ($voDemandaBase->situacao);
         $isSituacaoPublicacao = $vo->situacao == dominioSituacaoDemanda::$CD_SITUACAO_EM_PUBLICACAO;
         $isSituacaoPublicacaoNova = $voDemandaBase != null && $voDemandaBase->situacao != dominioSituacaoDemanda::$CD_SITUACAO_EM_PUBLICACAO && $isSituacaoPublicacao;
@@ -2493,7 +2489,8 @@ class dbDemanda extends dbprocesso {
             try {
                 
                 if ($isSituacaoPublicacaoNova){
-                    $despacho = getTextoIndicacaoSistemasExternos($vo, $vocontratoatualizado);
+                    $arrayTextoPub = getArrayTextoIndicacaoSistemasExternos($vo, $vocontratoatualizado, $voContratoInfo);
+                    $despacho = $arrayTextoPub[0];
                     /**INCLUI TRAMITACAO INFORMANDO OS SISTEMAS A PUBLICAR**/
                     $vodemandaaux = $vo->getNovaTramitacao();
                     $vodemandaaux->cdSetorOrigem = $vo->cdSetorAtual;
@@ -2502,6 +2499,17 @@ class dbDemanda extends dbprocesso {
                     $log = incluirTramitacaoDemandaArray($vodemandaaux, array($vo->getRegistroBancodeVOEntidade(), $this, false));
                     $vo->acrescentarMsgComplementarRetornoTela($log);
                     /**INCLUI TRAMITACAO INFORMANDO OS SISTEMAS A PUBLICAR**/
+                    
+                    $arraySistemasExternos = $arrayTextoPub[1];
+                    $arraySituacao = isSituacaoDemandaPublicacaoPermitidaArray($vocontratoatualizado, $arraySistemasExternos);
+                    $permiteSitPublicacao = $arraySituacao[0];
+                    if(!$permiteSitPublicacao){
+                        $logSituacao = $arraySituacao[1];
+                        $msg = "Situação ".dominioSituacaoDemanda::getDescricao($vo->situacao)." NÃO permitida!" . $logSituacao;
+                        $msg .= "<br>Alterando situação para " . dominioSituacaoDemanda::$DS_SITUACAO_DEMANDA_EM_ANDAMENTO;
+                        $vo->acrescentarMsgComplementarRetornoTela(getMsgHTMLErro($msg));
+                        $vo->situacao = dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_EM_ANDAMENTO;
+                    }
                 }
                 
                 // so altera o contrato se vier da tela de alteracao de demanda
@@ -3562,8 +3570,10 @@ class dbDemanda extends dbprocesso {
                     $registro[vocontrato::$nmAtrIdRemessaTCE] = $idContratoSistemaExterno;
                     acessoSistemasExternos::inserirDocumentoInstrumentoJuridicoGeral($cdFuncaoSistema, array($token, $cnpj, $registro, $vodoc));
                 }catch (Exception $e){
-                    $vo->acrescentarMsgComplementarRetornoTela(getTextoHTMLDestacado("Erro ao inserir documento do termo: " . $e->getMessage()), "red", false, "yellow");
+                    $vo->acrescentarMsgComplementarRetornoTela(getTextoHTMLDestacado("Erro ao inserir documento do termo: " . $e->getMessage(), "red", false, "yellow"));
                 }
+            }else{
+                $vo->acrescentarMsgComplementarRetornoTela(getTextoHTMLDestacado("Envio do doc. físico de forma simultânea aos dados via API.", "red", false, "yellow"));
             }
             
             if($alterarEstagioTCE){

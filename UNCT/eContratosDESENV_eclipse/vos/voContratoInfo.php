@@ -956,5 +956,9 @@ Class voContratoInfo extends voentidade{
 	    return constantes::$NM_IMAGEM_LOGO_SISTEMA_VERMELHO;
 	}
 	
+	function isPublicacaoDOE(){
+	    return $this->cdRegramentoPL == dominioLeiRegramentoPL::$CD_LEI_8666;
+	}
+	
 }
 ?>

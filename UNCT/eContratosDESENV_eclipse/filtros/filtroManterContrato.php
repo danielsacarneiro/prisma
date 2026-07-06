@@ -870,7 +870,6 @@ class filtroManterContrato extends filtroManter {
 		//data de vigencia tem preferencia sobre o vigenciaMaiorSq pois ja o leva em consideracao dentro de sua query
 		$isTrazerMaiorSqVigente = $this->isTpVigenciaMAxSq;
 		$trazerVigFutura = $this->inTrazerVigenciaFutura;
-		//varDumpAdmin( " VIGENCIA FUTURA " . $trazerVigFutura);
 		
 		//tem 2 ifs a seguir por conta dos filtros que sao usados em 2 lugares
 		if ($this->dtVigencia != null) {

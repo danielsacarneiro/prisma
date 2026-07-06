@@ -1210,9 +1210,10 @@ class voentidade extends multiplosConstrutores {
 	 * Serve para indicar na tela de mensagem o link direto para a funcao especifica
 	 * @return string
 	 */
-	function getTituloJSPComLinkPesquisa($exibirMsgRetornoVOEntidadeDetalhes=true) {
+	function getTituloJSPComLinkPesquisa($exibirMsgRetornoDetalhesSucesso = false, $exibirMsgRetornoVOEntidadeDetalhes = false) {
 	    $retorno = $this->getTituloJSP();
-	    $retorno .= getLinkPesquisaVO($this, null, "lupa.png", $exibirMsgRetornoVOEntidadeDetalhes);	    
+	    $retorno .= getLinkPesquisaVO($this, null, "lupa.png", $exibirMsgRetornoDetalhesSucesso, $exibirMsgRetornoVOEntidadeDetalhes);
+	    
 	    return $retorno;
 	}
 	
@@ -1458,12 +1459,16 @@ class voentidade extends multiplosConstrutores {
 	 * usada para exibir de forma mais direta o id da entidade
 	 * @return string
 	 */
-	function getMensagemDadosChave($exibirMsgRetornoVOEntidadeDetalhes = false) {
-	    $retorno = $this->getMsgComplementarRetornoTela();
+	function getMensagemDadosChave($exibirMsgRetornoDetalhesSucesso = true, $exibirMsgRetornoVOEntidadeDetalhes = false) {
+	    if($exibirMsgRetornoVOEntidadeDetalhes){
+	        $retorno = $this->getMensagemInfoRegistroTelaSucesso();
+	    }
+	    
 	    $hashatributos = $this->getHashAtributosEntidade();
 	    if($exibirMsgRetornoVOEntidadeDetalhes && isAtributoValido($hashatributos)){
+	    //if($exibirMsgRetornoVOEntidadeDetalhes && isAtributoValido($hashatributos)){
 	        $conector = "/";
-	        $retorno = "";
+	        //$retorno = "";
 	        foreach ($hashatributos as $stdClass){
 	            $ischave = $stdClass->isChave;
 	            if($ischave){
@@ -1475,9 +1480,8 @@ class voentidade extends multiplosConstrutores {
 	                }
 	                $retorno.= $vlatributo  . $conector;
 	            }
-	        }
-	        
-	        $retorno = removerUltimaString($conector, $retorno);
+	        }	        
+	        $retorno = removerUltimaString($conector, $retorno);	        
 	    }/*else{
 	        $this->acrescentarMsgComplementarRetornoTela(getMsgHTMLErro("Implemente o método 'HashAtributos' da entidade para exibi-los."));
 	    }*/
