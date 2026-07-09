@@ -1,0 +1,38 @@
+$(".tile").hover(
+	function () {
+		$(this).addClass("passouporcima");
+	},
+	function () {
+		$(this).removeClass("passouporcima");}
+		);
+
+/*$(".tile").mousedown(function () {
+    $(this).addClass("selecionado");
+});
+
+$(".tile").mouseup(function () {
+    $(this).removeClass("selecionado");
+});
+$(".tile").mouseleave(function () {
+    $(this).removeClass("selecionado");
+});
+
+$(".tile").click(function () {
+    $(this).addClass("selecionado");
+	alert('ok');
+});
+
+$(function () {
+    var maiorLinha = 0;
+    $(".container .linha").each(function () {
+        var larguraLinha = 0;
+        $(this).children(".tile").each(function () {
+            larguraLinha += $(this).width();
+            larguraLinha += 2*parseInt($(this).css("margin-right").toString().replace("px", ""));
+        });
+        if (larguraLinha > maiorLinha)
+            maiorLinha = larguraLinha+5;
+    });
+    $(".container").css("width", maiorLinha.toString() + "px");
+});*/
+

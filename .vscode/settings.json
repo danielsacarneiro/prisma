@@ -1,0 +1,8 @@
+{
+    "files.exclude": {
+        "UNCT/eContratosDESENV_eclipse/Documentos/": true,
+        "UNCT/eContratosDESENV_eclipse/PDFs/": true,
+        "**/.git": true,
+        // Outras exclusões que você possa querer adicionar
+    }
+}

@@ -1,0 +1,226 @@
+what,kind,bundleId,bundleVersion,description,time
+started,bundle,org.eclipse.php.core,2.2.1.v20101001-2300,"org.eclipse.php.core",1745940644289
+started,bundle,org.eclipse.php.debug.ui,2.2.0.v20101001-2300,"org.eclipse.php.debug.ui",1745940644289
+started,bundle,org.eclipse.php.ui,2.2.1.v20101001-2300,"org.eclipse.php.ui",1745940644289
+started,bundle,org.eclipse.search,3.6.0.v20100520-0800,"org.eclipse.search",1745940644289
+started,bundle,org.eclipse.team.core,3.5.101.R36x_v20110203-1036,"org.eclipse.team.core",1745940644289
+started,bundle,org.eclipse.ui,3.6.2.M20110203-1100,"org.eclipse.ui",1745940644289
+started,bundle,org.eclipse.ui.editors,3.6.1.r361_v20100825-0800,"org.eclipse.ui.editors",1745940644289
+started,bundle,org.eclipse.ui.forms,3.5.2.r36_v20100702,"org.eclipse.ui.forms",1745940644289
+started,bundle,org.eclipse.ui.ide,3.6.2.M20101201-0800,"org.eclipse.ui.ide",1745940644289
+started,bundle,org.eclipse.ui.net,1.2.100.I20100505-1245,"org.eclipse.ui.net",1745940644305
+started,bundle,org.eclipse.ui.views,3.5.1.M20110202-0800,"org.eclipse.ui.views",1745940644305
+started,bundle,org.eclipse.ui.workbench,3.6.2.M20110210-1200,"org.eclipse.ui.workbench",1745940644305
+started,bundle,org.eclipse.ui.workbench.texteditor,3.6.1.r361_v20100714-0800,"org.eclipse.ui.workbench.texteditor",1745940644305
+started,bundle,org.eclipse.wst.common.project.facet.core,1.4.102.v201008170019,"org.eclipse.wst.common.project.facet.core",1745940644305
+started,bundle,org.eclipse.wst.common.uriresolver,1.1.401.v201004280700,"org.eclipse.wst.common.uriresolver",1745940644305
+started,bundle,org.eclipse.wst.css.core,1.1.402.v201102031915,"org.eclipse.wst.css.core",1745940644305
+started,bundle,org.eclipse.wst.css.ui,1.0.502.v201101122002,"org.eclipse.wst.css.ui",1745940644305
+started,bundle,org.eclipse.wst.dtd.core,1.1.401.v201101122255,"org.eclipse.wst.dtd.core",1745940644305
+started,bundle,org.eclipse.wst.dtd.ui,1.0.500.v201004290328,"org.eclipse.wst.dtd.ui",1745940644305
+started,bundle,org.eclipse.wst.html.core,1.1.404.v201101190004,"org.eclipse.wst.html.core",1745940644305
+started,bundle,org.eclipse.wst.html.ui,1.0.504.v201101122108,"org.eclipse.wst.html.ui",1745940644321
+started,bundle,org.eclipse.wst.internet.cache,1.0.400.v201004280700,"org.eclipse.wst.internet.cache",1745940644321
+started,bundle,org.eclipse.wst.jsdt.core,1.1.4.v201102102045,"org.eclipse.wst.jsdt.core",1745940644321
+started,bundle,org.eclipse.wst.jsdt.manipulation,1.0.200.v201004150600,"org.eclipse.wst.jsdt.manipulation",1745940644321
+started,bundle,org.eclipse.wst.jsdt.ui,1.1.4.v201102160540,"org.eclipse.wst.jsdt.ui",1745940644321
+started,bundle,org.eclipse.wst.jsdt.web.core,1.0.304.v201102160550,"org.eclipse.wst.jsdt.web.core",1745940644321
+started,bundle,org.eclipse.wst.jsdt.web.ui,1.0.304.v201012160349,"org.eclipse.wst.jsdt.web.ui",1745940644321
+started,bundle,org.eclipse.wst.sse.core,1.1.504.v201102160550,"org.eclipse.wst.sse.core",1745940644321
+started,bundle,org.eclipse.wst.sse.ui,1.2.3.v201102102045,"org.eclipse.wst.sse.ui",1745940644321
+started,bundle,org.eclipse.wst.validation,1.2.201.v201101270100,"org.eclipse.wst.validation",1745940644321
+started,bundle,org.eclipse.wst.xml.core,1.1.503.v201102102045,"org.eclipse.wst.xml.core",1745940644321
+started,bundle,org.eclipse.wst.xml.ui,1.1.103.v201101122108,"org.eclipse.wst.xml.ui",1745940644321
+started,bundle,org.eclipse.wst.xsl.core,1.1.0.v201004290328,"org.eclipse.wst.xsl.core",1745940644321
+started,bundle,org.eclipse.wst.xsl.exslt.core,1.0.0.v201005240426,"org.eclipse.wst.xsl.exslt.core",1745940644336
+os,sysinfo,,,"win32",1745940644336
+arch,sysinfo,,,"x86_64",1745940644336
+ws,sysinfo,,,"win32",1745940644336
+locale,sysinfo,,,"en_US",1745940644336
+processors,sysinfo,,,"4",1745940644336
+java.runtime.name,sysinfo,,,"Java(TM) SE Runtime Environment",1745940644336
+java.runtime.version,sysinfo,,,"1.8.0_451-b10",1745940644336
+java.specification.name,sysinfo,,,"Java Platform API Specification",1745940644336
+java.specification.vendor,sysinfo,,,"Oracle Corporation",1745940644336
+java.specification.version,sysinfo,,,"1.8",1745940644336
+java.vendor,sysinfo,,,"Oracle Corporation",1745940644336
+java.version,sysinfo,,,"1.8.0_451",1745940644336
+java.vm.info,sysinfo,,,"mixed mode",1745940644336
+java.vm.name,sysinfo,,,"Java HotSpot(TM) 64-Bit Server VM",1745940644336
+java.vm.specification.name,sysinfo,,,"Java Virtual Machine Specification",1745940644336
+java.vm.specification.vendor,sysinfo,,,"Oracle Corporation",1745940644336
+java.vm.specification.version,sysinfo,,,"1.8",1745940644336
+java.vm.vendor,sysinfo,,,"Oracle Corporation",1745940644336
+java.vm.version,sysinfo,,,"25.451-b10",1745940644336
+started,bundle,org.eclipse.wst.common.frameworks,1.2.0.v201003040800,"org.eclipse.wst.common.frameworks",1745940644493
+started,bundle,org.eclipse.mylyn.commons.ui,3.4.0.v20100608-0100-e3x,"org.eclipse.mylyn.commons.ui",1745940644977
+started,bundle,org.eclipse.mylyn.bugzilla.core,3.4.2.v20100902-0100-e3x,"org.eclipse.mylyn.bugzilla.core",1745940645039
+started,bundle,org.eclipse.mylyn.bugzilla.ui,3.4.3.v20110131-0100-e3x,"org.eclipse.mylyn.bugzilla.ui",1745940645071
+started,bundle,org.eclipse.mylyn.context.core,3.4.1.v20100909-0100-e3x,"org.eclipse.mylyn.context.core",1745940645149
+started,bundle,org.eclipse.mylyn.context.ui,3.4.2.v20110131-0100-e3x,"org.eclipse.mylyn.context.ui",1745940645180
+started,bundle,org.eclipse.mylyn.tasks.ui,3.4.3.v20110131-0100-e3x,"org.eclipse.mylyn.tasks.ui",1745940645305
+started,bundle,org.eclipse.mylyn.team.ui,3.4.3.v20110131-0100-e3x,"org.eclipse.mylyn.team.ui",1745940645305
+started,bundle,org.eclipse.php.debug.daemon,2.2.0.v20101001-2300,"org.eclipse.php.debug.daemon",1745940645305
+started,bundle,org.eclipse.update.scheduler,3.2.300.v20100512,"org.eclipse.update.scheduler",1745940645321
+started,bundle,org.eclipse.jsch.core,1.1.200.I20100505-1245,"org.eclipse.jsch.core",1745940645383
+started,bundle,org.eclipse.php.server.core,2.2.0.v20101001-2300,"org.eclipse.php.server.core",1745940645399
+started,bundle,org.eclipse.update.configurator,3.3.100.v20100512,"org.eclipse.update.configurator",1745940645461
+started,bundle,org.eclipse.update.core,3.2.402.R36x_v20100629,"org.eclipse.update.core",1745940645461
+started,bundle,org.eclipse.php.debug.core,2.2.0.v20101001-2300,"org.eclipse.php.debug.core",1745940645618
+started,bundle,org.eclipse.team.cvs.core,3.3.301.R36x_v20110119-0815,"org.eclipse.team.cvs.core",1745940646008
+started,bundle,org.eclipse.team.ui,3.5.102.R36x_v20110203-1036,"org.eclipse.team.ui",1745940646024
+started,bundle,org.eclipse.ui.console,3.5.0.v20100526,"org.eclipse.ui.console",1745940646039
+started,bundle,org.eclipse.team.cvs.ui,3.3.302.R36x_v20110203-1036,"org.eclipse.team.cvs.ui",1745940646118
+deactivated,workbench,org.eclipse.ui.workbench,3.6.2.M20110210-1200,"",1745940698258
+activated,workbench,org.eclipse.ui.workbench,3.6.2.M20110210-1200,"",1745940701555
+opened,editor,org.eclipse.php.ui,2.2.1.v20101001-2300,"org.eclipse.php.editor",1745940702149
+activated,editor,org.eclipse.php.ui,2.2.1.v20101001-2300,"org.eclipse.php.editor",1745940702212
+executed,command,org.eclipse.ui.ide,3.6.2.M20101201-0800,"org.eclipse.ui.navigate.openResource",1745940702212
+deactivated,workbench,org.eclipse.ui.workbench,3.6.2.M20110210-1200,"",1745940705227
+executed,command,org.eclipse.ui,3.6.2.M20110203-1100,"org.eclipse.ui.edit.findReplace",1745940705305
+activated,workbench,org.eclipse.ui.workbench,3.6.2.M20110210-1200,"",1745940714056
+executed,command,org.eclipse.ui.workbench.texteditor,3.6.1.r361_v20100714-0800,"org.eclipse.ui.edit.text.goto.lineStart",1745940716699
+executed,command,org.eclipse.ui.workbench.texteditor,3.6.1.r361_v20100714-0800,"org.eclipse.ui.edit.text.goto.lineStart",1745940716821
+started,bundle,org.eclipse.ltk.core.refactoring,3.5.101.r362_v20101117-0800,"org.eclipse.ltk.core.refactoring",1745940727493
+executed,command,org.eclipse.ui.workbench.texteditor,3.6.1.r361_v20100714-0800,"org.eclipse.ui.edit.text.goto.lineStart",1745940728290
+executed,command,org.eclipse.ui.workbench.texteditor,3.6.1.r361_v20100714-0800,"org.eclipse.ui.edit.text.goto.lineStart",1745940728431
+executed,command,org.eclipse.ui,3.6.2.M20110203-1100,"org.eclipse.ui.edit.cut",1745940730259
+executed,command,org.eclipse.ui.workbench.texteditor,3.6.1.r361_v20100714-0800,"org.eclipse.ui.edit.text.goto.lineEnd",1745940731572
+executed,command,org.eclipse.ui.workbench.texteditor,3.6.1.r361_v20100714-0800,"org.eclipse.ui.edit.text.goto.lineStart",1745940733822
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=58509, length=11>",1745940734228
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=59219, length=11>",1745940734243
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=60542, length=9>",1745940734259
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=60645, length=10>",1745940734275
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=60737, length=5>",1745940734290
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=60835, length=5>",1745940734306
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=60935, length=10>",1745940734322
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=60994, length=10>",1745940734337
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=61046, length=2>",1745940734353
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=61137, length=10>",1745940734368
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=61191, length=5>",1745940734384
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=61230, length=5>",1745940734400
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=61872, length=3>",1745940734415
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=62201, length=3>",1745940734431
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=62292, length=3>",1745940734431
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=62574, length=3>",1745940734450
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=62985, length=10>",1745940734462
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=63044, length=10>",1745940734462
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=63096, length=2>",1745940734478
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=63357, length=5>",1745940734494
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=63425, length=5>",1745940734509
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=63496, length=5>",1745940734509
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=63569, length=5>",1745940734525
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=63642, length=5>",1745940734540
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=63714, length=5>",1745940734556
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=63784, length=5>",1745940734572
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=63862, length=5>",1745940734587
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=63940, length=5>",1745940734587
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=64010, length=5>",1745940734603
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=64082, length=5>",1745940734618
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=64153, length=5>",1745940734634
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=64224, length=5>",1745940734634
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=64296, length=5>",1745940734650
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=64375, length=5>",1745940734665
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=64451, length=5>",1745940734681
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=64529, length=5>",1745940734697
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=64602, length=5>",1745940734697
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=64676, length=5>",1745940734712
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=64755, length=5>",1745940734728
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=64836, length=5>",1745940734743
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=64918, length=5>",1745940734743
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=65002, length=5>",1745940734759
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=65076, length=5>",1745940734775
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=65153, length=5>",1745940734790
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=65224, length=5>",1745940734790
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=65301, length=5>",1745940734806
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=65378, length=5>",1745940734822
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=65447, length=5>",1745940734837
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=65521, length=5>",1745940734837
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=65601, length=5>",1745940734868
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=65685, length=5>",1745940734868
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=65946, length=5>",1745940734884
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=66017, length=5>",1745940734900
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=66090, length=5>",1745940734915
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=66158, length=5>",1745940734931
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=66240, length=5>",1745940734947
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=66311, length=5>",1745940734947
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=66388, length=5>",1745940734962
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=66466, length=5>",1745940734978
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=66532, length=11>",1745940734993
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=66937, length=5>",1745940734993
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=67147, length=5>",1745940735009
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=67318, length=5>",1745940735025
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=67535, length=5>",1745940735040
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=67749, length=5>",1745940735040
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=67994, length=5>",1745940735056
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=68235, length=5>",1745940735072
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=68427, length=5>",1745940735072
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=68630, length=5>",1745940735087
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=68926, length=5>",1745940735103
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=69084, length=5>",1745940735118
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=69287, length=5>",1745940735118
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=69446, length=5>",1745940735134
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=69603, length=5>",1745940735150
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=69768, length=5>",1745940735165
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=69935, length=5>",1745940735165
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=70102, length=5>",1745940735181
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=70273, length=5>",1745940735197
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=70440, length=5>",1745940735212
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=70599, length=5>",1745940735228
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=70760, length=5>",1745940735228
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=70918, length=5>",1745940735243
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=71162, length=5>",1745940735259
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=71359, length=5>",1745940735275
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=71570, length=5>",1745940735290
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=71728, length=5>",1745940735306
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=72861, length=11>",1745940735306
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=73108, length=11>",1745940735322
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=73744, length=5>",1745940735337
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=73831, length=11>",1745940735353
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=73988, length=5>",1745940735368
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=74163, length=10>",1745940735368
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=74310, length=11>",1745940735384
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=74665, length=11>",1745940735400
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=74861, length=2>",1745940735400
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=75288, length=5>",1745940735415
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=76479, length=5>",1745940735431
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=78125, length=5>",1745940735447
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=80161, length=5>",1745940735447
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=80534, length=4>",1745940735462
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=80949, length=5>",1745940735478
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=81192, length=11>",1745940735493
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=81331, length=12>",1745940735509
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=82030, length=5>",1745940735509
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=82216, length=11>",1745940735525
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=82435, length=11>",1745940735540
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=82597, length=3>",1745940735556
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=84007, length=11>",1745940735556
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=84077, length=11>",1745940735572
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=84139, length=20>",1745940735587
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=86292, length=5>",1745940735603
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=86374, length=5>",1745940735603
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=89235, length=5>",1745940735618
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=89472, length=5>",1745940735634
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=90164, length=5>",1745940735634
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=90229, length=5>",1745940735665
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=90794, length=8>",1745940735665
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=92332, length=10>",1745940735681
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=92463, length=3>",1745940735697
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=92721, length=10>",1745940735712
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=92991, length=5>",1745940735712
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=93225, length=5>",1745940735728
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=93306, length=5>",1745940735743
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=93450, length=5>",1745940735759
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=93527, length=5>",1745940735759
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=93607, length=5>",1745940735775
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=93691, length=5>",1745940735790
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=94275, length=5>",1745940735806
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=97694, length=3>",1745940735822
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=99003, length=3>",1745940735822
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=57970, length=11>",1745940736197
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=58122, length=11>",1745940736212
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=58509, length=11>",1745940736228
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=59219, length=11>",1745940736243
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=59485, length=11>",1745940736263
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=60042, length=11>",1745940736275
+error,log,,,"org.eclipse.dltk.core.ModelException: AST node can not be found for the given source range: <offset=60130, length=9>",1745940736290

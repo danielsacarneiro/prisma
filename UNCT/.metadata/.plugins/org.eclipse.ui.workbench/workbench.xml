@@ -1,0 +1,461 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<workbench progressCount="43" version="2.0">
+<workbenchAdvisor/>
+<window height="768" maximized="true" width="1024" x="104" y="104">
+<fastViewData fastViewLocation="1024"/>
+<perspectiveBar>
+<itemSize x="160"/>
+</perspectiveBar>
+<coolbarLayout locked="0">
+<coolItem id="group.file" itemType="typeGroupMarker"/>
+<coolItem id="org.eclipse.ui.workbench.file" itemType="typeToolBarContribution" x="122" y="22"/>
+<coolItem id="additions" itemType="typeGroupMarker"/>
+<coolItem id="org.eclipse.debug.ui.launchActionSet" itemType="typeToolBarContribution" x="129" y="22"/>
+<coolItem id="org.eclipse.search.searchActionSet" itemType="typeToolBarContribution" x="99" y="22"/>
+<coolItem id="org.eclipse.ui.edit.text.actionSet.presentation" itemType="typeToolBarContribution" x="84" y="22"/>
+<coolItem id="org.eclipse.wst.server.ui.internal.webbrowser.actionSet" itemType="typeToolBarContribution" x="38" y="22"/>
+<coolItem id="org.eclipse.wst.xml.ui.perspective.NewFileToolBar" itemType="typeToolBarContribution" x="-1" y="-1"/>
+<coolItem id="org.eclipse.wst.xml.ui.design.DesignToolBar" itemType="typeToolBarContribution" x="-1" y="-1"/>
+<coolItem id="group.nav" itemType="typeGroupMarker"/>
+<coolItem id="org.eclipse.ui.workbench.navigate" itemType="typeToolBarContribution" x="190" y="22"/>
+<coolItem id="group.editor" itemType="typeGroupMarker"/>
+<coolItem id="org.eclipse.wst.jsdt.ui.CompilationUnitEditor" itemType="typePlaceholder" x="-1" y="-1"/>
+<coolItem id="org.eclipse.php.editor" itemType="typeToolBarContribution" x="-1" y="-1"/>
+<coolItem id="group.help" itemType="typeGroupMarker"/>
+<coolItem id="org.eclipse.ui.workbench.help" itemType="typeToolBarContribution" x="-1" y="-1"/>
+</coolbarLayout>
+<page aggregateWorkingSetId="Aggregate for window 1745593060862" focus="true" label="Workspace - PHP">
+<editors>
+<editorArea activeWorkbook="DefaultEditorWorkbook">
+<info part="DefaultEditorWorkbook">
+<folder appearance="1" expanded="2">
+<presentation id="org.eclipse.ui.presentations.WorkbenchPresentationFactory">
+<part id="0"/>
+<part id="1"/>
+<part id="2"/>
+<part id="3"/>
+<part id="4"/>
+<part id="5"/>
+<part id="6"/>
+</presentation>
+</folder>
+</info>
+</editorArea>
+<editor id="org.eclipse.php.editor" name="detalharContrato.php" partName="detalharContrato.php" path="C:/xampp/htdocs/wordpress/UNCT/eContratosDESENV_eclipse/funcoes/contrato/detalharContrato.php" title="detalharContrato.php" tooltip="eContratosDESENV_eclipse/funcoes/contrato/detalharContrato.php" workbook="DefaultEditorWorkbook">
+<input factoryID="org.eclipse.ui.part.FileEditorInputFactory" path="/eContratosDESENV_eclipse/funcoes/contrato/detalharContrato.php"/>
+<editorState selectionHorizontalPixel="0" selectionLength="0" selectionOffset="13530" selectionTopPixel="4811"/>
+</editor>
+<editor activePart="true" focus="true" id="org.eclipse.php.editor" name="bibliotecaHTML.php" partName="bibliotecaHTML.php" path="C:/xampp/htdocs/wordpress/UNCT/eContratosDESENV_eclipse/util/bibliotecaHTML.php" title="bibliotecaHTML.php" tooltip="eContratosDESENV_eclipse/util/bibliotecaHTML.php" workbook="DefaultEditorWorkbook">
+<input factoryID="org.eclipse.ui.part.FileEditorInputFactory" path="/eContratosDESENV_eclipse/util/bibliotecaHTML.php"/>
+<editorState selectionHorizontalPixel="0" selectionLength="0" selectionOffset="90743" selectionTopPixel="42517"/>
+</editor>
+<editor id="org.eclipse.php.editor" name="index.php" partName="index.php" path="C:/xampp/htdocs/wordpress/UNCT/eContratosDESENV_eclipse/index.php" title="index.php" tooltip="eContratosDESENV_eclipse/index.php" workbook="DefaultEditorWorkbook">
+<input factoryID="org.eclipse.ui.part.FileEditorInputFactory" path="/eContratosDESENV_eclipse/index.php"/>
+<editorState selectionHorizontalPixel="0" selectionLength="15" selectionOffset="14049" selectionTopPixel="6120"/>
+</editor>
+<editor id="org.eclipse.php.editor" name="constantes.class.php" partName="constantes.class.php" path="C:/xampp/htdocs/wordpress/UNCT/eContratosDESENV_eclipse/util/constantes.class.php" title="constantes.class.php" tooltip="eContratosDESENV_eclipse/util/constantes.class.php" workbook="DefaultEditorWorkbook">
+<input factoryID="org.eclipse.ui.part.FileEditorInputFactory" path="/eContratosDESENV_eclipse/util/constantes.class.php"/>
+<editorState selectionHorizontalPixel="0" selectionLength="0" selectionOffset="364" selectionTopPixel="0"/>
+</editor>
+<editor id="org.eclipse.php.editor" name="Biblioteca_alertas.php" partName="Biblioteca_alertas.php" path="C:/xampp/htdocs/wordpress/UNCT/eContratosDESENV_eclipse/funcoes/alertas/Biblioteca_alertas.php" title="Biblioteca_alertas.php" tooltip="eContratosDESENV_eclipse/funcoes/alertas/Biblioteca_alertas.php" workbook="DefaultEditorWorkbook">
+<input factoryID="org.eclipse.ui.part.FileEditorInputFactory" path="/eContratosDESENV_eclipse/funcoes/alertas/Biblioteca_alertas.php"/>
+<editorState selectionHorizontalPixel="0" selectionLength="15" selectionOffset="11416" selectionTopPixel="4284"/>
+</editor>
+<editor id="org.eclipse.php.editor" name="voMensageriaRegistro.php" partName="voMensageriaRegistro.php" path="C:/xampp/htdocs/wordpress/UNCT/eContratosDESENV_eclipse/vos/voMensageriaRegistro.php" title="voMensageriaRegistro.php" tooltip="eContratosDESENV_eclipse/vos/voMensageriaRegistro.php" workbook="DefaultEditorWorkbook">
+<input factoryID="org.eclipse.ui.part.FileEditorInputFactory" path="/eContratosDESENV_eclipse/vos/voMensageriaRegistro.php"/>
+<editorState selectionHorizontalPixel="0" selectionLength="25" selectionOffset="4798" selectionTopPixel="2312"/>
+</editor>
+<editor id="org.eclipse.php.editor" name="detalhar.php" partName="detalhar.php" path="C:/xampp/htdocs/wordpress/UNCT/eContratosDESENV_eclipse/funcoes/contrato_info/detalhar.php" title="detalhar.php" tooltip="eContratosDESENV_eclipse/funcoes/contrato_info/detalhar.php" workbook="DefaultEditorWorkbook">
+<input factoryID="org.eclipse.ui.part.FileEditorInputFactory" path="/eContratosDESENV_eclipse/funcoes/contrato_info/detalhar.php"/>
+<editorState selectionHorizontalPixel="0" selectionLength="0" selectionOffset="636" selectionTopPixel="0"/>
+</editor>
+</editors>
+<views>
+<view id="org.eclipse.php.ui.explorer" partName="PHP Explorer">
+<viewState group_libraries="1" isWindowWorkingSet="false" layout="1" linkWithEditor="1" rootMode="1" workingSetName="">
+<customFilters userDefinedPatternsEnabled="false">
+<xmlDefinedFilters>
+<child filterId="org.eclipse.php.ui.explorer.NonScriptProjectsFilter" isEnabled="false"/>
+<child filterId="org.eclipse.php.ui.explorer.SMFileFilter" isEnabled="false"/>
+<child filterId="org.eclipse.php.ui.explorer.LibraryFilter" isEnabled="false"/>
+<child filterId="org.eclipse.php.ui.explorer.NonPublicFilter" isEnabled="false"/>
+<child filterId="org.eclipse.php.ui.explorer.PHPHTMLFilter" isEnabled="false"/>
+<child filterId="org.eclipse.php.ui.explorer.ClosedProjectsFilter" isEnabled="false"/>
+<child filterId="org.eclipse.php.ui.explorer.FieldsFilter" isEnabled="false"/>
+<child filterId="org.eclipse.php.ui.explorer.NonScriptElementFilter" isEnabled="false"/>
+<child filterId="org.eclipse.php.ui.explorer.RSEProjectFilter" isEnabled="true"/>
+<child filterId="org.eclipse.php.ui.explorer.EmptyPackageFilter" isEnabled="false"/>
+<child filterId="org.eclipse.php.ui.explorer.EmptyInnerPackageFilter" isEnabled="false"/>
+<child filterId="org.eclipse.php.ui.explorer.DotFilesFilter" isEnabled="true"/>
+<child filterId="org.eclipse.php.ui.explorer.ContainMembersFilter" isEnabled="false"/>
+<child filterId="org.eclipse.php.ui.explorer.NonSharedProjectsFilter" isEnabled="false"/>
+<child filterId="org.eclipse.php.ui.explorer.ContainedLibraryFilter" isEnabled="false"/>
+<child filterId="org.eclipse.php.ui.explorer.UseStatementFilter" isEnabled="true"/>
+</xmlDefinedFilters>
+</customFilters>
+</viewState>
+</view>
+<view id="org.eclipse.ui.views.ProblemView" partName="Problems">
+<viewState PRIMARY_SORT_FIELD="org.eclipse.ui.ide.severityAndDescriptionField" categoryGroup="org.eclipse.ui.ide.severity" markerContentGenerator="org.eclipse.ui.ide.problemsGenerator" partName="Problems">
+<columnWidths org.eclipse.ui.ide.locationField="0" org.eclipse.ui.ide.markerType="0" org.eclipse.ui.ide.pathField="0" org.eclipse.ui.ide.resourceField="0" org.eclipse.ui.ide.severityAndDescriptionField="0"/>
+<visible IMemento.internal.id="org.eclipse.ui.ide.severityAndDescriptionField"/>
+<visible IMemento.internal.id="org.eclipse.ui.ide.resourceField"/>
+<visible IMemento.internal.id="org.eclipse.ui.ide.pathField"/>
+<visible IMemento.internal.id="org.eclipse.ui.ide.locationField"/>
+<visible IMemento.internal.id="org.eclipse.ui.ide.markerType"/>
+</viewState>
+</view>
+<view id="org.eclipse.ui.console.ConsoleView" partName="Console"/>
+<view id="org.eclipse.search.ui.views.SearchView" partName="Search">
+<viewState isPinned="false">
+<view IMemento.internal.id="org.eclipse.search.text.FileSearchResultPage" org.eclipse.search.lastActivation="1" org.eclipse.search.resultpage.layout="2" org.eclipse.search.resultpage.limit="1000" org.eclipse.search.resultpage.sorting="2"/>
+<view IMemento.internal.id="" org.eclipse.search.lastActivation="0"/>
+</viewState>
+</view>
+<view id="org.eclipse.ui.views.ContentOutline" partName="Outline">
+<viewState/>
+</view>
+<view id="org.eclipse.dltk.ui.TypeHierarchy" partName="Type Hierarchy"/>
+<view id="org.eclipse.ui.views.TaskList" partName="Tasks"/>
+</views>
+<perspectives activePart="org.eclipse.php.editor" activePerspective="org.eclipse.php.perspective">
+<perspective editorAreaTrimState="1" editorAreaVisible="1" fixed="0" version="0.016">
+<descriptor class="org.eclipse.php.internal.ui.PHPPerspectiveFactory" id="org.eclipse.php.perspective" label="PHP"/>
+<alwaysOnActionSet id="org.eclipse.mylyn.context.ui.actionSet"/>
+<alwaysOnActionSet id="org.eclipse.mylyn.doc.actionSet"/>
+<alwaysOnActionSet id="org.eclipse.mylyn.tasks.ui.navigation"/>
+<alwaysOnActionSet id="org.eclipse.ui.cheatsheets.actionSet"/>
+<alwaysOnActionSet id="org.eclipse.rse.core.search.searchActionSet"/>
+<alwaysOnActionSet id="org.eclipse.search.searchActionSet"/>
+<alwaysOnActionSet id="org.eclipse.ui.edit.text.actionSet.annotationNavigation"/>
+<alwaysOnActionSet id="org.eclipse.ui.edit.text.actionSet.navigation"/>
+<alwaysOnActionSet id="org.eclipse.ui.edit.text.actionSet.convertLineDelimitersTo"/>
+<alwaysOnActionSet id="org.eclipse.ui.externaltools.ExternalToolsSet"/>
+<alwaysOnActionSet id="org.eclipse.ui.actionSet.keyBindings"/>
+<alwaysOnActionSet id="org.eclipse.ui.actionSet.openFiles"/>
+<alwaysOnActionSet id="org.eclipse.debug.ui.launchActionSet"/>
+<alwaysOnActionSet id="org.eclipse.ui.NavigateActionSet"/>
+<alwaysOnActionSet id="org.eclipse.php.ui.PHPActionSet"/>
+<alwaysOnActionSet id="org.eclipse.debug.ui.breakpointActionSet"/>
+<alwaysOnActionSet id="org.eclipse.wst.server.ui.internal.webbrowser.actionSet"/>
+<alwaysOnActionSet id="org.eclipse.php.ui.text.php.actionSet.presentation"/>
+<show_view_action id="org.eclipse.php.ui.explorer"/>
+<show_view_action id="org.eclipse.dltk.ui.TypeHierarchy"/>
+<show_view_action id="org.eclipse.php.ui.functions"/>
+<show_view_action id="org.eclipse.php.ui.projectOutline"/>
+<show_view_action id="org.eclipse.ui.console.ConsoleView"/>
+<show_view_action id="org.eclipse.mylyn.tasks.ui.views.tasks"/>
+<show_view_action id="org.eclipse.ui.views.ContentOutline"/>
+<show_view_action id="org.eclipse.ui.views.ProblemView"/>
+<show_view_action id="org.eclipse.ui.views.TaskList"/>
+<show_view_action id="org.eclipse.ui.views.ResourceNavigator"/>
+<new_wizard_action id="org.eclipse.mylyn.tasks.ui.wizards.new.repository.task"/>
+<new_wizard_action id="org.eclipse.php.ui.wizards.PHPProjectCreationWizard"/>
+<new_wizard_action id="org.eclipse.php.ui.wizards.PHPFileCreationWizard"/>
+<new_wizard_action id="org.eclipse.php.ui.wizards.UntitledPHPDocumentWizard"/>
+<new_wizard_action id="org.eclipse.ui.wizards.new.folder"/>
+<new_wizard_action id="org.eclipse.ui.wizards.new.file"/>
+<new_wizard_action id="org.eclipse.wst.css.ui.internal.wizard.NewCSSWizard"/>
+<new_wizard_action id="org.eclipse.wst.html.ui.internal.wizard.NewHTMLWizard"/>
+<new_wizard_action id="org.eclipse.wst.xml.ui.internal.wizards.NewXMLWizard"/>
+<new_wizard_action id="org.eclipse.ui.editors.wizards.UntitledTextFileWizard"/>
+<perspective_action id="org.eclipse.php.perspective"/>
+<perspective_action id="org.eclipse.php.debug.ui.PHPDebugPerspective"/>
+<hide_toolbar_item_id id="org.eclipse.ui.edit.text.toggleShowSelectedElementOnly"/>
+<hide_toolbar_item_id id="org.eclipse.jdt.ui.actions.OpenProjectWizard"/>
+<fastViewBars>
+<fastViewBar fastViewLocation="131072" id="bottom" orientation="256" selectedTabId="org.eclipse.search.ui.views.SearchView" style="1">
+<fastViews>
+<view id="org.eclipse.ui.views.ProblemView" ratio="0.3"/>
+<view id="org.eclipse.ui.views.TaskList" ratio="0.3"/>
+<view id="org.eclipse.ui.console.ConsoleView" ratio="0.3"/>
+<view id="org.eclipse.search.ui.views.SearchView" ratio="0.29978585"/>
+</fastViews>
+</fastViewBar>
+<fastViewBar fastViewLocation="16384" id="topLeft" orientation="512" selectedTabId="org.eclipse.php.ui.explorer" style="1">
+<fastViews>
+<view id="org.eclipse.php.ui.explorer" ratio="0.3"/>
+<view id="org.eclipse.dltk.ui.TypeHierarchy" ratio="0.3"/>
+</fastViews>
+</fastViewBar>
+<fastViewBar fastViewLocation="131072" id="right" orientation="512" selectedTabId="org.eclipse.ui.views.ContentOutline" style="1">
+<fastViews>
+<view id="org.eclipse.ui.views.ContentOutline" ratio="0.3"/>
+</fastViews>
+</fastViewBar>
+</fastViewBars>
+<layout>
+<mainWindow>
+<info folder="true" part="topLeft">
+<folder appearance="2" expanded="0">
+<page content="org.eclipse.php.ui.explorer" label="LabelNotFound"/>
+<page content="org.eclipse.dltk.ui.TypeHierarchy" label="LabelNotFound"/>
+<presentation id="org.eclipse.ui.presentations.WorkbenchPresentationFactory"/>
+</folder>
+</info>
+<info folder="true" part="org.eclipse.ui.internal.ViewStack@77b919a3" ratio="0.75" ratioLeft="750" ratioRight="250" relationship="2" relative="topLeft">
+<folder appearance="2" expanded="2">
+<page content="org.eclipse.help.ui.HelpView" label="LabelNotFound"/>
+<page content="org.eclipse.ui.internal.introview" label="LabelNotFound"/>
+<page content="org.eclipse.ui.cheatsheets.views.CheatSheetView" label="LabelNotFound"/>
+<presentation id="org.eclipse.ui.presentations.WorkbenchPresentationFactory"/>
+</folder>
+</info>
+<info part="org.eclipse.ui.editorss" ratio="0.20010477" ratioLeft="382" ratioRight="1527" relationship="2" relative="topLeft"/>
+<info folder="true" part="bottom" ratio="0.36949515" ratioLeft="344" ratioRight="587" relationship="4" relative="org.eclipse.ui.editorss">
+<folder appearance="2" expanded="0">
+<page content="org.eclipse.ui.views.ProblemView" label="LabelNotFound"/>
+<page content="org.eclipse.ui.views.TaskList" label="LabelNotFound"/>
+<page content="org.eclipse.ui.console.ConsoleView" label="LabelNotFound"/>
+<page content="org.eclipse.search.ui.views.SearchView" label="LabelNotFound"/>
+<page content="org.eclipse.ui.views.BookmarkView" label="LabelNotFound"/>
+<presentation id="org.eclipse.ui.presentations.WorkbenchPresentationFactory"/>
+</folder>
+</info>
+<info folder="true" part="right" ratio="0.8173191" ratioLeft="1378" ratioRight="308" relationship="2" relative="org.eclipse.ui.editorss">
+<folder appearance="2" expanded="0">
+<page content="org.eclipse.ui.views.ContentOutline" label="LabelNotFound"/>
+<page content="org.eclipse.php.ui.projectOutline" label="LabelNotFound"/>
+<page content="org.eclipse.php.ui.functions" label="LabelNotFound"/>
+<page content="org.eclipse.mylyn.tasks.ui.views.tasks" label="LabelNotFound"/>
+<presentation id="org.eclipse.ui.presentations.WorkbenchPresentationFactory"/>
+</folder>
+</info>
+</mainWindow>
+</layout>
+</perspective>
+</perspectives>
+<workingSets/>
+<navigationHistory>
+<editors>
+<editor factoryID="org.eclipse.ui.part.FileEditorInputFactory" id="org.eclipse.php.editor" path="/eContratosDESENV_eclipse/funcoes/contrato/detalharContrato.php"/>
+<editor factoryID="org.eclipse.ui.part.FileEditorInputFactory" id="org.eclipse.php.editor" path="/eContratosDESENV_eclipse/util/bibliotecaHTML.php"/>
+<editor factoryID="org.eclipse.ui.part.FileEditorInputFactory" id="org.eclipse.php.editor" path="/eContratosDESENV_eclipse/index.php"/>
+<editor factoryID="org.eclipse.ui.part.FileEditorInputFactory" id="org.eclipse.php.editor" path="/eContratosDESENV_eclipse/util/constantes.class.php"/>
+<editor factoryID="org.eclipse.ui.part.FileEditorInputFactory" id="org.eclipse.php.editor" path="/eContratosDESENV_eclipse/funcoes/alertas/Biblioteca_alertas.php"/>
+<editor factoryID="org.eclipse.ui.part.FileEditorInputFactory" id="org.eclipse.php.editor" path="/eContratosDESENV_eclipse/vos/voMensageriaRegistro.php"/>
+<editor factoryID="org.eclipse.ui.part.FileEditorInputFactory" id="org.eclipse.php.editor" path="/eContratosDESENV_eclipse/funcoes/contrato_info/detalhar.php"/>
+<editor factoryID="org.eclipse.ui.part.FileEditorInputFactory" id="org.eclipse.php.editor" path="/eContratosDESENV_eclipse/excecoes/excecaoErroSintaxe.php"/>
+<editor factoryID="org.eclipse.ui.part.FileEditorInputFactory" id="org.eclipse.php.editor" path="/eContratosDESENV_eclipse/funcoes/contrato_info/index.php"/>
+</editors>
+<item historyLabel="detalharContrato.php" index="0">
+<position info="not_deleted" x="13530" y="0"/>
+</item>
+<item historyLabel="bibliotecaHTML.php" index="1">
+<position info="not_deleted" x="1022" y="0"/>
+</item>
+<item historyLabel="index.php" index="2">
+<position info="not_deleted" x="176" y="6"/>
+</item>
+<item historyLabel="bibliotecaHTML.php" index="1">
+<position info="not_deleted" x="6007" y="6"/>
+</item>
+<item historyLabel="bibliotecaHTML.php" index="1">
+<position info="not_deleted" x="6065" y="25"/>
+</item>
+<item historyLabel="bibliotecaHTML.php" index="1">
+<position info="not_deleted" x="6156" y="25"/>
+</item>
+<item historyLabel="index.php" index="2">
+<position info="not_deleted" x="14049" y="15"/>
+</item>
+<item historyLabel="bibliotecaHTML.php" index="1">
+<position info="not_deleted" x="8422" y="15"/>
+</item>
+<item historyLabel="bibliotecaHTML.php" index="1">
+<position info="not_deleted" x="8458" y="23"/>
+</item>
+<item historyLabel="bibliotecaHTML.php" index="1">
+<position info="not_deleted" x="9882" y="31"/>
+</item>
+<item historyLabel="constantes.class.php" index="3">
+<position info="not_deleted" x="374" y="0"/>
+</item>
+<item historyLabel="bibliotecaHTML.php" index="1">
+<position info="not_deleted" x="9882" y="31"/>
+</item>
+<item historyLabel="constantes.class.php" index="3">
+<position info="not_deleted" x="923" y="0"/>
+</item>
+<item historyLabel="Biblioteca_alertas.php" index="4">
+<position info="not_deleted" x="456" y="0"/>
+</item>
+<item historyLabel="voMensageriaRegistro.php" index="5">
+<position info="not_deleted" x="4798" y="25"/>
+</item>
+<item historyLabel="Biblioteca_alertas.php" index="4">
+<position info="not_deleted" x="46661" y="25"/>
+</item>
+<item historyLabel="Biblioteca_alertas.php" index="4">
+<position info="not_deleted" x="46820" y="20"/>
+</item>
+<item historyLabel="Biblioteca_alertas.php" index="4">
+<position info="not_deleted" x="540" y="20"/>
+</item>
+<item historyLabel="Biblioteca_alertas.php" index="4">
+<position info="not_deleted" x="1286" y="25"/>
+</item>
+<item historyLabel="Biblioteca_alertas.php" index="4">
+<position info="not_deleted" x="368" y="25"/>
+</item>
+<item historyLabel="voMensageriaRegistro.php" index="5">
+<position info="not_deleted" x="4798" y="25"/>
+</item>
+<item historyLabel="Biblioteca_alertas.php" index="4">
+<position info="not_deleted" x="46661" y="25"/>
+</item>
+<item historyLabel="Biblioteca_alertas.php" index="4">
+<position info="not_deleted" x="46875" y="19"/>
+</item>
+<item historyLabel="Biblioteca_alertas.php" index="4">
+<position info="not_deleted" x="11416" y="15"/>
+</item>
+<item historyLabel="bibliotecaHTML.php" index="1">
+<position info="not_deleted" x="47923" y="26"/>
+</item>
+<item historyLabel="constantes.class.php" index="3">
+<position info="not_deleted" x="8482" y="26"/>
+</item>
+<item historyLabel="constantes.class.php" index="3">
+<position info="not_deleted" x="8543" y="12"/>
+</item>
+<item historyLabel="constantes.class.php" index="3">
+<position info="not_deleted" x="1416" y="9"/>
+</item>
+<item historyLabel="Biblioteca_alertas.php" index="4">
+<position info="not_deleted" x="11416" y="15"/>
+</item>
+<item historyLabel="bibliotecaHTML.php" index="1">
+<position info="not_deleted" x="47665" y="15"/>
+</item>
+<item historyLabel="bibliotecaHTML.php" index="1">
+<position info="not_deleted" x="47855" y="17"/>
+</item>
+<item historyLabel="bibliotecaHTML.php" index="1">
+<position info="not_deleted" x="46906" y="17"/>
+</item>
+<item historyLabel="Biblioteca_alertas.php" index="4">
+<position info="not_deleted" x="11416" y="15"/>
+</item>
+<item historyLabel="bibliotecaHTML.php" index="1">
+<position info="not_deleted" x="47923" y="26"/>
+</item>
+<item historyLabel="constantes.class.php" index="3">
+<position info="not_deleted" x="364" y="0"/>
+</item>
+<item historyLabel="bibliotecaHTML.php" index="1">
+<position info="not_deleted" x="47923" y="26"/>
+</item>
+<item historyLabel="bibliotecaHTML.php" index="1">
+<position info="not_deleted" x="47102" y="0"/>
+</item>
+<item historyLabel="bibliotecaHTML.php" index="1">
+<position info="not_deleted" x="86666" y="0"/>
+</item>
+<item historyLabel="bibliotecaHTML.php" index="1">
+<position info="not_deleted" x="86708" y="13"/>
+</item>
+<item historyLabel="bibliotecaHTML.php" index="1">
+<position/>
+</item>
+<item historyLabel="bibliotecaHTML.php" index="1">
+<position info="not_deleted" x="10917" y="0"/>
+</item>
+<item historyLabel="bibliotecaHTML.php" index="1">
+<position info="not_deleted" x="86492" y="0"/>
+</item>
+<item historyLabel="detalhar.php" index="6">
+<position info="not_deleted" x="636" y="0"/>
+</item>
+<item historyLabel="bibliotecaHTML.php" index="1">
+<position info="not_deleted" x="86492" y="0"/>
+</item>
+<item historyLabel="bibliotecaHTML.php" index="1">
+<position info="not_deleted" x="86645" y="15"/>
+</item>
+<item historyLabel="bibliotecaHTML.php" index="1">
+<position info="not_deleted" x="90090" y="0"/>
+</item>
+<item historyLabel="excecaoErroSintaxe.php" index="7">
+<position info="not_deleted" x="420" y="0"/>
+</item>
+<item historyLabel="bibliotecaHTML.php" index="1">
+<position info="not_deleted" x="89799" y="0"/>
+</item>
+<item historyLabel="index.php" index="8">
+<position info="not_deleted" x="14410" y="0"/>
+</item>
+<item active="true" historyLabel="bibliotecaHTML.php" index="1">
+<position info="not_deleted" x="89799" y="0"/>
+</item>
+</navigationHistory>
+<input factoryID="org.eclipse.ui.internal.model.ResourceFactory" path="/" type="8"/>
+</page>
+<workbenchWindowAdvisor/>
+<actionBarAdvisor/>
+<trimLayout>
+<trimArea IMemento.internal.id="16384">
+<trimItem IMemento.internal.id="topLeft"/>
+</trimArea>
+<trimArea IMemento.internal.id="131072">
+<trimItem IMemento.internal.id="bottom"/>
+<trimItem IMemento.internal.id="right"/>
+</trimArea>
+<trimArea IMemento.internal.id="128">
+<trimItem IMemento.internal.id="org.eclipse.ui.internal.WorkbenchWindow.topBar"/>
+</trimArea>
+<trimArea IMemento.internal.id="1024">
+<trimItem IMemento.internal.id="org.eclise.ui.internal.FastViewBar"/>
+<trimItem IMemento.internal.id="org.eclipse.jface.action.StatusLineManager"/>
+<trimItem IMemento.internal.id="org.eclipse.ui.internal.progress.ProgressRegion"/>
+</trimArea>
+</trimLayout>
+</window>
+<mruList>
+<file factoryID="org.eclipse.ui.part.FileEditorInputFactory" id="org.eclipse.php.editor" name="index.php" tooltip="eContratosDESENV_eclipse/funcoes/contrato_info/index.php">
+<persistable path="/eContratosDESENV_eclipse/funcoes/contrato_info/index.php"/>
+</file>
+<file factoryID="org.eclipse.ui.part.FileEditorInputFactory" id="org.eclipse.php.editor" name="excecaoErroSintaxe.php" tooltip="eContratosDESENV_eclipse/excecoes/excecaoErroSintaxe.php">
+<persistable path="/eContratosDESENV_eclipse/excecoes/excecaoErroSintaxe.php"/>
+</file>
+<file factoryID="org.eclipse.ui.part.FileEditorInputFactory" id="org.eclipse.php.editor" name="detalhar.php" tooltip="eContratosDESENV_eclipse/funcoes/contrato_info/detalhar.php">
+<persistable path="/eContratosDESENV_eclipse/funcoes/contrato_info/detalhar.php"/>
+</file>
+<file factoryID="org.eclipse.ui.part.FileEditorInputFactory" id="org.eclipse.php.editor" name="voMensageriaRegistro.php" tooltip="eContratosDESENV_eclipse/vos/voMensageriaRegistro.php">
+<persistable path="/eContratosDESENV_eclipse/vos/voMensageriaRegistro.php"/>
+</file>
+<file factoryID="org.eclipse.ui.part.FileEditorInputFactory" id="org.eclipse.php.editor" name="Biblioteca_alertas.php" tooltip="eContratosDESENV_eclipse/funcoes/alertas/Biblioteca_alertas.php">
+<persistable path="/eContratosDESENV_eclipse/funcoes/alertas/Biblioteca_alertas.php"/>
+</file>
+<file factoryID="org.eclipse.ui.part.FileEditorInputFactory" id="org.eclipse.php.editor" name="constantes.class.php" tooltip="eContratosDESENV_eclipse/util/constantes.class.php">
+<persistable path="/eContratosDESENV_eclipse/util/constantes.class.php"/>
+</file>
+<file factoryID="org.eclipse.ui.part.FileEditorInputFactory" id="org.eclipse.php.editor" name="index.php" tooltip="eContratosDESENV_eclipse/index.php">
+<persistable path="/eContratosDESENV_eclipse/index.php"/>
+</file>
+<file factoryID="org.eclipse.ui.part.FileEditorInputFactory" id="org.eclipse.php.editor" name="bibliotecaHTML.php" tooltip="eContratosDESENV_eclipse/util/bibliotecaHTML.php">
+<persistable path="/eContratosDESENV_eclipse/util/bibliotecaHTML.php"/>
+</file>
+<file factoryID="org.eclipse.ui.part.FileEditorInputFactory" id="org.eclipse.php.editor" name="detalharContrato.php" tooltip="eContratosDESENV_eclipse/funcoes/contrato/detalharContrato.php">
+<persistable path="/eContratosDESENV_eclipse/funcoes/contrato/detalharContrato.php"/>
+</file>
+<file factoryID="org.eclipse.ui.part.FileEditorInputFactory" id="org.eclipse.php.editor" name="bibliotecaPlanilha.php" tooltip="eContratosDESENV_eclipse/util/bibliotecaPlanilha.php">
+<persistable path="/eContratosDESENV_eclipse/util/bibliotecaPlanilha.php"/>
+</file>
+<file factoryID="org.eclipse.ui.part.FileEditorInputFactory" id="org.eclipse.php.editor" name="excecaoChaveRegistroDuplicado.php" tooltip="eContratosDESENV_eclipse/excecoes/excecaoChaveRegistroDuplicado.php">
+<persistable path="/eContratosDESENV_eclipse/excecoes/excecaoChaveRegistroDuplicado.php"/>
+</file>
+<file factoryID="org.eclipse.ui.part.FileEditorInputFactory" id="org.eclipse.php.editor" name="vocontrato.php" tooltip="eContratosDESENV_eclipse/vos/vocontrato.php">
+<persistable path="/eContratosDESENV_eclipse/vos/vocontrato.php"/>
+</file>
+<file factoryID="org.eclipse.ui.part.FileEditorInputFactory" id="org.eclipse.php.editor" name="config_email.php" tooltip="eContratosDESENV_eclipse/lib/phpmailer/config_email.php">
+<persistable path="/eContratosDESENV_eclipse/lib/phpmailer/config_email.php"/>
+</file>
+<file factoryID="org.eclipse.ui.part.FileEditorInputFactory" id="org.eclipse.php.editor" name="voMensageria.php" tooltip="eContratosDESENV_eclipse/vos/voMensageria.php">
+<persistable path="/eContratosDESENV_eclipse/vos/voMensageria.php"/>
+</file>
+<file factoryID="org.eclipse.ui.part.FileEditorInputFactory" id="org.eclipse.wst.jsdt.ui.CompilationUnitEditor" name="biblioteca_funcoes_principal.js" tooltip="eContratosDESENV_eclipse/lib/js/biblioteca_funcoes_principal.js">
+<persistable path="/eContratosDESENV_eclipse/lib/js/biblioteca_funcoes_principal.js"/>
+</file>
+</mruList>
+</workbench>

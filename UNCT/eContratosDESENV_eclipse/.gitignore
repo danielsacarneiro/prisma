@@ -1,0 +1,9 @@
+/PDFs/
+/Documentos/
+
+PDFs/
+Documentos/
+
+*.pdf
+*.doc
+*.docx
