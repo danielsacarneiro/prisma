@@ -1,0 +1,4 @@
+1 - inicio — 0s
+2 - depois do wp-load — 1.47s
+3 - depois do admin.php — 1.52s
+SHUTDOWN chamado — 1.52s

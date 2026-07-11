@@ -708,12 +708,6 @@ function getSecao($array){
     		, dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"http://efisco.sefaz.pe.gov.br/sfi_fin_gbp/PREmitirFornecedorPenalidade\",true,false,false);");
     $colecaoMenuLateralDemanda['Decreto Penalidade'] = array(dominioIcones::$ID_ICONE => dominioIcones::$martelo
     		, dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"http://legis.alepe.pe.gov.br/texto.aspx?id=15904&tipo=\",true,false,false);");
-    /*$colecaoMenuLateralDemanda['Penalidades e-Fisco (CNPJ)'] = array(dominioIcones::$ID_ICONE => dominioIcones::$olho);
-    $colecaoMenuLateralDemanda['Penalidades Portal da Transparência'] = array(dominioIcones::$ID_ICONE => dominioIcones::$olho);*/
-
-    /*$colecaoMenuLateralDemanda['EXTERNO: Penalidades e-Fisco', 'http://efisco.sefaz.pe.gov.br/sfi_fin_gbp/PREmitirFornecedorPenalidade', '')));
-    $colecaoMenuLateralDemanda['EXTERNO: Penalidades e-Fisco (Por empresa)', 'https://efisco.sefaz.pe.gov.br/sfi_fin_gbp/PRManterFornecedorOcorrencia', '')));
-    $colecaoMenuLateralDemanda['EXTERNO: Penalidades Portal da Transparência', 'http://www.portaltransparencia.gov.br/sancoes/ceis?ordenarPor=nome&direcao=asc', '')));*/
 
     $colecaoMenuAdm[voFilaDistribuicao::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$caixas);        
     
@@ -729,13 +723,21 @@ function getSecao($array){
     $colecaoMenuAdm[constantes::$CD_CAMPO_SEPARADOR] = array(dominioIcones::$ID_ICONE => "");
     $nmfuncaoCertidoes = "Link.Certidoes-CND";    
     $vodocumento = new voDocumento(array(2026, dominioSetor::$CD_SETOR_GEAC,dominioTpDocumento::$CD_TP_DOC_OUTROS, 22));
-    $dbdoc = new dbDocumento();
-    $vodocumento = $dbdoc->consultarPorChaveVO($vodocumento);
-    $colecaoMenuAdm[$nmfuncaoCertidoes] = array(dominioIcones::$ID_ICONE => dominioIcones::$check
+	
+    
+	$dbdoc = new dbDocumento();
+
+try{
+	$vodocumento = $dbdoc->consultarPorChaveVO($vodocumento);	
+	    $colecaoMenuAdm[$nmfuncaoCertidoes] = array(dominioIcones::$ID_ICONE => dominioIcones::$check
             , dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"".$vodocumento->getEnderecoVirtual()."\",true,false,false);") ;    
+
+}catch( Throwable  $ex){
+	;
+}
+           
     
-    
-    $nmfuncaoVideoRemessa = "Achar.IdRemessa.Contratacao";
+	$nmfuncaoVideoRemessa = "Achar.IdRemessa.Contratacao";
     $colecaoMenuAdm[$nmfuncaoVideoRemessa] = array(dominioIcones::$ID_ICONE => dominioIcones::$engrenagem
             , dominioMenu::$LINK => getLinkJanelaAuxiliar(caminho_documentosHTML . "Videos/Buscar.Id.Contratacao-remessaTCE.mp4", true, $nmfuncaoVideoRemessa)) ;
     $colecaoMenuAdm[constantes::$CD_CAMPO_SEPARADOR] = array(dominioIcones::$ID_ICONE => "");
@@ -750,11 +752,18 @@ function getSecao($array){
     $colecaoMenuAdm['Manual PEINTEGRADO'] = array(dominioIcones::$ID_ICONE => dominioIcones::$check
     		, dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"https://drive.google.com/file/d/14RsY1lx7kaPACTiNWVlVpOJUCYJH9j44/view?usp=drive_link%27\",true,false,false);");
     
+
+try{
     $vodocumento = new voDocumento(array(2026, dominioSetor::$CD_SETOR_GEAC,dominioTpDocumento::$CD_TP_DOC_OUTROS, 1));
     $vodocumento = $dbdoc->consultarPorChaveVO($vodocumento);
     $colecaoMenuAdm['Manual 2 PEINTEGRADO'] = array(dominioIcones::$ID_ICONE => dominioIcones::$check
             , dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"".$vodocumento->getEnderecoVirtual()."\",true,false,false);") ;    
+}catch( Throwable  $ex){
+	;
+}
+
     
+
     $colecaoMenuAdm['Boletins SCGE'] = array(dominioIcones::$ID_ICONE => dominioIcones::$martelo
     		, dominioMenu::$LINK => getLinkJanelaAuxiliar("http://www.scge.pe.gov.br/?page_id=781"));
     $colecaoMenuAdm['SCGEOrienta'] = array(dominioIcones::$ID_ICONE => dominioIcones::$martelo
@@ -764,9 +773,8 @@ function getSecao($array){
     		, dominioMenu::$LINK => getLinkJanelaAuxiliar("/wordpress/UNCT/eContratosDESENV_eclipse/index_novo.php"));
        
     
-    //$colecaoMenuLateralSULOG["Patrimônio"] = array(dominioIcones::$ID_ICONE => dominioIcones::$prancheta);    
-    
-    echo getSecao(array(dominioMenu::$CD_SESSAO_TABELAS, $colecaoIcones, $colecaoMenuLateralTabelas));   
+	
+	echo getSecao(array(dominioMenu::$CD_SESSAO_TABELAS, $colecaoIcones, $colecaoMenuLateralTabelas));   
     echo getSecao(array(dominioMenu::$CD_SESSAO_CONTRATOS, $colecaoIcones,$colecaoMenuLateral));
     echo getSecao(array(dominioMenu::$CD_SESSAO_DEMANDAS, $colecaoIcones, $colecaoMenuLateralDemanda));
     echo getSecao(array(dominioMenu::$CD_SESSAO_GERAL, $colecaoIcones, $colecaoMenuAdm));   
@@ -894,7 +902,7 @@ try{
 </body>
 </html>
 <?php 
-}catch(Exception $ex){
+}catch(Throwable $ex){
 	tratarExcecaoHTML($ex, null, "funcoes/mensagemErro.php");
 }
 ?>

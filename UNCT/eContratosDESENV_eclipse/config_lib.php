@@ -57,14 +57,14 @@ spl_autoload_register(function ($class_name) {
 	
 });
 
-	function getPastaRootEconti(){
+	/*function getPastaRootEconti(){
 		$path = $_SERVER['DOCUMENT_ROOT'];
 		$pathWordpress = "C:/xampp/htdocs/wordpress/";
 		define('caminho_wordpress', $pathWordpress);
 	
 		//define('url_sistema', 'http://econti.localhost/');
 		return $path;		
-	}
+	}*/
 	
 
 function getPastaRoot(){
@@ -82,7 +82,7 @@ function getPastaRoot(){
     $path .= $aplicacao;
     
     $nmServidor = constantes::$NM_SERVIDOR;
-    define('url_sistema', "http://$nmServidor/wordpress/UNCT/eContratosDesenv_eclipse/");
+    define('url_sistema', "http://$nmServidor/wordpress/UNCT/eContratosDESENV_eclipse/");
     
     return $path;
 }

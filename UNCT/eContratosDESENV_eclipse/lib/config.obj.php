@@ -3,8 +3,8 @@
 // Classe classConfig
 
 Class config {
-    STATIC $PASS = "carbeiro";
-    STATIC $USU = "root";
+    STATIC $PASS = "dba@econti";
+    STATIC $USU = "dbaprisma";
         var $db;
         var $login;
         var $senha;
@@ -16,12 +16,12 @@ Class config {
          // Construtor
 
       function __construct() {
-                 $this->db        = "unct";
+                 $this->db        = "db_demoeconti";
                  $this->login     = static::$USU;
                  $this->senha     = static::$PASS;
                  $this->odbc      = "";
                  $this->driver    = "";
-                 $this->servidor  = "localhost";
+                 $this->servidor  = "mysql.prisma.inf.br";
       }
 		
 }

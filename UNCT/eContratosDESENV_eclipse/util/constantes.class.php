@@ -33,7 +33,7 @@ include_once 'normativos.php';
   	static $FLAG_IMPRESSAO_LOG_ATIVADO = true;
   	static $FLAG_LOG_JOB_ATIVADO = false;
   	STATIC $DATA_INVALIDA_CONVERTIDA_DE_STRING = "31/12/1969";
-  	static $NM_SERVIDOR = 'https://prisma.inf.br'; // lembrar de alterar tambem em 'C:\xampp\htdocs\wordpress\wp-config.php'
+  	static $NM_SERVIDOR = 'prisma.inf.br'; // lembrar de alterar tambem em 'C:\xampp\htdocs\wordpress\wp-config.php'
   	
 	static $nomeSistema = "e-CONTi 3.0";
 	static $TAMANHO_MAXIMO_NM_ARQUIVO = 40;	

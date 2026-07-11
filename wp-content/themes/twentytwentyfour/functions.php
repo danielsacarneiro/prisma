@@ -209,7 +209,7 @@ add_action( 'init', 'twentytwentyfour_pattern_categories' );
 /**** ALTERACOES MANUAIS *************/
 //28/04/2025
 function mudar_logo_login() {
-	$nmpastalocal = "C:\xampp\htdocs\wordpress\UNCT\eContratosDESENV_eclipse\imagens";
+	$nmpastalocal = "http://prisma.inf.br/wordpress/UNCT/eContratosDESENV_eclipse/imagens";
 	
 	//definida em wp-config.php
 	$pastaBase = WP_HOME;	
@@ -220,16 +220,6 @@ function mudar_logo_login() {
 	//echo "<br>Pasta base do servidor: " . $pastaBase;	
     $url_logo = $nmpasta; // Caminho para sua nova imagem
 	//echo "<br>$url_logo";
-
-    /*$estilos_css = "
-        body.login div#login h1 a {
-            background-image: url('$url_logo') !important;
-            background-size: contain; // Ou auto, cover, contain, etc. 
-             width: 500px;  //Ajuste a largura conforme necessário 
-            height: 200px; //Ajuste a altura conforme necessário 
-            background-position: center center;
-        }
-    ";*/
 	
 	$estilos_css = "
     body.login div#login h1 a {
@@ -245,6 +235,7 @@ function mudar_logo_login() {
 ";
     wp_add_inline_style('login', $estilos_css);
 }
+
 add_action('login_enqueue_scripts', 'mudar_logo_login');
 
 function mudar_url_logo_login() {
@@ -255,8 +246,6 @@ add_filter('login_headerurl', 'mudar_url_logo_login');
 function mudar_titulo_logo_login() {
     return get_bloginfo('name'); // Muda o texto do título do logo
 }
-add_filter('login_headertitle', 'mudar_titulo_logo_login');
-
-
-?>
+//add_filter('login_headertitle', 'mudar_titulo_logo_login');
+add_filter( 'login_headertext', 'mudar_titulo_logo_login' );
 
