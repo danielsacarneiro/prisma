@@ -21,16 +21,16 @@
 // ** Configurações do MySQL - Você pode pegar estas informações
 // com o serviço de hospedagem ** //
 /** O nome do banco de dados do WordPress */
-define('DB_NAME', 'UNCT');
+define('DB_NAME', 'db_demoeconti');
 
 /** Usuário do banco de dados MySQL */
-define('DB_USER', 'root');
+define('DB_USER', 'dbaprisma');
 
 /** Senha do banco de dados MySQL */
-define('DB_PASSWORD', 'carbeiro');
+define('DB_PASSWORD', 'dba@econti');
 
 /** Nome do host do MySQL */
-define('DB_HOST', 'localhost');
+define('DB_HOST', 'mysql.prisma.inf.br');
 
 /** Charset do banco de dados a ser usado na criação das tabelas. */
 define('DB_CHARSET', 'utf8');
@@ -60,8 +60,8 @@ define('SECURE_AUTH_SALT', 'coloque a sua frase única aqui');
 define('LOGGED_IN_SALT',   'coloque a sua frase única aqui');
 define('NONCE_SALT',       'coloque a sua frase única aqui');
 
-define('WP_HOME','http://sf013800/wordpress');
-define('WP_SITEURL','http://sf013800/wordpress');
+define('WP_HOME','https://prisma.inf.br/wordpress');
+define('WP_SITEURL','https://prisma.inf.br/wordpress');
 
 
 /**#@-*/
@@ -87,9 +87,15 @@ $table_prefix  = 'wp_';
  *
  * @link https://codex.wordpress.org/pt-br:Depura%C3%A7%C3%A3o_no_WordPress
  */
-define('WP_DEBUG', false);
+//define('WP_DEBUG', false);
+// Ativa o modo de depura��o do WordPress
+define( 'WP_DEBUG', true );
 
-/* Isto é tudo, pode parar de editar! :) */
+// For�a a exibi��o dos erros diretamente na tela do navegador
+define( 'WP_DEBUG_DISPLAY', true );
+@ini_set( 'display_errors', 1 );
+
+/* Isto � tudo, pode parar de editar! :) */
 
 /** Caminho absoluto para o diretório WordPress. */
 if ( !defined('ABSPATH') )
