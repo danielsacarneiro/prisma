@@ -1021,7 +1021,8 @@ class dbcontrato extends dbprocesso {
 		$isApost = $vo->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO;
 		$isApostComoTA = $isApost && $isProrrog; 
 		$isTermoQuitacao = $vo->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOQUITACAO;
-		$isTACOuAfins = isTAC($vo) || $isTermoQuitacao;
+		$isTAC = isTAC($vo);
+		$isTACOuAfins = $isTAC || $isTermoQuitacao;
 		
 		$isTermoAutonomo = isTermoAutonomo($vo);
 		

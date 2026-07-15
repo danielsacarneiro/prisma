@@ -44,7 +44,8 @@ class excecaoErroPublicacaoSistemasExternos extends excecaoGenerica
 	static function getColecaoStatusSucesso(){
 	    return array(
 	        static::$CD_STATUS_SUCESSO,
-	        static::$CD_STATUS_SUCESSO_CRIACAO	        
+	        static::$CD_STATUS_SUCESSO_CRIACAO,
+	        static::$CD_STATUS_CONSULTA_VAZIA
 	    );
 	}
 	

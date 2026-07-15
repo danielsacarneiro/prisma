@@ -2004,7 +2004,7 @@ function getVOContratoTermoAnterior($votermo, $inTrazerVigenciaFutura = true){
  * @return array
  */
 function getContratoTermoAnterior($vocontrato, $isTpVigenciaMAxSq=false, $inTrazerVigenciaFutura = false, $inTrazerAssinados = true, $pDataHTMLOpcional = null, $isLevantarExcecao=true){
-    if(!isAtributoValido($pDataHTMLOpcional)){
+    if(!isAtributoValido($pDataHTMLOpcional) && isAtributoValido($vocontrato->dtVigenciaInicial)){
         $pDataHTMLOpcional = somarOuSubtrairDias($vocontrato->dtVigenciaInicial, 1, "-", false);
     } 
     
@@ -8190,14 +8190,17 @@ function getRetornoHTMLSetoresSEI($SEI){
 
 /** 
  * @param vocontrato $vocontrato
+ * @param voDemanda $vodemanda 
  * @return boolean
  */
-function isTAC($vocontrato){
+function isTAC($vocontrato, $vodemanda=null){
     $cdespecie = $vocontrato->cdEspecie;
     $tipo = $vocontrato->tipo;
     $retorno = false;
     $retorno = $cdespecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOAJUSTE
             || $tipo == dominioTipoContrato::$CD_TIPO_TAC;
+    
+            $retorno = $retorno || ($vodemanda != null && $vodemanda->tipo == dominioTipoDemanda::$CD_TIPO_DEMANDA_TAC);
     
     return $retorno;
 }

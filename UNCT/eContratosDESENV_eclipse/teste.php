@@ -55,31 +55,33 @@ try{
 	
 	//imprimeColecao($reteorno);
 	
-	$vodoc = new voDocumento();
 	$vocontrato = new vocontrato();
+	/*$vodoc = new voDocumento();
 	$vocontratoinfo = new voContratoInfo();
 	//teste consulta PL de UJ desativada metodo $CD_ENDPOINT_LISTAR_PL
-	$vocontrato->anoContrato = 2024;
-	$vocontrato->cdContrato = 9;
-	$vocontrato->tipo = 'U';
-	$vocontrato->cdEspecie = 'AP';
-	$vocontrato->sqEspecie = 8;
-	
-	$vocontrato->dtVigenciaInicial = "03/07/2026";
-	$colecao = getVOContratoTermoAnterior($vocontrato);
-	varDumpAdmin($colecao);
-	
-	//teste consulta PL pelo numero metodo $CD_ENDPOINT_CONSULTAR_PL
-	/*$vocontrato->anoContrato = 2026;
+	$vocontrato->anoContrato = 2026;
 	$vocontrato->cdContrato = 4;
 	$vocontrato->tipo = 'P';
-	$vocontrato->cdEspecie = 'CM';
-	$vocontrato->sqEspecie = 1;*/
+	//$vocontrato->cdEspecie = 'AP';
+	//$vocontrato->sqEspecie = 8;
+	
+	//$vocontrato->dtVigenciaInicial = "03/07/2026";
+	//$colecao = getVOContratoTermoAnterior($vocontrato);
+	//varDumpAdmin($colecao);
+	*/
+	//teste consulta PL pelo numero metodo $CD_ENDPOINT_CONSULTAR_PL
+	$vocontrato->anoContrato = 2023;
+	$vocontrato->cdContrato = 30;
+	$vocontrato->tipo = 'U';
+	$vocontrato->cdEspecie = 'AP';
+	$vocontrato->sqEspecie = 9;
 	
 	//$registrobanco = consultarDadosContratoSistemasExternos($vocontrato);
 			
-	$vocontratoinfo->getDadosBanco($registrobanco);
-	$vocontrato->getDadosBanco($registrobanco);	
+	//$vocontratoinfo->getDadosBanco($registrobanco);
+	//$vocontrato->getDadosBanco($registrobanco);	
+	$vocontratoatual = getVOContratoTermoAnterior($vocontrato);
+	varDumpAdmin($vocontratoatual);
 	
 	/*
 	// ==========================================
@@ -102,42 +104,32 @@ try{
 	$stdClassConformidade->tipoInstrumentoConvocatorioId = 2;
 	$stdClassConformidade->modalidadeId = 1;
 	$retorno = consultarConformidadeIJModalidadeAmparoLegal($stdClassConformidade);	
-	varDumpAdmin($retorno[0]);*/
-	
-	
+	varDumpAdmin($retorno[0]);	
 	//$token = acessoSistemasExternos::getTokenAcessoGeral(constantes::$CD_FUNCAO_PUBLICAR_PNCP, $registro);
 	//$array = consultarContratoGeral(constantes::$CD_FUNCAO_PUBLICAR_PNCP, array($token, $registro));
-	
-
 	//limparBlocoDocumento(1822024);
 	
 	
-	/*$token = acessoRemessaTCE::getTokenAcesso($registrobanco);
-	$cnpj = acessoSistemasExternos::$CNPJ_SEFAZ_PROFISCO;
-	
+	$token = acessoRemessaTCE::getTokenAcesso($registrobanco);
+	$cnpj = acessoSistemasExternos::$CNPJ_SEFAZ_PROFISCO;	
 	$arrayjson = acessoRemessaTCE::montarArrayJsonPL($registrobanco,$cnpj
-	        , acessoRemessaTCE::$CD_ENDPOINT_CONSULTAR_PL, 999307, null, 60057684);
-	
+	        , acessoRemessaTCE::$CD_ENDPOINT_CONSULTAR_PL, 999375, null, 60057684);	
 	$arrayjson = acessoRemessaTCE::montarArrayJsonPL($registrobanco,$cnpj
 	        , acessoRemessaTCE::$CD_ENDPOINT_CONSULTAR_PL);
-	
-	//unset($arrayjson["codigoUj"]);
-	//unset($arrayjson[acessoRemessaTCE::$NmmParametroCdUJ_TCE]);
-	//unset($arrayjson["unidadeJurisdicionada"]);
-	//unset($arrayjson["numero"]);
-	//unset($arrayjson["ano"]);	
-	        
+		        
 	//teste consulta uj desativada
-    $urlalternativa = "https://portal.tce.pe.gov.br/remessatcepe/services/licon/api/webservice/processo-licitatorios/listar?id=60057684&unidadeJurisdicionada=999307";
-    $urlalternativa = "https://portal.tce.pe.gov.br/remessatcepe/services/licon/api/webservice/processo-licitatorios?id=60057684&unidadeJurisdicionada=999307";
-    $urlalternativa = "https://portal.tce.pe.gov.br/remessatcepe/services/licon/api/webservice/processo-licitatorios?numero=14&ano=2024&unidadeJurisdicionada=999307";*/
+    $urlalternativa = "https://portal.tce.pe.gov.br/remessatcepe/services/licon/api/webservice/processo-licitatorios?numero=27&ano=2025&unidadeJurisdicionada=999375";
+    //$urlalternativa = "https://portal.tce.pe.gov.br/remessatcepe/services/licon/api/webservice/processo-licitatorios?numero=27&ano=2025";
     
-	
-	/*$count = 0;
-	$array = getMensagemPorPrazoSemAtividadeArray($count, array(null, array(dominioSetor::$CD_SETOR_DILC,dominioSetor::$CD_SETOR_SUAD), true, $id_user, true));
-	$msgAlerta = $array[0];
-	$colecaoAlerta = $array[1];*/
-		
+	$arrayparam[] = $token;
+    $arrayparam[] = $cnpj;
+    $arrayparam[] = $arrayjson;
+    $arrayparam[] = constantes::$CD_FUNCAO_PUBLICAR_TCE;
+    $arrayparam[] = $urlalternativa;
+    
+    $ret = envioRequisicaoSistemasExternos($arrayparam);
+    varDumpAdmin($ret);
+    */
 	
 	?>
 

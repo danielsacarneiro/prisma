@@ -510,6 +510,13 @@ function getDadosPublicacaoContratoArray($array) {
 		    throw new excecaoAtributoObrigatorio("Indicação do número de parcelas/prazo do termo obrigatória.", null, $vocontrato);
 		}		    
 		
+		$isTAC = isTAC($vocontrato, $vodemanda); 
+		if ($isTAC) {
+		    $msgExcecao = "Considerando o boletim PGE 10/2022 que sumariza o TAC e nada menciona a respeito da obrigatoriedade da publicação, esta é prescindível.
+						https://www.pge.pe.gov.br/app_themes/doc_consultiva_boletim_10_2022.pdf";
+		    throw new excecaoGenerica ( $msgExcecao );
+		}
+		
 		if(!$isValidacaoDemanda){			
 			//var_dump($vocontrato);
 			$vodemanda = getVODemandaPorContrato($vocontrato, true, dominioSituacaoDemanda::$CD_SITUACAO_EM_PUBLICACAO); 

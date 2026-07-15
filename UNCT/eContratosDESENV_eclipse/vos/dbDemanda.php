@@ -1652,19 +1652,13 @@ class dbDemanda extends dbprocesso {
             
             $isconvenio = in_array ( $vocontratoInfo->tipo, dominioTipoContrato::getColecaoConvenios () );
             if($isSituacaoPublicacao){
-                $isNLCC = $vocontratoInfo->cdRegramentoPL == dominioLeiRegramentoPL::$CD_LEI_14133;
+                /*$isNLCC = $vocontratoInfo->cdRegramentoPL == dominioLeiRegramentoPL::$CD_LEI_14133;
                 if($isNLCC && !isAtributoValidoNenhum($vocontratoInfo->plContratacaoPNCP)){
-                    //throw new excecaoAtributoObrigatorio("Informe o código da contratação PNCP.", null, $vocontratoInfo);
-                }
+                    throw new excecaoAtributoObrigatorio("Informe o código da contratação PNCP.", null, $vocontratoInfo);
+                }*/
                 
                 if(!$isconvenio && !isAtributoValidoNenhum($vocontratoInfo->contratoPEIntegrado)){
                     throw new excecaoAtributoObrigatorio("Informe o código do contrato registrado no PEI.", null, $vocontratoInfo);
-                }
-                
-                if ($isTAC) {
-                    $msgExcecao = "Considerando o boletim PGE 10/2022 que sumariza o TAC e nada menciona a respeito da obrigatoriedade da publicação, pode seguir para o fechamento da demanda.
-						https://www.pge.pe.gov.br/app_themes/doc_consultiva_boletim_10_2022.pdf";
-                    throw new excecaoGenerica ( $msgExcecao );
                 }
                 
                 $vodoctermo = getDocumentoContrato($vocontratoclone, dominioTpDocumento::$CD_TP_DOC_CONTRATO);
@@ -1673,7 +1667,9 @@ class dbDemanda extends dbprocesso {
                 //$vodocautdem = $arrayRetorno [4];
                 //$caminhoArquivo = __DIR__ . '/pasta_especifica/arquivo.txt';
                 if (!$temDocPDF) {
-                    throw new excecaoArquivoInexistente("Gere o documento FÍSICO, relacionando-o ao termo.");
+                    $msgtemp = "Gere o documento FÍSICO, relacionando-o ao termo.";
+                    $msgtemp .= "<br><br>Altere o documento da lupa ao lado, incluindo o 'pdf' relacionado.";
+                    throw new excecaoArquivoInexistente($msgtemp, null, $vodoctermo);
                 }
                 
                 // varDumpAdmin($vocontratoDemanda);
@@ -2495,21 +2491,26 @@ class dbDemanda extends dbprocesso {
                     $vodemandaaux = $vo->getNovaTramitacao();
                     $vodemandaaux->cdSetorOrigem = $vo->cdSetorAtual;
                     $vodemandaaux->cdSetorDestino = $vo->cdSetorAtual;
-                    $vodemandaaux->textoTram = $despacho;
-                    $log = incluirTramitacaoDemandaArray($vodemandaaux, array($vo->getRegistroBancodeVOEntidade(), $this, false));
-                    $vo->acrescentarMsgComplementarRetornoTela($log);
-                    /**INCLUI TRAMITACAO INFORMANDO OS SISTEMAS A PUBLICAR**/
-                    
+                                        
                     $arraySistemasExternos = $arrayTextoPub[1];
-                    $arraySituacao = isSituacaoDemandaPublicacaoPermitidaArray($vocontratoatualizado, $arraySistemasExternos);
+                    $arraySituacao = isSituacaoDemandaPublicacaoPermitidaArray($voContratoInfo, $vocontratoatualizado, $arraySistemasExternos);
                     $permiteSitPublicacao = $arraySituacao[0];
                     if(!$permiteSitPublicacao){
                         $logSituacao = $arraySituacao[1];
                         $msg = "Situação ".dominioSituacaoDemanda::getDescricao($vo->situacao)." NÃO permitida!" . $logSituacao;
                         $msg .= "<br>Alterando situação para " . dominioSituacaoDemanda::$DS_SITUACAO_DEMANDA_EM_ANDAMENTO;
-                        $vo->acrescentarMsgComplementarRetornoTela(getMsgHTMLErro($msg));
+                        $msg = getMsgHTMLErro($msg);
+                        $vo->acrescentarMsgComplementarRetornoTela($msg);
                         $vo->situacao = dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_EM_ANDAMENTO;
+                        
+                        $despacho .= $msg;
                     }
+                    
+                    $vodemandaaux->textoTram = $despacho;
+                    $log = incluirTramitacaoDemandaArray($vodemandaaux, array($vo->getRegistroBancodeVOEntidade(), $this, false));
+                    $vo->acrescentarMsgComplementarRetornoTela($log);
+                    /**INCLUI TRAMITACAO INFORMANDO OS SISTEMAS A PUBLICAR**/
+                    
                 }
                 
                 // so altera o contrato se vier da tela de alteracao de demanda
@@ -3434,13 +3435,15 @@ class dbDemanda extends dbprocesso {
                             //se for envio de dados incompletos nao vai consultar dados da ARP no PNCP
                             //isto porque a SAD nao esta integrando corretamente os processos de ARP
                             $isPublicacaoIncompletaPNCP = existeItemNoArrayOuString(dominioCaracteristicasDemanda::$CD_INTEGRACAO_INCOMPLETA_PNCP, $inCaracDemanda);
-                            $isPublicacaoIncompletaPNCP = true;
+                            //$isPublicacaoIncompletaPNCP = true;
                             if($isPublicacaoIncompletaPNCP){
                                 $msgtemp = "Demanda sinalizada como publicação com dados incompletos (sem busca de dados da ARP).";
                                 $msgtemp .= "<br>Recomenda-se validar essa informação até que a SAD regularize a integração das contratações.";
                                 $vo->acrescentarMsgComplementarRetornoTela(getTextoHTMLDestacado($msgtemp, "red", false, "yellow"));
                             }
+                            //varDumpAdmin("passo 1");
                             if($isConsultarARPPNCP && !$isPublicacaoIncompletaPNCP){
+                                //varDumpAdmin("passo 2");
                                 //QUANDO É ATA PNCP O PROCESSO É DISTINTO PARA BUSCAR O ID DA ATA
                                 $stdProcessoContratacao = new stdClassPublicacaoContratacaoPNCP(null);
                                 $stdProcessoContratacao->token = $token;
@@ -3461,7 +3464,9 @@ class dbDemanda extends dbprocesso {
                                 
                                 //a SAD ainda nao regularizou a inclusao de processo de contratacao de ARP no PNCP
                                 //considerando que ainda nao esta incluindo as unidades vinculadas a ATA
+                                //varDumpAdmin("ATA " . $sqARPPNCP);
                                 $registro[voContratoInfo::$NmAtrSequencialAtaPNCP] = $sqARPPNCP;
+                                //varDumpAdmin("passo 3");
                                 $sucesso = isAtributoValido($sqARPPNCP);
                             }elseif(!$isPNCP){
                                 try {

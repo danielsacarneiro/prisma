@@ -3467,16 +3467,19 @@ function isDemandaQueGeraTermoFormalizado($vo, $vocontratoDemandaAtualizado, $le
     return $retorno ;    
 }
 
-function isSituacaoDemandaPublicacaoPermitidaArray(vocontrato $vocontrato, array $arraySistemasExternos){
+function isSituacaoDemandaPublicacaoPermitidaArray(voContratoInfo $vocontratoinfo, vocontrato $vocontrato, array $arraySistemasExternos){
     $isTCE = in_array(constantes::$CD_FUNCAO_PUBLICAR_TCE, $arraySistemasExternos);
     $isPNCP = in_array(constantes::$CD_FUNCAO_PUBLICAR_PNCP, $arraySistemasExternos);
+    $isdoe = $vocontratoinfo->isPublicacaoDOE();
     
-    $temRemessa = isAtributoValido($vocontrato->idRemessaTCE);
+    //dbDemanda::validaPublicacao ( clone $vo, $vocontratopk );
+    
+    $temRemessa = $vocontrato != null && isAtributoValido($vocontrato->idRemessaTCE);
     $isTCEPublicado = $vocontrato != null && $temRemessa;    
     if(!$temRemessa){
         $log = "Sem Registro Remessa TCE.";
     }
-    return array($isPNCP || ($isTCE && !$isTCEPublicado), $log);
+    return array($isdoe || $isPNCP || ($isTCE && !$isTCEPublicado), $log);
 }
 
 ?>

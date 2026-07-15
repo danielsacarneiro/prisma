@@ -414,7 +414,8 @@ function consultarProcessoContratacaoPNCP($stdProcessoContratacao, $levantarExce
     $stdProcessoContratacao->ano = $vocontratoinfo->anoPlContratacaoPNCP;
     $stdProcessoContratacao->sequencial = $vocontratoinfo->cdPlContratacaoPNCP;
     $stdProcessoContratacao->cnpj = $cnpj;
-    $stdProcessoContratacao->json = acessoPNCP::montarArrayJsonConsultaContratacao($stdProcessoContratacao);     
+    $stdProcessoContratacao->json = acessoPNCP::montarArrayJsonConsultaContratacao($stdProcessoContratacao);
+    
     $array = envioRequisicaoSistemasExternosSTD($stdProcessoContratacao, $levantarExcecao);
     
     $dados = $array[3];
@@ -2391,15 +2392,16 @@ function getRequisicaoTCE($payload, $url, $token=null) {
  * @param string $jsonString A string no formato JSON.
  * @return array|null Retorna o array associativo ou null se for inválido.
  */
-function converterStringJSONParaArray(string $jsonString): ?array {
-    // O segundo parâmetro 'true' força a conversão para array associativo
-    $array = json_decode($jsonString, true);
-    
-    // Verifica se houve erro na decodificação do JSON
-    if (json_last_error() !== JSON_ERROR_NONE) {
-        return null;
-    }
-    
+function converterStringJSONParaArray(null|string $jsonString): ?array {
+    if(isAtributoValido($jsonString)){
+        // O segundo parâmetro 'true' força a conversão para array associativo
+        $array = json_decode($jsonString, true);
+        
+        // Verifica se houve erro na decodificação do JSON
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            return null;
+        }
+    }    
     return $array;
 }
 
@@ -2490,6 +2492,10 @@ function validarPublicacaoSistemasExternos($funcao, $vo, $registro, $levantarExc
         $isMater = isMaterContrato($vocontrato);
         $isRerra = isTermoRerra($vocontrato);
         $isTermoModVigencia = $isModVigencia || $isRerra;
+        
+        if(!isAtributoValido($vocontrato->dtAssinaturaSQL)){
+            throw new excecaoGenerica("Erro publicação: Data de assinatura obrigatória.", 0, null, $vocontrato);
+        }
         
         if(isAditivoSistemasExternos($vocontrato)){
             if($ispublicacaoTCE){

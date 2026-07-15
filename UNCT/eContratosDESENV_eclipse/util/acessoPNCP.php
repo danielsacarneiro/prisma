@@ -398,9 +398,11 @@ class acessoPNCP extends acessoSistemasExternos{
             
             $isPublicacaoIncompletaPNCP = existeItemNoArrayOuString(dominioCaracteristicasDemanda::$CD_INTEGRACAO_INCOMPLETA_PNCP, $vodemanda->inCaracteristicas);
             $frutoAdesao = false;
+            //varDumpAdmin("if( " . $isARP . " && ! ". $isPublicacaoIncompletaPNCP. "){");
             if($isARP && !$isPublicacaoIncompletaPNCP){
-                //sequencial da ATA no PNCP
-                $retorno["sequencialAta"]= $registro[voContratoInfo::$NmAtrSequencialAtaPNCP];                              
+                //sequencial da ATA no PNCP                
+                $retorno["sequencialAta"]= $registro[voContratoInfo::$NmAtrSequencialAtaPNCP];
+                //varDumpAdmin("sq. ata " . $retorno["sequencialAta"]);
                 $isNaoParticipante = existeItemNoArrayOuString(dominioCaracteristicasARP::$CD_UG_PARTICIPANTE_NAO, $inCaracteristicasARP);
                 $frutoAdesao = $isNaoParticipante;
             }

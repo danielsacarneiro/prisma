@@ -57,16 +57,6 @@ spl_autoload_register(function ($class_name) {
 	
 });
 
-	function getPastaRootEconti(){
-		$path = $_SERVER['DOCUMENT_ROOT'];
-		$pathWordpress = "C:/xampp/htdocs/wordpress/";
-		define('caminho_wordpress', $pathWordpress);
-	
-		//define('url_sistema', 'http://econti.localhost/');
-		return $path;		
-	}
-	
-
 function getPastaRoot(){
     $aplicacao = "UNCT/eContratos";
     $ambiente = "";
