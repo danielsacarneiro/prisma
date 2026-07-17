@@ -1659,19 +1659,7 @@ class dbDemanda extends dbprocesso {
                 
                 if(!$isconvenio && !isAtributoValidoNenhum($vocontratoInfo->contratoPEIntegrado)){
                     throw new excecaoAtributoObrigatorio("Informe o código do contrato registrado no PEI.", null, $vocontratoInfo);
-                }
-                
-                $vodoctermo = getDocumentoContrato($vocontratoclone, dominioTpDocumento::$CD_TP_DOC_CONTRATO);
-                //$vodoctermo = new voDocumento();
-                $temDocPDF = $vodoctermo != null && existeArquivo($vodoctermo->getEnderecoFisico());
-                //$vodocautdem = $arrayRetorno [4];
-                //$caminhoArquivo = __DIR__ . '/pasta_especifica/arquivo.txt';
-                if (!$temDocPDF) {
-                    $msgtemp = "Gere o documento FÍSICO, relacionando-o ao termo.";
-                    $msgtemp .= "<br><br>Altere o documento da lupa ao lado, incluindo o 'pdf' relacionado.";
-                    throw new excecaoArquivoInexistente($msgtemp, null, $vodoctermo);
-                }
-                
+                }                                
                 // varDumpAdmin($vocontratoDemanda);
                 //isso pq com a nova lei, eh possivel haver apostilamento de prorrogacao, que deve ser publicado
                 //if (! $isApostilamento) {
@@ -1805,13 +1793,25 @@ class dbDemanda extends dbprocesso {
             try {
                 // echooAdmin("TESTE ASDSAD ");
                 validaDemandaContratoEvento ( $vocontrato, $vo, true );
+                
+                $vodoctermo = getDocumentoContrato($vocontrato, dominioTpDocumento::$CD_TP_DOC_CONTRATO);
+                //$vodoctermo = new voDocumento();
+                $temDocPDF = $vodoctermo != null && existeArquivo($vodoctermo->getEnderecoFisico());
+                //$vodocautdem = $arrayRetorno [4];
+                //$caminhoArquivo = __DIR__ . '/pasta_especifica/arquivo.txt';
+                if (!$temDocPDF) {
+                    $msgtemp = "Gere o documento FÍSICO, relacionando-o ao termo.";
+                    $msgtemp .= "<br><br>Altere o documento da lupa ao lado, incluindo o 'pdf' relacionado.";
+                    throw new excecaoArquivoInexistente($msgtemp, null, $vodoctermo);
+                }
+                
                 $arraydem = array (
                         $vocontrato->getValorChaveHTML (),
                         null,
                         true,
                         true
                 );
-                $arraydem [5] = $vo;
+                $arraydem [5] = $vo;                
                 getDadosPublicacaoContratoArray ( $arraydem );
             } catch ( excecaoMaisDeUmRegistroRetornado $ex ) {
                 ;
@@ -2497,10 +2497,10 @@ class dbDemanda extends dbprocesso {
                     $permiteSitPublicacao = $arraySituacao[0];
                     if(!$permiteSitPublicacao){
                         $logSituacao = $arraySituacao[1];
-                        $msg = "Situação ".dominioSituacaoDemanda::getDescricao($vo->situacao)." NÃO permitida!" . $logSituacao;
+                        $msg = "<br>Situação ".dominioSituacaoDemanda::getDescricao($vo->situacao)." NÃO permitida!" . $logSituacao;
                         $msg .= "<br>Alterando situação para " . dominioSituacaoDemanda::$DS_SITUACAO_DEMANDA_EM_ANDAMENTO;
                         $msg = getMsgHTMLErro($msg);
-                        $vo->acrescentarMsgComplementarRetornoTela($msg);
+                        //$vo->acrescentarMsgComplementarRetornoTela($msg);
                         $vo->situacao = dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_EM_ANDAMENTO;
                         
                         $despacho .= $msg;

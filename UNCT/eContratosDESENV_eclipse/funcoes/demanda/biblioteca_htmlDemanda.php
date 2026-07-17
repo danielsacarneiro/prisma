@@ -3471,6 +3471,7 @@ function isSituacaoDemandaPublicacaoPermitidaArray(voContratoInfo $vocontratoinf
     $isTCE = in_array(constantes::$CD_FUNCAO_PUBLICAR_TCE, $arraySistemasExternos);
     $isPNCP = in_array(constantes::$CD_FUNCAO_PUBLICAR_PNCP, $arraySistemasExternos);
     $isdoe = $vocontratoinfo->isPublicacaoDOE();
+    $istermospublicacao = in_array($vocontrato->cdEspecie, dominioEspeciesContrato::getColecaoTermosPublicacao());
     
     //dbDemanda::validaPublicacao ( clone $vo, $vocontratopk );
     
@@ -3479,7 +3480,7 @@ function isSituacaoDemandaPublicacaoPermitidaArray(voContratoInfo $vocontratoinf
     if(!$temRemessa){
         $log = "Sem Registro Remessa TCE.";
     }
-    return array($isdoe || $isPNCP || ($isTCE && !$isTCEPublicado), $log);
+    return array($istermospublicacao && ($isdoe || $isPNCP || ($isTCE && !$isTCEPublicado)), $log);
 }
 
 ?>
