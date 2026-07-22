@@ -7,7 +7,7 @@ include_once(caminho_util."constantes.class.php");
 inicio();
 
 $titulo = "Dashboard";
-//setCabecalho($titulo);
+setCabecalho($titulo);
 
 $dbconsolidacao = new dbContratoInfo();
 $filtro = new filtroConsultarContratoConsolidacao ( false );
@@ -70,10 +70,7 @@ $json_gerais = json_encode($dados_gerais);
 $json_detalhados = json_encode($dados_detalhados);
 ?>
 <!DOCTYPE html>
-<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <title><?=$titulo?></title>
     <!-- Bibliotecas Oficiais do Highcharts (Carregadas na ordem correta) -->
     <script src="https://code.highcharts.com/highcharts.js"></script>
 
@@ -109,8 +106,11 @@ $json_detalhados = json_encode($dados_detalhados);
         }
         .btn-voltar:hover { background-color: #5a6268; }
     </style>
+    
+    <?=setTituloPagina($titulo)?>
 </head>
-<body>
+<BODY>
+	  
 <div class="dashboard-container">
     <div id="grafico_pizza"></div>
     <div class="tabela-container">
