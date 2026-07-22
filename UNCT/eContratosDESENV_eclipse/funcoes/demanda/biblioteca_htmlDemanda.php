@@ -3436,7 +3436,7 @@ function getArrayTextoIndicacaoSistemasExternos($vodemanda, $vocontratoatualizad
     
     if(isAtributoValido($listaSistemas)){
         $listaSistemas = getMsgHTMLSucesso($listaSistemas);
-        $retorno = "<b>Salvo previsão contratual expressa</b>, o termo deve ser <b>OBRIGATORIAMENTE</b> enviado aos sistemas externos $listaSistemas .";
+        $retorno = "<b>Salvo previsão contratual expressa, ou dispensa normativa</b>, o termo deve ser <b>OBRIGATORIAMENTE</b> enviado aos sistemas externos $listaSistemas.";
     }    
     
     return array($retorno,$array);

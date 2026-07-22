@@ -283,6 +283,7 @@ function getTextoPublicacaoContratosArray($cdusuresp=null){
 	$filtro = new filtroManterDemanda(false);
 	$filtro->vodemanda->situacao = dominioSituacaoDemanda::$CD_SITUACAO_EM_PUBLICACAO;
 	$filtro->vodemanda->tipo = dominioTipoDemanda::$CD_TIPO_DEMANDA_CONTRATO;
+	$filtro->vodemanda->cdSetorDestino = dominioSetor::$CD_SETOR_GEAC;
 	//nao inclui adesao SAd porque essa segue formato de publicacao dito pela SAD
 	//$filtro->tipoContratoExcludente = dominioTipoContrato::$CD_TIPO_ADESAO_SAD;
 	$filtro->vodemanda->cdPessoaRespUNCT = $cdusuresp;

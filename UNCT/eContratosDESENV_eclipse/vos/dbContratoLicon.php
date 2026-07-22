@@ -164,7 +164,12 @@ include_once 'voContratoLicon.php';
   		if($isdispensa && !isAtributoValido($cddispensa)){
   		    throw new excecaoAtributoObrigatorio("Indicação do art. de dispensa é obrigatória!");
   		}
+  		//throw new excecaoGenerica($cddispensa);
   		$isdispensado = $isdispensa && in_array($cddispensa, $arraydispensa);
+  		if(isAtributoValido($cddispensa)){
+  		    $dsdispensa =  dominioDispensaLicitacao::getDescricao($cddispensa);
+  		    $dsdispensa = "<br>Dispositivo: " . $dsdispensa;
+  		}
   		
   		//$vlDispensaMoeda = getMoeda($vlDispensa);  		
   		//$isdispensado = $vlDispensa >= $vlglobal; 
@@ -180,15 +185,15 @@ include_once 'voContratoLicon.php';
   		    $temRemessa = isAtributoValido($vocontrato->idRemessaTCE);
   		    $isSituacaoDispensa = $CDSITUACAO == dominioSituacaoContratoLicon::$CD_SITUACAO_DISPENSADO_VALOR;
   		    if($temRemessa && $isSituacaoDispensa){
-  		        throw new excecaoGenerica("Para registro da dispensa, remova o id. Remessa TCE do termo.",0,null, $vocontrato);
+  		        throw new excecaoGenerica("Para registro da dispensa, remova o id. Remessa TCE do termo.$dsdispensa",0,null, $vocontrato);
   		    }
  
   		    if($isdispensado){
   		        if($CDSITUACAO != dominioSituacaoContratoLicon::$CD_SITUACAO_DISPENSADO_VALOR){
-  		            throw new excecaoGenerica("Termo está dispensado de cadastro no Remessa TCE (Verificar se a previsão legal está atualizada!).");
+  		            throw new excecaoGenerica("Termo está dispensado de cadastro no Remessa TCE (Verificar se a previsão legal está atualizada!).",0,null, $vo);
   		        }
-  		    }else if($isSituacaoDispensa){
-  		        throw new excecaoGenerica("Termo não fundamentado como dispensa de licitação, sendo, portanto, obrigatório o cadastro no Remessa TCE.");
+  		    }elseif($isSituacaoDispensa){
+  		        throw new excecaoGenerica("Termo não fundamentado como dispensa de licitação, sendo, portanto, obrigatório o cadastro no Remessa TCE.$dsdispensa",0,null, $vocontratoinfo);
   		    }  		    
   		}  		
   	}

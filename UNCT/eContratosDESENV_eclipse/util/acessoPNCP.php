@@ -91,6 +91,7 @@ class acessoPNCP extends acessoSistemasExternos{
         return array(
                 static::$CD_ENDPOINT_INCLUIR_DOC_TERMO => array("/v1/orgaos/$cnpj/contratos/$ano/$sequencial/arquivos", static::$CD_METODO_POST),
                 static::$CD_ENDPOINT_CONSULTAR_CONTRATO => array("/v1/orgaos/$cnpj/contratos/$ano/$sequencial",static::$CD_METODO_GET),
+                static::$CD_ENDPOINT_CONSULTAR_CONTRATOS_PL => array("/v1/orgaos/$cnpj/contratos/contratacao/$ano/$sequencial",static::$CD_METODO_GET),
                 static::$CD_ENDPOINT_INCLUIR_CONTRATO => array("/v1/orgaos/$cnpj/contratos",static::$CD_METODO_POST),
                 static::$CD_ENDPOINT_INCLUIR_CONTRATACAO => array("/v1/orgaos/$cnpj/compras",static::$CD_METODO_POST),
                 static::$CD_ENDPOINT_CONSULTAR_PL => array("/consulta/v1/orgaos/$cnpj/compras/$ano/$sequencial",static::$CD_METODO_GET),
@@ -499,7 +500,7 @@ class acessoPNCP extends acessoSistemasExternos{
     
     /**
      * manual PNCP 6.5.8 consultar Contrato
-     * @param array $array
+     * @param array|stdClassManterSistemasExternos $array
      * @param boolean $levantarExcecao
      * @return string
      */
@@ -514,6 +515,17 @@ class acessoPNCP extends acessoSistemasExternos{
         return $retornoPL;
     }
     
+    static function consultarContratosPL($array, $levantarExcecao=true){
+        $token = getTokenSistemasExternos($array);
+        $registro = getRegistroSistemasExternos($array);
+        $cnpj = getCNPJSistemasExternos($array);
+        
+        $arrayjson = acessoPNCP::montarArrayJsonConsultaContrato($registro, $cnpj, acessoPNCP::$CD_ENDPOINT_CONSULTAR_CONTRATOS_PL);
+        $retornoPL = envioRequisicaoSistemasExternos(array($token, $cnpj, $arrayjson, constantes::$CD_FUNCAO_PUBLICAR_PNCP), $levantarExcecao);
+        
+        return $retornoPL;
+    }
+    
     static function montarArrayJsonConsultaContrato($registro, $cnpj, $cdendpoint, $arrayDadosAlternativosTeste = null){
         if(!isAtributoValido($cdendpoint)){
             throw new excecaoAtributoObrigatorio("Indicação do EndPoint obrigatória!");
@@ -523,16 +535,30 @@ class acessoPNCP extends acessoSistemasExternos{
         $vocontratoinfo->getDadosBanco($registro);
         
         $idcontrato = $vocontratoinfo->contratoPNCP;
-        if(!isAtributoValido($idcontrato)){
-            throw new excecaoAtributoObrigatorio("Indicação do id. Sistema Externo do Mater obrigatória!");
+        $idcontratoPEI = $vocontratoinfo->contratoPEIntegrado;
+        if(!isAtributoValido($idcontrato) && !isAtributoValido($idcontratoPEI)){            
+            if(!isAtributoValido($idcontrato)){
+                throw new excecaoAtributoObrigatorio("Indicação do id. Sistema Externo do Mater obrigatória!", null, $vocontratoinfo);
+            }
+            
+            if(!isAtributoValido($idcontratoPEI)){
+                throw new excecaoAtributoObrigatorio("Indicação do id. 'PEI' obrigatória!",null, $vocontratoinfo);
+            }        
+        }else{
+            $ano = intval($vocontratoinfo->anoContratoPNCP);
+            $sequencial = intval($vocontratoinfo->cdContratoPNCP);            
+            if($cdendpoint == acessoPNCP::$CD_ENDPOINT_CONSULTAR_CONTRATOS_PL){
+                $ano = intval($vocontratoinfo->anoPlContratacaoPNCP);
+                $sequencial = intval($vocontratoinfo->cdPlContratacaoPNCP);
+            }
         }
                 
         //indica o endpoint que deve ser chamado
         $arrayendpoint = array($cdendpoint);
         $stdClass = new stdClassManterSistemasExternos(null);
         $stdClass->cdEndPoint = $cdendpoint;
-        $stdClass->ano = intval($vocontratoinfo->anoContratoPNCP);
-        $stdClass->sequencial = intval($vocontratoinfo->cdContratoPNCP);
+        $stdClass->ano = $ano;
+        $stdClass->sequencial = $sequencial;
         $stdClass->cnpj = $cnpj;
         
         //varDumpAdmin($stdClass);

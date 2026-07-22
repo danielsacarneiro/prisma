@@ -326,7 +326,27 @@ function isFuncaoPublicarPNCP($cdFuncaoSistema){
     return $retorno;
 }
 
+/**
+ *
+ * @param string $cdFuncaoSistema
+ * @param array|stdClassManterSistemasExternos $array
+ * @param boolean $levantarExcecao
+ * @return string|array
+ * @deprecated
+ * usar consultarPublicacaoContratoGeral
+ */
 function consultarContratoGeral($cdFuncaoSistema, $array, $levantarExcecao=true){
+    return consultarPublicacaoContratoGeralPorChave($cdFuncaoSistema, $array, $levantarExcecao=true);
+}
+
+/**
+ * 
+ * @param string $cdFuncaoSistema
+ * @param array|stdClassManterSistemasExternos $array
+ * @param boolean $levantarExcecao
+ * @return string|array
+ */
+function consultarPublicacaoContratoGeralPorChave($cdFuncaoSistema, $array, $levantarExcecao=true){
     if(constantes::$CD_FUNCAO_PUBLICAR_TCE == $cdFuncaoSistema){
             $retorno = acessoRemessaTCE::consultarContrato($array, $levantarExcecao);
     }elseif (constantes::$CD_FUNCAO_PUBLICAR_PNCP == $cdFuncaoSistema){
@@ -337,7 +357,18 @@ function consultarContratoGeral($cdFuncaoSistema, $array, $levantarExcecao=true)
     return $retorno;
 }
 
-/**
+function consultarPublicacaoContratosPL($cdFuncaoSistema, $array, $levantarExcecao=true){
+    if(constantes::$CD_FUNCAO_PUBLICAR_TCE == $cdFuncaoSistema){
+            $retorno = acessoRemessaTCE::consultarContrato($array, $levantarExcecao);
+    }elseif (constantes::$CD_FUNCAO_PUBLICAR_PNCP == $cdFuncaoSistema){
+        $retorno = acessoPNCP::consultarContratosPL($array, $levantarExcecao);
+    }else{
+            throw new excecaoGenerica("Sistema Externo não identificado para publicação.");
+    }    
+    return $retorno;
+}
+
+    /**
  * 
  * @param voContratoInfo $vocontratoinfo
  * @param boolean $levantarExcecao

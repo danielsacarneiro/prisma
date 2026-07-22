@@ -8844,5 +8844,8 @@ function validarEnvioSistemasExternosPreliminar($votermo,$voContratoInfo, $funca
     }
 }
 
+function getHTMLObjetoContrato($voContrato){
+    return  getTextoHTMLEmMoldura($voContrato->objeto, '#e8f5e9');
+}
 
 ?>

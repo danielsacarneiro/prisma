@@ -507,7 +507,8 @@ function iniciar(){
 	            	$complementoHTML = 'formataFormClassificacao();';
 	            	getCampoDadosContratoSimples(constantes::$CD_CLASS_CAMPO_OBRIGATORIO, $complementoHTML, false);	            	
 	            }
-	            echo $interveniente;	            
+	            echo $interveniente;
+	            echo "<br>". getHTMLObjetoContrato($voContrato);
 	        	?>
 	            </TD>
 	        </TR>	        

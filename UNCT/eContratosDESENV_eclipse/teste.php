@@ -70,18 +70,28 @@ try{
 	//varDumpAdmin($colecao);
 	*/
 	//teste consulta PL pelo numero metodo $CD_ENDPOINT_CONSULTAR_PL
-	$vocontrato->anoContrato = 2023;
-	$vocontrato->cdContrato = 30;
-	$vocontrato->tipo = 'U';
-	$vocontrato->cdEspecie = 'AP';
-	$vocontrato->sqEspecie = 9;
+	$vocontrato->anoContrato = 2026;
+	$vocontrato->cdContrato = 20;
+	$vocontrato->tipo = 'T';
+	$vocontrato->cdEspecie = 'CM';
 	
-	//$registrobanco = consultarDadosContratoSistemasExternos($vocontrato);
+	$registrobanco = consultarDadosContratoSistemasExternos($vocontrato);
+	unset($registrobanco[voContratoInfo::$nmAtrContratoPNCP]);
+	unset($registrobanco[voContratoInfo::$nmAtrAnoContratoPNCP]);
+	unset($registrobanco[voContratoInfo::$nmAtrCdContratoPNCP]);
+	
+	$token = acessoPNCP::getTokenAcesso($registrobanco);
+	$cnpj = acessoSistemasExternos::$CNPJ_SEFAZ_TESOURO;
+	$array = new stdClassManterSistemasExternos(null);
+	$array->token = $token;
+	$array->registro = $registrobanco;
+	$array->cnpj = $cnpj;
+	$ret = consultarPublicacaoContratosPL(constantes::$CD_FUNCAO_PUBLICAR_PNCP, $array);
+	varDumpAdmin($ret);
+	
 			
 	//$vocontratoinfo->getDadosBanco($registrobanco);
 	//$vocontrato->getDadosBanco($registrobanco);	
-	$vocontratoatual = getVOContratoTermoAnterior($vocontrato);
-	varDumpAdmin($vocontratoatual);
 	
 	/*
 	// ==========================================

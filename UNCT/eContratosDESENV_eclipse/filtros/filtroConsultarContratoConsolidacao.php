@@ -2,7 +2,12 @@
 include_once (caminho_util . "bibliotecaSQL.php");
 class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 	public $nmFiltro = "filtroConsultarContratoConsolidacao";	
-
+	
+	static $NmColTotalizadorValorContrato = "NmColTotalizadorValorContrato";
+	
+	static $NmColDashBoardValor = "NmColDashBoardValor";
+	static $NmColDashBoardValorPorClass = "NmColDashBoardValorPorClass";
+	
 	static $NmColNomeUsuarioApoio = "NmColNomeUsuarioApoio";
 	//atributos do termo atual consolidado
 	static $NmColDtAssinaturaConsolidado = "NmColDtAssinaturaConsolidado";
@@ -1553,10 +1558,12 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 			$nmTABContratoAtual = filtroConsultarContratoConsolidacao::$NmTabContratoATUAL; 
 		}
 		
-		$nmatribvlmensal = $this->getNmAtributoConsolidado(vocontrato::$nmAtrVlMensalContrato, $nmTABContratoAtual); 
-		$nmatribvlglobal = $this->getNmAtributoConsolidado(vocontrato::$nmAtrVlGlobalContrato, $nmTABContratoAtual);
+		$nmatribvlmensal = $this->getNmAtributoConsolidado(vocontrato::$nmAtrVlMensalContrato, $nmTABContratoAtual);
+		//o valor GLOBAL EH TRAZIDO DIRETO NA CONSULTA DE OUTRA FORMA
+		//VERIFICAR COMO EH RECUPERADO NA TELA DE CONSULTA
+		//$nmatribvlglobal = $this->getNmAtributoConsolidado(vocontrato::$nmAtrVlGlobalContrato, $nmTABContratoAtual);		 
 		//varDumpAdmin($nmatribvlglobal);
-		return array($nmatribvlmensal, $nmatribvlglobal);		
+		return array($nmatribvlmensal);		
 	}
 
 	function getArrayColunasExportarPlanilha(){

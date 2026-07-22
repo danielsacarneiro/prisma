@@ -387,9 +387,11 @@ function setCabecalhoPorNivel($titulo, $qtdNiveisAcimaEmSeEncontraPagina, $mail 
 		if (isUsuarioAdmin()) {
 			$linkmenu .= "<a href='http://$nmServidor/wordpress/wp-admin/' target='_blank'>$imagemWordPress</a> $linkmenuAntigo ";
 			//$linkmenu .= "<a href='http://$nmServidor:3000' target='_blank'>$imagemMetabase</a>";
-			$linkQlikSenseEconti = "https://infonegocio.sefaz.pe.gov.br/sense/app/672dadec-db02-45d6-9e18-c6b1bb2d9347";
-			$linkmenu .= "<a href='$linkQlikSenseEconti' target='_blank'>$imagemQlik</a>";			
-		}		
+			//$linkQlikSenseEconti = "https://infonegocio.sefaz.pe.gov.br/sense/app/672dadec-db02-45d6-9e18-c6b1bb2d9347";
+		}
+		
+		$linkQlikSenseEconti = $pastaMenu . "dashboard.php";
+		$linkmenu .= "<a href='$linkQlikSenseEconti' target='_blank'>$imagemQlik</a>";		
 	}
 		
 	$letreiro = exibirMensagemTemporaria();
@@ -3145,7 +3147,7 @@ function getInputTextArray($array){
 	}	
 		
 	if($isdetalhamento){	    
-	    $retorno = getDetalhamentoHTML("", "", $valueCDTela);
+	    $retorno = getDetalhamentoHTML("", "", $valueCDTela, $tam);
 	    $retorno .= getInputHidden($idCd, $nmCd, $valueCD);				
 	}else{
 		if($comCampoOpcaoNenhumCheckBox){

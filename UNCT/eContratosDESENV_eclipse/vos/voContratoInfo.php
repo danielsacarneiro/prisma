@@ -515,18 +515,13 @@ Class voContratoInfo extends voentidade{
 	 * @param array $registrobanco
 	 * @return vocontrato
 	 */
-	function getVOContrato($registrobanco = null, $comEspecieDefinida=true){
+	function getVOContrato($registrobanco = null, $forcarMATER=true){
 		$retorno = new vocontrato();
 		$retorno->cdContrato = $this->cdContrato;
 		$retorno->anoContrato = $this->anoContrato;
 		$retorno->tipo = $this->tipo;
-		if($comEspecieDefinida){
-			$retorno->cdEspecie = dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER;
-			$retorno->sqEspecie = 1;
-		}else{
-			$retorno->sqEspecie = null;
-		}
 		if($registrobanco != null){
+		    $retorno->getDadosBanco($registrobanco);
 			//echo "nao eh nulo " . $registrobanco[vocontrato::$nmAtrVlMensalContrato];
 			$retorno->vlMensal = $registrobanco[vocontrato::$nmAtrVlMensalContrato];
 			$retorno->cdModalidadeLic = $registrobanco[voProcLicitatorio::$nmAtrCdModalidade];
@@ -534,6 +529,14 @@ Class voContratoInfo extends voentidade{
 				$retorno->cdModalidadeLic = $registrobanco[vocontrato::$nmAtrCdModalidadeProcessoLicContrato];
 			}
 		}
+		
+		if($forcarMATER){
+		    $retorno->cdEspecie = dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER;
+		    $retorno->sqEspecie = 1;
+		}
+		/*else{
+		    $retorno->sqEspecie = null;
+		}*/		
 		
 		return $retorno;
 	}

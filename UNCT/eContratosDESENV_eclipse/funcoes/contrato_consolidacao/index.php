@@ -1068,15 +1068,16 @@ inserirInputsFormConsultar($numTotalRegistros);
                 <?php
 				}
 				
+				$numTotalizadorConsolidadoViaOverPartition = 1;
 				if($filtro->temColecaoTotalizadores()){
 					$arrayTotalizadores = $filtro->getColecaoTotalizadores();
-					$colspanTotalizador = $colspan - sizeof($arrayTotalizadores)+1;
+					$colspanTotalizador = $colspan - sizeof($arrayTotalizadores)+1-$numTotalizadorConsolidadoViaOverPartition;
 					//var_dump($arrayTotalizadores);
                 ?>
                 <TR>
                     <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspanTotalizador?>>TOTAL:</TD>
                     <TD class="totalizadortabeladadosalinhadodireita"><?php echo getMoeda($arrayTotalizadores[filtroConsultarContratoConsolidacao::$NmColVlMensalConsolidado])?></TD>
-                    <TD class="totalizadortabeladadosalinhadodireita"><?php echo getMoeda($arrayTotalizadores[filtroConsultarContratoConsolidacao::$NmColVlGlobalConsolidado])?></TD>
+                    <TD class="totalizadortabeladadosalinhadodireita"><?php echo getMoeda($registro[filtroConsultarContratoConsolidacao::$NmColTotalizadorValorContrato])?></TD>
                 </TR>				
                 <?php
 				}

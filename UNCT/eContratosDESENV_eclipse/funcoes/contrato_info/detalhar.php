@@ -154,6 +154,7 @@ function iniciar(){
  	        
  	        include_once(caminho_util. "dominioSimNao.php");
  	        $comboSimNao = new select(dominioSimNao::getColecao()); 	        
+ 	        echo "<br>" . getHTMLObjetoContrato($voContrato);
 			?>			
 	            </TD>
 	        </TR>
