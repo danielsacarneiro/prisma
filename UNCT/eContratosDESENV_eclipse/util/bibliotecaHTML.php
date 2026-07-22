@@ -367,7 +367,7 @@ function setCabecalhoPorNivel($titulo, $qtdNiveisAcimaEmSeEncontraPagina, $mail 
 		$imagemSair = "<img  title='Sair' src='" . $pastaImagens . "logout.gif' width='25' height='20'>";
 		$imagemWordPress = "<img  title='WORDPRESS' src='" . $pastaImagens . "w-logo-white.png' width='25' height='20'>";
 		$imagemMetabase = "<img  title='Metabase' src='" . $pastaImagens . "metabase.png' width='25' height='20'>";
-		$imagemQlik = "<img  title='Qlik' src='" . $pastaImagens . "qliksense.png' width='25' height='20'>";
+		$imagemQlik = "<img  title='Dashboard' src='" . $pastaImagens . "qliksense.png' width='25' height='20'>";
 		
 		//$imagemSefaz = "<img id=imgLogotipoSefaz src='" . $pastaImagens . "marca_sefaz.png' alt='SEFAZ-PE'>";		
 	}else{		
