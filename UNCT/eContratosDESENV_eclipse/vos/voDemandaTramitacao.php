@@ -379,6 +379,7 @@ include_once("voDemandaContrato.php");
 		$this->cd = $vodemanda->cd;
 		$this->prioridade = $vodemanda->prioridade;
 		$this->prt = $vodemanda->prt;
+		$this->tpDemandaContrato = $vodemanda->tpDemandaContrato;
 		if($comresponsaveis){
 		    $this->copiarResponsaveis($vodemanda);
 		}		

@@ -144,5 +144,8 @@ define('TAMANHO_CODIGOS', constantes::$TAMANHO_CODIGOS);
 define('TAMANHO_CODIGOS_SAFI', constantes::$TAMANHO_CODIGOS_SAFI);
 define('CAMPO_SEPARADOR', constantes::$CD_CAMPO_SEPARADOR);
 define('CAMPO_SUBSTITUICAO', constantes::$CD_CAMPO_SUBSTITUICAO);
+//artificio para corrigir erro de string white sem aspas
+//remover no futuro
+define('white', 'white');
 
 ?>

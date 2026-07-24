@@ -117,9 +117,6 @@ try{
 		//guarda os setores do econti
 		$varColecaoGlobalSetor = "_globalColecaoSetor";
 		echo getColecaoComoVariavelJS(dominioSetor::getColecao(), $varColecaoGlobalSetor);
-
-		/*$varColecaoGlobalDsSetor = "_globalColecaoDsSetor";
-		echo getColecaoComoVariavelJS(dominioSetor::getColecao(), $varColecaoGlobalDsSetor);*/
 ?>
 
 function atualizaResponsavelProximaDemanda(){
@@ -1467,7 +1464,7 @@ echo getInputHidden(voDemanda::$ID_REQ_InExibirDemandasAConsolidar, voDemanda::$
 	            <TD class="campoformulario" colspan=3>
 	            <?php 
 	            $idinputUnidades = voDemandaTramitacao::$ID_INPUT_DADOS;
-	            $campojsunidades = "var campotemp = getElementByIdValido('$idinputUnidades');campotemp.value=getDescricaoComboPorValor(this);campotemp.dispatchEvent(new Event('keyup'));";
+	            $campojsunidades = "var campotemp = getElementByIdValido('$idinputUnidades');if(campotemp!=null){campotemp.value=getDescricaoComboPorValor(this);campotemp.dispatchEvent(new Event('keyup'))};";
 	            $complementoHTMLSetorDestino .= "onChange=\"javacript:$campojsunidades\"";	            	            
 	            echo $comboSetor->getHtmlCombo(voDemandaTramitacao::$nmAtrCdSetorDestino,voDemandaTramitacao::$nmAtrCdSetorDestino
 	                    , $vo->cdSetorDestino, true, "camponaoobrigatorio", false, $complementoHTMLSetorDestino);
@@ -1584,6 +1581,7 @@ echo getInputHidden(voDemanda::$ID_REQ_InExibirDemandasAConsolidar, voDemanda::$
 	           	$pArrayCamposResponsabilidade = array(
 	           	        //voDemanda::$nmAtrInTpDemandaReajusteComMontanteA,
 	           	        voDemanda::$nmAtrCdPessoaRespUNCT,
+	           	        voDemanda::$nmAtrCdPessoaRespRevisor,
 	           	        voDemanda::$nmAtrCdPessoaRespApoio,
 	           	        voDemanda::$nmAtrCdPessoaRespATJA,
 	           	        voDemandaTramitacao::$nmAtrProtocolo,	            		

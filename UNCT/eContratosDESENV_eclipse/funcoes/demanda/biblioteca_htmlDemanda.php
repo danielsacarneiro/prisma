@@ -1979,6 +1979,7 @@ function getLinhaHTMLDemandaGestaoMetas($colecao, $descricaoOpcional=null){
  * @throws excecaoConsultaVazia
  * @return string
  * @deprecated
+ * usar getVOUsuarioProxDemandaArray ?
  */
 function getVOUsuarioProxDemanda($vodemanda=null, $inTipoUsuario=null, $cdResponsavelDemanda = null){
 	
@@ -2879,7 +2880,7 @@ function validaFechamentoDemandaSEI($voDemanda, $dbconexaoDemandaOpcional = null
     $filtro = new filtroManterDocumento(false);
     $vodemandafiltro = new voDemanda();
     $vodemandafiltro->prt = $SEI;
-    $vodemandafiltro->tipo = dominioTipoDemandaContrato::$CD_TIPO_DEMANDA_CONTRATO;
+    //$vodemandafiltro->tipo = dominioTipoDemandaContrato::$CD_TIPO_DEMANDA_CONTRATO;
     $vodemandafiltro->situacao = dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_A_FAZER;    
     $filtro->vodemanda = $vodemandafiltro;
     //$filtro->vodemandaExceto = $voDemanda;
@@ -2913,6 +2914,7 @@ function validaFechamentoDemandaSEI($voDemanda, $dbconexaoDemandaOpcional = null
     }    
     
     //o SEI poderá permanecer aberto se o tamanho da colecao for > 1, contando, inclusive, a demanda que se deseja fechar
+    //throw new excecaoGenerica(toString($colecaoDemanda));
     $permiteSEIAberto = sizeof($colecaoDemanda)>1;   
     
     $vocontratoDemanda = $voDemanda->getContrato();

@@ -1647,7 +1647,7 @@ class dbDemanda extends dbprocesso {
             }
             
             if (!isAtributoValido($tpDemandaContrato) || isColecaoVazia ( $tpDemandaContrato )) {
-                throw new excecaoGenerica ( "Os campos informações complementares da demanda/contrato são obrigatórios." . toString($tpDemandaContrato));
+                throw new excecaoAtributoObrigatorio("Tipo da demanda ('".toString($tpDemandaContrato)."') de contrato obrigatório.", null, $vo);
             }
             
             $isconvenio = in_array ( $vocontratoInfo->tipo, dominioTipoContrato::getColecaoConvenios () );
@@ -3550,6 +3550,7 @@ class dbDemanda extends dbprocesso {
             
             //ATENCAO ver como se dá o retorno dos dados no PNCP
             $idContratoSistemaExterno = $dados["id"];
+            $vocontrato->idRemessaTCE = $idContratoSistemaExterno;
             
             // A ORDEM DOS EVENTOS ABAIXO EH IMPORTANTE PARA O SUCESSO DA OPERACAO
             // sem contrato incluso, nao ha como incluir arquivo
@@ -3584,7 +3585,7 @@ class dbDemanda extends dbprocesso {
             if($alterarEstagioTCE){
                 try {
                     acessoRemessaTCE::alterarEstagioInstrumentoJuridico($token, $cnpj, $vocontrato, dominioEstagioRemessaTCE::$CD_EM_EXECUCAO);
-                    //alterarEstagioInstrumentoJuridico($token, $cnpj, $vocontrato, $estagioId, $justificativa, $levantarExcecao=true){
+                    //acessoRemessaTCE::alterarEstagioInstrumentoJuridico($token, $cnpj, $vocontrato, dominioEstagioRemessaTCE::$CD_EM_EXECUCAO, $justificativa, $levantarExcecao=true);                    
                 } catch (Exception $e) {
                     $vo->acrescentarMsgComplementarRetornoTela(getTextoHTMLDestacado("Erro ao alterar estágio do termo: " . $e->getMessage()), "red", false, "yellow");
                 }
@@ -3863,7 +3864,8 @@ class dbDemanda extends dbprocesso {
         
         $usuAtribuicao = $unidadeAberto->UsuarioAtribuicao;
         $isSEIAtribuido = $usuAtribuicao->isUsuarioAtribuido();
-        if($isSEIAtribuido){
+        $isCdSetorEcontiAtualGEAC = $voDemanda->cdSetorAtual == dominioSetor::$CD_SETOR_GEAC; 
+        if($isSEIAtribuido && $isCdSetorEcontiAtualGEAC){
             $nome = $usuAtribuicao->Nome;
             return validaLevantaExcecao(new excecaoGenerica("SEI $seihtml JÁ <b>RECEBIDO</b> e ATRIBUÍDO a '$nome'.", 0, null, $voDemanda), $levantarExcecao);
         }

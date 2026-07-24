@@ -26,6 +26,11 @@ class dbFilaDistribuicao extends dbprocesso {
 		return $this->consultarPorChaveMontandoQuery ( $vo, $arrayColunasRetornadas, $queryFrom, $isHistorico );
 	}
 			
+	/**
+	 * 
+	 * @param filtroManterFilaDistribuicao $filtro
+	 * @return void|string|array
+	 */
 	function consultarProxUsuFila($filtro) {
 		//static::$FLAG_PRINTAR_SQL = true;
 		$vo = new voFilaDistribuicao();
@@ -76,14 +81,20 @@ class dbFilaDistribuicao extends dbprocesso {
 		$asterisco = "*";
 		$separador = "'$asterisco'";
 		//ARTIFICIO USADO PARA VERIFICAR SE A FILA FAZ PARTE DA EXCECAO DO USUARIO
-		$nmatributoABuscarComSeparador = "CONCAT($separador,". $nmatributoABuscar . ",$separador)";
+		/*$nmatributoABuscarComSeparador = "CONCAT($separador,". $nmatributoABuscar . ",$separador)";
 		$atributoFilaComSeparador = "CONCAT($separador,". voUsuarioInfo::$nmAtrIdFilaDistribuicao . ",$separador)";
-		$condicaoUSUFila = " LOCATE($nmatributoABuscarComSeparador,$atributoFilaComSeparador) = 0 ";		
+		$condicaoUSUFila = " LOCATE($nmatributoABuscarComSeparador,$atributoFilaComSeparador) = 0 ";*/
+
+		$condicaoUSUFila = getSQLLocateBooleanoExisteSubString($nmatributoABuscar, voUsuarioInfo::$nmAtrIdFilaDistribuicao);
+		$condicaoUSUFila = " $condicaoUSUFila ";
+		 
 		//traz os de valores diferentes porque o campo se refere A EXCECAO DA LISTA
 		//dai so trazer aqueles que NAO ESTAO no campo, por isso o operador <>
 		$condicaoFilaSemAsterisco = getSQLCASEBooleano("$nmatributoFilaUsuComparacao LIKE '%$asterisco%'", $condicaoUSUFila, "$nmatributoABuscar <> $nmatributoFilaUsuComparacao");
 		
-		$joinUsuPorFila = getSQLCASEIsNULL($nmatributoFilaUsuComparacao, 'TRUE', $condicaoFilaSemAsterisco);		
+		//$joinUsuPorFila = getSQLCASEIsNULL($nmatributoFilaUsuComparacao, 'TRUE', $condicaoFilaSemAsterisco);		
+		$joinUsuPorFila = getSQLCASEBooleano("$nmatributoFilaUsuComparacao IS NULL OR $nmatributoABuscar IS NULL", 'TRUE', $condicaoFilaSemAsterisco);
+		
 		$queryJoin .= " AND " . $joinUsuPorFila;
 		
 	

@@ -438,9 +438,14 @@ class dbContratoInfo extends dbprocesso {
 		
 		if($isDashBoard){
 		    $arrayColunasRetornadas[] = voContratoInfo::$nmAtrCdClassificacao;
+		    $grupadoTpContrato = "$nmatribuloValorContratoSEmAlias) OVER(PARTITION BY ".vocontrato::$nmAtrTipoContrato;
 		    
-		    $arrayColunasRetornadas[] = "SUM($nmatribuloValorContratoSEmAlias) OVER(PARTITION BY ".vocontrato::$nmAtrTipoContrato.") AS " . filtroConsultarContratoConsolidacao::$NmColDashBoardValor;
-		    $arrayColunasRetornadas[] = "SUM($nmatribuloValorContratoSEmAlias) OVER(PARTITION BY ".vocontrato::$nmAtrTipoContrato.",".voContratoInfo::$nmAtrCdClassificacao.") AS " . filtroConsultarContratoConsolidacao::$NmColDashBoardValorPorClass;
+		    $arrayColunasRetornadas[] = "SUM($grupadoTpContrato) AS " . filtroConsultarContratoConsolidacao::$NmColDashBoardValor;
+		    $arrayColunasRetornadas[] = "SUM($grupadoTpContrato,".voContratoInfo::$nmAtrCdClassificacao.") AS " . filtroConsultarContratoConsolidacao::$NmColDashBoardValorPorClass;
+		    
+		    $arrayColunasRetornadas[] = "COUNT($grupadoTpContrato) AS " . filtroConsultarContratoConsolidacao::$NmColDashBoardQTD;
+		    $arrayColunasRetornadas[] = "COUNT($grupadoTpContrato,".voContratoInfo::$nmAtrCdClassificacao.") AS " . filtroConsultarContratoConsolidacao::$NmColDashBoardQTDPorClass;
+		    
 		}
 	
 		$nmTabContratoInterna = $nmTabela;

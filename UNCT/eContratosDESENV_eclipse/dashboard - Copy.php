@@ -30,6 +30,7 @@ $colecaoClass = dominioClassificacaoContrato::getColecao();
 
 $idNome = "name";
 $idValor = "y";
+$idQTD = "QTD";
 $idChave = "drilldown";
 
 $dados_gerais = array();
@@ -50,6 +51,7 @@ if(!isColecaoVazia($colecao)){
             $dados = array();
             $dados[$idNome] = dominioTipoContrato::getDescricaoStatic($chave, $colecaotipoContrato);
             $dados[$idValor] = (float) $registrobanco[filtroConsultarContratoConsolidacao::$NmColDashBoardValor];
+            $dados[$idQTD] = (int) $registrobanco[filtroConsultarContratoConsolidacao::$NmColDashBoardQTD];
             $dados[$idChave] = $chave;
             $dados_gerais[] = $dados;
         }
@@ -61,6 +63,7 @@ if(!isColecaoVazia($colecao)){
             $dadosclass = array();
             $dadosclass[$idNome] = dominioTipoContrato::getDescricaoStatic($chaveClass, $colecaoClass);
             $dadosclass[$idValor] = (float) $registrobanco[filtroConsultarContratoConsolidacao::$NmColDashBoardValorPorClass];
+            $dadosclass[$idQTD] = (int) $registrobanco[filtroConsultarContratoConsolidacao::$NmColDashBoardQTDPorClass];
             $dados_detalhados[$chave][] = $dadosclass;
         }
     }
@@ -71,6 +74,7 @@ $json_detalhados = json_encode($dados_detalhados);
 ?>
 <!DOCTYPE html>
 <head>
+	<SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_principal.js"></SCRIPT>
     <!-- Bibliotecas Oficiais do Highcharts (Carregadas na ordem correta) -->
     <script src="https://code.highcharts.com/highcharts.js"></script>
 
@@ -122,6 +126,7 @@ $json_detalhados = json_encode($dados_detalhados);
             <thead>
                 <tr>
                     <th>Item Cadastrado</th>
+                    <th class="text-right">Qtd.</th>
                     <th class="text-right">Valor Total (R$)</th>
                 </tr>
             </thead>
@@ -144,6 +149,9 @@ function formatarMoeda(valor) {
     return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
 
+function formatarQTD(valor) {
+    return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
 // Controla estritamente a reconstrução da tabela de linhas e calcula o totalizador
 function filtrarListaAbaixo(titulo, subtitulo, listaFiltrada, ehMacro) {
     const tabela = document.getElementById('tabela-dados');
@@ -168,18 +176,21 @@ function filtrarListaAbaixo(titulo, subtitulo, listaFiltrada, ehMacro) {
     tabela.classList.add('fade-mudar');
 
     if (listaFiltrada && listaFiltrada.length > 0) {
-        const valorTotalConsolidado = listaFiltrada.reduce((acumulador, item) => acumulador + item.y, 0);
+        const valorTotalConsolidado = listaFiltrada.reduce((acumulador, item) => acumulador + item.<?=$idValor?>, 0);
+        const qtdTotalConsolidado = listaFiltrada.reduce((acumulador, item) => acumulador + item.<?=$idQTD?>, 0);
 
         listaFiltrada.forEach(item => {
             const linha = `<tr>
                 <td><strong>${item.name}</strong></td>
-                <td class="text-right">${formatarMoeda(item.y)}</td>
+                <td class="text-right">${complementarZerosAEsquerda(item.<?=$idQTD?>)}</td>
+                <td class="text-right">${formatarMoeda(item.<?=$idValor?>)}</td>                
             </tr>`;
             tbody.innerHTML += linha;
         });
 
         const linhaTotal = `<tr>
             <td><strong>TOTAL</strong></td>
+            <td class="text-right"><strong>${complementarZerosAEsquerda(qtdTotalConsolidado)}</strong></td>
             <td class="text-right"><strong>${formatarMoeda(valorTotalConsolidado)}</strong></td>
         </tr>`;
         tfoot.innerHTML = linhaTotal;
@@ -203,7 +214,8 @@ const chartPizza = Highcharts.chart('grafico_pizza', {
     subtitle: { text: 'Clique em uma fatia para abrir o detalhamento' },
     tooltip: {
         formatter: function () {
-            return `<b>${this.point.name}</b><br/>Valor: <b>${formatarMoeda(this.y)}</b><br/>Participação: <b>${this.percentage.toFixed(1)}%</b>`;
+            //return `<b>${this.point.name}</b><br/>Valor: <b>${formatarMoeda(this.<?=$idValor?>)}</b><br/>Participação: <b>${this.percentage.toFixed(1)}%</b>`;
+            return `<b>${this.point.name}</b><br/>Valor: <b>${formatarMoeda(this.<?=$idValor?>)}</b><br/>Qtd.:<b>${complementarZerosAEsquerda(this.<?=$idQTD?>)}</b><br/>Participação: <b>${this.percentage.toFixed(1)}%</b>`;
         }
     },
     plotOptions: {
@@ -213,7 +225,7 @@ const chartPizza = Highcharts.chart('grafico_pizza', {
             dataLabels: {
                 enabled: true,
                 formatter: function() {
-                    return `<b>${this.point.name}</b>: ${formatarMoeda(this.y)}`;
+                    return `<b>${this.point.name}</b>: ${formatarMoeda(this.<?=$idValor?>)}`;
                 }
             },
             point: {

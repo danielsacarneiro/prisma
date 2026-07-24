@@ -3459,3 +3459,34 @@ function toString(dado) {
   return String(dado);
 }
 
+function complementarZerosAEsquerda(texto, qtdfinal=3) {
+	return complementarCharAEsquerda(texto, "0", qtdfinal);
+}
+
+function complementarCharAEsquerda(texto, char, qtdfinal) {
+    // Garante que o texto seja uma string. Se for undefined/null, vira string vazia ""
+    var stringBase = (texto !== undefined && texto !== null) ? String(texto) : "";
+    
+    // O método padStart preenche o início da string até atingir o tamanho total (qtdfinal)
+    return stringBase.padStart(qtdfinal, char);
+}
+/*function complementarCharAEsquerda(texto, char, qtdfinal) {
+	var retorno = texto + "";
+	if (isAtributoValido(texto)) {
+		var tam = texto.length;
+		// echo $tam. "<br>";
+		var i=0;
+		alert(tam);
+		if (tam < qtdfinal) {
+			alert("entrou");
+			for(i = 1; i <= (qtdfinal - tam); i ++) {
+				retorno = char + retorno;				
+				// echo $retorno."<br>";
+			}
+		}
+	}
+	
+	return retorno;
+}*/
+
+

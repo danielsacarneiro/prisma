@@ -6,7 +6,7 @@ include_once (caminho_util . "bibliotecaFuncoesPrincipal.php");
 // Classe select
 // cria um combo select html
 class dbpessoa extends dbprocesso {
-	static $FLAG_PRINTAR_SQL = false;
+	//static $FLAG_PRINTAR_SQL = true;
 	
 	function consultarPorChaveTela($vo, $isHistorico=false) {
 		return 	$this->consultarPorChave($vo, $isHistorico);

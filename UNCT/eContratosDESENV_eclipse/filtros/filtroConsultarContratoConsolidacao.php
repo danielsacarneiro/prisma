@@ -7,6 +7,8 @@ class filtroConsultarContratoConsolidacao extends filtroManterContratoInfo {
 	
 	static $NmColDashBoardValor = "NmColDashBoardValor";
 	static $NmColDashBoardValorPorClass = "NmColDashBoardValorPorClass";
+	static $NmColDashBoardQTD = "NmColDashBoardQTD";
+	static $NmColDashBoardQTDPorClass = "NmColDashBoardQTDPorClass";
 	
 	static $NmColNomeUsuarioApoio = "NmColNomeUsuarioApoio";
 	//atributos do termo atual consolidado

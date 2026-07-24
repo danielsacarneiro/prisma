@@ -624,7 +624,7 @@ ${BASE_URL}/api/webservice/processo-licitatorios/incluir-contratos?numeroModalid
      * @param boolean $levantarExcecao
      * @return string
      */
-    static function alterarEstagioInstrumentoJuridico($token, $cnpj, $vocontrato, $estagioId, $justificativa, $levantarExcecao=true){
+    static function alterarEstagioInstrumentoJuridico($token, $cnpj, $vocontrato, $estagioId, $justificativa=null, $levantarExcecao=true){
         /*
         Endpoint ${BASE_URL}/api/webservice/contratos/alterar-estagio        
         Método HTTP PUT

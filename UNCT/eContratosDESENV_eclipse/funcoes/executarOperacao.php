@@ -163,6 +163,7 @@ if($funcao == voUsuarioInfo::$CD_FUNCAO_PESQUISA_SATISFACAO){
                 } catch (Exception $e) {
                     $html .= "<br>" . $chavestr;
                     $html .= "<br>" .getTextoHTMLDestaqueAmarelo($e->getMessage());
+                    //$html .= "<br>" .$e->getTraceAsString();
                 }
                 $html .= "<br>";
             }
