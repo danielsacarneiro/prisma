@@ -1570,6 +1570,7 @@ class dbDemanda extends dbprocesso {
      * @param vodemanda $vo
      * @param voContratoInfo $vocontratoInfo
      * @param vocontrato $voContratoDemandaAtualizado eh o contrato atualizado que vem da tela
+     * @return array
      */
     function validarGenerico(&$vo, ?voContratoInfo &$vocontratoInfo = null, &$voContratoDemandaAtualizado = null) {
         // $vo = new voDemandaTramitacao();
@@ -1613,7 +1614,11 @@ class dbDemanda extends dbprocesso {
             
             if($temcontrato && ($vocontratoInfo == null || !$vocontratoInfo->isContratoValido())){
                 try{
-                    $vocontratoInfo = $dbcontratoinfo->consultarPorChaveVO(clone $vocontrato->getVOContratoInfo());
+                    //$vocontratoInfo = $dbcontratoinfo->consultarPorChaveVO(clone $vocontrato->getVOContratoInfo());
+                    //trocou a consulta por chave pela da tela de detalhamento, pra trazer mais dados
+                    $registroinfo = $dbcontratoinfo->consultarPorChaveTela(clone $vocontrato->getVOContratoInfo(), false);
+                    $vocontratoInfo = new voContratoInfo();
+                    $vocontratoInfo->getDadosBanco($registroinfo);
                 }catch (Exception){
                     $vo->acrescentarMsgComplementarRetornoTela("Não esqueça de cadastrar as info.gerais!");
                 }
@@ -1738,6 +1743,8 @@ class dbDemanda extends dbprocesso {
                 throw new excecaoGenerica ("Demanda desta natureza só é permitida para termos '".dominioEspeciesContrato::getDescricao(dominioEspeciesContrato::$DS_ESPECIE_CONTRATO_MATER)."'.");
             }
         }
+        
+        return array($registroinfo);
     }
     
     /**
@@ -1895,7 +1902,8 @@ class dbDemanda extends dbprocesso {
     function validarAlteracaoMais($vo, $voContratoDemandaAtualizado = null, $vodemandatram = null, $isAlteracaoTelaDemanda = true) {
         //JA CONSULTA VOINFO POR CHAVE NO VALIDARGENERICO
         $vocontratoInfo = new voContratoInfo();
-        $this->validarGenerico ( $vo, $vocontratoInfo, $voContratoDemandaAtualizado );
+        $arrayRetValidarGenerico = $this->validarGenerico ( $vo, $vocontratoInfo, $voContratoDemandaAtualizado );
+        $registroinfoAtualizado = $arrayRetValidarGenerico[0];
         
         $tpDemanda = $vo->tipo;
         
@@ -2146,6 +2154,17 @@ class dbDemanda extends dbprocesso {
                         if ($docTermoCiencia == null) {
                             throw new excecaoGenerica ( "Necessário anexar à demanda o doc. '" . dominioTpDocumento::$DS_TP_DOC_CIENCIAGESTOR_FISCAL . "' que fundamenta o termo contratual. " . $vocontratoDemanda->getCodigoContratoFormatado ( true ) );
                         }
+                    }
+                }
+                
+                if($registroinfoAtualizado != null){
+                    $emailSEI = $registroinfoAtualizado[vopessoa::$nmAtrEmailSEI];
+                    
+                    $voPessoaContratada = new vopessoa();
+                    $voPessoaContratada->getDadosBanco($registroinfoAtualizado);
+                    
+                    if(!isAtributoValido($emailSEI)){
+                        levantaExcecaoValidacaoSistemaExterno(new excecaoAtributoObrigatorio("Email 'SEI' obrigatório para a contratada.", null, $voPessoaContratada), dominioTabelas::$IS_CONEXAO_SEI_ATIVA, $vo); 
                     }
                 }
             }

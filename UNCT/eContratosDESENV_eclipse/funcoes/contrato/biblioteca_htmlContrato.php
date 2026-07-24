@@ -305,6 +305,7 @@ function getContratoDetalhamentoParam($arrayParametro) {
 				$vlDispensa = dominioDispensaLicitacao::getValorLimiteDispensa($voContratoInfoPK->cdClassificacao, false); 
 				$vlDispensaMoeda = getMoeda($vlDispensa);				
 				$isdispensado = $vlDispensa >= $vlglobal;				
+				
 				if($isdispensado){
 					$linkSistemasExternos = getTextoHTMLTagMouseOver($linkSistemasExternos, "Cadastro dispensado: valor global do contrato abaixo do limite de $vlDispensaMoeda, definido pela ".dominioSituacaoContratoLicon::$DS_SITUACAO_DISPENSADO_VALOR." !");
 				}

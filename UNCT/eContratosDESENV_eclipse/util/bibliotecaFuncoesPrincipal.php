@@ -2376,5 +2376,19 @@ function imprimirTraceCompleto($executar=true) {
     }
 }
 
+/**
+ * Serve para levantar ou nao a excecao validando se o sistema externo está ativado pela flag
+ * @param Exception $ex
+ * @param boolean $flag
+ * @param voentidade $voOpcionalMsgTelaRetorno
+ */
+function levantaExcecaoValidacaoSistemaExterno($ex, $flag, $voOpcionalMsgTelaRetorno=null){    
+    if($flag){
+        throw $ex;
+    }elseif($voOpcionalMsgTelaRetorno != null){
+        $voOpcionalMsgTelaRetorno->acrescentarMsgComplementarRetornoTela($ex->getMessage());
+    }
+}
+
 
 

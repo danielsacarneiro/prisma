@@ -25,7 +25,7 @@ try{
 
 		$readonly = "readonly";
 		$vo->getVOExplodeChave();
-		$isHistorico = ($voContrato->sqHist != null && $voContrato->sqHist != "");
+		$isHistorico = ($vo->sqHist != null && $vo->sqHist != "");
 
 		$dbprocesso = $vo->dbprocesso;
 		$colecao = $dbprocesso->consultarPorChaveTela($vo, $isHistorico);

@@ -36,7 +36,9 @@ class dbContratoInfo extends dbprocesso {
 				$nmTabelaContratoAtual . "." . vocontrato::$nmAtrCdModalidadeProcessoLicContrato,
 				$nmTabelaContratoAtual . "." . vocontrato::$nmAtrProcessoLicContrato,
 				$nmTabelaContratoAtual . "." . vocontrato::$nmAtrVlMensalContrato,
+		        $nmTabelaContratoAtual . "." . vocontrato::$nmAtrVlGlobalContrato,
 				$nmTabelaPessoaContrato . "." . vopessoa::$nmAtrDoc,
+		        $nmTabelaPessoaContrato . "." . vopessoa::$nmAtrEmailSEI,
 				//$nmTabelaPessoaContrato . "." . vopessoa::$nmAtrNome,
 				getSQLCOALESCE($colecaoAtributoCoalesceNmPessoa,vopessoa::$nmAtrNome),
 				$nmTabelaPessoaGestor . "." . vopessoa::$nmAtrCd . " AS " . voContratoInfo::$nmAtrCdPessoaGestor,
@@ -73,11 +75,6 @@ class dbContratoInfo extends dbprocesso {
 		$queryJoin .= "\n AND $nmTabelaContratoMATER." . vocontrato::$nmAtrCdContrato . "=" . $nmTabela . "." . voContratoInfo::$nmAtrCdContrato;
 		$queryJoin .= "\n AND $nmTabelaContratoMATER." . vocontrato::$nmAtrCdEspecieContrato . "=" . getVarComoString(dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER);
 		$queryJoin .= "\n AND $nmTabelaContratoMATER." . vocontrato::$nmAtrInDesativado . "='N'";
-
-		/*$queryJoin .= "\n LEFT JOIN " . $nmTabelaPessoaContrato;
-		 $queryJoin .= "\n ON ";
-		 $queryJoin .= $nmTabelaPessoaContrato . "." . vopessoa::$nmAtrCd . "=" . $nmTabelaContratoAtual . "." . vocontrato::$nmAtrCdPessoaContratada;
-		 $queryJoin .= " AND $nmTabelaPessoaContrato." . vopessoa::$nmAtrInDesativado . "='N'";*/
 
 		$queryJoin .= static::getJoinTabelaPessoaGestao($nmTabelaContratoAtual, $nmTabelaPessoaContrato, vocontrato::$nmAtrCdPessoaContratada);
 			
@@ -912,8 +909,11 @@ class dbContratoInfo extends dbprocesso {
 		        $ugPEI = $array[3];
 		    }
 		    $ugPEI = trim($ugPEI);
-		    if($ugPEI != $ugEfisco){
-		        throw new excecaoAtributoInvalido("A UG '$ugPEI' do contrato PEI não condiz cmo a UG Efisco '$ugEfisco'.", null, $vo);
+		    $inCaracContratoInfo = $vo->inCaracteristicas;
+		    $isFontesMultiplas = dominioCaracteristicasContratoInfo::existeItemArrayOuStrCampoSeparador(dominioCaracteristicasContratoInfo::$CD_CONTRATO_FONTES_MULTIPLAS, $inCaracContratoInfo);
+		    
+		    if($ugPEI != $ugEfisco && !$isFontesMultiplas){
+		        throw new excecaoAtributoInvalido("A UG '$ugPEI' do contrato PEI não condiz com a UG Efisco '$ugEfisco'.", null, $vo);		        
 		    }
 		}		
 
@@ -1382,6 +1382,7 @@ class dbContratoInfo extends dbprocesso {
 		$arrayRetorno[] = "$nmTabelaPessoa.".vopessoa::$nmAtrCd;
 		$arrayRetorno[] = "$nmTabelaPessoa.".vopessoa::$nmAtrNome;
 		$arrayRetorno[] = "$nmTabelaPessoa.".vopessoa::$nmAtrEmail;
+		$arrayRetorno[] = "$nmTabelaPessoa.".vopessoa::$nmAtrEmailSEI;
 		$arrayRetorno[] = "$nmTabelaPessoa.".vopessoa::$nmAtrDoc;
 		$arrayRetorno[] = "$nmTabelaOrgaoGestor.".vogestor::$nmAtrCd;
 		$arrayRetorno[] = "$nmTabelaOrgaoGestor.".vogestor::$nmAtrDescricao;
