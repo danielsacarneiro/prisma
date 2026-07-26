@@ -7909,8 +7909,10 @@ function getLinkMovimentacoesContrato($voContratoRegistro, $comcontratada=true,$
 	    $retorno .= $linkSEIRegistro;
 	}
 	
+	//varDumpAdmin(caminho_funcoesHTML);
+	$caminhoFuncoes = getCaminhoServidorFuncoes();
 	if($comConsolidacao){
-	    $arrayimagemlink = array("../" .voContratoInfo::getNmFuncaoConsolidacao()."/index.php?funcao=" . constantes::$CD_FUNCAO_LISTAR . "&chave=" . $voContratoInfo->getValorChaveHTML()
+	    $arrayimagemlink = array($caminhoFuncoes .voContratoInfo::getNmFuncaoConsolidacao()."/index.php?funcao=" . constantes::$CD_FUNCAO_LISTAR . "&chave=" . $voContratoInfo->getValorChaveHTML()
 	            , "/" . constantes::$NM_IMAGEM_LOGO_SISTEMA_VERMELHO, null, $descricaoIMAGEMConso, $descricaoConso, '_blank');
 	    $arrayimagemlink[8] = array($dimensaoquadrada,$dimensaoquadrada);	    
 	    $retorno .= $separador . getImagemLinkArray($arrayimagemlink);
@@ -7920,14 +7922,14 @@ function getLinkMovimentacoesContrato($voContratoRegistro, $comcontratada=true,$
 	$isPaginaMovimentacao = existeStr1NaStr2("movimentacao", $nmPaginaChamada);
 	
 	$importartooltips = false;
-	$arrayimagemlink = array("../" .voContratoInfo::getNmTabela()."/detalhar.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&chave=" . $voContratoInfo->getValorChaveHTML()
+	$arrayimagemlink = array($caminhoFuncoes .voContratoInfo::getNmTabela()."/detalhar.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&chave=" . $voContratoInfo->getValorChaveHTML()
 	        , "/".constantes::$NM_IMAGEM_LOGO_SISTEMA_LARANJA, null, $descricaoIMAGEMGeral, $descricaoGeral, true);
 	$arrayimagemlink[6] = $importartooltips;	
 	$arrayimagemlink[8] = array($dimensaoquadrada,$dimensaoquadrada);
 	$retorno .= $separador . getImagemLinkArray($arrayimagemlink);
 	
 	if(!$isPaginaMovimentacao){
-		$arrayimagemlink = array("../" .vocontrato::getNmTabela()."/movimentacaoContrato.php?funcao=" . constantes::$CD_FUNCAO_LISTAR . "&chave=" . $voContrato->getValorChaveHTML()
+	    $arrayimagemlink = array($caminhoFuncoes .vocontrato::getNmTabela()."/movimentacaoContrato.php?funcao=" . constantes::$CD_FUNCAO_LISTAR . "&chave=" . $voContrato->getValorChaveHTML()
 		        , "/".constantes::$NM_IMAGEM_LOGO_SISTEMA_VERDE, null, $descricaoIMAGEMMov, $descricaoMov, true);
 		$arrayimagemlink[8] = array($dimensaoquadrada,$dimensaoquadrada);
 		$arrayimagemlink[6] = $importartooltips;
@@ -7937,7 +7939,7 @@ function getLinkMovimentacoesContrato($voContratoRegistro, $comcontratada=true,$
 	/** TRECHO PARA BUSCAR A ULTIMA MENSAGERIA **/
 	    $funcao = voMensageria::$CD_FUNCAO_DETALHAR_ULTIMA_MENSAGERIA; 
 	    $chave = $voContratoInfo->getValorChaveHTML();	        
-	    $arrayimagemlink = array("../redirecionamentoVO.php?funcao=$funcao&chave=$chave"
+	    $arrayimagemlink = array($caminhoFuncoes . "redirecionamentoVO.php?funcao=$funcao&chave=$chave"
 	                , "/message.png", null, $descricaoIMAGEMMensagem, $descricaoMov, true);
 	    $arrayimagemlink[8] = array(20,20);
 	    $arrayimagemlink[6] = $importartooltips;
@@ -7947,7 +7949,7 @@ function getLinkMovimentacoesContrato($voContratoRegistro, $comcontratada=true,$
 	    /** TRECHO DOCUMENTO **/
 	    $funcao = voDocumento::$CD_FUNCAO_EXIBIR_DOC_SEI;
 	    $chave = $voContrato->getValorChaveHTML();
-	    $arrayimagemlink = array("../redirecionamentoVO.php?funcao=$funcao&chave=$chave"
+	    $arrayimagemlink = array($caminhoFuncoes . "redirecionamentoVO.php?funcao=$funcao&chave=$chave"
 	            , "novomenu/s01.documento.png", null, "Documento", null, "_blank");
 	    $arrayimagemlink[8] = array(20,20);
 	    $arrayimagemlink[6] = $importartooltips;

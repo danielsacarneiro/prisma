@@ -1250,7 +1250,7 @@ include_once ("voProcLicitatorio.php");
 	    
 	    $contratocodigo = $this->getCodigoContratoFormatado(true,true, false, false);
 	    $chavecontrato = $this->getValorChaveHTML();
-	    $arraylinkcontrato = array("../contrato/detalharContrato.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&chave=" . $chavecontrato
+	    $arraylinkcontrato = array(caminho_funcoesHTML . "contrato/detalharContrato.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&chave=" . $chavecontrato
 	            , "lupa.png"
 	            , null
 	            , "Detalhar"
