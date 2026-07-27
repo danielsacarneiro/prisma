@@ -2382,12 +2382,23 @@ function imprimirTraceCompleto($executar=true) {
  * @param boolean $flag
  * @param voentidade $voOpcionalMsgTelaRetorno
  */
-function levantaExcecaoValidacaoSistemaExterno($ex, $flag, $voOpcionalMsgTelaRetorno=null){    
+function levantaExcecaoValidacao($ex, $flag, $voOpcionalMsgTelaRetorno=null){    
     if($flag){
         throw $ex;
     }elseif($voOpcionalMsgTelaRetorno != null){
         $voOpcionalMsgTelaRetorno->acrescentarMsgComplementarRetornoTela($ex->getMessage());
     }
+}
+
+/**
+ * 
+ * @param Exception $ex
+ * @param boolean $flag
+ * @param voentidade $voOpcionalMsgTelaRetorno
+ * @deprecated
+ */
+function levantaExcecaoValidacaoSistemaExterno($ex, $flag, $voOpcionalMsgTelaRetorno=null){
+    return levantaExcecaoValidacao($ex, $flag, $voOpcionalMsgTelaRetorno);
 }
 
 

@@ -1306,11 +1306,12 @@ class dbcontrato extends dbprocesso {
 				$isAlteraAMaior = existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAumentoDespesa()), $caracteristicas);
 				
 				$isAlteracaoIndefinida = $isAlteraAMenor && $isAlteraAMaior;
+				//levantaExcecaoValidacao(new excecaoGenerica("teste $isAlteraAMenor E $isAlteraAMaior "), isUsuarioAdmin());
 				
 				if($isAlteracaoIndefinida){
 					$msgcomplementar = "Considerando se tratar, SIMULTANEAMENTE, de AUMENTO e REDUÇÃO de valores, NÃO HAVERÁ VALIDAÇÃO que obste a operação. Esteja certo do valor informado.";
 					$vo->acrescentarMsgComplementarRetornoTela($msgcomplementar);
-				}else{				
+				}elseif($isAlteraValorContrato){				
 				//EH PRECISO CHECAR O $isprazomodvigenciaMAIOR ou $isprazomodvigenciaMENOR posto que eles podem contradizer o aumento ou a reducao de despesa
 				//EXEMPLO se $isprazomodvigenciaMAIOR for true, mas houve reducao de despesa, nao da p dizer que houve reducao do contrato posto que o valor global pode ser maior
 				//VERIFICAR PORQUE O MODVIGENCIA COMPARA COM O VALOR GLOBAL
