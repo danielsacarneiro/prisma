@@ -1088,7 +1088,7 @@ function getURLPesquisaVO($voEntidade, $nmPagina=null, $caminhoWebCompleto=false
 		    $nmPagina = getNmPaginaLinkVO($voEntidade);
 		}
 		
-		$url = "../".$voEntidade->getNmTabela();
+		$url = getPastaFuncoes() . $voEntidade->getNmTabela();
 		if($caminhoWebCompleto){
 		    $url = getCaminhoServidorFuncoes() . $voEntidade->getNmTabela();
 		}		

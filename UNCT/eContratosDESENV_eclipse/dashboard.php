@@ -80,7 +80,9 @@ if(!isColecaoVazia($colecao)){
         // Alimenta a lista analítica de contratos individuais amarrados à classificação correspondente
         $dados_contratos[$chaveClassValor][] = array(
                 'cdContrato'   => $vocontrato->getCodigoTextoHTML(),
-                'anoContrato'  => $registrobanco[vopessoa::$nmAtrNome],
+                'empresa'  => $registrobanco[vopessoa::$nmAtrNome],
+                'dtinicial'=> getData($registrobanco[filtroConsultarContratoConsolidacao::$NmColDtInicioVigencia]),
+                'dtfinal'=>  getData($registrobanco[filtroConsultarContratoConsolidacao::$NmColDtFimVigencia]),
                 'valorContrato'=> (float) $vocontrato->vlGlobalSQL
         );
     }
@@ -93,7 +95,6 @@ $json_contratos = json_encode($dados_contratos);
 <!DOCTYPE html>
 <html>
 <head>
-    <meta charset="UTF-8">
     <SCRIPT language="JavaScript" type="text/javascript" src="<?=caminho_js?>biblioteca_funcoes_principal.js"></SCRIPT>
     <!-- Bibliotecas Oficiais do Highcharts (Carregadas na ordem correta) -->
     <script src="https://code.highcharts.com/highcharts.js"></script>    
@@ -210,7 +211,9 @@ function filtrarListaAbaixo(titulo, subtitulo, listaFiltrada, nivel) {
             <tr>
                 <th>Código</th>
                 <th>Fornecedor</th>
-                <th class="text-right">Valor do Contrato (R$)</th>
+                <th>Início</th>
+                <th>Fim</th>
+                <th class="text-right">Vl.ANUAL(R$)</th>
             </tr>
         `;
 
@@ -219,15 +222,17 @@ function filtrarListaAbaixo(titulo, subtitulo, listaFiltrada, nivel) {
             
             listaFiltrada.forEach(item => {
                 const linha = `<tr>
-                    <td>${item.cdContrato}</td>
-                    <td>${item.anoContrato}</td>
+                    <td nowrap>${item.cdContrato}</td>
+                    <td>${item.empresa}</td>
+                    <td>${item.dtinicial}</td>
+                    <td>${item.dtfinal}</td>
                     <td class="text-right">${formatarMoeda(item.valorContrato)}</td>
                 </tr>`;
                 tbody.innerHTML += linha;
             });
 
             const linhaTotal = `<tr>
-                <td colspan="2"><strong>TOTAL DOS CONTRATOS</strong></td>
+                <td colspan="4"><strong>TOTAL DOS CONTRATOS</strong></td>
                 <td class="text-right"><strong>${formatarMoeda(valorTotalConsolidado)}</strong></td>
             </tr>`;
             tfoot.innerHTML = linhaTotal;
