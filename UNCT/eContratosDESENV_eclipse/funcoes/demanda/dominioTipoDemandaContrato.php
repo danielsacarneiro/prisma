@@ -182,7 +182,11 @@ class dominioTipoDemandaContrato extends dominio {
 		return $retorno;
 	}
 		
-	static function getColecaoAlteraValorContrato() {
+	static function getColecaoPermiteAlterarValorContrato() {
+	    return array_keys(static::getColecaoAlteraValorContrato(true));
+	}
+	
+	static function getColecaoAlteraValorContrato($comodVigencia=false) { 
 		$array1 = static::getColecaoAlteraVLUnitario();
 		$array2 = static::getColecaoAlteraQuantidade();
 		
@@ -196,6 +200,9 @@ class dominioTipoDemandaContrato extends dominio {
 		
 		//o array_merge da erro nao detectado
 		$retorno = array_merge_keys($array1, $array2);
+		if($comodVigencia){
+		    $retorno [static::$CD_TIPO_ALTERACAO_VIGENCIA] = static::$DS_TIPO_ALTERACAO_VIGENCIA;
+		}
 		//var_dump($temp);				
 		
 		return $retorno;		

@@ -135,6 +135,21 @@ $json_contratos = json_encode($dados_contratos);
             transition: background-color 0.2s;
         }
         .btn-voltar:hover { background-color: #5a6268; }
+        
+        /* Links de ordenação no cabeçalho da tabela */
+        th a.link-ordenacao {
+            text-decoration: none;
+            color: #ffffff;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.6);
+            padding-bottom: 2px;
+            cursor: pointer;
+            transition: color 0.2s ease, border-color 0.2s ease;
+        }
+        
+        th a.link-ordenacao:hover {
+            color: #e2f0d9; /* Tom de verde claro usado no hover das linhas */
+            border-bottom-color: #e2f0d9;
+        }
     </style>
     
     <?=setTituloPagina($titulo)?>
@@ -175,11 +190,49 @@ const dadosContratos = <?php echo $json_contratos; ?>;
 // Variáveis de controle de estado para a navegação de 3 níveis
 let nivelAtualTabela = 'macro'; // Pode ser: 'macro', 'detalhe' ou 'contratos'
 let chaveMacroAtual = '';       // Armazena qual tipo macro está aberto no momento
+let idClassificacaoAtual = ''; // Guarda o ID da classificação aberta
+let colunaOrdenacao = '';       // Armazena 'dtinicial', 'dtfinal' ou 'valorContrato'
+let direcaoOrdenacao = 'asc';   // 'asc' ou 'desc'
 
 // Formata valores numéricos para o padrão de moeda R$
 function formatarMoeda(valor) {
     return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
+
+//Converte data DD/MM/AAAA para objeto Date nativo do JS permitir ordenação
+function converterStringParaData(stringData) {
+    if (!stringData) return new Date(0);
+    const partes = stringData.split('/');
+    if (partes.length !== 3) return new Date(0);
+    return new Date(partes[2], partes[1] - 1, partes[0]);
+}
+
+// Trata a inversão do clique e aplica o .sort() na lista correspondente
+function ordenarContratos(coluna, titulo, subtitulo, lista) {
+    if (colunaOrdenacao === coluna) {
+        direcaoOrdenacao = direcaoOrdenacao === 'asc' ? 'desc' : 'asc';
+    } else {
+        colunaOrdenacao = coluna;
+        direcaoOrdenacao = 'asc';
+    }
+
+    lista.sort((a, b) => {
+        let valorA = a[coluna];
+        let valorB = b[coluna];
+
+        if (coluna === 'dtinicial' || coluna === 'dtfinal') {
+            valorA = converterStringParaData(valorA);
+            valorB = converterStringParaData(valorB);
+        }
+
+        if (valorA < valorB) return direcaoOrdenacao === 'asc' ? -1 : 1;
+        if (valorA > valorB) return direcaoOrdenacao === 'asc' ? 1 : -1;
+        return 0;
+    });
+
+    filtrarListaAbaixo(titulo, subtitulo, lista, 'contratos');
+}
+
 
 //Controla estritamente a reconstrução da tabela de linhas e calcula o totalizador
 function filtrarListaAbaixo(titulo, subtitulo, listaFiltrada, nivel) {
@@ -207,14 +260,21 @@ function filtrarListaAbaixo(titulo, subtitulo, listaFiltrada, nivel) {
 
     // Modifica a estrutura e o cabeçalho dinamicamente baseado no nível de navegação
     if (nivel === 'contratos') {
+        const setaInicio = colunaOrdenacao === 'dtinicial' ? (direcaoOrdenacao === 'asc' ? ' &#8593;' : ' &#8595;') : '';
+        const setaFim = colunaOrdenacao === 'dtfinal' ? (direcaoOrdenacao === 'asc' ? ' &#8593;' : ' &#8595;') : '';
+        const setaValor = colunaOrdenacao === 'valorContrato' ? (direcaoOrdenacao === 'asc' ? ' &#8593;' : ' &#8595;') : '';
+
+        const titEscapado = titulo.replace(/'/g, "\\'");
+        const subEscapado = subtitulo.replace(/'/g, "\\'");
+
         cabecalho.innerHTML = `
-            <tr>
-                <th>Código</th>
-                <th>Fornecedor</th>
-                <th>Início</th>
-                <th>Fim</th>
-                <th class="text-right">Vl.ANUAL(R$)</th>
-            </tr>
+        	<tr>
+            <th>Código</th>
+            <th>Fornecedor</th>
+            <th><a href="#" class="link-ordenacao" onclick="event.preventDefault(); ordenarContratos('dtinicial', '${titEscapado}', '${subEscapado}', dadosContratos['${idClassificacaoAtual}'])">Início${setaInicio}</a></th>
+            <th><a href="#" class="link-ordenacao" onclick="event.preventDefault(); ordenarContratos('dtfinal', '${titEscapado}', '${subEscapado}', dadosContratos['${idClassificacaoAtual}'])">Fim${setaFim}</a></th>
+            <th class="text-right" nowrap><a href="#" class="link-ordenacao" onclick="event.preventDefault(); ordenarContratos('valorContrato', '${titEscapado}', '${subEscapado}', dadosContratos['${idClassificacaoAtual}'])">Vl.ANUAL(R$)${setaValor}</a></th>
+        </tr>
         `;
 
         if (listaFiltrada && listaFiltrada.length > 0) {
@@ -251,13 +311,38 @@ function filtrarListaAbaixo(titulo, subtitulo, listaFiltrada, nivel) {
             const valorTotalConsolidado = listaFiltrada.reduce((acumulador, item) => acumulador + item.<?=$idValor?>, 0);
             const qtdTotalConsolidado = listaFiltrada.reduce((acumulador, item) => acumulador + item.<?=$idQTD?>, 0);
 
-            listaFiltrada.forEach(item => {
+            /*listaFiltrada.forEach(item => {
                 const classeLinha = (nivel === 'detalhe') ? 'class="linha-clicavel"' : '';
                 const clickAttr = (nivel === 'detalhe') ? `onclick="exibirContratosAnalitico('${item.id_classificacao}', '${item.name}')"` : '';
 
                 const linha = `<tr ${classeLinha} ${clickAttr}>
                     <td>
                         <strong>${item.name}</strong> 
+                        ${(nivel === 'detalhe' ? ' <small style="color:#198754; font-weight:normal;">(Clique para ver contratos)</small>' : '')}
+                    </td>
+                    <td class="text-right">${complementarZerosAEsquerda(item.<?=$idQTD?>)}</td>
+                    <td class="text-right">${formatarMoeda(item.<?=$idValor?>)}</td>
+                </tr>`;
+                tbody.innerHTML += linha;
+            });*/
+
+            listaFiltrada.forEach(item => {
+                // Define se a linha é clicável (agora tanto 'macro' quanto 'detalhe' são)
+                const classeLinha = (nivel === 'macro' || nivel === 'detalhe') ? 'class="linha-clicavel"' : '';
+                
+                // Define a função de clique correta para cada nível
+                let clickAttr = '';
+                if (nivel === 'macro') {
+                    // Passa o id do drilldown (id_classificacao ou similar usado no gráfico) e o nome amigável
+                    clickAttr = `onclick="clicarLinhaMacro('${item.<?=$idChave?>}', '${item.name}')"`;
+                } else if (nivel === 'detalhe') {
+                    clickAttr = `onclick="exibirContratosAnalitico('${item.id_classificacao}', '${item.name}')"`;
+                }
+
+                const linha = `<tr ${classeLinha} ${clickAttr}>
+                    <td>
+                        <strong>${item.name}</strong> 
+                        ${(nivel === 'macro' ? ' <small style="color:#198754; font-weight:normal;">(Clique para detalhar)</small>' : '')}
                         ${(nivel === 'detalhe' ? ' <small style="color:#198754; font-weight:normal;">(Clique para ver contratos)</small>' : '')}
                     </td>
                     <td class="text-right">${complementarZerosAEsquerda(item.<?=$idQTD?>)}</td>
@@ -278,7 +363,10 @@ function filtrarListaAbaixo(titulo, subtitulo, listaFiltrada, nivel) {
 
 // Renderiza a listagem analítica dinâmica com base na classificação selecionada
 function exibirContratosAnalitico(idClassificacao, nomeClassificacao) {
+    idClassificacaoAtual = idClassificacao; // Adicione esta linha aqui
+    colunaOrdenacao = ''; // Reseta ordem ao mudar de categoria
     const contratosFiltrados = dadosContratos[idClassificacao] || [];
+    
     filtrarListaAbaixo(
         `Contratos: ${nomeMacroAtual} ${nomeClassificacao}`,
         `Listando registros individuais que compõem este item`,
@@ -286,6 +374,32 @@ function exibirContratosAnalitico(idClassificacao, nomeClassificacao) {
         'contratos'
     );
 }
+
+//Simula o clique da fatia de pizza ao clicar na linha macro da tabela
+function clicarLinhaMacro(idDrilldown, nomeFatia) {
+    nomeMacroAtual = nomeFatia;
+    chaveMacroAtual = idDrilldown;
+    
+    const subDados = dadosDetalhados[chaveMacroAtual];
+    if (subDados) {
+        // 1. Atualiza a tabela para o nível de detalhe
+        filtrarListaAbaixo(
+            `Detalhamento: ${nomeMacroAtual}`,
+            `Filtrado estritamente por ${nomeMacroAtual}`,
+            subDados,
+            'detalhe'
+        );
+        
+        // 2. Faz o gráfico de pizza também disparar o drilldown visualmente para acompanhar a tabela
+        if (chartPizza) {
+            const pontoGrafico = chartPizza.series[0].points.find(p => p.id === idDrilldown || p.drilldown === idDrilldown);
+            if (pontoGrafico) {
+                pontoGrafico.doDrilldown();
+            }
+        }
+    }
+}
+
 
 // Inicialização com dados macro (Gerais)
 filtrarListaAbaixo('Visão Geral', 'Exibindo despesas consolidadas macro', dadosGerais, 'macro');

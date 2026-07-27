@@ -1258,17 +1258,27 @@ class dbcontrato extends dbprocesso {
 				}
 			}
 				
+			$naoAlteraValor = !existePeloMenosUmItemNoArrayOuString(dominioCaracteristicasContrato::getColecaoPermiteAlterarValorContrato(), $caracteristicas);
 			//POR ENQUANTO SO VALIDA VALOR QD TIVER DATA ASSINATURA
 			//nao deve validar o valor com os eventos porque o TQ segundo a GGAD eh dissociado do contrato
 			//em 10/04/2026
-			$validaValor = $vocontratotemp != null && $isAlteraValorContrato && !$isTermoQuitacao;
+			$validaValor = $vocontratotemp != null && ($naoAlteraValor || $isAlteraValorContrato) && !$isTermoQuitacao;
+			
 			if($validaValor){
 				//$vo = new vocontrato();
 				$vlComparar = $vo->vlMensalSQL;
 				$vlreferencia = $vocontratotemp->vlMensalSQL;
 				$msgValor = "MENSAL ";
 				
-				$isprazomodvigenciaMAIOR = $isprazomodvigenciaMENOR = false; 
+				$isprazomodvigenciaMAIOR = $isprazomodvigenciaMENOR = false;
+				if($naoAlteraValor && $vo->vlGlobalSQL != $vocontratotemp->vlGlobalSQL){
+				        throw new excecaoGenerica("Valor GLOBAL do termo incorreto.
+								<br>Vl.Termo = '" . getMoeda($vo->vlGlobalSQL)
+				                . ";<br>Vl.Esperado = '" . getMoeda($vocontratotemp->vlGlobalSQL) . "'");				    
+				}
+				
+				//levantaExcecaoValidacaoSistemaExterno(new excecaoGenerica(" teste $validaValor"), isUsuarioAdmin());
+				
 				if($isModVigencia){
 					$msgValor = "GLOBAL ";
 					//se modificou a vigencia, testa pelo valor global
@@ -1289,7 +1299,8 @@ class dbcontrato extends dbprocesso {
 					$vo->acrescentarMsgComplementarRetornoTela("Prazo vigência SOFREU $msgorientacao 
 							. <br>Prazo ANTERIOR '$numprazoultprorrog' meses - ".$vocontratotemp->getMensagemRetornoTelaSucesso()
 							."<br>Prazo ATUAL '$prazomesesmodificado' meses - " . $vo->getMensagemRetornoTelaSucesso());					
-				} 
+				}
+				
 				
 				$isAlteraAMenor = existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoReducaoDespesa()), $caracteristicas);
 				$isAlteraAMaior = existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAumentoDespesa()), $caracteristicas);
