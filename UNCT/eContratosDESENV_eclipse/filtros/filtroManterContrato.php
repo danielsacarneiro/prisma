@@ -923,11 +923,18 @@ class filtroManterContrato extends filtroManter {
 				
 			//echo $filtro;
 			$conector = "\n AND ";
-		}else{		
+		}else{
+		    $isTrazerAssinados = getAtributoComoBooleano($this->inAssinado); 
 			//so traz o o ultimo vigente de forma independente se a dtvigencia nao foi passada
 			//porque no filtro por dtvigencia, ja eh considerado se deve ser trazido o ultimo registro vigente
 			if($isTrazerMaiorSqVigente){
-				$pNmColSequencial = vocontrato::$nmAtrSqContrato;
+			    $pNmColSequencial = vocontrato::$nmAtrSqContrato;
+			    if($isTrazerAssinados){
+			        //alteracao feita em 27/07/2026 analisar os impactos
+			        //alteracao feita pra evitar que o ultimo contrato retornadoseja o de maior sq, mesmo quando outro assinado mais a frente tenha menor sq
+			        //isto pq se a consulta for pelos assinaduso, o MAx se darah pela data de assinatura
+			        $pNmColSequencial = vocontrato::$nmAtrDtAssinaturaContrato;
+			    }				
 			
 				$striAtributosChaveSemSq = formataArrayChaveTuplaComparacaoSequencial($pChaveTuplaComparacaoSemSequencial,$nmTabela);
 				$filtro = $filtro . $conector .

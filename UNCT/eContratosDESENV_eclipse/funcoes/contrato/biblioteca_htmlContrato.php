@@ -2959,7 +2959,7 @@ function getContratosAVencerAno($ano=null){
 	$colecao = $dbcontrato->consultarEntidade($query, false);
 	
 	//var_dump($colecao);
-	RETURN $colecao;	
+	return $colecao;	
 }
 /**
  * funcao chamada na tela manter contrato
@@ -2989,7 +2989,7 @@ function getDadosManterContrato($chave) {
 			//echo $msg;
 		}
 		
-		try{			
+		try{	
 			$recordSet =  getColecaoUltimoContratoDaExecucaoAssinado($vo, $dataVigencia, true);
 			//$recordSet = getUltimoContratoVigente($vo, $dataVigencia);			
 		}catch(excecaoChaveRegistroInexistente $ex){
@@ -3044,6 +3044,13 @@ function getCamposManterContrato($recordSet, $voContratoInseridoNaTela=null){
 			}
 		
 			if($voContrato != null){
+			    $vocontratoBuscaPrazo = $voContratoInseridoNaTela;
+			    if($vocontratoBuscaPrazo == null){
+			        $vocontratoBuscaPrazo = $voContrato;
+			    }
+			    
+			    $arrayPrazo = getNumMesesUltimaProrrogacaoHTML($vocontratoBuscaPrazo);
+			    //$voTermoUltProrrog = $arrayPrazo[2];
 			    
 			    $lupatermo = getLinkPesquisaVO($voContrato, "detalharContrato.php");			    
 				$retorno .= getTextoHTMLDestacado(getTextoLink("Copiar dados último termo vigente ("
@@ -3051,11 +3058,11 @@ function getCamposManterContrato($recordSet, $voContratoInseridoNaTela=null){
 					. ").", "#", "onclick='$nmFuncaoJSCopiaDados()'")) . "$lupatermo<br>";
 					
 				$retorno .= "Vigência: " . getInputText(vocontrato::$ID_REQ_DtVigenciaInicialTermoAnterior, vocontrato::$ID_REQ_DtVigenciaInicialTermoAnterior, getData($voContrato->dtVigenciaInicial), constantes::$CD_CLASS_CAMPO_READONLY);
-				$retorno .= " a " . getInputText(vocontrato::$ID_REQ_DtVigenciaFinalTermoAnterior, vocontrato::$ID_REQ_DtVigenciaFinalTermoAnterior, getData($voContrato->dtVigenciaFinal), constantes::$CD_CLASS_CAMPO_READONLY);
-				
-				//echo $voContrato->toString();
-				$arrayPrazo = getNumMesesUltimaProrrogacaoHTML($voContrato);
+				$retorno .= " a " . getInputText(vocontrato::$ID_REQ_DtVigenciaFinalTermoAnterior, vocontrato::$ID_REQ_DtVigenciaFinalTermoAnterior, getData($voContrato->dtVigenciaFinal), constantes::$CD_CLASS_CAMPO_READONLY);				
+								
 				$retorno .= $arrayPrazo[1];
+
+				
 				 
 				//COMENTADO EM 26.06.2025 AVALIAR IMPACTO
 				/* $pArray = array(vocontrato::$nmAtrGestorContrato => $voContrato->gestor,
