@@ -80,6 +80,8 @@ if(!isColecaoVazia($colecao)){
         $dtfim = $registrobanco[filtroConsultarContratoConsolidacao::$NmColDtFimVigencia];
         if(isAtributoValido($dtfim)){
             $dtfim = getData($dtfim);
+        }else{
+            $dtfim = "";
         }
         // Alimenta a lista analítica de contratos individuais amarrados à classificação correspondente
         $dados_contratos[$chaveClassValor][] = array(
