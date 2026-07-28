@@ -265,8 +265,10 @@ function getContratoDetalhamentoParam($arrayParametro) {
 			$voContratoInfo->tipo = $voContrato->tipo;
 						
 				//neste caso, está no contrato é detalhado
-				echo getLinkPesquisa ( "../contrato/detalharContrato.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&chave=" . $chaveContrato ) . "&nbsp;";
-				
+				//echo getLinkPesquisa ( "../contrato/detalharContrato.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&chave=" . $chaveContrato ) . "&nbsp;";
+				echo getLinkPesquisa ( "../contrato/detalharContrato.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&chave=" . $chaveContrato,
+				"lupa.png", false, true, false) . "&nbsp;";
+								
 				$vocontratotemp = $voContrato;
 				if($temregistroBanco){
 				    $vocontratotemp = $registroBanco;
@@ -7892,7 +7894,7 @@ function getLinkMovimentacoesContrato($voContratoRegistro, $comcontratada=true,$
 	}
 
 	$cdcontratada = $voContrato->cdPessoaContratada;
-	
+	$comMsgJSContextoSessao = false;
 	//varDumpAdmin($cdcontratada);
 	if(isAtributoValido($cdcontratada) && $comcontratada){
 	    //varDumpAdmin(1);
@@ -7902,6 +7904,7 @@ function getLinkMovimentacoesContrato($voContratoRegistro, $comcontratada=true,$
 
 		$arrayimagemlink = array(getURLPesquisaVO($vopessoa), "pessoa.png", null, $descricaoIMAGEMFornecedor, "", true);
 		$arrayimagemlink[8] = array($dimensaoquadrada,$dimensaoquadrada);
+		$arrayimagemlink[10] = $comMsgJSContextoSessao;
 		$retorno .= getImagemLinkArray($arrayimagemlink);				
 	}
 	
@@ -7921,7 +7924,8 @@ function getLinkMovimentacoesContrato($voContratoRegistro, $comcontratada=true,$
 	if($comConsolidacao){
 	    $arrayimagemlink = array($caminhoFuncoes .voContratoInfo::getNmFuncaoConsolidacao()."/index.php?funcao=" . constantes::$CD_FUNCAO_LISTAR . "&chave=" . $voContratoInfo->getValorChaveHTML()
 	            , "/" . constantes::$NM_IMAGEM_LOGO_SISTEMA_VERMELHO, null, $descricaoIMAGEMConso, $descricaoConso, '_blank');
-	    $arrayimagemlink[8] = array($dimensaoquadrada,$dimensaoquadrada);	    
+	    $arrayimagemlink[8] = array($dimensaoquadrada,$dimensaoquadrada);	
+	    $arrayimagemlink[10] = $comMsgJSContextoSessao;
 	    $retorno .= $separador . getImagemLinkArray($arrayimagemlink);
 	}
 	
@@ -7933,6 +7937,7 @@ function getLinkMovimentacoesContrato($voContratoRegistro, $comcontratada=true,$
 	        , "/".constantes::$NM_IMAGEM_LOGO_SISTEMA_LARANJA, null, $descricaoIMAGEMGeral, $descricaoGeral, true);
 	$arrayimagemlink[6] = $importartooltips;	
 	$arrayimagemlink[8] = array($dimensaoquadrada,$dimensaoquadrada);
+	$arrayimagemlink[10] = $comMsgJSContextoSessao;
 	$retorno .= $separador . getImagemLinkArray($arrayimagemlink);
 	
 	if(!$isPaginaMovimentacao){
@@ -7940,6 +7945,7 @@ function getLinkMovimentacoesContrato($voContratoRegistro, $comcontratada=true,$
 		        , "/".constantes::$NM_IMAGEM_LOGO_SISTEMA_VERDE, null, $descricaoIMAGEMMov, $descricaoMov, true);
 		$arrayimagemlink[8] = array($dimensaoquadrada,$dimensaoquadrada);
 		$arrayimagemlink[6] = $importartooltips;
+		$arrayimagemlink[10] = $comMsgJSContextoSessao;
 		$retorno .= $separador . getImagemLinkArray($arrayimagemlink);
 	}
 	
@@ -7950,6 +7956,7 @@ function getLinkMovimentacoesContrato($voContratoRegistro, $comcontratada=true,$
 	                , "/message.png", null, $descricaoIMAGEMMensagem, $descricaoMov, true);
 	    $arrayimagemlink[8] = array(20,20);
 	    $arrayimagemlink[6] = $importartooltips;
+	    $arrayimagemlink[10] = $comMsgJSContextoSessao;
 	    $retorno .= $separador . getImagemLinkArray($arrayimagemlink);
 	    /** TRECHO PARA BUSCAR A ULTIMA MENSAGERIA **/
 	    

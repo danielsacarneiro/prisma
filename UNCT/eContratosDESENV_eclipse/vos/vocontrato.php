@@ -1259,6 +1259,7 @@ include_once ("voProcLicitatorio.php");
 	            , null
 	            , true);
 	    $arraylinkcontrato[8] = array($dimensaoquadrada+1,$dimensaoquadrada+1);
+	    $arraylinkcontrato[10] = false;
 	    //$linkdetalhar = getLinkPesquisa ( "../contrato/detalharContrato.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&chave=" . $chavecontrato);
 	    $linkdetalhar = getImagemLinkArray ($arraylinkcontrato);
 	    	    

@@ -1053,19 +1053,19 @@ function getLinkPesquisaArray($pArray) {
 	return getImagemLink ( "javascript:" . $jsOpcional . "abrirJanelaAuxiliar('" . $link . "',true, false, false);\" ",  $imagem);
 }
 
-function getLinkPesquisaJS($link, $jsOpcional=null, $imagem = "lupa.png", $isLinkServidorCompleto=false, $isJanelaAuxiliar=true) {    
+function getLinkPesquisaJS($link, $jsOpcional=null, $imagem = "lupa.png", $isLinkServidorCompleto=false, $isJanelaAuxiliar=true, $pcomMsgSemContextoSessao=true) {    
     
     if(is_string($isJanelaAuxiliar)){
         $js = "getChamadaLinkJS('" . $link . "',true, '_blank');";
     }else if($isJanelaAuxiliar){
-        $js = "abrirJanelaAuxiliar('" . $link . "',true, false, false);";
+        $js = "abrirJanelaAuxiliar('" . $link . "',true, false, false, true, " . getAtributoBooleanoComoString($pcomMsgSemContextoSessao, true) .");";
     }    
     //return getImagemLink ( "javascript:" . $jsOpcional . "abrirJanelaAuxiliar('" . $link . "',true, false, false);\" ",  $imagem, 'lnkFramework', null, null, false, $isLinkServidorCompleto);
     return getImagemLink ( "javascript:" . $jsOpcional . "$js\" ",  $imagem, 'lnkFramework', null, null, false, $isLinkServidorCompleto);
 }
 
-function getLinkPesquisa($link, $imagem = "lupa.png", $isLinkServidorCompleto=false, $isJanelaAuxiliar=true) {
-    return getLinkPesquisaJS($link, null, $imagem, $isLinkServidorCompleto, $isJanelaAuxiliar);
+function getLinkPesquisa($link, $imagem = "lupa.png", $isLinkServidorCompleto=false, $isJanelaAuxiliar=true, $pcomMsgSemContextoSessao=true) {
+    return getLinkPesquisaJS($link, null, $imagem, $isLinkServidorCompleto, $isJanelaAuxiliar, $pcomMsgSemContextoSessao);
 }
 
 /**
@@ -1217,6 +1217,7 @@ function getImagemLinkArray($array) {
 	$isLinkServidorCompleto = getAtributoComoBooleano($array[7]);	
 	$arrayDimensoesImagem = $array[8];
 	$classImagem = $array[9];
+	$comMsgJSContextoSessao = getAtributoBooleanoComoString(getAtributoComoBooleano($array[10],true), true);
 	//$jscript = $array[9];
 	
 	if(isAtributoValido($legenda)){
@@ -1239,7 +1240,7 @@ function getImagemLinkArray($array) {
 	        $href = "javascript:getChamadaLinkJS('" . $href . "',true, '_blank');";
 	    }
 	}else if($isJanelaAuxiliar){
-		$href = "javascript:abrirJanelaAuxiliar('" . $href . "',true, false, false);";
+		$href = "javascript:abrirJanelaAuxiliar('" . $href . "',true, false, false, true, $comMsgJSContextoSessao);";
 	}
 	
 	$width=20;

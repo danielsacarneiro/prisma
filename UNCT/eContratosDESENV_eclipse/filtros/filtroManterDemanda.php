@@ -108,6 +108,7 @@ class filtroManterDemanda extends filtroManter{
 	var $fasePlanilha;
 	var $fasePlanilhaAlternativo;
 	var $inCaracteristicasContrato;
+	var $inCaracteristicasDemanda;
 	var $tipoExcludente;
 	var $tipoContratoExcludente;
 	var $cdEspecieContratoExcludente;
@@ -201,6 +202,7 @@ class filtroManterDemanda extends filtroManter{
 		$vodemanda->inDocumentos = @$_POST[voDemanda::$nmAtrInDocumentos];
 		
 		$this->inCaracteristicasContrato = @$_POST[static::$ID_REQ_InCaracteristicasContrato];
+		$this->inCaracteristicasDemanda = @$_POST[voDemanda::$nmAtrInCaracteristicas];
 		$this->fasePlanilha = @$_POST[static::$NmAtrFasePlanilha];
 		$this->inAtributosContratoInfo = @$_POST[static::$ID_REQ_InAtributosContratoInfo];
 		$vodemanda->inTpDemandaReajusteComMontanteA = @$_POST[voDemanda::$nmAtrInTpDemandaReajusteComMontanteA];
@@ -613,8 +615,18 @@ class filtroManterDemanda extends filtroManter{
 			$conector  = "\n AND ";
 		}
 		
+		$inCaracteristicasDemanda = $this->inCaracteristicasDemanda;
+		//varDumpAdmin($inCaracteristicasDemanda);
+		if (isAtributoValido($inCaracteristicasDemanda)) {
+		    //echo "entrou1";
+		    $inOrAndFase = $this->inOR_AND_Fase;
+		    $strFiltroCaracteristicas = getSQLBuscarStringCampoSeparador($inCaracteristicasDemanda,
+		            voDemanda::$nmAtrInCaracteristicas, $inOrAndFase);
+		    $filtro = $filtro . $conector . $strFiltroCaracteristicas;
+		    $conector  = "\n AND ";
+		}
+		
 		$inCaracteristicasContrato = $this->inCaracteristicasContrato;
-		//echooAdmin($inCaracteristicasContrato);
 		if (isAtributoValido($inCaracteristicasContrato)) {
 					//echo "entrou1";
 					$inOrAndFase = $this->inOR_AND_Fase;

@@ -77,12 +77,16 @@ if(!isColecaoVazia($colecao)){
             $dados_detalhados[$chave][] = $dadosclass;
         }
         
+        $dtfim = $registrobanco[filtroConsultarContratoConsolidacao::$NmColDtFimVigencia];
+        if(isAtributoValido($dtfim)){
+            $dtfim = getData($dtfim);
+        }
         // Alimenta a lista analítica de contratos individuais amarrados à classificação correspondente
         $dados_contratos[$chaveClassValor][] = array(
                 'cdContrato'   => $vocontrato->getCodigoTextoHTML(),
                 'empresa'  => $registrobanco[vopessoa::$nmAtrNome],
                 'dtinicial'=> getData($registrobanco[filtroConsultarContratoConsolidacao::$NmColDtInicioVigencia]),
-                'dtfinal'=>  getData($registrobanco[filtroConsultarContratoConsolidacao::$NmColDtFimVigencia]),
+                'dtfinal'=>  $dtfim,
                 'valorContrato'=> (float) $vocontrato->vlGlobalSQL
         );
     }

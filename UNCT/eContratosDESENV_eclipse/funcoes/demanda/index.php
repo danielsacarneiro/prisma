@@ -51,6 +51,7 @@ $nmCampoInDocsCkHTML = voDemanda::$nmAtrInDocumentos ."[]";
 $nmCampoFasePlanilhaHtml = filtroManterDemanda::$NmAtrFasePlanilha ."[]";
 $nmCampoInAtributosContratoInfoHTML = filtroManterDemanda::$ID_REQ_InAtributosContratoInfo ."[]";
 $nmCampoInCaracteristicasContratoHTML = filtroManterDemanda::$ID_REQ_InCaracteristicasContrato ."[]";
+$nmCampoInCaracteristicasDemandaHTML = voDemanda::$nmAtrInCaracteristicas ."[]";
 ?>
 
 <!DOCTYPE html>
@@ -870,6 +871,24 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	            <TH class="campoformulario" width="1%" nowrap>Características:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            <?php 
+	            $pArrayTemporario = array(
+	                    $nmCampoInCaracteristicasDemandaHTML,
+	                    $filtro->inCaracteristicasDemanda,
+	                    null,
+	                    1,
+	                    true,
+	                    "",
+	                    true,
+	                    "",
+	                    false,
+	                    filtroManterDemanda::$NmAtrInOR_AND_Fase,
+	                    $filtro->inOR_AND_Fase,
+	                    false,
+	                    true,
+	            );
+	            $pArrayTemporario[16] = true;
+	            echo dominioCaracteristicasDemanda::getHtmlChecksBoxArray($pArrayTemporario);
+	            
 	            $pArrayFasePlanilha = array(
 	            		$nmCampoFasePlanilhaHtml,
 	            		$filtro->fasePlanilha,
