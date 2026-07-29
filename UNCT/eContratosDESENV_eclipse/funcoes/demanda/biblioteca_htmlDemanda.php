@@ -3473,7 +3473,8 @@ function isSituacaoDemandaPublicacaoPermitidaArray(voContratoInfo $vocontratoinf
     $isTCE = in_array(constantes::$CD_FUNCAO_PUBLICAR_TCE, $arraySistemasExternos);
     $isPNCP = in_array(constantes::$CD_FUNCAO_PUBLICAR_PNCP, $arraySistemasExternos);
     $isdoe = $vocontratoinfo->isPublicacaoDOE();
-    $istermospublicacao = in_array($vocontrato->cdEspecie, dominioEspeciesContrato::getColecaoTermosPublicacao());
+    $istermospublicacao = in_array($vocontrato->cdEspecie, dominioEspeciesContrato::getColecaoTermosPublicacao($vocontrato->inCaracteristicas));
+    //throw new excecaoGenerica("eh publicado " .$istermospublicacao);
     
     //dbDemanda::validaPublicacao ( clone $vo, $vocontratopk );
     

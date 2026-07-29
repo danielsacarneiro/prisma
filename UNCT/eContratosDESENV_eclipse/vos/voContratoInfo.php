@@ -358,7 +358,9 @@ Class voContratoInfo extends voentidade{
 		
 		$isTQ = $votermo != null && $votermo->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOQUITACAO;
 		$validaDtProposta = false;
-		$isSUiGeneres = existeItemNoArrayOuString(dominioCaracteristicasContratoInfo::$CD_CONTRATO_SUIGENERIS, $this->inCaracteristicas);
+		$inCaracContratoInfo = $this->inCaracteristicas;
+		$isSUiGeneres = existeItemNoArrayOuString(dominioCaracteristicasContratoInfo::$CD_CONTRATO_SUIGENERIS, $inCaracContratoInfo);
+		$isSemImpactoFinanceiro = existeItemNoArrayOuString(dominioCaracteristicasContratoInfo::$CD_CONTRATO_SEM_IMPACTO_FIN, $inCaracContratoInfo);
 		
 		$isPEINAOInformado = !existeItemNoArrayOuString(dominioAutorizacao::$CD_PENDENCIA_PEINTEGRADO, $this->inPendencias) 
 		  && !isAtributoValido($this->contratoPEIntegrado);
@@ -382,7 +384,7 @@ Class voContratoInfo extends voentidade{
 				}
 				
 				//so valida se o termo tiver empenho
-				if(!$isMater || isTemEmpenhoContrato($votermo)){
+				if(!$isSemImpactoFinanceiro || isTemEmpenhoContrato($votermo)){
 					$retorno["Cd.Contrato.Efisco"] = $this->cdContratoEfisco;
 					$retorno["Ano.Contrato.Efisco"] = $this->anoContratoEfisco;
 					$retorno["UG.Contrato.Efisco"] = $this->ugContratoEfisco;				

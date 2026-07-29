@@ -29,7 +29,7 @@ function getCodigoPLFormatado($voProcLicitatorio) {
 	}
 
 	//a principio apenas PL´s sefaz sao cadastrdos no econti
-    $retorno .= ".SEFAZ";	
+    $retorno .= ".$dsorgao";	
 
 	return $retorno;
 }

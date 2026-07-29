@@ -167,8 +167,12 @@ class filtroManterARP extends filtroManter {
 			$conector = "\n AND ";
 		}
 		
-		if (isAtributoValido($voarp->voorgaogestor->descricao)) {
-			$filtro = $filtro . $conector . vogestor::$nmAtrDescricao . " LIKE '%" . $voarp->voorgaogestor->descricao . "%'";
+		$descricaogestor = $voarp->voorgaogestor->descricao;
+		if (isAtributoValido($descricaogestor)) {		    
+			$filtrotemp = vogestor::$nmAtrDescricao . " LIKE '%$descricaogestor%'";
+			$filtrotemp .= " OR " . vogestor::$nmAtrSigla . " LIKE '%$descricaogestor%'";
+			$filtrotemp = "($filtrotemp)";
+			$filtro = $filtro . $conector . $filtrotemp;
 			$conector = "\n AND ";
 		}
 		

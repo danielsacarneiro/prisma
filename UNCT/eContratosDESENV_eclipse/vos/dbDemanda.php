@@ -2518,13 +2518,16 @@ class dbDemanda extends dbprocesso {
                         $logSituacao = $arraySituacao[1];
                         $msg = "<br>Situação ".dominioSituacaoDemanda::getDescricao($vo->situacao)." NÃO permitida!" . $logSituacao;
                         $msg .= "<br>Alterando situação para " . dominioSituacaoDemanda::$DS_SITUACAO_DEMANDA_EM_ANDAMENTO;
+                        //$msg = getMsgHTMLErro($msg);
+                        
+                        throw new excecaoGenerica("ERRO MONITORADO. Informe ao " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR);
                         $msg = getMsgHTMLErro($msg);
                         //$vo->acrescentarMsgComplementarRetornoTela($msg);
                         $vo->situacao = dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_EM_ANDAMENTO;
                         
                         $despacho .= $msg;
-                    }
-                    
+                    }                    
+                    //throw new excecaoGenerica($despacho);
                     $vodemandaaux->textoTram = $despacho;
                     $log = incluirTramitacaoDemandaArray($vodemandaaux, array($vo->getRegistroBancodeVOEntidade(), $this, false));
                     $vo->acrescentarMsgComplementarRetornoTela($log);
