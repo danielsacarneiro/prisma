@@ -527,8 +527,7 @@ inserirInputsFormConsultar($numTotalRegistros);
 	            //$selectCdOrgaoResp = new select(dominioSetor::getColecaoSetorOrgaoLicitacao());
 	            $selectCdOrgaoResp = getComboOrgaoLicitante($arrayCdORgaoResp);	             
 	            echo " Órgão: $selectCdOrgaoResp";
-	            
-	            //$dsorgaoarp = $colecao[filtroManterContratoInfo::$NmColDsOrgaoARP]; 
+	             
 	            $voarp = new voARP();
 	            $voarp->ano = $filtro->anoARP; 
 	            $voarp->cd = $filtro->cdARP;

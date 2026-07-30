@@ -70,86 +70,88 @@ class filtroManterDemanda extends filtroManter{
 	static $NmAtrInOR_AND_Fase = "InOR_AND_Fase";
 	static $NmAtrInOR_AND_Fase_Compra = "InOR_AND_Fase_compra";
 	
-	var $inFonteRecurso = "";
-	var $vodemanda;
-	var $vodemandaExceto;
-	var $vocontrato;
-	var $voproclic;
-	var $voPA;
-	var $nmContratada;
-	var $docContratada;
-	var $temDocumentoAnexo;
-	var $cdSetorDocumento;
-	var $cdSetorPassagem;
-	var $tpDocumento;
-	var $sqDocumento;
-	var $anoDocumento;
-	var $cdDocSEI;
+	public $inFonteRecurso = "";
+	public $vodemanda;
+	public $vodemandaExceto;
+	public $vocontrato;
+	public $voproclic;
+	public $voARP;
+	public $inTemARP;
+	public $voPA;
+	public $nmContratada;
+	public $docContratada;
+	public $temDocumentoAnexo;
+	public $cdSetorDocumento;
+	public $cdSetorPassagem;
+	public $tpDocumento;
+	public $sqDocumento;
+	public $anoDocumento;
+	public $cdDocSEI;
 	
-	var $dtUltMovimentacaoInicial;
-	var $dtUltMovimentacaoFinal;
+	public $dtUltMovimentacaoInicial;
+	public $dtUltMovimentacaoFinal;
 
-	var $dtReferenciaInicial;
-	var $dtReferenciaFinal;
+	public $dtReferenciaInicial;
+	public $dtReferenciaFinal;
 	
-	var $dtDocInicial;
-	var $dtDocFinal;
+	public $dtDocInicial;
+	public $dtDocFinal;
 	
-	var $cdDemandaInicial;
-	var $cdDemandaFinal;	
-	var $cdUsuarioTramitacao;
+	public $cdDemandaInicial;
+	public $cdDemandaFinal;	
+	public $cdUsuarioTramitacao;
 
-	var $vlGlobalInicial;
-	var $vlGlobalFinal;
+	public $vlGlobalInicial;
+	public $vlGlobalFinal;
 	
-	var $inOR_AND;
-	var $inOR_AND_Fase;
-	var $inOR_AND_Fase_compra;
-	var $fasePlanilha;
-	var $fasePlanilhaAlternativo;
-	var $inCaracteristicasContrato;
-	var $inCaracteristicasDemanda;
-	var $tipoExcludente;
-	var $tipoContratoExcludente;
-	var $cdEspecieContratoExcludente;
-	var $cdSetorAtualExcludente;
-	var $prioridadeExcludente;
-	var $cdClassificacaoContrato;
-	var $inPrazoProrrogacao;
+	public $inOR_AND;
+	public $inOR_AND_Fase;
+	public $inOR_AND_Fase_compra;
+	public $fasePlanilha;
+	public $fasePlanilhaAlternativo;
+	public $inCaracteristicasContrato;
+	public $inCaracteristicasDemanda;
+	public $tipoExcludente;
+	public $tipoContratoExcludente;
+	public $cdEspecieContratoExcludente;
+	public $cdSetorAtualExcludente;
+	public $prioridadeExcludente;
+	public $cdClassificacaoContrato;
+	public $inPrazoProrrogacao;
 	
-	var $inAtributosContratoInfo;
-	var $inMaoDeObra = "";
-	var $inPendenciasInfo = "";
-	var $inContratoComDtPropostaVencida;
-	var $inComPAAPInstaurado;
-	var $cdSetorImplementacaoEconti;
-	var $inSEI;
+	public $inAtributosContratoInfo;
+	public $inMaoDeObra = "";
+	public $inPendenciasInfo = "";
+	public $inContratoComDtPropostaVencida;
+	public $inComPAAPInstaurado;
+	public $cdSetorImplementacaoEconti;
+	public $inSEI;
 	private $sqlComplementoContratoComDtPropostaVencida;
-	var $inRetornarReajusteSeLocacaoImovel;
+	public $inRetornarReajusteSeLocacaoImovel;
 	
-	var $nuTempoVidaMinimo;
-	var $nuTempoVidaMinimoUltimaTram;
-	var $inCdResponsavelUNCT;
+	public $nuTempoVidaMinimo;
+	public $nuTempoVidaMinimoUltimaTram;
+	public $inCdResponsavelUNCT;
 	
-	var $cdSetorVinculadoResponsavel;
-	var $inMonitorar;
-	var $inDemandasContratosAVencer;
-	var $numPrazoMonitorar;
-	var $inDemandaContratoPresumidaNaoConcluida;
-	var $situacaoExceto;
-	var $cdSetorAtualComboExceto;
-	var $cdDocComboExceto;
-	var $inExcetoModalidadePL;
+	public $cdSetorVinculadoResponsavel;
+	public $inMonitorar;
+	public $inDemandasContratosAVencer;
+	public $numPrazoMonitorar;
+	public $inDemandaContratoPresumidaNaoConcluida;
+	public $situacaoExceto;
+	public $cdSetorAtualComboExceto;
+	public $cdDocComboExceto;
+	public $inExcetoModalidadePL;
 	
-	var $qtDiasLimiteAssinaturaPrazoProposta;
+	public $qtDiasLimiteAssinaturaPrazoProposta;
 	
-	var $qtdDiasParaVencimento = "";
+	public $qtdDiasParaVencimento = "";
 	
-	var $inFiltroPlanilhaRoboApostilamento = false;
+	public $inFiltroPlanilhaRoboApostilamento = false;
 	
-	var $tpSolicCompra = "";
+	public $tpSolicCompra = "";
 	
-	var $cdRegramentoPL ;
+	public $cdRegramentoPL ;
 	
 	// ...............................................................
 	// construtor
@@ -177,6 +179,10 @@ class filtroManterDemanda extends filtroManter{
 		$vocontrato = new vocontrato();
 		$this->voproclic = new voProcLicitatorio();
 		$this->voproclic->getDadosFormulario();
+		
+		$this->voARP = new voARP();
+		$this->voARP->getDadosFormulario();
+		$this->inTemARP = @$_POST[filtroManterContratoInfo::$ID_REQ_InTemARP];
 		
 		$cdModalidadePL = voProcLicitatorio::$nmAtrCdModalidade;
 		$this->inExcetoModalidadePL = @$_POST[select::getIDCheckExceto($cdModalidadePL)];		
@@ -1414,6 +1420,54 @@ class filtroManterDemanda extends filtroManter{
 					$conector  = "\n AND ";
 		
 		}
+		
+		$nmtabelaARP = voARP::getNmTabela();
+		if (isAtributoValido($this->inTemARP)) {
+		    $not = "";
+		    $nmatributotemp = "$nmtabelaARP.".voARP::$nmAtrCdOrgaoGestor;
+		    if ($this->inTemARP == constantes::$CD_SIM) {
+		        $not = "NOT";
+		        $filtrocomplementar = " AND $nmatributotemp <> '' AND $nmatributotemp <> " . constantes::$CD_OPCAO_NENHUM_INTEIRO;
+		    }
+		    $filtroTemp = "($nmatributotemp IS $not NULL $filtrocomplementar)";
+		    
+		    $filtro = $filtro . $conector . $filtroTemp;
+		    
+		    $conector = "\n AND ";
+		}
+		
+		if($this->voARP->cdOrgaoGestor != null){
+		    $coalesceatrib = "$nmtabelaARP.".voARP::$nmAtrCdOrgaoGestor;
+		    $filtro = $filtro . $conector
+		    . $coalesceatrib
+		    . " = "
+		            . $this->voARP->cdOrgaoGestor
+		            ;
+		            
+		            $conector  = "\n AND ";
+		}
+		
+		if($this->voARP->ano != null){
+		    $coalesceatrib = voARP::$nmAtrAno;
+		    $filtro = $filtro . $conector
+		    . $coalesceatrib
+		    . " = "
+		            . $this->voARP->ano
+		            ;
+		            
+		            $conector  = "\n AND ";
+		}
+		
+		if($this->voARP->cd != null){
+		    $coalesceatrib = voARP::$nmAtrCd;
+		    $filtro = $filtro . $conector
+		    . $coalesceatrib
+		    . " = "
+		            . $this->voARP->cd
+		            ;
+		            
+		            $conector  = "\n AND ";
+		}				
 		
 		if($this->voproclic->cd != null){
 		    //$coalesceatrib = getSQLCOALESCE(array("$nmTabelaDemandaPL." . voDemandaPL::$nmAtrCdProcLic, "$nmTabelaDadosDemandaContrato.".vocontrato::$nmAtrCdProcessoLicContrato));

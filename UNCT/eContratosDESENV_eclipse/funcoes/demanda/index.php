@@ -22,7 +22,8 @@ $nmMetodoExportarPlanilha = "consultarTelaConsultaFiltro";
 $arrayObjetosExportarPlanilha = array($vo, $nmMetodoExportarPlanilha);
 $filtro->setArrayObjetosExportarPlanilha($arrayObjetosExportarPlanilha);
 
-$filtro = filtroManter::verificaFiltroSessao($filtro);
+//$filtro = filtroManter::verificaFiltroSessao($filtro);
+filtroManter::verificaFiltroSessaoReferencia($filtro);
 	
 $nome = $filtro->nome;
 $doc = $filtro->doc;
@@ -762,7 +763,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 				</TD>												
 			</TR>
             <TR>
-	            <TH class="campoformulario" nowrap width="1%" ROWSPAN=2>Proc.Licitatório:</TH>
+	            <TH class="campoformulario" nowrap width="1%" ROWSPAN=2>Licitação:</TH>
 	            <TD class="campoformulario" ROWSPAN=2 width="1%" nowrap>
 	            <?php 
 	            	//getCampoDadosProcLicitatorioComCPL($filtro->voproclic);
@@ -770,7 +771,18 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	            	$arrayPL[3] = true;
 	            	$arrayPL[6] = $arrayPL[7] = true;
 	            	$arrayPL[8] = $filtro->inExcetoModalidadePL;
-	            	getCampoDadosProcLicitatorioArray($arrayPL);	            		            	
+	            	getCampoDadosProcLicitatorioArray($arrayPL);
+	            	
+	            	$voarp = new voARP();
+	            	$voarp->ano = $filtro->voARP->ano;
+	            	$voarp->cd = $filtro->voARP->cd;
+	            	$voarp->cdOrgaoGestor = $filtro->voARP->cdARPOrgao;
+	            	//varDumpAdmin($voarp);
+	            	$arrayARP = array($voarp, voARP::$nmAtrCdOrgaoGestor, voARP::$ID_REQ_DsOrgaoGestor, voARP::$nmAtrCd, voARP::$nmAtrAno, $dsorgaoarp);
+	            	$arrayARP[9] = true;
+	            	$arrayARP[10] = $filtro->inTemARP;
+	            	echo "<br>".getTextoHTMLNegrito("ARP").":".getHTMLComponenteARPLupa($arrayARP, false, false, false, true);
+	            	
 	            ?>
 	            </TD>	            
 	            <TH class="campoformulario" >Vl.Contrato:</TH>

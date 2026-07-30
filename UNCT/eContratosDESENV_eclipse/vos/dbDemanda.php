@@ -231,10 +231,10 @@ class dbDemanda extends dbprocesso {
     /**
      * para metodo exportarplanilha
      *
-     * @param string $filtro
+     * @param filtroManterDemanda $filtro
      * @return void|string
      */
-    function consultarTelaConsultaFiltro($filtro) {
+    function consultarTelaConsultaFiltro($filtro) { 
         //static::$FLAG_PRINTAR_SQL = true;
         return $this->consultarTelaConsulta ( new voDemanda (), $filtro );
     }
@@ -338,7 +338,7 @@ class dbDemanda extends dbprocesso {
         $nmTabelaSolicCompra = voSolicCompra::getNmTabela ();
         $nmTabelaDemandaSolicCompra = voDemandaSolicCompra::getNmTabela ();
         $nmTabelaContratadaPAAP = filtroManterDemanda::$NM_TABELA_CONTRATADA_PAAP;
-        $nmTabelaWPUsers = vousuario::getNmTabelaStatic ( false );
+        $nmTabelaARP = voARP::getNmTabelaStatic ( false );
         
         $cdSetorAtual = $filtro->vodemanda->cdSetorDestino;
         $isSetorAtualSelecionado = $filtro->isSetorAtualSelecionado ();
@@ -515,6 +515,16 @@ class dbDemanda extends dbprocesso {
         $queryJoin .= "\n AND ";
         $queryJoin .= "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrInDesativado . "='N'";
         
+        $queryJoin .= "\n LEFT JOIN " . $nmTabelaARP;
+        $queryJoin .= "\n ON ";
+        $queryJoin .= "$nmTabelaContratoInfo." . voARP::$nmAtrAno . "=$nmTabelaARP.". voARP::$nmAtrAno;
+        $queryJoin .= "\n AND ";
+        $queryJoin .= "$nmTabelaContratoInfo." . voARP::$nmAtrCd . "=$nmTabelaARP.". voARP::$nmAtrCd;
+        $queryJoin .= "\n AND ";
+        $queryJoin .= "$nmTabelaContratoInfo." . voARP::$nmAtrCdOrgaoGestor . "=$nmTabelaARP.". voARP::$nmAtrCdOrgaoGestor;
+        $queryJoin .= "\n AND ";
+        $queryJoin .= "$nmTabelaARP." . voARP::$nmAtrInDesativado . "='N'";
+        
         $queryJoin .= "\n LEFT JOIN " . $nmTabelaPessoaContrato;
         $queryJoin .= "\n ON ";
         $queryJoin .= $nmTabelaPessoaContrato . "." . vopessoa::$nmAtrCd . "=" . $nmTabelaContrato . "." . vocontrato::$nmAtrCdPessoaContratada;
@@ -531,7 +541,7 @@ class dbDemanda extends dbprocesso {
         $queryJoin .= $nmTabelaDemandaProcLic . "." . voDemandaPL::$nmAtrAnoProcLic . "=" . $nmTabelaProcLic . "." . voProcLicitatorio::$nmAtrAno;
         $queryJoin .= "\n AND " . $nmTabelaDemandaProcLic . "." . voDemandaPL::$nmAtrCdProcLic . "=" . $nmTabelaProcLic . "." . voProcLicitatorio::$nmAtrCd;
         $queryJoin .= "\n AND " . $nmTabelaDemandaProcLic . "." . voDemandaPL::$nmAtrCdModalidadeProcLic . "=" . $nmTabelaProcLic . "." . voProcLicitatorio::$nmAtrCdModalidade;
-        $queryJoin .= "\n AND " . $nmTabelaDemandaProcLic . "." . voDemandaPL::$nmAtrCdCPL . "=" . $nmTabelaProcLic . "." . voProcLicitatorio::$nmAtrCdCPL;
+        $queryJoin .= "\n AND " . $nmTabelaDemandaProcLic . "." . voDemandaPL::$nmAtrCdCPL . "=" . $nmTabelaProcLic . "." . voProcLicitatorio::$nmAtrCdCPL;        
         
         $queryJoin .= "\n LEFT JOIN " . $nmTabelaPA;
         $queryJoin .= "\n ON ";
