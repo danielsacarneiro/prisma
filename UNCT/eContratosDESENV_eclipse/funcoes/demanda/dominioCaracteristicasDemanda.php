@@ -11,6 +11,9 @@ class dominioCaracteristicasDemanda extends dominio {
 	
 	static $CD_INTEGRACAO_INCOMPLETA_PNCP = "II";
 	static $DS_INTEGRACAO_INCOMPLETA_PNCP = "Integração.Incompleta.PNCP";
+
+	static $CD_PUBLICACAO_DOE = "DO";
+	static $DS_PUBLICACAO_DOE = "Forçar.DOE";
 	
 	static function getColecaoConsulta() {
 		$array1 = static::getColecao();
@@ -26,6 +29,7 @@ class dominioCaracteristicasDemanda extends dominio {
 	static function getColecao() {
 		$retorno = array (
 				static::$CD_NAO_VALIDA_DOCS=> self::$DS_NAO_VALIDA_DOCS,
+		        static::$CD_PUBLICACAO_DOE => self::$DS_PUBLICACAO_DOE,
 		        static::$CD_INTEGRACAO_ISOLADA_PNCP=> self::$DS_INTEGRACAO_ISOLADA_PNCP,
 		        static::$CD_INTEGRACAO_INCOMPLETA_PNCP => self::$DS_INTEGRACAO_INCOMPLETA_PNCP,
 		);

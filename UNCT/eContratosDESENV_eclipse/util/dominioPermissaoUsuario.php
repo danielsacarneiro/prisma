@@ -39,8 +39,17 @@ include_once("dominio.class.php");
     	return in_array($cdUsuario, $colecaoAtributos);
     }
     
-    static function isUsuarioPermissaoIntermediaria(){
-    	$colecaoAtributos=getColecaoPermissaoUsuarioLogado();
+    /**
+     * 
+     * @param WP_User $dadosUsuLogado
+     * @return boolean
+     */
+    static function isUsuarioPermissaoIntermediaria($dadosUsuLogado=null){
+        if($dadosUsuLogado != null){
+            $colecaoAtributos=$dadosUsuLogado->roles();
+        }else{
+    	   $colecaoAtributos=getColecaoPermissaoUsuarioLogado();
+        }
     	return static::isAdministrador() || static::isUsuarioPorCodigo(static::$cd_usuario_nivel1);
     }
     

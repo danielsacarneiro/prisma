@@ -91,6 +91,10 @@ function getComponenteHTMLOrgao($pArray){
 				//echo "$nomeRegistro NOME";
 			}				
 		}
+		
+		if(isOpcaoNenhum($cdSelecionado)){
+		    $nomeRegistro = constantes::$DS_OPCAO_NENHUM;
+		}
 		//monta componente
 		$idIDUsu = $idComponente;
 		$idName = $idIDUsu . "_nm";
@@ -106,7 +110,7 @@ function getComponenteHTMLOrgao($pArray){
 		}
 		$tamtexto = 16;
 		if($isDetalhamento && !isAtributoValido($nomeRegistro)){
-		    $nomeRegistro = constantes::$DS_NAOINFORMADO;
+		   $nomeRegistro = constantes::$DS_NAOINFORMADO;
 		}
 		//$html .= getInputText($idName, $idName, $nomeRegistro, $classLupa, 15);
 		

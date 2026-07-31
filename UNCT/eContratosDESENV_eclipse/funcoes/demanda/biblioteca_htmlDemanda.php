@@ -21,7 +21,7 @@ function getDemandaDetalhamentoComLupa($voDemanda, $temLupaDet, $exibeTipoDemand
 		$colspan=3;
 	}
 	$colspanDemanda = " colspan = $colspan";
-	
+
 	$incaracDemanda = $voDemanda->inCaracteristicas;
 	if(isAtributoValido($incaracDemanda)){
 	    $colspanDemanda = "";
@@ -3438,7 +3438,7 @@ function getArrayTextoIndicacaoSistemasExternos($vodemanda, $vocontratoatualizad
     
     if(isAtributoValido($listaSistemas)){
         $listaSistemas = getMsgHTMLSucesso($listaSistemas);
-        $retorno = "<b>Salvo previsão contratual expressa, ou dispensa normativa</b>, o termo deve ser <b>OBRIGATORIAMENTE</b> enviado aos sistemas externos $listaSistemas.";
+        $retorno = voMensageria::getMSGIndicacaoSistemasExternos(). " $listaSistemas.";
     }    
     
     return array($retorno,$array);
@@ -3484,6 +3484,17 @@ function isSituacaoDemandaPublicacaoPermitidaArray(voContratoInfo $vocontratoinf
         $log = "Sem Registro Remessa TCE.";
     }
     return array($istermospublicacao && ($isdoe || $isPNCP || ($isTCE && !$isTCEPublicado)), $log);
+}
+
+function isDemandaIndicacaoSistemasExternosValida($vodemandaparam){
+    $filtro = new filtroManterDemandaTram(false);
+    $db = new dbDemandaTramitacao();
+    $vodemanda = new voDemanda();
+    $vodemanda->copiarChavePrimaria($vodemandaparam);
+    $vodemanda->texto = voMensageria::getMSGIndicacaoSistemasExternos();
+    $filtro->vodemanda = $vodemanda;
+    $colecao = $db->consultarTelaConsulta(new voDemandaTramitacao(), $filtro);
+    return !isColecaoVazia($colecao);
 }
 
 ?>

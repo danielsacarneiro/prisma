@@ -1376,7 +1376,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                         $nmApoio = "";
                         if(isAtributoValido($registro[filtroManterDemanda::$NM_COL_NOME_APOIO])){
                         	$nmApoio = $registro[filtroManterDemanda::$NM_COL_NOME_APOIO];
-                        	$nmApoio = "[Apoio:$nmApoio]";
+                        	$nmApoio = "\\n[Apoio:$nmApoio]\\n";
                         }                                                                                              
                         
                         $dtHtmlUltMov = getData($dataUltimaMovimentacao);

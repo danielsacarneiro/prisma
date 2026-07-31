@@ -125,8 +125,8 @@ function isUsuarioChefia(){
 	return existeStr1NaStr2ComSeparador(getCaracteristicasUsuarioLogado(), $strtemp);
 }
 
-function isUsuarioAvancado(){
-	return isUsuarioChefia()
+function isUsuarioAvancado(){    
+	return isUsuarioAdmin() || isUsuarioChefia()
 	|| existeStr1NaStr2(dominioUsuarioCaracteristicas::$CD_AUTORIZACAO_NIVEL1, getCaracteristicasUsuarioLogado());
 }
 

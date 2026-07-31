@@ -32,7 +32,7 @@ class dbFilaDistribuicao extends dbprocesso {
 	 * @return void|string|array
 	 */
 	function consultarProxUsuFila($filtro) {
-		static::$FLAG_PRINTAR_SQL = true;
+		//static::$FLAG_PRINTAR_SQL = true;
 		$vo = new voFilaDistribuicao();
 		$isHistorico = $filtro->isHistorico ();
 		$nmTabelaWPUsers = vousuario::getNmTabelaStatic(false);

@@ -347,6 +347,10 @@ class dbDemanda extends dbprocesso {
         $nmTabelaWPUsersUNCT = filtroManterDemanda::$NM_TABELA_USUARIO_UNCT;
         $nmTabelaWPUsersRevisor = filtroManterDemanda::$NM_TABELA_USUARIO_REVISOR;
         $nmTabelaWPUsersApoio = filtroManterDemanda::$NM_TABELA_USUARIO_APOIO;
+        $nmTabelaWPUsersMAXTramitacao = filtroManterDemanda::$NM_TABELA_USUARIO_MAXTRAMITACAO;
+        
+        // pega o usuario responsavel da UNCT
+        $tabelaUsuario = dbUsuarioInfo::getSelectUsuarioInfo ();        
         
         $colunaUsuHistorico = "";
         
@@ -423,7 +427,8 @@ class dbDemanda extends dbprocesso {
                 "$nmTabelaWPUsersUNCT." . vousuario::$nmAtrName . " AS " . filtroManterDemanda::$NM_COL_NOME_RESP_UNCT,
                 "$nmTabelaWPUsersRevisor." . vousuario::$nmAtrName . " AS " . filtroManterDemanda::$NM_COL_NOME_REVISOR,
                 "$nmTabelaWPUsersApoio." . vousuario::$nmAtrName . " AS " . filtroManterDemanda::$NM_COL_NOME_APOIO,
-                "$nmTabelaTramitacao." . voDemandaTramitacao::$nmAtrTexto . " AS " . filtroManterDemanda::$NmColULTIMO_DESPACHO,
+                getSQLConcatenar(getSQLConcatenar("UPPER($nmTabelaWPUsersMAXTramitacao.".vousuario::$nmAtrName.")", "': '"), "$nmTabelaTramitacao.".voDemandaTramitacao::$nmAtrTexto) . " AS " . filtroManterDemanda::$NmColULTIMO_DESPACHO,
+                //"$nmTabelaTramitacao." . voDemandaTramitacao::$nmAtrTexto . " AS " . filtroManterDemanda::$NmColULTIMO_DESPACHO,
                 
                 voContratoInfo::$nmAtrCdRegramentoPL
         );
@@ -454,6 +459,10 @@ class dbDemanda extends dbprocesso {
         $queryJoin .= "\n ON " . $nmTabelaTramitacao . "." . voDemandaTramitacao::$nmAtrAno . " = $nmTabelaMAXTramitacao." . voDemandaTramitacao::$nmAtrAno;
         $queryJoin .= "\n AND " . $nmTabelaTramitacao . "." . voDemandaTramitacao::$nmAtrCd . " = $nmTabelaMAXTramitacao." . voDemandaTramitacao::$nmAtrCd;
         $queryJoin .= "\n AND " . $nmTabelaTramitacao . "." . voDemandaTramitacao::$nmAtrSq . " = $nmTabelaMAXTramitacao." . voDemandaTramitacao::$nmAtrSq;
+        
+        $queryJoin .= "\n LEFT JOIN ($tabelaUsuario) $nmTabelaWPUsersMAXTramitacao ";
+        $queryJoin .= "\n ON ";
+        $queryJoin .= $nmTabelaTramitacao . "." . voDemandaTramitacao::$nmAtrCdUsuarioInclusao . "=" . $nmTabelaWPUsersMAXTramitacao . "." . vousuario::$nmAtrID;        
         
         $queryJoin .= "\n LEFT JOIN ";
         $queryJoin .= $nmTabelaDemandaContrato;
@@ -565,8 +574,6 @@ class dbDemanda extends dbprocesso {
         $queryJoin .= "\n AND " . $nmTabelaDemandaSolicCompra . "." . voDemandaSolicCompra::$nmAtrCdSolicCompra . "=" . $nmTabelaSolicCompra . "." . voSolicCompra::$nmAtrCd;
         $queryJoin .= "\n AND $nmTabelaSolicCompra." . voSolicCompra::$nmAtrInDesativado . "='N'";
         
-        // pega o usuario responsavel da UNCT
-        $tabelaUsuario = dbUsuarioInfo::getSelectUsuarioInfo ();
         $queryJoin .= "\n LEFT JOIN ($tabelaUsuario) $nmTabelaWPUsersUNCT ";
         $queryJoin .= "\n ON ";
         $queryJoin .= $nmTabela . "." . voDemanda::$nmAtrCdPessoaRespUNCT . "=" . $nmTabelaWPUsersUNCT . "." . vousuario::$nmAtrID;
@@ -2514,29 +2521,47 @@ class dbDemanda extends dbprocesso {
             try {
                 
                 if ($isSituacaoPublicacaoNova){
+                    $situacaomantida = dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_EM_ANDAMENTO;
+                    if($voDemandaBase != null && isAtributoValido($voDemandaBase->situacao)){
+                        $situacaomantida = $voDemandaBase->situacao;
+                    }
+                    
                     $arrayTextoPub = getArrayTextoIndicacaoSistemasExternos($vo, $vocontratoatualizado, $voContratoInfo);
-                    $despacho = $arrayTextoPub[0];
+                    
                     /**INCLUI TRAMITACAO INFORMANDO OS SISTEMAS A PUBLICAR**/
                     $vodemandaaux = $vo->getNovaTramitacao();
                     $vodemandaaux->cdSetorOrigem = $vo->cdSetorAtual;
                     $vodemandaaux->cdSetorDestino = $vo->cdSetorAtual;
-                                        
+                    
                     $arraySistemasExternos = $arrayTextoPub[1];
                     $arraySituacao = isSituacaoDemandaPublicacaoPermitidaArray($voContratoInfo, $vocontratoatualizado, $arraySistemasExternos);
                     $permiteSitPublicacao = $arraySituacao[0];
-                    if(!$permiteSitPublicacao){
+                    
+                    $mantemSituacao = !$permiteSitPublicacao;
+                    if($mantemSituacao){
                         $logSituacao = $arraySituacao[1];
-                        $msg = "<br>Situação ".dominioSituacaoDemanda::getDescricao($vo->situacao)." NÃO permitida!" . $logSituacao;
-                        $msg .= "<br>Alterando situação para " . dominioSituacaoDemanda::$DS_SITUACAO_DEMANDA_EM_ANDAMENTO;
+                        $msg = "<br>Situação ".dominioSituacaoDemanda::$DS_SITUACAO_EM_PUBLICACAO ." NÃO permitida!" . $logSituacao;
                         //$msg = getMsgHTMLErro($msg);
                         
-                        throw new excecaoGenerica("ERRO MONITORADO. Informe ao " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR);
-                        $msg = getMsgHTMLErro($msg);
-                        //$vo->acrescentarMsgComplementarRetornoTela($msg);
-                        $vo->situacao = dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_EM_ANDAMENTO;
-                        
-                        $despacho .= $msg;
-                    }                    
+                        throw new excecaoGenerica("ERRO MONITORADO. Informe ao " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR . "<br>" . getMsgHTMLErro($msg));
+                        //$vo->acrescentarMsgComplementarRetornoTela($msg);                                                
+                    }
+                    
+                    $despacho = $arrayTextoPub[0] . $msg;
+                    
+                    $isDemandaIndicacaoSistemasExternos = isDemandaIndicacaoSistemasExternosValida($vo);                    
+                    $indicarNovamenteTransacao = !$isDemandaIndicacaoSistemasExternos;                    
+                    if($indicarNovamenteTransacao){
+                       //inclui o despacho dos sistemas externos
+                        $despacho .= getMsgHTMLErro("<br>Realize novamente a operação para alterar a situação em definitivo.");
+                    }                      
+                    
+                    $mantemSituacao = $mantemSituacao || $indicarNovamenteTransacao;
+                    if($mantemSituacao){
+                        //forca a situacao ainda NAO PUBLICACAO e inclui o despacho dos sistemas
+                        $vo->situacao = $situacaomantida;
+                    }
+                    
                     //throw new excecaoGenerica($despacho);
                     $vodemandaaux->textoTram = $despacho;
                     $log = incluirTramitacaoDemandaArray($vodemandaaux, array($vo->getRegistroBancodeVOEntidade(), $this, false));

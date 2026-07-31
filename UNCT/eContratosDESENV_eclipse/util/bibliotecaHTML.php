@@ -913,8 +913,11 @@ function getBotoesRodapeManter() {
 
 function getBotoesRodapeComRestricao($arrayBotoesARemover, $restringeBotaoSemValidarPermissao = false, $arrayBotoesImprimirLupa=null, $voentidade=null) {	
 	// o administrador pode ver todos os botoes
-	//$usuarioLogadoTemPermissao = dominioPermissaoUsuario::isAdministrador ( getColecaoPermissaoUsuarioLogado () );
-	$usuarioLogadoTemPermissao = dominioPermissaoUsuario::isUsuarioPermissaoIntermediaria();
+	//$usuarioLogadoTemPermissao = dominioPermissaoUsuario::isAdministrador ( getColecaoPermissaoUsuarioLogado () );	
+	$dadosUsuLogado = getDadosUsuarioLogado();
+	$idusu = $dadosUsuLogado->ID;
+	$isUsuVisitante = isUsuarioVisitante($idusu);
+	$usuarioLogadoTemPermissao = dominioPermissaoUsuario::isUsuarioPermissaoIntermediaria($dadosUsuLogado);
 	
 	// falta fazer para os outros botoes
 	$temIncluir = exibeBotao ( $arrayBotoesARemover, constantes::$CD_FUNCAO_INCLUIR, $usuarioLogadoTemPermissao, $restringeBotaoSemValidarPermissao );
@@ -1018,6 +1021,9 @@ function getBotoesRodapeComRestricao($arrayBotoesARemover, $restringeBotaoSemVal
 		$html .= "<TD class='botaofuncao'>" . getBotaoFechar () . "</TD>\n";
 	
 	$html .= getRodape ();
+	if($isUsuVisitante){
+	    $html .= getMsgHTMLSucesso("*Logue no sistema para ter acesso à mais funções.");
+	}
 	
 	return $html;
 }

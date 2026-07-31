@@ -241,5 +241,10 @@ class voMensageria extends voentidade {
 		return vopessoa::$MSG_INCIDENTE_PADRAO . constantes::$DS_OPCAO_NAO_INFORMADO;
 	}
 	
+	static function getMSGIndicacaoSistemasExternos(){
+	    $retorno = "<b>Salvo previsão contratual expressa, ou dispensa normativa</b>, o termo deve ser <b>OBRIGATORIAMENTE</b> enviado aos sistemas externos";
+	    return $retorno;
+	}
+	
 }
 ?>

@@ -1574,6 +1574,19 @@ function isUsuarioExcelentissimo(){
 	return getIdUsuarioLogado() == 1;
 }
 
+/**
+ * 
+ * @return WP_User
+ */
+function getDadosUsuarioLogado() {
+    /** @var WP_User $current_user */
+    $current_user = wp_get_current_user ();
+    return $current_user;
+}
+/**
+ * @deprecated
+ * @return string[]
+ */
 function getColecaoPermissaoUsuarioLogado() {
 	$current_user = wp_get_current_user ();
 	$permissao_user = $current_user->roles;
@@ -1604,8 +1617,12 @@ function getIdUsuarioLogado() {
 function temPermissao($cdFuncaoBotao) {
 	return temPermissaoPorFuncao ( $cdFuncaoBotao, false );
 }
-function isUsuarioAdmin() {
-	return dominioPermissaoUsuario::isAdministrador (getColecaoPermissaoUsuarioLogado());
+function isUsuarioLogadoPorCodigoPermissao($cd) {
+    return current_user_can($cd);
+}
+function isUsuarioAdmin() { 
+    return isUsuarioLogadoPorCodigoPermissao(dominioPermissaoUsuario::$cd_usuario_admin);
+    //return dominioPermissaoUsuario::isAdministrador (getColecaoPermissaoUsuarioLogado());
 }
 
 function isUsuarioRodaImportacao() {
@@ -2399,6 +2416,10 @@ function levantaExcecaoValidacao($ex, $flag, $voOpcionalMsgTelaRetorno=null){
  */
 function levantaExcecaoValidacaoSistemaExterno($ex, $flag, $voOpcionalMsgTelaRetorno=null){
     return levantaExcecaoValidacao($ex, $flag, $voOpcionalMsgTelaRetorno);
+}
+
+function isOpcaoNenhum($cd){
+    return $cd == constantes::$CD_OPCAO_NENHUM || $cd == constantes::$CD_OPCAO_NENHUM_INTEIRO;
 }
 
 
