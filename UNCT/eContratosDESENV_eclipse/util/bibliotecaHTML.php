@@ -2532,19 +2532,21 @@ function getTextoHTMLDestaqueAmarelo($texto, $cor="black"){
 }
 
 function getTextoHTMLDestacado($texto, $cor="red", $sublinhado = true, $cordefundo=null){
-	$retorno = $texto;
-
-	if($sublinhado){
-	    $retorno = "<u>$retorno</u>";
-	}
-	
-	if($cor != constantes::$CD_OPCAO_SEM_COR){
-		$retorno = "<font color='$cor'><b>$retorno</b></font>";
-	}
-	
-	if($cordefundo != null){
-		$retorno = "<mark>$retorno</mark>";
-	}	
+    if(isAtributoValido($texto)){
+        $retorno = $texto;
+        
+        if($sublinhado){
+            $retorno = "<u>$retorno</u>";
+        }
+        
+        if($cor != constantes::$CD_OPCAO_SEM_COR){
+            $retorno = "<font color='$cor'><b>$retorno</b></font>";
+        }
+        
+        if($cordefundo != null){
+            $retorno = "<mark>$retorno</mark>";
+        }
+    }	
 		
 	return $retorno;
 }

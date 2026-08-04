@@ -3483,7 +3483,9 @@ function isSituacaoDemandaPublicacaoPermitidaArray(voContratoInfo $vocontratoinf
     if(!$temRemessa){
         $log = "Sem Registro Remessa TCE.";
     }
-    return array($istermospublicacao && ($isdoe || $isPNCP || ($isTCE && !$isTCEPublicado)), $log);
+    //varDumpAdmin("$istermospublicacao E ($isdoe OU $isPNCP OU ($isTCE E !$isTCEPublicado))");
+    //return array($istermospublicacao && ($isdoe || $isPNCP || ($isTCE && !$isTCEPublicado)), $log);
+    return array($istermospublicacao && ($isdoe || $isPNCP ||$isTCE), $log);
 }
 
 function isDemandaIndicacaoSistemasExternosValida($vodemandaparam){
@@ -3495,6 +3497,53 @@ function isDemandaIndicacaoSistemasExternosValida($vodemandaparam){
     $filtro->vodemanda = $vodemanda;
     $colecao = $db->consultarTelaConsulta(new voDemandaTramitacao(), $filtro);
     return !isColecaoVazia($colecao);
+}
+
+/**
+ * 
+ * @param voDemanda $vodemanda
+ * @return string
+ */
+function indicarPublicacaoDemanda($vodemanda) {        
+    try {        
+        $db = new dbDemanda();
+        $vodemanda = $db->consultarPorChaveTelaColecaoContrato($vodemanda);
+        
+        $vocontrato = $vodemanda->getContrato();
+        //throw new excecaoGenerica(toString($vocontrato));
+        $registro = consultarDadosContratoSistemasExternos($vocontrato);
+        
+        $arraydados[] = $registro;
+        $arraydados[] = $despachoComplementar;
+        $vodemandatram = $db->indicarPublicacaoSistemasExternos($vodemanda, $arraydados);
+        $retorno = getMsgHTMLSucesso ($vodemandatram->textoTram . "<br>Indicação de Publicação realizada com sucesso na tramitação da demanda!" );
+    } catch ( Exception $ex ) {
+        $retorno = getMsgHTMLErro($ex->getMessage());
+    }
+    return $retorno;
+}
+
+/**
+ * 
+ * @param voDemanda $vodemanda
+ * @return string
+ */
+function gerarPublicacaoPDFDemanda($vodemanda) {
+    try {
+        $db = new dbDemanda();
+        $registrodemanda = $db->consultarPorChaveTelaColecaoContratoRegistro($vodemanda, false)[1];
+        $vodemanda->getDadosBanco($registrodemanda);
+        
+        $vocontrato = $vodemanda->getContrato();
+        //throw new excecaoGenerica(toString($vocontrato));
+        $registrocontrato = consultarDadosContratoSistemasExternos($vocontrato);
+        
+        $vodemandatram = $db->geraPDFPublicacaoDemanda($registrodemanda, $registrocontrato, $despachoComplementar);
+        $retorno = getMsgHTMLSucesso ($vodemandatram->textoTram . "<br>Indicação de Publicação realizada com sucesso na tramitação da demanda!" );
+    } catch ( Exception $ex ) {
+        $retorno = getMsgHTMLErro($ex->getMessage());
+    }
+    return $retorno;
 }
 
 ?>

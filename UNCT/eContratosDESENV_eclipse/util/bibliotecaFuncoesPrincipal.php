@@ -168,7 +168,9 @@ function truncarStringHTMLArray($pArray){
 	$complementoEspecifico= $pArray[7];
 	
 	//$arrayParam = array(null, $gestor, 15, true, false, "", 2);	
-	$retorno = mb_substr($string, 0, $tamMAximo+0);
+	//$retorno = mb_substr($string, 0, $tamMAximo+0);
+	$retorno = subStringComPadraoEvitavel($string, 0, $tamMAximo+0);
+
 	//echoo("PALAVRA:$string - PARCIAL: $retorno MAX: $tamMAximo TAM: " .strlen($string));
 	$truncou = strlen($retorno) < strlen($string);
 
@@ -1773,6 +1775,9 @@ function getVlTotalArrayOuValor($arraybi){
 	return $retorno;
 }
 
+function compararFloats2Decimos($float1, $float2) {
+    return compararFloats($float1, $float2, constantes::$NUM_DECIMAL_TOLERANCIA);    
+}
 /**
  * retorna 0 se igual (abaixo da tolerancia)
  * retorna 1 se o primeiro é maior
@@ -2422,5 +2427,85 @@ function isOpcaoNenhum($cd){
     return $cd == constantes::$CD_OPCAO_NENHUM || $cd == constantes::$CD_OPCAO_NENHUM_INTEIRO;
 }
 
+function getNmPaginaExecutarOperacao(){
+    return constantes::$NM_FUNCAO_EXECUTAR_OPERACAO . ".php";
+}
 
+    /**
+     * Realiza um mb_substr seguro que impede a quebra de múltiplos padrões estáticos
+     * e evita cortar qualquer tag HTML dinâmica (como <font color='...'>) pela metade.
+     *
+     * @param string $string    A string original.
+     * @param int    $start     Posição inicial do corte.
+     * @param int    $length    Comprimento desejado.
+     * @param array  $patterns  Lista de padrões estáticos (ex: ['</mark>', '</a>']).
+     * @return string           A substring tratada e segura.
+     */
+    function subStringComPadraoEvitavel($string, $start, $length, array $patterns = []) {
+        // 1. Faz o corte inicial padrão exigido
+        $sub = mb_substr($string, $start, $length);
+        
+        // Se o texto cortado for menor que o comprimento solicitado, não há risco de quebra
+        if (mb_strlen($sub) < $length) {
+            return $sub;
+        }
+        
+        $cut_index = $start + $length; // Ponto exato do corte na string original
+        $extensao_estatica = 0;
+        
+        // 2. PROTEÇÃO 1: Trata os padrões fixos enviados no array
+        $patterns = array_filter($patterns);
+        if (!empty($patterns)) {
+            foreach ($patterns as $pattern) {
+                $pattern_len = mb_strlen($pattern);
+                for ($i = max(0, $cut_index - $pattern_len + 1); $i < $cut_index; $i++) {
+                    $janela = mb_substr($string, $i, $pattern_len);
+                    if ($janela === $pattern) {
+                        $extensao_necessaria = ($i + $pattern_len) - $cut_index;
+                        if ($extensao_necessaria > $extensao_estatica) {
+                            $extensao_estatica = $extensao_necessaria;
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+        
+        // Se houve ajuste pelos padrões estáticos, atualizamos temporariamente o ponto de corte
+        $cut_index += $extensao_estatica;
+        
+        // 3. PROTEÇÃO 2: Evita quebrar QUALQUER tag HTML pela metade (dinâmica ou estática)
+        // Pegamos um pedaço do texto antes do ponto de corte para analisar se existe uma tag aberta
+        $texto_anterior = mb_substr($string, 0, $cut_index);
+        
+        // Captura o último caractere '<' e verifica se há um '>' após ele.
+        // Se não houver '>', significa que o corte caiu no meio de uma tag.
+        $ultima_abertura = mb_strrpos($texto_anterior, '<');
+        $ultimo_fechamento = mb_strrpos($texto_anterior, '>');
+        
+        // Se a última abertura '<' veio DEPOIS do último fechamento '>', a tag está partida ao meio!
+        if ($ultima_abertura !== false && ($ultimo_fechamento === false || $ultima_abertura > $ultimo_fechamento)) {
+            
+            // Buscamos o restante da string a partir do ponto de corte
+            $texto_restante = mb_substr($string, $cut_index);
+            
+            // Localiza onde está o fechamento '>' mais próximo no texto restante
+            $posicao_fechamento_restante = mb_strpos($texto_restante, '>');
+            
+            if ($posicao_fechamento_restante !== false) {
+                // Calcula a extensão necessária para incluir o resto da tag dinâmica até o '>'
+                $extensao_dinamica = $posicao_fechamento_restante + 1;
+                
+                // Retorna o corte final com todas as proteções aplicadas
+                return mb_substr($string, $start, ($cut_index - $start) + $extensao_dinamica);
+            }
+        }
+        
+        // Se nenhuma tag dinâmica foi partida, aplica apenas o ajuste estático (se houver)
+        if ($extensao_estatica > 0) {
+            return mb_substr($string, $start, $length + $extensao_estatica);
+        }
+        
+        return $sub;
+    }
 

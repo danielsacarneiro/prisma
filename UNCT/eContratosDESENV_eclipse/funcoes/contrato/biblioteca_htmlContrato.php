@@ -4309,12 +4309,13 @@ function validarItensContrato($vocontratoTemp, $vocontratoinfo=null, $levantaExc
 					//varDumpAdmin($vlAtual);
 				}
 				
-				/*$vlAcomparar = round($vlAcomparar,2);
-				$vlAtual = round($vlAtual,2);*/
-				if($vlAcomparar != $vlAtual){
+				/*varDumpAdmin($vlAcomparar);
+				varDumpAdmin($vlAtual);*/
+				if(compararFloats2Decimos($vlAcomparar, $vlAtual) != 0){
 					$msgTemp .= $conectormsg . "Valor do contrato está em desacordo com o '".voContratoEvento::getTituloJSP()."' relacionado (".$vocontratoeventotemp->toString().").";
 					$msgTemp .= "<br>Valor esperado: " . getMoeda($vlAcomparar) . $infoComplementar;
 					$msgTemp .= "<br>Valor REFERENCIAL $medidaTempo do termo: " . getMoeda($vlAtual);
+					$msgTemp .= "<br>Diferença: " . getMoeda(subtrair($vlAtual, $vlAcomparar));
 											
 					throw new excecaoGenerica($msgTemp);
 				}

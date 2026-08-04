@@ -738,6 +738,11 @@ function getSecao($array){
     $nmfuncaoVideoRemessa = "Achar.IdRemessa.Contratacao";
     $colecaoMenuAdm[$nmfuncaoVideoRemessa] = array(dominioIcones::$ID_ICONE => dominioIcones::$engrenagem
             , dominioMenu::$LINK => getLinkJanelaAuxiliar(caminho_documentosHTML . "Videos/Buscar.Id.Contratacao-remessaTCE.mp4", true, $nmfuncaoVideoRemessa)) ;
+    $nmfuncaoVideoRemessa = "Indicar.Revisao.Demanda";
+    $colecaoMenuAdm[$nmfuncaoVideoRemessa] = array(dominioIcones::$ID_ICONE => dominioIcones::$engrenagem
+            , dominioMenu::$LINK => getLinkJanelaAuxiliar(caminho_documentosHTML . "Videos/$nmfuncaoVideoRemessa.mp4", true, $nmfuncaoVideoRemessa)) ;
+    
+    
     $colecaoMenuAdm[constantes::$CD_CAMPO_SEPARADOR] = array(dominioIcones::$ID_ICONE => "");
     
     $colecaoMenuAdm['Estrutura-SEFAZ'] = array(dominioIcones::$ID_ICONE => dominioIcones::$tabela

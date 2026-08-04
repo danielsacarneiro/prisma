@@ -2537,24 +2537,31 @@ class dbDemanda extends dbprocesso {
                     $arraySituacao = isSituacaoDemandaPublicacaoPermitidaArray($voContratoInfo, $vocontratoatualizado, $arraySistemasExternos);
                     $permiteSitPublicacao = $arraySituacao[0];
                     
+                    $isDemandaCOMIndicacaoSistemasExternos = isDemandaIndicacaoSistemasExternosValida($vo);
+                    $indicarNovamenteTransacao = !$isDemandaCOMIndicacaoSistemasExternos;                    
                     $mantemSituacao = !$permiteSitPublicacao;
                     if($mantemSituacao){
                         $logSituacao = $arraySituacao[1];
-                        $msg = "<br>Situação ".dominioSituacaoDemanda::$DS_SITUACAO_EM_PUBLICACAO ." NÃO permitida!" . $logSituacao;
-                        //$msg = getMsgHTMLErro($msg);
-                        
-                        throw new excecaoGenerica("ERRO MONITORADO. Informe ao " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR . "<br>" . getMsgHTMLErro($msg));
+                        $msg .= "<br>Situação ".dominioSituacaoDemanda::$DS_SITUACAO_EM_PUBLICACAO ." NÃO permitida!" . $logSituacao;
+                        //$msg = getMsgHTMLErro($msg);                        
+                        //throw new excecaoGenerica("ERRO MONITORADO. Informe ao " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR . "<br>" . getMsgHTMLErro($msg));
                         //$vo->acrescentarMsgComplementarRetornoTela($msg);                                                
+                    }else{
+                        if($indicarNovamenteTransacao){
+                            //inclui o despacho dos sistemas externos
+                            $msg .= "<br>Realize novamente a operação para alterar a situação em definitivo.";
+                        } 
                     }
                     
-                    $despacho = $arrayTextoPub[0] . $msg;
+                    if(isAtributoValido($msg)){
+                        $msg = getMsgHTMLErro($msg);
+                    }
                     
-                    $isDemandaIndicacaoSistemasExternos = isDemandaIndicacaoSistemasExternosValida($vo);                    
-                    $indicarNovamenteTransacao = !$isDemandaIndicacaoSistemasExternos;                    
-                    if($indicarNovamenteTransacao){
-                       //inclui o despacho dos sistemas externos
-                        $despacho .= getMsgHTMLErro("<br>Realize novamente a operação para alterar a situação em definitivo.");
-                    }                      
+                    if(!$permiteSitPublicacao && $isDemandaCOMIndicacaoSistemasExternos){
+                        throw new excecaoGenerica($msg, 0, null, $voDemandaBase);
+                    }                    
+                    
+                    $despacho = $arrayTextoPub[0] . $msg;                     
                     
                     $mantemSituacao = $mantemSituacao || $indicarNovamenteTransacao;
                     if($mantemSituacao){
@@ -2566,8 +2573,7 @@ class dbDemanda extends dbprocesso {
                     $vodemandaaux->textoTram = $despacho;
                     $log = incluirTramitacaoDemandaArray($vodemandaaux, array($vo->getRegistroBancodeVOEntidade(), $this, false));
                     $vo->acrescentarMsgComplementarRetornoTela($log);
-                    /**INCLUI TRAMITACAO INFORMANDO OS SISTEMAS A PUBLICAR**/
-                    
+                    /**INCLUI TRAMITACAO INFORMANDO OS SISTEMAS A PUBLICAR**/                    
                 }
                 
                 // so altera o contrato se vier da tela de alteracao de demanda
@@ -2622,6 +2628,75 @@ class dbDemanda extends dbprocesso {
                 throw $e;
             }
         }
+    }
+    
+    
+    /**
+     * 
+     * @param voDemanda $vo
+     * @param voContratoInfo $voContratoInfo
+     * @param vocontrato $vocontratoatualizado
+     * @param string $despachoComplementar
+     * @param boolean $comControleTransacao
+     * @return voDemandaTramitacao
+     */
+    function indicarPublicacaoSistemasExternos($vo, $pArrayDados, $comControleTransacao = true) {
+        $registrobanco =$pArrayDados[0];
+        $despachoComplementar=$pArrayDados[1];
+        $voContratoInfo=$pArrayDados[2];
+        $vocontratoatualizado=$pArrayDados[3];
+        
+        if($registrobanco == null && $voContratoInfo == null && $vocontratoatualizado == null){
+            throw new excecaoAtributoObrigatorio("Atributos do método obrigatórios não podem ser nulos.");
+        }
+        
+        if($registrobanco != null){
+            $voContratoInfo = new voContratoInfo();
+            $vocontratoatualizado = new vocontrato();
+            $voContratoInfo->getDadosBanco($registrobanco);
+            $vocontratoatualizado->getDadosBanco($registrobanco);
+        }
+        
+            if ($comControleTransacao) {
+                $this->cDb->retiraAutoCommit ();
+            }
+            try {                    
+                    $arrayTextoPub = getArrayTextoIndicacaoSistemasExternos($vo, $vocontratoatualizado, $voContratoInfo);
+                    
+                    /**INCLUI TRAMITACAO INFORMANDO OS SISTEMAS A PUBLICAR**/
+                    $vodemandaaux = $vo->getNovaTramitacao();
+                    $vodemandaaux->cdSetorOrigem = $vo->cdSetorAtual;
+                    $vodemandaaux->cdSetorDestino = $vo->cdSetorAtual;
+                    
+                    $arraySistemasExternos = $arrayTextoPub[1];
+                    $arraySituacao = isSituacaoDemandaPublicacaoPermitidaArray($voContratoInfo, $vocontratoatualizado, $arraySistemasExternos);
+                    $permiteSitPublicacao = $arraySituacao[0];
+                    
+                    if(!$permiteSitPublicacao){
+                        $logSituacao = $arraySituacao[1];
+                        $msg = "Situação ".dominioSituacaoDemanda::$DS_SITUACAO_EM_PUBLICACAO ." NÃO permitida!<br>" . $logSituacao;
+                        $msg = "<br>" . getMsgHTMLErro($msg);
+                    }
+                                        
+                    $despacho = voMensageria::getMsgTramitacaoIdUserBatch(). ": ".$arrayTextoPub[0] . $msg . $despachoComplementar;
+                    
+                    $vodemandaaux->textoTram = $despacho;
+                    $log = incluirTramitacaoDemandaArray($vodemandaaux, array($vo->getRegistroBancodeVOEntidade(), $this, false));
+                    $vo->acrescentarMsgComplementarRetornoTela($log);
+                    /**INCLUI TRAMITACAO INFORMANDO OS SISTEMAS A PUBLICAR**/                    
+                
+                // End transaction
+                if ($comControleTransacao) {
+                    $this->cDb->commit ();
+                }
+            } catch ( Exception $e ) {
+                if ($comControleTransacao) {
+                    $this->cDb->rollback ();
+                }
+                throw $e;
+            }  
+            
+            return $vodemandaaux;
     }
     
     function alterarVOContratoEventoAssinatura($vocontratoevento, $vodemanda) {
@@ -4105,6 +4180,100 @@ class dbDemanda extends dbprocesso {
         $arraycoalesce[] = "$nmTabelaTramitacao." . voDemandaTramitacao::$nmAtrCdSetorDestino;
         $arraycoalesce[] = "$nmTabelaDemanda." . voDemanda::$nmAtrCdSetor;
         return getSQLCOALESCE($arraycoalesce, $nmAtrbOpcional);
+    }
+    
+    function geraPDFPublicacaoDemanda($registrodemanda, $registrocontrato, $despachoComplementar=null){
+        $vodemanda = new voDemanda();
+        $vodemanda->getDadosBanco($registrodemanda);
+        
+        $vocontratoinfo = new voContratoInfo();
+        $vocontratoinfo->getDadosBanco($registrocontrato);
+        
+        $voContrato = new vocontrato();
+        $voContrato->getDadosBanco($registrocontrato);
+        
+        $cdFuncaoSistema = constantes::$CD_FUNCAO_PUBLICAR_PNCP;
+        
+        /**** IMPLEMENTACAO DOCUMENTO PUBLICACAO AUTOMATICO ****/
+        //caminho onde sera salvo o arquivo a enviar
+        $caminhoDestino = getCaminhoCompletoGeracaoArquivoPublicacaoPNCP();
+        //cria o arquivo de publicacao pra enviar na tramitacao
+        $linkPNCP = getLinkContratoPNCPVO($vocontratoinfo);
+        if($linkPNCP  === false){
+            $msg .= "<br>Erro ao determinar link da publicação.";
+        }else{
+            $array = gerarPdfDeUrl($linkPNCP, $caminhoDestino);
+            $sucesso = $array[0];
+            $msgArquivo = $array[1];
+            if($sucesso){
+                //$msg .= getMsgHTMLSucesso($msgArquivo);
+                
+                $vodoc = new voDocumento();
+                $vodoc->ano = getAnoHoje();
+                $vodoc->tp = dominioTpDocumento::$CD_TP_DOC_PUBLICACAO;
+                $vodoc->cdSetor = dominioSetor::$CD_SETOR_GEAC;
+                //INCLUIR O DOC CRIADO DA PUBLICACAO PRA SER ENVIADO NA TRAMITACAO AO FIM DA OPERACAO PRINCIPAL
+                $arraydoc = criaVODocumentoArquivoFisicoPNCP($vodoc, $voContrato);
+                $vodoc = $arraydoc[0];
+                $sucessoDoc = $arraydoc[1];
+                //$msg .= $arraydoc[2];
+                $msg .= "<br>Arquivo de publicação criado com sucesso.";
+            }else{
+                $msg .= getMsgHTMLErro($msgArquivo);
+            }
+        }
+        
+        $conector = "<br>";
+        /**** IMPLEMENTACAO DOCUMENTO PUBLICACAO AUTOMATICO ****/
+        
+        $dtPublicacao = $voContrato->dtPublicacao;
+        if(!isAtributoValido($dtPublicacao)){
+            // guarda a data de publicacao no termo
+            $pArrayNmAtributos = array ();
+            $dtPublicacao = getDataHoje ();
+            $pArrayNmAtributos [vocontrato::$nmAtrDtPublicacaoContrato] = array (
+                    "dtPublicacao",
+                    dominioTpDadosSQL::$CD_TP_DADO_DATA,
+                    $dtPublicacao
+            );
+            $dbcontrato = new dbcontrato ();
+            $dbcontrato->copiarConexao ( $this );
+            $dbcontrato->alterarVOAtributosEspecificos ( $voContrato, $pArrayNmAtributos, false );
+            
+            $msg .= $conector . getMsgHTMLSucesso ( "Data '$dtPublicacao' de publicação '$cdFuncaoSistema' incluída no termo." );
+        }else{
+            $dtPublicacao = getData($dtPublicacao);
+            $msg .= $conector . getMsgHTMLSucesso ( "Termo já publicado em  '$dtPublicacao'." );
+        }
+       
+            //observar se aparecem casos em que o contrato foi alterado com o id mas nao houve atualizacao da tramitacao da demanda
+            //para ver se precisara passar a controlar a transacao
+            //na funcao abaixo o $msgSE ja eh incluida na string retorno que vai para o log do vo exibido na tela
+            $vodemandaaux = $vodemanda->getNovaTramitacao();
+            $vodemandaaux->cdSetorOrigem = $vodemanda->cdSetorAtual;
+            $vodemandaaux->cdSetorDestino = $vodemanda->cdSetorAtual;
+            $vodemandaaux->textoTram = $msg;
+            $vodemandaaux->cdPessoaRespUNCT = $vodemanda->cdPessoaRespUNCT;
+            $vodemandaaux->cdPessoaRespApoio = $vodemanda->cdPessoaRespApoio;
+            if($sucessoDoc){
+                if(acessoSistemasExternos::isServidorProducaoFuncao($cdFuncaoSistema)){
+                    //se gerou doc com sucesso, seleciona pra envio a demanda
+                    $vodemandaaux->inCaracteristicas = array(dominioCaracteristicasDemandaTram::$CD_ENVIAR_DOC_SEI, dominioCaracteristicasDemandaTram::$CD_ENVIAR_DOC_SEI_REGISTRO);
+                    $vodemandaaux->voDoc = $vodoc;
+                }else{
+                    $log .= "Servidor TREINAMENTO: Sem envio de documento ao SEI";
+                }
+                
+                $vodemandaaux->inEnvioEmailApoio = true;
+            }
+                        
+            $arraytram = array($registrodemanda, $this, false);
+
+            $log .= incluirTramitacaoDemandaArray($vodemandaaux, $arraytram);
+            $vodemanda->acrescentarMsgComplementarRetornoTela($log . "<BR>");
+            $vodemanda->acrescentarMsgComplementarDeUmVO($vodemandaaux);
+        
+        return array($msg, $arraydoc);
     }
     
 }

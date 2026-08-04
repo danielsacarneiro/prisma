@@ -6,12 +6,12 @@ include_once(caminho_util."constantes.class.php");
 try{
 
     $funcao = getAtributoHTMLGETouPOST(constantes::$ID_REQ_CD_FUNCAO);
-    $isObrigatorioValidacaoUsuario = !($funcao == voUsuarioInfo::$CD_FUNCAO_PESQUISA_SATISFACAO || $funcao == voUsuarioInfo::$CD_FUNCAO_REMOCAO_EMAIL);
+    $isNAOObrigatorioValidacaoUsuario = $funcao == voUsuarioInfo::$CD_FUNCAO_PESQUISA_SATISFACAO || $funcao == voUsuarioInfo::$CD_FUNCAO_REMOCAO_EMAIL;
 //inicia os parametros
-    if($isObrigatorioValidacaoUsuario){
-        inicioComValidacaoUsuario(true);
-    }else{
+    if($isNAOObrigatorioValidacaoUsuario){
         inicio();
+    }else{
+        inicioComValidacaoUsuario(true);
     }
 
 //inicioComValidacaoUsuario(true);
@@ -76,6 +76,32 @@ if($funcao == voUsuarioInfo::$CD_FUNCAO_PESQUISA_SATISFACAO){
     }
     
     $html = $msgSucesso;
+}elseif($funcao == voDemanda::$NM_FUNCAO_INDICAR_PUBLICACAO){
+    //varDumpAdmin("aqui");
+    $titulo = "Indicação de publicação da demanda";
+    setCabecalhoPorNivel ( $titulo, $nivel);
+    
+    $vodemanda = new voDemanda();
+    $vodemanda->getVOExplodeChave();
+    if($vodemanda->isDemandaValida()){
+        $msg = indicarPublicacaoDemanda($vodemanda);
+    }else{
+        $msg = getMsgHTMLErro("Demanda inválida!");
+    }
+    $html = $msg;
+}elseif($funcao == voDemanda::$NM_FUNCAO_GERAR_PDF_PNCP){
+    //varDumpAdmin("aqui");
+    $titulo = "Geração PDF de publicação da demanda";
+    setCabecalhoPorNivel ( $titulo, $nivel);
+    
+    $vodemanda = new voDemanda();
+    $vodemanda->getVOExplodeChave();
+    if($vodemanda->isDemandaValida()){
+        $msg = gerarPublicacaoPDFDemanda($vodemanda);
+    }else{
+        $msg = getMsgHTMLErro("Demanda inválida!");
+    }
+    $html = $msg;
 }else{
     setCabecalhoPorNivel ( $titulo, $nivel);
     
