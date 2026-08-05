@@ -2512,6 +2512,8 @@ class dbDemanda extends dbprocesso {
         
         $isAlteracaoPermitida = $arrayValidacao [0];
         $exAlteracaoEspecifica = $arrayValidacao [1];
+        
+        $inDocumentosDemanda = $vo->inDocumentos;
         // $exAlteracaoEspecifica = new excecaoAlteracaoEspecificaInvalida();
         
         if ($isAlteracaoPermitida) {
@@ -2525,7 +2527,7 @@ class dbDemanda extends dbprocesso {
                     if($voDemandaBase != null && isAtributoValido($voDemandaBase->situacao)){
                         $situacaomantida = $voDemandaBase->situacao;
                     }
-                    
+                                        
                     $arrayTextoPub = getArrayTextoIndicacaoSistemasExternos($vo, $vocontratoatualizado, $voContratoInfo);
                     
                     /**INCLUI TRAMITACAO INFORMANDO OS SISTEMAS A PUBLICAR**/
@@ -2551,6 +2553,12 @@ class dbDemanda extends dbprocesso {
                             //inclui o despacho dos sistemas externos
                             $msg .= "<br>Realize novamente a operação para alterar a situação em definitivo.";
                         } 
+                    }
+                    
+                    $isPEI = isIncluirSistemaExterno($vocontratoatualizado, $voContratoInfo, constantes::$CD_FUNCAO_PUBLICAR_PEI);
+                    $isPEIAcionadoDemanda = existeItemNoArrayOuString(dominioDocumentosDemanda::$CD_INSERIDO_PEI, $inDocumentosDemanda);
+                    if($isPEI && !$isPEIAcionadoDemanda){
+                        throw new excecaoGenerica("Indique na demanda se o PEI foi atualizado.", 0, null, $voDemandaBase);
                     }
                     
                     if(isAtributoValido($msg)){

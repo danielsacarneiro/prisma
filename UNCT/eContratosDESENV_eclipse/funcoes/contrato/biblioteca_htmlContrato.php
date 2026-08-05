@@ -8065,17 +8065,22 @@ function getComponenteCamposSisteasExternos($vo, $isDetalhamento=false, $require
         
         $arrayBidimensionalLinhaXCelula[] = array(
                 "&nbsp;<b>Efisco</b>.Contrato('principal'):",
-                getTextoHTMLTagMouseOver("", "Informação encontrada, geralmente, na nota de empenho. " . voContratoInfo::$MSG_FORMATO_CONTRATOEFISCO. ")"). $campoefisco,
+                getTextoHTMLTagMouseOver("", "Informação encontrada, geralmente, na nota de empenho. " . voContratoInfo::$MSG_FORMATO_CONTRATOEFISCO. ")")
+                . $campoefisco
+                . getDivHtmlAreaTransferencia("CP", voContratoInfo::$nmAtrCdContratoEfisco, null, null, null, true),
         );
 
+        $copiarPEI = getDivHtmlAreaTransferencia("CP", voContratoInfo::$nmAtrContratoPEIntegrado, null, null, null, true);        
         $arrayBidimensionalLinhaXCelula[] = array(
                 "&nbsp;".getHTMLTextoSpan("PEIntegrado.Contrato").":",
-                getTextoHTMLTagMouseOver("", "Número do contrato cadastrado no PEIntegrado"). $campoPEI,
+                getTextoHTMLTagMouseOver("", "Número do contrato cadastrado no PEIntegrado"). $campoPEI . $copiarPEI,
         );
-
+ 
         $arrayBidimensionalLinhaXCelula[] = array(
                 "&nbsp;".getHTMLTextoSpan("TCE.Id.Contratação").":",
-                getTextoHTMLTagMouseOver("", "Id. do Processo da contratação gerado pelo Remessa TCE, APENAS QUANDO NECESSÁRIO - ex.formato: 60067607") . $campoPLRemessaTCECd,
+                getTextoHTMLTagMouseOver("", "Id. do Processo da contratação gerado pelo Remessa TCE, APENAS QUANDO NECESSÁRIO - ex.formato: 60067607") 
+                . $campoPLRemessaTCECd
+                . getDivHtmlAreaTransferencia("CP", voContratoInfo::$nmAtrCdPlContratacaoRemessaTCE, null, null, null, true)
         );
         $arrayBidimensionalLinhaXCelula[] = array(
                 "&nbsp;" . getHTMLTextoSpan("PNCP"),
@@ -8083,17 +8088,21 @@ function getComponenteCamposSisteasExternos($vo, $isDetalhamento=false, $require
         );
         $arrayBidimensionalLinhaXCelula[] = array(
             "&nbsp;Contratação(PL):",
-            getTextoHTMLTagMouseOver("", "Processo da contratação gerado pelo PNCP - ex.formato: 10572014001024-1-000001/2025") . $campoPLPNCP,
+            getTextoHTMLTagMouseOver("", "Processo da contratação gerado pelo PNCP - ex.formato: 10572014001024-1-000001/2025") 
+                . $campoPLPNCP
+                . getDivHtmlAreaTransferencia("CP", voContratoInfo::$nmAtrPlContratacaoPNCP, null, null, null, true),
         );
         $arrayBidimensionalLinhaXCelula[] = array(
             "&nbsp;Contrato:",
-            getTextoHTMLTagMouseOver("", "Contrato gerado pelo PNCP - ex.formato: 10572014001024-2-000001/2025").$campoContratoPNCP,
+            getTextoHTMLTagMouseOver("", "Contrato gerado pelo PNCP - ex.formato: 10572014001024-2-000001/2025")
+                . $campoContratoPNCP
+                . getDivHtmlAreaTransferencia("CP", voContratoInfo::$nmAtrContratoPNCP, null, null, null, true),
         );
         
-        $msgAlternaticaProfisco = " *Ao cadastrar o contrato no PEIntegrado, atentar para o fato de que apenas a modalidade PREGÃO tem o PL processado no sistema.";
+        /*$msgAlternaticaProfisco = " *Ao cadastrar o contrato no PEIntegrado, atentar para o fato de que apenas a modalidade PREGÃO tem o PL processado no sistema.";
         if($vo->tipo != dominioTipoContrato::$CD_TIPO_PROFISCO){
             $msgAlternaticaProfisco = "";
-        }
+        }*/
     }
     
     //varDumpAdmin($vo->getCodigoContratoEfisco(true));

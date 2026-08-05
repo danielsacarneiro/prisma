@@ -2610,12 +2610,12 @@ function getDivHtmlAreaTransferencia($dsBotao, $idInputOrigem, $jsBotao=null, $n
 		$botao = getBotaoValidacaoAcesso(getIdBotaoHTMLPorChave($idInputOrigem), $dsBotao, null, false, true, true, true, $jsBotao); 
 	}else{
 		$arraylinkcopiarNMfisico = array("javascript:copiarParaAreaTransferencia('$idInputOrigem','$nmDiv','$nmInputTextoTransf');\""
-				, "copiar.png"
+				, "copiar.doc.png"
 				, null
-				, "Copiar.Nome.Arquivo"
+				, "Copiar"
 				, null
 				, false);
-		$arraylinkcopiarNMfisico[8] = array(10,15);
+		$arraylinkcopiarNMfisico[8] = array(15,15);
 		$linkcopiar = getImagemLinkArray ($arraylinkcopiarNMfisico);
 		
 		$botao = $linkcopiar;		
@@ -2623,7 +2623,7 @@ function getDivHtmlAreaTransferencia($dsBotao, $idInputOrigem, $jsBotao=null, $n
 	
 	$conteudoDiv = getInputTextArea($nmInputTextoTransf, $nmInputTextoTransf, "");
 	//varDumpAdmin($conteudoDiv);
-	$html = getDivHtmlExpansivel($nmDiv, $conteudoDiv, false, $class = 'campoformulario', $corTexto="black", false); 
+	$html = getDivHtmlExpansivel($nmDiv, $conteudoDiv, false, 'campoformulario', "black", false); 
 	$html .= $botao;	
 	
 	return $html;
