@@ -4194,13 +4194,18 @@ class dbDemanda extends dbprocesso {
         
         $cdFuncaoSistema = constantes::$CD_FUNCAO_PUBLICAR_PNCP;
         
+        if(!isAtributoValidoNenhum($vocontratoinfo->contratoPNCP)){
+            throw new excecaoAtributoObrigatorio("Id. Contrato PNCP obrigatório!", null, $vocontratoinfo);            
+        }
+        
         /**** IMPLEMENTACAO DOCUMENTO PUBLICACAO AUTOMATICO ****/
         //caminho onde sera salvo o arquivo a enviar
         $caminhoDestino = getCaminhoCompletoGeracaoArquivoPublicacaoPNCP();
         //cria o arquivo de publicacao pra enviar na tramitacao
         $linkPNCP = getLinkContratoPNCPVO($vocontratoinfo);
+        $conector = "";
         if($linkPNCP  === false){
-            $msg .= "<br>Erro ao determinar link da publicação.";
+            $msg .= $conector . "Erro ao determinar link da publicação.";
         }else{
             $array = gerarPdfDeUrl($linkPNCP, $caminhoDestino);
             $sucesso = $array[0];
@@ -4217,9 +4222,9 @@ class dbDemanda extends dbprocesso {
                 $vodoc = $arraydoc[0];
                 $sucessoDoc = $arraydoc[1];
                 //$msg .= $arraydoc[2];
-                $msg .= "<br>Arquivo de publicação criado com sucesso.";
+                $msg .= $conector. "Arquivo de publicação criado com sucesso.";
             }else{
-                $msg .= getMsgHTMLErro($msgArquivo);
+                $msg .= $conector . getMsgHTMLErro($msgArquivo);
             }
         }
         

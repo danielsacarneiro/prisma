@@ -973,7 +973,7 @@ function iniciar(){
 			
 			<TR>
             <TH class="campoformulario" nowrap>Garantia:</TH>
-            <TD class="campoformulario" colspan=3>
+            <TD class="campoformulario" colspan=3>                        
             <?php 
             $nmAtrib = vocontrato::$nmAtrDtGarantiaInicial;
             echo getInputTextData($nmAtrib, $nmAtrib, getData($voContrato->dtGarantiaInicialSQL));

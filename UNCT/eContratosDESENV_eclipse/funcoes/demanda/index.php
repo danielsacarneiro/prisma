@@ -271,6 +271,37 @@ async function indicarPublicacao(funcao){
     abrirJanelaAuxiliar(url, true, false, false);	 
 }
 
+async function gerarPDFPublicacao(funcao){
+	if (!isRadioButtonConsultaSelecionado("document.frm_principal.rdb_consulta")){
+        return;
+	}	
+	var idCampoRB = "rdb_consulta";
+	var chave = document.frm_principal.rdb_consulta.value;
+
+	var resultconfirm = false;
+	var isadmin = <?=getJSExpressaoBoolean(isUsuarioAdmin())?>;
+   	if(!isSituacaoDemandaValida(chave, "Situação da demanda não permite a operação!")){
+   		if(isadmin){
+   	    	resultconfirm = await meuConfirmPersonalizado("Deseja continuar como ADMIN?");
+   	    	if(!resultconfirm){
+   	    		return false;	 
+   	    	} 		
+   		}else{
+   			return false;
+   	   	}   		
+   	}
+
+	resultconfirm = false;
+	resultconfirm = await meuConfirmPersonalizado("Confirma a geração e o registro do PDF da publicação?");
+	if(!resultconfirm){
+		return false;	 
+	} 
+
+	//return false;
+    var url = "../<?=getNmPaginaExecutarOperacao()?>?funcao=" + funcao + "&chave=" + chave + "&lupa=S";	
+    abrirJanelaAuxiliar(url, true, false, false);	 
+}
+
 function getArrayChave(chave, pseparador="*") {
 	var arrayChave = chave.split(pseparador);
 	return arrayChave;
@@ -1512,14 +1543,20 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 									?>                                                        
 									</TD>
 									<?php
+									
+									echo "<TD class='botaofuncao'>";
+									echo getBotaoValidacaoAcesso("bttGerarPDFPublicacaoPNCP", "PDF.Publicação", "btt_novo_cinza", false, false,true,false
+									        ,"onClick=\"javascript:gerarPDFPublicacao('".voDemanda::$NM_FUNCAO_GERAR_PDF_PNCP."');\" accesskey='g'");
+									echo "</TD>";
+									
 									if($isUsuarioAdministrador){
 									    echo "<TD class='botaofuncao'>";
 									    echo getBotaoValidacaoAcesso("bttIndicarPublicacao", "Indicar.Publicação", "botaofuncaop", false, false,true,false
 									            ,"onClick=\"javascript:indicarPublicacao('".voDemanda::$NM_FUNCAO_INDICAR_PUBLICACAO."');\" accesskey='p'");
 									    echo "</TD>";
-									    
+									    									    
 									    echo "<TD class='botaofuncao'>";
-									    echo getBotaoValidacaoAcesso("bttPublicarPNCP", "Publicar.PNCP", "botaofuncaop", false, false,true,false
+									    echo getBotaoValidacaoAcesso("bttPublicarPNCP", "Publicar.PNCP", "btt_novo_cinza", false, false,true,false
 									            ,"onClick=\"javascript:publicar('".constantes::$CD_FUNCAO_PUBLICAR_PNCP."');\" accesskey='p'");									    
 									    echo "</TD>";
 									}

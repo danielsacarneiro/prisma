@@ -102,6 +102,7 @@ if($funcao == voUsuarioInfo::$CD_FUNCAO_PESQUISA_SATISFACAO){
         $msg = getMsgHTMLErro("Demanda inválida!");
     }
     $html = $msg;
+    $semBotaoVoltar = true;
 }else{
     setCabecalhoPorNivel ( $titulo, $nivel);
     
@@ -235,10 +236,15 @@ echo setTituloPaginaPorNivel ( $titulo, $nivel);
                                     <TR>
                                      <TD class='botaofuncao'>            			            			
 									<?=getBotaoFechar()?>
-									</TD>
-									<TD class='botaofuncao'>            			            			
-									<?=getBotaoVoltar()?>
-									</TD>																		
+									</TD>									
+									<?php
+									if(!$semBotaoVoltar){
+									    $coluna = "<TD class='botaofuncao'>"; 
+									    $coluna .= getBotaoVoltar();
+									    $coluna .= "</TD>";
+									    echo $coluna;
+									}									
+									?>
 									</TR>
 								</TBODY>
 							</TABLE>     

@@ -3539,7 +3539,7 @@ function gerarPublicacaoPDFDemanda($vodemanda) {
         $registrocontrato = consultarDadosContratoSistemasExternos($vocontrato);
         
         $vodemandatram = $db->geraPDFPublicacaoDemanda($registrodemanda, $registrocontrato, $despachoComplementar);
-        $retorno = getMsgHTMLSucesso ($vodemandatram->textoTram . "<br>Indicação de Publicação realizada com sucesso na tramitação da demanda!" );
+        $retorno = getMsgHTMLSucesso ($vodemandatram->textoTram . "<br>Geração da publicação e envio ao SEI realizados com sucesso na tramitação da demanda!" );
     } catch ( Exception $ex ) {
         $retorno = getMsgHTMLErro($ex->getMessage());
     }
