@@ -4,6 +4,7 @@ class dbContratoInfo extends dbprocesso {
 	static $FLAG_PRINTAR_SQL = false;
 
 	function consultarPorChaveTela($vo, $isHistorico) {
+	    //static::$FLAG_PRINTAR_SQL = true;
 		$nmTabela = $vo->getNmTabelaEntidade ( $isHistorico );
 		$nmTabelaContrato = vocontrato::getNmTabelaStatic ( false );
 		$nmTabelaPessoaContrato = vopessoa::getNmTabelaStatic ( false );
@@ -66,8 +67,16 @@ class dbContratoInfo extends dbprocesso {
 		        "$nmTabelaContratoMATER." . vocontrato::$nmAtrObjetoContrato,
 		);
 
-		$sqlJoinTabelaContratoAtual = static::getQueryContratoTermoAtualArray(array($nmTabela, $nmTabelaContratoAtual, "\n LEFT JOIN "));
+		$arrayJoinContratoAtual = array($nmTabela, $nmTabelaContratoAtual, "\n LEFT JOIN ");
+		//alteracao feita em 06/08/2026 porque nao estava retornando quando o contrato ainda nao tinha vigencia valida
+		//para retornar pelo menos o mater
+		$arrayJoinContratoAtual[6]=false;
+		$sqlJoinTabelaContratoAtual = static::getQueryContratoTermoAtualArray($arrayJoinContratoAtual);
 		$queryJoin .= $sqlJoinTabelaContratoAtual;
+		
+		/*$trazerVigentes=getAtributoComoBooleano($parray[5]);
+		$comVigenciaValida=getAtributoComoBooleano($parray[6], true);
+		sdfsd sd s*/
 		
 		$queryJoin .= "\n LEFT JOIN $nmTabelaContrato $nmTabelaContratoMATER "; 
 		$queryJoin .= "\n ON $nmTabelaContratoMATER." . vocontrato::$nmAtrAnoContrato . "=" . $nmTabela . "." . voContratoInfo::$nmAtrAnoContrato;		
@@ -1657,19 +1666,25 @@ class dbContratoInfo extends dbprocesso {
 		$nmAtributoDtVigenciaValidaFinal = vocontrato::$nmAtrDtVigenciaFinalContrato;
 		$nmAtributoDtVigenciaValidaInicial = vocontrato::$nmAtrDtVigenciaInicialContrato;
 
-		if($comVigenciaValida || $trazerVigentes){
+		$nmAtributoCdEspecie = "$nmTabContratoInterna.".vocontrato::$nmAtrCdEspecieContrato;
+		$sqlfiltroMATER = "$nmAtributoCdEspecie=".getVarComoString(dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER);		
+		if($comVigenciaValida || $trazerVigentes){		    
 			//VAMOS CONSIDERAR ATUALMENTE APENAS OS TERMOS QUE ALTERAM VIGENCIA OU VALOR
-			$nmAtributoCaracteristicasContrato = "$nmTabContratoInterna" . "." .vocontrato::$nmAtrInCaracteristicas;
-			 
-			$nmAtributoCdEspecie = "$nmTabContratoInterna.".vocontrato::$nmAtrCdEspecieContrato;
+			$nmAtributoCaracteristicasContrato = "$nmTabContratoInterna" . "." .vocontrato::$nmAtrInCaracteristicas;			 
 
 			$sqlTermosValidos = getSQLBuscarStringCampoSeparador(array_keys(dominioCaracteristicasContrato::getColecaoDemandaContratoExecucaoObrigatorio()), $nmAtributoCaracteristicasContrato);
-			$sqlTermosValidos = "($nmAtributoCdEspecie=".getVarComoString(dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER)." OR ($sqlTermosValidos))";
+			$sqlTermosValidos = "($sqlfiltroMATER OR ($sqlTermosValidos))";
 
 			$nmAtributoTpContrato = "$nmTabContratoInterna.".vocontrato::$nmAtrTipoContrato;
 			$nmAtributoProrrogContratoInfo = voContratoInfo::$nmAtrInPrazoProrrogacao;
+			
+			$sqlFiltroDataNaoVazia = getSQLFiltroDataValidaNaoVazia($nmAtributoDtVigenciaValidaFinal);
+			//se nao for trazer os vigentes, traz no minimo o mater
+			/*if(!$trazerVigentes){			    
+			    $sqlFiltroDataNaoVazia = "($sqlfiltroMATER OR $sqlFiltroDataNaoVazia)";
+			}*/
 
-			$sqlVigenciaValidaInterna = "(".getSQLFiltroDataValidaNaoVazia($nmAtributoDtVigenciaValidaFinal). " AND $sqlTermosValidos)";
+			$sqlVigenciaValidaInterna = "($sqlFiltroDataNaoVazia AND $sqlTermosValidos)";
 			//$sqlVigenciaValidaInterna = "($sqlTermosValidos)";
 			$sqlVigenciaValidaInterna .= " OR $nmAtributoTpContrato IN (".getSQLStringFormatadaColecaoIN(dominioTipoContrato::getColecaoConvenios(),true).")";
 			$sqlVigenciaValidaInterna .= " OR $nmAtributoProrrogContratoInfo IN (".getSQLStringFormatadaColecaoIN(dominioProrrogacaoContrato::getColecaoPermiteDtFimVigenciaNula())

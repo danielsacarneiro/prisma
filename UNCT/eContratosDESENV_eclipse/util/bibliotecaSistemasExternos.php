@@ -421,13 +421,16 @@ function incluirContratacaoPNCP($vocontratoinfo, $registro=null, $levantarExceca
     return incluirContratacaoSistemaExterno($stdClassPNCP);
 }
 
+function consultarProcessoContratacaoPNCP($stdProcessoContratacao, $levantarExcecao=true){
+    return consultarProcessoContratacaoPNCPDados($stdProcessoContratacao, $levantarExcecao)[0];
+}
 /**
  * 
  * @param stdClassPublicacaoPNCP $stdProcessoContratacao
  * @param boolean $levantarExcecao
  * @return stdClassPublicacaoARPDadosPNCP|stdClassPublicacaoContratacaoPNCP
  */
-function consultarProcessoContratacaoPNCP($stdProcessoContratacao, $levantarExcecao=true){    
+function consultarProcessoContratacaoPNCPDados($stdProcessoContratacao, $levantarExcecao=true){    
     $registro = $stdProcessoContratacao->registro;    
     //$stdProcessoContratacao->cdEndPoint = acessoPNCP::$CD_ENDPOINT_CONSULTAR_PL;
 
@@ -458,7 +461,7 @@ function consultarProcessoContratacaoPNCP($stdProcessoContratacao, $levantarExce
         $stdProcessoRetorno = new stdClassPublicacaoContratacaoPNCP($dados);
     }
     
-    return $stdProcessoRetorno;
+    return array($stdProcessoRetorno, $dados);
 }
 
 /**
@@ -1627,7 +1630,13 @@ function getCNPJPorNumeroContratoPNCP($contratoPNCP){
     return $array[0];
 }
 
-/**
+function getNumPNCPARPPorId($idARPPNCP){
+    $array = getArrayDadosPorNumeroPNCP($idARPPNCP);
+    $numstr = $array[4];
+    return $numstr;
+}
+
+ /**
  * 
  * @param string $numeroPNCP
  * @throws excecaoAtributoObrigatorio
@@ -1636,6 +1645,7 @@ function getCNPJPorNumeroContratoPNCP($contratoPNCP){
  * 1 - categoria
  * 2 - numero
  * 3 - ano
+ * 4 - complemento ARP Ex.: 10572014001024-1-000017/2025-000003
  */
 function getArrayDadosPorNumeroPNCP($numeroPNCP, $levantarExcecao=true){
     //Id contrato PNCP: 10572014000133-2-000001/2024
@@ -1645,7 +1655,7 @@ function getArrayDadosPorNumeroPNCP($numeroPNCP, $levantarExcecao=true){
     }
     $array = explode("-", $numeroPNCP);
     
-    if(isColecaoVazia($array) || sizeof($array)>3){
+    if(isColecaoVazia($array) || sizeof($array)>4){
         throw new excecaoAtributoObrigatorio("Formato Numero PNCP '$numeroPNCP' inválido.");
     }
     //cnpj
@@ -1653,12 +1663,16 @@ function getArrayDadosPorNumeroPNCP($numeroPNCP, $levantarExcecao=true){
     //categoria
     $retorno[] = $array[1];
     
+    //se existir
+    $complemento = $array[3];
     $resto = $array[2];
     $arraydados = explode("/", $resto);
     //numero
     $retorno[] = $arraydados[0];
     //ano
     $retorno[] = $arraydados[1];
+    //complemento
+    $retorno[] = $complemento;
     
     return $retorno;
 }

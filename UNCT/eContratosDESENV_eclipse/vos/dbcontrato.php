@@ -305,6 +305,7 @@ class dbcontrato extends dbprocesso {
 	            voARP::$nmAtrInCaracteristicas,
 	            voARP::$nmAtrDtVigenciaFim,
 	            voARP::$nmAtrDtVigenciaInicio,
+	            voARP::$nmAtrIdARP_PNCP,
 	            
 	            "$nmTabelaOrgaoGestor." . vogestor::$nmAtrCd,
 	            vogestor::$nmAtrNumDoc,

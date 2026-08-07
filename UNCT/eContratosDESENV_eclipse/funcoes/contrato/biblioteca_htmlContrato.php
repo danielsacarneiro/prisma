@@ -8004,12 +8004,23 @@ function isTipoContratoValido($vocontrato, $naovalidadata){
 
 /**
  * 
+ * @param voentidade $vo
+ * @param boolean $isDetalhamento
+ * @param string $required
+ * @return string
+ * @deprecated
+ */
+function getComponenteCamposSisteasExternos($vo, $isDetalhamento=false, $required="required"){
+    return getComponenteCamposSistemasExternos($vo, $isDetalhamento, $required);
+}
+/**
+ * 
  * @param voContratoInfo|vocontrato $vo
  * @param boolean $isDetalhamento
  * @param string $required
  * @return string
  */
-function getComponenteCamposSisteasExternos($vo, $isDetalhamento=false, $required="required"){
+function getComponenteCamposSistemasExternos($vo, $isDetalhamento=false, $required="required"){
     $classreadonly = constantes::$CD_CLASS_CAMPO_READONLY;
     $arrayCampoPLPNCP = array(voContratoInfo::$nmAtrPlContratacaoPNCP,voContratoInfo::$nmAtrPlContratacaoPNCP, $vo->plContratacaoPNCP, constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 30, 30, true, $isDetalhamento, " $required ");
     $campoPLPNCP = getInputTextArray($arrayCampoPLPNCP);

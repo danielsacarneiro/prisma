@@ -1633,7 +1633,9 @@ class dbDemanda extends dbprocesso {
                 try{
                     //$vocontratoInfo = $dbcontratoinfo->consultarPorChaveVO(clone $vocontrato->getVOContratoInfo());
                     //trocou a consulta por chave pela da tela de detalhamento, pra trazer mais dados
+                    //$dbcontratoinfo::$FLAG_PRINTAR_SQL = true;
                     $registroinfo = $dbcontratoinfo->consultarPorChaveTela(clone $vocontrato->getVOContratoInfo(), false);
+                    //$dbcontratoinfo::$FLAG_PRINTAR_SQL = false;
                     $vocontratoInfo = new voContratoInfo();
                     $vocontratoInfo->getDadosBanco($registroinfo);
                 }catch (Exception){
@@ -1921,6 +1923,7 @@ class dbDemanda extends dbprocesso {
         $vocontratoInfo = new voContratoInfo();
         $arrayRetValidarGenerico = $this->validarGenerico ( $vo, $vocontratoInfo, $voContratoDemandaAtualizado );
         $registroinfoAtualizado = $arrayRetValidarGenerico[0];
+        //varDumpAdmin($registroinfoAtualizado);
         
         $tpDemanda = $vo->tipo;
         
@@ -2422,6 +2425,13 @@ class dbDemanda extends dbprocesso {
             }
         }
         
+        $inDocumentosDemanda = $vo->inDocumentos;
+        $isPEIAcionadoDemanda = existeItemNoArrayOuString(dominioDocumentosDemanda::$CD_INSERIDO_PEI, $inDocumentosDemanda);
+        $isPendenciaPEI = existeItemNoArrayOuString(dominioAutorizacao::$CD_PENDENCIA_PEINTEGRADO, $vocontratoInfo->inPendencias);
+        if($isPEIAcionadoDemanda && $isPendenciaPEI){
+            throw new excecaoAtributoInvalido("Regularize a pendência PEI no contrato.", null, $vocontratoInfo);
+        }
+        
         // throw new Exception("CALMA!!");
         $retorno [] = true;
         $retorno [] = $exAlteracaoEspecifica;
@@ -2557,8 +2567,8 @@ class dbDemanda extends dbprocesso {
                     
                     $isPEI = isIncluirSistemaExterno($vocontratoatualizado, $voContratoInfo, constantes::$CD_FUNCAO_PUBLICAR_PEI);
                     $isPEIAcionadoDemanda = existeItemNoArrayOuString(dominioDocumentosDemanda::$CD_INSERIDO_PEI, $inDocumentosDemanda);
-                    if($isPEI && !$isPEIAcionadoDemanda){
-                        throw new excecaoGenerica("Indique na demanda se o PEI foi atualizado.", 0, null, $voDemandaBase);
+                    if($isPEI && !$isPEIAcionadoDemanda){                        
+                        throw new excecaoGenerica("Indique na demanda se o PEI foi atualizado ou retire a pendência informada.", 0, null, $voDemandaBase);
                     }
                     
                     if(isAtributoValido($msg)){
@@ -3589,16 +3599,35 @@ class dbDemanda extends dbprocesso {
                                 $stdProcessoContratacao->token = $token;
                                 $stdProcessoContratacao->registro = $registro;
                                 $stdProcessoContratacao->cdEndPoint = acessoPNCP::$CD_ENDPOINT_CONSULTAR_ARP_PORCOMPRA;
-                                $arrayOuStd = consultarProcessoContratacaoPNCP($stdProcessoContratacao);
+                                $dadosSTD = consultarProcessoContratacaoPNCPDados($stdProcessoContratacao);
+                                $arrayOuStd = new stdClassPublicacaoARPDadosPNCP($dadosSTD[1]);
                                 
                                 //varDumpAdmin($arrayOuStd);
+                                $voARP = new voARP();
+                                $voARP->getDadosBanco($registro);                                
                                 
+                                //se for 1 ATA, sera um array de 1 elemento
+                                $arrayARPJSON = $arrayOuStd->colecaoARP;
                                 $qtdARP = $arrayOuStd->totalRegistros;
                                 if($qtdARP>1){
-                                    throw new excecaoErroPublicacaoPNCP("Mais de uma ARP encontrada para a contratação. Informe o sequencial da ARP desejada.");
+                                    //$numARPPNCP = getNumPNCPARPPorId($voARP->idARPPNCP);
+                                    $colecaoARP =  $arrayOuStd->colecaoARP;
+                                    foreach ($colecaoARP as $arrayARPTemp){
+                                        $idARPPNCP = $arrayARPTemp["numeroControlePNCP"];
+                                        //varDumpAdmin($idARPPNCP . " == " . $voARP->idARPPNCP);
+                                        if($idARPPNCP == $voARP->idARPPNCP){
+                                            $achouARP = true;
+                                            $jsonARP = $arrayARPTemp;
+                                        }                                        
+                                    }                                    
+                                    if(!$achouARP){
+                                        throw new excecaoErroPublicacaoPNCP("Mais de uma ARP encontrada para a contratação. Informe o sequencial da ARP desejada.");
+                                    }                                    
+                                }else{
+                                    $jsonARP = $arrayARPJSON[0];
                                 }
-                                $arrayARPJSON = $arrayOuStd->data;
-                                $stdARP = new stdClassPublicacaoARPPNCP($arrayARPJSON[0]);
+                                
+                                $stdARP = new stdClassPublicacaoARPPNCP($jsonARP);
                                 //varDumpAdmin($arrayOuStd->data);
                                 $sqARPPNCP = $stdARP->sequencialAta;
                                 

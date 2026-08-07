@@ -718,7 +718,7 @@ function iniciar(){
 	            <TH class="campoformulario" width="1%" nowrap>Sistemas.Externos:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            <?php
-	            echo getComponenteCamposSisteasExternos($vo);
+	            echo getComponenteCamposSistemasExternos($vo);
 	            $obs = $vo->obs;
 				?>
 	            </TD>

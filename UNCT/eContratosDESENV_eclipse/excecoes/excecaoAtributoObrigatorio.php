@@ -10,9 +10,6 @@ class excecaoAtributoObrigatorio extends excecaoGenerica
     	$code = excecaoGenerica::$CD_EXCECAO_ATRIBUTO_OBRIGATORIO;
     	$str = "<br>Atributo obrigatório não preenchido";
     	//$str = strtoupper(getTextoHTMLDestacado("<BR><BR>$str", white));
-    	if($vo != null){
-    		$str = get_class($vo). "|$str.";
-    	}
     	if($message != null && $message != ""){
     		$str.= "<br>" . $message;
     	}

@@ -31,8 +31,13 @@ class stdClassPublicacaoARPDadosPNCP extends stdClassPublicacaoPNCP{
     static $nmSTD = "stdClassPublicacaoARPDadosPNCP";
     
     //quando proveniente de consulta para ARP
-    public $data;
+    private $data;
     public $totalRegistros;
+    public $colecaoARP;
+    function __construct($ret){
+        parent::__construct($ret);
+        $this->colecaoARP = $this->data;
+    }    
     
 }
 

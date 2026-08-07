@@ -140,7 +140,19 @@ function confirmar() {
 	            echo getInputHidden(voARP::$nmAtrCd, voARP::$nmAtrCd, $vo->cd);
 	            echo getInputHidden(voARP::$nmAtrCdOrgaoGestor, voARP::$nmAtrCdOrgaoGestor, $vo->cdOrgaoGestor);
 	            ?>
-	        </TR>                          		
+	        </TR>  
+			<TR>
+		        <TH class="campoformulario" nowrap width="1%"><?=getHTMLTextoSpan("PNCP.Id")?>:</TH>
+		        <TD class="campoformulario" colspan=3>
+	            <?php	          
+	            $isDetalhamento = true;
+	            $arrayCampoPNCP = array(voARP::$nmAtrIdARP_PNCP,voARP::$nmAtrIdARP_PNCP
+	            , $vo->idARPPNCP, constantes::$CD_CLASS_CAMPO_READONLY);
+	            $arrayCampoPNCP[6]=true;
+	            $arrayCampoPNCP[7]=$isDetalhamento;
+	            echo getInputTextArray($arrayCampoPNCP);	                
+			    ?>			    
+	        </TR>	                                		
 			<?php			
 	           $selectExercicio = new selectExercicio();
 	           $nmEmpresa = $colecao[vopessoa::$nmAtrNome];

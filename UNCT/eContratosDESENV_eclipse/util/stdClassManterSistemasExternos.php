@@ -48,7 +48,7 @@ class stdClassManterSistemasExternos extends stdClassSEI{
      * Preenche os atributos da classe a partir de um JSON ou Array
      * @param array|object $dados
      */
-    public function preencher($dados) {
+    /*public function preencher($dados) {
         // Converte para array se for um objeto stdClass
         $dadosArray = (array) $dados;
         
@@ -58,7 +58,27 @@ class stdClassManterSistemasExternos extends stdClassSEI{
                 $this->$chave = $valor;
             }
         }
-    }
+    }*/
+    
+    public function preencher($dados) {
+        // Converte para array se for um objeto stdClass
+        $dadosArray = (array) $dados;
+        
+        foreach ($dadosArray as $chave => $valor) {
+            // Verifica se o atributo existe na classe
+            if (property_exists($this, $chave)) {
+                $reflector = new ReflectionProperty($this, $chave);
+                
+                // Verifica se a propriedade NÃO é privada porque dá erro de execucao caso contrario
+                /*if ($permiteAtribPrivado || !$reflector->isPrivate()) {
+                    $this->$chave = $valor;
+                }*/
+                
+                // Modifica o valor diretamente via Reflection, ignorando totalmente o bloqueio de visibilidade
+                $reflector->setValue($this, $valor);
+            }
+        }
+    }    
 }
 
 class stdClassArquivoSistemasExternos extends stdClassSEI{

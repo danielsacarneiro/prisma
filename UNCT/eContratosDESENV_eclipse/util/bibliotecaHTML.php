@@ -3157,7 +3157,10 @@ function getInputTextArray($array){
 	    $valueCDTela = constantes::$DS_OPCAO_NENHUM;;
 	}	
 		
-	if($isdetalhamento){	    
+	if($isdetalhamento){
+	    if(!isAtributoValido($tam)){
+	        $tam = strlen($valueCD);
+	    }
 	    $retorno = getDetalhamentoHTML("", "", $valueCDTela, $tam);
 	    $retorno .= getInputHidden($idCd, $nmCd, $valueCD);				
 	}else{
