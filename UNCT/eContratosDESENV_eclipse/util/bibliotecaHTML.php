@@ -287,8 +287,8 @@ function setTituloPaginaPorNivel($titulo, $qtdNiveisAcimaEmSeEncontraPagina, $nm
 	    $pastaCSS = getURLServidorSistema(). "/lib/css/";
 	}
 	
-	$html .= "\n<LINK href='" . $pastaCSS . "sefaz_pe.css' rel='stylesheet' type='text/css'>\n";
 	$html .= "\n<LINK href='" . $pastaCSS . "econti_novo.css' rel='stylesheet' type='text/css'>\n";
+	$html .= "\n<LINK href='" . $pastaCSS . "sefaz_pe.css' rel='stylesheet' type='text/css'>\n";
 	$html .= "\n<LINK href='" . $pastaCSS . "econti3_all.css' rel='stylesheet' type='text/css'>\n";
 	$html .= "\n<LINK href='" . $pastaCSS . "econti3_bootstrap.css' rel='stylesheet' type='text/css'>\n";
 	$html .= "\n<LINK href='" . $pastaCSS . "econti3_bundle.css' rel='stylesheet' type='text/css'>\n";

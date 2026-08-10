@@ -8886,4 +8886,24 @@ function getHTMLObjetoContrato($voContrato){
     return  getTextoHTMLEmMoldura($voContrato->objeto, '#e8f5e9');
 }
 
+function isTermoPermitePublicacao(vocontrato $vocontrato, voContratoInfo $vocontratoinfo, array $arraySistemasExternos = null){
+    $istac = isTAC($vocontrato);
+    $istermospublicacao = !$istac && in_array($vocontrato->cdEspecie, dominioEspeciesContrato::getColecaoTermosPublicacao($vocontrato));    
+    
+    if($arraySistemasExternos == null){
+        $arrayTextoPub = getArrayTextoIndicacaoSistemasExternos(null, $vocontrato, $vocontratoinfo);
+        $arraySistemasExternos = $arrayTextoPub[1];
+    }
+    
+    $isTCE = in_array(constantes::$CD_FUNCAO_PUBLICAR_TCE, $arraySistemasExternos);
+    $isPNCP = in_array(constantes::$CD_FUNCAO_PUBLICAR_PNCP, $arraySistemasExternos);
+    $isdoe = $vocontratoinfo->isPublicacaoDOE();
+    
+    $istermospublicacao = $istermospublicacao && ($isTCE || $isPNCP || ($isdoe && $vocontrato->cdEspecie != dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO));
+    
+    return $istermospublicacao;
+    
+}
+
+
 ?>

@@ -3416,14 +3416,22 @@ function getUnidadeSEIDestinoDemanda($voDemandaTramitacao){
  * 
  */
 function getArrayTextoIndicacaoSistemasExternos($vodemanda, $vocontratoatualizado=null, $voContratoInfo=null){
+    $voDemandaNulo = $vodemanda == null;
     $votermo = $vocontratoatualizado;    
     if($votermo == null || !$votermo->isContratoValido()){
+        if($voDemandaNulo){
+            throw new excecaoAtributoObrigatorio("Indicação da demanda obrigatória");
+        }
         $votermo = $vodemanda->getContrato();
     }
 
     try {
         $array = getColecaoSistemaExternosContrato($votermo, $voContratoInfo);
     } catch (Exception $e) {
+        if($voDemandaNulo){
+            throw new excecaoAtributoObrigatorio("Buscando contrato: indicação da demanda obrigatória");
+        }
+        
         $votermo->dbprocesso->copiarConexao($vodemanda->dbprocesso);
         $votermo = $votermo->dbprocesso->consultarPorChaveVO($votermo);
         $array = getColecaoSistemaExternosContrato($votermo, $voContratoInfo);
@@ -3470,22 +3478,12 @@ function isDemandaQueGeraTermoFormalizado($vo, $vocontratoDemandaAtualizado, $le
 }
 
 function isSituacaoDemandaPublicacaoPermitidaArray(voContratoInfo $vocontratoinfo, vocontrato $vocontrato, array $arraySistemasExternos){
-    $isTCE = in_array(constantes::$CD_FUNCAO_PUBLICAR_TCE, $arraySistemasExternos);
-    $isPNCP = in_array(constantes::$CD_FUNCAO_PUBLICAR_PNCP, $arraySistemasExternos);
-    $isdoe = $vocontratoinfo->isPublicacaoDOE();
-    $istermospublicacao = in_array($vocontrato->cdEspecie, dominioEspeciesContrato::getColecaoTermosPublicacao($vocontrato->inCaracteristicas));
-    //throw new excecaoGenerica("eh publicado " .$istermospublicacao);
-    
-    //dbDemanda::validaPublicacao ( clone $vo, $vocontratopk );
-    
-    $temRemessa = $vocontrato != null && isAtributoValido($vocontrato->idRemessaTCE);
-    $isTCEPublicado = $vocontrato != null && $temRemessa;    
+    $istermospublicacao = isTermoPermitePublicacao($vocontrato, $vocontratoinfo, $arraySistemasExternos);    
+    $temRemessa = $vocontrato != null && isAtributoValido($vocontrato->idRemessaTCE);    
     if(!$temRemessa){
         $log = "Sem Registro Remessa TCE.";
     }
-    //varDumpAdmin("$istermospublicacao E ($isdoe OU $isPNCP OU ($isTCE E !$isTCEPublicado))");
-    //return array($istermospublicacao && ($isdoe || $isPNCP || ($isTCE && !$isTCEPublicado)), $log);
-    return array($istermospublicacao && ($isdoe || $isPNCP ||$isTCE), $log);
+    return array($istermospublicacao, $log);
 }
 
 function isDemandaIndicacaoSistemasExternosValida($vodemandaparam){

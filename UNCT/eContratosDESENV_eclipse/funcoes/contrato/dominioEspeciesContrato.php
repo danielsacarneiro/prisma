@@ -86,8 +86,8 @@ include_once(caminho_util. "dominio.class.php");
 	 * colecao de termos que exigem publicacao
 	 * @return string[]
 	 */
-	static function getColecaoTermosPublicacao($caracTermo =null){
-	    return static::getColecaoTermosQuePodemAlterarVigencia(true, $caracTermo); 
+	static function getColecaoTermosPublicacao(vocontrato $votermo){   
+	    return static::getColecaoTermosQuePodemAlterarVigenciaEValor(true, $votermo); 
 	}
 	
 	static function getColecaoImportacaoPlanilha(){
@@ -108,10 +108,17 @@ include_once(caminho_util. "dominio.class.php");
 				);
 	}
 	
-	static function getColecaoTermosQuePodemAlterarVigenciaEValor($comMater=true){
-		$retorno = array(
-				self::$CD_ESPECIE_CONTRATO_APOSTILAMENTO,
-		);
+	static function getColecaoTermosQuePodemAlterarVigenciaEValor($comMater=true, vocontrato $votermo=null){
+	    $comapostilamento = true;
+	    if($votermo != null){
+	        $incarac = $votermo->inCaracteristicas;
+	        $comapostilamento = existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraValorContrato()), $incarac);	        
+	    }
+	    if($comapostilamento){
+	        $retorno = array(
+	                self::$CD_ESPECIE_CONTRATO_APOSTILAMENTO,
+	        );	        
+	    }
 	
 		$retorno1 = array_merge(self::getColecaoTermosQuePodemAlterarVigencia($comMater), $retorno);
 		
