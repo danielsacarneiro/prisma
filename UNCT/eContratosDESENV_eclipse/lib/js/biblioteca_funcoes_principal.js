@@ -2879,6 +2879,9 @@ function tratarExcecao(ex){
 	exibirMensagem(ex.stack);
 }
 
+function executarOperacao(callback) {
+	return realizarOperacao(callback);
+}
 //FUNCAO CALLBACK UMA FUNCAO DENTRO DA OUTRA
 //Permite executar novas funcoes JS com mais seguranca, considerando que havera o tratamento de excecao padrao
 // Função que recebe um callback (neste caso, a função anônima)

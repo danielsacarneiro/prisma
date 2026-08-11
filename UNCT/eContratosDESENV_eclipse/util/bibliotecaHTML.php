@@ -2599,7 +2599,8 @@ function copiarTextoAreaTransferenciaAlternativo($texto) {
     // Cria o link HTML com o evento onclick chamando a API do Clipboard
     //echo "<a href='#' onclick='navigator.clipboard.writeText($textoJson); alert(\"Copiado: " . $textoSeguro . "\"); return false;'>{$textoSeguro}</a>";
     
-    $arraylinkcopiarNMfisico = array("javascript:copiarStringParaAreaTransferencia('$texto');"
+    $funcaojs = getFuncaoJSexecutarOperacao("copiarStringParaAreaTransferencia('$texto')");
+    $arraylinkcopiarNMfisico = array("javascript:$funcaojs;"
             , "copiar.doc.png"
             , null
             , "Copiar"
@@ -3718,4 +3719,8 @@ function parseSize($size) {
         return round($size * pow(1024, stripos('bkmgtpezy', $unit[0])));
     }
     return round($size);
+}
+
+function getFuncaoJSexecutarOperacao($funcaojs){
+    return "realizarOperacao(() => $funcaojs);";
 }
