@@ -114,13 +114,14 @@ include_once(caminho_util. "dominio.class.php");
 	        $incarac = $votermo->inCaracteristicas;
 	        $comapostilamento = existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAlteraValorContrato()), $incarac);	        
 	    }
+	    $retorno = array();
 	    if($comapostilamento){
 	        $retorno = array(
 	                self::$CD_ESPECIE_CONTRATO_APOSTILAMENTO,
 	        );	        
 	    }
 	
-		$retorno1 = array_merge(self::getColecaoTermosQuePodemAlterarVigencia($comMater), $retorno);
+	    $retorno1 = array_merge(self::getColecaoTermosQuePodemAlterarVigencia($comMater, $incarac), $retorno);
 		
 		return $retorno1;
 	}

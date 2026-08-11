@@ -11,15 +11,28 @@ include_once (caminho_util . "stdClassPublicacaoPNCP.php");
  * @param vocontrato $vocontrato
  * @return number
  */
-function getNumParcelasContrato($vocontrato){
-    $retorno = $vocontrato->numPrazo;    
+function getNumParcelasContrato($registro){    
+    $vocontrato = new vocontrato();
+    $vocontrato->getDadosBanco($registro);
+    
+    $vocontratoinfo = new voContratoInfo();
+    $vocontratoinfo->getDadosBanco($registro);
+    
+    //varDumpAdmin($vocontrato);
+    $isEscopo = getAtributoComoBooleano($vocontratoinfo->inEscopo);
+    
+    $levantaExcecao = true;    
+            
+        $arraynumMeses = getNumMesesUltimaProrrogContratoEventoArray($vocontrato, $vocontrato->dtAssinatura, false,$levantaExcecao, $vocontratoinfo, true);
+        $retorno = $arraynumMeses[0];
+        
     if(!isAtributoValido($retorno) || intval($retorno) == 0){
         $retorno = getQtdMesesEntreDatasArray(array($vocontrato->dtVigenciaInicialSQL, $vocontrato->dtVigenciaFinalSQL, false, true, 0));
     }elseif($vocontrato->tpContagemPrazo == dominioTipoContagemPrazo::$CD_ANO){
         $retorno = $retorno*12;        
-    }elseif($vocontrato->tpContagemPrazo == dominioTipoContagemPrazo::$CD_DIA){
+    }/*elseif($vocontrato->tpContagemPrazo == dominioTipoContagemPrazo::$CD_DIA){
         $retorno = 1;
-    }
+    }*/
     
     $retorno = intval($retorno);
     

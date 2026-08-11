@@ -456,7 +456,7 @@ class acessoPNCP extends acessoSistemasExternos{
         $retorno["informacaoComplementar"]= $msgcomplem;
         $retorno["valorInicial"]= $vocontrato->vlGlobalSQL;
         
-        $retorno["numeroParcelas"]= getNumParcelasContrato($vocontrato);//2;
+        $retorno["numeroParcelas"]= getNumParcelasContrato($registro);//2;
         $retorno["valorParcela"]= $vocontrato->vlMensalSQL;//5000.0000;
         $retorno["valorGlobal"]= $vocontrato->vlGlobalSQL;//10000.0000;
         $retorno["dataAssinatura"]= $vocontrato->dtAssinaturaSQL;//"2024-07-28";

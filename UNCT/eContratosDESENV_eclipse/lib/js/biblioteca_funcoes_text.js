@@ -1145,6 +1145,42 @@ function copyToClipBoard(pIdCampoAreaTransferencia) {
     exibirMensagem("Copiado para a area de transferencia: " + content.value);
 }
 
+function copiarStringParaAreaTransferencia(texto) {
+    // Verifica se o navegador suporta a API moderna e se o ambiente é seguro (HTTPS/localhost)
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(texto)
+            .then(() => {
+				exibirMensagem("Copiado para a area de transferencia: " + texto);
+            })
+            .catch(err => {
+                console.error('Erro ao copiar: ', err);
+            });
+    } else {
+        // Fallback para ambientes não seguros (HTTP)
+        const textArea = document.createElement('textarea');
+        textArea.value = texto;
+        
+        // Impede que o elemento cause scroll na tela
+        textArea.style.position = 'fixed';
+        textArea.style.left = '-999999px';
+        textArea.style.top = '-999999px';
+        
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        
+        try {
+            document.execCommand('copy');
+            exibirMensagem("Copiado para a area de transferencia: " + texto);
+        } catch (err) {
+            alert('Não foi possível copiar o texto.');
+        }
+        
+        document.body.removeChild(textArea);
+    }
+}
+
+
 function copiarParaAreaTransferencia(pIdCampoEmail, pIdDiv, pIdCampoHidden) {
 	var campoDiv = document.getElementById(pIdDiv);
 	esconderDiv(campoDiv, null, false);

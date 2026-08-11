@@ -3334,7 +3334,7 @@ function getNumMesesUltimaProrrogacaoHTML($voContrato, $idCampoFormulario=null,$
 	varDumpAdmin($voContrato);*/
 	
 	//$numMesesUltimaProrrog = getNumMesesUltimaProrrogContratoEvento($voContrato, $voContrato->dtAssinatura, true); 
-	$arraynumMeses = getNumMesesUltimaProrrogContratoEventoArray($voContrato, $voContrato->dtAssinatura, true,false, null, true);	 
+	$arraynumMeses = getNumMesesUltimaProrrogContratoEventoArray($voContrato, $voContrato->dtAssinatura, true,false, null, true);
 	$numMesesUltimaProrrog = $arraynumMeses[0];
 	$votermoultprorrog = $arraynumMeses[1];
 	//$votermoultprorrog = new vocontrato();
@@ -5331,9 +5331,9 @@ function getNumMesesUltimaProrrogContratoEventoArray(
 	$filtro = getFiltroContratoEventoUltimaProrrogacao($votermo, $dtVigenciaHTML, $excluirTermoDaConsulta, $inTrazerUltimoSeVigenciaEncerrada, $inTrazerSomenteAssinados);	
 	
 	$dbContratoMod = new dbcontrato();	
-	//echooAdmin($filtro->sqEspecieMaximoNaoIncluso . "TESTE");
+	//dbcontrato::$FLAG_PRINTAR_SQL = true;
 	$colecao = $dbContratoMod->consultarTelaConsulta(array($filtro));
-	//varDumpAdmin($colecao);
+	dbcontrato::$FLAG_PRINTAR_SQL = false;	
 	
 	$retorno = 0;
 	if(isColecaoVazia($colecao) || $isEscopo){
@@ -8887,7 +8887,7 @@ function getHTMLObjetoContrato($voContrato){
 }
 
 function isTermoPermitePublicacao(vocontrato $vocontrato, voContratoInfo $vocontratoinfo, array $arraySistemasExternos = null){
-    $istac = isTAC($vocontrato);
+    $istac = isTAC($vocontrato);        
     $istermospublicacao = !$istac && in_array($vocontrato->cdEspecie, dominioEspeciesContrato::getColecaoTermosPublicacao($vocontrato));    
     
     if($arraySistemasExternos == null){

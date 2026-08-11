@@ -2589,10 +2589,42 @@ function copiarTextoAreaTransferencia($texto, $nmInputTextoTransf=null){
 	$html .= $linkcopiar;
 
 	return $html;
+}  
+
+function copiarTextoAreaTransferenciaAlternativo($texto) {
+    // Escapa a string para segurança contra XSS e quebras de sintaxe no JS
+    //$textoSeguro = htmlspecialchars($texto, ENT_QUOTES, 'UTF-8');
+    //$textoJson = json_encode($texto);
+    
+    // Cria o link HTML com o evento onclick chamando a API do Clipboard
+    //echo "<a href='#' onclick='navigator.clipboard.writeText($textoJson); alert(\"Copiado: " . $textoSeguro . "\"); return false;'>{$textoSeguro}</a>";
+    
+    $arraylinkcopiarNMfisico = array("javascript:copiarStringParaAreaTransferencia('$texto');"
+            , "copiar.doc.png"
+            , null
+            , "Copiar"
+            , null
+            , false);
+    $arraylinkcopiarNMfisico[8] = array(15,15);
+    $linkcopiar = getImagemLinkArray ($arraylinkcopiarNMfisico);
+    
+    $html .= $linkcopiar;
+    
+    return $html;
+    
 }
 
-function getDivHtmlAreaTransferencia($dsBotao, $idInputOrigem, $jsBotao=null, $nmDiv=null, $nmInputTextoTransf=null, $comimagemlink = false){
+function getDivHtmlAreaTransferencia($dsBotao, $idInputOrigem, $jsBotao=null, $nmDiv=null, $nmInputTextoTransf=null, $comimagemlink = false, $valorInputOpcionalACopiar=null){
+    
+    //prioriza o valorinputaadicionar pq se ele for passado, eh pra gerar o input hidden que sera copiado
+    if(isAtributoValido($valorInputOpcionalACopiar)){
+        $stringIdram = "_" . gerarStringRandomicaUnica(16);
+        //cria um input de mesmo id com o valor a copiar
+        $idInputOrigem = $valorInputOpcionalACopiar .  $stringIdram;     
+        $html .= getInputHidden($idInputOrigem, $idInputOrigem, $valorInputOpcionalACopiar);
+    }        
 		
+    $constTextoTransferir = "textotransf_";
 	if(!isAtributoValido($nmDiv)){
 		//$nmDiv = constantes::$ID_DIV_AREA_TRANSFERENCIA;
 		$nmDiv = "div_$idInputOrigem";
@@ -2600,8 +2632,9 @@ function getDivHtmlAreaTransferencia($dsBotao, $idInputOrigem, $jsBotao=null, $n
 	
 	if(!isAtributoValido($nmInputTextoTransf)){
 		//$nmInputTextoTransf = constantes::$ID_INPUT_AREA_TRANSFERENCIA;
-		$nmInputTextoTransf = "textotransf_$idInputOrigem";
+	    $nmInputTextoTransf = $constTextoTransferir . $idInputOrigem;
 	}
+		
 	
 	if(!$comimagemlink){
 		if($jsBotao == null){
@@ -2623,8 +2656,8 @@ function getDivHtmlAreaTransferencia($dsBotao, $idInputOrigem, $jsBotao=null, $n
 	
 	$conteudoDiv = getInputTextArea($nmInputTextoTransf, $nmInputTextoTransf, "");
 	//varDumpAdmin($conteudoDiv);
-	$html = getDivHtmlExpansivel($nmDiv, $conteudoDiv, false, 'campoformulario', "black", false); 
-	$html .= $botao;	
+	$html .= getDivHtmlExpansivel($nmDiv, $conteudoDiv, false, 'campoformulario', "black", false); 
+	$html .= $botao;
 	
 	return $html;
 }

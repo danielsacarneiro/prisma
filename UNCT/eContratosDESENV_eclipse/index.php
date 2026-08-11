@@ -715,11 +715,11 @@ function getSecao($array){
     $colecaoMenuLateralDemanda['EXTERNO: Penalidades e-Fisco (Por empresa)', 'https://efisco.sefaz.pe.gov.br/sfi_fin_gbp/PRManterFornecedorOcorrencia', '')));
     $colecaoMenuLateralDemanda['EXTERNO: Penalidades Portal da Transparência', 'http://www.portaltransparencia.gov.br/sancoes/ceis?ordenarPor=nome&direcao=asc', '')));*/
 
-    $colecaoMenuAdm[voFilaDistribuicao::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$caixas);        
+    $colecaoMenuAdm[voFilaDistribuicao::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$caixas);
+    
+    $colecaoMenuAdm[voPesquisaUsuario::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$caixas);
     
     if(isUsuarioExcelentissimo()){			
-			$colecaoMenuAdm[voPesquisaUsuario::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$caixas);
-			
 			$link = "teste.php?";
 			$link = getLinkJanelaAuxiliar($link, true, "TESTE");
 			$colecaoMenuAdm["Página TESTE"] = array(dominioIcones::$ID_ICONE => dominioIcones::$administrador, dominioMenu::$LINK => $link) ;

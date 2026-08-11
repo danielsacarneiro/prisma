@@ -2169,6 +2169,7 @@ function obterIndiceBCB(string $periodoInicio, string $periodoFim, $indice=null)
     }
     
     $variacao_acumulada = ($fatorAcumulado - 1) * 100;
+    //varDumpAdmin($variacao_acumulada);
     $variacao_formatada = number_format($variacao_acumulada, 6, ',', '');
     
     return $variacao_formatada;
@@ -2507,5 +2508,11 @@ function getNmPaginaExecutarOperacao(){
         }
         
         return $sub;
+    }
+    
+    function gerarStringRandomicaUnica($tamanho = 32) {
+        // bin2hex dobra o tamanho dos bytes, então dividimos por 2
+        $bytes = random_bytes(ceil($tamanho / 2));
+        return substr(bin2hex($bytes), 0, $tamanho);
     }
 

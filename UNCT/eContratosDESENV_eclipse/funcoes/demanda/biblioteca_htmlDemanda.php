@@ -2741,7 +2741,7 @@ function getSEIExibicaoPadraoEcontiArray($pArray){
     $labelOpcional=$pArray[3];
     $classlink=$pArray[4];    
     $voDemanda=$pArray[5];
-    $comLinkCopiar=$pArray[6];
+    $comLinkCopiar= getAtributoComoBooleano($pArray[6]);
     $textomouseover=$pArray[7];
     $comDadosSetoresSEI=getAtributoComoBooleano($pArray[8]);
     $arrayDimensoesImagem = $pArray[9];
@@ -2778,6 +2778,17 @@ function getSEIExibicaoPadraoEcontiArray($pArray){
 			$retorno .= "<br>" . getLinkPesquisaVO($voDemanda);
 		}
 		
+		//$comLinkCopiar = isUsuarioAdmin();
+		if($comLinkCopiar){
+		    $seiformatado = formatarSEI($SEI, false);
+		    //varDumpAdmin($seiformatado);
+		    //varDumpAdmin($SEI);		    
+		    //$copiarPEI = getDivHtmlAreaTransferencia("CP", $seiformatado, null, null, null, true, $seiformatado);
+		    $copiarPEI = copiarTextoAreaTransferenciaAlternativo($seiformatado);
+		    
+		    $retorno .= $copiarPEI;
+		}
+		
 		if($comDadosSetoresSEI){		    
 		    $setoresSEI = exibirHTMLSetoresSEI($SEI);
 		    if(isAtributoValido($setoresSEI)){
@@ -2785,10 +2796,6 @@ function getSEIExibicaoPadraoEcontiArray($pArray){
 		    }
 		}
 		
-		/*if($comLinkCopiar){
-			$seiformatado = formatarSEI($SEI, false);
-			$retorno .= copiarTextoAreaTransferencia($seiformatado, $seiformatado . "_copiar");
-		}*/
 	}
 	return $retorno;
 }
@@ -3124,6 +3131,7 @@ function incluirTramitacaoDemandaArray($vodemandaaux, $pArray){
     $registroDemanda=$pArray[0];
     $dbconexao=$pArray[1];
     $comControleTransacao=getAtributoComoBooleano($pArray[2],true);
+    $forcarNAOalterarVOPAI =getAtributoComoBooleano($pArray[3],true);
     $incaracDemandaAdicionar = $pArray[voDemanda::$nmAtrInCaracteristicas];
         
     $cdSetorOrigem=$vodemandaaux->cdSetorOrigem;
@@ -3188,7 +3196,7 @@ function incluirTramitacaoDemandaArray($vodemandaaux, $pArray){
             $arrayNomesAtributosVOPAIAAlterar = voentidade::incluirItemArrayAtributoEspecifico($stdhash);
         }
     }    
-    $dbtram->encaminharDemanda($vodemandaaux, $comControleTransacao, null, true, true, false, $arrayNomesAtributosVOPAIAAlterar);
+    $dbtram->encaminharDemanda($vodemandaaux, $comControleTransacao, null, true, $forcarNAOalterarVOPAI, false, $arrayNomesAtributosVOPAIAAlterar);
     
     return $despacho;
 }
@@ -3536,8 +3544,9 @@ function gerarPublicacaoPDFDemanda($vodemanda) {
         //throw new excecaoGenerica(toString($vocontrato));
         $registrocontrato = consultarDadosContratoSistemasExternos($vocontrato);
         
-        $vodemandatram = $db->geraPDFPublicacaoDemanda($registrodemanda, $registrocontrato, $despachoComplementar);
-        $retorno = getMsgHTMLSucesso ($vodemandatram->textoTram . "<br>Geração da publicação e envio ao SEI realizados com sucesso na tramitação da demanda!" );
+        $array = $db->geraPDFPublicacaoDemanda($registrodemanda, $registrocontrato, $despachoComplementar);
+        $log = $array[0];
+        $retorno = getMsgHTMLSucesso ($log . "<br>Geração da publicação e envio ao SEI realizados com sucesso na tramitação da demanda!" );
     } catch ( Exception $ex ) {
         $retorno = getMsgHTMLErro($ex->getMessage());
     }

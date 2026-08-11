@@ -2549,6 +2549,8 @@ class dbDemanda extends dbprocesso {
                     $arraySituacao = isSituacaoDemandaPublicacaoPermitidaArray($voContratoInfo, $vocontratoatualizado, $arraySistemasExternos);
                     $permiteSitPublicacao = $arraySituacao[0];
                     
+                    //throw new excecaoGenerica($permiteSitPublicacao);
+                    
                     $isDemandaCOMIndicacaoSistemasExternos = isDemandaIndicacaoSistemasExternosValida($vo);
                     $indicarNovamenteTransacao = !$isDemandaCOMIndicacaoSistemasExternos;                    
                     $mantemSituacao = !$permiteSitPublicacao;
@@ -4235,6 +4237,12 @@ class dbDemanda extends dbprocesso {
             throw new excecaoAtributoObrigatorio("Id. Contrato PNCP obrigatório!", null, $vocontratoinfo);            
         }
         
+        $dtPublicacao = $voContrato->dtPublicacao;
+        if(!isAtributoValido($dtPublicacao)){
+            throw new excecaoAtributoObrigatorio("Indicação da data de publicação obrigatória para determinação do arquivo de publicação.");
+        }
+            
+        
         /**** IMPLEMENTACAO DOCUMENTO PUBLICACAO AUTOMATICO ****/
         //caminho onde sera salvo o arquivo a enviar
         $caminhoDestino = getCaminhoCompletoGeracaoArquivoPublicacaoPNCP();
@@ -4285,7 +4293,7 @@ class dbDemanda extends dbprocesso {
             $msg .= $conector . getMsgHTMLSucesso ( "Data '$dtPublicacao' de publicação '$cdFuncaoSistema' incluída no termo." );
         }else{
             $dtPublicacao = getData($dtPublicacao);
-            $msg .= $conector . getMsgHTMLSucesso ( "Termo já publicado em  '$dtPublicacao'." );
+            $msg .= $conector . getMsgHTMLSucesso ( "Termo publicado em  '$dtPublicacao'." );
         }
        
             //observar se aparecem casos em que o contrato foi alterado com o id mas nao houve atualizacao da tramitacao da demanda
@@ -4293,8 +4301,7 @@ class dbDemanda extends dbprocesso {
             //na funcao abaixo o $msgSE ja eh incluida na string retorno que vai para o log do vo exibido na tela
             $vodemandaaux = $vodemanda->getNovaTramitacao();
             $vodemandaaux->cdSetorOrigem = $vodemanda->cdSetorAtual;
-            $vodemandaaux->cdSetorDestino = $vodemanda->cdSetorAtual;
-            $vodemandaaux->textoTram = $msg;
+            $vodemandaaux->cdSetorDestino = $vodemanda->cdSetorAtual;            
             $vodemandaaux->cdPessoaRespUNCT = $vodemanda->cdPessoaRespUNCT;
             $vodemandaaux->cdPessoaRespApoio = $vodemanda->cdPessoaRespApoio;
             if($sucessoDoc){
@@ -4302,20 +4309,26 @@ class dbDemanda extends dbprocesso {
                     //se gerou doc com sucesso, seleciona pra envio a demanda
                     $vodemandaaux->inCaracteristicas = array(dominioCaracteristicasDemandaTram::$CD_ENVIAR_DOC_SEI, dominioCaracteristicasDemandaTram::$CD_ENVIAR_DOC_SEI_REGISTRO);
                     $vodemandaaux->voDoc = $vodoc;
+                    
+                    $vodemandaaux->situacao = dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_EM_ANDAMENTO;
+                    $msg .= "<br>Situação da demanda alterada para " . dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_EM_ANDAMENTO;
+                    $alterarDemanda = true;
                 }else{
                     $log .= "Servidor TREINAMENTO: Sem envio de documento ao SEI";
                 }
                 
                 $vodemandaaux->inEnvioEmailApoio = true;
             }
+            
+            $vodemandaaux->textoTram = $msg;
                         
-            $arraytram = array($registrodemanda, $this, false);
+            $arraytram = array($registrodemanda, $this, false, !$alterarDemanda);
 
             $log .= incluirTramitacaoDemandaArray($vodemandaaux, $arraytram);
             $vodemanda->acrescentarMsgComplementarRetornoTela($log . "<BR>");
             $vodemanda->acrescentarMsgComplementarDeUmVO($vodemandaaux);
         
-        return array($msg, $arraydoc);
+            return array($log, $arraydoc);
     }
     
 }
