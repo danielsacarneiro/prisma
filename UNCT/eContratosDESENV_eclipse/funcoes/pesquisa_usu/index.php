@@ -13,7 +13,7 @@ $titulo = "CONSULTAR " . $vo::getTituloJSP();
 setCabecalho($titulo);
 
 $filtro  = new filtroManterPesquisaUsuario();
-$filtro = filtroManter::verificaFiltroSessao($filtro);
+filtroManter::verificaFiltroSessaoReferencia($filtro);
 if(!isAtributoValido($filtro->cdOrdenacao)){
 	$filtro->cdOrdenacao = constantes::$CD_ORDEM_DECRESCENTE;
 }
@@ -162,20 +162,30 @@ inserirInputsFormConsultar($numTotalRegistros);
                   <TH class="headertabeladados" width="1%">&nbsp;&nbsp;X</TH>
                     <TH class="headertabeladados" width="1%">Sq</TH>
                     <TH class="headertabeladados" width="1%">Score</TH>
-                    <TH class="headertabeladados" >Hash</TH>
-                    <TH class="headertabeladados" nowrap>Cd/Ano.Demanda</TH>
+                    <TH class="headertabeladados" >Hash</TH>                    
+                    <?php
+                    $isusuadmin = isUsuarioAdmin();
+                    $colspan=5;
+                    $coluna = "<TH class='headertabeladados'>Demanda</TH>";
+                    if(!$isusuadmin){
+                        $colspan=4;
+                        $coluna = "";                        
+                    }
+                    echo $coluna;
+                    ?>
                     <TH class="headertabeladados" nowrap>Data</TH>
                 </TR>
                 <?php								
-                if (is_array($colecao))
+                if (is_array($colecao)){
                         $tamanho = sizeof($colecao);
-                else 
+                }else 
                         $tamanho = 0;
-                $colspan=5;
+                
                 if($isHistorico){
                 	$colspan++;
                 }
-                        
+                    
+                $arrayNotas=array();
                 for ($i=0;$i<$tamanho;$i++) {
                 	$registrotemp = $colecao[$i];
                         $voAtual = new voPesquisaUsuario();
@@ -187,7 +197,10 @@ inserirInputsFormConsultar($numTotalRegistros);
                             $codigoDemanda = $voAtual->vodemanda->getLinkPesquisa(array($registrotemp, true, false));
                         }
                         
-                        "PRA LEMBRAR " . varDumpAdmin($registrotemp[filtroManterPesquisaUsuario::$NmColNumTotalAvaliacoes]);
+                        //"PRA LEMBRAR " . varDumpAdmin($registrotemp[filtroManterPesquisaUsuario::$NmColNumTotalAvaliacoes]);
+                        if(!isset($arrayNotas[$voAtual->score])){
+                            $arrayNotas[$voAtual->score] = $registrotemp[filtroManterPesquisaUsuario::$NmColNumQTDPorScore];
+                        }
                         
                 ?>
                 <TR class="dados" <?=getJSLinhaSelecionarRegistro($voAtual)?>>
@@ -197,11 +210,35 @@ inserirInputsFormConsultar($numTotalRegistros);
                     <TD class="tabeladados" width="1%" nowrap><?php echo complementarZerosAEsquerda($voAtual->sq);?></TD>
                     <TD class="tabeladados"><?=dominioPesquisaSatisfacao::getDescricao($voAtual->score)?></TD>
                     <TD class="tabeladados"><?php echo $voAtual->cdHash;?></TD>
-                    <TD class="tabeladados"><?=$codigoDemanda;?></TD>
+                    <?php
+                    $coluna = "<TD class='tabeladados'>$codigoDemanda</TD>";
+                    if(!$isusuadmin){
+                        $coluna = "";                        
+                    }
+                    echo $coluna;
+                    ?>
                     <TD class="tabeladados" nowrap><?php echo getDataHora($voAtual->dhInclusao);?></TD>
                 </TR>					
                 <?php
-				}				
+				}		
+				
+				if(!isColecaoVazia($arrayNotas)){
+				    $nmimagem = "pesq.satisfacao/";
+				    $extensao = ".png";
+				    $arrayLabel = dominioPesquisaSatisfacao::getColecao();
+				    				    
+				    foreach ($arrayNotas as $nota => $qtd){
+				        $linkpesquisa = "#";
+				        $nmimagemcompleta = $nmimagem . $nota . $extensao;
+				        $arrayimgpesquisa = array("", $nmimagemcompleta, null, $arrayLabel[$i], null, false, true);
+				        $arrayimgpesquisa[8] = array(20,20);				        
+				        $htmlnota .= getImagemLinkArray($arrayimgpesquisa) . (100*$qtd/$numTotalRegistros) . "% ";				        
+				    }
+				    //$htmlnota = getTextoHTMLNegrito($htmlnota);
+				    
+				    $htmlnota = getTextoHTMLNegrito("Situação atual ") .$htmlnota;
+				    echo $htmlnota;
+				}				 
                 ?>
                 <TR>
                     <TD class="tabeladadosalinhadocentro" colspan=12><?=$paginacao->criarLinkPaginacaoGET()?></TD>
@@ -211,7 +248,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                 </TR>
                 <TR>
                     <TD class="totalizadortabeladadosalinhadodireita" colspan=12>Total de registro(s): <?=$numTotalRegistros?></TD>
-                </TR>				
+                </TR>
             </TBODY>
         </TABLE>
         </DIV>
@@ -232,11 +269,11 @@ inserirInputsFormConsultar($numTotalRegistros);
                             		constantes::$CD_FUNCAO_EXCLUIR,                            		
                                     constantes::$CD_FUNCAO_ALTERAR,
                             );                            
-                            echo getBotoesRodapeComRestricao($arrayBotoesARemover, true, null, $voAtualFila);                            
+                            //echo getBotoesRodapeComRestricao($arrayBotoesARemover, true, null, $voAtual);                            
                             ?>
                             </TD>
                             <?php
-                            echo "<TD class='botaofuncao'>". getBotaoAlterar(false, null, $voAtualFila) . "</TD>";
+                            //echo "<TD class='botaofuncao'>". getBotaoAlterar(false, null, $voAtual) . "</TD>";
                             ?>                                                        
                          </TR>
                          </TABLE>

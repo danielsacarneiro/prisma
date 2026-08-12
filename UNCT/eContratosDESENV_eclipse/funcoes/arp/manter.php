@@ -355,7 +355,17 @@ function iniciar(){
 	            }
 	            echo getTagHTMLDIV(voARP::$ID_REQ_PROXIMO_SQ);
 			    ?>			    
-	        </TR>                          		
+	        </TR>  
+			<TR>
+		        <TH class="campoformulario" nowrap width="1%"><?=getHTMLTextoSpan("PNCP.Id")?>:</TH>
+		        <TD class="campoformulario" colspan=3>
+	            <?php	          
+	            $isDetalhamento = false;
+	            $arrayCampoPNCP = array(voARP::$nmAtrIdARP_PNCP,voARP::$nmAtrIdARP_PNCP
+	                , $vo->idARPPNCP, constantes::$CD_CLASS_CAMPO_NAO_OBRIGATORIO, 35, 35, true, $isDetalhamento, " required ");
+	                echo getInputTextArray($arrayCampoPNCP);
+			    ?>			    
+	        </TR>                                		
 			<TR>
 		        <TH class="campoformulario" nowrap width="1%">P.L.:</TH>
 		        <TD class="campoformulario" colspan=3>		        
@@ -364,7 +374,7 @@ function iniciar(){
 		        getCampoDadosProcLicitatorioArray($arrayParamPL);
 				?>
 	        </TR>                          		
-<TR>
+			<TR>
             <TH class="campoformulario" width="1%" nowrap>Contratada:</TH>
             <TD class="campoformulario" colspan=3>
             <?php
@@ -479,7 +489,7 @@ function iniciar(){
 						voARP::$nmAtrDtVigenciaFim,
 						voARP::$nmAtrARP,
 						voDemanda::$nmAtrAno,
-						voDemanda::$nmAtrCd,
+						voDemanda::$nmAtrCd,				        
 				);
 				
 				echo "<br>".getInputCampoCheckResponsabilidade($pArrayResponsabilidade);

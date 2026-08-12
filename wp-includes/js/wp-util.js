@@ -36,11 +36,18 @@ window.wp = window.wp || {};
 			};
 
 		return function ( data ) {
+<<<<<<< HEAD
 			var el = document.querySelector( 'script#tmpl-' + id );
 			if ( ! el ) {
 				throw new Error( 'Template not found: ' + '#tmpl-' + id );
 			}
 			compiled = compiled || _.template( $( el ).html(), options );
+=======
+			if ( ! document.getElementById( 'tmpl-' + id ) ) {
+				throw new Error( 'Template not found: ' + '#tmpl-' + id );
+			}
+			compiled = compiled || _.template( $( '#tmpl-' + id ).html(),  options );
+>>>>>>> refs/remotes/econti/principal
 			return compiled( data );
 		};
 	});

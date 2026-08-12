@@ -463,6 +463,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			}
 
 			foreach ( $query_result as $post ) {
+<<<<<<< HEAD
 				if ( 'edit' === $request['context'] ) {
 					$permission = $this->check_update_permission( $post );
 				} else {
@@ -470,6 +471,9 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 				}
 
 				if ( ! $permission ) {
+=======
+				if ( ! $this->check_read_permission( $post ) ) {
+>>>>>>> refs/remotes/econti/principal
 					continue;
 				}
 

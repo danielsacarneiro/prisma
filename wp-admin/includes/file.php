@@ -1901,11 +1901,14 @@ function _unzip_file_pclzip( $file, $to, $needed_dirs = array() ) {
 			continue;
 		}
 
+<<<<<<< HEAD
 		// Don't extract invalid files:
 		if ( 0 !== validate_file( $file['filename'] ) ) {
 			continue;
 		}
 
+=======
+>>>>>>> refs/remotes/econti/principal
 		$uncompressed_size += $file['size'];
 
 		$needed_dirs[] = $to . untrailingslashit( $file['folder'] ? $file['filename'] : dirname( $file['filename'] ) );

@@ -463,6 +463,9 @@ class filtroManterContratoInfo extends filtroManter {
 		$strtemp .= ")";*/
 		
 		$strtemp = "$nmtabgestor." . vopessoa::$nmAtrEmail . " LIKE '%$email%'";
+		$strtemp .= " OR " . voContratoInfo::$nmAtrEmailsAlternativosGestao . " LIKE '%$email%'";
+		
+		$strtemp = "($strtemp)";
 		
 		return $strtemp;
 	}

@@ -72334,6 +72334,7 @@ function Badge({
 
 
 
+<<<<<<< HEAD
 
 const privateApis = {};
 lock(privateApis, {
@@ -72344,6 +72345,16 @@ lock(privateApis, {
   Menu: menu_Menu,
   kebabCase: kebabCase,
   withIgnoreIMEEvents: withIgnoreIMEEvents,
+=======
+const privateApis = {};
+lock(privateApis, {
+  __experimentalPopoverLegacyPositionToPlacement: positionToPlacement,
+  ComponentsContext: ComponentsContext,
+  Tabs: Tabs,
+  Theme: theme,
+  Menu: menu_Menu,
+  kebabCase: kebabCase,
+>>>>>>> refs/remotes/econti/principal
   Badge: badge
 });
 

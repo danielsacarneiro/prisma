@@ -287,6 +287,7 @@ function setTituloPaginaPorNivel($titulo, $qtdNiveisAcimaEmSeEncontraPagina, $nm
 	    $pastaCSS = getURLServidorSistema(). "/lib/css/";
 	}
 	
+	$html .= "\n<LINK href='" . $pastaCSS . "econti_novo.css' rel='stylesheet' type='text/css'>\n";
 	$html .= "\n<LINK href='" . $pastaCSS . "sefaz_pe.css' rel='stylesheet' type='text/css'>\n";
 	$html .= "\n<LINK href='" . $pastaCSS . "econti3_all.css' rel='stylesheet' type='text/css'>\n";
 	$html .= "\n<LINK href='" . $pastaCSS . "econti3_bootstrap.css' rel='stylesheet' type='text/css'>\n";
@@ -367,7 +368,7 @@ function setCabecalhoPorNivel($titulo, $qtdNiveisAcimaEmSeEncontraPagina, $mail 
 		$imagemSair = "<img  title='Sair' src='" . $pastaImagens . "logout.gif' width='25' height='20'>";
 		$imagemWordPress = "<img  title='WORDPRESS' src='" . $pastaImagens . "w-logo-white.png' width='25' height='20'>";
 		$imagemMetabase = "<img  title='Metabase' src='" . $pastaImagens . "metabase.png' width='25' height='20'>";
-		$imagemQlik = "<img  title='Qlik' src='" . $pastaImagens . "qliksense.png' width='25' height='20'>";
+		$imagemQlik = "<img  title='Dashboard' src='" . $pastaImagens . "qliksense.png' width='25' height='20'>";
 		
 		//$imagemSefaz = "<img id=imgLogotipoSefaz src='" . $pastaImagens . "marca_sefaz.png' alt='SEFAZ-PE'>";		
 	}else{		
@@ -387,9 +388,11 @@ function setCabecalhoPorNivel($titulo, $qtdNiveisAcimaEmSeEncontraPagina, $mail 
 		if (isUsuarioAdmin()) {
 			$linkmenu .= "<a href='http://$nmServidor/wordpress/wp-admin/' target='_blank'>$imagemWordPress</a> $linkmenuAntigo ";
 			//$linkmenu .= "<a href='http://$nmServidor:3000' target='_blank'>$imagemMetabase</a>";
-			$linkQlikSenseEconti = "https://infonegocio.sefaz.pe.gov.br/sense/app/672dadec-db02-45d6-9e18-c6b1bb2d9347";
-			$linkmenu .= "<a href='$linkQlikSenseEconti' target='_blank'>$imagemQlik</a>";			
-		}		
+			//$linkQlikSenseEconti = "https://infonegocio.sefaz.pe.gov.br/sense/app/672dadec-db02-45d6-9e18-c6b1bb2d9347";
+		}
+		
+		$linkQlikSenseEconti = $pastaMenu . "dashboard.php";
+		$linkmenu .= "<a href='$linkQlikSenseEconti' target='_blank'>$imagemQlik</a>";		
 	}
 		
 	$letreiro = exibirMensagemTemporaria();
@@ -911,8 +914,11 @@ function getBotoesRodapeManter() {
 
 function getBotoesRodapeComRestricao($arrayBotoesARemover, $restringeBotaoSemValidarPermissao = false, $arrayBotoesImprimirLupa=null, $voentidade=null) {	
 	// o administrador pode ver todos os botoes
-	//$usuarioLogadoTemPermissao = dominioPermissaoUsuario::isAdministrador ( getColecaoPermissaoUsuarioLogado () );
-	$usuarioLogadoTemPermissao = dominioPermissaoUsuario::isUsuarioPermissaoIntermediaria();
+	//$usuarioLogadoTemPermissao = dominioPermissaoUsuario::isAdministrador ( getColecaoPermissaoUsuarioLogado () );	
+	$dadosUsuLogado = getDadosUsuarioLogado();
+	$idusu = $dadosUsuLogado->ID;
+	$isUsuVisitante = isUsuarioVisitante($idusu);
+	$usuarioLogadoTemPermissao = dominioPermissaoUsuario::isUsuarioPermissaoIntermediaria($dadosUsuLogado);
 	
 	// falta fazer para os outros botoes
 	$temIncluir = exibeBotao ( $arrayBotoesARemover, constantes::$CD_FUNCAO_INCLUIR, $usuarioLogadoTemPermissao, $restringeBotaoSemValidarPermissao );
@@ -1016,6 +1022,9 @@ function getBotoesRodapeComRestricao($arrayBotoesARemover, $restringeBotaoSemVal
 		$html .= "<TD class='botaofuncao'>" . getBotaoFechar () . "</TD>\n";
 	
 	$html .= getRodape ();
+	if($isUsuVisitante){
+	    $html .= getMsgHTMLSucesso("*Logue no sistema para ter acesso à mais funções.");
+	}
 	
 	return $html;
 }
@@ -1051,19 +1060,19 @@ function getLinkPesquisaArray($pArray) {
 	return getImagemLink ( "javascript:" . $jsOpcional . "abrirJanelaAuxiliar('" . $link . "',true, false, false);\" ",  $imagem);
 }
 
-function getLinkPesquisaJS($link, $jsOpcional=null, $imagem = "lupa.png", $isLinkServidorCompleto=false, $isJanelaAuxiliar=true) {    
+function getLinkPesquisaJS($link, $jsOpcional=null, $imagem = "lupa.png", $isLinkServidorCompleto=false, $isJanelaAuxiliar=true, $pcomMsgSemContextoSessao=true) {    
     
     if(is_string($isJanelaAuxiliar)){
         $js = "getChamadaLinkJS('" . $link . "',true, '_blank');";
     }else if($isJanelaAuxiliar){
-        $js = "abrirJanelaAuxiliar('" . $link . "',true, false, false);";
+        $js = "abrirJanelaAuxiliar('" . $link . "',true, false, false, true, " . getAtributoBooleanoComoString($pcomMsgSemContextoSessao, true) .");";
     }    
     //return getImagemLink ( "javascript:" . $jsOpcional . "abrirJanelaAuxiliar('" . $link . "',true, false, false);\" ",  $imagem, 'lnkFramework', null, null, false, $isLinkServidorCompleto);
     return getImagemLink ( "javascript:" . $jsOpcional . "$js\" ",  $imagem, 'lnkFramework', null, null, false, $isLinkServidorCompleto);
 }
 
-function getLinkPesquisa($link, $imagem = "lupa.png", $isLinkServidorCompleto=false, $isJanelaAuxiliar=true) {
-    return getLinkPesquisaJS($link, null, $imagem, $isLinkServidorCompleto, $isJanelaAuxiliar);
+function getLinkPesquisa($link, $imagem = "lupa.png", $isLinkServidorCompleto=false, $isJanelaAuxiliar=true, $pcomMsgSemContextoSessao=true) {
+    return getLinkPesquisaJS($link, null, $imagem, $isLinkServidorCompleto, $isJanelaAuxiliar, $pcomMsgSemContextoSessao);
 }
 
 /**
@@ -1086,7 +1095,7 @@ function getURLPesquisaVO($voEntidade, $nmPagina=null, $caminhoWebCompleto=false
 		    $nmPagina = getNmPaginaLinkVO($voEntidade);
 		}
 		
-		$url = "../".$voEntidade->getNmTabela();
+		$url = getPastaFuncoes() . $voEntidade->getNmTabela();
 		if($caminhoWebCompleto){
 		    $url = getCaminhoServidorFuncoes() . $voEntidade->getNmTabela();
 		}		
@@ -1215,6 +1224,7 @@ function getImagemLinkArray($array) {
 	$isLinkServidorCompleto = getAtributoComoBooleano($array[7]);	
 	$arrayDimensoesImagem = $array[8];
 	$classImagem = $array[9];
+	$comMsgJSContextoSessao = getAtributoBooleanoComoString(getAtributoComoBooleano($array[10],true), true);
 	//$jscript = $array[9];
 	
 	if(isAtributoValido($legenda)){
@@ -1237,7 +1247,7 @@ function getImagemLinkArray($array) {
 	        $href = "javascript:getChamadaLinkJS('" . $href . "',true, '_blank');";
 	    }
 	}else if($isJanelaAuxiliar){
-		$href = "javascript:abrirJanelaAuxiliar('" . $href . "',true, false, false);";
+		$href = "javascript:abrirJanelaAuxiliar('" . $href . "',true, false, false, true, $comMsgJSContextoSessao);";
 	}
 	
 	$width=20;
@@ -2523,18 +2533,21 @@ function getTextoHTMLDestaqueAmarelo($texto, $cor="black"){
 }
 
 function getTextoHTMLDestacado($texto, $cor="red", $sublinhado = true, $cordefundo=null){
-	$retorno = $texto;
-
-	if($cor != constantes::$CD_OPCAO_SEM_COR){
-		$retorno = "<font color='$cor'>".getTextoHTMLNegrito($retorno) ."</font>";
-		if($sublinhado){
-			$retorno = "<u>$retorno</u>";
-		}		
-	}
-	
-	if($cordefundo != null){
-		$retorno = "<mark>$retorno</mark>";
-	}	
+    if(isAtributoValido($texto)){
+        $retorno = $texto;
+        
+        if($sublinhado){
+            $retorno = "<u>$retorno</u>";
+        }
+        
+        if($cor != constantes::$CD_OPCAO_SEM_COR){
+            $retorno = "<font color='$cor'><b>$retorno</b></font>";
+        }
+        
+        if($cordefundo != null){
+            $retorno = "<mark>$retorno</mark>";
+        }
+    }	
 		
 	return $retorno;
 }
@@ -2576,10 +2589,43 @@ function copiarTextoAreaTransferencia($texto, $nmInputTextoTransf=null){
 	$html .= $linkcopiar;
 
 	return $html;
+}  
+
+function copiarTextoAreaTransferenciaAlternativo($texto) {
+    // Escapa a string para segurança contra XSS e quebras de sintaxe no JS
+    //$textoSeguro = htmlspecialchars($texto, ENT_QUOTES, 'UTF-8');
+    //$textoJson = json_encode($texto);
+    
+    // Cria o link HTML com o evento onclick chamando a API do Clipboard
+    //echo "<a href='#' onclick='navigator.clipboard.writeText($textoJson); alert(\"Copiado: " . $textoSeguro . "\"); return false;'>{$textoSeguro}</a>";
+    
+    $funcaojs = getFuncaoJSexecutarOperacao("copiarStringParaAreaTransferencia('$texto')");
+    $arraylinkcopiarNMfisico = array("javascript:$funcaojs;"
+            , "copiar.doc.png"
+            , null
+            , "Copiar"
+            , null
+            , false);
+    $arraylinkcopiarNMfisico[8] = array(15,15);
+    $linkcopiar = getImagemLinkArray ($arraylinkcopiarNMfisico);
+    
+    $html .= $linkcopiar;
+    
+    return $html;
+    
 }
 
-function getDivHtmlAreaTransferencia($dsBotao, $idInputOrigem, $jsBotao=null, $nmDiv=null, $nmInputTextoTransf=null, $comimagemlink = false){
+function getDivHtmlAreaTransferencia($dsBotao, $idInputOrigem, $jsBotao=null, $nmDiv=null, $nmInputTextoTransf=null, $comimagemlink = false, $valorInputOpcionalACopiar=null){
+    
+    //prioriza o valorinputaadicionar pq se ele for passado, eh pra gerar o input hidden que sera copiado
+    if(isAtributoValido($valorInputOpcionalACopiar)){
+        $stringIdram = "_" . gerarStringRandomicaUnica(16);
+        //cria um input de mesmo id com o valor a copiar
+        $idInputOrigem = $valorInputOpcionalACopiar .  $stringIdram;     
+        $html .= getInputHidden($idInputOrigem, $idInputOrigem, $valorInputOpcionalACopiar);
+    }        
 		
+    $constTextoTransferir = "textotransf_";
 	if(!isAtributoValido($nmDiv)){
 		//$nmDiv = constantes::$ID_DIV_AREA_TRANSFERENCIA;
 		$nmDiv = "div_$idInputOrigem";
@@ -2587,8 +2633,9 @@ function getDivHtmlAreaTransferencia($dsBotao, $idInputOrigem, $jsBotao=null, $n
 	
 	if(!isAtributoValido($nmInputTextoTransf)){
 		//$nmInputTextoTransf = constantes::$ID_INPUT_AREA_TRANSFERENCIA;
-		$nmInputTextoTransf = "textotransf_$idInputOrigem";
+	    $nmInputTextoTransf = $constTextoTransferir . $idInputOrigem;
 	}
+		
 	
 	if(!$comimagemlink){
 		if($jsBotao == null){
@@ -2597,12 +2644,12 @@ function getDivHtmlAreaTransferencia($dsBotao, $idInputOrigem, $jsBotao=null, $n
 		$botao = getBotaoValidacaoAcesso(getIdBotaoHTMLPorChave($idInputOrigem), $dsBotao, null, false, true, true, true, $jsBotao); 
 	}else{
 		$arraylinkcopiarNMfisico = array("javascript:copiarParaAreaTransferencia('$idInputOrigem','$nmDiv','$nmInputTextoTransf');\""
-				, "copiar.png"
+				, "copiar.doc.png"
 				, null
-				, "Copiar.Nome.Arquivo"
+				, "Copiar"
 				, null
 				, false);
-		$arraylinkcopiarNMfisico[8] = array(10,15);
+		$arraylinkcopiarNMfisico[8] = array(15,15);
 		$linkcopiar = getImagemLinkArray ($arraylinkcopiarNMfisico);
 		
 		$botao = $linkcopiar;		
@@ -2610,8 +2657,8 @@ function getDivHtmlAreaTransferencia($dsBotao, $idInputOrigem, $jsBotao=null, $n
 	
 	$conteudoDiv = getInputTextArea($nmInputTextoTransf, $nmInputTextoTransf, "");
 	//varDumpAdmin($conteudoDiv);
-	$html = getDivHtmlExpansivel($nmDiv, $conteudoDiv, false, $class = 'campoformulario', $corTexto="black", false); 
-	$html .= $botao;	
+	$html .= getDivHtmlExpansivel($nmDiv, $conteudoDiv, false, 'campoformulario', "black", false); 
+	$html .= $botao;
 	
 	return $html;
 }
@@ -3144,8 +3191,11 @@ function getInputTextArray($array){
 	    $valueCDTela = constantes::$DS_OPCAO_NENHUM;;
 	}	
 		
-	if($isdetalhamento){	    
-	    $retorno = getDetalhamentoHTML("", "", $valueCDTela);
+	if($isdetalhamento){
+	    if(!isAtributoValido($tam)){
+	        $tam = strlen($valueCD);
+	    }
+	    $retorno = getDetalhamentoHTML("", "", $valueCDTela, $tam);
 	    $retorno .= getInputHidden($idCd, $nmCd, $valueCD);				
 	}else{
 		if($comCampoOpcaoNenhumCheckBox){
@@ -3669,4 +3719,8 @@ function parseSize($size) {
         return round($size * pow(1024, stripos('bkmgtpezy', $unit[0])));
     }
     return round($size);
+}
+
+function getFuncaoJSexecutarOperacao($funcaojs){
+    return "realizarOperacao(() => $funcaojs);";
 }

@@ -168,7 +168,9 @@ function truncarStringHTMLArray($pArray){
 	$complementoEspecifico= $pArray[7];
 	
 	//$arrayParam = array(null, $gestor, 15, true, false, "", 2);	
-	$retorno = mb_substr($string, 0, $tamMAximo+0);
+	//$retorno = mb_substr($string, 0, $tamMAximo+0);
+	$retorno = subStringComPadraoEvitavel($string, 0, $tamMAximo+0);
+
 	//echoo("PALAVRA:$string - PARCIAL: $retorno MAX: $tamMAximo TAM: " .strlen($string));
 	$truncou = strlen($retorno) < strlen($string);
 
@@ -1574,6 +1576,19 @@ function isUsuarioExcelentissimo(){
 	return getIdUsuarioLogado() == 1;
 }
 
+/**
+ * 
+ * @return WP_User
+ */
+function getDadosUsuarioLogado() {
+    /** @var WP_User $current_user */
+    $current_user = wp_get_current_user ();
+    return $current_user;
+}
+/**
+ * @deprecated
+ * @return string[]
+ */
 function getColecaoPermissaoUsuarioLogado() {
 	$current_user = wp_get_current_user ();
 	$permissao_user = $current_user->roles;
@@ -1604,8 +1619,12 @@ function getIdUsuarioLogado() {
 function temPermissao($cdFuncaoBotao) {
 	return temPermissaoPorFuncao ( $cdFuncaoBotao, false );
 }
-function isUsuarioAdmin() {
-	return dominioPermissaoUsuario::isAdministrador (getColecaoPermissaoUsuarioLogado());
+function isUsuarioLogadoPorCodigoPermissao($cd) {
+    return current_user_can($cd);
+}
+function isUsuarioAdmin() { 
+    return isUsuarioLogadoPorCodigoPermissao(dominioPermissaoUsuario::$cd_usuario_admin);
+    //return dominioPermissaoUsuario::isAdministrador (getColecaoPermissaoUsuarioLogado());
 }
 
 function isUsuarioRodaImportacao() {
@@ -1756,6 +1775,9 @@ function getVlTotalArrayOuValor($arraybi){
 	return $retorno;
 }
 
+function compararFloats2Decimos($float1, $float2) {
+    return compararFloats($float1, $float2, constantes::$NUM_DECIMAL_TOLERANCIA);    
+}
 /**
  * retorna 0 se igual (abaixo da tolerancia)
  * retorna 1 se o primeiro é maior
@@ -2101,7 +2123,9 @@ function obterIpcaPorPeriodo(string $periodoInicio, string $periodoFim): ?string
  */
 function obterIndiceBCB(string $periodoInicio, string $periodoFim, $indice=null): ?string {
     if(isAtributoValido($indice)){
+        //varDumpAdmin($indice);
         $indicecalc = dominioIndiceReajuste::getCodigoBCBApi($indice);
+        //varDumpAdmin($indicecalc);
     }else{
         throw new excecaoAtributoObrigatorio("Informe o índice a ser calculado pelo BCB.");
     }
@@ -2147,6 +2171,7 @@ function obterIndiceBCB(string $periodoInicio, string $periodoFim, $indice=null)
     }
     
     $variacao_acumulada = ($fatorAcumulado - 1) * 100;
+    //varDumpAdmin($variacao_acumulada);
     $variacao_formatada = number_format($variacao_acumulada, 6, ',', '');
     
     return $variacao_formatada;
@@ -2156,14 +2181,16 @@ function obterIndiceBCB(string $periodoInicio, string $periodoFim, $indice=null)
 function getTxObservacaoIndiceReajuste($indicereajuste, $periodo_inicio, $periodo_fim, $vlIncluirObs=null){
     /*$periodo_inicio = '202403'; // Abril de 2024
     $periodo_fim = '202503';   // Março de 2025*/
+    $indicecalc = dominioIndiceReajuste::getCodigoBCBApi($indicereajuste);
     if(isAtributoValido($periodo_inicio) && isAtributoValido($periodo_fim)){
         try {
             $valor_porcentagem = obterIndiceBCB($periodo_inicio, $periodo_fim, $indicereajuste);
             if ($valor_porcentagem !== null) {
-                $retorno = "<br>## Resultado do IPCA Acumulado 📈\n";
+                $dsindice = dominioIndiceReajuste::getDescricao($indicereajuste);
+                $retorno = "<br>## Resultado do $dsindice Acumulado 📈\n";
                 $retorno .= "Período: $periodo_inicio a  $periodo_fim \n";
                 $retorno .=  "<br>Variação Acumulada: **{$valor_porcentagem}**\n";
-                $retorno .=  "<br>Consulta realizada em: ". constantes::getURLIndiceReajusteBCB($periodo_inicio, $periodo_fim);
+                $retorno .=  "<br>Consulta realizada em: ". constantes::getURLIndiceReajusteBCB($periodo_inicio, $periodo_fim, $indicecalc);
                 
                 if(isAtributoValido($vlIncluirObs)){
                     $retorno .= "<BR><BR>Pode diferir do valor informado $vlIncluirObs %";
@@ -2376,5 +2403,120 @@ function imprimirTraceCompleto($executar=true) {
     }
 }
 
+/**
+ * Serve para levantar ou nao a excecao validando se o sistema externo está ativado pela flag
+ * @param Exception $ex
+ * @param boolean $flag
+ * @param voentidade $voOpcionalMsgTelaRetorno
+ */
+function levantaExcecaoValidacao($ex, $flag, $voOpcionalMsgTelaRetorno=null){    
+    if($flag){
+        throw $ex;
+    }elseif($voOpcionalMsgTelaRetorno != null){
+        $voOpcionalMsgTelaRetorno->acrescentarMsgComplementarRetornoTela($ex->getMessage());
+    }
+}
 
+/**
+ * 
+ * @param Exception $ex
+ * @param boolean $flag
+ * @param voentidade $voOpcionalMsgTelaRetorno
+ * @deprecated
+ */
+function levantaExcecaoValidacaoSistemaExterno($ex, $flag, $voOpcionalMsgTelaRetorno=null){
+    return levantaExcecaoValidacao($ex, $flag, $voOpcionalMsgTelaRetorno);
+}
+
+function isOpcaoNenhum($cd){
+    return $cd == constantes::$CD_OPCAO_NENHUM || $cd == constantes::$CD_OPCAO_NENHUM_INTEIRO;
+}
+
+function getNmPaginaExecutarOperacao(){
+    return constantes::$NM_FUNCAO_EXECUTAR_OPERACAO . ".php";
+}
+
+    /**
+     * Realiza um mb_substr seguro que impede a quebra de múltiplos padrões estáticos
+     * e evita cortar qualquer tag HTML dinâmica (como <font color='...'>) pela metade.
+     *
+     * @param string $string    A string original.
+     * @param int    $start     Posição inicial do corte.
+     * @param int    $length    Comprimento desejado.
+     * @param array  $patterns  Lista de padrões estáticos (ex: ['</mark>', '</a>']).
+     * @return string           A substring tratada e segura.
+     */
+    function subStringComPadraoEvitavel($string, $start, $length, array $patterns = []) {
+        // 1. Faz o corte inicial padrão exigido
+        $sub = mb_substr($string, $start, $length);
+        
+        // Se o texto cortado for menor que o comprimento solicitado, não há risco de quebra
+        if (mb_strlen($sub) < $length) {
+            return $sub;
+        }
+        
+        $cut_index = $start + $length; // Ponto exato do corte na string original
+        $extensao_estatica = 0;
+        
+        // 2. PROTEÇÃO 1: Trata os padrões fixos enviados no array
+        $patterns = array_filter($patterns);
+        if (!empty($patterns)) {
+            foreach ($patterns as $pattern) {
+                $pattern_len = mb_strlen($pattern);
+                for ($i = max(0, $cut_index - $pattern_len + 1); $i < $cut_index; $i++) {
+                    $janela = mb_substr($string, $i, $pattern_len);
+                    if ($janela === $pattern) {
+                        $extensao_necessaria = ($i + $pattern_len) - $cut_index;
+                        if ($extensao_necessaria > $extensao_estatica) {
+                            $extensao_estatica = $extensao_necessaria;
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+        
+        // Se houve ajuste pelos padrões estáticos, atualizamos temporariamente o ponto de corte
+        $cut_index += $extensao_estatica;
+        
+        // 3. PROTEÇÃO 2: Evita quebrar QUALQUER tag HTML pela metade (dinâmica ou estática)
+        // Pegamos um pedaço do texto antes do ponto de corte para analisar se existe uma tag aberta
+        $texto_anterior = mb_substr($string, 0, $cut_index);
+        
+        // Captura o último caractere '<' e verifica se há um '>' após ele.
+        // Se não houver '>', significa que o corte caiu no meio de uma tag.
+        $ultima_abertura = mb_strrpos($texto_anterior, '<');
+        $ultimo_fechamento = mb_strrpos($texto_anterior, '>');
+        
+        // Se a última abertura '<' veio DEPOIS do último fechamento '>', a tag está partida ao meio!
+        if ($ultima_abertura !== false && ($ultimo_fechamento === false || $ultima_abertura > $ultimo_fechamento)) {
+            
+            // Buscamos o restante da string a partir do ponto de corte
+            $texto_restante = mb_substr($string, $cut_index);
+            
+            // Localiza onde está o fechamento '>' mais próximo no texto restante
+            $posicao_fechamento_restante = mb_strpos($texto_restante, '>');
+            
+            if ($posicao_fechamento_restante !== false) {
+                // Calcula a extensão necessária para incluir o resto da tag dinâmica até o '>'
+                $extensao_dinamica = $posicao_fechamento_restante + 1;
+                
+                // Retorna o corte final com todas as proteções aplicadas
+                return mb_substr($string, $start, ($cut_index - $start) + $extensao_dinamica);
+            }
+        }
+        
+        // Se nenhuma tag dinâmica foi partida, aplica apenas o ajuste estático (se houver)
+        if ($extensao_estatica > 0) {
+            return mb_substr($string, $start, $length + $extensao_estatica);
+        }
+        
+        return $sub;
+    }
+    
+    function gerarStringRandomicaUnica($tamanho = 32) {
+        // bin2hex dobra o tamanho dos bytes, então dividimos por 2
+        $bytes = random_bytes(ceil($tamanho / 2));
+        return substr(bin2hex($bytes), 0, $tamanho);
+    }
 

@@ -286,6 +286,7 @@ inserirInputsFormConsultar($numTotalRegistros);
                     <TD class="tabeladados" width="1%" nowrap>
                     <?php
                     //echo formatarCodigoAnoComplemento($voAtual->vopl->cd, $voAtual->vopl->ano, dominioModalidadeProcLicitatorio::getDescricaoStatic($voAtual->vopl->cdModalidade, null, true));
+                    //varDumpAdmin($voAtual->vopl);
                     echo getCodigoPLFormatado($voAtual->vopl);
                     ?>
                     </TD>

@@ -21,6 +21,7 @@ Class voARP extends voentidade{
 	static $nmAtrCdDocPessoaContratada = "arp_docpessoacontratada";
 	static $nmAtrInCaracteristicas = "arp_in_caracteristicas";	
 	static $nmAtrARP = "arp_arp";
+	static $nmAtrIdARP_PNCP = "arp_idPNCP";
 	
 	static $ID_REQ_DsOrgaoGestor = "ID_REQ_DsOrgaoGestor";
 	
@@ -35,6 +36,8 @@ Class voARP extends voentidade{
 	var $dtPublicacao = "";
 	var $dtVigenciaInicio = "";
 	var $dtVigenciaFim = "";
+	
+	var $idARPPNCP;
 	
 	var $obs = "";	
 	var $cdDocPessoaContratada = "";
@@ -121,6 +124,7 @@ Class voARP extends voentidade{
 				self::$nmAtrInCaracteristicas,
 				self::$nmAtrValor,
 				self::$nmAtrObs,
+		        self::$nmAtrIdARP_PNCP,
 		);
 
 		$retorno = array_merge($array1, $array2);
@@ -199,7 +203,9 @@ Class voARP extends voentidade{
 		$this->dtVigenciaFim = $registrobanco[self::$nmAtrDtVigenciaFim];
 		$this->dtProposta = $registrobanco[self::$nmAtrDtProposta];
 		
-		$this->obs = $registrobanco[self::$nmAtrObs];		 
+		$this->obs = $registrobanco[self::$nmAtrObs];		
+		$this->idARPPNCP = $registrobanco[self::$nmAtrIdARP_PNCP];
+		
 		$this->cdOrgaoGestor = $registrobanco[self::$nmAtrCdOrgaoGestor];
 		$this->cdDocPessoaContratada = $registrobanco[self::$nmAtrCdDocPessoaContratada];
 		$this->inCaracteristicas = $registrobanco[self::$nmAtrInCaracteristicas];
@@ -223,6 +229,7 @@ Class voARP extends voentidade{
 		$this->dtProposta = @$_POST[self::$nmAtrDtProposta];
 		
 		$this->obs = @$_POST[self::$nmAtrObs];
+		$this->idARPPNCP = $_POST[self::$nmAtrIdARP_PNCP];		
 		$this->cdOrgaoGestor = @$_POST[self::$nmAtrCdOrgaoGestor];
 		
 		//como permite-se inclusao de mais de um cnpj por ata, o campo abaixo sera array e deve ser convertido para guardar na base

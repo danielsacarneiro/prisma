@@ -164,6 +164,12 @@ class dbARP extends dbprocesso {
 	function incluirSQL($vo) {
 		return $this->incluirQueryVO ( $vo );
 	}
+	
+	/**
+	 * 
+	 * @param voARP $vo
+	 * @return string
+	 */
 	function getSQLValuesInsert($vo) {
 		//$vo = new voARP();
 		
@@ -194,6 +200,7 @@ class dbARP extends dbprocesso {
 		
 		$retorno .= $this->getVarComoDecimal($vo->valor) . ",";
 		$retorno .= $this->getVarComoString ( $vo->obs ). ",";
+		$retorno .= $this->getVarComoString ( $vo->idARPPNCP ). ",";
 		
 		$retorno = removerUltimaString(",", $retorno);
 		
@@ -201,6 +208,12 @@ class dbARP extends dbprocesso {
 		
 		return $retorno;
 	}
+	
+	/**
+	 *
+	 * @param voARP $vo
+	 * @return string
+	 */	
 	function getSQLValuesUpdate($vo) {
 		// $vo = new voContratoInfo();
 		$retorno = "";
@@ -273,6 +286,9 @@ class dbARP extends dbprocesso {
 		$sqlConector = ",";
 				
 		$retorno .= $sqlConector . voARP::$nmAtrObs . " = " . $this->getVarComoString ( $vo->obs );				
+		$sqlConector = ",";
+		
+		$retorno .= $sqlConector . voARP::$nmAtrIdARP_PNCP . " = " . $this->getVarComoString ( $vo->idARPPNCP);
 		$sqlConector = ",";
 		
 		$retorno .= $sqlConector . voDemanda::$nmAtrAno . " = " . $this->getVarComoNumero ( $vo->vodemanda->ano );

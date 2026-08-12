@@ -868,6 +868,7 @@ final class WP_Interactivity_API {
 					return;
 				}
 
+<<<<<<< HEAD
 				// Skip if the bound attribute is an event handler.
 				if ( str_starts_with( $bound_attribute, 'on' ) ) {
 					_doing_it_wrong(
@@ -882,6 +883,8 @@ final class WP_Interactivity_API {
 					continue;
 				}
 
+=======
+>>>>>>> refs/remotes/econti/principal
 				$attribute_value = $p->get_attribute( $attribute_name );
 				$result          = $this->evaluate( $attribute_value );
 

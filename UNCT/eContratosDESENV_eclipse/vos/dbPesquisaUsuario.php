@@ -22,9 +22,11 @@ class dbPesquisaUsuario extends dbprocesso {
 				
 		$nmTabela = $vo::getNmTabelaStatic ( $isHistorico );		
 						
+		$nmAtributoQTDPorScoreGroupby = voPesquisaUsuario::$nmAtrScore;
 		$arrayColunasRetornadas = array (
 		        $nmTabela . ".*",
 		        //"COUNT('X') OVER(PARTITION BY ctempenho_tipo) AS " . filtroManterContratoEmpenho::$NmColValorTotalTpDoc
+		        "COUNT('X') OVER(PARTITION BY $nmAtributoQTDPorScoreGroupby) AS " . filtroManterPesquisaUsuario::$NmColNumQTDPorScore,
 		        "COUNT('X') OVER() AS " . filtroManterPesquisaUsuario::$NmColNumTotalAvaliacoes
 		)
 		;

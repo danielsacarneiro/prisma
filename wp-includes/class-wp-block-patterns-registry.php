@@ -173,6 +173,7 @@ final class WP_Block_Patterns_Registry {
 		} else {
 			$patterns = &$this->registered_patterns;
 		}
+<<<<<<< HEAD
 
 		$file_path    = $patterns[ $pattern_name ]['filePath'] ?? '';
 		$is_stringy   = is_string( $file_path ) || ( is_object( $file_path ) && method_exists( $file_path, '__toString' ) );
@@ -190,6 +191,14 @@ final class WP_Block_Patterns_Registry {
 			unset( $patterns[ $pattern_name ]['filePath'] );
 		}
 
+=======
+		if ( ! isset( $patterns[ $pattern_name ]['content'] ) && isset( $patterns[ $pattern_name ]['filePath'] ) ) {
+			ob_start();
+			include $patterns[ $pattern_name ]['filePath'];
+			$patterns[ $pattern_name ]['content'] = ob_get_clean();
+			unset( $patterns[ $pattern_name ]['filePath'] );
+		}
+>>>>>>> refs/remotes/econti/principal
 		return $patterns[ $pattern_name ]['content'];
 	}
 

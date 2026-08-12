@@ -209,6 +209,7 @@ add_action( 'init', 'twentytwentyfour_pattern_categories' );
 /**** ALTERACOES MANUAIS *************/
 //28/04/2025
 function mudar_logo_login() {
+<<<<<<< HEAD
 	$nmpastalocal = "http://prisma.inf.br/wordpress/UNCT/eContratosDESENV_eclipse/imagens";
 	
 	//definida em wp-config.php
@@ -248,4 +249,56 @@ function mudar_titulo_logo_login() {
 }
 //add_filter('login_headertitle', 'mudar_titulo_logo_login');
 add_filter( 'login_headertext', 'mudar_titulo_logo_login' );
+=======
+	$nmpastalocal = "C:\xampp\htdocs\wordpress\UNCT\eContratosDESENV_eclipse\imagens";
+	
+	//definida em wp-config.php
+	$pastaBase = WP_HOME;	
+
+	$nmpasta = $pastaBase . "/UNCT/eContratosDESENV_eclipse/imagens/logo_bola.png";
+	//var_dump(nmpasta);
+	//$url_logo = get_stylesheet_directory_uri() . '/images/seu-novo-logo.png'; // Caminho para sua nova imagem
+	//echo "<br>Pasta base do servidor: " . $pastaBase;	
+    $url_logo = $nmpasta; // Caminho para sua nova imagem
+	//echo "<br>$url_logo";
+
+    /*$estilos_css = "
+        body.login div#login h1 a {
+            background-image: url('$url_logo') !important;
+            background-size: contain; // Ou auto, cover, contain, etc. 
+             width: 500px;  //Ajuste a largura conforme necessário 
+            height: 200px; //Ajuste a altura conforme necessário 
+            background-position: center center;
+        }
+    ";*/
+	
+	$estilos_css = "
+    body.login div#login h1 a {
+        background-image: url('$url_logo') !important;
+        background-size: contain; /* Ou auto, cover, contain, etc. */
+        width: 350px !important; /* Aumente a largura para o tamanho desejado */
+        height: 200px !important; /* Aumente a altura para o tamanho desejado */
+        background-position: center center;
+        background-repeat: no-repeat; /* Adicione para evitar repetição se 'contain' não preencher */
+        margin: 0 auto !important; /* Opcional: centralizar horizontalmente se o width for menor que o padrão */
+        display: block !important; /* Opcional: para que o margin auto funcione corretamente */
+    }
+";
+    wp_add_inline_style('login', $estilos_css);
+}
+add_action('login_enqueue_scripts', 'mudar_logo_login');
+
+function mudar_url_logo_login() {
+    return home_url(); // Redireciona o clique no logo para a página inicial
+}
+add_filter('login_headerurl', 'mudar_url_logo_login');
+
+function mudar_titulo_logo_login() {
+    return get_bloginfo('name'); // Muda o texto do título do logo
+}
+add_filter('login_headertitle', 'mudar_titulo_logo_login');
+
+
+?>
+>>>>>>> refs/remotes/econti/principal
 

@@ -2,6 +2,7 @@
 # This file is distributed under the same license as the Themes - Twenty Twenty-Four package.
 msgid ""
 msgstr ""
+<<<<<<< HEAD
 "PO-Revision-Date: 2025-11-26 03:13:14+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -212,6 +213,183 @@ msgstr "Uma seção de herói com um título, um parágrafo, um botão e uma ima
 msgctxt "Pattern description"
 msgid "A FAQ section with a large FAQ heading and a group of questions and answers."
 msgstr "Uma seção de perguntas frequentes com um grande título e um grupo de perguntas e respostas."
+=======
+"PO-Revision-Date: 2024-09-08 21:55:32+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n > 1;\n"
+"X-Generator: GlotPress/4.0.1\n"
+"Language: pt_BR\n"
+"Project-Id-Version: Themes - Twenty Twenty-Four\n"
+
+#. Description of the theme
+#: style.css
+#, gp-priority: high
+msgid "Twenty Twenty-Four is designed to be flexible, versatile and applicable to any website. Its collection of templates and patterns tailor to different needs, such as presenting a business, blogging and writing or showcasing work. A multitude of possibilities open up with just a few adjustments to color and typography. Twenty Twenty-Four comes with style variations and full page designs to help speed up the site building process, is fully compatible with the site editor, and takes advantage of new design tools introduced in WordPress 6.4."
+msgstr "Twenty Twenty-Four é projetado para ser flexível, versátil e aplicável para qualquer site. Sua coleção de modelos e padrões se molda para diferentes necessidades, como apresentar um negócio, escrever um blog ou mostrar um trabalho. Uma multidão de possibilidades se abrem com apenas alguns ajustes de cor e tipografia. Twenty Twenty-Four vem com variações de estilo e designs de página completa para ajudar a acelerar o processo de montar o site, é totalmente compatível com o editor do site e tem a vantagem das novas ferramentas de design introduzidas no WordPress 6.4."
+
+#. Theme Name of the theme
+#: style.css
+#, gp-priority: high
+msgid "Twenty Twenty-Four"
+msgstr "Twenty Twenty-Four"
+
+#: patterns/text-title-left-image-right.php
+msgctxt "Pattern description"
+msgid "A title, a paragraph and a CTA button on the left with an image on the right."
+msgstr "Um título, um parágrafo e um botão CTA à esquerda com uma imagem à direita."
+
+#: patterns/text-feature-grid-3-col.php
+msgctxt "Pattern description"
+msgid "A feature grid of 2 rows and 3 columns with headings and text."
+msgstr "Uma grade de recursos de 2 linhas e 3 colunas com títulos e texto."
+
+#: patterns/text-faq.php:35
+msgctxt "Question in the FAQ pattern"
+msgid "Who is behind Études?"
+msgstr "Quem está por trás dos Études?"
+
+#: patterns/team-4-col.php
+msgctxt "Pattern description"
+msgid "A team section, with a heading, a paragraph, and 4 columns for team members."
+msgstr "Uma seção de equipe, com um título, um parágrafo e 4 colunas para os membros da equipe."
+
+#: patterns/posts-list.php
+msgctxt "Pattern description"
+msgid "A list of posts without images, 1 column."
+msgstr "Uma lista de posts sem imagens, 1 coluna."
+
+#: patterns/posts-images-only-offset-4-col.php
+msgctxt "Pattern description"
+msgid "A list of posts with featured images only, 4 columns."
+msgstr "Uma lista de posts apenas com imagens em destaque, 4 colunas."
+
+#: patterns/posts-images-only-3-col.php
+msgctxt "Pattern description"
+msgid "A list of posts with featured images only, 3 columns."
+msgstr "Uma lista de posts apenas com imagens em destaque, 3 colunas."
+
+#: patterns/posts-grid-2-col.php
+msgctxt "Pattern description"
+msgid "A grid of posts featuring the first post, 2 columns."
+msgstr "Uma grade de posts apresentando o primeiro post, 2 colunas."
+
+#: patterns/posts-3-col.php
+msgctxt "Pattern description"
+msgid "A list of posts, 3 columns."
+msgstr "Uma lista de posts, 3 colunas."
+
+#: patterns/posts-1-col.php
+msgctxt "Pattern description"
+msgid "A list of posts, 1 column."
+msgstr "Uma lista de posts, 1 coluna."
+
+#: patterns/page-portfolio-overview.php
+msgctxt "Pattern description"
+msgid "A full portfolio page with a section for project description, project details, a full screen image, and a gallery section with two images."
+msgstr "Uma página de portfólio completa com uma seção para descrição do projeto, detalhes do projeto, uma imagem em tela cheia e uma seção de galeria com duas imagens."
+
+#: patterns/page-newsletter-landing.php
+msgctxt "Pattern description"
+msgid "A block with a newsletter subscription CTA for a landing page."
+msgstr "Um bloco com um botão de assinatura de boletim informativo para uma página de conversão."
+
+#: patterns/page-home-portfolio.php
+msgctxt "Pattern description"
+msgid "A portfolio home page with a description and a 4-column post section with only feature images."
+msgstr "Uma página inicial de portfólio com uma descrição e uma seção de posts em 4 colunas com apenas imagens de destaque."
+
+#: patterns/page-home-business.php
+msgctxt "Pattern description"
+msgid "A business home page with a hero section, a text section, a services section, a team section, a clients section, a FAQ section, and a CTA section."
+msgstr "Uma página inicial empresarial com uma seção de imagem grande, uma seção de texto, uma seção de serviços, uma seção de equipe, uma seção de clientes, uma seção de perguntas frequentes e uma seção de CTA."
+
+#: patterns/page-home-blogging.php
+msgctxt "Pattern description"
+msgid "A blogging home page with a hero section, a text section, a blog section, and a CTA section."
+msgstr "Uma página inicial de blog com uma seção de imagem grande, uma seção de texto, uma seção de blog e uma seção de CTA."
+
+#: patterns/page-about-business.php
+msgctxt "Pattern description"
+msgid "A business about page with a hero section, a text section, a services section, a team section, a clients section, a FAQ section, and a CTA section."
+msgstr "Uma página sobre uma empresa com uma seção de imagem grande, uma seção de texto, uma seção de serviços, uma seção de equipe, uma seção de clientes, uma seção de perguntas frequentes e uma seção de CTA."
+
+#: patterns/gallery-project-layout.php
+msgctxt "Pattern description"
+msgid "A gallery section with a project layout with 2 images."
+msgstr "Uma seção de galeria com um leiaute de projeto com 2 imagens."
+
+#: patterns/gallery-offset-images-grid-4-col.php
+msgctxt "Pattern description"
+msgid "A gallery section with 4 columns and offset images."
+msgstr "Uma seção de galeria com 4 colunas e imagens deslocadas."
+
+#: patterns/gallery-offset-images-grid-3-col.php
+msgctxt "Pattern description"
+msgid "A gallery section with 3 columns and offset images."
+msgstr "Uma seção de galeria com 3 colunas e imagens deslocadas."
+
+#: patterns/gallery-offset-images-grid-2-col.php
+msgctxt "Pattern description"
+msgid "A gallery section with 2 columns and offset images."
+msgstr "Uma seção de galeria com 2 colunas e imagens deslocadas."
+
+#: patterns/gallery-full-screen-image.php
+msgctxt "Pattern description"
+msgid "A cover image section that covers the entire width."
+msgstr "Uma seção de imagem de capa que cobre toda a largura."
+
+#: patterns/footer.php
+msgctxt "Pattern description"
+msgid "A footer section with a colophon and 4 columns."
+msgstr "Uma seção de rodapé com um colofão e 4 colunas."
+
+#: patterns/footer-colophon-3-col.php
+msgctxt "Pattern description"
+msgid "A footer section with a colophon and 3 columns."
+msgstr "Uma seção de rodapé com um colofão e 3 colunas."
+
+#: patterns/footer-centered-logo-nav.php
+msgctxt "Pattern description"
+msgid "A footer section with a centered logo, navigation, and WordPress credits."
+msgstr "Uma seção de rodapé com logo centralizado, navegação e créditos do WordPress."
+
+#: patterns/cta-subscribe-centered.php
+msgctxt "Pattern description"
+msgid "Subscribers CTA section with a title, a paragraph and a CTA button."
+msgstr "Seção de chamada à ação para assinantes com um título, um parágrafo e um botão."
+
+#: patterns/cta-services-image-left.php
+msgctxt "Pattern description"
+msgid "An image, title, paragraph and a CTA button to describe services."
+msgstr "Uma imagem, título, parágrafo e um botão CTA para descrever serviços."
+
+#: patterns/cta-rsvp.php patterns/page-rsvp-landing.php
+msgctxt "Pattern description"
+msgid "A large RSVP heading sideways, a description, and a CTA button."
+msgstr "Um grande título de confirmação de presença na lateral, uma descrição e um botão."
+
+#: patterns/cta-pricing.php
+msgctxt "Pattern description"
+msgid "A pricing section with a title, a paragraph and three pricing levels."
+msgstr "Uma seção de preços com um título, um parágrafo e três níveis de preços."
+
+#: patterns/cta-content-image-on-right.php
+msgctxt "Pattern description"
+msgid "A title, paragraph, two CTA buttons, and an image for a general CTA section."
+msgstr "Um título, parágrafo, dois botões e uma imagem para uma seção geral de chamada à ação."
+
+#: patterns/banner-project-description.php
+msgctxt "Pattern description"
+msgid "Project description section with title, paragraph, and an image."
+msgstr "Seção de descrição do projeto com título, parágrafo e uma imagem."
+
+#: patterns/banner-hero.php
+msgctxt "Pattern description"
+msgid "A hero section with a title, a paragraph, a CTA button, and an image."
+msgstr "Uma seção de herói com um título, um parágrafo, um botão e uma imagem."
+>>>>>>> refs/remotes/econti/principal
 
 #: patterns/footer.php:96
 msgid "Twitter/X"

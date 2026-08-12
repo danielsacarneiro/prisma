@@ -4,6 +4,7 @@ class dbContratoInfo extends dbprocesso {
 	static $FLAG_PRINTAR_SQL = false;
 
 	function consultarPorChaveTela($vo, $isHistorico) {
+	    //static::$FLAG_PRINTAR_SQL = true;
 		$nmTabela = $vo->getNmTabelaEntidade ( $isHistorico );
 		$nmTabelaContrato = vocontrato::getNmTabelaStatic ( false );
 		$nmTabelaPessoaContrato = vopessoa::getNmTabelaStatic ( false );
@@ -36,7 +37,9 @@ class dbContratoInfo extends dbprocesso {
 				$nmTabelaContratoAtual . "." . vocontrato::$nmAtrCdModalidadeProcessoLicContrato,
 				$nmTabelaContratoAtual . "." . vocontrato::$nmAtrProcessoLicContrato,
 				$nmTabelaContratoAtual . "." . vocontrato::$nmAtrVlMensalContrato,
+		        $nmTabelaContratoAtual . "." . vocontrato::$nmAtrVlGlobalContrato,
 				$nmTabelaPessoaContrato . "." . vopessoa::$nmAtrDoc,
+		        $nmTabelaPessoaContrato . "." . vopessoa::$nmAtrEmailSEI,
 				//$nmTabelaPessoaContrato . "." . vopessoa::$nmAtrNome,
 				getSQLCOALESCE($colecaoAtributoCoalesceNmPessoa,vopessoa::$nmAtrNome),
 				$nmTabelaPessoaGestor . "." . vopessoa::$nmAtrCd . " AS " . voContratoInfo::$nmAtrCdPessoaGestor,
@@ -61,10 +64,19 @@ class dbContratoInfo extends dbprocesso {
 		        getSQLCOALESCE($arrayDsORgaoARP, filtroManterContratoInfo::$NmColDsOrgaoARP),
 		        
 		        "$nmTabelaContratoMATER." . vocontrato::$nmAtrIdRemessaTCE . " AS " . filtroManterContrato::$NmColIdRemessaTCEMater,
+		        "$nmTabelaContratoMATER." . vocontrato::$nmAtrObjetoContrato,
 		);
 
-		$sqlJoinTabelaContratoAtual = static::getQueryContratoTermoAtualArray(array($nmTabela, $nmTabelaContratoAtual, "\n LEFT JOIN "));
+		$arrayJoinContratoAtual = array($nmTabela, $nmTabelaContratoAtual, "\n LEFT JOIN ");
+		//alteracao feita em 06/08/2026 porque nao estava retornando quando o contrato ainda nao tinha vigencia valida
+		//para retornar pelo menos o mater
+		$arrayJoinContratoAtual[6]=false;
+		$sqlJoinTabelaContratoAtual = static::getQueryContratoTermoAtualArray($arrayJoinContratoAtual);
 		$queryJoin .= $sqlJoinTabelaContratoAtual;
+		
+		/*$trazerVigentes=getAtributoComoBooleano($parray[5]);
+		$comVigenciaValida=getAtributoComoBooleano($parray[6], true);
+		sdfsd sd s*/
 		
 		$queryJoin .= "\n LEFT JOIN $nmTabelaContrato $nmTabelaContratoMATER "; 
 		$queryJoin .= "\n ON $nmTabelaContratoMATER." . vocontrato::$nmAtrAnoContrato . "=" . $nmTabela . "." . voContratoInfo::$nmAtrAnoContrato;		
@@ -72,11 +84,6 @@ class dbContratoInfo extends dbprocesso {
 		$queryJoin .= "\n AND $nmTabelaContratoMATER." . vocontrato::$nmAtrCdContrato . "=" . $nmTabela . "." . voContratoInfo::$nmAtrCdContrato;
 		$queryJoin .= "\n AND $nmTabelaContratoMATER." . vocontrato::$nmAtrCdEspecieContrato . "=" . getVarComoString(dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER);
 		$queryJoin .= "\n AND $nmTabelaContratoMATER." . vocontrato::$nmAtrInDesativado . "='N'";
-
-		/*$queryJoin .= "\n LEFT JOIN " . $nmTabelaPessoaContrato;
-		 $queryJoin .= "\n ON ";
-		 $queryJoin .= $nmTabelaPessoaContrato . "." . vopessoa::$nmAtrCd . "=" . $nmTabelaContratoAtual . "." . vocontrato::$nmAtrCdPessoaContratada;
-		 $queryJoin .= " AND $nmTabelaPessoaContrato." . vopessoa::$nmAtrInDesativado . "='N'";*/
 
 		$queryJoin .= static::getJoinTabelaPessoaGestao($nmTabelaContratoAtual, $nmTabelaPessoaContrato, vocontrato::$nmAtrCdPessoaContratada);
 			
@@ -309,7 +316,7 @@ class dbContratoInfo extends dbprocesso {
 		return parent::consultarMontandoQueryTelaConsulta ( $vo, $filtro, $arrayColunasRetornadas, $queryJoin );
 	}
 	
-	function consultarTelaConsultaConsolidacao($filtro) {
+	function consultarTelaConsultaConsolidacao($filtro, $isDashBoard=false) {
 		//static::$FLAG_PRINTAR_SQL = true;
 		$vo = new vocontrato();
 		$vocontratoinfo = new voContratoInfo();
@@ -341,21 +348,29 @@ class dbContratoInfo extends dbprocesso {
 		  
 		$atributoProrrogavel = filtroConsultarContratoConsolidacao::getSQLComparacaoPrazoProrrogacao(dominioProrrogacaoFiltroConsolidacao::$CD_PRORROGAVEL, $nmTempAtributoDtVigenciaInicio, $nmTempAtributoDtVigenciaFim);
 		$atributoProrrogavelExcepcional = filtroConsultarContratoConsolidacao::getSQLComparacaoPrazoProrrogacao(dominioProrrogacaoFiltroConsolidacao::$CD_PERMITE_EXCEPCIONAL, $nmTempAtributoDtVigenciaInicio, $nmTempAtributoDtVigenciaFim);				
-	
-		$nmatribuloValorMensalContrato = "$nmTabContratoATUAL." . filtroConsultarContratoConsolidacao::$NmColVlMensalConsolidado;
-		//$filtro = new filtroConsultarContratoConsolidacao();
+			
 		$isretornoValorAnual = $filtro->inConsultaValorAnualContrato == constantes::$CD_SIM;
-		if($isretornoValorAnual){
-			$nmatribuloValorContrato = "$nmatribuloValorMensalContrato*12";
-		}else{
-			$nmatribuloValorContrato = "$nmTabContratoATUAL." . filtroConsultarContratoConsolidacao::$NmColVlGlobalConsolidado;
-		}
-
+		
 		$nmAtributoVlMater_Global = "$nmTabContratoMater." . vocontrato::$nmAtrVlGlobalContrato;
 		$nmAtributoVlMater_Mensal = "$nmTabContratoMater." . vocontrato::$nmAtrVlMensalContrato;
 		
+		$nmatribuloValorContrato = "$nmTabContratoATUAL." . filtroConsultarContratoConsolidacao::$NmColVlGlobalConsolidado;
+		$nmatribuloValorMensalContrato = "$nmTabContratoATUAL." . filtroConsultarContratoConsolidacao::$NmColVlMensalConsolidado;
 		$nmatribuloValorMensalContrato = getSQLCOALESCE(array($nmatribuloValorMensalContrato, $nmAtributoVlMater_Mensal), vocontrato::$nmAtrVlMensalContrato);
-		$nmatribuloValorContrato = getSQLCOALESCE(array($nmatribuloValorContrato, $nmAtributoVlMater_Global), vocontrato::$nmAtrVlGlobalContrato);
+		
+		/*if($isretornoValorAnual){
+			$nmatribuloValorContrato = "$nmatribuloValorMensalContrato*12";
+			$nmAtributoVlMater_Global = "$nmAtributoVlMater_Mensal*12";
+		}*/
+		
+		$nmatribuloValorContratoSEmAlias = getSQLCOALESCE(array($nmatribuloValorContrato, $nmAtributoVlMater_Global));
+		
+		$pArrayNmAtributosSQL[] = $nmatribuloValorContratoSEmAlias;
+		$pArrayNmAtributosSQL[] = $nmTempAtributoDtVigenciaInicio;
+		$pArrayNmAtributosSQL[] = $nmTempAtributoDtVigenciaFim;
+		
+		$nmatribuloValorContratoSEmAlias = static::getSQLAtributoValorContratoConsolidado($pArrayNmAtributosSQL, $isretornoValorAnual);
+		$nmatribuloValorContrato = $nmatribuloValorContratoSEmAlias . " AS " . vocontrato::$nmAtrVlGlobalContrato;
 	
 		$arrayColunasRetornadas = array (
 				$nmTabelaContratoInfo . "." . vocontrato::$nmAtrAnoContrato,
@@ -420,11 +435,24 @@ class dbContratoInfo extends dbprocesso {
 				$nmTabelaPessoaContrato . "." . vopessoa::$nmAtrDoc,
 		        //voDocumento::$nmAtrCdDocSEI,
 		);
-	
+
+		$arrayColunasRetornadas[] = "SUM($nmatribuloValorContratoSEmAlias) OVER() AS " . filtroConsultarContratoConsolidacao::$NmColTotalizadorValorContrato;
+		
 		if ($isHistorico) {
 			$arrayColunasRetornadas[] = "$nmTabelaContratoInfo.". voContratoInfo::$nmAtrSqHist;
 		}
 		
+		if($isDashBoard){
+		    $arrayColunasRetornadas[] = voContratoInfo::$nmAtrCdClassificacao;
+		    $grupadoTpContrato = "$nmatribuloValorContratoSEmAlias) OVER(PARTITION BY ".vocontrato::$nmAtrTipoContrato;
+		    
+		    $arrayColunasRetornadas[] = "SUM($grupadoTpContrato) AS " . filtroConsultarContratoConsolidacao::$NmColDashBoardValor;
+		    $arrayColunasRetornadas[] = "SUM($grupadoTpContrato,".voContratoInfo::$nmAtrCdClassificacao.") AS " . filtroConsultarContratoConsolidacao::$NmColDashBoardValorPorClass;
+		    
+		    $arrayColunasRetornadas[] = "COUNT($grupadoTpContrato) AS " . filtroConsultarContratoConsolidacao::$NmColDashBoardQTD;
+		    $arrayColunasRetornadas[] = "COUNT($grupadoTpContrato,".voContratoInfo::$nmAtrCdClassificacao.") AS " . filtroConsultarContratoConsolidacao::$NmColDashBoardQTDPorClass;
+		    
+		}
 	
 		$nmTabContratoInterna = $nmTabela;
 		/*** aqueeeeeeeeeeeeeeeeeeee **/
@@ -890,8 +918,11 @@ class dbContratoInfo extends dbprocesso {
 		        $ugPEI = $array[3];
 		    }
 		    $ugPEI = trim($ugPEI);
-		    if($ugPEI != $ugEfisco){
-		        throw new excecaoAtributoInvalido("A UG '$ugPEI' do contrato PEI não condiz cmo a UG Efisco '$ugEfisco'.", null, $vo);
+		    $inCaracContratoInfo = $vo->inCaracteristicas;
+		    $isFontesMultiplas = dominioCaracteristicasContratoInfo::existeItemArrayOuStrCampoSeparador(dominioCaracteristicasContratoInfo::$CD_CONTRATO_FONTES_MULTIPLAS, $inCaracContratoInfo);
+		    
+		    if($ugPEI != $ugEfisco && !$isFontesMultiplas){
+		        throw new excecaoAtributoInvalido("A UG '$ugPEI' do contrato PEI não condiz com a UG Efisco '$ugEfisco'.", null, $vo);		        
 		    }
 		}		
 
@@ -1360,6 +1391,7 @@ class dbContratoInfo extends dbprocesso {
 		$arrayRetorno[] = "$nmTabelaPessoa.".vopessoa::$nmAtrCd;
 		$arrayRetorno[] = "$nmTabelaPessoa.".vopessoa::$nmAtrNome;
 		$arrayRetorno[] = "$nmTabelaPessoa.".vopessoa::$nmAtrEmail;
+		$arrayRetorno[] = "$nmTabelaPessoa.".vopessoa::$nmAtrEmailSEI;
 		$arrayRetorno[] = "$nmTabelaPessoa.".vopessoa::$nmAtrDoc;
 		$arrayRetorno[] = "$nmTabelaOrgaoGestor.".vogestor::$nmAtrCd;
 		$arrayRetorno[] = "$nmTabelaOrgaoGestor.".vogestor::$nmAtrDescricao;
@@ -1634,19 +1666,25 @@ class dbContratoInfo extends dbprocesso {
 		$nmAtributoDtVigenciaValidaFinal = vocontrato::$nmAtrDtVigenciaFinalContrato;
 		$nmAtributoDtVigenciaValidaInicial = vocontrato::$nmAtrDtVigenciaInicialContrato;
 
-		if($comVigenciaValida || $trazerVigentes){
+		$nmAtributoCdEspecie = "$nmTabContratoInterna.".vocontrato::$nmAtrCdEspecieContrato;
+		$sqlfiltroMATER = "$nmAtributoCdEspecie=".getVarComoString(dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER);		
+		if($comVigenciaValida || $trazerVigentes){		    
 			//VAMOS CONSIDERAR ATUALMENTE APENAS OS TERMOS QUE ALTERAM VIGENCIA OU VALOR
-			$nmAtributoCaracteristicasContrato = "$nmTabContratoInterna" . "." .vocontrato::$nmAtrInCaracteristicas;
-			 
-			$nmAtributoCdEspecie = "$nmTabContratoInterna.".vocontrato::$nmAtrCdEspecieContrato;
+			$nmAtributoCaracteristicasContrato = "$nmTabContratoInterna" . "." .vocontrato::$nmAtrInCaracteristicas;			 
 
 			$sqlTermosValidos = getSQLBuscarStringCampoSeparador(array_keys(dominioCaracteristicasContrato::getColecaoDemandaContratoExecucaoObrigatorio()), $nmAtributoCaracteristicasContrato);
-			$sqlTermosValidos = "($nmAtributoCdEspecie=".getVarComoString(dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_MATER)." OR ($sqlTermosValidos))";
+			$sqlTermosValidos = "($sqlfiltroMATER OR ($sqlTermosValidos))";
 
 			$nmAtributoTpContrato = "$nmTabContratoInterna.".vocontrato::$nmAtrTipoContrato;
 			$nmAtributoProrrogContratoInfo = voContratoInfo::$nmAtrInPrazoProrrogacao;
+			
+			$sqlFiltroDataNaoVazia = getSQLFiltroDataValidaNaoVazia($nmAtributoDtVigenciaValidaFinal);
+			//se nao for trazer os vigentes, traz no minimo o mater
+			/*if(!$trazerVigentes){			    
+			    $sqlFiltroDataNaoVazia = "($sqlfiltroMATER OR $sqlFiltroDataNaoVazia)";
+			}*/
 
-			$sqlVigenciaValidaInterna = "(".getSQLFiltroDataValidaNaoVazia($nmAtributoDtVigenciaValidaFinal). " AND $sqlTermosValidos)";
+			$sqlVigenciaValidaInterna = "($sqlFiltroDataNaoVazia AND $sqlTermosValidos)";
 			//$sqlVigenciaValidaInterna = "($sqlTermosValidos)";
 			$sqlVigenciaValidaInterna .= " OR $nmAtributoTpContrato IN (".getSQLStringFormatadaColecaoIN(dominioTipoContrato::getColecaoConvenios(),true).")";
 			$sqlVigenciaValidaInterna .= " OR $nmAtributoProrrogContratoInfo IN (".getSQLStringFormatadaColecaoIN(dominioProrrogacaoContrato::getColecaoPermiteDtFimVigenciaNula())
@@ -1888,6 +1926,41 @@ class dbContratoInfo extends dbprocesso {
 
 		//throw new excecaoAtributoInvalido($retorno);
 		return $retorno;
+	}
+
+	/**
+	 *  Regra A: Se a vigência total for menor ou igual a 365 dias (1 ano),
+        -- o valor anual assume diretamente o valor global do contrato.                
+        Regra B: Se a vigência for maior que 1 ano, calculamos o valor anual proporcional:
+        -- ((valor_global / total_dias_vigencia) * 365)
+        -- Nota: Usamos o Valor Global dividido pelos dias totais para achar o valor diário exato,
+        -- e multiplicamos por 365 para projetar exatamente 1 ano (período anualizado).
+
+	 * @param boolean $isAnual
+	 * @return string
+	 */
+	function getSQLAtributoValorContratoConsolidado($pArrayNmAtributosSQL, $isAnual=false, $nmcampoatributoretorno=null){
+	    $nmcampoVlGlobal = $pArrayNmAtributosSQL[0];
+	    $nmcampoDtInicial = $pArrayNmAtributosSQL[1];
+	    $nmcampoDtFinal = $pArrayNmAtributosSQL[2];
+	    
+	    if(isAtributoValido($nmcampoatributoretorno)){
+	        $nmcampoatributoretorno = " AS $nmcampoatributoretorno";
+	    }
+	    
+	    $retorno = $nmcampoVlGlobal;
+	    
+	    if($isAnual){
+	        $sqlDif = getDataSQLDiferencaDias($nmcampoDtInicial, $nmcampoDtFinal);
+	        $sqlDif = "$sqlDif + 1";
+	        
+	        $retorno = "    CASE
+            WHEN ($sqlDif) <= 365 THEN $nmcampoVlGlobal
+            ELSE ROUND(($nmcampoVlGlobal / ($sqlDif)) * 365, 2)
+            END $nmcampoatributoretorno";	        
+	    }
+	    
+	    return $retorno;
 	}
 }
 ?>

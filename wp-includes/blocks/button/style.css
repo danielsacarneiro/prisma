@@ -5,6 +5,10 @@
   display:inline-block;
   height:100%;
   text-align:center;
+<<<<<<< HEAD
+=======
+  width:100%;
+>>>>>>> refs/remotes/econti/principal
   word-break:break-word;
 }
 .wp-block-button__link.aligncenter{

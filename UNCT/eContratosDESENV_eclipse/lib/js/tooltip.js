@@ -52,219 +52,242 @@ var OP = (navigator.userAgent.indexOf('Opera') != -1);
 var IE = (navigator.userAgent.indexOf('MSIE') != -1 && !OP);
 var GK = (navigator.userAgent.indexOf('Gecko') != -1);
 var SA = (navigator.userAgent.indexOf('Safari') != -1);
-
 var tooltip = null;
 
-function popMe(pUrlJanela, pNmJanela, inComToolBar){
-    toolbar = "yes";
-    if(inComToolBar)
+function popMe(pUrlJanela, pNmJanela, inComToolBar) {
+    var toolbar = "yes";
+    if (inComToolBar) {
         toolbar = "no";
-    
-    var W = 500; 
-    var H = 500; 
-    var parametros = "width=" + W + ", height=" + H +", menubar=no, scrollbars=yes, toolbar=" + toolbar +", status=yes, resizable=yes, left=0, top=0, screenX=0, screenY=0";
-    var janelaAuxiliar = window.open(pUrlJanela,
-                                     pNmJanela,
-                                     parametros);        
-    //window.open(url,"teste",s) ;
-} 
-// --> 
+    }
+    var W = 500;
+    var H = 500;
+    var parametros = "width=" + W + ", height=" + H + ", menubar=no, scrollbars=yes, toolbar=" + toolbar + ", status=yes, resizable=yes, left=0, top=0, screenX=0, screenY=0";
+    var janelaAuxiliar = window.open(pUrlJanela, pNmJanela, parametros);
+}
 
 function TOOLTIP() {
-//----------------------------------------------------------------------------------------------------
-// Configuration
-//----------------------------------------------------------------------------------------------------
-	this.width = 200;					// width (pixels)
-	this.bgColor = "#FFFFC0";			// background color
-	this.textFont = "Comic Sans MS";	// text font family
-	this.textSize = 13;					// text font size (pixels)
-	this.textColor = "#A00000";			// text color
-	this.textAlign = "center";			// text alignment: "left", "right" or "center"
-	this.border = "1px dashed #D00000";	// border (CSS spec: size style color, e.g. "1px solid #D00000")
-	this.padding = 4;					// padding (pixels)
-	this.opacity = 80;					// opacity (1 - 100); not supported by all browsers
-	this.cursorDistance = 5;			// distance from mouse cursor (pixels)
-	this.xPos = "right";				// horizontal position: "left" or "right"
-	this.yPos = "bottom";				// vertical position: "top" or "bottom"
+    //----------------------------------------------------------------------------------------------------
+    // Configuration
+    //----------------------------------------------------------------------------------------------------
+    this.width = 350; // Funciona como LARGURA MÁXIMA (pixels) para textos longos
+    this.bgColor = "#FFFFC0"; 
+    this.textFont = "Comic Sans MS"; 
+    this.textSize = 13; 
+    this.textColor = "#A00000"; 
+    this.textAlign = "center"; 
+    this.border = "1px dashed #D00000"; 
+    this.padding = 4; 
+    this.opacity = 80; 
+    this.cursorDistance = 5; 
+    this.xPos = "right"; 
+    this.yPos = "bottom"; 
+    
+    // Don't change
+    this.text = '';
+    this.height = 0;
+    this.obj = null;
+    this.active = false;
 
-	// don't change
-	this.text = '';
-	this.height = 0;
-	this.obj = null;
-	this.active = false;
+    //----------------------------------------------------------------------------------------------------
+    // Methods
+    //----------------------------------------------------------------------------------------------------
+    this.create = function() {
+        if (!this.obj) this.init();
+        
+        // Remove definições rígidas antigas para permitir crescimento fluido do conteúdo
+        this.obj.style.width = 'auto';
+        this.obj.style.height = 'auto';
+        this.obj.style.border = this.border;
+        this.obj.style.padding = this.padding + 'px';
+        
+        if (this.textFont) this.obj.style.fontFamily = this.textFont;
+        if (this.textSize) this.obj.style.fontSize = this.textSize + 'px';
+        if (this.textColor) this.obj.style.color = this.textColor;
+        if (this.textAlign) this.obj.style.textAlign = this.textAlign;
+        if (this.bgColor) this.obj.style.backgroundColor = this.bgColor;
+        
+        // Aplica limite máximo para evitar que a caixa se estenda infinitamente para os lados
+        if (this.width) this.obj.style.maxWidth = this.width + 'px';
+        
+        // Insere o texto primeiro para fazer o navegador calcular a dimensão real da caixa
+        this.obj.innerHTML = this.text;
+        
+        // Captura dinamicamente a largura e altura corretas geradas pelo texto enviado
+        this.width = this.obj.offsetWidth;
+        this.height = this.obj.offsetHeight;
+        
+        this.setOpacity();
+        this.move();
+        this.show();
+    }
 
-//----------------------------------------------------------------------------------------------------
-// Methods
-//----------------------------------------------------------------------------------------------------
-	this.create = function() {
-		if(!this.obj) this.init();
+    this.init = function() {
+        this.obj = document.getElementById('ToolTip');
+        if (this.obj) document.body.removeChild(this.obj);
+        
+        this.obj = document.createElement('div');
+        this.obj.id = 'ToolTip';
+        this.obj.style.position = 'absolute';
+        this.obj.style.visibility = 'hidden';
+        this.obj.style.cursor = 'pointer';
+        this.obj.style.boxSizing = 'border-box';
+        this.obj.style.MozBoxSizing = 'border-box';
+        this.obj.style.msBoxSizing = 'border-box';
+        this.obj.style.webkitBoxSizing = 'border-box';
+        
+        // Correção para quebras de palavras longas em ambientes responsivos
+        this.obj.style.wordWrap = 'break-word';
+        
+        this.obj.onmouseover = function() {
+            if (tooltip != null) tooltip.show();
+        }
+        this.obj.onmouseout = function() {
+            if (tooltip != null) tooltip.hide();
+        }
+        this.obj.onclick = function() {
+            if (tooltip != null) tooltip.hide();
+        }
+        document.body.appendChild(this.obj);
+    }
 
-		this.obj.style.border = this.border;
-		this.obj.style.padding = this.padding + 'px';
-		if(this.width) this.obj.style.width = this.width + 'px';
-		if(this.height) this.obj.style.height = this.height + 'px';
-		if(this.textFont) this.obj.style.fontFamily = this.textFont;
-		if(this.textSize) this.obj.style.fontSize = this.textSize + 'px';
-		if(this.textColor) this.obj.style.color = this.textColor;
-		if(this.textAlign) this.obj.style.textAlign = this.textAlign;
-		if(this.bgColor) this.obj.style.backgroundColor = this.bgColor;
+    this.move = function() {
+        var winX = getWinX() - (((GK && !SA) || OP) ? 17 : 0);
+        var winY = getWinY() - (((GK && !SA) || OP) ? 17 : 0);
+        var x = mouseX;
+        var y = mouseY;
+        
+        if (this.xPos == 'left') {
+            if (x - this.width - this.cursorDistance < getScrX()) x = getScrX();
+            else x -= this.width + this.cursorDistance;
+        } else {
+            if (x + this.width + this.cursorDistance > winX + getScrX()) x = winX + getScrX() - this.width;
+            else x += this.cursorDistance;
+        }
+        
+        if (this.yPos == 'top') {
+            if (y - this.height - this.cursorDistance < getScrY()) y = getScrY();
+            else y -= this.height + this.cursorDistance;
+        } else {
+            if (y + this.height + this.cursorDistance > winY + getScrY()) y = winY + getScrY() - this.height;
+            else y += this.cursorDistance;
+        }
+        
+        this.obj.style.left = x + 'px';
+        this.obj.style.top = y + 'px';
+    }
 
-		this.obj.innerHTML = this.text;
-		this.height = this.obj.offsetHeight;
+    this.show = function() {
+        this.obj.style.zIndex = 69;
+        this.active = true;
+        this.obj.style.visibility = 'visible';
+    }
 
-		this.setOpacity();
-		this.move();
-		this.show();
-	}
+    this.hide = function() {
+        this.obj.style.zIndex = -1;
+        this.active = false;
+        this.obj.style.visibility = 'hidden';
+    }
 
-	this.init = function() {
-		this.obj = document.getElementById('ToolTip');
-		if(this.obj) document.body.removeChild(this.obj);
-		this.obj = document.createElement('div');
-		this.obj.id = 'ToolTip';
-		this.obj.style.position = 'absolute';
-		this.obj.style.visibility = 'hidden';
-		this.obj.style.cursor = 'pointer';
-		this.obj.style.boxSizing = 'border-box';
-		this.obj.style.MozBoxSizing = 'border-box';
-		this.obj.style.msBoxSizing = 'border-box';
-		this.obj.style.webkitBoxSizing = 'border-box';
-		this.obj.onmouseover = function() { if(tooltip != null)tooltip.show(); }
-		this.obj.onmouseout = function() { if(tooltip != null)tooltip.hide(); }
-		this.obj.onclick = function() { if(tooltip != null)tooltip.hide(); }
-		document.body.appendChild(this.obj);
-	}
-
-	this.move = function() {
-		var winX = getWinX() - (((GK && !SA) || OP) ? 17 : 0);
-		var winY = getWinY() - (((GK && !SA) || OP) ? 17 : 0);
-		var x = mouseX;
-		var y = mouseY;
-
-		if(this.xPos == 'left') {
-			if(x - this.width - this.cursorDistance < getScrX())
-				x = getScrX();
-			else x -= this.width + this.cursorDistance;
-		}
-		else {
-			if(x + this.width + this.cursorDistance > winX + getScrX())
-				x = winX + getScrX() - this.width;
-			else x += this.cursorDistance;
-		}
-
-		if(this.yPos == 'top') {
-			if(y - this.height - this.cursorDistance < getScrY())
-				y = getScrY();
-			else y -= this.height + this.cursorDistance;
-		}
-		else {
-			if(y + this.height + this.cursorDistance > winY + getScrY())
-				y = winY + getScrY() - this.height;
-			else y += this.cursorDistance;
-		}
-		this.obj.style.left = x + 'px';
-		this.obj.style.top = y + 'px';
-	}
-
-	this.show = function() {
-		this.obj.style.zIndex = 69;
-		this.active = true;
-		this.obj.style.visibility = 'visible';
-	}
-
-	this.hide = function() {
-		this.obj.style.zIndex = -1;
-		this.active = false;
-		this.obj.style.visibility = 'hidden';
-	}
-
-	this.setOpacity = function() {
-		this.obj.style.opacity = this.opacity / 100;
-		this.obj.style.MozOpacity = this.opacity / 100;
-		this.obj.style.KhtmlOpacity = this.opacity / 100;
-		this.obj.style.filter = 'alpha(opacity=' + this.opacity + ')';
-	}
+    this.setOpacity = function() {
+        this.obj.style.opacity = this.opacity / 100;
+        this.obj.style.MozOpacity = this.opacity / 100;
+        this.obj.style.KhtmlOpacity = this.opacity / 100;
+        this.obj.style.filter = 'alpha(opacity=' + this.opacity + ')';
+    }
 }
 
 //----------------------------------------------------------------------------------------------------
 // Global functions
 //----------------------------------------------------------------------------------------------------
 function getScrX() {
-	var offset = 0;
-	if(window.pageXOffset)
-		offset = window.pageXOffset;
-	else if(document.documentElement && document.documentElement.scrollLeft)
-		offset = document.documentElement.scrollLeft;
-	else if(document.body && document.body.scrollLeft)
-		offset = document.body.scrollLeft;
-	return offset;
+    var offset = 0;
+    if (window.pageXOffset) offset = window.pageXOffset;
+    else if (document.documentElement && document.documentElement.scrollLeft) offset = document.documentElement.scrollLeft;
+    else if (document.body && document.body.scrollLeft) offset = document.body.scrollLeft;
+    return offset;
 }
 
 function getScrY() {
-	var offset = 0;
-	if(window.pageYOffset)
-		offset = window.pageYOffset;
-	else if(document.documentElement && document.documentElement.scrollTop)
-		offset = document.documentElement.scrollTop;
-	else if(document.body && document.body.scrollTop)
-		offset = document.body.scrollTop;
-	return offset;
+    var offset = 0;
+    if (window.pageYOffset) offset = window.pageYOffset;
+    else if (document.documentElement && document.documentElement.scrollTop) offset = document.documentElement.scrollTop;
+    else if (document.body && document.body.scrollTop) offset = document.body.scrollTop;
+    return offset;
 }
 
 function getWinX() {
-	var size = 0;
-	if(window.innerWidth)
-		size = window.innerWidth;
-	else if(document.documentElement && document.documentElement.clientWidth)
-		size = document.documentElement.clientWidth;
-	else if(document.body && document.body.clientWidth)
-		size = document.body.clientWidth;
-	else size = screen.width;
-	return size;
+    var size = 0;
+    if (window.innerWidth) size = window.innerWidth;
+    else if (document.documentElement && document.documentElement.clientWidth) size = document.documentElement.clientWidth;
+    else if (document.body && document.body.clientWidth) size = document.body.clientWidth;
+    else size = screen.width;
+    return size;
 }
 
 function getWinY() {
-	var size = 0;
-	if(window.innerHeight)
-		size = window.innerHeight;
-	else if(document.documentElement && document.documentElement.clientHeight)
-		size = document.documentElement.clientHeight;
-	else if(document.body && document.body.clientHeight)
-		size = document.body.clientHeight;
-	else size = screen.height;
-	return size;
+    var size = 0;
+    if (window.innerHeight) size = window.innerHeight;
+    else if (document.documentElement && document.documentElement.clientHeight) size = document.documentElement.clientHeight;
+    else if (document.body && document.body.clientHeight) size = document.body.clientHeight;
+    else size = screen.height;
+    return size;
 }
 
 function getMouseXY(e) {
-	if(e && e.pageX != null) {
-		mouseX = e.pageX;
-		mouseY = e.pageY;
-	}
-	else if(event && event.clientX != null) {
-		mouseX = event.clientX + getScrX();
-		mouseY = event.clientY + getScrY();
-	}
-	if(mouseX < 0) mouseX = 0;
-	if(mouseY < 0) mouseY = 0;
-	if(tooltip && tooltip.active) tooltip.move();
+    if (e && e.pageX != null) {
+        mouseX = e.pageX;
+        mouseY = e.pageY;
+    } else if (event && event.clientX != null) {
+        mouseX = event.clientX + getScrX();
+        mouseY = event.clientY + getScrY();
+    }
+    if (mouseX < 0) mouseX = 0;
+    if (mouseY < 0) mouseY = 0;
+    if (tooltip && tooltip.active) tooltip.move();
 }
 
+/*function toolTip(text, size, opacity, padding, border) {
+    if (typeof text != 'undefined') {
+        tooltip = new TOOLTIP();
+        tooltip.text = text;
+        if (size) {
+            size = '' + size;
+            var s = size.split(':');
+            if (s[0]) tooltip.width = parseInt(s[0]);
+            if (s[1]) tooltip.height = parseInt(s[1]);
+        }
+        if (opacity) tooltip.opacity = opacity;
+        if (typeof padding != 'undefined') tooltip.padding = padding;
+        if (typeof border != 'undefined') tooltip.border = border;
+        tooltip.create();
+    } else if (tooltip) {
+        tooltip.hide();
+    }
+}*/
+
 function toolTip(text, size, opacity, padding, border) {
-	if(typeof text != 'undefined') {
-		tooltip = new TOOLTIP();
-		tooltip.text = text;
-		if(size) {
-			size = '' + size;
-			var s = size.split(':');
-			if(s[0]) tooltip.width = parseInt(s[0]);
-			if(s[1]) tooltip.height = parseInt(s[1]);
-		}
-		if(opacity) tooltip.opacity = opacity;
-		if(typeof padding != 'undefined') tooltip.padding = padding;
-		if(typeof border != 'undefined') tooltip.border = border;
-		tooltip.create();
-	}
-	else if(tooltip) tooltip.hide();
+    if (typeof text != 'undefined') {
+        tooltip = new TOOLTIP();
+        
+        // CORREÇÃO: Garante que os \n inseridos via JS virem quebras <br /> reais de HTML
+        if (typeof text === 'string') {
+            text = text.replace(/\n/g, '<br />');
+        }
+        
+        tooltip.text = text;
+        if (size) {
+            size = '' + size;
+            var s = size.split(':');
+            if (s[0]) tooltip.width = parseInt(s[0]);
+            if (s[1]) tooltip.height = parseInt(s[1]);
+        }
+        if (opacity) tooltip.opacity = opacity;
+        if (typeof padding != 'undefined') tooltip.padding = padding;
+        if (typeof border != 'undefined') tooltip.border = border;
+        tooltip.create();
+    } else if (tooltip) {
+        tooltip.hide();
+    }
 }
 
 //----------------------------------------------------------------------------------------------------
@@ -273,4 +296,3 @@ function toolTip(text, size, opacity, padding, border) {
 var mouseX = mouseY = 0;
 document.onmousemove = getMouseXY;
 
-//----------------------------------------------------------------------------------------------------

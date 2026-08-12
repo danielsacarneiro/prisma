@@ -91,6 +91,10 @@ function getComponenteHTMLOrgao($pArray){
 				//echo "$nomeRegistro NOME";
 			}				
 		}
+		
+		if(isOpcaoNenhum($cdSelecionado)){
+		    $nomeRegistro = constantes::$DS_OPCAO_NENHUM;
+		}
 		//monta componente
 		$idIDUsu = $idComponente;
 		$idName = $idIDUsu . "_nm";
@@ -104,7 +108,15 @@ function getComponenteHTMLOrgao($pArray){
 		}else{
 			$html = getInputHidden($idIDUsu, $idIDUsu, $cdSelecionado);
 		}
-		$html .= getInputText($idName, $idName, $nomeRegistro, $classLupa, 15);
+		$tamtexto = 16;
+		if($isDetalhamento && !isAtributoValido($nomeRegistro)){
+		   $nomeRegistro = constantes::$DS_NAOINFORMADO;
+		}
+		//$html .= getInputText($idName, $idName, $nomeRegistro, $classLupa, 15);
+		
+		$arrayTexto = array($idName, $idName, $nomeRegistro, $classLupa, $tamtexto);
+		$arrayTexto[7] = $isDetalhamento;
+		$html .= getInputTextArray($arrayTexto);
 				
 		if(!$isDetalhamento){
 			$html .= getLinkPesquisaVOMais($voentidade);
@@ -119,7 +131,7 @@ function getComponenteHTMLOrgao($pArray){
 					. "\ncampoId.value = completarNumeroComZerosEsquerda(id);"
 							. "\ncampoNome.value = nome;"
 									. "\n}";
-			$html .= "\n".getTagHtmlJavaScript($script) ."\n";										
+			$html .= "\n".getTagHtmlJavaScript($script) ."\n";			
 		}
 		
 		if($comCheckNenhum){	

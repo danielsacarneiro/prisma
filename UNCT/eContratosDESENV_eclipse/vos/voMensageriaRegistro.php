@@ -433,6 +433,7 @@ class voMensageriaRegistro extends voentidade {
 	    $strDestinatarios = getArrayComoStringCampoSeparador($arrayemail, "<br>");
 	    
 	    $msgAux = getMsgHTMLSucesso("<br>PESQUISA DE SATISFAÇÃO enviada à gestão contratual: ");
+	    $dsdemanda = $vo->getMensagemRetornoTelaSucesso();
 	    foreach ($arrayemail as $email){
 	        $linkpesquisa = getLinkPesquisaSatisfacao($vodemandatemp, $email, "CLICANDO.AQUI");
 	        $msgConteudo = "";
@@ -446,7 +447,9 @@ class voMensageriaRegistro extends voentidade {
 	        try{
 	            $msgAux .= getMsgHTMLSucesso(enviarEmail("AVISO DE CONCLUSÃO de demanda.", $msgConteudo, true, array($email), null, true, true));
 	        }catch (Exception $ex){
-	            $msgConteudo = getMsgHTMLErro("Erro no envio de email de conclusão de demanda: " . $ex->getMessage());
+	            $msgConteudo = getMsgHTMLErro("Erro no envio de email de conclusão de demanda: " 
+	                    . $dsdemanda
+	                    . "<br><br>" . $ex->getMessage());
 	            enviarEmail("ERRO ao AVISO DE CONCLUSÃO de demanda.", $msgConteudo, true, array(email_sefaz::$REMETENTE_GERENTE_GEAC), null, false, true);
 	            $msgAux .= getMsgHTMLErro($ex->getMessage());
 	        }	        

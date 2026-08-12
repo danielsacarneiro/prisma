@@ -21,7 +21,7 @@ function getDemandaDetalhamentoComLupa($voDemanda, $temLupaDet, $exibeTipoDemand
 		$colspan=3;
 	}
 	$colspanDemanda = " colspan = $colspan";
-	
+
 	$incaracDemanda = $voDemanda->inCaracteristicas;
 	if(isAtributoValido($incaracDemanda)){
 	    $colspanDemanda = "";
@@ -1979,6 +1979,7 @@ function getLinhaHTMLDemandaGestaoMetas($colecao, $descricaoOpcional=null){
  * @throws excecaoConsultaVazia
  * @return string
  * @deprecated
+ * usar getVOUsuarioProxDemandaArray ?
  */
 function getVOUsuarioProxDemanda($vodemanda=null, $inTipoUsuario=null, $cdResponsavelDemanda = null){
 	
@@ -2740,7 +2741,7 @@ function getSEIExibicaoPadraoEcontiArray($pArray){
     $labelOpcional=$pArray[3];
     $classlink=$pArray[4];    
     $voDemanda=$pArray[5];
-    $comLinkCopiar=$pArray[6];
+    $comLinkCopiar= getAtributoComoBooleano($pArray[6]);
     $textomouseover=$pArray[7];
     $comDadosSetoresSEI=getAtributoComoBooleano($pArray[8]);
     $arrayDimensoesImagem = $pArray[9];
@@ -2777,6 +2778,17 @@ function getSEIExibicaoPadraoEcontiArray($pArray){
 			$retorno .= "<br>" . getLinkPesquisaVO($voDemanda);
 		}
 		
+		//$comLinkCopiar = isUsuarioAdmin();
+		if($comLinkCopiar){
+		    $seiformatado = formatarSEI($SEI, false);
+		    //varDumpAdmin($seiformatado);
+		    //varDumpAdmin($SEI);		    
+		    //$copiarPEI = getDivHtmlAreaTransferencia("CP", $seiformatado, null, null, null, true, $seiformatado);
+		    $copiarPEI = copiarTextoAreaTransferenciaAlternativo($seiformatado);
+		    
+		    $retorno .= $copiarPEI;
+		}
+		
 		if($comDadosSetoresSEI){		    
 		    $setoresSEI = exibirHTMLSetoresSEI($SEI);
 		    if(isAtributoValido($setoresSEI)){
@@ -2784,10 +2796,6 @@ function getSEIExibicaoPadraoEcontiArray($pArray){
 		    }
 		}
 		
-		/*if($comLinkCopiar){
-			$seiformatado = formatarSEI($SEI, false);
-			$retorno .= copiarTextoAreaTransferencia($seiformatado, $seiformatado . "_copiar");
-		}*/
 	}
 	return $retorno;
 }
@@ -2879,7 +2887,7 @@ function validaFechamentoDemandaSEI($voDemanda, $dbconexaoDemandaOpcional = null
     $filtro = new filtroManterDocumento(false);
     $vodemandafiltro = new voDemanda();
     $vodemandafiltro->prt = $SEI;
-    $vodemandafiltro->tipo = dominioTipoDemandaContrato::$CD_TIPO_DEMANDA_CONTRATO;
+    //$vodemandafiltro->tipo = dominioTipoDemandaContrato::$CD_TIPO_DEMANDA_CONTRATO;
     $vodemandafiltro->situacao = dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_A_FAZER;    
     $filtro->vodemanda = $vodemandafiltro;
     //$filtro->vodemandaExceto = $voDemanda;
@@ -2913,6 +2921,7 @@ function validaFechamentoDemandaSEI($voDemanda, $dbconexaoDemandaOpcional = null
     }    
     
     //o SEI poderá permanecer aberto se o tamanho da colecao for > 1, contando, inclusive, a demanda que se deseja fechar
+    //throw new excecaoGenerica(toString($colecaoDemanda));
     $permiteSEIAberto = sizeof($colecaoDemanda)>1;   
     
     $vocontratoDemanda = $voDemanda->getContrato();
@@ -3122,6 +3131,7 @@ function incluirTramitacaoDemandaArray($vodemandaaux, $pArray){
     $registroDemanda=$pArray[0];
     $dbconexao=$pArray[1];
     $comControleTransacao=getAtributoComoBooleano($pArray[2],true);
+    $forcarNAOalterarVOPAI =getAtributoComoBooleano($pArray[3],true);
     $incaracDemandaAdicionar = $pArray[voDemanda::$nmAtrInCaracteristicas];
         
     $cdSetorOrigem=$vodemandaaux->cdSetorOrigem;
@@ -3186,7 +3196,7 @@ function incluirTramitacaoDemandaArray($vodemandaaux, $pArray){
             $arrayNomesAtributosVOPAIAAlterar = voentidade::incluirItemArrayAtributoEspecifico($stdhash);
         }
     }    
-    $dbtram->encaminharDemanda($vodemandaaux, $comControleTransacao, null, true, true, false, $arrayNomesAtributosVOPAIAAlterar);
+    $dbtram->encaminharDemanda($vodemandaaux, $comControleTransacao, null, true, $forcarNAOalterarVOPAI, false, $arrayNomesAtributosVOPAIAAlterar);
     
     return $despacho;
 }
@@ -3414,14 +3424,22 @@ function getUnidadeSEIDestinoDemanda($voDemandaTramitacao){
  * 
  */
 function getArrayTextoIndicacaoSistemasExternos($vodemanda, $vocontratoatualizado=null, $voContratoInfo=null){
+    $voDemandaNulo = $vodemanda == null;
     $votermo = $vocontratoatualizado;    
     if($votermo == null || !$votermo->isContratoValido()){
+        if($voDemandaNulo){
+            throw new excecaoAtributoObrigatorio("Indicação da demanda obrigatória");
+        }
         $votermo = $vodemanda->getContrato();
     }
 
     try {
         $array = getColecaoSistemaExternosContrato($votermo, $voContratoInfo);
     } catch (Exception $e) {
+        if($voDemandaNulo){
+            throw new excecaoAtributoObrigatorio("Buscando contrato: indicação da demanda obrigatória");
+        }
+        
         $votermo->dbprocesso->copiarConexao($vodemanda->dbprocesso);
         $votermo = $votermo->dbprocesso->consultarPorChaveVO($votermo);
         $array = getColecaoSistemaExternosContrato($votermo, $voContratoInfo);
@@ -3436,7 +3454,7 @@ function getArrayTextoIndicacaoSistemasExternos($vodemanda, $vocontratoatualizad
     
     if(isAtributoValido($listaSistemas)){
         $listaSistemas = getMsgHTMLSucesso($listaSistemas);
-        $retorno = "<b>Salvo previsão contratual expressa</b>, o termo deve ser <b>OBRIGATORIAMENTE</b> enviado aos sistemas externos $listaSistemas .";
+        $retorno = voMensageria::getMSGIndicacaoSistemasExternos(). " $listaSistemas.";
     }    
     
     return array($retorno,$array);
@@ -3467,16 +3485,72 @@ function isDemandaQueGeraTermoFormalizado($vo, $vocontratoDemandaAtualizado, $le
     return $retorno ;    
 }
 
-function isSituacaoDemandaPublicacaoPermitidaArray(vocontrato $vocontrato, array $arraySistemasExternos){
-    $isTCE = in_array(constantes::$CD_FUNCAO_PUBLICAR_TCE, $arraySistemasExternos);
-    $isPNCP = in_array(constantes::$CD_FUNCAO_PUBLICAR_PNCP, $arraySistemasExternos);
-    
-    $temRemessa = isAtributoValido($vocontrato->idRemessaTCE);
-    $isTCEPublicado = $vocontrato != null && $temRemessa;    
+function isSituacaoDemandaPublicacaoPermitidaArray(voContratoInfo $vocontratoinfo, vocontrato $vocontrato, array $arraySistemasExternos){
+    $istermospublicacao = isTermoPermitePublicacao($vocontrato, $vocontratoinfo, $arraySistemasExternos);    
+    $temRemessa = $vocontrato != null && isAtributoValido($vocontrato->idRemessaTCE);    
     if(!$temRemessa){
         $log = "Sem Registro Remessa TCE.";
     }
-    return array($isPNCP || ($isTCE && !$isTCEPublicado), $log);
+    return array($istermospublicacao, $log);
+}
+
+function isDemandaIndicacaoSistemasExternosValida($vodemandaparam){
+    $filtro = new filtroManterDemandaTram(false);
+    $db = new dbDemandaTramitacao();
+    $vodemanda = new voDemanda();
+    $vodemanda->copiarChavePrimaria($vodemandaparam);
+    $vodemanda->texto = voMensageria::getMSGIndicacaoSistemasExternos();
+    $filtro->vodemanda = $vodemanda;
+    $colecao = $db->consultarTelaConsulta(new voDemandaTramitacao(), $filtro);
+    return !isColecaoVazia($colecao);
+}
+
+/**
+ * 
+ * @param voDemanda $vodemanda
+ * @return string
+ */
+function indicarPublicacaoDemanda($vodemanda) {        
+    try {        
+        $db = new dbDemanda();
+        $vodemanda = $db->consultarPorChaveTelaColecaoContrato($vodemanda);
+        
+        $vocontrato = $vodemanda->getContrato();
+        //throw new excecaoGenerica(toString($vocontrato));
+        $registro = consultarDadosContratoSistemasExternos($vocontrato);
+        
+        $arraydados[] = $registro;
+        $arraydados[] = $despachoComplementar;
+        $vodemandatram = $db->indicarPublicacaoSistemasExternos($vodemanda, $arraydados);
+        $retorno = getMsgHTMLSucesso ($vodemandatram->textoTram . "<br>Indicação de Publicação realizada com sucesso na tramitação da demanda!" );
+    } catch ( Exception $ex ) {
+        $retorno = getMsgHTMLErro($ex->getMessage());
+    }
+    return $retorno;
+}
+
+/**
+ * 
+ * @param voDemanda $vodemanda
+ * @return string
+ */
+function gerarPublicacaoPDFDemanda($vodemanda) {
+    try {
+        $db = new dbDemanda();
+        $registrodemanda = $db->consultarPorChaveTelaColecaoContratoRegistro($vodemanda, false)[1];
+        $vodemanda->getDadosBanco($registrodemanda);
+        
+        $vocontrato = $vodemanda->getContrato();
+        //throw new excecaoGenerica(toString($vocontrato));
+        $registrocontrato = consultarDadosContratoSistemasExternos($vocontrato);
+        
+        $array = $db->geraPDFPublicacaoDemanda($registrodemanda, $registrocontrato, $despachoComplementar);
+        $log = $array[0];
+        $retorno = getMsgHTMLSucesso ($log . "<br>Geração da publicação e envio ao SEI realizados com sucesso na tramitação da demanda!" );
+    } catch ( Exception $ex ) {
+        $retorno = getMsgHTMLErro($ex->getMessage());
+    }
+    return $retorno;
 }
 
 ?>

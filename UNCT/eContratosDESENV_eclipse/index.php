@@ -708,6 +708,7 @@ function getSecao($array){
     		, dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"http://efisco.sefaz.pe.gov.br/sfi_fin_gbp/PREmitirFornecedorPenalidade\",true,false,false);");
     $colecaoMenuLateralDemanda['Decreto Penalidade'] = array(dominioIcones::$ID_ICONE => dominioIcones::$martelo
     		, dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"http://legis.alepe.pe.gov.br/texto.aspx?id=15904&tipo=\",true,false,false);");
+<<<<<<< HEAD
 
     $colecaoMenuAdm[voFilaDistribuicao::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$caixas);        
     
@@ -903,6 +904,200 @@ try{
 </html>
 <?php 
 }catch(Throwable $ex){
+=======
+    /*$colecaoMenuLateralDemanda['Penalidades e-Fisco (CNPJ)'] = array(dominioIcones::$ID_ICONE => dominioIcones::$olho);
+    $colecaoMenuLateralDemanda['Penalidades Portal da Transparência'] = array(dominioIcones::$ID_ICONE => dominioIcones::$olho);*/
+
+    /*$colecaoMenuLateralDemanda['EXTERNO: Penalidades e-Fisco', 'http://efisco.sefaz.pe.gov.br/sfi_fin_gbp/PREmitirFornecedorPenalidade', '')));
+    $colecaoMenuLateralDemanda['EXTERNO: Penalidades e-Fisco (Por empresa)', 'https://efisco.sefaz.pe.gov.br/sfi_fin_gbp/PRManterFornecedorOcorrencia', '')));
+    $colecaoMenuLateralDemanda['EXTERNO: Penalidades Portal da Transparência', 'http://www.portaltransparencia.gov.br/sancoes/ceis?ordenarPor=nome&direcao=asc', '')));*/
+
+    $colecaoMenuAdm[voFilaDistribuicao::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$caixas);
+    
+    $colecaoMenuAdm[voPesquisaUsuario::getNomeClasse()] = array(dominioIcones::$ID_ICONE => dominioIcones::$caixas);
+    
+    if(isUsuarioExcelentissimo()){			
+			$link = "teste.php?";
+			$link = getLinkJanelaAuxiliar($link, true, "TESTE");
+			$colecaoMenuAdm["Página TESTE"] = array(dominioIcones::$ID_ICONE => dominioIcones::$administrador, dominioMenu::$LINK => $link) ;
+	}    
+	    
+	
+    $colecaoMenuAdm[constantes::$CD_CAMPO_SEPARADOR] = array(dominioIcones::$ID_ICONE => "");
+    $nmfuncaoCertidoes = "Link.Certidoes-CND";    
+    $vodocumento = new voDocumento(array(2026, dominioSetor::$CD_SETOR_GEAC,dominioTpDocumento::$CD_TP_DOC_OUTROS, 22));
+    $dbdoc = new dbDocumento();
+    $vodocumento = $dbdoc->consultarPorChaveVO($vodocumento);
+    $colecaoMenuAdm[$nmfuncaoCertidoes] = array(dominioIcones::$ID_ICONE => dominioIcones::$check
+            , dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"".$vodocumento->getEnderecoVirtual()."\",true,false,false);") ;    
+    
+    
+    $nmfuncaoVideoRemessa = "Achar.IdRemessa.Contratacao";
+    $colecaoMenuAdm[$nmfuncaoVideoRemessa] = array(dominioIcones::$ID_ICONE => dominioIcones::$engrenagem
+            , dominioMenu::$LINK => getLinkJanelaAuxiliar(caminho_documentosHTML . "Videos/Buscar.Id.Contratacao-remessaTCE.mp4", true, $nmfuncaoVideoRemessa)) ;
+    $nmfuncaoVideoRemessa = "Indicar.Revisao.Demanda";
+    $colecaoMenuAdm[$nmfuncaoVideoRemessa] = array(dominioIcones::$ID_ICONE => dominioIcones::$engrenagem
+            , dominioMenu::$LINK => getLinkJanelaAuxiliar(caminho_documentosHTML . "Videos/$nmfuncaoVideoRemessa.mp4", true, $nmfuncaoVideoRemessa)) ;
+    
+    
+    $colecaoMenuAdm[constantes::$CD_CAMPO_SEPARADOR] = array(dominioIcones::$ID_ICONE => "");
+    
+    $colecaoMenuAdm['Estrutura-SEFAZ'] = array(dominioIcones::$ID_ICONE => dominioIcones::$tabela
+            , dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"https://www.sefaz.pe.gov.br/Institucional/Secretaria/PublishingImages/Organograma%20Geral%20SEFAZ-PE-2025.jpg\",true,false,false);");
+    
+    $colecaoMenuAdm['Orientações GEAC'] = array(dominioIcones::$ID_ICONE => dominioIcones::$check
+    	, dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"https://drive.google.com/file/d/17jRd3Yf82ye4CKPdbxjxQZQviMojV2Rq/view?usp=sharing\",true,false,false);");
+    $colecaoMenuAdm['Manual Econti'] = array(dominioIcones::$ID_ICONE => dominioIcones::$check
+    		, dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"https://drive.google.com/file/d/17huw7UuA4A3U5V6EIYUelDWGKXJA1BE-/view?usp=sharing\",true,false,false);");
+    $colecaoMenuAdm['Manual PEINTEGRADO'] = array(dominioIcones::$ID_ICONE => dominioIcones::$check
+    		, dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"https://drive.google.com/file/d/14RsY1lx7kaPACTiNWVlVpOJUCYJH9j44/view?usp=drive_link%27\",true,false,false);");
+    
+    $vodocumento = new voDocumento(array(2026, dominioSetor::$CD_SETOR_GEAC,dominioTpDocumento::$CD_TP_DOC_OUTROS, 1));
+    $vodocumento = $dbdoc->consultarPorChaveVO($vodocumento);
+    $colecaoMenuAdm['Manual 2 PEINTEGRADO'] = array(dominioIcones::$ID_ICONE => dominioIcones::$check
+            , dominioMenu::$LINK => "javascript:abrirJanelaAuxiliar(\"".$vodocumento->getEnderecoVirtual()."\",true,false,false);") ;    
+    
+    $colecaoMenuAdm['Boletins SCGE'] = array(dominioIcones::$ID_ICONE => dominioIcones::$martelo
+    		, dominioMenu::$LINK => getLinkJanelaAuxiliar("http://www.scge.pe.gov.br/?page_id=781"));
+    $colecaoMenuAdm['SCGEOrienta'] = array(dominioIcones::$ID_ICONE => dominioIcones::$martelo
+    		, dominioMenu::$LINK => getLinkJanelaAuxiliar("https://www.scgeorienta.pe.gov.br/scgeorienta/login.jsf"));
+
+    $colecaoMenuAdm['Menu.Antigo'] = array(dominioIcones::$ID_ICONE => dominioIcones::$engrenagem 
+    		, dominioMenu::$LINK => getLinkJanelaAuxiliar("/wordpress/UNCT/eContratosDESENV_eclipse/index_novo.php"));
+       
+    
+    //$colecaoMenuLateralSULOG["Patrimônio"] = array(dominioIcones::$ID_ICONE => dominioIcones::$prancheta);    
+    
+    echo getSecao(array(dominioMenu::$CD_SESSAO_TABELAS, $colecaoIcones, $colecaoMenuLateralTabelas));   
+    echo getSecao(array(dominioMenu::$CD_SESSAO_CONTRATOS, $colecaoIcones,$colecaoMenuLateral));
+    echo getSecao(array(dominioMenu::$CD_SESSAO_DEMANDAS, $colecaoIcones, $colecaoMenuLateralDemanda));
+    echo getSecao(array(dominioMenu::$CD_SESSAO_GERAL, $colecaoIcones, $colecaoMenuAdm));   
+    echo getSecao(array(dominioMenu::$CD_SESSAO_SULOG, $colecaoIcones, $colecaoMenuLateralSULOG));
+        
+    
+    $idcookiemenu = constantes::$COOKIE_MENU;
+    echo getInputHidden($idcookiemenu, $idcookiemenu);        
+    ?>      
+    </div>
+  </div>
+  <!-- Rodape -->
+  <div class="footer">
+    <small><?=getImagem("logo_bola.png", 30) . " ". constantes::$nomeSistema . " ® 2017"?></small>
+  </div>
+<SCRIPT language="javascript">
+<?php
+$vousuarioinfo = vo_user;
+$id_user = $vousuarioinfo->id;
+
+if(!isAtributoValido($id_user)){
+    $vousuarioinfo = getVOUsuarioInfoLogado(false);
+    if($vousuarioinfo != null){
+        $id_user = $vousuarioinfo->id;
+    }
+}
+
+//$vousuarioinfo = new voUsuarioInfo();
+$dia10 = getDiaDataHTML(getDataHoje());
+$isDaMultiplo10 = $dia10 % 10 ==0;
+/*$isCookieAlertaDesativado = getAtributoComoBooleano(getCookie(voMensageria::$COOKIE_ALERTA_CONTRATO_EMERGENCIAL));
+$exibirAlertaContratoEmergencial = !$isCookieAlertaDesativado &&*/  
+if(isAtributoValido($id_user)){
+    $countAlerta = 0;
+    if($isDaMultiplo10 && $id_user ==1
+            || isUsuarioPorCaracteristica(dominioUsuarioCaracteristicas::$CD_AUTORIDADE_ASSINANTE, $vousuarioinfo->inCaracteristicas)
+            || (isUsuarioPorCaracteristica(dominioUsuarioCaracteristicas::$CD_CHEFE, $vousuarioinfo->inCaracteristicas) &&
+                    $vousuarioinfo->cdSetorVinculo == dominioSetor::$CD_SETOR_DILC)){        
+                        $array = getMensagemContratosEmergenciaisAVencer($countAlerta);
+                        $msgAlerta = $array[0];
+                        $msgAlerta = getMsgHTMLErro("Esta mensagem se repetirá a cada 10 dias") . "<br><br>$msgAlerta";
+                        $array[0] = $msgAlerta;
+                        $colecaoAlerta = $array[1];
+    }elseif($vousuarioinfo->cdSetorVinculo == dominioSetor::$CD_SETOR_GEAC){
+        //$id_user = 1;    
+        $array = getMensagemPorPrazoSemAtividadeArray($countAlerta, array(null, array(dominioSetor::$CD_SETOR_DILC,dominioSetor::$CD_SETOR_SUAD), true, $id_user, true));        
+        $msgAlerta = $array[0];
+        $colecaoAlerta = $array[1];
+    }
+    
+    if(!isColecaoVazia($colecaoAlerta)){
+        putObjetoSessao(constantes::$ID_REQ_ID_ALERTA_INICIAL, $array);
+        $funcao = "abrirJanelaAuxiliar(\"alertainicial.php\",true,false,false, false, false);";
+        echoo($funcao, true);
+    }
+}
+
+$nmVariavelJS = "_varColecaoNmSessao";
+echo getColecaoComoVariavelJS(array_keys(dominioMenu::getColecao()), $nmVariavelJS);
+?>
+
+function getIdMenuLateral(idSessao){
+	return "<?=dominioMenu::getIdMenuLateral(null)?>"+idSessao;
+}
+
+function setClassBotaoClicado(idSessao){
+	var name = "<?=dominioMenu::$ID_BOTAO?>";
+	var botoesMenu = document.getElementsByName(name);
+	var i=0;
+	var tam = botoesMenu.length;
+	var namecomparar = name + "*" + idSessao;
+	//alert(tam);
+	for(i=0;i<tam;i++){
+		var botao = botoesMenu[i];		
+		if(botao.id == namecomparar){
+			//alert("igual");
+			botao.classList.add('botaomenuselecionado');
+			//alert(botao.classList);
+		}else{
+			botao.classList.remove('botaomenuselecionado');
+		}
+	}
+}
+
+function selecionaSecao(idSessao){
+	setClassBotaoClicado(idSessao);
+
+	var colecao = <?=$nmVariavelJS?>;
+	var i=0;
+	for (i=0;i<colecao.length;i++){
+		var nm = colecao[i]; 
+		var pCampoDiv = document.getElementById(nm);
+						
+		var esconder = idSessao != nm;
+		esconderDiv(pCampoDiv, null, esconder);
+
+		var idmenulateral = getIdMenuLateral(nm);
+		//alert(idmenulateral);
+		var menulateral = document.getElementById(idmenulateral);
+		if(menulateral  != null){
+			esconderDiv(menulateral, null, esconder);
+		}
+	}
+
+	var campocookie = getElementByIdValido("<?=constantes::$COOKIE_MENU?>");
+	if(campocookie != null){
+		campocookie.value = idSessao;
+	}
+	//alert(campocookie.value);
+}
+  
+try{
+	var sessaoativa = "<?=getCookie(constantes::$COOKIE_MENU)?>";
+	if(!isAtributoValido(sessaoativa)){
+		sessaoativa = "<?=dominioMenu::$CD_SESSAO_DEMANDAS?>"; 
+	} 
+	//selecionaSecao("<?=dominioMenu::$CD_SESSAO_DEMANDAS?>");
+	selecionaSecao(sessaoativa);
+}catch(exfim){
+	tratarExcecao(exfim);
+}
+
+</SCRIPT>
+  
+</body>
+</html>
+<?php 
+}catch(Exception $ex){
+>>>>>>> refs/remotes/econti/principal
 	tratarExcecaoHTML($ex, null, "funcoes/mensagemErro.php");
 }
 ?>

@@ -231,10 +231,10 @@ class dbDemanda extends dbprocesso {
     /**
      * para metodo exportarplanilha
      *
-     * @param string $filtro
+     * @param filtroManterDemanda $filtro
      * @return void|string
      */
-    function consultarTelaConsultaFiltro($filtro) {
+    function consultarTelaConsultaFiltro($filtro) { 
         //static::$FLAG_PRINTAR_SQL = true;
         return $this->consultarTelaConsulta ( new voDemanda (), $filtro );
     }
@@ -338,7 +338,7 @@ class dbDemanda extends dbprocesso {
         $nmTabelaSolicCompra = voSolicCompra::getNmTabela ();
         $nmTabelaDemandaSolicCompra = voDemandaSolicCompra::getNmTabela ();
         $nmTabelaContratadaPAAP = filtroManterDemanda::$NM_TABELA_CONTRATADA_PAAP;
-        $nmTabelaWPUsers = vousuario::getNmTabelaStatic ( false );
+        $nmTabelaARP = voARP::getNmTabelaStatic ( false );
         
         $cdSetorAtual = $filtro->vodemanda->cdSetorDestino;
         $isSetorAtualSelecionado = $filtro->isSetorAtualSelecionado ();
@@ -347,6 +347,10 @@ class dbDemanda extends dbprocesso {
         $nmTabelaWPUsersUNCT = filtroManterDemanda::$NM_TABELA_USUARIO_UNCT;
         $nmTabelaWPUsersRevisor = filtroManterDemanda::$NM_TABELA_USUARIO_REVISOR;
         $nmTabelaWPUsersApoio = filtroManterDemanda::$NM_TABELA_USUARIO_APOIO;
+        $nmTabelaWPUsersMAXTramitacao = filtroManterDemanda::$NM_TABELA_USUARIO_MAXTRAMITACAO;
+        
+        // pega o usuario responsavel da UNCT
+        $tabelaUsuario = dbUsuarioInfo::getSelectUsuarioInfo ();        
         
         $colunaUsuHistorico = "";
         
@@ -423,7 +427,8 @@ class dbDemanda extends dbprocesso {
                 "$nmTabelaWPUsersUNCT." . vousuario::$nmAtrName . " AS " . filtroManterDemanda::$NM_COL_NOME_RESP_UNCT,
                 "$nmTabelaWPUsersRevisor." . vousuario::$nmAtrName . " AS " . filtroManterDemanda::$NM_COL_NOME_REVISOR,
                 "$nmTabelaWPUsersApoio." . vousuario::$nmAtrName . " AS " . filtroManterDemanda::$NM_COL_NOME_APOIO,
-                "$nmTabelaTramitacao." . voDemandaTramitacao::$nmAtrTexto . " AS " . filtroManterDemanda::$NmColULTIMO_DESPACHO,
+                getSQLConcatenar(getSQLConcatenar("UPPER($nmTabelaWPUsersMAXTramitacao.".vousuario::$nmAtrName.")", "': '"), "$nmTabelaTramitacao.".voDemandaTramitacao::$nmAtrTexto) . " AS " . filtroManterDemanda::$NmColULTIMO_DESPACHO,
+                //"$nmTabelaTramitacao." . voDemandaTramitacao::$nmAtrTexto . " AS " . filtroManterDemanda::$NmColULTIMO_DESPACHO,
                 
                 voContratoInfo::$nmAtrCdRegramentoPL
         );
@@ -454,6 +459,10 @@ class dbDemanda extends dbprocesso {
         $queryJoin .= "\n ON " . $nmTabelaTramitacao . "." . voDemandaTramitacao::$nmAtrAno . " = $nmTabelaMAXTramitacao." . voDemandaTramitacao::$nmAtrAno;
         $queryJoin .= "\n AND " . $nmTabelaTramitacao . "." . voDemandaTramitacao::$nmAtrCd . " = $nmTabelaMAXTramitacao." . voDemandaTramitacao::$nmAtrCd;
         $queryJoin .= "\n AND " . $nmTabelaTramitacao . "." . voDemandaTramitacao::$nmAtrSq . " = $nmTabelaMAXTramitacao." . voDemandaTramitacao::$nmAtrSq;
+        
+        $queryJoin .= "\n LEFT JOIN ($tabelaUsuario) $nmTabelaWPUsersMAXTramitacao ";
+        $queryJoin .= "\n ON ";
+        $queryJoin .= $nmTabelaTramitacao . "." . voDemandaTramitacao::$nmAtrCdUsuarioInclusao . "=" . $nmTabelaWPUsersMAXTramitacao . "." . vousuario::$nmAtrID;        
         
         $queryJoin .= "\n LEFT JOIN ";
         $queryJoin .= $nmTabelaDemandaContrato;
@@ -515,6 +524,16 @@ class dbDemanda extends dbprocesso {
         $queryJoin .= "\n AND ";
         $queryJoin .= "$nmTabelaContratoInfo." . voContratoInfo::$nmAtrInDesativado . "='N'";
         
+        $queryJoin .= "\n LEFT JOIN " . $nmTabelaARP;
+        $queryJoin .= "\n ON ";
+        $queryJoin .= "$nmTabelaContratoInfo." . voARP::$nmAtrAno . "=$nmTabelaARP.". voARP::$nmAtrAno;
+        $queryJoin .= "\n AND ";
+        $queryJoin .= "$nmTabelaContratoInfo." . voARP::$nmAtrCd . "=$nmTabelaARP.". voARP::$nmAtrCd;
+        $queryJoin .= "\n AND ";
+        $queryJoin .= "$nmTabelaContratoInfo." . voARP::$nmAtrCdOrgaoGestor . "=$nmTabelaARP.". voARP::$nmAtrCdOrgaoGestor;
+        $queryJoin .= "\n AND ";
+        $queryJoin .= "$nmTabelaARP." . voARP::$nmAtrInDesativado . "='N'";
+        
         $queryJoin .= "\n LEFT JOIN " . $nmTabelaPessoaContrato;
         $queryJoin .= "\n ON ";
         $queryJoin .= $nmTabelaPessoaContrato . "." . vopessoa::$nmAtrCd . "=" . $nmTabelaContrato . "." . vocontrato::$nmAtrCdPessoaContratada;
@@ -531,7 +550,7 @@ class dbDemanda extends dbprocesso {
         $queryJoin .= $nmTabelaDemandaProcLic . "." . voDemandaPL::$nmAtrAnoProcLic . "=" . $nmTabelaProcLic . "." . voProcLicitatorio::$nmAtrAno;
         $queryJoin .= "\n AND " . $nmTabelaDemandaProcLic . "." . voDemandaPL::$nmAtrCdProcLic . "=" . $nmTabelaProcLic . "." . voProcLicitatorio::$nmAtrCd;
         $queryJoin .= "\n AND " . $nmTabelaDemandaProcLic . "." . voDemandaPL::$nmAtrCdModalidadeProcLic . "=" . $nmTabelaProcLic . "." . voProcLicitatorio::$nmAtrCdModalidade;
-        $queryJoin .= "\n AND " . $nmTabelaDemandaProcLic . "." . voDemandaPL::$nmAtrCdCPL . "=" . $nmTabelaProcLic . "." . voProcLicitatorio::$nmAtrCdCPL;
+        $queryJoin .= "\n AND " . $nmTabelaDemandaProcLic . "." . voDemandaPL::$nmAtrCdCPL . "=" . $nmTabelaProcLic . "." . voProcLicitatorio::$nmAtrCdCPL;        
         
         $queryJoin .= "\n LEFT JOIN " . $nmTabelaPA;
         $queryJoin .= "\n ON ";
@@ -555,8 +574,6 @@ class dbDemanda extends dbprocesso {
         $queryJoin .= "\n AND " . $nmTabelaDemandaSolicCompra . "." . voDemandaSolicCompra::$nmAtrCdSolicCompra . "=" . $nmTabelaSolicCompra . "." . voSolicCompra::$nmAtrCd;
         $queryJoin .= "\n AND $nmTabelaSolicCompra." . voSolicCompra::$nmAtrInDesativado . "='N'";
         
-        // pega o usuario responsavel da UNCT
-        $tabelaUsuario = dbUsuarioInfo::getSelectUsuarioInfo ();
         $queryJoin .= "\n LEFT JOIN ($tabelaUsuario) $nmTabelaWPUsersUNCT ";
         $queryJoin .= "\n ON ";
         $queryJoin .= $nmTabela . "." . voDemanda::$nmAtrCdPessoaRespUNCT . "=" . $nmTabelaWPUsersUNCT . "." . vousuario::$nmAtrID;
@@ -1570,6 +1587,7 @@ class dbDemanda extends dbprocesso {
      * @param vodemanda $vo
      * @param voContratoInfo $vocontratoInfo
      * @param vocontrato $voContratoDemandaAtualizado eh o contrato atualizado que vem da tela
+     * @return array
      */
     function validarGenerico(&$vo, ?voContratoInfo &$vocontratoInfo = null, &$voContratoDemandaAtualizado = null) {
         // $vo = new voDemandaTramitacao();
@@ -1613,7 +1631,13 @@ class dbDemanda extends dbprocesso {
             
             if($temcontrato && ($vocontratoInfo == null || !$vocontratoInfo->isContratoValido())){
                 try{
-                    $vocontratoInfo = $dbcontratoinfo->consultarPorChaveVO(clone $vocontrato->getVOContratoInfo());
+                    //$vocontratoInfo = $dbcontratoinfo->consultarPorChaveVO(clone $vocontrato->getVOContratoInfo());
+                    //trocou a consulta por chave pela da tela de detalhamento, pra trazer mais dados
+                    //$dbcontratoinfo::$FLAG_PRINTAR_SQL = true;
+                    $registroinfo = $dbcontratoinfo->consultarPorChaveTela(clone $vocontrato->getVOContratoInfo(), false);
+                    //$dbcontratoinfo::$FLAG_PRINTAR_SQL = false;
+                    $vocontratoInfo = new voContratoInfo();
+                    $vocontratoInfo->getDadosBanco($registroinfo);
                 }catch (Exception){
                     $vo->acrescentarMsgComplementarRetornoTela("Não esqueça de cadastrar as info.gerais!");
                 }
@@ -1647,35 +1671,19 @@ class dbDemanda extends dbprocesso {
             }
             
             if (!isAtributoValido($tpDemandaContrato) || isColecaoVazia ( $tpDemandaContrato )) {
-                throw new excecaoGenerica ( "Os campos informações complementares da demanda/contrato são obrigatórios." . toString($tpDemandaContrato));
+                throw new excecaoAtributoObrigatorio("Tipo da demanda ('".toString($tpDemandaContrato)."') de contrato obrigatório.", null, $vo);
             }
             
             $isconvenio = in_array ( $vocontratoInfo->tipo, dominioTipoContrato::getColecaoConvenios () );
             if($isSituacaoPublicacao){
-                $isNLCC = $vocontratoInfo->cdRegramentoPL == dominioLeiRegramentoPL::$CD_LEI_14133;
+                /*$isNLCC = $vocontratoInfo->cdRegramentoPL == dominioLeiRegramentoPL::$CD_LEI_14133;
                 if($isNLCC && !isAtributoValidoNenhum($vocontratoInfo->plContratacaoPNCP)){
-                    //throw new excecaoAtributoObrigatorio("Informe o código da contratação PNCP.", null, $vocontratoInfo);
-                }
+                    throw new excecaoAtributoObrigatorio("Informe o código da contratação PNCP.", null, $vocontratoInfo);
+                }*/
                 
                 if(!$isconvenio && !isAtributoValidoNenhum($vocontratoInfo->contratoPEIntegrado)){
                     throw new excecaoAtributoObrigatorio("Informe o código do contrato registrado no PEI.", null, $vocontratoInfo);
-                }
-                
-                if ($isTAC) {
-                    $msgExcecao = "Considerando o boletim PGE 10/2022 que sumariza o TAC e nada menciona a respeito da obrigatoriedade da publicação, pode seguir para o fechamento da demanda.
-						https://www.pge.pe.gov.br/app_themes/doc_consultiva_boletim_10_2022.pdf";
-                    throw new excecaoGenerica ( $msgExcecao );
-                }
-                
-                $vodoctermo = getDocumentoContrato($vocontratoclone, dominioTpDocumento::$CD_TP_DOC_CONTRATO);
-                //$vodoctermo = new voDocumento();
-                $temDocPDF = $vodoctermo != null && existeArquivo($vodoctermo->getEnderecoFisico());
-                //$vodocautdem = $arrayRetorno [4];
-                //$caminhoArquivo = __DIR__ . '/pasta_especifica/arquivo.txt';
-                if (!$temDocPDF) {
-                    throw new excecaoArquivoInexistente("Gere o documento FÍSICO, relacionando-o ao termo.");
-                }
-                
+                }                                
                 // varDumpAdmin($vocontratoDemanda);
                 //isso pq com a nova lei, eh possivel haver apostilamento de prorrogacao, que deve ser publicado
                 //if (! $isApostilamento) {
@@ -1754,6 +1762,8 @@ class dbDemanda extends dbprocesso {
                 throw new excecaoGenerica ("Demanda desta natureza só é permitida para termos '".dominioEspeciesContrato::getDescricao(dominioEspeciesContrato::$DS_ESPECIE_CONTRATO_MATER)."'.");
             }
         }
+        
+        return array($registroinfo);
     }
     
     /**
@@ -1809,13 +1819,25 @@ class dbDemanda extends dbprocesso {
             try {
                 // echooAdmin("TESTE ASDSAD ");
                 validaDemandaContratoEvento ( $vocontrato, $vo, true );
+                
+                $vodoctermo = getDocumentoContrato($vocontrato, dominioTpDocumento::$CD_TP_DOC_CONTRATO);
+                //$vodoctermo = new voDocumento();
+                $temDocPDF = $vodoctermo != null && existeArquivo($vodoctermo->getEnderecoFisico());
+                //$vodocautdem = $arrayRetorno [4];
+                //$caminhoArquivo = __DIR__ . '/pasta_especifica/arquivo.txt';
+                if (!$temDocPDF) {
+                    $msgtemp = "Gere o documento FÍSICO, relacionando-o ao termo.";
+                    $msgtemp .= "<br><br>Altere o documento da lupa ao lado, incluindo o 'pdf' relacionado.";
+                    throw new excecaoArquivoInexistente($msgtemp, null, $vodoctermo);
+                }
+                
                 $arraydem = array (
                         $vocontrato->getValorChaveHTML (),
                         null,
                         true,
                         true
                 );
-                $arraydem [5] = $vo;
+                $arraydem [5] = $vo;                
                 getDadosPublicacaoContratoArray ( $arraydem );
             } catch ( excecaoMaisDeUmRegistroRetornado $ex ) {
                 ;
@@ -1899,7 +1921,9 @@ class dbDemanda extends dbprocesso {
     function validarAlteracaoMais($vo, $voContratoDemandaAtualizado = null, $vodemandatram = null, $isAlteracaoTelaDemanda = true) {
         //JA CONSULTA VOINFO POR CHAVE NO VALIDARGENERICO
         $vocontratoInfo = new voContratoInfo();
-        $this->validarGenerico ( $vo, $vocontratoInfo, $voContratoDemandaAtualizado );
+        $arrayRetValidarGenerico = $this->validarGenerico ( $vo, $vocontratoInfo, $voContratoDemandaAtualizado );
+        $registroinfoAtualizado = $arrayRetValidarGenerico[0];
+        //varDumpAdmin($registroinfoAtualizado);
         
         $tpDemanda = $vo->tipo;
         
@@ -2152,6 +2176,17 @@ class dbDemanda extends dbprocesso {
                         }
                     }
                 }
+                
+                if($registroinfoAtualizado != null){
+                    $emailSEI = $registroinfoAtualizado[vopessoa::$nmAtrEmailSEI];
+                    
+                    $voPessoaContratada = new vopessoa();
+                    $voPessoaContratada->getDadosBanco($registroinfoAtualizado);
+                    
+                    if(!isAtributoValido($emailSEI)){
+                        levantaExcecaoValidacaoSistemaExterno(new excecaoAtributoObrigatorio("Email 'SEI' obrigatório para a contratada.", null, $voPessoaContratada), dominioTabelas::$IS_CONEXAO_SEI_ATIVA, $vo); 
+                    }
+                }
             }
             
         }elseif ($isSituacaoNovaFechada) {
@@ -2390,6 +2425,13 @@ class dbDemanda extends dbprocesso {
             }
         }
         
+        $inDocumentosDemanda = $vo->inDocumentos;
+        $isPEIAcionadoDemanda = existeItemNoArrayOuString(dominioDocumentosDemanda::$CD_INSERIDO_PEI, $inDocumentosDemanda);
+        $isPendenciaPEI = existeItemNoArrayOuString(dominioAutorizacao::$CD_PENDENCIA_PEINTEGRADO, $vocontratoInfo->inPendencias);
+        if($isPEIAcionadoDemanda && $isPendenciaPEI){
+            throw new excecaoAtributoInvalido("Regularize a pendência PEI no contrato.", null, $vocontratoInfo);
+        }
+        
         // throw new Exception("CALMA!!");
         $retorno [] = true;
         $retorno [] = $exAlteracaoEspecifica;
@@ -2480,6 +2522,8 @@ class dbDemanda extends dbprocesso {
         
         $isAlteracaoPermitida = $arrayValidacao [0];
         $exAlteracaoEspecifica = $arrayValidacao [1];
+        
+        $inDocumentosDemanda = $vo->inDocumentos;
         // $exAlteracaoEspecifica = new excecaoAlteracaoEspecificaInvalida();
         
         if ($isAlteracaoPermitida) {
@@ -2489,27 +2533,67 @@ class dbDemanda extends dbprocesso {
             try {
                 
                 if ($isSituacaoPublicacaoNova){
+                    $situacaomantida = dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_EM_ANDAMENTO;
+                    if($voDemandaBase != null && isAtributoValido($voDemandaBase->situacao)){
+                        $situacaomantida = $voDemandaBase->situacao;
+                    }
+                                        
                     $arrayTextoPub = getArrayTextoIndicacaoSistemasExternos($vo, $vocontratoatualizado, $voContratoInfo);
-                    $despacho = $arrayTextoPub[0];
+                    
                     /**INCLUI TRAMITACAO INFORMANDO OS SISTEMAS A PUBLICAR**/
                     $vodemandaaux = $vo->getNovaTramitacao();
                     $vodemandaaux->cdSetorOrigem = $vo->cdSetorAtual;
                     $vodemandaaux->cdSetorDestino = $vo->cdSetorAtual;
+                    
+                    $arraySistemasExternos = $arrayTextoPub[1];
+                    $arraySituacao = isSituacaoDemandaPublicacaoPermitidaArray($voContratoInfo, $vocontratoatualizado, $arraySistemasExternos);
+                    $permiteSitPublicacao = $arraySituacao[0];
+                    
+                    //throw new excecaoGenerica($permiteSitPublicacao);
+                    
+                    $isDemandaCOMIndicacaoSistemasExternos = isDemandaIndicacaoSistemasExternosValida($vo);
+                    $indicarNovamenteTransacao = !$isDemandaCOMIndicacaoSistemasExternos;                    
+                    $mantemSituacao = !$permiteSitPublicacao;
+                    if($mantemSituacao){
+                        $logSituacao = $arraySituacao[1];
+                        $msg .= "<br>Situação ".dominioSituacaoDemanda::$DS_SITUACAO_EM_PUBLICACAO ." NÃO permitida!" . $logSituacao;
+                        //$msg = getMsgHTMLErro($msg);                        
+                        //throw new excecaoGenerica("ERRO MONITORADO. Informe ao " . voMensageria::$EXCELENTISSIMO_SR_DOUTOR . "<br>" . getMsgHTMLErro($msg));
+                        //$vo->acrescentarMsgComplementarRetornoTela($msg);                                                
+                    }else{
+                        if($indicarNovamenteTransacao){
+                            //inclui o despacho dos sistemas externos
+                            $msg .= "<br>Realize novamente a operação para alterar a situação em definitivo.";
+                        } 
+                    }
+                    
+                    $isPEI = isIncluirSistemaExterno($vocontratoatualizado, $voContratoInfo, constantes::$CD_FUNCAO_PUBLICAR_PEI);
+                    $isPEIAcionadoDemanda = existeItemNoArrayOuString(dominioDocumentosDemanda::$CD_INSERIDO_PEI, $inDocumentosDemanda);
+                    if($isPEI && !$isPEIAcionadoDemanda){                        
+                        throw new excecaoGenerica("Indique na demanda se o PEI foi atualizado ou retire a pendência informada.", 0, null, $voDemandaBase);
+                    }
+                    
+                    if(isAtributoValido($msg)){
+                        $msg = getMsgHTMLErro($msg);
+                    }
+                    
+                    if(!$permiteSitPublicacao && $isDemandaCOMIndicacaoSistemasExternos){
+                        throw new excecaoGenerica($msg, 0, null, $voDemandaBase);
+                    }                    
+                    
+                    $despacho = $arrayTextoPub[0] . $msg;                     
+                    
+                    $mantemSituacao = $mantemSituacao || $indicarNovamenteTransacao;
+                    if($mantemSituacao){
+                        //forca a situacao ainda NAO PUBLICACAO e inclui o despacho dos sistemas
+                        $vo->situacao = $situacaomantida;
+                    }
+                    
+                    //throw new excecaoGenerica($despacho);
                     $vodemandaaux->textoTram = $despacho;
                     $log = incluirTramitacaoDemandaArray($vodemandaaux, array($vo->getRegistroBancodeVOEntidade(), $this, false));
                     $vo->acrescentarMsgComplementarRetornoTela($log);
-                    /**INCLUI TRAMITACAO INFORMANDO OS SISTEMAS A PUBLICAR**/
-                    
-                    $arraySistemasExternos = $arrayTextoPub[1];
-                    $arraySituacao = isSituacaoDemandaPublicacaoPermitidaArray($vocontratoatualizado, $arraySistemasExternos);
-                    $permiteSitPublicacao = $arraySituacao[0];
-                    if(!$permiteSitPublicacao){
-                        $logSituacao = $arraySituacao[1];
-                        $msg = "Situação ".dominioSituacaoDemanda::getDescricao($vo->situacao)." NÃO permitida!" . $logSituacao;
-                        $msg .= "<br>Alterando situação para " . dominioSituacaoDemanda::$DS_SITUACAO_DEMANDA_EM_ANDAMENTO;
-                        $vo->acrescentarMsgComplementarRetornoTela(getMsgHTMLErro($msg));
-                        $vo->situacao = dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_EM_ANDAMENTO;
-                    }
+                    /**INCLUI TRAMITACAO INFORMANDO OS SISTEMAS A PUBLICAR**/                    
                 }
                 
                 // so altera o contrato se vier da tela de alteracao de demanda
@@ -2564,6 +2648,75 @@ class dbDemanda extends dbprocesso {
                 throw $e;
             }
         }
+    }
+    
+    
+    /**
+     * 
+     * @param voDemanda $vo
+     * @param voContratoInfo $voContratoInfo
+     * @param vocontrato $vocontratoatualizado
+     * @param string $despachoComplementar
+     * @param boolean $comControleTransacao
+     * @return voDemandaTramitacao
+     */
+    function indicarPublicacaoSistemasExternos($vo, $pArrayDados, $comControleTransacao = true) {
+        $registrobanco =$pArrayDados[0];
+        $despachoComplementar=$pArrayDados[1];
+        $voContratoInfo=$pArrayDados[2];
+        $vocontratoatualizado=$pArrayDados[3];
+        
+        if($registrobanco == null && $voContratoInfo == null && $vocontratoatualizado == null){
+            throw new excecaoAtributoObrigatorio("Atributos do método obrigatórios não podem ser nulos.");
+        }
+        
+        if($registrobanco != null){
+            $voContratoInfo = new voContratoInfo();
+            $vocontratoatualizado = new vocontrato();
+            $voContratoInfo->getDadosBanco($registrobanco);
+            $vocontratoatualizado->getDadosBanco($registrobanco);
+        }
+        
+            if ($comControleTransacao) {
+                $this->cDb->retiraAutoCommit ();
+            }
+            try {                    
+                    $arrayTextoPub = getArrayTextoIndicacaoSistemasExternos($vo, $vocontratoatualizado, $voContratoInfo);
+                    
+                    /**INCLUI TRAMITACAO INFORMANDO OS SISTEMAS A PUBLICAR**/
+                    $vodemandaaux = $vo->getNovaTramitacao();
+                    $vodemandaaux->cdSetorOrigem = $vo->cdSetorAtual;
+                    $vodemandaaux->cdSetorDestino = $vo->cdSetorAtual;
+                    
+                    $arraySistemasExternos = $arrayTextoPub[1];
+                    $arraySituacao = isSituacaoDemandaPublicacaoPermitidaArray($voContratoInfo, $vocontratoatualizado, $arraySistemasExternos);
+                    $permiteSitPublicacao = $arraySituacao[0];
+                    
+                    if(!$permiteSitPublicacao){
+                        $logSituacao = $arraySituacao[1];
+                        $msg = "Situação ".dominioSituacaoDemanda::$DS_SITUACAO_EM_PUBLICACAO ." NÃO permitida!<br>" . $logSituacao;
+                        $msg = "<br>" . getMsgHTMLErro($msg);
+                    }
+                                        
+                    $despacho = voMensageria::getMsgTramitacaoIdUserBatch(). ": ".$arrayTextoPub[0] . $msg . $despachoComplementar;
+                    
+                    $vodemandaaux->textoTram = $despacho;
+                    $log = incluirTramitacaoDemandaArray($vodemandaaux, array($vo->getRegistroBancodeVOEntidade(), $this, false));
+                    $vo->acrescentarMsgComplementarRetornoTela($log);
+                    /**INCLUI TRAMITACAO INFORMANDO OS SISTEMAS A PUBLICAR**/                    
+                
+                // End transaction
+                if ($comControleTransacao) {
+                    $this->cDb->commit ();
+                }
+            } catch ( Exception $e ) {
+                if ($comControleTransacao) {
+                    $this->cDb->rollback ();
+                }
+                throw $e;
+            }  
+            
+            return $vodemandaaux;
     }
     
     function alterarVOContratoEventoAssinatura($vocontratoevento, $vodemanda) {
@@ -3434,34 +3587,57 @@ class dbDemanda extends dbprocesso {
                             //se for envio de dados incompletos nao vai consultar dados da ARP no PNCP
                             //isto porque a SAD nao esta integrando corretamente os processos de ARP
                             $isPublicacaoIncompletaPNCP = existeItemNoArrayOuString(dominioCaracteristicasDemanda::$CD_INTEGRACAO_INCOMPLETA_PNCP, $inCaracDemanda);
-                            $isPublicacaoIncompletaPNCP = true;
+                            //$isPublicacaoIncompletaPNCP = true;
                             if($isPublicacaoIncompletaPNCP){
                                 $msgtemp = "Demanda sinalizada como publicação com dados incompletos (sem busca de dados da ARP).";
                                 $msgtemp .= "<br>Recomenda-se validar essa informação até que a SAD regularize a integração das contratações.";
                                 $vo->acrescentarMsgComplementarRetornoTela(getTextoHTMLDestacado($msgtemp, "red", false, "yellow"));
                             }
+                            //varDumpAdmin("passo 1");
                             if($isConsultarARPPNCP && !$isPublicacaoIncompletaPNCP){
+                                //varDumpAdmin("passo 2");
                                 //QUANDO É ATA PNCP O PROCESSO É DISTINTO PARA BUSCAR O ID DA ATA
                                 $stdProcessoContratacao = new stdClassPublicacaoContratacaoPNCP(null);
                                 $stdProcessoContratacao->token = $token;
                                 $stdProcessoContratacao->registro = $registro;
                                 $stdProcessoContratacao->cdEndPoint = acessoPNCP::$CD_ENDPOINT_CONSULTAR_ARP_PORCOMPRA;
-                                $arrayOuStd = consultarProcessoContratacaoPNCP($stdProcessoContratacao);
+                                $dadosSTD = consultarProcessoContratacaoPNCPDados($stdProcessoContratacao);
+                                $arrayOuStd = new stdClassPublicacaoARPDadosPNCP($dadosSTD[1]);
                                 
                                 //varDumpAdmin($arrayOuStd);
+                                $voARP = new voARP();
+                                $voARP->getDadosBanco($registro);                                
                                 
+                                //se for 1 ATA, sera um array de 1 elemento
+                                $arrayARPJSON = $arrayOuStd->colecaoARP;
                                 $qtdARP = $arrayOuStd->totalRegistros;
                                 if($qtdARP>1){
-                                    throw new excecaoErroPublicacaoPNCP("Mais de uma ARP encontrada para a contratação. Informe o sequencial da ARP desejada.");
+                                    //$numARPPNCP = getNumPNCPARPPorId($voARP->idARPPNCP);
+                                    $colecaoARP =  $arrayOuStd->colecaoARP;
+                                    foreach ($colecaoARP as $arrayARPTemp){
+                                        $idARPPNCP = $arrayARPTemp["numeroControlePNCP"];
+                                        //varDumpAdmin($idARPPNCP . " == " . $voARP->idARPPNCP);
+                                        if($idARPPNCP == $voARP->idARPPNCP){
+                                            $achouARP = true;
+                                            $jsonARP = $arrayARPTemp;
+                                        }                                        
+                                    }                                    
+                                    if(!$achouARP){
+                                        throw new excecaoErroPublicacaoPNCP("Mais de uma ARP encontrada para a contratação. Informe o sequencial da ARP desejada.");
+                                    }                                    
+                                }else{
+                                    $jsonARP = $arrayARPJSON[0];
                                 }
-                                $arrayARPJSON = $arrayOuStd->data;
-                                $stdARP = new stdClassPublicacaoARPPNCP($arrayARPJSON[0]);
+                                
+                                $stdARP = new stdClassPublicacaoARPPNCP($jsonARP);
                                 //varDumpAdmin($arrayOuStd->data);
                                 $sqARPPNCP = $stdARP->sequencialAta;
                                 
                                 //a SAD ainda nao regularizou a inclusao de processo de contratacao de ARP no PNCP
                                 //considerando que ainda nao esta incluindo as unidades vinculadas a ATA
+                                //varDumpAdmin("ATA " . $sqARPPNCP);
                                 $registro[voContratoInfo::$NmAtrSequencialAtaPNCP] = $sqARPPNCP;
+                                //varDumpAdmin("passo 3");
                                 $sucesso = isAtributoValido($sqARPPNCP);
                             }elseif(!$isPNCP){
                                 try {
@@ -3545,6 +3721,7 @@ class dbDemanda extends dbprocesso {
             
             //ATENCAO ver como se dá o retorno dos dados no PNCP
             $idContratoSistemaExterno = $dados["id"];
+            $vocontrato->idRemessaTCE = $idContratoSistemaExterno;
             
             // A ORDEM DOS EVENTOS ABAIXO EH IMPORTANTE PARA O SUCESSO DA OPERACAO
             // sem contrato incluso, nao ha como incluir arquivo
@@ -3579,7 +3756,7 @@ class dbDemanda extends dbprocesso {
             if($alterarEstagioTCE){
                 try {
                     acessoRemessaTCE::alterarEstagioInstrumentoJuridico($token, $cnpj, $vocontrato, dominioEstagioRemessaTCE::$CD_EM_EXECUCAO);
-                    //alterarEstagioInstrumentoJuridico($token, $cnpj, $vocontrato, $estagioId, $justificativa, $levantarExcecao=true){
+                    //acessoRemessaTCE::alterarEstagioInstrumentoJuridico($token, $cnpj, $vocontrato, dominioEstagioRemessaTCE::$CD_EM_EXECUCAO, $justificativa, $levantarExcecao=true);                    
                 } catch (Exception $e) {
                     $vo->acrescentarMsgComplementarRetornoTela(getTextoHTMLDestacado("Erro ao alterar estágio do termo: " . $e->getMessage()), "red", false, "yellow");
                 }
@@ -3858,7 +4035,8 @@ class dbDemanda extends dbprocesso {
         
         $usuAtribuicao = $unidadeAberto->UsuarioAtribuicao;
         $isSEIAtribuido = $usuAtribuicao->isUsuarioAtribuido();
-        if($isSEIAtribuido){
+        $isCdSetorEcontiAtualGEAC = $voDemanda->cdSetorAtual == dominioSetor::$CD_SETOR_GEAC; 
+        if($isSEIAtribuido && $isCdSetorEcontiAtualGEAC){
             $nome = $usuAtribuicao->Nome;
             return validaLevantaExcecao(new excecaoGenerica("SEI $seihtml JÁ <b>RECEBIDO</b> e ATRIBUÍDO a '$nome'.", 0, null, $voDemanda), $levantarExcecao);
         }
@@ -4041,6 +4219,116 @@ class dbDemanda extends dbprocesso {
         $arraycoalesce[] = "$nmTabelaTramitacao." . voDemandaTramitacao::$nmAtrCdSetorDestino;
         $arraycoalesce[] = "$nmTabelaDemanda." . voDemanda::$nmAtrCdSetor;
         return getSQLCOALESCE($arraycoalesce, $nmAtrbOpcional);
+    }
+    
+    function geraPDFPublicacaoDemanda($registrodemanda, $registrocontrato, $despachoComplementar=null){
+        $vodemanda = new voDemanda();
+        $vodemanda->getDadosBanco($registrodemanda);
+        
+        $vocontratoinfo = new voContratoInfo();
+        $vocontratoinfo->getDadosBanco($registrocontrato);
+        
+        $voContrato = new vocontrato();
+        $voContrato->getDadosBanco($registrocontrato);
+        
+        $cdFuncaoSistema = constantes::$CD_FUNCAO_PUBLICAR_PNCP;
+        
+        if(!isAtributoValidoNenhum($vocontratoinfo->contratoPNCP)){
+            throw new excecaoAtributoObrigatorio("Id. Contrato PNCP obrigatório!", null, $vocontratoinfo);            
+        }
+        
+        $dtPublicacao = $voContrato->dtPublicacao;
+        if(!isAtributoValido($dtPublicacao)){
+            throw new excecaoAtributoObrigatorio("Indicação da data de publicação obrigatória para determinação do arquivo de publicação.");
+        }
+            
+        
+        /**** IMPLEMENTACAO DOCUMENTO PUBLICACAO AUTOMATICO ****/
+        //caminho onde sera salvo o arquivo a enviar
+        $caminhoDestino = getCaminhoCompletoGeracaoArquivoPublicacaoPNCP();
+        //cria o arquivo de publicacao pra enviar na tramitacao
+        $linkPNCP = getLinkContratoPNCPVO($vocontratoinfo);
+        $conector = "";
+        if($linkPNCP  === false){
+            $msg .= $conector . "Erro ao determinar link da publicação.";
+        }else{
+            $array = gerarPdfDeUrl($linkPNCP, $caminhoDestino);
+            $sucesso = $array[0];
+            $msgArquivo = $array[1];
+            if($sucesso){
+                //$msg .= getMsgHTMLSucesso($msgArquivo);
+                
+                $vodoc = new voDocumento();
+                $vodoc->ano = getAnoHoje();
+                $vodoc->tp = dominioTpDocumento::$CD_TP_DOC_PUBLICACAO;
+                $vodoc->cdSetor = dominioSetor::$CD_SETOR_GEAC;
+                //INCLUIR O DOC CRIADO DA PUBLICACAO PRA SER ENVIADO NA TRAMITACAO AO FIM DA OPERACAO PRINCIPAL
+                $arraydoc = criaVODocumentoArquivoFisicoPNCP($vodoc, $voContrato);
+                $vodoc = $arraydoc[0];
+                $sucessoDoc = $arraydoc[1];
+                //$msg .= $arraydoc[2];
+                $msg .= $conector. "Arquivo de publicação criado com sucesso.";
+            }else{
+                $msg .= $conector . getMsgHTMLErro($msgArquivo);
+            }
+        }
+        
+        $conector = "<br>";
+        /**** IMPLEMENTACAO DOCUMENTO PUBLICACAO AUTOMATICO ****/
+        
+        $dtPublicacao = $voContrato->dtPublicacao;
+        if(!isAtributoValido($dtPublicacao)){
+            // guarda a data de publicacao no termo
+            $pArrayNmAtributos = array ();
+            $dtPublicacao = getDataHoje ();
+            $pArrayNmAtributos [vocontrato::$nmAtrDtPublicacaoContrato] = array (
+                    "dtPublicacao",
+                    dominioTpDadosSQL::$CD_TP_DADO_DATA,
+                    $dtPublicacao
+            );
+            $dbcontrato = new dbcontrato ();
+            $dbcontrato->copiarConexao ( $this );
+            $dbcontrato->alterarVOAtributosEspecificos ( $voContrato, $pArrayNmAtributos, false );
+            
+            $msg .= $conector . getMsgHTMLSucesso ( "Data '$dtPublicacao' de publicação '$cdFuncaoSistema' incluída no termo." );
+        }else{
+            $dtPublicacao = getData($dtPublicacao);
+            $msg .= $conector . getMsgHTMLSucesso ( "Termo publicado em  '$dtPublicacao'." );
+        }
+       
+            //observar se aparecem casos em que o contrato foi alterado com o id mas nao houve atualizacao da tramitacao da demanda
+            //para ver se precisara passar a controlar a transacao
+            //na funcao abaixo o $msgSE ja eh incluida na string retorno que vai para o log do vo exibido na tela
+            $vodemandaaux = $vodemanda->getNovaTramitacao();
+            $vodemandaaux->cdSetorOrigem = $vodemanda->cdSetorAtual;
+            $vodemandaaux->cdSetorDestino = $vodemanda->cdSetorAtual;            
+            $vodemandaaux->cdPessoaRespUNCT = $vodemanda->cdPessoaRespUNCT;
+            $vodemandaaux->cdPessoaRespApoio = $vodemanda->cdPessoaRespApoio;
+            if($sucessoDoc){
+                if(acessoSistemasExternos::isServidorProducaoFuncao($cdFuncaoSistema)){
+                    //se gerou doc com sucesso, seleciona pra envio a demanda
+                    $vodemandaaux->inCaracteristicas = array(dominioCaracteristicasDemandaTram::$CD_ENVIAR_DOC_SEI, dominioCaracteristicasDemandaTram::$CD_ENVIAR_DOC_SEI_REGISTRO);
+                    $vodemandaaux->voDoc = $vodoc;
+                    
+                    $vodemandaaux->situacao = dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_EM_ANDAMENTO;
+                    $msg .= "<br>Situação da demanda alterada para " . dominioSituacaoDemanda::$CD_SITUACAO_DEMANDA_EM_ANDAMENTO;
+                    $alterarDemanda = true;
+                }else{
+                    $log .= "Servidor TREINAMENTO: Sem envio de documento ao SEI";
+                }
+                
+                $vodemandaaux->inEnvioEmailApoio = true;
+            }
+            
+            $vodemandaaux->textoTram = $msg;
+                        
+            $arraytram = array($registrodemanda, $this, false, !$alterarDemanda);
+
+            $log .= incluirTramitacaoDemandaArray($vodemandaaux, $arraytram);
+            $vodemanda->acrescentarMsgComplementarRetornoTela($log . "<BR>");
+            $vodemanda->acrescentarMsgComplementarDeUmVO($vodemandaaux);
+        
+            return array($log, $arraydoc);
     }
     
 }

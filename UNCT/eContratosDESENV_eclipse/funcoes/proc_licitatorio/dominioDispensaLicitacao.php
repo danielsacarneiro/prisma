@@ -90,6 +90,7 @@ class dominioDispensaLicitacao extends dominio {
 				static::$CD_ART24_I => static::$DS_ART24_I,
 				static::$CD_ART24_II => static::$DS_ART24_II,
 				static::$CD_ART75_IouII_NLC => static::$DS_ART75_IouII_NLC,
+		        static::$CD_ART75_IX => static::$DS_ART75_IX,
 		);
 	
 		return $retorno;

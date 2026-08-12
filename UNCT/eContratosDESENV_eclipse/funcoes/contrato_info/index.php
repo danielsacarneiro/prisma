@@ -325,10 +325,9 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                         if($dsPessoa == null){
                         	$dsPessoa = "<B>CONTRATO NÃO INCLUÍDO</B>";
                         }
-                        
-                        $contrato = formatarCodigoAnoComplemento($voAtual->cdContrato,
-                        		$voAtual->anoContrato,
-                        		$dominioTipoContrato->getDescricao($voAtual->tipo));
+                       
+                     
+                        $contrato = $voAtual->getVOContrato()->getCodigoTextoHTML();
                     echo getHTMLTRAbreConsulta($voAtual);
                    ?>
                     <TD class="tabeladados">

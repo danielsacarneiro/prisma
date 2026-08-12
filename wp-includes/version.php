@@ -16,6 +16,7 @@
  *
  * @global string $wp_version
  */
+<<<<<<< HEAD
 $wp_version = '6.8.5';
 
 /**
@@ -31,6 +32,23 @@ $wp_db_version = 60421;
  * @global string $tinymce_version
  */
 $tinymce_version = '49110-20250317';
+=======
+$wp_version = '6.8.1';
+
+/**
+ * Holds the WordPress DB revision, increments when changes are made to the WordPress DB schema.
+ *
+ * @global int $wp_db_version
+ */
+$wp_db_version = 58975;
+
+/**
+ * Holds the TinyMCE version.
+ *
+ * @global string $tinymce_version
+ */
+$tinymce_version = '49110-20201110';
+>>>>>>> refs/remotes/econti/principal
 
 /**
  * Holds the required PHP version.

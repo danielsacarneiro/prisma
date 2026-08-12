@@ -8,6 +8,7 @@ class filtroManterPesquisaUsuario extends filtroManter{
 	static $ID_REQ_DtRegistroInicial = "ID_REQ_DtRegistroInicial";
 	static $ID_REQ_DtRegistroFinal = "ID_REQ_DtRegistroFinal";
 	static $NmColNumTotalAvaliacoes = "NmColNumTotalAvaliacoes";
+	static $NmColNumQTDPorScore = "NmColNumQTDPorScore";
 		
 	var $vopesquisa;
 	var $dtRegistroInicio;

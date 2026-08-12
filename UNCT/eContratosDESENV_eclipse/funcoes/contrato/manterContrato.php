@@ -919,7 +919,7 @@ function iniciar(){
             	       name="<?=vocontrato::$nmAtrDtVigenciaFinalContrato?>" 
             			value="<?php echo($dtVigenciaFinal);?>"
             			onkeyup="formatarCampoData(this, event, false);" 
-            			onChange='zeraValorGlobal();'
+            			onChange='zeraValorGlobal();iniciar();'
             			class="camponaoobrigatorio" 
             			size="10" 
             			maxlength="10" required>
@@ -931,6 +931,7 @@ function iniciar(){
 	            $array[3] = vocontrato::$nmAtrNumPrazo;
 	            $array[4] = $voContrato;
 	            $array[8] = vocontrato::$nmAtrDtVigenciaInicialContrato;
+	            $array[9] = vocontrato::$nmAtrDtVigenciaFinalContrato;
 	            	            	           	           	            
 	            echo getTextoHTMLNegrito("Cálculo auxiliar do período do contrato: ") . getComponenteHTMLPeriodoDiasMesesAnos($array);            
             ?>          			
@@ -973,7 +974,7 @@ function iniciar(){
 			
 			<TR>
             <TH class="campoformulario" nowrap>Garantia:</TH>
-            <TD class="campoformulario" colspan=3>
+            <TD class="campoformulario" colspan=3>                        
             <?php 
             $nmAtrib = vocontrato::$nmAtrDtGarantiaInicial;
             echo getInputTextData($nmAtrib, $nmAtrib, getData($voContrato->dtGarantiaInicialSQL));

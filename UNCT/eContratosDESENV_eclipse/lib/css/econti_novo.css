@@ -1,0 +1,77 @@
+/* Definição da Paleta de Cores Neutras e Institucionais (Fácil de mudar) */
+:root {
+  --btt-font-family: 'Inter', 'Segoe UI', Helvetica, Arial, sans-serif;
+  --btt-font-weight: 500;
+  --btt-border-radius: 6px;
+  --btt-transition: all 0.2s ease-in-out;
+  
+  /* Cores para a versão Cinza (Padrão da imagem) */
+  --btt-cinza-bg: #2d3139;
+  --btt-cinza-hover: #8c8c8c;
+  --btt-cinza-text: #ffffff;
+  
+  /* Cores para a versão Laranja (Alerta / Destaque moderado) */
+  --btt-laranja-bg: #e67e22;
+  --btt-laranja-hover: #d35400;
+  --btt-laranja-text: #ffffff;
+  --btt-laranja-border: #a04000;
+
+  /* Sugestão: Azul Institucional Sefaz */
+  --btt-azul-bg: #0f4c81;
+  --btt-azul-hover: #0b355c;
+  --btt-azul-text: #ffffff;
+}
+
+/* Classe Base Transversal (Aplica as regras estruturais do formulário) */
+.btt_formulario_base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px; /* Espaço entre o ícone "+" e o texto */
+  padding: 12px 32px;
+  font-family: var(--btt-font-family);
+  font-size: 16px;
+  font-weight: var(--btt-font-weight);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border: none;
+  border-radius: var(--btt-border-radius);
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+  transition: var(--btt-transition);
+}
+
+/* Efeito de clique geral para os botões */
+.btt_formulario_base:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+/* Modificador: Cinza Escuro (Solicitado) */
+.btt_novo_cinza {
+  background-color: var(--btt-cinza-bg);
+  color: var(--btt-cinza-text);
+}
+.btt_novo_cinza:hover {
+  background-color: var(--btt-cinza-hover);
+}
+
+/* Modificador: Laranja (Solicitado) */
+.btt_novo_laranja {
+  background-color: var(--btt-laranja-bg);
+  color: var(--btt-laranja-text);
+  border: 2px solid var(--btt-laranja-border);
+}
+.btt_novo_laranja:hover {
+  background-color: var(--btt-laranja-hover);
+  border-color: var(--btt-laranja-hover);
+}
+
+/* Modificador extra: Azul (Opcional para telas da Sefaz) */
+.btt_novo_azul {
+  background-color: var(--btt-azul-bg);
+  color: var(--btt-azul-text);
+}
+.btt_novo_azul:hover {
+  background-color: var(--btt-azul-hover);
+}

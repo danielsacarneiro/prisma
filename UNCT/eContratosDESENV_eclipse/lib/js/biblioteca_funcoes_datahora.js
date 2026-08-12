@@ -1986,7 +1986,14 @@ function isTpContagemPrazoAno(pTpPrazo){
 	return pTpPrazo == "A"; 
 }
 
-function formataCampoPeriodoDatasPorPrazo(pCampoChamada, pNmCampoDtInicio, pNmCampoDtFim, pNmCampoVlPrazo, pNmCampoRadioPrazo, pNmCampoDtInicioVigenciaOpcional=null, pNmCampoDtFimVigenciaOpcional=null){
+function formataCampoPeriodoDatasPorPrazo(
+	pCampoChamada
+	, pNmCampoDtInicio
+	, pNmCampoDtFim
+	, pNmCampoVlPrazo
+	, pNmCampoRadioPrazo
+	, pNmCampoDtInicioVigenciaOpcional=null
+	, pNmCampoDtFimVigenciaOpcional=null){
 	var naoCalcular = false;	 
 	if(pCampoChamada == null){
 		//quer dizer que nao houve chamada em execucao, apenas no onload da pagina	
@@ -1995,13 +2002,17 @@ function formataCampoPeriodoDatasPorPrazo(pCampoChamada, pNmCampoDtInicio, pNmCa
 	}
 	
 	var campoDataVigenciaInicial = getElementByIdValido(pNmCampoDtInicioVigenciaOpcional);
+	var campoDataVigenciaFinal = getElementByIdValido(pNmCampoDtFimVigenciaOpcional);
 	var campoDataIni = getElementByIdValido(pNmCampoDtInicio);
 	var campoDataFim = getElementByIdValido(pNmCampoDtFim);
 	//var campoRadioPrazo = getElementByIdValido(pNmCampoRadioPrazo);
 	var campoVlPrazo = getElementByIdValido(pNmCampoVlPrazo);	
 	
-	if(!isAtributoValido(campoDataIni.value) && campoDataVigenciaInicial != null){
+	if(campoDataVigenciaInicial != null){
 		campoDataIni.value = getDataSQL(campoDataVigenciaInicial.value);
+	}
+	if(campoDataVigenciaFinal != null){
+		campoDataFim.value = getDataSQL(campoDataVigenciaFinal.value);
 	}
 
 	var pDataInicial = campoDataIni.value;
@@ -2071,15 +2082,9 @@ function formataCampoPeriodoDatasPorPrazo(pCampoChamada, pNmCampoDtInicio, pNmCa
 		}		
 	}	
 			
-	if(isAtributoValido(pNmCampoDtFimVigenciaOpcional) && periodoAlterado){
-		var pCampoDtFimVigencia  = getElementByIdValido(pNmCampoDtFimVigenciaOpcional);
-		if(pCampoDtFimVigencia != null){
-			var confirmar = confirm("Alterando vigência: deseja atualizar a data final de vigência? (*O novo período indicado deve ser confirmado!)");
-			if(confirmar){
-				pCampoDtFimVigencia.value = getDataHTML(campoDataFim.value);
-			}
-		}
-		//exibirMensagem("Alterando vigência: necessário confirmar se o novo período informado está correto!");	
+	//alert(campoDataVigenciaFinal);
+	if(campoDataVigenciaFinal != null && periodoAlterado){
+		exibirMensagem("Alterando vigência: confirme se o período foi indicado corretamente!");
 	}
 	
 }// 1. Função que aplica a máscara dinamicamente enquanto o usuário digita

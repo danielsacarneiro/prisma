@@ -62,6 +62,9 @@ class dominioTpDocumento extends dominio {
 	static $CD_TP_DOC_DECLARACAO = "DL";
 	static $DS_TP_DOC_DECLARACAO = "Declaração";
 	
+	static $CD_TP_DOC_ADESAO_MATER = "AM";
+	static $DS_TP_DOC_ADESAO_MATER = "Adesão.Mater";
+	
 	static $DS_TP_DOC_PAAP = "PAAP(digitalizado)";
 	static $DS_TP_DOC_APOSTILAMENTO = "Apostilamento";
 	static $DS_TP_DOC_CONTROLE_AQUISICAO = "Controle Aquisição";
@@ -161,7 +164,8 @@ class dominioTpDocumento extends dominio {
 	}
 	
 	static function getColecaoComum() {
-		$retorno = array (
+		$retorno = array (		        
+		        self::$CD_TP_DOC_ADESAO_MATER => self::$DS_TP_DOC_ADESAO_MATER,
 				self::$CD_TP_DOC_CIENCIAGESTOR_FISCAL => self::$DS_TP_DOC_CIENCIAGESTOR_FISCAL,
 				self::$CD_TP_DOC_DECLARACAO => self::$DS_TP_DOC_DECLARACAO,
 				self::$CD_TP_DOC_PLANILHA_CUSTOS => self::$DS_TP_DOC_PLANILHA_CUSTOS,

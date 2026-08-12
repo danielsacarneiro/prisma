@@ -22,7 +22,8 @@ $nmMetodoExportarPlanilha = "consultarTelaConsultaFiltro";
 $arrayObjetosExportarPlanilha = array($vo, $nmMetodoExportarPlanilha);
 $filtro->setArrayObjetosExportarPlanilha($arrayObjetosExportarPlanilha);
 
-$filtro = filtroManter::verificaFiltroSessao($filtro);
+//$filtro = filtroManter::verificaFiltroSessao($filtro);
+filtroManter::verificaFiltroSessaoReferencia($filtro);
 	
 $nome = $filtro->nome;
 $doc = $filtro->doc;
@@ -51,6 +52,7 @@ $nmCampoInDocsCkHTML = voDemanda::$nmAtrInDocumentos ."[]";
 $nmCampoFasePlanilhaHtml = filtroManterDemanda::$NmAtrFasePlanilha ."[]";
 $nmCampoInAtributosContratoInfoHTML = filtroManterDemanda::$ID_REQ_InAtributosContratoInfo ."[]";
 $nmCampoInCaracteristicasContratoHTML = filtroManterDemanda::$ID_REQ_InCaracteristicasContrato ."[]";
+$nmCampoInCaracteristicasDemandaHTML = voDemanda::$nmAtrInCaracteristicas ."[]";
 ?>
 
 <!DOCTYPE html>
@@ -235,6 +237,68 @@ async function publicar(funcao){
 
 	//return false;
     var url = "publicarSistemasExternos.php?forcarPublicacao="+forcarPublicacao+"&funcao=" + funcao + "&chave=" + chave + "&lupa=S";	
+    abrirJanelaAuxiliar(url, true, false, false);	 
+}
+
+async function indicarPublicacao(funcao){
+	if (!isRadioButtonConsultaSelecionado("document.frm_principal.rdb_consulta")){
+        return;
+	}	
+	var idCampoRB = "rdb_consulta";
+	var chave = document.frm_principal.rdb_consulta.value;
+
+	var resultconfirm = false;
+	var isadmin = <?=getJSExpressaoBoolean(isUsuarioAdmin())?>;
+   	if(!isSituacaoDemandaValida(chave, "Situação da demanda não permite a operação!")){
+   		if(isadmin){
+   	    	resultconfirm = await meuConfirmPersonalizado("Deseja continuar como ADMIN?");
+   	    	if(!resultconfirm){
+   	    		return false;	 
+   	    	} 		
+   		}else{
+   			return false;
+   	   	}   		
+   	}
+
+	resultconfirm = false;
+	resultconfirm = await meuConfirmPersonalizado("A confirmação tramitará a demanda com as informações necessárias. Deseja continuar?");
+	if(!resultconfirm){
+		return false;	 
+	} 
+
+	//return false;
+    var url = "../<?=getNmPaginaExecutarOperacao()?>?funcao=" + funcao + "&chave=" + chave + "&lupa=S";	
+    abrirJanelaAuxiliar(url, true, false, false);	 
+}
+
+async function gerarPDFPublicacao(funcao){
+	if (!isRadioButtonConsultaSelecionado("document.frm_principal.rdb_consulta")){
+        return;
+	}	
+	var idCampoRB = "rdb_consulta";
+	var chave = document.frm_principal.rdb_consulta.value;
+
+	var resultconfirm = false;
+	var isadmin = <?=getJSExpressaoBoolean(isUsuarioAdmin())?>;
+   	if(!isSituacaoDemandaValida(chave, "Situação da demanda não permite a operação!")){
+   		if(isadmin){
+   	    	resultconfirm = await meuConfirmPersonalizado("Deseja continuar como ADMIN?");
+   	    	if(!resultconfirm){
+   	    		return false;	 
+   	    	} 		
+   		}else{
+   			return false;
+   	   	}   		
+   	}
+
+	resultconfirm = false;
+	resultconfirm = await meuConfirmPersonalizado("Confirma a geração e o registro do PDF da publicação?");
+	if(!resultconfirm){
+		return false;	 
+	} 
+
+	//return false;
+    var url = "../<?=getNmPaginaExecutarOperacao()?>?funcao=" + funcao + "&chave=" + chave + "&lupa=S";	
     abrirJanelaAuxiliar(url, true, false, false);	 
 }
 
@@ -761,7 +825,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 				</TD>												
 			</TR>
             <TR>
-	            <TH class="campoformulario" nowrap width="1%" ROWSPAN=2>Proc.Licitatório:</TH>
+	            <TH class="campoformulario" nowrap width="1%" ROWSPAN=2>Licitação:</TH>
 	            <TD class="campoformulario" ROWSPAN=2 width="1%" nowrap>
 	            <?php 
 	            	//getCampoDadosProcLicitatorioComCPL($filtro->voproclic);
@@ -769,7 +833,18 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	            	$arrayPL[3] = true;
 	            	$arrayPL[6] = $arrayPL[7] = true;
 	            	$arrayPL[8] = $filtro->inExcetoModalidadePL;
-	            	getCampoDadosProcLicitatorioArray($arrayPL);	            		            	
+	            	getCampoDadosProcLicitatorioArray($arrayPL);
+	            	
+	            	$voarp = new voARP();
+	            	$voarp->ano = $filtro->voARP->ano;
+	            	$voarp->cd = $filtro->voARP->cd;
+	            	$voarp->cdOrgaoGestor = $filtro->voARP->cdARPOrgao;
+	            	//varDumpAdmin($voarp);
+	            	$arrayARP = array($voarp, voARP::$nmAtrCdOrgaoGestor, voARP::$ID_REQ_DsOrgaoGestor, voARP::$nmAtrCd, voARP::$nmAtrAno, $dsorgaoarp);
+	            	$arrayARP[9] = true;
+	            	$arrayARP[10] = $filtro->inTemARP;
+	            	echo "<br>".getTextoHTMLNegrito("ARP").":".getHTMLComponenteARPLupa($arrayARP, false, false, false, true);
+	            	
 	            ?>
 	            </TD>	            
 	            <TH class="campoformulario" >Vl.Contrato:</TH>
@@ -870,6 +945,24 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 	            <TH class="campoformulario" width="1%" nowrap>Características:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            <?php 
+	            $pArrayTemporario = array(
+	                    $nmCampoInCaracteristicasDemandaHTML,
+	                    $filtro->inCaracteristicasDemanda,
+	                    null,
+	                    1,
+	                    true,
+	                    "",
+	                    true,
+	                    "",
+	                    false,
+	                    filtroManterDemanda::$NmAtrInOR_AND_Fase,
+	                    $filtro->inOR_AND_Fase,
+	                    false,
+	                    true,
+	            );
+	            $pArrayTemporario[16] = true;
+	            echo dominioCaracteristicasDemanda::getHtmlChecksBoxArray($pArrayTemporario);
+	            
 	            $pArrayFasePlanilha = array(
 	            		$nmCampoFasePlanilhaHtml,
 	            		$filtro->fasePlanilha,
@@ -1142,11 +1235,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 		
 		$linkSetFormTermoPrioritario = "&nbsp;"
 				. getTextoLink("|<mark>Termo.Prioritário</mark>", "#", "onClick='setFormTermoPrioritario();'");	
-
-        //$linkSetFormTermoPrioritario .= "&nbsp;"
-        //        . getTextoLink("|<mark>Receber.Demanda</mark>", "#", "onClick='receberDemanda();'");
-				
-				$filtro->jsAlternativoExportarPlanilha = "onClick='exportarPlanilha();'";
+        $filtro->jsAlternativoExportarPlanilha = "onClick='exportarPlanilha();'";
 				
 				$pArrayFiltroConsulta = array(
 						$filtro,
@@ -1345,7 +1434,7 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                         $nmApoio = "";
                         if(isAtributoValido($registro[filtroManterDemanda::$NM_COL_NOME_APOIO])){
                         	$nmApoio = $registro[filtroManterDemanda::$NM_COL_NOME_APOIO];
-                        	$nmApoio = "[Apoio:$nmApoio]";
+                        	$nmApoio = "\\n[Apoio:$nmApoio]\\n";
                         }                                                                                              
                         
                         $dtHtmlUltMov = getData($dataUltimaMovimentacao);
@@ -1454,9 +1543,20 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 									?>                                                        
 									</TD>
 									<?php
+									
+									echo "<TD class='botaofuncao'>";
+									echo getBotaoValidacaoAcesso("bttGerarPDFPublicacaoPNCP", "PDF.Publicação", "btt_novo_cinza", false, false,true,false
+									        ,"onClick=\"javascript:gerarPDFPublicacao('".voDemanda::$NM_FUNCAO_GERAR_PDF_PNCP."');\" accesskey='g'");
+									echo "</TD>";
+									
 									if($isUsuarioAdministrador){
 									    echo "<TD class='botaofuncao'>";
-									    echo getBotaoValidacaoAcesso("bttPublicarPNCP", "Publicar.PNCP", "botaofuncaop", false, false,true,false
+									    echo getBotaoValidacaoAcesso("bttIndicarPublicacao", "Indicar.Publicação", "botaofuncaop", false, false,true,false
+									            ,"onClick=\"javascript:indicarPublicacao('".voDemanda::$NM_FUNCAO_INDICAR_PUBLICACAO."');\" accesskey='p'");
+									    echo "</TD>";
+									    									    
+									    echo "<TD class='botaofuncao'>";
+									    echo getBotaoValidacaoAcesso("bttPublicarPNCP", "Publicar.PNCP", "btt_novo_cinza", false, false,true,false
 									            ,"onClick=\"javascript:publicar('".constantes::$CD_FUNCAO_PUBLICAR_PNCP."');\" accesskey='p'");									    
 									    echo "</TD>";
 									}
@@ -1483,27 +1583,6 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
 
 </TBODY>
 </TABLE>
-<SCRIPT language="JavaScript" type="text/javascript">
-function receberDemanda(){
-    var isConsultaRealizada = <?=getExpressaoBooleanJS($filtro->isConsultaRealizada())?>;
-    var isConsultaVazia = <?=getExpressaoBooleanJS($tamanho>0)?>;    
-	var msg = "Operação 'RECEBER DEMANDA' selecionada!";
-	if(isConsultaRealizada && isConsultaVazia){
-		msg = "A operação implica em alteração das demandas consultadas, bem como dos SEIs relacionados!";
-	}else{
-		exibirMensagem("Para continuar, consulte as demandas que deseja processar!");
-		return false;
-	}
-
-	var confirmaPlanilha = confirm(msg + " Deseja continuar?");
-	if(!confirmaPlanilha){
-		return;
-	}
-		
-	var url = "../executarOperacao.php?<?=filtroManter::$ID_REQ_NmFiltroExportar. "=" . $filtro->nmFiltro?>";		
-	abrirJanelaAuxiliar(url, true, false, false);
-}
-</SCRIPT>
 </FORM>
 
 </BODY>

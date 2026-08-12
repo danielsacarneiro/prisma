@@ -25,7 +25,7 @@ try{
 
 		$readonly = "readonly";
 		$vo->getVOExplodeChave();
-		$isHistorico = ($voContrato->sqHist != null && $voContrato->sqHist != "");
+		$isHistorico = ($vo->sqHist != null && $vo->sqHist != "");
 
 		$dbprocesso = $vo->dbprocesso;
 		$colecao = $dbprocesso->consultarPorChaveTela($vo, $isHistorico);
@@ -507,7 +507,8 @@ function iniciar(){
 	            	$complementoHTML = 'formataFormClassificacao();';
 	            	getCampoDadosContratoSimples(constantes::$CD_CLASS_CAMPO_OBRIGATORIO, $complementoHTML, false);	            	
 	            }
-	            echo $interveniente;	            
+	            echo $interveniente;
+	            echo "<br>". getHTMLObjetoContrato($voContrato);
 	        	?>
 	            </TD>
 	        </TR>	        
@@ -717,7 +718,7 @@ function iniciar(){
 	            <TH class="campoformulario" width="1%" nowrap>Sistemas.Externos:</TH>
 	            <TD class="campoformulario" colspan=3>
 	            <?php
-	            echo getComponenteCamposSisteasExternos($vo);
+	            echo getComponenteCamposSistemasExternos($vo);
 	            $obs = $vo->obs;
 				?>
 	            </TD>

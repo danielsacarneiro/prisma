@@ -328,6 +328,8 @@ inserirInputsFormConsultar($numTotalRegistros, $isFuncaoListar);
                         				$dominioTipoContrato->getDescricao($vocontrato->tipo))
                         				;
                         
+                        $contrato = $voAtualcon->getCodigoTextoHTML();
+                        
                         if($empresa != null){
                         	$contrato .= ": ".$empresa;
                         } 

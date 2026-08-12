@@ -2844,9 +2844,12 @@ iframe[name=editor-canvas]{
     width:300px;
   }
 }
+<<<<<<< HEAD
 .block-editor-media-placeholder__url-input-form input{
   direction:ltr;
 }
+=======
+>>>>>>> refs/remotes/econti/principal
 
 .modal-open .block-editor-media-replace-flow__options{
   display:none;

@@ -89,7 +89,11 @@ class WP_HTTP_IXR_Client extends IXR_Client {
 			echo '<pre class="ixr_request">' . htmlspecialchars( $xml ) . "\n</pre>\n\n";
 		}
 
+<<<<<<< HEAD
 		$response = wp_safe_remote_post( $url, $args );
+=======
+		$response = wp_remote_post( $url, $args );
+>>>>>>> refs/remotes/econti/principal
 
 		if ( is_wp_error( $response ) ) {
 			$errno       = $response->get_error_code();

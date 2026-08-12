@@ -527,8 +527,7 @@ inserirInputsFormConsultar($numTotalRegistros);
 	            //$selectCdOrgaoResp = new select(dominioSetor::getColecaoSetorOrgaoLicitacao());
 	            $selectCdOrgaoResp = getComboOrgaoLicitante($arrayCdORgaoResp);	             
 	            echo " Órgão: $selectCdOrgaoResp";
-	            
-	            //$dsorgaoarp = $colecao[filtroManterContratoInfo::$NmColDsOrgaoARP]; 
+	             
 	            $voarp = new voARP();
 	            $voarp->ano = $filtro->anoARP; 
 	            $voarp->cd = $filtro->cdARP;
@@ -1068,15 +1067,16 @@ inserirInputsFormConsultar($numTotalRegistros);
                 <?php
 				}
 				
+				$numTotalizadorConsolidadoViaOverPartition = 1;
 				if($filtro->temColecaoTotalizadores()){
 					$arrayTotalizadores = $filtro->getColecaoTotalizadores();
-					$colspanTotalizador = $colspan - sizeof($arrayTotalizadores)+1;
+					$colspanTotalizador = $colspan - sizeof($arrayTotalizadores)+1-$numTotalizadorConsolidadoViaOverPartition;
 					//var_dump($arrayTotalizadores);
                 ?>
                 <TR>
                     <TD class="totalizadortabeladadosalinhadodireita" colspan=<?=$colspanTotalizador?>>TOTAL:</TD>
                     <TD class="totalizadortabeladadosalinhadodireita"><?php echo getMoeda($arrayTotalizadores[filtroConsultarContratoConsolidacao::$NmColVlMensalConsolidado])?></TD>
-                    <TD class="totalizadortabeladadosalinhadodireita"><?php echo getMoeda($arrayTotalizadores[filtroConsultarContratoConsolidacao::$NmColVlGlobalConsolidado])?></TD>
+                    <TD class="totalizadortabeladadosalinhadodireita"><?php echo getMoeda($registro[filtroConsultarContratoConsolidacao::$NmColTotalizadorValorContrato])?></TD>
                 </TR>				
                 <?php
 				}

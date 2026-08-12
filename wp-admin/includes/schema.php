@@ -446,7 +446,11 @@ function populate_options( array $options = array() ) {
 		'moderation_keys'                 => '',
 		'active_plugins'                  => array(),
 		'category_base'                   => '',
+<<<<<<< HEAD
 		'ping_sites'                      => 'https://rpc.pingomatic.com/',
+=======
+		'ping_sites'                      => 'http://rpc.pingomatic.com/',
+>>>>>>> refs/remotes/econti/principal
 		'comment_max_links'               => 2,
 		'gmt_offset'                      => $gmt_offset,
 

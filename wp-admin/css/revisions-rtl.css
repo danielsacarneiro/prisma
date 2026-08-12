@@ -573,6 +573,7 @@ div.revisions-controls > .wp-slider > .ui-slider-handle {
 	}
 }
 
+<<<<<<< HEAD
 @media screen and (max-width: 600px) {
 	.revisions-meta .author-card:not(.comparing-two-revisions .author-card) {
 		display: flex;
@@ -618,6 +619,27 @@ div.revisions-controls > .wp-slider > .ui-slider-handle {
 
 	.comparing-two-revisions .revisions-tooltip {
 		bottom: 200px;
+=======
+@media screen and (max-width: 782px) {
+	#diff-next-revision,
+	#diff-previous-revision {
+		margin-top: -1em;
+	}
+
+	.revisions-buttons {
+		overflow: hidden;
+		margin-bottom: 15px;
+	}
+
+	.revisions-controls,
+	.comparing-two-revisions .revisions-controls {
+		height: 170px;
+	}
+
+	.revisions-tooltip {
+		bottom: 130px;
+		z-index: 2;
+>>>>>>> refs/remotes/econti/principal
 	}
 
 	.diff-meta {

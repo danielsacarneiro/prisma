@@ -46,9 +46,12 @@
 .wp-block-buttons.has-custom-font-size .wp-block-button__link{
   font-size:inherit;
 }
+<<<<<<< HEAD
 .wp-block-buttons .wp-block-button__link{
   width:100%;
 }
+=======
+>>>>>>> refs/remotes/econti/principal
 
 .wp-block-button.aligncenter{
   text-align:center;

@@ -1,7 +1,10 @@
 <?php
 include_once 'normativos.php';
 
-  Class constantes {    
+  class constantes {      
+      static $NUM_DECIMAL_TOLERANCIA = 0.01;
+      static $NM_FUNCAO_EXECUTAR_OPERACAO = "executarOperacao";
+      
     static $SQ_TERMO_URGENTE_A_VERIFICAR = 99;
   	static $IN_USAR_MENU_NOVO = true;
   	
@@ -33,7 +36,7 @@ include_once 'normativos.php';
   	static $FLAG_IMPRESSAO_LOG_ATIVADO = true;
   	static $FLAG_LOG_JOB_ATIVADO = false;
   	STATIC $DATA_INVALIDA_CONVERTIDA_DE_STRING = "31/12/1969";
-  	static $NM_SERVIDOR = 'prisma.inf.br'; // lembrar de alterar tambem em 'C:\xampp\htdocs\wordpress\wp-config.php'
+  	static $NM_SERVIDOR = 'sf013800'; // lembrar de alterar tambem em 'C:\xampp\htdocs\wordpress\wp-config.php'
   	
 	static $nomeSistema = "e-CONTi 3.0";
 	static $TAMANHO_MAXIMO_NM_ARQUIVO = 40;	
@@ -210,6 +213,7 @@ include_once 'normativos.php';
     static $DS_SEM_CUSTO_PUBLICACAO = "Sem impacto financeiro";    
     
     static $COOKIE_MENU = "COOKIE_MENU";
+    
     
     static function isClassCampoObrigatorio($class){
     	return $class == static::$CD_CLASS_CAMPO_OBRIGATORIO || $class == static::$CD_CLASS_CAMPO_OBRIGATORIO_DIREITA;     	

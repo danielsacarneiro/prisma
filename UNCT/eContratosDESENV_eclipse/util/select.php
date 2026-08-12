@@ -215,11 +215,7 @@ class select extends multiplosConstrutores {
 		$tam=$array[3];
 		$funcaoAuxiliarParaDescricaoCd =$array[4];
 		
-		$totalResultado = 0;
-		if(!isColecaoVazia($recordSet)){
-			$totalResultado = count ( $recordSet );			
-		}
-		
+		$totalResultado = count ( $recordSet );		
 		// var_dump($recordSet);
 		// echo "qtd" . $totalResultado;
 		$retorno = array ();

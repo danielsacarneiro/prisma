@@ -11,15 +11,28 @@ include_once (caminho_util . "stdClassPublicacaoPNCP.php");
  * @param vocontrato $vocontrato
  * @return number
  */
-function getNumParcelasContrato($vocontrato){
-    $retorno = $vocontrato->numPrazo;    
+function getNumParcelasContrato($registro){    
+    $vocontrato = new vocontrato();
+    $vocontrato->getDadosBanco($registro);
+    
+    $vocontratoinfo = new voContratoInfo();
+    $vocontratoinfo->getDadosBanco($registro);
+    
+    //varDumpAdmin($vocontrato);
+    $isEscopo = getAtributoComoBooleano($vocontratoinfo->inEscopo);
+    
+    $levantaExcecao = true;    
+            
+        $arraynumMeses = getNumMesesUltimaProrrogContratoEventoArray($vocontrato, $vocontrato->dtAssinatura, false,$levantaExcecao, $vocontratoinfo, true);
+        $retorno = $arraynumMeses[0];
+        
     if(!isAtributoValido($retorno) || intval($retorno) == 0){
         $retorno = getQtdMesesEntreDatasArray(array($vocontrato->dtVigenciaInicialSQL, $vocontrato->dtVigenciaFinalSQL, false, true, 0));
     }elseif($vocontrato->tpContagemPrazo == dominioTipoContagemPrazo::$CD_ANO){
         $retorno = $retorno*12;        
-    }elseif($vocontrato->tpContagemPrazo == dominioTipoContagemPrazo::$CD_DIA){
+    }/*elseif($vocontrato->tpContagemPrazo == dominioTipoContagemPrazo::$CD_DIA){
         $retorno = 1;
-    }
+    }*/
     
     $retorno = intval($retorno);
     
@@ -326,7 +339,27 @@ function isFuncaoPublicarPNCP($cdFuncaoSistema){
     return $retorno;
 }
 
+/**
+ *
+ * @param string $cdFuncaoSistema
+ * @param array|stdClassManterSistemasExternos $array
+ * @param boolean $levantarExcecao
+ * @return string|array
+ * @deprecated
+ * usar consultarPublicacaoContratoGeral
+ */
 function consultarContratoGeral($cdFuncaoSistema, $array, $levantarExcecao=true){
+    return consultarPublicacaoContratoGeralPorChave($cdFuncaoSistema, $array, $levantarExcecao=true);
+}
+
+/**
+ * 
+ * @param string $cdFuncaoSistema
+ * @param array|stdClassManterSistemasExternos $array
+ * @param boolean $levantarExcecao
+ * @return string|array
+ */
+function consultarPublicacaoContratoGeralPorChave($cdFuncaoSistema, $array, $levantarExcecao=true){
     if(constantes::$CD_FUNCAO_PUBLICAR_TCE == $cdFuncaoSistema){
             $retorno = acessoRemessaTCE::consultarContrato($array, $levantarExcecao);
     }elseif (constantes::$CD_FUNCAO_PUBLICAR_PNCP == $cdFuncaoSistema){
@@ -337,7 +370,18 @@ function consultarContratoGeral($cdFuncaoSistema, $array, $levantarExcecao=true)
     return $retorno;
 }
 
-/**
+function consultarPublicacaoContratosPL($cdFuncaoSistema, $array, $levantarExcecao=true){
+    if(constantes::$CD_FUNCAO_PUBLICAR_TCE == $cdFuncaoSistema){
+            $retorno = acessoRemessaTCE::consultarContrato($array, $levantarExcecao);
+    }elseif (constantes::$CD_FUNCAO_PUBLICAR_PNCP == $cdFuncaoSistema){
+        $retorno = acessoPNCP::consultarContratosPL($array, $levantarExcecao);
+    }else{
+            throw new excecaoGenerica("Sistema Externo não identificado para publicação.");
+    }    
+    return $retorno;
+}
+
+    /**
  * 
  * @param voContratoInfo $vocontratoinfo
  * @param boolean $levantarExcecao
@@ -390,13 +434,16 @@ function incluirContratacaoPNCP($vocontratoinfo, $registro=null, $levantarExceca
     return incluirContratacaoSistemaExterno($stdClassPNCP);
 }
 
+function consultarProcessoContratacaoPNCP($stdProcessoContratacao, $levantarExcecao=true){
+    return consultarProcessoContratacaoPNCPDados($stdProcessoContratacao, $levantarExcecao)[0];
+}
 /**
  * 
  * @param stdClassPublicacaoPNCP $stdProcessoContratacao
  * @param boolean $levantarExcecao
  * @return stdClassPublicacaoARPDadosPNCP|stdClassPublicacaoContratacaoPNCP
  */
-function consultarProcessoContratacaoPNCP($stdProcessoContratacao, $levantarExcecao=true){    
+function consultarProcessoContratacaoPNCPDados($stdProcessoContratacao, $levantarExcecao=true){    
     $registro = $stdProcessoContratacao->registro;    
     //$stdProcessoContratacao->cdEndPoint = acessoPNCP::$CD_ENDPOINT_CONSULTAR_PL;
 
@@ -414,7 +461,8 @@ function consultarProcessoContratacaoPNCP($stdProcessoContratacao, $levantarExce
     $stdProcessoContratacao->ano = $vocontratoinfo->anoPlContratacaoPNCP;
     $stdProcessoContratacao->sequencial = $vocontratoinfo->cdPlContratacaoPNCP;
     $stdProcessoContratacao->cnpj = $cnpj;
-    $stdProcessoContratacao->json = acessoPNCP::montarArrayJsonConsultaContratacao($stdProcessoContratacao);     
+    $stdProcessoContratacao->json = acessoPNCP::montarArrayJsonConsultaContratacao($stdProcessoContratacao);
+    
     $array = envioRequisicaoSistemasExternosSTD($stdProcessoContratacao, $levantarExcecao);
     
     $dados = $array[3];
@@ -426,7 +474,7 @@ function consultarProcessoContratacaoPNCP($stdProcessoContratacao, $levantarExce
         $stdProcessoRetorno = new stdClassPublicacaoContratacaoPNCP($dados);
     }
     
-    return $stdProcessoRetorno;
+    return array($stdProcessoRetorno, $dados);
 }
 
 /**
@@ -1595,7 +1643,13 @@ function getCNPJPorNumeroContratoPNCP($contratoPNCP){
     return $array[0];
 }
 
-/**
+function getNumPNCPARPPorId($idARPPNCP){
+    $array = getArrayDadosPorNumeroPNCP($idARPPNCP);
+    $numstr = $array[4];
+    return $numstr;
+}
+
+ /**
  * 
  * @param string $numeroPNCP
  * @throws excecaoAtributoObrigatorio
@@ -1604,6 +1658,7 @@ function getCNPJPorNumeroContratoPNCP($contratoPNCP){
  * 1 - categoria
  * 2 - numero
  * 3 - ano
+ * 4 - complemento ARP Ex.: 10572014001024-1-000017/2025-000003
  */
 function getArrayDadosPorNumeroPNCP($numeroPNCP, $levantarExcecao=true){
     //Id contrato PNCP: 10572014000133-2-000001/2024
@@ -1613,7 +1668,7 @@ function getArrayDadosPorNumeroPNCP($numeroPNCP, $levantarExcecao=true){
     }
     $array = explode("-", $numeroPNCP);
     
-    if(isColecaoVazia($array) || sizeof($array)>3){
+    if(isColecaoVazia($array) || sizeof($array)>4){
         throw new excecaoAtributoObrigatorio("Formato Numero PNCP '$numeroPNCP' inválido.");
     }
     //cnpj
@@ -1621,12 +1676,16 @@ function getArrayDadosPorNumeroPNCP($numeroPNCP, $levantarExcecao=true){
     //categoria
     $retorno[] = $array[1];
     
+    //se existir
+    $complemento = $array[3];
     $resto = $array[2];
     $arraydados = explode("/", $resto);
     //numero
     $retorno[] = $arraydados[0];
     //ano
     $retorno[] = $arraydados[1];
+    //complemento
+    $retorno[] = $complemento;
     
     return $retorno;
 }
@@ -2391,15 +2450,16 @@ function getRequisicaoTCE($payload, $url, $token=null) {
  * @param string $jsonString A string no formato JSON.
  * @return array|null Retorna o array associativo ou null se for inválido.
  */
-function converterStringJSONParaArray(string $jsonString): ?array {
-    // O segundo parâmetro 'true' força a conversão para array associativo
-    $array = json_decode($jsonString, true);
-    
-    // Verifica se houve erro na decodificação do JSON
-    if (json_last_error() !== JSON_ERROR_NONE) {
-        return null;
-    }
-    
+function converterStringJSONParaArray(null|string $jsonString): ?array {
+    if(isAtributoValido($jsonString)){
+        // O segundo parâmetro 'true' força a conversão para array associativo
+        $array = json_decode($jsonString, true);
+        
+        // Verifica se houve erro na decodificação do JSON
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            return null;
+        }
+    }    
     return $array;
 }
 
@@ -2490,6 +2550,10 @@ function validarPublicacaoSistemasExternos($funcao, $vo, $registro, $levantarExc
         $isMater = isMaterContrato($vocontrato);
         $isRerra = isTermoRerra($vocontrato);
         $isTermoModVigencia = $isModVigencia || $isRerra;
+        
+        if(!isAtributoValido($vocontrato->dtAssinaturaSQL)){
+            throw new excecaoGenerica("Erro publicação: Data de assinatura obrigatória.", 0, null, $vocontrato);
+        }
         
         if(isAditivoSistemasExternos($vocontrato)){
             if($ispublicacaoTCE){
@@ -2607,8 +2671,8 @@ function validarPublicacaoSistemasExternos($funcao, $vo, $registro, $levantarExc
         $cdsituacaopublic = dominioSituacaoDemanda::$CD_SITUACAO_AGUARDANDO_LICON;
         
         //varDumpAdmin("tp demanda " . $tpdemandacontrato);
-        $isTAC = isTAC($vocontrato);
-        if(!$isDemandaAClassificar && !$isTAC && !existePeloMenosUmItemNoArrayOuString(dominioTipoDemandaContrato::getColecaoDemandaContratoInclusaoPNCP(), $tpdemandacontrato)){
+        $isTAC = isTAC($vocontrato); 
+        if(!$isRerra && !$isDemandaAClassificar && !$isTAC && !existePeloMenosUmItemNoArrayOuString(dominioTipoDemandaContrato::getColecaoDemandaContratoInclusaoPNCP(), $tpdemandacontrato)){
             $msgtemp = dominioTipoDemandaContrato::getDescricaoColecaoChave(dominioTipoDemandaContrato::getColecaoDemandaContratoInclusaoPNCP());
             throw new excecaoGenerica("Apenas TAC e tipos de demanda '$msgtemp' são publicadas.",0, null, $vocontrato);
         }

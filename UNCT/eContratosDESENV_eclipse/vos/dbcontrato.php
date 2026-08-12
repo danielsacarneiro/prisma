@@ -305,6 +305,7 @@ class dbcontrato extends dbprocesso {
 	            voARP::$nmAtrInCaracteristicas,
 	            voARP::$nmAtrDtVigenciaFim,
 	            voARP::$nmAtrDtVigenciaInicio,
+	            voARP::$nmAtrIdARP_PNCP,
 	            
 	            "$nmTabelaOrgaoGestor." . vogestor::$nmAtrCd,
 	            vogestor::$nmAtrNumDoc,
@@ -1021,7 +1022,8 @@ class dbcontrato extends dbprocesso {
 		$isApost = $vo->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_APOSTILAMENTO;
 		$isApostComoTA = $isApost && $isProrrog; 
 		$isTermoQuitacao = $vo->cdEspecie == dominioEspeciesContrato::$CD_ESPECIE_CONTRATO_TERMOQUITACAO;
-		$isTACOuAfins = isTAC($vo) || $isTermoQuitacao;
+		$isTAC = isTAC($vo);
+		$isTACOuAfins = $isTAC || $isTermoQuitacao;
 		
 		$isTermoAutonomo = isTermoAutonomo($vo);
 		
@@ -1257,17 +1259,28 @@ class dbcontrato extends dbprocesso {
 				}
 			}
 				
+			$naoAlteraValor = !existePeloMenosUmItemNoArrayOuString(dominioCaracteristicasContrato::getColecaoPermiteAlterarValorContrato(), $caracteristicas);
 			//POR ENQUANTO SO VALIDA VALOR QD TIVER DATA ASSINATURA
 			//nao deve validar o valor com os eventos porque o TQ segundo a GGAD eh dissociado do contrato
 			//em 10/04/2026
-			$validaValor = $vocontratotemp != null && $isAlteraValorContrato && !$isTermoQuitacao;
+			//$validaValor = $vocontratotemp != null && ($naoAlteraValor || $isAlteraValorContrato) && !$isTermoQuitacao;
+			$validaValor = $vocontratotemp != null && !$isTermoQuitacao;
+			
 			if($validaValor){
 				//$vo = new vocontrato();
 				$vlComparar = $vo->vlMensalSQL;
 				$vlreferencia = $vocontratotemp->vlMensalSQL;
 				$msgValor = "MENSAL ";
 				
-				$isprazomodvigenciaMAIOR = $isprazomodvigenciaMENOR = false; 
+				$isprazomodvigenciaMAIOR = $isprazomodvigenciaMENOR = false;
+				if($naoAlteraValor && $vo->vlGlobalSQL != $vocontratotemp->vlGlobalSQL){
+				        throw new excecaoGenerica("Valor GLOBAL do termo incorreto.
+								<br>Vl.Termo = '" . getMoeda($vo->vlGlobalSQL)
+				                . ";<br>Vl.Esperado = '" . getMoeda($vocontratotemp->vlGlobalSQL) . "'");				    
+				}
+				
+				//levantaExcecaoValidacaoSistemaExterno(new excecaoGenerica(" teste $validaValor"), isUsuarioAdmin());
+				
 				if($isModVigencia){
 					$msgValor = "GLOBAL ";
 					//se modificou a vigencia, testa pelo valor global
@@ -1288,17 +1301,19 @@ class dbcontrato extends dbprocesso {
 					$vo->acrescentarMsgComplementarRetornoTela("Prazo vigência SOFREU $msgorientacao 
 							. <br>Prazo ANTERIOR '$numprazoultprorrog' meses - ".$vocontratotemp->getMensagemRetornoTelaSucesso()
 							."<br>Prazo ATUAL '$prazomesesmodificado' meses - " . $vo->getMensagemRetornoTelaSucesso());					
-				} 
+				}
+				
 				
 				$isAlteraAMenor = existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoReducaoDespesa()), $caracteristicas);
 				$isAlteraAMaior = existePeloMenosUmItemNoArrayOuString(array_keys(dominioCaracteristicasContrato::getColecaoAumentoDespesa()), $caracteristicas);
 				
 				$isAlteracaoIndefinida = $isAlteraAMenor && $isAlteraAMaior;
+				//levantaExcecaoValidacao(new excecaoGenerica("teste $isAlteraAMenor E $isAlteraAMaior "), isUsuarioAdmin());
 				
 				if($isAlteracaoIndefinida){
 					$msgcomplementar = "Considerando se tratar, SIMULTANEAMENTE, de AUMENTO e REDUÇÃO de valores, NÃO HAVERÁ VALIDAÇÃO que obste a operação. Esteja certo do valor informado.";
 					$vo->acrescentarMsgComplementarRetornoTela($msgcomplementar);
-				}else{				
+				}elseif($isAlteraValorContrato){				
 				//EH PRECISO CHECAR O $isprazomodvigenciaMAIOR ou $isprazomodvigenciaMENOR posto que eles podem contradizer o aumento ou a reducao de despesa
 				//EXEMPLO se $isprazomodvigenciaMAIOR for true, mas houve reducao de despesa, nao da p dizer que houve reducao do contrato posto que o valor global pode ser maior
 				//VERIFICAR PORQUE O MODVIGENCIA COMPARA COM O VALOR GLOBAL

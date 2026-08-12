@@ -44,6 +44,8 @@ abstract class acessoSistemasExternos {
     static $CD_ENDPOINT_CONSULTAR_MODALIDADE = 18;
     static $CD_ENDPOINT_CONSULTAR_CRITERIOJULG = 19;
     
+    static $CD_ENDPOINT_CONSULTAR_CONTRATOS_PL = 20;
+    
     //METODOS DE ACESSO
     static $CD_METODO_POST = "POST";
     static $CD_METODO_PUT = "PUT";
@@ -74,6 +76,7 @@ abstract class acessoSistemasExternos {
                 static::$CD_ENDPOINT_LISTAR_PL,
                 static::$CD_ENDPOINT_CONSULTAR_RESULTADO_CONTRATACAO,
                 static::$CD_ENDPOINT_CONSULTAR_CONTRATO,
+                static::$CD_ENDPOINT_CONSULTAR_CONTRATOS_PL,
                 static::$CD_ENDPOINT_CONSULTAR_ARP_PORCOMPRA,
                 static::$CD_ENDPOINT_CONSULTAR_ARP_PARTES_ENVOLVIDAS,
         );
@@ -103,6 +106,7 @@ abstract class acessoSistemasExternos {
                 static::$CD_ENDPOINT_INCLUIR_CONTRATADO,
                 static::$CD_ENDPOINT_INCLUIR_DOC_TERMO,
                 static::$CD_ENDPOINT_CONSULTAR_CONTRATO,
+                static::$CD_ENDPOINT_CONSULTAR_CONTRATOS_PL,
                 static::$CD_ENDPOINT_ALTERAR_ESTAGIO,
         );
     }

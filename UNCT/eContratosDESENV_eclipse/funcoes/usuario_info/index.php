@@ -14,7 +14,7 @@ $titulo = "CONSULTAR " . $vo::getTituloJSP();
 setCabecalho($titulo);
 
 $filtro  = new filtroManterUsuario();
-$filtro = filtroManter::verificaFiltroSessao($filtro);
+filtroManter::verificaFiltroSessaoReferencia($filtro);
 	
 $isHistorico = $filtro->isHistorico(); 
 

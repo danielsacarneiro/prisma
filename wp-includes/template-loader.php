@@ -101,6 +101,7 @@ if ( wp_using_themes() ) {
 	 *
 	 * @param string $template The path of the template to include.
 	 */
+<<<<<<< HEAD
 	$template   = apply_filters( 'template_include', $template );
 	$is_stringy = is_string( $template ) || ( is_object( $template ) && method_exists( $template, '__toString' ) );
 	$template   = $is_stringy ? realpath( (string) $template ) : null;
@@ -110,6 +111,10 @@ if ( wp_using_themes() ) {
 		is_file( $template ) &&
 		is_readable( $template )
 	) {
+=======
+	$template = apply_filters( 'template_include', $template );
+	if ( $template ) {
+>>>>>>> refs/remotes/econti/principal
 		include $template;
 	} elseif ( current_user_can( 'switch_themes' ) ) {
 		$theme = wp_get_theme();

@@ -191,6 +191,7 @@ final class WP_Customize_Nav_Menus {
 				}
 			} elseif ( 'post' !== $object_name && 0 === $page && $post_type->has_archive ) {
 				// Add a post type archive link.
+<<<<<<< HEAD
 				$title   = $post_type->labels->archives;
 				$items[] = array(
 					'id'             => $object_name . '-archive',
@@ -290,6 +291,101 @@ final class WP_Customize_Nav_Menus {
 					'object'         => $term->taxonomy,
 					'object_id'      => (int) $term->term_id,
 					'url'            => get_term_link( (int) $term->term_id, $term->taxonomy ),
+=======
+				$items[] = array(
+					'id'         => $object_name . '-archive',
+					'title'      => $post_type->labels->archives,
+					'type'       => 'post_type_archive',
+					'type_label' => __( 'Post Type Archive' ),
+					'object'     => $object_name,
+					'url'        => get_post_type_archive_link( $object_name ),
+				);
+			}
+
+			// Prepend posts with nav_menus_created_posts on first page.
+			$posts = array();
+			if ( 0 === $page && $this->manager->get_setting( 'nav_menus_created_posts' ) ) {
+				foreach ( $this->manager->get_setting( 'nav_menus_created_posts' )->value() as $post_id ) {
+					$auto_draft_post = get_post( $post_id );
+					if ( $post_type->name === $auto_draft_post->post_type ) {
+						$posts[] = $auto_draft_post;
+					}
+				}
+			}
+
+			$args = array(
+				'numberposts' => 10,
+				'offset'      => 10 * $page,
+				'orderby'     => 'date',
+				'order'       => 'DESC',
+				'post_type'   => $object_name,
+			);
+
+			// Add suppression array to arguments for get_posts.
+			if ( ! empty( $suppress_page_ids ) ) {
+				$args['post__not_in'] = $suppress_page_ids;
+			}
+
+			$posts = array_merge(
+				$posts,
+				$important_pages,
+				get_posts( $args )
+			);
+
+			foreach ( $posts as $post ) {
+				$post_title = $post->post_title;
+				if ( '' === $post_title ) {
+					/* translators: %d: ID of a post. */
+					$post_title = sprintf( __( '#%d (no title)' ), $post->ID );
+				}
+
+				$post_type_label = get_post_type_object( $post->post_type )->labels->singular_name;
+				$post_states     = get_post_states( $post );
+				if ( ! empty( $post_states ) ) {
+					$post_type_label = implode( ',', $post_states );
+				}
+
+				$items[] = array(
+					'id'         => "post-{$post->ID}",
+					'title'      => html_entity_decode( $post_title, ENT_QUOTES, get_bloginfo( 'charset' ) ),
+					'type'       => 'post_type',
+					'type_label' => $post_type_label,
+					'object'     => $post->post_type,
+					'object_id'  => (int) $post->ID,
+					'url'        => get_permalink( (int) $post->ID ),
+				);
+			}
+		} elseif ( 'taxonomy' === $object_type ) {
+			$terms = get_terms(
+				array(
+					'taxonomy'     => $object_name,
+					'child_of'     => 0,
+					'exclude'      => '',
+					'hide_empty'   => false,
+					'hierarchical' => 1,
+					'include'      => '',
+					'number'       => 10,
+					'offset'       => 10 * $page,
+					'order'        => 'DESC',
+					'orderby'      => 'count',
+					'pad_counts'   => false,
+				)
+			);
+
+			if ( is_wp_error( $terms ) ) {
+				return $terms;
+			}
+
+			foreach ( $terms as $term ) {
+				$items[] = array(
+					'id'         => "term-{$term->term_id}",
+					'title'      => html_entity_decode( $term->name, ENT_QUOTES, get_bloginfo( 'charset' ) ),
+					'type'       => 'taxonomy',
+					'type_label' => get_taxonomy( $term->taxonomy )->labels->singular_name,
+					'object'     => $term->taxonomy,
+					'object_id'  => (int) $term->term_id,
+					'url'        => get_term_link( (int) $term->term_id, $term->taxonomy ),
+>>>>>>> refs/remotes/econti/principal
 				);
 			}
 		}

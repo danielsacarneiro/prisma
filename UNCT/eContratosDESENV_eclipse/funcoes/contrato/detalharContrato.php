@@ -286,9 +286,9 @@ function confirmar() {
             <?php 
             $nmAtrib = vocontrato::$nmAtrDtGarantiaInicial;
             echo "<br>" 
-                . getInputTextData($nmAtrib, $nmAtrib, $voContrato->dtGarantiaInicialSQL, "camporeadonly");
+                . getInputTextData($nmAtrib, $nmAtrib, getData($voContrato->dtGarantiaInicialSQL), "camporeadonly");
             $nmAtrib = vocontrato::$nmAtrDtGarantiaFinal;
-            echo " a " . getInputTextData($nmAtrib, $nmAtrib, $voContrato->dtGarantiaFinalSQL, "camporeadonly");            
+            echo " a " . getInputTextData($nmAtrib, $nmAtrib, getData($voContrato->dtGarantiaFinalSQL), "camporeadonly");            
             $numDiasGarantia = getQtdDiasEntreDatas($voContrato->dtGarantiaInicialSQL, $voContrato->dtGarantiaFinalSQL, false);
             ?>		
             	<INPUT type="text" 

@@ -125,8 +125,8 @@ function isUsuarioChefia(){
 	return existeStr1NaStr2ComSeparador(getCaracteristicasUsuarioLogado(), $strtemp);
 }
 
-function isUsuarioAvancado(){
-	return isUsuarioChefia()
+function isUsuarioAvancado(){    
+	return isUsuarioAdmin() || isUsuarioChefia()
 	|| existeStr1NaStr2(dominioUsuarioCaracteristicas::$CD_AUTORIZACAO_NIVEL1, getCaracteristicasUsuarioLogado());
 }
 
@@ -281,11 +281,8 @@ function getComponenteHTMLUsuarioPorSetor($array, $cdSetor){
     }
     
     $idCampoUsuDesativado = getIdComponenteHTMLPorChave($idIDUsu, voUsuarioInfo::$nmAtrInDesativado);
-    $tamsizeof = 0;
-	if(!isColecaoVazia($colecao)){
-		$tamsizeof = sizeof($colecao);
-	}
-    if($tamsizeof <= 12){
+    
+    if(sizeof($colecao) <= 12){
         $select = new select(array());
         $select->getRecordSetComoColecaoSelect(voUsuarioInfo::$nmAtrID, voUsuarioInfo::$nmAtrName, $colecao);
         //como vira um select, alguns campos do array precisam mudar

@@ -491,9 +491,8 @@ include_once ("voProcLicitatorio.php");
     	    	    	
     	//conforme boletim PGE TAC nao publicamos
     	//Considerando que o boletim PGE 10/2022 sumariza o TAC e nada menciona a respeito da obrigatoriedade da publicação, manteremos sem publicacao
-    	//apostilamento nao publica, eh mera declaracao 
-    	$isPublicaTermo = !$isApost && in_array($this->cdEspecie, dominioEspeciesContrato::getColecaoTermosPublicacao($caracteristicasTermo)) 
-    	&& $this->tipo != dominioTipoContrato::$CD_TIPO_TAC;    	   	
+    	//apostilamento em regra nao publica    	
+    	$isPublicaTermo = isTermoPermitePublicacao($this, $vocontratoinfo);
     	
     	$isNaoValidaDocsTram = existeItemNoArrayOuString(dominioCaracteristicasDemandaTram::$CD_NAO_VALIDA_DOCS, $vodemanda->inCaracteristicas);
     	
@@ -1248,15 +1247,18 @@ include_once ("voProcLicitatorio.php");
 	        $imprimiu = true;
 	    }	    
 	    
+	    $caminhoFuncoes = getCaminhoServidorFuncoes();
+	    
 	    $contratocodigo = $this->getCodigoContratoFormatado(true,true, false, false);
 	    $chavecontrato = $this->getValorChaveHTML();
-	    $arraylinkcontrato = array("../contrato/detalharContrato.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&chave=" . $chavecontrato
+	    $arraylinkcontrato = array($caminhoFuncoes . "contrato/detalharContrato.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&chave=" . $chavecontrato
 	            , "lupa.png"
 	            , null
 	            , "Detalhar"
 	            , null
 	            , true);
 	    $arraylinkcontrato[8] = array($dimensaoquadrada+1,$dimensaoquadrada+1);
+	    $arraylinkcontrato[10] = false;
 	    //$linkdetalhar = getLinkPesquisa ( "../contrato/detalharContrato.php?funcao=" . constantes::$CD_FUNCAO_DETALHAR . "&chave=" . $chavecontrato);
 	    $linkdetalhar = getImagemLinkArray ($arraylinkcontrato);
 	    	    

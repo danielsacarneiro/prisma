@@ -57,6 +57,7 @@ spl_autoload_register(function ($class_name) {
 	
 });
 
+<<<<<<< HEAD
 	/*function getPastaRootEconti(){
 		$path = $_SERVER['DOCUMENT_ROOT'];
 		$pathWordpress = "C:/xampp/htdocs/wordpress/";
@@ -154,5 +155,97 @@ define('TAMANHO_CODIGOS', constantes::$TAMANHO_CODIGOS);
 define('TAMANHO_CODIGOS_SAFI', constantes::$TAMANHO_CODIGOS_SAFI);
 define('CAMPO_SEPARADOR', constantes::$CD_CAMPO_SEPARADOR);
 define('CAMPO_SUBSTITUICAO', constantes::$CD_CAMPO_SUBSTITUICAO);
+=======
+function getPastaRoot(){
+    $aplicacao = "UNCT/eContratos";
+    $ambiente = "";
+    $arquivo = 'PROD'; 
+    if (!file_exists($arquivo)) {
+        $aplicacao.= "DESENV_eclipse";
+    } 
+    
+    $path = $_SERVER['DOCUMENT_ROOT'];      
+    $path .= "/wordpress/";
+    define('caminho_wordpress', $path);
+    
+    $path .= $aplicacao;
+    
+    $nmServidor = constantes::$NM_SERVIDOR;
+    define('url_sistema', "http://$nmServidor/wordpress/UNCT/eContratosDesenv_eclipse/");
+    
+    return $path;
+}
+
+function getURLServidor(){
+    return url_sistema;
+}
+
+function getCaminhoServidorFuncoes(){
+    return getURLServidor() . "funcoes/";
+}
+
+header ('Content-type: text/html; charset=' . constantes::$CD_CODIFICACAO_PADRAO_ECONTI);
+
+$base = getPastaRoot();
+//echo $base; 
+define('caminho', $base."/");
+define('caminho_lib', "$base/lib/");
+define('caminho_util', "$base/util/");
+define('caminho_vos', "$base/vos/");
+define('caminho_filtros', "$base/filtros/");
+define('caminho_excecoes', "$base/excecoes/");
+define('caminho_funcoesHTML', "funcoes/");
+define('caminho_funcoes', "$base/funcoes/");
+define('caminho_documentos', "$base/Documentos/");
+define('caminho_documentosHTML', "Documentos/");
+define('caminho_funcoes_alertas', "$base/funcoes/alertas");
+
+
+//echo caminho_util;
+include_once(caminho_util. "bibliotecaFuncoesPrincipal.php");
+setConfigExibicaoErros();
+
+$isPastaRaiz  = isPastaRaiz();
+
+$pastaRaiz = "../../";
+$caminhoJS = "lib/js/";
+$caminhoCSS = "lib/css/";
+$caminhoIMG = "imagens/";
+
+$caminhoMenu = "";
+
+if(!$isPastaRaiz){    
+    $caminhoJS = $pastaRaiz . $caminhoJS;
+    $caminhoCSS = $pastaRaiz . $caminhoCSS;
+    $caminhoIMG = $pastaRaiz . $caminhoIMG;
+    
+    $caminhoMenu = $pastaRaiz;
+}
+
+define('caminho_menu', $caminhoMenu);
+
+//html
+define('caminho_css', $caminhoCSS);
+define('caminho_js', $caminhoJS);
+define('caminho_imagens', $caminhoIMG);
+
+//define uma variavem javascript para que as imagens em js sejam recuperadas corretamente
+$varGlobalJS = 
+"<script type='text/javascript'>\n"
+	. "var _pastaImagensGlobal = '" . caminho_imagens ."';\n"
+	. "</script>\n";
+
+echo $varGlobalJS;
+
+include_once (caminho_util."constantes.class.php");
+//variaveis HTML
+define('TAMANHO_CODIGOS', constantes::$TAMANHO_CODIGOS);
+define('TAMANHO_CODIGOS_SAFI', constantes::$TAMANHO_CODIGOS_SAFI);
+define('CAMPO_SEPARADOR', constantes::$CD_CAMPO_SEPARADOR);
+define('CAMPO_SUBSTITUICAO', constantes::$CD_CAMPO_SUBSTITUICAO);
+//artificio para corrigir erro de string white sem aspas
+//remover no futuro
+define('white', 'white');
+>>>>>>> refs/remotes/econti/principal
 
 ?>

@@ -514,7 +514,11 @@ function wp_update_nav_menu_item( $menu_id = 0, $menu_item_db_id = 0, $menu_item
 			}
 		}
 
+<<<<<<< HEAD
 		if ( wp_unslash( $args['menu-item-title'] ) === $original_title ) {
+=======
+		if ( wp_unslash( $args['menu-item-title'] ) === wp_specialchars_decode( $original_title ) ) {
+>>>>>>> refs/remotes/econti/principal
 			$args['menu-item-title'] = '';
 		}
 

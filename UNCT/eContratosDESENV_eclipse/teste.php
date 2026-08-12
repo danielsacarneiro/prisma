@@ -55,6 +55,7 @@ try{
 	
 	//imprimeColecao($reteorno);
 	
+<<<<<<< HEAD
 	$vodoc = new voDocumento();
 	$vocontrato = new vocontrato();
 	$vocontratoinfo = new voContratoInfo();
@@ -138,6 +139,93 @@ try{
 	$msgAlerta = $array[0];
 	$colecaoAlerta = $array[1];*/
 		
+=======
+	$vocontrato = new vocontrato();
+	/*$vodoc = new voDocumento();
+	$vocontratoinfo = new voContratoInfo();
+	//teste consulta PL de UJ desativada metodo $CD_ENDPOINT_LISTAR_PL
+	$vocontrato->anoContrato = 2026;
+	$vocontrato->cdContrato = 4;
+	$vocontrato->tipo = 'P';
+	//$vocontrato->cdEspecie = 'AP';
+	//$vocontrato->sqEspecie = 8;
+	
+	//$vocontrato->dtVigenciaInicial = "03/07/2026";
+	//$colecao = getVOContratoTermoAnterior($vocontrato);
+	//varDumpAdmin($colecao);
+	*/
+	//teste consulta PL pelo numero metodo $CD_ENDPOINT_CONSULTAR_PL
+	$vocontrato->anoContrato = 2026;
+	$vocontrato->cdContrato = 20;
+	$vocontrato->tipo = 'T';
+	$vocontrato->cdEspecie = 'CM';
+	
+	$registrobanco = consultarDadosContratoSistemasExternos($vocontrato);
+	unset($registrobanco[voContratoInfo::$nmAtrContratoPNCP]);
+	unset($registrobanco[voContratoInfo::$nmAtrAnoContratoPNCP]);
+	unset($registrobanco[voContratoInfo::$nmAtrCdContratoPNCP]);
+	
+	$token = acessoPNCP::getTokenAcesso($registrobanco);
+	$cnpj = acessoSistemasExternos::$CNPJ_SEFAZ_TESOURO;
+	$array = new stdClassManterSistemasExternos(null);
+	$array->token = $token;
+	$array->registro = $registrobanco;
+	$array->cnpj = $cnpj;
+	$ret = consultarPublicacaoContratosPL(constantes::$CD_FUNCAO_PUBLICAR_PNCP, $array);
+	varDumpAdmin($ret);
+	
+			
+	//$vocontratoinfo->getDadosBanco($registrobanco);
+	//$vocontrato->getDadosBanco($registrobanco);	
+	
+	/*
+	// ==========================================
+	// EXEMPLO DE USO PRÁTICO
+	// ==========================================	 
+	//$array = gerarPdfDeUrl(getLinkContratoPNCPVO($vocontratoinfo), $caminhoDestino);
+	//varDumpAdmin($array[0]);
+	
+	
+	/*$cnpj = acessoPNCP::getCNPJPorContrato($vocontrato);	
+	$token = acessoPNCP::getTokenAcesso($registrobanco);
+	$retorno = acessoSistemasExternos::inserirDocumentoInstrumentoJuridicoGeral(constantes::$CD_FUNCAO_PUBLICAR_PNCP, array($token, $cnpj, $registrobanco));*/	 
+		
+	
+	//$retorno = incluirContratacaoPNCP($vocontrato);
+	//$retorno = consultarAmparosLegais();	
+	
+	/*$stdClassConformidade = new stdClassConformidadeIJ_Modalidade_Amparolegal(null);
+	$stdClassConformidade->amparoLegalId = 3; 
+	$stdClassConformidade->tipoInstrumentoConvocatorioId = 2;
+	$stdClassConformidade->modalidadeId = 1;
+	$retorno = consultarConformidadeIJModalidadeAmparoLegal($stdClassConformidade);	
+	varDumpAdmin($retorno[0]);	
+	//$token = acessoSistemasExternos::getTokenAcessoGeral(constantes::$CD_FUNCAO_PUBLICAR_PNCP, $registro);
+	//$array = consultarContratoGeral(constantes::$CD_FUNCAO_PUBLICAR_PNCP, array($token, $registro));
+	//limparBlocoDocumento(1822024);
+	
+	
+	$token = acessoRemessaTCE::getTokenAcesso($registrobanco);
+	$cnpj = acessoSistemasExternos::$CNPJ_SEFAZ_PROFISCO;	
+	$arrayjson = acessoRemessaTCE::montarArrayJsonPL($registrobanco,$cnpj
+	        , acessoRemessaTCE::$CD_ENDPOINT_CONSULTAR_PL, 999375, null, 60057684);	
+	$arrayjson = acessoRemessaTCE::montarArrayJsonPL($registrobanco,$cnpj
+	        , acessoRemessaTCE::$CD_ENDPOINT_CONSULTAR_PL);
+		        
+	//teste consulta uj desativada
+    $urlalternativa = "https://portal.tce.pe.gov.br/remessatcepe/services/licon/api/webservice/processo-licitatorios?numero=27&ano=2025&unidadeJurisdicionada=999375";
+    //$urlalternativa = "https://portal.tce.pe.gov.br/remessatcepe/services/licon/api/webservice/processo-licitatorios?numero=27&ano=2025";
+    
+	$arrayparam[] = $token;
+    $arrayparam[] = $cnpj;
+    $arrayparam[] = $arrayjson;
+    $arrayparam[] = constantes::$CD_FUNCAO_PUBLICAR_TCE;
+    $arrayparam[] = $urlalternativa;
+    
+    $ret = envioRequisicaoSistemasExternos($arrayparam);
+    varDumpAdmin($ret);
+    */
+>>>>>>> refs/remotes/econti/principal
 	
 	?>
 

@@ -1060,6 +1060,28 @@ function getVarSQLComoValorNaoNulo($nmcampoacomparar, $valorpadrao = 0){
 	return getSQLCOALESCE(array($nmcampoacomparar,$valorpadrao));	
 }
 
+function getSQLLocate($nmAtribBUSCADO, $nmAtrib_ONDE_BUSCAR, $separador="'*'"){    
+    $nmAtrib_ONDE_BUSCAR = "CONCAT($separador,$nmAtrib_ONDE_BUSCAR,$separador)";
+    $nmAtribBUSCADO = "CONCAT($separador,$nmAtribBUSCADO,$separador)";
+    
+    return "LOCATE($nmAtribBUSCADO,$nmAtrib_ONDE_BUSCAR)";
+}
+
+function getSQLLocateBooleanoExisteSubString($nmAtribBUSCADO, $nmAtrib_ONDE_BUSCAR, $trazerTRUESeNull=true, $separador="'*'"){
+    $retornotemp = getSQLLocate($nmAtribBUSCADO, $nmAtrib_ONDE_BUSCAR, $separador);
+    
+    if(!$trazerTRUESeNull){
+        $retornotemp = getSQLCOALESCE(array($retornotemp,0));
+    }else{
+        //qq numero diferente de zero retornara true
+        $retornotemp = getSQLCOALESCE(array($retornotemp,1));
+    }
+    
+    $retorno = "$retornotemp <> 0";
+    
+    return $retorno;
+}
+
 /**
  * SOLUCAO GEMINI para trazer o registro completo mais atual 
  * atendendo alguns criterios de ordenacao predefinido, sem o uso do MAX, que exige subquerys

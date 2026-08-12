@@ -272,7 +272,7 @@ class filtroManter extends multiplosConstrutores {
 	 * @param filtroManter|filtroConsultar $filtro
 	 * @return filtroManter|filtroConsultar
 	 */
-	static function verificaFiltroSessao($filtro) {		
+	static function verificaFiltroSessao($filtro) {
 		//echoo("FILTRO: " . $filtro->nmFiltro);
 		//session_start ();
 		// echo "nome filtro". $filtro->nmFiltro;
@@ -290,6 +290,17 @@ class filtroManter extends multiplosConstrutores {
 		
 		return $filtro;
 	}
+	
+	static function verificaFiltroSessaoReferencia(&$filtro) {
+	    if (static::isPegarFiltroSessaoHTML($filtro)) {
+	        $filtro = getObjetoSessao ( $filtro->nmFiltro );
+	        $paginaAtual = @$_GET ['paginaAtual'];
+	        
+	        if ($paginaAtual != null)
+	            $filtro->paginacao->paginaAtual = $paginaAtual;
+	    }
+	}
+	
 	function getSQLWhere($comAtributoOrdenacao) {
 		return $this->getFiltroConsultaSQL ( $comAtributoOrdenacao );
 	}

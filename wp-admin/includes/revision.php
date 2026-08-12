@@ -407,6 +407,7 @@ function wp_print_revision_templates() {
 					<strong id="diff-title-to"><?php _ex( 'To:', 'Followed by post revision info' ); ?></strong>
 				<# } #>
 				<div class="author-card<# if ( data.attributes.autosave ) { #> autosave<# } #>">
+<<<<<<< HEAD
 					<div>
 						{{{ data.attributes.author.avatar }}}
 						<div class="author-info" id="diff-title-author">
@@ -444,6 +445,43 @@ function wp_print_revision_templates() {
 							<span class="time-ago">{{ data.attributes.timeAgo }}</span>
 							<span class="date">({{ data.attributes.dateShort }})</span>
 						</div>
+=======
+					{{{ data.attributes.author.avatar }}}
+					<div class="author-info" id="diff-title-author">
+					<# if ( data.attributes.autosave ) { #>
+						<span class="byline">
+						<?php
+						printf(
+							/* translators: %s: User's display name. */
+							__( 'Autosave by %s' ),
+							'<span class="author-name">{{ data.attributes.author.name }}</span>'
+						);
+						?>
+							</span>
+					<# } else if ( data.attributes.current ) { #>
+						<span class="byline">
+						<?php
+						printf(
+							/* translators: %s: User's display name. */
+							__( 'Current Revision by %s' ),
+							'<span class="author-name">{{ data.attributes.author.name }}</span>'
+						);
+						?>
+							</span>
+					<# } else { #>
+						<span class="byline">
+						<?php
+						printf(
+							/* translators: %s: User's display name. */
+							__( 'Revision by %s' ),
+							'<span class="author-name">{{ data.attributes.author.name }}</span>'
+						);
+						?>
+							</span>
+					<# } #>
+						<span class="time-ago">{{ data.attributes.timeAgo }}</span>
+						<span class="date">({{ data.attributes.dateShort }})</span>
+>>>>>>> refs/remotes/econti/principal
 					</div>
 				<# if ( 'to' === data.type && data.attributes.restoreUrl ) { #>
 					<input  <?php if ( wp_check_post_lock( $post->ID ) ) { ?>

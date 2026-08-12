@@ -365,10 +365,13 @@ class WP_REST_Terms_Controller extends WP_REST_Controller {
 		if ( ! $is_head_request ) {
 			$response = array();
 			foreach ( $query_result as $term ) {
+<<<<<<< HEAD
 				if ( 'edit' === $request['context'] && ! current_user_can( 'edit_term', $term->term_id ) ) {
 					continue;
 				}
 
+=======
+>>>>>>> refs/remotes/econti/principal
 				$data       = $this->prepare_item_for_response( $term, $request );
 				$response[] = $this->prepare_response_for_collection( $data );
 			}

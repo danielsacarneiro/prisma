@@ -1211,7 +1211,9 @@ class voentidade extends multiplosConstrutores {
 	 * @return string
 	 */
 	function getTituloJSPComLinkPesquisa($exibirMsgRetornoDetalhesSucesso = false, $exibirMsgRetornoVOEntidadeDetalhes = false) {
-	    $retorno = $this->getTituloJSP();
+	    if(!$exibirMsgRetornoDetalhesSucesso){
+	       $retorno = $this->getTituloJSP();
+	    }
 	    $retorno .= getLinkPesquisaVO($this, null, "lupa.png", $exibirMsgRetornoDetalhesSucesso, $exibirMsgRetornoVOEntidadeDetalhes);
 	    
 	    return $retorno;
